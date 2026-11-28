@@ -102,10 +102,10 @@ const mix=(h,w,t)=>{const A=parseInt(h.slice(1),16),B=parseInt(w.slice(1),16),f=
 const el=(n,a,par)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(par)par.appendChild(e);return e};
 
 /* ---------- dessin ---------- */
-const svg=document.getElementById('plateau'),calque=document.getElementById('calque'),vue=document.getElementById('vue');
+const svg=document.getElementById('plateau'),calque=document.getElementById('calque'),vif=document.getElementById('vif'),vue=document.getElementById('vue');
 let G={};
 function dessiner(){
-  svg.innerHTML='';calque.innerHTML='';
+  svg.innerHTML='';calque.innerHTML='';vif.innerHTML='';
   const defs=el('defs',{},svg);
   /* 28 nov. (« 1. Alvéoles dans le bois », « les alvéoles c'est bien ; mais les tuiles en elles-mêmes, je n'aime pas l'effet »,
      « peut-être un léger effet 3D ») : une case libre est un creux sombre dans le bois ; une tuile prise y est posée en relief. */
@@ -117,7 +117,10 @@ function dessiner(){
   G.verres=el('g',{},svg);G.plomb=el('g',{},svg);G.plaques=el('g',{class:'plaques'},svg);G.plat=el('g',{class:'plat'},svg);
   G.icones=el('g',{class:'icones'},svg);G.fleurs=el('g',{},svg);G.sceaux=el('g',{},svg);G.details=el('g',{class:'details'},svg);
   // ce qui bouge ou s'anime va sur un calque à part : le vitrail (des centaines de tuiles) n'est plus redessiné à chaque image
-  G.liens=el('g',{},calque);G.flots=el('g',{},calque);G.curseur=el('g',{},calque);G.etin=el('g',{},calque);G.figure=el('g',{},calque);
+  G.liens=el('g',{},calque);
+  // boucle 3 (28 nov.) : ce qui s'anime en continu (curseur, flots, étincelles, figurine) a son propre calque, pour ne plus
+  // redessiner les remparts et les effets de groupe à chaque image
+  G.flots=el('g',{},vif);G.curseur=el('g',{},vif);G.etin=el('g',{},vif);G.figure=el('g',{},vif);G.figs=el('g',{class:'figs'},vif);
   T.forEach(t=>{
     t.verre=el('polygon',{points:pts(t.p),'data-i':t.i,class:'verre',fill:'url(#g-creux)'},G.verres);t.plK=null;t.platK=undefined;t.plat=t.pion=null;t.forme=forme(t);
     if(!t.mort){const s=Math.min(46,t.r*.42);
@@ -179,7 +182,7 @@ function poserFigurine(){trouverIci();G.figure.innerHTML='';if(S.ici<0)return;co
   // 28 nov. (« la figurine trop grosse ; on la voudrait monochrome, par couleur de la faction ») : un jeton d'une seule teinte
   const c=S.joueurs[0]?FAC[S.joueurs[0].k].col:'#e8c26a';
   G.fig=el('g',{class:'figurine',style:`--fc:${mix(c,'#000000',.18)};--fc-clair:${mix(c,'#ffffff',.5)};--fc-sombre:${mix(c,'#000000',.72)}`},G.figure);G.fig.innerHTML=FIGURE;placerFigurine()}
-function placerFigurine(){if(!G.fig||S.ici<0)return;const t=T[S.ici],px=cam.w/pxW;
+function placerFigurine(){if(!G.fig||S.ici<0)return;window.LUTRIN_FIGS&&LUTRIN_FIGS();const t=T[S.ici],px=cam.w/pxW;
   // assez grande pour se voir de loin (au moins 64 px à l'écran), sans dépasser la tuile de près
   const k=Math.max(t.r*.62/FIG_H,30*px/FIG_H);G.fig.setAttribute('transform',`translate(${t.c[0].toFixed(0)} ${(t.c[1]+t.r*.35).toFixed(0)}) scale(${k.toFixed(3)})`)}
 function vueIci(anim){if(S.ici<0)return;const t=T[S.ici];viser(t.i,true);
@@ -231,11 +234,14 @@ let loin=null,pres=null;
    à chaque image). Le dessin est fait une fois, un peu plus grand que l'écran (MARGE de chaque côté), puis simplement déplacé et
    agrandi par la carte graphique (transform). Il est refait net dès que le geste s'arrête, ou s'il faut montrer un bord pas encore dessiné. */
 const MARGE=.25,rendu={cx:0,cy:0,w:0};let tFixe=0;
-function fixer(v){v=v||cam;clearTimeout(tFixe);rendu.cx=v.cx;rendu.cy=v.cy;rendu.w=v.w;const h=v.w*pxH/pxW,f=1+2*MARGE,W=v.w*f,H=h*f;
+let vol=false;
+function fixer(v){if(!v)vol=false;v=v||cam;clearTimeout(tFixe);rendu.cx=v.cx;rendu.cy=v.cy;rendu.w=v.w;const h=v.w*pxH/pxW,f=1+2*MARGE,W=v.w*f,H=h*f;
   const vb=`${(v.cx-W/2).toFixed(1)} ${(v.cy-H/2).toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`;
-  for(const s_ of [svg,calque]){s_.setAttribute('viewBox',vb);s_.style.left=(-MARGE*pxW)+'px';s_.style.top=(-MARGE*pxH)+'px';s_.style.width=(pxW*f)+'px';s_.style.height=(pxH*f)+'px';s_.style.transform=''}
-  const l=v.w/pxW>9;if(l!==loin){loin=l;svg.classList.toggle('loin',l)}
-  const pr=v.w/pxW<2.1;if(pr!==pres){pres=pr;svg.classList.toggle('pres',pr)}placerFigurine();if(G.liens&&S.joueurs.length)majLiens()}
+  const meme=vb===svg.getAttribute('viewBox');
+  for(const s_ of [svg,calque,vif]){if(!meme)s_.setAttribute('viewBox',vb);s_.style.left=(-MARGE*pxW)+'px';s_.style.top=(-MARGE*pxH)+'px';s_.style.width=(pxW*f)+'px';s_.style.height=(pxH*f)+'px';s_.style.transform=''}
+  const wc=vol?Math.max(cam.w,cible.w):v.w; // en vol : le décor de la vue la plus large des deux bouts
+  const l=wc/pxW>9;if(l!==loin){loin=l;svg.classList.toggle('loin',l)}
+  const pr=(vol?Math.max(cam.w,cible.w):v.w)/pxW<2.1;if(pr!==pres){pres=pr;svg.classList.toggle('pres',pr)}placerFigurine();if(G.liens&&S.joueurs.length)majLiens()}
 function appliquer(){borner(cam);
   const z=document.getElementById('zoom-niveau');if(z)z.style.setProperty('--z',((wMax()-cam.w)/(wMax()-wMin())).toFixed(3));
   if(!rendu.w){fixer();return}
@@ -244,8 +250,8 @@ function appliquer(){borner(cam);
   const x0=-MARGE*pxW+tx,y0=-MARGE*pxH+ty;
   // un bord non dessiné deviendrait visible, ou le zoom a trop changé (flou) : on redessine tout de suite
   // en vol (bouton « tout voir », « ici »…), on accepte un dessin un peu flou plutôt que de tout redessiner en route
-  if(x0>0||y0>0||x0+s*pxW*f<pxW||y0+s*pxH*f<pxH||(!cible.actif&&(s<.55||s>1.9))||s>2.5){fixer();return}
-  const tr=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;svg.style.transform=tr;calque.style.transform=tr;
+  if(x0>0||y0>0||x0+s*pxW*f<pxW||y0+s*pxH*f<pxH||(!cible.actif&&(s<.55||s>1.9))||(s>2.5&&!vol)){fixer();return}
+  const tr=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;svg.style.transform=tr;calque.style.transform=tr;vif.style.transform=tr;
   clearTimeout(tFixe);tFixe=setTimeout(()=>{if(!doigts.size&&!cible.actif)fixer();else tFixe=setTimeout(fixer,160)},140)}
 /* boucle de fluidité 2 (28 nov.) : un vol de caméra ne redessine le plateau qu'une fois, au départ, sur une vue qui couvre
    le départ et l'arrivée (avant : jusqu'à cinq fois en route, d'où « tout voir » saccadé), puis une fois net à l'arrivée. */
@@ -254,7 +260,7 @@ function viserCam(cx,cy,w){cible.cx=cx;cible.cy=cy;cible.w=w;borner(cible);cible
     x0=Math.min(cam.cx-cam.w/2,cible.cx-cible.w/2),x1=Math.max(cam.cx+cam.w/2,cible.cx+cible.w/2),
     y0=Math.min(cam.cy-h0/2,cible.cy-h1/2),y1=Math.max(cam.cy+h0/2,cible.cy+h1/2),
     u={cx:(x0+x1)/2,cy:(y0+y1)/2,w:Math.max(x1-x0,(y1-y0)/r)};
-  if(u.w>rendu.w*1.02||Math.abs(u.cx-rendu.cx)>rendu.w*.25||Math.abs(u.cy-rendu.cy)>rendu.w*r*.25){fixer(u);appliquer()}}
+  if(u.w>rendu.w*1.02||Math.abs(u.cx-rendu.cx)>rendu.w*.25||Math.abs(u.cy-rendu.cy)>rendu.w*r*.25){vol=true;fixer(u);appliquer()}}
 const elan={vx:0,vy:0};
 function boucle(){
   if(cible.actif){const k=.16;cam.cx+=(cible.cx-cam.cx)*k;cam.cy+=(cible.cy-cam.cy)*k;cam.w*=Math.pow(cible.w/cam.w,k);
@@ -307,7 +313,7 @@ vue.addEventListener('dblclick',e=>e.preventDefault());
 /* pour le test (28 nov.) : « toutes les zones niveau 3, + ou − au hasard », puis « une zone sur 6 » au niveau 0 (neutre) */
 const tirerNiv=t=>t.mort?0:Math.random()<1/6?0:(Math.random()<.5?3:-3);
 function facZone(t,o){const n=S.niv?S.niv[t.i]||0:0;if(n>0)return t.choix[0];if(n<0)return t.choix[1];return 'Neutre'}   // prise ou non, la faction de la zone ne change pas
-function majTout(){T.forEach(t=>majTuile(t.i));majLiens(true);majCurseur();majBarre();majFiche()}
+function majTout(){T.forEach(t=>majTuile(t.i));majLiens(true);majCurseur();majBarre();majFiche();window.LUTRIN_FIGS&&LUTRIN_FIGS()}
 /* 28 nov. (« les derniers niveaux de zoom, le plus petit et le plus grand, ont un layout différent. Au niveau maximum on garde ça plat
    et on veut voir le statut des royaumes. Au plus petit, voir les mini figurines et plus de détails sur les états des zones ») :
    de loin, chaque tuile prise est un aplat à la couleur du royaume qui la tient ; de près, un pion du royaume et le nom de la zone. */
@@ -625,5 +631,5 @@ try{S.son=localStorage.getItem('lutrin-son')!=='0'}catch(e){}
 let att;addEventListener('resize',()=>{clearTimeout(att);att=setTimeout(()=>{if(!BB)return;const p=innerHeight>innerWidth;
   if(p!==S.portrait){const o=S.own.slice();preparer();S.own=o;dessiner();taille();vueFleur(0,false)}else taille()},120)});
 boutonsZoom();if(!reprendre())menu();requestAnimationFrame(boucle);
-window.LUTRIN={S,T,cam,majTout,prendre,jouerIA,commencer,zoomEn,vueTout,vueFleur,aller,vueIci,JEU};
+window.LUTRIN={S,T,G,tp,couleurRoyaume:n=>FAC[S.joueurs[n].k].col,cam,majTout,prendre,jouerIA,commencer,zoomEn,vueTout,vueFleur,aller,vueIci,JEU};
 })();
