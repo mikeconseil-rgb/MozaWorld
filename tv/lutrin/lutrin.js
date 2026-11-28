@@ -380,7 +380,7 @@ function puce(g,k,x,y,s,cls){const c=FAC[k].col,G2=SIGLE[k]||{},q=el('g',{class:
    Le code des sigles est gardé : ?sigles=1 les remet. Et « enlève le chiffre pour mettre une équivalence en visuel de tuile » :
    le niveau d'une zone libre devient une petite fleur de 7 alvéoles à la couleur de sa faction, n alvéoles pleines pour le niveau n
    (le jeu complet ira jusqu'à ±7 : fleur pleine). Autres rendus pour comparer : ?niveau=rang (n alvéoles en ligne), ?niveau=arc. */
-const PQ=new URLSearchParams(location.search),SIGLES=PQ.get('sigles')==='1',NIV_VUE=PQ.get('niveau')||'fleur';
+const PQ=new URLSearchParams(location.search),SIGLES=PQ.get('sigles')==='1',NIV_VUE=PQ.get('niveau')||'rang'; // choix « 2 » du 28 nov. : alvéoles en ligne (?niveau=fleur ou arc pour comparer)
 function alveole(x,y,r){let d='';for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6;d+=(k?'L':'M')+(x+r*Math.cos(a)).toFixed(1)+' '+(y+r*Math.sin(a)).toFixed(1)}return d+'Z'}
 function niveauVisuel(g,t,n,fac,x,y,s){const c=FAC[fac].col,m=Math.abs(n),b=el('g',{class:'niveau'},g);let pleins='',vides='';
   if(NIV_VUE==='arc'){const R=s*1.5;for(let k=0;k<7;k++){const a0=Math.PI*(.95+k*.157),a1=a0+.12;
