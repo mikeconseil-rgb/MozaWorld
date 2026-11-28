@@ -317,3 +317,4 @@ Réponses de l'utilisateur à la liste de dix réglages du dimanche 22 nov., poi
 | 9 nov. | Équipe | Quatre conteurs et un critique ; 12 races originales ; 5 règles du critique | en vigueur |
 
 - 2026-11-28 : essai des mini figurines 3D (tour de guet, le joueur, caravane, monstre) en 4 rendus derrière `?figurines=1..4`, sans règle d'apparition ; choix du rendu demandé à l'utilisateur.
+- 2026-11-28 : mini figurines 3D, rendu « 2 » étain choisi par l'utilisateur, affiché par défaut sur le lutrin (toujours sans règle d'apparition).

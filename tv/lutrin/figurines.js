@@ -2,11 +2,11 @@
    Demande : « Essayez des mini figurines 3D à mettre au-dessus d'une zone, comme tour de guet, moi, une caravane, un monstre ».
    C'est un ESSAI de rendu : aucune règle ne dit encore quand une figurine apparaît. On les pose pour voir, près de vous :
    la tour sur une de vos tuiles, la caravane sur une autre, le monstre sur une zone libre, vous sur votre zone.
-   Activer : lutrin.html?figurines=1 (peintes), 2 (étain), 3 (émail), 4 (bronze et or). Sans le paramètre : rien n'est dessiné.
+   Choix de l'utilisateur (28 nov., « 2 ») : l'étain, par défaut. Comparer : ?figurines=1 (peintes), 3 (émail), 4 (bronze et or) ; ?figurines=0 les retire.
    Fluidité : quatre petits dessins fixes, sur le calque des remparts, sans animation ni attribut transform (coordonnées
    recalculées avec tp) ; masquées dans la vue la plus large. */
 (function(){
-const STYLE=+(new URLSearchParams(location.search).get('figurines')||0);
+const STYLE=+(new URLSearchParams(location.search).get('figurines')??2);
 if(!STYLE||!window.LUTRIN)return;
 const L=window.LUTRIN,{S,T}=L;
 const NS='http://www.w3.org/2000/svg';
@@ -55,7 +55,7 @@ const PEINT={pierre:'#9a8f80',joint:'#4a3f33',sombre:'#1a0f08',mat:'#5a3a1c',bot
   cheveux:'#3a2516',bois:'#7a4c22',toile:'#efe2c2',roue:'#5a3416',bete:'#4b5a2a',corne:'#e8dcc0',oeil:'#ffd23a'};
 const STYLES={
   1:{nom:'Peintes',mat:m=>PEINT[m],trait:'#1b0f06',socle:'#3a2412',lum:.55},
-  2:{nom:'Étain',mat:m=>({sombre:'#2c3034',oeil:'#d8e2ea',royaume:null,joint:'#4d555c'})[m]||'#8f989f',trait:'#23282c',socle:'#5d656b',lum:.75},
+  2:{nom:'Étain',mat:m=>({sombre:'#22272b',oeil:'#eef4f8',royaume:null,joint:'#3d454c'})[m]||'#a7b0b7',trait:'#101315',socle:'#5d656b',lum:.9,brillant:true}, // plus clair et cerné plus sombre pour ressortir sur le beige et le bleu
   3:{nom:'Émail',mat:m=>({pierre:'#7fb0d8',joint:'#20405a',sombre:'#0c1a26',mat:'#20405a',botte:'#3a1d1a',rouge:'#e0352a',peau:'#f2c9a0',cheveux:'#4a2c1a',
      bois:'#c77a2e',toile:'#fff4d8',roue:'#7a3e14',bete:'#7a3fae',corne:'#fff0cc',oeil:'#ffef6a'})[m],trait:'#120a05',socle:'#2a1608',lum:.95,brillant:true},
   4:{nom:'Bronze et or',mat:m=>({sombre:'#2a1606',oeil:'#fff3b0',joint:'#5a3a10',royaume:null})[m]||(['rouge','toile','corne','pierre'].includes(m)?'#d9a937':'#9a6a2a'),trait:'#2a1606',socle:'#4a2e10',lum:.85,brillant:true}
