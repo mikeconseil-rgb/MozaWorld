@@ -167,6 +167,12 @@ body.manette .btn .tch{display:inline-block}
 #zoom .rond:active{transform:scale(.92)}
 #zoom-niveau{position:relative;width:6px;height:70px;border-radius:3px;background:#0008;box-shadow:inset 0 0 0 1px #6a4a22}
 #zoom-niveau i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--z,0)*100%);border-radius:3px;background:linear-gradient(#f7dc95,#b78431);box-shadow:0 0 8px #e8c26a88;transition:height .15s}
+/* boucle 4 (28 nov., critique : le rail de zoom cachait des tuiles et des noms) : plus discret, en bas à droite,
+   à demi transparent tant qu'on ne s'en sert pas (le pincement reste le geste principal au téléphone) */
+#zoom{top:auto;bottom:12px;transform:none;opacity:.55;transition:opacity .2s}
+#zoom:hover,#zoom:focus-within,#zoom:active{opacity:1}
+#zoom .rond{width:40px;height:40px}
+#zoom-niveau{height:46px}
 @media (orientation:landscape) and (max-height:500px){#zoom-niveau{height:40px}#zoom .rond{width:42px;height:42px}}
 
 /* ---------- figurine : vous étiez ici ---------- */
