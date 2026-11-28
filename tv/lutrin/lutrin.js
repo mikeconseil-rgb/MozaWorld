@@ -47,6 +47,20 @@ const ICONE={
   MAR:'M-.82 -.38L0 -.86L.82 -.38ZM-.55 -.28V.58M0 -.28V.58M.55 -.28V.58M-.85 .76H.85',
   RES:'M0 -.86L.62 -.2L0 .86L-.62 -.2ZM-.62 -.2H.62M0 -.86L-.2 -.2L0 .86L.2 -.2Z'};
 
+/* boucle de fluidité 1 : les dessins du plateau fixe n'ont plus d'attribut transform (chacun créait un nœud de transformation
+   et un morceau de peinture à part : des milliers, recalculés à chaque image). On recalcule plutôt leurs coordonnées. */
+const CACHE_TP=new Map();
+function tp(d,k,x,y){const cle=d+'|'+k.toFixed(2)+'|'+x.toFixed(1)+'|'+y.toFixed(1);let r=CACHE_TP.get(cle);if(r)return r;
+  const T_=d.match(/[A-Za-z]|-?\d*\.?\d+(?:e-?\d+)?/g);let o='',c='',n=[];const fx=v=>(v*k+x).toFixed(1),fy=v=>(v*k+y).toFixed(1);
+  const flush=()=>{if(!c)return;const a=n.map(Number);let i=0;
+    if(c==='Z'){o+='Z';}
+    else if(c==='H'){for(;i<a.length;i++)o+='H'+fx(a[i])}
+    else if(c==='V'){for(;i<a.length;i++)o+='V'+fy(a[i])}
+    else if(c==='A'){for(;i+6<a.length+0&&i<a.length;i+=7)o+=`A${(a[i]*k).toFixed(1)} ${(a[i+1]*k).toFixed(1)} ${a[i+2]} ${a[i+3]} ${a[i+4]} ${fx(a[i+5])} ${fy(a[i+6])}`}
+    else{o+=c;for(;i<a.length;i+=2)o+=(i?' ':'')+fx(a[i])+' '+fy(a[i+1])}
+    n=[]};
+  for(const t of T_){if(/[A-Za-z]/.test(t)){flush();c=t}else n.push(t)}flush();CACHE_TP.set(cle,o);return o}
+
 /* ---------- état ---------- */
 const S={joueurs:[],own:[],niv:[],tour:0,tourNum:1,sel:-1,fini:true,choixFac:'Feu',nbRivaux:3,duree:20,rosace:JEU.monde?'jeu':'hasard',ici:-1,son:true,portrait:null,monde:null};
 const T=[];      // tuiles : {i, id, p, c, r (rayon intérieur), v (voisines), roy (fleur), mort, info}
@@ -107,7 +121,7 @@ function dessiner(){
   T.forEach(t=>{
     t.verre=el('polygon',{points:pts(t.p),'data-i':t.i,class:'verre',fill:'url(#g-creux)'},G.verres);t.plK=null;t.forme=forme(t);
     if(!t.mort){const s=Math.min(46,t.r*.42);
-      t.icone=el('path',{d:ICONE[t.info[1]]||ICONE.RES,class:'icone libre',transform:`translate(${t.c[0].toFixed(0)} ${t.c[1].toFixed(0)}) scale(${s.toFixed(1)})`},G.icones)}
+      t.icone=el('path',{d:tp(ICONE[t.info[1]]||ICONE.RES,s,t.c[0],t.c[1]),class:'icone libre',style:`stroke-width:${(s*.13).toFixed(1)}`},G.icones)}
     else el('path',{d:fissure(t),class:'fissure'},G.icones);
     // vue rapprochée : le nom de la zone sous son icône
     if(!t.mort&&t.r>100){const fs=Math.min(30,t.r*.15);el('text',{class:'nom-zone',x:t.c[0].toFixed(0),y:(t.c[1]+t.r*.72).toFixed(0),'font-size':fs.toFixed(1)},G.details).textContent=t.info[0]}});
@@ -285,7 +299,7 @@ vue.addEventListener('dblclick',e=>e.preventDefault());
 /* pour le test (28 nov.) : « toutes les zones niveau 3, + ou − au hasard », puis « une zone sur 6 » au niveau 0 (neutre) */
 const tirerNiv=t=>t.mort?0:Math.random()<1/6?0:(Math.random()<.5?3:-3);
 function facZone(t,o){const n=S.niv?S.niv[t.i]||0:0;if(n>0)return t.choix[0];if(n<0)return t.choix[1];return 'Neutre'}   // prise ou non, la faction de la zone ne change pas
-function majTout(){T.forEach(t=>majTuile(t.i));majLiens();majCurseur();majBarre();majFiche()}
+function majTout(){T.forEach(t=>majTuile(t.i));majLiens(true);majCurseur();majBarre();majFiche()}
 /* 28 nov. (« les derniers niveaux de zoom, le plus petit et le plus grand, ont un layout différent. Au niveau maximum on garde ça plat
    et on veut voir le statut des royaumes. Au plus petit, voir les mini figurines et plus de détails sur les états des zones ») :
    de loin, chaque tuile prise est un aplat à la couleur du royaume qui la tient ; de près, un pion du royaume et le nom de la zone. */
@@ -294,7 +308,7 @@ function majRoyaume(t,o){const k=t.mort?'Ombre':o!=null&&o>=0?S.joueurs[o].k:nul
   if(t.plat){t.plat.remove();t.plat=null}if(t.pion){t.pion.remove();t.pion=null}if(!k)return;
   t.plat=el('polygon',{points:pts(t.p),fill:k==='Ombre'?'#2a1638':FAC[k].col},G.plat);
   if(k!=='Ombre'){const s=Math.min(60,t.r*.36),c=FAC[k].col;
-    t.pion=el('path',{d:PION,class:'pion',fill:c,stroke:mix(c,'#000000',.6),transform:`translate(${(t.c[0]+t.r*.5).toFixed(0)} ${(t.c[1]+t.r*.5).toFixed(0)}) scale(${s.toFixed(1)})`},G.details)}}
+    t.pion=el('path',{d:tp(PION,s,t.c[0]+t.r*.5,t.c[1]+t.r*.5),class:'pion',fill:c,stroke:mix(c,'#000000',.6),style:`stroke-width:${(s*.06).toFixed(1)}`},G.details)}}
 function majTuile(i){const t=T[i],o=S.own[i];majRoyaume(t,o);
   if(t.mort){plaque(t,'Ombre');t.verre.setAttribute('class','verre mort');sceau(t,o);return}
   if(o==null||o<0){plaque(t,null);t.verre.setAttribute('class','verre libre');t.icone.setAttribute('class','icone libre')}
@@ -336,9 +350,9 @@ function plaque(t,k,roy){const cle=k&&k+'|'+(roy||'');if(t.plK===cle)return;t.pl
 /* 28 nov. (« je veux voir mes tuiles ajoutées et la faction des tuiles ») : chaque tuile prise porte le sceau de sa faction,
    un losange de sa couleur ; les tuiles que vous avez ajoutées ont en plus un anneau d'or. */
 const estDepart=(t,o)=>t.roy!==undefined&&t.roy===o;
-function puce(g,k,x,y,s,cls){const c=FAC[k].col,G2=SIGLE[k]||{},q=el('g',{class:cls||'',transform:`translate(${x.toFixed(1)} ${y.toFixed(1)})`},g),sc_=`scale(${(s*.72).toFixed(2)})`;
-  el('circle',{r:s.toFixed(1),fill:c,class:'sceau-gemme'},q);if(G2.f)el('path',{d:G2.f,transform:sc_,class:'sceau-plein'},q);
-  if(G2.s)el('path',{d:G2.s,transform:sc_,class:'sceau-trait',stroke:G2.f?c:'#fff8e8','stroke-width':G2.f?.14:.2},q);return q}
+function puce(g,k,x,y,s,cls){const c=FAC[k].col,G2=SIGLE[k]||{},q=el('g',{class:cls||''},g),k2=s*.72;
+  el('circle',{cx:x.toFixed(1),cy:y.toFixed(1),r:s.toFixed(1),fill:c,class:'sceau-gemme'},q);if(G2.f)el('path',{d:tp(G2.f,k2,x,y),class:'sceau-plein'},q);
+  if(G2.s)el('path',{d:tp(G2.s,k2,x,y),class:'sceau-trait',stroke:G2.f?c:'#fff8e8','stroke-width':((G2.f?.14:.2)*k2).toFixed(2)},q);return q}
 function sceau(t,o){if(t.sc){t.sc.remove();t.sc=null}if(t.i===S.ici)return;   /* sur la tuile de la figurine, c'est elle qui fait le sceau */
   const s0=Math.max(12,Math.min(28,t.r*.24)),y0=t.c[1]-Math.min(46,t.r*.42)-s0*1.25;
   if(t.mort){const g=el('g',{class:'sceau ombre'},G.sceaux);puce(g,'Ombre',t.c[0],t.c[1],Math.max(14,Math.min(34,t.r*.3)));t.sc=g;return}
@@ -346,9 +360,9 @@ function sceau(t,o){if(t.sc){t.sc.remove();t.sc=null}if(t.i===S.ici)return;   /*
     const s=s0*.8,n=S.niv?S.niv[t.i]||0:0,g=el('g',{class:'sceau neutre'},G.sceaux);
     if(!n){puce(g,t.choix[0],t.c[0]-s*1.05,y0,s);puce(g,t.choix[1],t.c[0]+s*1.05,y0,s)}
     else puce(g,t.choix[n>0?0:1],t.c[0],y0,s*1.15,'penche');
-    if(n){const cn=FAC[t.choix[n>0?0:1]].col,s=s0*1.05,b=el('g',{class:'niveau',transform:`translate(${t.c[0].toFixed(0)} ${(t.c[1]+Math.min(46,t.r*.42)+s*1.3).toFixed(0)})`},g);
-      el('rect',{x:(-s*1.25).toFixed(1),y:(-s*.75).toFixed(1),width:(s*2.5).toFixed(1),height:(s*1.5).toFixed(1),rx:(s*.5).toFixed(1),fill:mix(cn,'#1a0c04',.35),class:'niveau-fond'},b);
-      el('text',{class:'niveau-txt','font-size':(s*1.15).toFixed(1),y:(s*.4).toFixed(1)},b).textContent=(n>0?'+':'−')+Math.abs(n)}
+    if(n){const cn=FAC[t.choix[n>0?0:1]].col,s=s0*1.05,bx=t.c[0],by=t.c[1]+Math.min(46,t.r*.42)+s*1.3,b=el('g',{class:'niveau'},g);
+      el('rect',{x:(bx-s*1.25).toFixed(1),y:(by-s*.75).toFixed(1),width:(s*2.5).toFixed(1),height:(s*1.5).toFixed(1),rx:(s*.5).toFixed(1),fill:mix(cn,'#1a0c04',.35),class:'niveau-fond'},b);
+      el('text',{class:'niveau-txt','font-size':(s*1.15).toFixed(1),x:bx.toFixed(1),y:(by+s*.4).toFixed(1)},b).textContent=(n>0?'+':'−')+Math.abs(n)}
     t.sc=g;return}
   /* tuile prise : le sceau reste celui de la faction de la zone (elle ne change pas de faction) ; le royaume qui la tient
      se lit au cadre de la tuile, à l'anneau de sa couleur autour du sceau, et au liseré de ses groupes */
@@ -383,11 +397,20 @@ const EFFETS=[
    canaux:{voile:true,rayons:true,contour:{decal:0,motif:'plein',etincelles:true}}}
   // d'autres effets viendront ici (canaux libres : contour décalé vers l'extérieur ou en pointillés, médaillon suivant de la pile)
 ];
-function majLiens(){G.liens.innerHTML='';
-  /* le royaume : un fin liseré à sa couleur autour de ses tuiles qui se touchent */
-  const R=groupes(),tr=contour(R,2);
-  for(const k in tr){const c=FAC[S.joueurs[R[k].n].k].col;el('path',{d:tr[k],class:'groupe fil',stroke:mix(c,'#ffffff',.25)},G.liens)}
-  const px=(rendu.w||cam.w)/pxW,pile=new Map(),voileFait=new Set();
+/* boucle de fluidité 1 (28 nov.) : majLiens n'est refait que si le plateau ou l'échelle a vraiment changé (avant : à chaque arrêt
+   de caméra), et les effets ne pulsent plus en continu (repeindre sans cesse de grandes surfaces coûtait cher sur le Pixel) ;
+   une synergie qui naît ou grandit jette un éclat bref à la place. */
+let liensCle='',tailles=new Map();
+function majLiens(force){const px=(rendu.w||cam.w)/pxW,cle=S.own.join(',')+'|'+(S.niv||[]).join('')+'|'+Math.round(Math.log2(px)*2)+'|'+S.ici;
+  if(!force&&cle===liensCle)return;liensCle=cle;G.liens.innerHTML='';
+  /* le royaume : sa limite est tracée comme un rempart (trait sombre, trait à sa couleur, filet clair), lisible à tous les zooms
+     (28 nov., « ajoute une meilleure visibilité de la limite du royaume ») */
+  const R=groupes(),tr=contour(R,1);
+  for(const k in tr){const c=FAC[S.joueurs[R[k].n].k].col;
+    el('path',{d:tr[k],class:'royaume-ombre','stroke-width':Math.max(16,7*px).toFixed(1)},G.liens);
+    el('path',{d:tr[k],class:'royaume-trait',stroke:c,'stroke-width':Math.max(10,4.5*px).toFixed(1)},G.liens);
+    el('path',{d:tr[k],class:'royaume-filet',stroke:mix(c,'#ffffff',.7),'stroke-width':Math.max(3,1.4*px).toFixed(1)},G.liens)}
+  const pile=new Map(),voileFait=new Set();
   [...EFFETS].sort((a,b)=>b.rang-a.rang).forEach(E=>{const L=groupes(E.cle),ts=contour(L,E.min),cal=el('g',{class:'effet effet-'+E.id},G.liens);
     for(const k in ts)dessinerEffet(E,L[k],ts[k],cal,px,voileFait,pile)})}
 /* 28 nov. (« un effet qui montre quand 3 zones de même faction se touchent ou plus », puis « accentue l'effet de groupe de faction ») :
@@ -396,9 +419,11 @@ function dessinerEffet(E,g,trace,cal,px,voileFait,pile){const C=E.canaux,c=E.cou
   if(C.voile&&!g.m.some(i=>voileFait.has(i))){let v='';g.m.forEach(i=>{voileFait.add(i);v+='M'+T[i].p.map(f2).join('L')+'Z'});el('path',{d:v,class:'synergie voile',fill:c},cal)}
   if(C.contour){const d=C.contour.decal||0,w=x=>Math.max(x[0],x[1]*px)+d*px;const pointille=C.contour.motif==='pointille'?{'stroke-dasharray':`${(14*px).toFixed(0)} ${(10*px).toFixed(0)}`}:{};
     el('path',{d:trace,class:'synergie ombre','stroke-width':w([22,9]).toFixed(1)},cal);
-    el('path',Object.assign({d:trace,class:'synergie halo',stroke:c,'stroke-width':w([46,20]).toFixed(1)},pointille),cal);
+    const halo=el('path',Object.assign({d:trace,class:'synergie halo',stroke:c,'stroke-width':w([46,20]).toFixed(1)},pointille),cal);
+    const id=E.id+':'+g.n+':'+Math.min(...g.m),avant=tailles.get(id)||0;tailles.set(id,g.m.length);
+    if(avant&&g.m.length>avant||!avant&&S.tourNum>1)halo.animate([{opacity:1,strokeWidth:w([90,40])},{opacity:.6,strokeWidth:w([46,20])}],{duration:1100,easing:'ease-out'});
     el('path',Object.assign({d:trace,class:'synergie fil',stroke:clair,'stroke-width':Math.max(9,4*px).toFixed(1)},pointille),cal);
-    if(C.contour.etincelles)el('path',{d:trace,class:'synergie etincelle','stroke-width':Math.max(6,3*px).toFixed(1),'stroke-dasharray':`${(5*px).toFixed(0)} ${(40*px).toFixed(0)}`},cal)}
+    if(C.contour.etincelles&&0)el('path',{d:trace,class:'synergie etincelle','stroke-width':Math.max(6,3*px).toFixed(1),'stroke-dasharray':`${(5*px).toFixed(0)} ${(40*px).toFixed(0)}`},cal)}
   const LS=new URLSearchParams(location.search).get('liens')||'perles';   // 28 nov. : choix « 2 » (perles sur les joints) ; « les lignes, on les utilisera dans une prochaine phase » : rayons gardés en réserve (?liens=rayons)
   if(C.rayons&&LS==='perles'){g.m.forEach(i=>{for(const v of T[i].v)if(v>i&&dans.has(v)){const a=ARETES.find(e=>(e.a===i&&e.b===v)||(e.a===v&&e.b===i));if(!a)continue;
       const mx=(a.p1[0]+a.p2[0])/2,my=(a.p1[1]+a.p2[1])/2,rr=Math.max(14,7*px);
