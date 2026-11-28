@@ -320,3 +320,4 @@ Réponses de l'utilisateur à la liste de dix réglages du dimanche 22 nov., poi
 - 2026-11-28 : mini figurines 3D, rendu « 2 » étain choisi par l'utilisateur, affiché par défaut sur le lutrin (toujours sans règle d'apparition).
 - 2026-11-28 soir : sigles retirés des tuiles pour l'instant (« 1b ») ; chiffre de niveau remplacé par une fleur de 7 alvéoles (provisoire) ; perles de synergie seulement en vue rapprochée.
 - 2026-11-28 soir : règle 1 du lutrin, on ne prend que les tuiles qui touchent son royaume (rivales aussi) ; accessibles cernées, inaccessibles grisées ; passer son tour sans tuile accessible (provisoire).
+- 2026-11-28 soir : niveau affiché en alvéoles en ligne (choix « 2 ») ; passer son tour sans tuile accessible confirmé (« 2a »).
