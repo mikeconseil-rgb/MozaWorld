@@ -374,13 +374,33 @@ function plaque(t,k,roy){const cle=k&&k+'|'+(roy||'');if(t.plK===cle)return;t.pl
    un losange de sa couleur ; les tuiles que vous avez ajoutées ont en plus un anneau d'or. */
 const estDepart=(t,o)=>t.roy!==undefined&&t.roy===o;
 function puce(g,k,x,y,s,cls){const c=FAC[k].col,G2=SIGLE[k]||{},q=el('g',{class:cls||''},g),k2=s*.72;
-  el('circle',{cx:x.toFixed(1),cy:y.toFixed(1),r:s.toFixed(1),fill:c,class:'sceau-gemme'},q);if(G2.f)el('path',{d:tp(G2.f,k2,x,y),class:'sceau-plein'},q);
+  el('circle',{cx:x.toFixed(1),cy:y.toFixed(1),r:s.toFixed(1),fill:c,class:'sceau-gemme'},q);if(cls==='nu')return q;if(G2.f)el('path',{d:tp(G2.f,k2,x,y),class:'sceau-plein'},q);
   if(G2.s)el('path',{d:tp(G2.s,k2,x,y),class:'sceau-trait',stroke:G2.f?c:'#fff8e8','stroke-width':((G2.f?.14:.2)*k2).toFixed(2)},q);return q}
+/* 28 nov. soir (« 1b » : enlever les sigles sur les tuiles « pour l'instant ») : la faction se lit à la couleur de l'émail.
+   Le code des sigles est gardé : ?sigles=1 les remet. Et « enlève le chiffre pour mettre une équivalence en visuel de tuile » :
+   le niveau d'une zone libre devient une petite fleur de 7 alvéoles à la couleur de sa faction, n alvéoles pleines pour le niveau n
+   (le jeu complet ira jusqu'à ±7 : fleur pleine). Autres rendus pour comparer : ?niveau=rang (n alvéoles en ligne), ?niveau=arc. */
+const PQ=new URLSearchParams(location.search),SIGLES=PQ.get('sigles')==='1',NIV_VUE=PQ.get('niveau')||'fleur';
+function alveole(x,y,r){let d='';for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6;d+=(k?'L':'M')+(x+r*Math.cos(a)).toFixed(1)+' '+(y+r*Math.sin(a)).toFixed(1)}return d+'Z'}
+function niveauVisuel(g,t,n,fac,x,y,s){const c=FAC[fac].col,m=Math.abs(n),b=el('g',{class:'niveau'},g);let pleins='',vides='';
+  if(NIV_VUE==='arc'){const R=s*1.5;for(let k=0;k<7;k++){const a0=Math.PI*(.95+k*.157),a1=a0+.12;
+      const p=`M${(x+R*Math.cos(a0)).toFixed(1)} ${(y+R*Math.sin(a0)).toFixed(1)}A${R.toFixed(1)} ${R.toFixed(1)} 0 0 1 ${(x+R*Math.cos(a1)).toFixed(1)} ${(y+R*Math.sin(a1)).toFixed(1)}`;
+      if(k<m)pleins+=p;else vides+=p}
+    if(vides)el('path',{d:vides,class:'niv-vide-arc','stroke-width':(s*.45).toFixed(1)},b);
+    if(pleins)el('path',{d:pleins,class:'niv-plein-arc',stroke:c,'stroke-width':(s*.45).toFixed(1)},b);return}
+  const r=s*.36;let C;
+  if(NIV_VUE==='rang'){C=[];for(let k=0;k<m;k++)C.push([x+(k-(m-1)/2)*r*1.8,y])}
+  else{const h=r*1.75;C=[[x,y]];for(let k=0;k<6;k++){const a=-Math.PI/2+Math.PI/3*k;C.push([x+h*Math.cos(a),y+h*Math.sin(a)])}}
+  C.forEach((q,k)=>{const d=alveole(q[0],q[1],r*.94);if(k<m)pleins+=d;else vides+=d});
+  if(vides)el('path',{d:vides,class:'niv-vide'},b);
+  el('path',{d:pleins,class:'niv-plein',fill:c},b)}
 function sceau(t,o){if(t.sc){t.sc.remove();t.sc=null}if(t.i===S.ici)return;   /* sur la tuile de la figurine, c'est elle qui fait le sceau */
   const s0=Math.max(12,Math.min(28,t.r*.24)),y0=t.c[1]-Math.min(46,t.r*.42)-s0*1.25;
   if(t.mort){const g=el('g',{class:'sceau ombre'},G.sceaux);puce(g,'Ombre',t.c[0],t.c[1],Math.max(14,Math.min(34,t.r*.3)));t.sc=g;return}
   if(o==null||o<0){/* libre : au niveau 0, neutre avec ses deux factions possibles ; sinon la seule faction vers laquelle elle penche, et son niveau */
     const s=s0*.8,n=S.niv?S.niv[t.i]||0:0,g=el('g',{class:'sceau neutre'},G.sceaux);
+    if(!SIGLES){if(!n){puce(g,t.choix[0],t.c[0]-s*.75,y0,s*.55,'nu');puce(g,t.choix[1],t.c[0]+s*.75,y0,s*.55,'nu')}
+      else niveauVisuel(g,t,n,t.choix[n>0?0:1],t.c[0],y0,Math.max(s0*1.1,t.r*.32));t.sc=g;return}
     if(!n){puce(g,t.choix[0],t.c[0]-s*1.05,y0,s);puce(g,t.choix[1],t.c[0]+s*1.05,y0,s)}
     else puce(g,t.choix[n>0?0:1],t.c[0],y0,s*1.15,'penche');
     if(n){const cn=FAC[t.choix[n>0?0:1]].col,s=s0*1.05,bx=t.c[0],by=t.c[1]+Math.min(46,t.r*.42)+s*1.3,b=el('g',{class:'niveau'},g);
@@ -391,6 +411,9 @@ function sceau(t,o){if(t.sc){t.sc.remove();t.sc=null}if(t.i===S.ici)return;   /*
      se lit au cadre de la tuile, à l'anneau de sa couleur autour du sceau, et au liseré de ses groupes */
   const s=s0,x=t.c[0],y=y0,kr=S.joueurs[o].k,ajout=!estDepart(t,o),fz=facZone(t,o);
   const g=el('g',{class:'sceau'+(ajout?' ajout':'')+(o===0?' mien':'')},G.sceaux);
+  if(!SIGLES){if(fz==='Neutre'){puce(g,t.choix[0],x-s*.7,y,s*.5,'nu');puce(g,t.choix[1],x+s*.7,y,s*.5,'nu')}
+    else if(ajout&&o===0)el('circle',{cx:x.toFixed(0),cy:y.toFixed(0),r:(s*.5).toFixed(1),class:'sceau-anneau'},g); // vos ajouts : petit anneau d'or
+    t.sc=g;return}
   if(fz==='Neutre'){puce(g,t.choix[0],x-s*.95,y,s*.8);puce(g,t.choix[1],x+s*.95,y,s*.8)}
   else{el('circle',{cx:x.toFixed(0),cy:y.toFixed(0),r:(s*1.32).toFixed(1),class:'sceau-royaume',stroke:FAC[kr].col},g);
     if(ajout&&o===0)el('circle',{cx:x.toFixed(0),cy:y.toFixed(0),r:(s*1.62).toFixed(1),class:'sceau-anneau'},g);
@@ -450,7 +473,8 @@ function dessinerEffet(E,g,trace,cal,px,voileFait,pile){const C=E.canaux,c=E.cou
     el('path',Object.assign({d:trace,class:'synergie fil',stroke:clair,'stroke-width':Math.max(9,4*px).toFixed(1)},pointille),cal);
     if(C.contour.etincelles&&0)el('path',{d:trace,class:'synergie etincelle','stroke-width':Math.max(6,3*px).toFixed(1),'stroke-dasharray':`${(5*px).toFixed(0)} ${(40*px).toFixed(0)}`},cal)}
   const LS=new URLSearchParams(location.search).get('liens')||'perles';   // 28 nov. : choix « 2 » (perles sur les joints) ; « les lignes, on les utilisera dans une prochaine phase » : rayons gardés en réserve (?liens=rayons)
-  if(C.rayons&&LS==='perles'){g.m.forEach(i=>{for(const v of T[i].v)if(v>i&&dans.has(v)){const a=ARETES.find(e=>(e.a===i&&e.b===v)||(e.a===v&&e.b===i));if(!a)continue;
+  // 28 nov. soir (« mets les perles visibles plus bas dans le zoom ») : les perles n'apparaissent qu'en vue rapprochée (moins de 3 unités par pixel)
+  if(C.rayons&&LS==='perles'&&px<3){g.m.forEach(i=>{for(const v of T[i].v)if(v>i&&dans.has(v)){const a=ARETES.find(e=>(e.a===i&&e.b===v)||(e.a===v&&e.b===i));if(!a)continue;
       const mx=(a.p1[0]+a.p2[0])/2,my=(a.p1[1]+a.p2[1])/2,rr=Math.max(14,7*px);
       el('circle',{cx:mx.toFixed(0),cy:my.toFixed(0),r:(rr*1.8).toFixed(1),fill:c,class:'synergie perle-halo'},cal);
       el('circle',{cx:mx.toFixed(0),cy:my.toFixed(0),r:rr.toFixed(1),fill:clair,stroke:c,class:'synergie noeud'},cal)}})}
