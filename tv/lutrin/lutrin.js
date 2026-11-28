@@ -127,7 +127,7 @@ function dessiner(){
       t.icone=el('path',{d:tp(ICONE[t.info[1]]||ICONE.RES,s,t.c[0],t.c[1]),class:'icone libre',style:`stroke-width:${(s*.13).toFixed(1)}`},G.icones)}
     else el('path',{d:fissure(t),class:'fissure'},G.icones);
     // vue rapprochée : le nom de la zone sous son icône
-    if(!t.mort&&t.r>100){const fs=Math.min(30,t.r*.15);el('text',{class:'nom-zone',x:t.c[0].toFixed(0),y:(t.c[1]+t.r*.72).toFixed(0),'font-size':fs.toFixed(1)},G.details).textContent=t.info[0]}});
+    if(!t.mort&&t.r>100){const f0=Math.min(30,t.r*.15),fs=Math.max(f0*.72,Math.min(f0,1.7*t.r/(.5*t.info[0].length)));/* boucle 5 : un nom long rapetisse pour tenir dans sa tuile */el('text',{class:'nom-zone',x:t.c[0].toFixed(0),y:(t.c[1]+t.r*.72).toFixed(0),'font-size':fs.toFixed(1)},G.details).textContent=t.info[0]}});
   // les plombs : un seul tracé pour tout le vitrail, bien plus léger qu'un polygone par tuile
   let dP='';ARETES.forEach(a=>{dP+=`M${a.p1[0].toFixed(0)} ${a.p1[1].toFixed(0)}L${a.p2[0].toFixed(0)} ${a.p2[1].toFixed(0)}`});
   let dB='';const vu=new Set(ARETES.map(a=>a.a<a.b?a.a+'_'+a.b:a.b+'_'+a.a));
@@ -259,6 +259,7 @@ function appliquer(){borner(cam);
 /* boucle de fluidité 2 (28 nov.) : un vol de caméra ne redessine le plateau qu'une fois, au départ, sur une vue qui couvre
    le départ et l'arrivée (avant : jusqu'à cinq fois en route, d'où « tout voir » saccadé), puis une fois net à l'arrivée. */
 function viserCam(cx,cy,w){cible.cx=cx;cible.cy=cy;cible.w=w;borner(cible);cible.actif=true;elan.vx=elan.vy=0;
+  cible.t0=0;cible.a={cx:cam.cx,cy:cam.cy,w:cam.w};
   if(!rendu.w)return;const r=pxH/pxW,h0=cam.w*r,h1=cible.w*r,
     x0=Math.min(cam.cx-cam.w/2,cible.cx-cible.w/2),x1=Math.max(cam.cx+cam.w/2,cible.cx+cible.w/2),
     y0=Math.min(cam.cy-h0/2,cible.cy-h1/2),y1=Math.max(cam.cy+h0/2,cible.cy+h1/2),
@@ -266,8 +267,13 @@ function viserCam(cx,cy,w){cible.cx=cx;cible.cy=cy;cible.w=w;borner(cible);cible
   if(u.w>rendu.w*1.02||Math.abs(u.cx-rendu.cx)>rendu.w*.25||Math.abs(u.cy-rendu.cy)>rendu.w*r*.25){vol=true;fixer(u);appliquer()}}
 const elan={vx:0,vy:0};
 function boucle(){
-  if(cible.actif){const k=.16;cam.cx+=(cible.cx-cam.cx)*k;cam.cy+=(cible.cy-cam.cy)*k;cam.w*=Math.pow(cible.w/cam.w,k);
-    if(Math.abs(cible.cx-cam.cx)<1&&Math.abs(cible.cy-cam.cy)<1&&Math.abs(cible.w/cam.w-1)<.002){cam.cx=cible.cx;cam.cy=cible.cy;cam.w=cible.w;cible.actif=false}appliquer()}
+  if(cible.actif){
+    /* boucle 5 (28 nov.) : un vol dure toujours 0,5 s, quelle que soit la cadence de l'écran (avant : 16 % du chemin par image,
+       donc un vol deux fois plus long et haché sur une télé qui affiche moins d'images) ; départ vif, arrivée douce */
+    if(!cible.t0)cible.t0=performance.now(); // l'horloge part à la première image : le dessin du départ ne fait pas sauter le vol
+    const p=Math.min(1,(performance.now()-cible.t0)/500),e=1-Math.pow(1-p,3),a=cible.a;
+    cam.cx=a.cx+(cible.cx-a.cx)*e;cam.cy=a.cy+(cible.cy-a.cy)*e;cam.w=a.w*Math.pow(cible.w/a.w,e);
+    if(p>=1){cam.cx=cible.cx;cam.cy=cible.cy;cam.w=cible.w;cible.actif=false}appliquer()}
   else if(Math.abs(elan.vx)+Math.abs(elan.vy)>.02&&!doigts.size){const u=cam.w/pxW;cam.cx-=elan.vx*16*u;cam.cy-=elan.vy*16*u;elan.vx*=.92;elan.vy*=.92;appliquer()}
   manette();requestAnimationFrame(boucle)}
 function ecranVersMonde(x,y){const r=vue.getBoundingClientRect(),h=cam.w*pxH/pxW;return[cam.cx-cam.w/2+(x-r.left)/r.width*cam.w,cam.cy-h/2+(y-r.top)/r.height*h]}
