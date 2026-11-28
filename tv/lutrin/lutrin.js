@@ -117,7 +117,7 @@ function dessiner(){
   G.verres=el('g',{},svg);G.plomb=el('g',{},svg);G.plaques=el('g',{class:'plaques'},svg);G.plat=el('g',{class:'plat'},svg);
   G.icones=el('g',{class:'icones'},svg);G.fleurs=el('g',{},svg);G.sceaux=el('g',{},svg);G.details=el('g',{class:'details'},svg);
   // ce qui bouge ou s'anime va sur un calque à part : le vitrail (des centaines de tuiles) n'est plus redessiné à chaque image
-  G.liens=el('g',{},calque);
+  G.acces=el('g',{class:'acces'},calque);G.liens=el('g',{},calque);
   // boucle 3 (28 nov.) : ce qui s'anime en continu (curseur, flots, étincelles, figurine) a son propre calque, pour ne plus
   // redessiner les remparts et les effets de groupe à chaque image
   G.flots=el('g',{},vif);G.curseur=el('g',{},vif);G.etin=el('g',{},vif);G.figure=el('g',{},vif);G.figs=el('g',{class:'figs'},vif);
@@ -322,7 +322,7 @@ vue.addEventListener('dblclick',e=>e.preventDefault());
 /* pour le test (28 nov.) : « toutes les zones niveau 3, + ou − au hasard », puis « une zone sur 6 » au niveau 0 (neutre) */
 const tirerNiv=t=>t.mort?0:Math.random()<1/6?0:(Math.random()<.5?3:-3);
 function facZone(t,o){const n=S.niv?S.niv[t.i]||0:0;if(n>0)return t.choix[0];if(n<0)return t.choix[1];return 'Neutre'}   // prise ou non, la faction de la zone ne change pas
-function majTout(){T.forEach(t=>majTuile(t.i));majLiens(true);majCurseur();majBarre();majFiche();window.LUTRIN_FIGS&&LUTRIN_FIGS()}
+function majTout(){T.forEach(t=>majTuile(t.i));majAcces();majLiens(true);majCurseur();majBarre();majFiche();window.LUTRIN_FIGS&&LUTRIN_FIGS()}
 /* 28 nov. (« les derniers niveaux de zoom, le plus petit et le plus grand, ont un layout différent. Au niveau maximum on garde ça plat
    et on veut voir le statut des royaumes. Au plus petit, voir les mini figurines et plus de détails sur les états des zones ») :
    de loin, chaque tuile prise est un aplat à la couleur du royaume qui la tient ; de près, un pion du royaume et le nom de la zone. */
@@ -498,7 +498,7 @@ function dessinerEffet(E,g,trace,cal,px,voileFait,pile){const C=E.canaux,c=E.cou
   if(LS!=='rayons'){const e=el('g',{transform:`translate(0 ${(r*1.75).toFixed(0)})`},m);el('rect',{x:(-r*1.6).toFixed(0),y:(-r*.42).toFixed(0),width:(r*3.2).toFixed(0),height:(r*.8).toFixed(0),rx:(r*.4).toFixed(0),fill:mix(c,'#1a0c04',.4),class:'bonus-fond'},e);
     el('text',{class:'bonus-txt','font-size':(r*.46).toFixed(0),y:(r*.16).toFixed(0)},e).textContent='Synergie'}}
 function majCurseur(){G.curseur.innerHTML='';if(S.sel<0)return;const t=T[S.sel],j=S.joueurs[S.tour];
-  if(!S.fini&&j&&!j.ia&&S.own[S.sel]===-1)el('polygon',{points:pts(t.p),class:'apercu',fill:couleurPlaque(facZone(t,S.tour))},G.curseur);
+  if(!S.fini&&j&&!j.ia&&accessible(S.sel,S.tour))el('polygon',{points:pts(t.p),class:'apercu',fill:couleurPlaque(facZone(t,S.tour))},G.curseur);
   el('polygon',{points:pts(t.p),class:'curseur halo'},G.curseur);el('polygon',{points:pts(t.p),class:'curseur'},G.curseur)}
 const compte=n=>{let c=0;for(const o of S.own)if(o===n)c++;return c};
 function majBarre(){
@@ -520,9 +520,10 @@ function majFiche(){
       :`${fz==='Neutre'?`Neutre · + ${sigleSVG(ca)}${FAC[ca].nom} · − ${sigleSVG(cb)}${FAC[cb].nom}`:sigleSVG(fz)+FAC[fz].nom+niv} · royaume : ${o===0?'à vous':sigleSVG(roy)+FAC[roy].nom}${estDepart(T[S.sel],o)?'':' · tuile ajoutée'}`;
     const ici=S.sel===S.ici?' · <span class="ici-txt">'+(S.iciVrai?'vous étiez ici':'vous êtes ici')+'</span>':'';
     h=`<div class="nom">${t.mort?'Zone d\'ombre (l\'Ombre)':inf[0]}</div><div class="quoi">${TYPES[inf[1]]||''}${inf[2]&&!t.mort?' · '+inf[2]:''}</div><div class="etat">${etat}${ici}</div>`}
+  if(S.sel>=0&&monTour&&S.own[S.sel]===-1&&!T[S.sel].mort&&!accessible(S.sel,S.tour))h=h.replace('<div class="etat">','<div class="etat"><span class="hors">Ne touche aucune de vos tuiles</span> · ');
   const allable=S.sel>=0&&!T[S.sel].mort&&S.joueurs.length;
-  const peut=monTour&&S.sel>=0&&S.own[S.sel]===-1;
-  h+=`<div class="actions"><button class="btn principal" id="b-prendre" ${peut?'':'disabled'}><span class="tch">A</span>${monTour?'Prendre cette tuile':'Patientez…'}</button>
+  const peut=monTour&&S.sel>=0&&accessible(S.sel,S.tour),loinDeVous=monTour&&S.sel>=0&&S.own[S.sel]===-1&&!T[S.sel].mort&&!peut;
+  h+=`<div class="actions"><button class="btn principal" id="b-prendre" ${peut?'':'disabled'}><span class="tch">A</span>${loinDeVous?'Hors de portée':monTour?'Prendre cette tuile':'Patientez…'}</button>
     <div class="ligne"><button class="btn petit aller" id="b-aller" ${allable?'':'disabled'} aria-label="Se téléporter dans la zone"><span class="tch">Y</span>✧ Y aller</button><button class="btn petit" id="b-menu" aria-label="Nouvelle partie"><span class="tch">≡</span>↻</button>
     <button class="btn petit" id="b-son" aria-label="Son">${S.son?'♪':'♪̸'}</button></div></div>`;
   f.innerHTML=h;
@@ -536,9 +537,19 @@ function viser(i,doux){if(i===S.sel)return;S.sel=i;majCurseur();majFiche();if(!d
 function toucher(i,x,y){if(S.fini)return;const j=S.joueurs[S.tour],t=T[i];
   // vue de loin : un toucher rapproche d'abord la tuile, pour bien la voir
   if(t.r/(cam.w/pxW)<9){viser(i);viserCam(t.c[0],t.c[1],Math.min(cam.w,3200));return}
-  if(i===S.sel&&j&&!j.ia&&S.own[i]===-1){prendreSel();return}
+  if(i===S.sel&&j&&!j.ia&&accessible(i,S.tour)){prendreSel();return}
   viser(i)}
-function prendreSel(){const j=S.joueurs[S.tour];if(S.fini||!j||j.ia||S.sel<0||S.own[S.sel]!==-1)return;prendre(S.sel,S.tour)}
+/* Règle 1 (28 nov. soir, utilisateur : « on ne prend que les tuiles collées aux nôtres ; je veux bien voir ces tuiles sur la carte ;
+   les inaccessibles devraient être grisées ») : une faction ne prend qu'une tuile libre qui touche une tuile de son royaume.
+   Toutes les factions, rivales comprises. Qui n'a aucune tuile accessible passe son tour ; si personne ne peut jouer, la partie finit. */
+const accessible=(i,n)=>S.own[i]===-1&&!T[i].mort&&T[i].v.some(v=>S.own[v]===n);
+const peutJouer=n=>T.some(t=>accessible(t.i,n));
+const humain=()=>{const k=S.joueurs.findIndex(j=>!j.ia);return k<0?0:k};
+function majAcces(){if(!G.acces)return;G.acces.innerHTML='';if(S.fini||!S.joueurs.length)return;const n=humain();let ok='',gris='';
+  for(const t of T){if(S.own[t.i]!==-1||t.mort)continue;const d='M'+t.p.map(q=>q[0].toFixed(0)+' '+q[1].toFixed(0)).join('L')+'Z';if(accessible(t.i,n))ok+=d;else gris+=d}
+  if(gris)el('path',{d:gris,class:'inaccessible'},G.acces);
+  if(ok){const c=FAC[S.joueurs[n].k].col;el('path',{d:ok,class:'accessible-halo',stroke:c},G.acces);el('path',{d:ok,class:'accessible',stroke:mix(c,'#ffffff',.3)},G.acces)}}
+function prendreSel(){const j=S.joueurs[S.tour];if(S.fini||!j||j.ia||S.sel<0||!accessible(S.sel,S.tour))return;prendre(S.sel,S.tour)}
 function prendre(i,n){
   S.own[i]=n;const t=T[i],c=FAC[S.joueurs[n].k].col;
   // la couleur monte du centre de la tuile, comme une lumière qui s'allume
@@ -549,15 +560,16 @@ function prendre(i,n){
   etincelles(t,c);
   setTimeout(()=>{majTuile(i);majLiens()},180);
   son('prise',n);if(!S.joueurs[n].ia&&navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
-  S.tour=(S.tour+1)%S.joueurs.length;if(S.tour===0)S.tourNum++;
-  if(!S.own.some(o=>o===-1)||(S.duree&&S.tourNum>S.duree)){S.fini=true;oublier();majBarre();majFiche();setTimeout(fin,1300);return}
+  let saut=0;do{S.tour=(S.tour+1)%S.joueurs.length;if(S.tour===0)S.tourNum++;saut++}while(!peutJouer(S.tour)&&saut<=S.joueurs.length); // règle 1 : sans tuile accessible, on passe
+  majAcces();
+  if(!S.own.some(o=>o===-1)||saut>S.joueurs.length||(S.duree&&S.tourNum>S.duree)){S.fini=true;oublier();majBarre();majFiche();setTimeout(fin,1300);return}
   majBarre();majFiche();majCurseur();sauver();
   if(S.joueurs[S.tour].ia)setTimeout(jouerIA,520+Math.random()*300)}
 function etincelles(t,c){const n=Math.round(Math.min(22,6+t.r/(cam.w/pxW)));for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,d=t.r*(.6+Math.random()*1.4),s=t.r*(.05+Math.random()*.08);
   const e=el('circle',{cx:t.c[0],cy:t.c[1],r:s,fill:k%3?mix(c,'#ffffff',.6):'#fff6d8',class:'etin'},G.etin);
   e.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.2)`,opacity:0}],{duration:700+Math.random()*600,easing:'cubic-bezier(.15,.7,.3,1)'}).onfinish=()=>e.remove()}}
 function jouerIA(){if(S.fini)return;const n=S.tour,k=S.joueurs[n].k;let best=null,bs=-1e9;const mien=S.own.some(o=>o===n);
-  for(const t of T){if(S.own[t.i]!==-1)continue;let s=0;
+  for(const t of T){if(S.own[t.i]!==-1||(mien&&!accessible(t.i,n)))continue;let s=0;
     if(mien){let a=0,l=0,op=0;for(const v of t.v){const o=S.own[v];if(o===n)a++;else if(o===-1)l++;else if(o>=0&&opposees(k,S.joueurs[o].k))op++}
       if(!a)s=-5+Math.random();else s=3*a+.6*l-1.5*op}
     else s=t.v.length*.4;
@@ -569,7 +581,7 @@ const voile=document.getElementById('voile');
 function alerte(m){voile.innerHTML=`<div class="carton"><h1>Oups</h1><p>${m}</p></div>`;voile.classList.remove('cache')}
 function menu(){S.fini=true;voile.classList.remove('fin');
   const choix=(cle,val,lab,act)=>`<button class="btn${act?' choisi':''}" data-${cle}="${val}">${lab}</button>`;
-  voile.innerHTML=`<div class="carton"><h1>Le lutrin</h1><p>Chaque faction part de sa fleur. À tour de rôle, chacune prend une tuile libre. À la fin, la plus grande mosaïque gagne.</p>
+  voile.innerHTML=`<div class="carton"><h1>Le lutrin</h1><p>Chaque faction part de sa fleur. À tour de rôle, chacune prend une tuile libre qui touche son royaume. À la fin, la plus grande mosaïque gagne.</p>
   <h2>La rosace</h2><div class="rangee large">${ROSACES.map(r=>choix('r',r[0],r[1],r[0]===S.rosace)).join('')}</div>
   <h2>Votre faction</h2><div class="medaillons">${ROUE.map(k=>`<button class="medaillon${k===S.choixFac?' choisi':''}" data-f="${k}" style="--c:${FAC[k].col}">${sigleSVG(k,'sigle grand')}<b>${FAC[k].nom}</b><small>${FAC[k].dev}</small></button>`).join('')}</div>
   <div class="deux"><div><h2>Rivales</h2><div class="rangee">${[1,2,3,4].map(n=>choix('n',n,n,n===S.nbRivaux)).join('')}</div></div>
