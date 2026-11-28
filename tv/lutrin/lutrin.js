@@ -119,7 +119,7 @@ function dessiner(){
   // ce qui bouge ou s'anime va sur un calque à part : le vitrail (des centaines de tuiles) n'est plus redessiné à chaque image
   G.liens=el('g',{},calque);G.flots=el('g',{},calque);G.curseur=el('g',{},calque);G.etin=el('g',{},calque);G.figure=el('g',{},calque);
   T.forEach(t=>{
-    t.verre=el('polygon',{points:pts(t.p),'data-i':t.i,class:'verre',fill:'url(#g-creux)'},G.verres);t.plK=null;t.forme=forme(t);
+    t.verre=el('polygon',{points:pts(t.p),'data-i':t.i,class:'verre',fill:'url(#g-creux)'},G.verres);t.plK=null;t.platK=undefined;t.plat=t.pion=null;t.forme=forme(t);
     if(!t.mort){const s=Math.min(46,t.r*.42);
       t.icone=el('path',{d:tp(ICONE[t.info[1]]||ICONE.RES,s,t.c[0],t.c[1]),class:'icone libre',style:`stroke-width:${(s*.13).toFixed(1)}`},G.icones)}
     else el('path',{d:fissure(t),class:'fissure'},G.icones);
@@ -231,11 +231,11 @@ let loin=null,pres=null;
    à chaque image). Le dessin est fait une fois, un peu plus grand que l'écran (MARGE de chaque côté), puis simplement déplacé et
    agrandi par la carte graphique (transform). Il est refait net dès que le geste s'arrête, ou s'il faut montrer un bord pas encore dessiné. */
 const MARGE=.25,rendu={cx:0,cy:0,w:0};let tFixe=0;
-function fixer(){clearTimeout(tFixe);rendu.cx=cam.cx;rendu.cy=cam.cy;rendu.w=cam.w;const h=cam.w*pxH/pxW,f=1+2*MARGE,W=cam.w*f,H=h*f;
-  const vb=`${(cam.cx-W/2).toFixed(1)} ${(cam.cy-H/2).toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`;
+function fixer(v){v=v||cam;clearTimeout(tFixe);rendu.cx=v.cx;rendu.cy=v.cy;rendu.w=v.w;const h=v.w*pxH/pxW,f=1+2*MARGE,W=v.w*f,H=h*f;
+  const vb=`${(v.cx-W/2).toFixed(1)} ${(v.cy-H/2).toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`;
   for(const s_ of [svg,calque]){s_.setAttribute('viewBox',vb);s_.style.left=(-MARGE*pxW)+'px';s_.style.top=(-MARGE*pxH)+'px';s_.style.width=(pxW*f)+'px';s_.style.height=(pxH*f)+'px';s_.style.transform=''}
-  const l=cam.w/pxW>9;if(l!==loin){loin=l;svg.classList.toggle('loin',l)}
-  const pr=cam.w/pxW<2.1;if(pr!==pres){pres=pr;svg.classList.toggle('pres',pr)}placerFigurine();if(G.liens&&S.joueurs.length)majLiens()}
+  const l=v.w/pxW>9;if(l!==loin){loin=l;svg.classList.toggle('loin',l)}
+  const pr=v.w/pxW<2.1;if(pr!==pres){pres=pr;svg.classList.toggle('pres',pr)}placerFigurine();if(G.liens&&S.joueurs.length)majLiens()}
 function appliquer(){borner(cam);
   const z=document.getElementById('zoom-niveau');if(z)z.style.setProperty('--z',((wMax()-cam.w)/(wMax()-wMin())).toFixed(3));
   if(!rendu.w){fixer();return}
@@ -243,10 +243,18 @@ function appliquer(){borner(cam);
   const tx=MARGE*pxW+((rendu.cx-rendu.w*f/2)-(cam.cx-cam.w/2))*k,ty=MARGE*pxH+((rendu.cy-hr*f/2)-(cam.cy-hc/2))*k;
   const x0=-MARGE*pxW+tx,y0=-MARGE*pxH+ty;
   // un bord non dessiné deviendrait visible, ou le zoom a trop changé (flou) : on redessine tout de suite
-  if(x0>0||y0>0||x0+s*pxW*f<pxW||y0+s*pxH*f<pxH||s<.55||s>1.9){fixer();return}
+  // en vol (bouton « tout voir », « ici »…), on accepte un dessin un peu flou plutôt que de tout redessiner en route
+  if(x0>0||y0>0||x0+s*pxW*f<pxW||y0+s*pxH*f<pxH||(!cible.actif&&(s<.55||s>1.9))||s>2.5){fixer();return}
   const tr=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;svg.style.transform=tr;calque.style.transform=tr;
   clearTimeout(tFixe);tFixe=setTimeout(()=>{if(!doigts.size&&!cible.actif)fixer();else tFixe=setTimeout(fixer,160)},140)}
-function viserCam(cx,cy,w){cible.cx=cx;cible.cy=cy;cible.w=w;borner(cible);cible.actif=true;elan.vx=elan.vy=0}
+/* boucle de fluidité 2 (28 nov.) : un vol de caméra ne redessine le plateau qu'une fois, au départ, sur une vue qui couvre
+   le départ et l'arrivée (avant : jusqu'à cinq fois en route, d'où « tout voir » saccadé), puis une fois net à l'arrivée. */
+function viserCam(cx,cy,w){cible.cx=cx;cible.cy=cy;cible.w=w;borner(cible);cible.actif=true;elan.vx=elan.vy=0;
+  if(!rendu.w)return;const r=pxH/pxW,h0=cam.w*r,h1=cible.w*r,
+    x0=Math.min(cam.cx-cam.w/2,cible.cx-cible.w/2),x1=Math.max(cam.cx+cam.w/2,cible.cx+cible.w/2),
+    y0=Math.min(cam.cy-h0/2,cible.cy-h1/2),y1=Math.max(cam.cy+h0/2,cible.cy+h1/2),
+    u={cx:(x0+x1)/2,cy:(y0+y1)/2,w:Math.max(x1-x0,(y1-y0)/r)};
+  if(u.w>rendu.w*1.02||Math.abs(u.cx-rendu.cx)>rendu.w*.25||Math.abs(u.cy-rendu.cy)>rendu.w*r*.25){fixer(u);appliquer()}}
 const elan={vx:0,vy:0};
 function boucle(){
   if(cible.actif){const k=.16;cam.cx+=(cible.cx-cam.cx)*k;cam.cy+=(cible.cy-cam.cy)*k;cam.w*=Math.pow(cible.w/cam.w,k);
@@ -401,15 +409,17 @@ const EFFETS=[
    de caméra), et les effets ne pulsent plus en continu (repeindre sans cesse de grandes surfaces coûtait cher sur le Pixel) ;
    une synergie qui naît ou grandit jette un éclat bref à la place. */
 let liensCle='',tailles=new Map();
-function majLiens(force){const px=(rendu.w||cam.w)/pxW,cle=S.own.join(',')+'|'+(S.niv||[]).join('')+'|'+Math.round(Math.log2(px)*2)+'|'+S.ici;
+function majLiens(force){const px=(rendu.w||cam.w)/pxW,cle=(loin?'L':'')+S.own.join(',')+'|'+(S.niv||[]).join('')+'|'+Math.round(Math.log2(px)*2)+'|'+S.ici;
   if(!force&&cle===liensCle)return;liensCle=cle;G.liens.innerHTML='';
   /* le royaume : sa limite est tracée comme un rempart (trait sombre, trait à sa couleur, filet clair), lisible à tous les zooms
      (28 nov., « ajoute une meilleure visibilité de la limite du royaume ») */
   const R=groupes(),tr=contour(R,1);
   for(const k in tr){const c=FAC[S.joueurs[R[k].n].k].col;
     el('path',{d:tr[k],class:'royaume-ombre','stroke-width':Math.max(16,7*px).toFixed(1)},G.liens);
-    el('path',{d:tr[k],class:'royaume-trait',stroke:c,'stroke-width':Math.max(10,4.5*px).toFixed(1)},G.liens);
-    el('path',{d:tr[k],class:'royaume-filet',stroke:mix(c,'#ffffff',.7),'stroke-width':Math.max(3,1.4*px).toFixed(1)},G.liens)}
+    // boucle 2 : créneaux (tirets) pour ne pas se confondre avec le contour plein de la synergie
+    const w=Math.max(10,4.5*px);el('path',{d:tr[k],class:'royaume-trait',stroke:c,'stroke-width':w.toFixed(1),'stroke-dasharray':`${(w*1.7).toFixed(0)} ${(w*1.1).toFixed(0)}`},G.liens)}
+  // de loin, on garde le plateau plat et lisible (statut des royaumes) : pas d'effets de groupe
+  if(loin)return;
   const pile=new Map(),voileFait=new Set();
   [...EFFETS].sort((a,b)=>b.rang-a.rang).forEach(E=>{const L=groupes(E.cle),ts=contour(L,E.min),cal=el('g',{class:'effet effet-'+E.id},G.liens);
     for(const k in ts)dessinerEffet(E,L[k],ts[k],cal,px,voileFait,pile)})}
@@ -436,8 +446,11 @@ function dessinerEffet(E,g,trace,cal,px,voileFait,pile){const C=E.canaux,c=E.cou
   // médaillon : sur la tuile la plus centrale du groupe, empilé au-dessus des médaillons d'autres effets sur la même tuile
   let x=0,y=0;g.m.forEach(i=>{x+=T[i].c[0];y+=T[i].c[1]});x/=g.m.length;y/=g.m.length;
   let b=g.m[0],bd=1e18;g.m.forEach(i=>{if(i===S.ici)return;const d=(T[i].c[0]-x)**2+(T[i].c[1]-y)**2;if(d<bd){bd=d;b=i}});
-  const t=T[b],r=Math.max(Math.min(70,t.r*.5),22*px),n=pile.get(b)||0;pile.set(b,n+1);   // au moins 44 px à l'écran
-  const m=el('g',{class:'bonus',transform:`translate(${t.c[0].toFixed(0)} ${(t.c[1]+t.r*.15-n*r*2.3).toFixed(0)})`},cal);
+  const t=T[b],r=Math.max(Math.min(70,t.r*.5),22*px);   // au moins 44 px à l'écran
+  // boucle 2 : un médaillon ne recouvre jamais un autre (effets d'un même groupe ou groupes voisins) : on l'empile au-dessus
+  let mx=t.c[0],my=t.c[1]+t.r*.15;const MED=pile.get('m')||[];pile.set('m',MED);
+  for(let k=0;k<12&&MED.some(q=>Math.abs(q[0]-mx)<(q[2]+r)*1.7&&Math.abs(q[1]-my)<(q[2]+r)*1.25);k++)my-=r*2.6;MED.push([mx,my,r]);
+  const m=el('g',{class:'bonus',transform:`translate(${mx.toFixed(0)} ${my.toFixed(0)})`},cal);
   el('circle',{r:(r*1.25).toFixed(1),fill:c,class:'bonus-aura'},m);
   el('circle',{r:r.toFixed(1),fill:mix(c,'#1a0c04',.3),class:'bonus-fond'},m);
   const k=E.sigle(g.n),G2=SIGLE[k]||{},sc_=`translate(0 ${(-r*.28).toFixed(1)}) scale(${(r*.42).toFixed(2)})`;
