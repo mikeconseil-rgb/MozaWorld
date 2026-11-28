@@ -46,8 +46,9 @@ button{font:inherit;color:inherit}
   background:repeating-linear-gradient(93deg,transparent 0 11px,#1f0f0633 11px 13px,transparent 13px 29px,#00000026 29px 30px),
     radial-gradient(ellipse 80% 70% at 50% 40%,#4a2a14 0%,#3a2010 55%,#24120a 100%)}
 #vue::after{content:"";position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 40px #2a1306;pointer-events:none}
-#plateau,#calque{position:absolute;display:block;transform-origin:0 0;will-change:transform;touch-action:none}
-#calque{pointer-events:none}
+#plateau,#calque,#vif{position:absolute;display:block;transform-origin:0 0;will-change:transform;touch-action:none}
+#calque,#vif{pointer-events:none}
+#vif{will-change:auto}
 #rebord{position:absolute;left:-2%;right:-2%;bottom:-18px;height:20px;border-radius:0 0 10px 10px;transform:translateZ(14px) rotateX(-60deg);transform-origin:top;
   background:linear-gradient(#6b3f1d,#2e180a);box-shadow:0 14px 24px #000a}
 
@@ -84,7 +85,7 @@ svg.loin .plomb{stroke-width:18}
 .apercu{pointer-events:none;opacity:.45;animation:apercu 1.4s ease-in-out infinite}
 @keyframes apercu{50%{opacity:.7}}
 .poussiere{fill:#fff4cf;pointer-events:none;filter:blur(1.5px)}
-.curseur{fill:none;stroke:var(--or);stroke-width:6;stroke-dasharray:18 10;pointer-events:none;animation:fourmis 1.2s linear infinite}
+.curseur{fill:none;stroke:var(--or);stroke-width:6;stroke-dasharray:18 10;pointer-events:none} /* boucle 3 : tirets fixes (la marche des fourmis faisait redessiner le calque à chaque image) */
 .curseur.halo{stroke:#fff1c4;stroke-width:16;stroke-dasharray:none;opacity:.35;animation:pouls 1.6s ease-in-out infinite;filter:none}
 @keyframes fourmis{to{stroke-dashoffset:-28}}
 .flot{pointer-events:none;transform-box:fill-box;transform-origin:center}
@@ -170,7 +171,7 @@ body.manette .btn .tch{display:inline-block}
 
 /* ---------- figurine : vous étiez ici ---------- */
 .ici-halo{fill:#fff1c4;fill-opacity:.16;stroke:#ffe6a6;stroke-width:26;stroke-opacity:.3;pointer-events:none;animation:none}
-.ici-bord{fill:none;stroke:#fff6dc;stroke-width:5;stroke-dasharray:22 12;pointer-events:none;animation:fourmis 1.6s linear infinite}
+.ici-bord{fill:none;stroke:#fff6dc;stroke-width:5;stroke-dasharray:22 12;pointer-events:none}
 .figurine{pointer-events:none}
 .figurine *{stroke-linejoin:round;stroke-linecap:round}
 .fig-bob{animation:figBob 2.6s ease-in-out infinite}
@@ -280,3 +281,8 @@ svg.pres .details{display:inline}
 .royaume-ombre{stroke-linecap:round}
 .royaume-trait{stroke-linecap:butt}
 .royaume-ombre{stroke:#0b0502;opacity:.75}
+
+/* essai des mini figurines 3D (28 nov., ?figurines=1..4) : la figurine « moi » remplace le jeton ; rien dans la vue la plus large */
+.figurines-essai .figurine{display:none}
+svg.loin ~ #vif .figs{display:none}
+.figs{pointer-events:none}
