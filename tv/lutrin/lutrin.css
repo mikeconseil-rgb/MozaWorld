@@ -299,3 +299,11 @@ svg.loin ~ #vif .figs{display:none}
 .niv-plein-arc{fill:none;stroke-linecap:round}
 .niv-vide-arc{fill:none;stroke:#0b0502;stroke-opacity:.6;stroke-linecap:round}
 .nu .sceau-gemme{stroke-width:1.6}
+
+/* règle 1 (28 nov. soir) : tuiles accessibles bien visibles, inaccessibles grisées */
+.inaccessible{fill:#6b6660;fill-opacity:.5;pointer-events:none}
+.accessible-halo{fill:none;stroke-width:16;stroke-opacity:.55;stroke-linejoin:round;pointer-events:none}
+.accessible{fill:#ffe7b0;fill-opacity:.16;stroke-width:5;stroke-linejoin:round;pointer-events:none}
+svg.loin ~ #calque .accessible-halo{stroke-width:40}
+svg.loin ~ #calque .accessible{stroke-width:12}
+.hors{color:#e9a37a}
