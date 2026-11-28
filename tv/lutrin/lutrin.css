@@ -292,3 +292,10 @@ svg.pres .details{display:inline}
 .figurines-essai .figurine{display:none}
 svg.loin ~ #vif .figs{display:none}
 .figs{pointer-events:none}
+
+/* niveau en alvéoles (28 nov. soir) et zones neutres en deux gemmes nues */
+.niv-plein{stroke:#fff6dc;stroke-width:1.6;stroke-linejoin:round}
+.niv-vide{fill:#0b0502;fill-opacity:.55;stroke:#e8d6a8;stroke-opacity:.45;stroke-width:1.2;stroke-linejoin:round}
+.niv-plein-arc{fill:none;stroke-linecap:round}
+.niv-vide-arc{fill:none;stroke:#0b0502;stroke-opacity:.6;stroke-linecap:round}
+.nu .sceau-gemme{stroke-width:1.6}
