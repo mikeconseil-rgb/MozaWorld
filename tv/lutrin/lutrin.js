@@ -399,7 +399,7 @@ function dessinerEffet(E,g,trace,cal,px,voileFait,pile){const C=E.canaux,c=E.cou
     el('path',Object.assign({d:trace,class:'synergie halo',stroke:c,'stroke-width':w([46,20]).toFixed(1)},pointille),cal);
     el('path',Object.assign({d:trace,class:'synergie fil',stroke:clair,'stroke-width':Math.max(9,4*px).toFixed(1)},pointille),cal);
     if(C.contour.etincelles)el('path',{d:trace,class:'synergie etincelle','stroke-width':Math.max(6,3*px).toFixed(1),'stroke-dasharray':`${(5*px).toFixed(0)} ${(40*px).toFixed(0)}`},cal)}
-  const LS=new URLSearchParams(location.search).get('liens')||'aucun';   // 28 nov. : « je comprends mal le système de lignes » ; 3 essais (aucun, perles, rayons), ?liens= pour comparer
+  const LS=new URLSearchParams(location.search).get('liens')||'perles';   // 28 nov. : choix « 2 » (perles sur les joints) ; « les lignes, on les utilisera dans une prochaine phase » : rayons gardés en réserve (?liens=rayons)
   if(C.rayons&&LS==='perles'){g.m.forEach(i=>{for(const v of T[i].v)if(v>i&&dans.has(v)){const a=ARETES.find(e=>(e.a===i&&e.b===v)||(e.a===v&&e.b===i));if(!a)continue;
       const mx=(a.p1[0]+a.p2[0])/2,my=(a.p1[1]+a.p2[1])/2,rr=Math.max(14,7*px);
       el('circle',{cx:mx.toFixed(0),cy:my.toFixed(0),r:(rr*1.8).toFixed(1),fill:c,class:'synergie perle-halo'},cal);
