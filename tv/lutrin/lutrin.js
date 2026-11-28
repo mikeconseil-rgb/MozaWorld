@@ -250,7 +250,10 @@ function appliquer(){borner(cam);
   const x0=-MARGE*pxW+tx,y0=-MARGE*pxH+ty;
   // un bord non dessiné deviendrait visible, ou le zoom a trop changé (flou) : on redessine tout de suite
   // en vol (bouton « tout voir », « ici »…), on accepte un dessin un peu flou plutôt que de tout redessiner en route
-  if(x0>0||y0>0||x0+s*pxW*f<pxW||y0+s*pxH*f<pxH||(!cible.actif&&(s<.55||s>1.9))||(s>2.5&&!vol)){fixer();return}
+  if(x0>0||y0>0||x0+s*pxW*f<pxW||y0+s*pxH*f<pxH||(!cible.actif&&!doigts.size&&(s<.55||s>1.9))||(doigts.size&&(s<.4||s>2.6))||(s>2.5&&!vol&&!doigts.size)){
+    // pincement qui recule : on dessine d'avance une vue 1,8 fois plus large, pour ne pas redessiner à chaque cran
+    if(doigts.size&&s<1)fixer({cx:cam.cx,cy:cam.cy,w:Math.min(wMax()*1.05,cam.w*1.8)});else fixer();if(rendu.w!==cam.w)appliquer();return}
+  // boucle 4 : pendant un pincement, on tolère une image plus floue (jusqu'à ×2,6) plutôt que de tout redessiner en plein geste
   const tr=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;svg.style.transform=tr;calque.style.transform=tr;vif.style.transform=tr;
   clearTimeout(tFixe);tFixe=setTimeout(()=>{if(!doigts.size&&!cible.actif)fixer();else tFixe=setTimeout(fixer,160)},140)}
 /* boucle de fluidité 2 (28 nov.) : un vol de caméra ne redessine le plateau qu'une fois, au départ, sur une vue qui couvre
