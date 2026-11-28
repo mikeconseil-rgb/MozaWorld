@@ -399,7 +399,12 @@ function dessinerEffet(E,g,trace,cal,px,voileFait,pile){const C=E.canaux,c=E.cou
     el('path',Object.assign({d:trace,class:'synergie halo',stroke:c,'stroke-width':w([46,20]).toFixed(1)},pointille),cal);
     el('path',Object.assign({d:trace,class:'synergie fil',stroke:clair,'stroke-width':Math.max(9,4*px).toFixed(1)},pointille),cal);
     if(C.contour.etincelles)el('path',{d:trace,class:'synergie etincelle','stroke-width':Math.max(6,3*px).toFixed(1),'stroke-dasharray':`${(5*px).toFixed(0)} ${(40*px).toFixed(0)}`},cal)}
-  if(C.rayons){let ray='';g.m.forEach(i=>{for(const v of T[i].v)if(v>i&&dans.has(v))ray+=`M${f2(T[i].c)}L${f2(T[v].c)}`});
+  const LS=new URLSearchParams(location.search).get('liens')||'aucun';   // 28 nov. : « je comprends mal le système de lignes » ; 3 essais (aucun, perles, rayons), ?liens= pour comparer
+  if(C.rayons&&LS==='perles'){g.m.forEach(i=>{for(const v of T[i].v)if(v>i&&dans.has(v)){const a=ARETES.find(e=>(e.a===i&&e.b===v)||(e.a===v&&e.b===i));if(!a)continue;
+      const mx=(a.p1[0]+a.p2[0])/2,my=(a.p1[1]+a.p2[1])/2,rr=Math.max(14,7*px);
+      el('circle',{cx:mx.toFixed(0),cy:my.toFixed(0),r:(rr*1.8).toFixed(1),fill:c,class:'synergie perle-halo'},cal);
+      el('circle',{cx:mx.toFixed(0),cy:my.toFixed(0),r:rr.toFixed(1),fill:clair,stroke:c,class:'synergie noeud'},cal)}})}
+  if(C.rayons&&LS==='rayons'){let ray='';g.m.forEach(i=>{for(const v of T[i].v)if(v>i&&dans.has(v))ray+=`M${f2(T[i].c)}L${f2(T[v].c)}`});
     el('path',{d:ray,class:'synergie rayon-halo',stroke:c,'stroke-width':Math.max(20,9*px).toFixed(1)},cal);
     el('path',{d:ray,class:'synergie rayon',stroke:clair,'stroke-width':Math.max(5,2.2*px).toFixed(1)},cal);
     g.m.forEach(i=>el('circle',{cx:T[i].c[0].toFixed(0),cy:T[i].c[1].toFixed(0),r:Math.max(9,4.5*px).toFixed(1),class:'synergie noeud',fill:clair,stroke:c},cal))}
@@ -412,7 +417,9 @@ function dessinerEffet(E,g,trace,cal,px,voileFait,pile){const C=E.canaux,c=E.cou
   el('circle',{r:r.toFixed(1),fill:mix(c,'#1a0c04',.3),class:'bonus-fond'},m);
   const k=E.sigle(g.n),G2=SIGLE[k]||{},sc_=`translate(0 ${(-r*.28).toFixed(1)}) scale(${(r*.42).toFixed(2)})`;
   if(G2.f)el('path',{d:G2.f,transform:sc_,fill:'#fff8e8'},m);if(G2.s)el('path',{d:G2.s,transform:sc_,fill:'none',stroke:'#fff8e8','stroke-width':.2,'stroke-linecap':'round'},m);
-  el('text',{class:'bonus-txt','font-size':(r*.62).toFixed(0),y:(r*.62).toFixed(0)},m).textContent='×'+g.m.length}
+  el('text',{class:'bonus-txt','font-size':(r*.62).toFixed(0),y:(r*.62).toFixed(0)},m).textContent='×'+g.m.length;
+  if(LS!=='rayons'){const e=el('g',{transform:`translate(0 ${(r*1.75).toFixed(0)})`},m);el('rect',{x:(-r*1.6).toFixed(0),y:(-r*.42).toFixed(0),width:(r*3.2).toFixed(0),height:(r*.8).toFixed(0),rx:(r*.4).toFixed(0),fill:mix(c,'#1a0c04',.4),class:'bonus-fond'},e);
+    el('text',{class:'bonus-txt','font-size':(r*.46).toFixed(0),y:(r*.16).toFixed(0)},e).textContent='Synergie'}}
 function majCurseur(){G.curseur.innerHTML='';if(S.sel<0)return;const t=T[S.sel],j=S.joueurs[S.tour];
   if(!S.fini&&j&&!j.ia&&S.own[S.sel]===-1)el('polygon',{points:pts(t.p),class:'apercu',fill:couleurPlaque(facZone(t,S.tour))},G.curseur);
   el('polygon',{points:pts(t.p),class:'curseur halo'},G.curseur);el('polygon',{points:pts(t.p),class:'curseur'},G.curseur)}
