@@ -24,7 +24,7 @@ const sans=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const cherche=(T,s)=>{s=sans(s);for(const k in T)if(s.includes(k))return T[k];return''};
 const slug=s=>sans(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
 const txt=t=>String(t||'').replace(/[«»"“”]/g,'').replace(/\s+/g,' ').trim();
-const MOTS={bonnet:'a knitted wool cap',mitre:'a tall embroidered mitre',registre:'a thick ledger book',voile:'a headscarf veil',chapka:'a fur ushanka hat',lanterne:'a lantern',fusil:'an old hunting musket',toque:'a fur-trimmed cap',couronne:'a crown',capuche:'a hood',baton:'a walking staff',livre:'a ledger book',sac:'a grain sack',cles:'a ring of keys',epee:'a sword'};
+const MOTS={bonnet:'a knitted wool cap',mitre:'a tall embroidered mitre',registre:'a closed plain leather ledger',voile:'a headscarf veil',chapka:'a fur ushanka hat',lanterne:'a lantern',fusil:'an old hunting musket',toque:'a fur-trimmed cap',couronne:'a crown',capuche:'a hood',baton:'a walking staff',livre:'a ledger book',sac:'a grain sack',cles:'a ring of keys',epee:'a sword'};
 (async()=>{
   const nav=await chromium.launch({args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await nav.newPage();
   await p.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync(path.join(racine,'tv/android/assets/three.min.js')),contentType:'application/javascript'}));
@@ -49,7 +49,8 @@ const MOTS={bonnet:'a knitted wool cap',mitre:'a tall embroidered mitre',registr
   for(const id of Object.keys(Z).sort((a,b)=>ordre(a)-ordre(b))){const z=Z[id];if(!z.nom)continue;const {biome,cult}=decor(z);
     const scene=txt(z.pal[2]||z.pal[3]||z.pal[1]||'').replace(/^.*tirée au sort\..*$/,'');
     const prompt=`Dark fantasy concept art painting, epic painterly style, dramatic cinematic lighting, wide establishing view of a place seen from a vantage point, strong depth, atmospheric perspective, rich textures, highly detailed, full-bleed illustration. `+
-      `Place: ${txt(z.nom)}, ${TYPE[id.slice(0,3)]||'a strange place'}. Setting: ${biome}${cult?', with '+cult+' architecture and motifs':''}.${scene?' Scene: '+scene:''} `+
+      /* le nom de la zone n'est donné que faute de scène : le modèle l'écrit volontiers sur une enseigne */
+      `Place: ${scene?'':txt(z.nom)+', '}${TYPE[id.slice(0,3)]||'a strange place'}. Setting: ${biome}${cult?', with '+cult+' architecture and motifs':''}.${scene?' Scene: '+scene:''} `+
       `Mood between ${txt(z.pm)} and ${txt(z.pp)}: quiet, weathered, lived-in, a few tiny figures for scale. Color palette: ${MANA[z.mana]||MANA.Pierre}. Pure full-bleed wordless image, nothing written anywhere, no title, no caption, no lettering, no signs, no border, no corner ornaments.`;
     liste.push({k:id,fichier:id,genre:'zone',nom:z.nom,zone:z.nom,rang:ordre(id),prompt})}
   const vus=new Set();let n=0;
@@ -58,7 +59,8 @@ const MOTS={bonnet:'a knitted wool cap',mitre:'a tall embroidered mitre',registr
     if(L.coiffe)det.push('wearing '+(MOTS[L.coiffe]||L.coiffe));
     if(L.barbe!=null)det.push('full beard');if(L.objet)det.push('holding '+(MOTS[L.objet]||L.objet));
     const prompt=`Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. `+
-      `Character: ${txt(q.nom)}${q.role?', '+txt(q.role):''}, an inhabitant of ${txt(z.nom)}.${det.length?' Details: '+det.join(', ')+'.':''} `+
+      /* pas de nom propre dans le prompt : le modèle l'écrit sur les livres et les objets */
+      `Character: ${q.role?txt(q.role):txt(q.nom).replace(/^[A-ZÀ-Ý]\S+,? /,'')}, an inhabitant of the place.${det.length?' Details: '+det.join(', ')+'.':''} `+
       `${cult?cult.split(' (')[0]+' costume and jewelry. ':''}Blurred background: ${biome}. Color palette: ${MANA[z.mana]||MANA.Pierre}. Pure full-bleed wordless image, nothing written anywhere, no decorative frame.`;
     /* un portrait toutes les trois images environ, tant qu'il en reste */
     liste.push({k:fichier,fichier:'portraits/'+fichier,genre:'portrait',nom:q.nom,zone:z.nom,rang:(n++)*3+1.5,prompt})}
