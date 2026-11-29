@@ -531,7 +531,7 @@ function majFiche(){
   // règle 3 : ce que la tuile visée fait dans la chaîne des bêtes
   if(S.sel>=0&&S.liens&&S.joueurs.length&&!T[S.sel].mort){const i=S.sel,n=humain(),o=S.own[i],ty=T[i].info[1],L=S.liens[n]||{},nom=k=>T[k].info[0],
       enRoute=(S.betes||[]).filter(b=>b.n===n&&b.vers===i).length,ici=(S.betes||[]).filter(b=>b.pos===i).length;let x='';
-    if(o===-1)x=accessible(i,n)?`<span class="force-ok">Force demandée ${besoinDe(i,n)}</span>${enRoute?` · ${enRoute} bête${enRoute>1?'s':''} en route`:''}`:'<span class="hors">Ne touche pas votre royaume</span>';
+    if(o===-1||(o>=0&&o!==n))x=visable(i,n)?`<span class="force-ok">Force demandée ${besoinDe(i,n)}</span>${enRoute?` · ${enRoute} bête${enRoute>1?'s':''} en route`:''}`:'<span class="hors">Ne touche pas votre royaume</span>';
     else if(o===n){if(ty==='ANT')x=`Antre : réserve ${S.stock[i]||0} sur ${COUT_BETE} pour une bête`;else if(ty==='DON')x=`Donjon : ${S.stock[i]||0} arme${(S.stock[i]||0)>1?'s':''} en réserve`;
       if(L[i]!=null)x+=(x?' · ':'')+(relie(i,L[i],humain())?`soutient ${nom(L[i])}`:`ligne coupée vers ${nom(L[i])}`);if(ici)x+=` · ${ici} bête${ici>1?'s':''} ici`}
     if(S.mode==='soutiens')x=(S.lienDe!=null?`Lien depuis ${nom(S.lienDe)} : touchez la tuile à soutenir`:'Soutiens : glissez d\'une Ressource, d\'un Antre ou d\'un Donjon vers la tuile à soutenir')+(x?' · '+x:'');
@@ -565,6 +565,9 @@ function basculerSoutiens(){const j=S.joueurs[S.tour];if(S.fini||!j||j.ia)return
    les inaccessibles devraient être grisées ») : une faction ne prend qu'une tuile libre qui touche une tuile de son royaume.
    Toutes les factions, rivales comprises. Qui n'a aucune tuile accessible passe son tour ; si personne ne peut jouer, la partie finit. */
 const accessible=(i,n)=>S.own[i]===-1&&!T[i].mort&&T[i].v.some(v=>S.own[v]===n);
+/* 29 nov. (utilisateur, « 1 ») : pour couper les lignes de ravitaillement, une bête peut aussi prendre une tuile adverse qui touche
+   votre royaume, avec la même force demandée qu'une tuile libre. */
+const visable=(i,n)=>!T[i].mort&&S.own[i]!==n&&S.own[i]>=-1&&T[i].v.some(v=>S.own[v]===n);
 /* Règle 2 (29 nov., utilisateur : « 1c » ; lignes pour « illustrer le soutien et sa direction » ; « plus de force pour prendre des
    tuiles plus fortes » ; « seules les tuiles de soutien donnent un type de soutien ») : seule une Citadelle, un Antre ou un Donjon
    de votre royaume, touchant la tuile visée, peut la prendre (force 1). Les Ressources et les Assemblées soutiennent, chacune à sa
@@ -641,8 +644,8 @@ const besoinDe=(i,n)=>{let m=0;for(const v of T[i].v)if(S.own[v]===n&&T[v].info[
 function initBetes(){S.liens=S.joueurs.map(()=>({}));S.betes=[];S.stock={};S.joueurs.forEach((j,n)=>liensAuto(n,true))}
 function lienOk(de,vers,n){if(de===vers||S.own[de]!==n||T[de].mort)return false;const a=T[de].info[1],tv=T[vers].info[1];
   if(a==='RES')return S.own[vers]===n&&(tv==='ANT'||tv==='DON');
-  if(a==='ANT')return (S.own[vers]===n&&tv==='DON')||accessible(vers,n);
-  if(a==='DON')return accessible(vers,n);
+  if(a==='ANT')return (S.own[vers]===n&&tv==='DON')||visable(vers,n);
+  if(a==='DON')return visable(vers,n);
   return false}
 function poserLien(de,vers,n){const L=S.liens[n];if(vers==null||L[de]===vers)delete L[de];else if(lienOk(de,vers,n)&&relie(de,vers,n))L[de]=vers;else return false;
   majLiensSoutien();majFiche();sauver();return true}
@@ -662,7 +665,7 @@ function liensAuto(n,tous){const L=S.liens[n],mes=T.filter(t=>S.own[t.i]===n),d2
     if(ty==='RES'){const v=proche(t.i,u=>u.info[1]==='ANT'||u.info[1]==='DON');if(v>=0)L[t.i]=v}
     else if(ty==='ANT'){const v=proche(t.i,u=>u.info[1]==='DON');if(v>=0)L[t.i]=v;else{const c=meilleureCible(t.i,n);if(c>=0)L[t.i]=c;else delete L[t.i]}}
     else if(ty==='DON'){const c=meilleureCible(t.i,n);if(c>=0)L[t.i]=c;else delete L[t.i]}}}
-function meilleureCible(de,n){let b=-1,bs=1e18;for(const t of T){if(!accessible(t.i,n))continue;const s=besoinDe(t.i,n)*1e6+(T[de].c[0]-t.c[0])**2+(T[de].c[1]-t.c[1])**2;if(s<bs){bs=s;b=t.i}}return b}
+function meilleureCible(de,n){let b=-1,bs=1e18;for(const t of T){if(!visable(t.i,n))continue;const s=besoinDe(t.i,n)*1e6+(T[de].c[0]-t.c[0])**2+(T[de].c[1]-t.c[1])**2;if(s<bs){bs=s;b=t.i}}return b}
 function resoudre(n){const L=S.liens[n],pris=[],perdus=[];
   for(const k in L){const de=+k,v=L[k];if(S.own[de]!==n||!lienOk(de,v,n)){delete L[k];perdus.push(de);continue}
     if(T[de].info[1]==='RES'&&relie(de,v,n))S.stock[v]=(S.stock[v]||0)+1}
@@ -674,16 +677,16 @@ function resoudre(n){const L=S.liens[n],pris=[],perdus=[];
   for(const b of S.betes){if(b.n!==n)continue;if(b.ne){b.ne=false;continue}   // une bête née ce tour attend le suivant pour partir
     if(!b.ch.length){if(S.own[b.pos]===n&&T[b.pos].info[1]==='DON')armer(b);else if(!rediriger(b))b.mort=true;continue}
     // la tuile visée a été prise entre-temps : la bête cherche la tuile libre la plus facile à côté d'elle (provisoire)
-    if(S.own[b.vers]!==-1&&!(S.own[b.vers]===n&&T[b.vers].info[1]==='DON')&&!rediriger(b)){b.mort=true;continue}
+    if(!visable(b.vers,n)&&!(S.own[b.vers]===n&&T[b.vers].info[1]==='DON')&&!rediriger(b)){b.mort=true;continue}
     const nx=b.ch[0];
     if(S.own[nx]!==n&&nx!==b.vers){b.mort=true;continue}  // le chemin est coupé
     b.ch.shift();b.pos=nx;
-    if(!b.ch.length){if(nx===b.vers&&S.own[nx]===-1){if(b.force>=besoinDe(nx,n)){pris.push(nx);capturer(nx,n)}b.mort=true}
+    if(!b.ch.length){if(nx===b.vers&&visable(nx,n)){if(b.force>=besoinDe(nx,n)){pris.push(nx);if(S.own[nx]>=0)delete S.stock[nx];capturer(nx,n)}b.mort=true}
       else if(S.own[nx]===n&&T[nx].info[1]==='DON')armer(b);else if(S.own[nx]!==n)b.mort=true}}
   S.betes=S.betes.filter(b=>!b.mort);return pris}
 function rediriger(b){const c=meilleureCible(b.pos,b.n);if(c<0)return false;const ch=chemin(b.pos,c,b.n);if(!ch||!ch.length)return false;b.ch=ch;b.vers=c;return true}
 function armer(b){const i=b.pos,n=b.n;if(!b.arme){const p=Math.min(BONUS_PRIS,S.stock[i]||0);S.stock[i]=(S.stock[i]||0)-p;b.force+=forceTuile(i)+p;b.arme=true}
-  const v=S.liens[n][i];if(v!=null&&accessible(v,n)){const ch=chemin(i,v,n);if(ch){b.ch=ch;b.vers=v}}}
+  const v=S.liens[n][i];if(v!=null&&visable(v,n)){const ch=chemin(i,v,n);if(ch){b.ch=ch;b.vers=v}}}
 function finTour(){const j=S.joueurs[S.tour];if(S.fini||!j||j.ia)return;S.mode=null;resoudre(S.tour);tourSuivant()}
 function jouerIA(){if(S.fini)return;const n=S.tour;liensAuto(n,false);resoudre(n);tourSuivant()}
 /* dessin : les liens du joueur (flèches) et les bêtes (figurines d'étain) */
