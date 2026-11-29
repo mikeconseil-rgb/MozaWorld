@@ -47,6 +47,16 @@ const DON=zone('DON',walk(VX[4],VX[3],[108,108,108]));
    de ce centre, on enregistre et on recharge la page centrée sur cette tuile (voyage, voir main.js). Les cinq zones d'origine restent
    toujours dans ZN (beaucoup de code les nomme), mais hors de la grille de terrain quand la région est loin. */
 const REG_R=1700,REG_IN=1300;
+/* 2.54.2 (29 nov., « le jeu plante direct sur Xbox… mémoire graphique » au chargement) : venir du lutrin vers une zone lointaine
+   coûtait deux démarrages complets de la 3D en quelques secondes (l'ancienne région, puis un voyage et un rechargement vers la
+   bonne). Sur la Xbox, ce second démarrage trouve souvent la carte graphique encore occupée. Ici, avant de construire la région,
+   on lit la zone visée par le lutrin (mz-aller) et on se place tout de suite dans sa région : un seul démarrage. */
+(()=>{try{const id=localStorage.getItem('mz-aller');if(!id||localStorage.getItem('mz-aller-v')||!localStorage.getItem('mz-tv-1'))return;
+  let c=null;const z=ZN.find(Z=>Z.id===id);if(z)c=z.c;
+  else{const d=(typeof CARTE_PLUS!=='undefined'?CARTE_PLUS:[]).find(d=>d.id===id);if(d&&d.poly&&d.poly.length){c=[0,0];for(const p of d.poly){c[0]+=p[0]*SC/2/d.poly.length;c[1]+=p[1]*SC/2/d.poly.length}}}
+  if(!c)return;let r=[0,0];try{const j=JSON.parse(localStorage.getItem('mz-region')||'null');if(j&&isFinite(j[0])&&isFinite(j[1]))r=j}catch(_){}
+  if(Math.hypot(c[0]-r[0],c[1]-r[1])<REG_IN)return;   /* déjà dans la bonne région */
+  localStorage.setItem('mz-region',JSON.stringify([Math.round(c[0]),Math.round(c[1])]));localStorage.setItem('mz-aller-v','1')}catch(_){}})();
 const REGION=(()=>{let c=[0,0];try{const j=JSON.parse(localStorage.getItem('mz-region')||'null');if(j&&isFinite(j[0])&&isFinite(j[1]))c=[+j[0],+j[1]]}catch(_){}return{c}})();
 const dReg=c=>Math.hypot(c[0]-REGION.c[0],c[1]-REGION.c[1]);
 for(const Z of ZN)Z.reg=dReg(Z.c)<REG_R+400;

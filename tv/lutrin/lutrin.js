@@ -204,7 +204,8 @@ function aller(i){const t=T[i];if(!t||t.mort||!S.joueurs.length)return;
     o.animate([{transform:'scale(1)',opacity:.9},{transform:'scale(2.4)',opacity:0}],{duration:900,easing:'ease-out'}).onfinish=()=>o.remove()},k*180);
   etincelles(t,c);
   const p=document.createElement('div');p.id='portail';p.innerHTML=`<div class="portail-nom">${t.info[0]}</div>`;document.body.appendChild(p);
-  setTimeout(()=>{location.href='index.html'},1100)}
+  /* 29 nov. (plantage au chargement sur Xbox) : on vide le vitrail avant de partir, pour rendre sa mémoire graphique au jeu qui démarre */
+  setTimeout(()=>{try{for(const s_ of document.querySelectorAll('#vue svg'))s_.textContent='';document.getElementById('scene').style.display='none'}catch(_){}location.href='index.html'},1100)}
 
 /* ---------- la partie du lutrin reste en mémoire (pour revenir après l'exploration) ---------- */
 function sauver(){if(!S.joueurs.length||S.fini)return;try{localStorage.setItem('lutrin-partie',JSON.stringify({monde:S.monde,own:S.own,niv:S.niv,joueurs:S.joueurs,tour:S.tour,tourNum:S.tourNum,duree:S.duree,sel:S.sel,choixFac:S.choixFac,nbRivaux:S.nbRivaux,rosace:S.rosace,liens:S.liens,betes:S.betes,stock:S.stock}))}catch(e){}}
