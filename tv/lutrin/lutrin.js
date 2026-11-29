@@ -533,8 +533,8 @@ function majFiche(){
     const ici=S.sel===S.ici?' · <span class="ici-txt">'+(S.iciVrai?'vous étiez ici':'vous êtes ici')+'</span>':'';
     h=`<div class="nom">${t.mort?'Zone d\'ombre (l\'Ombre)':inf[0]}</div><div class="quoi">${TYPES[inf[1]]||''}${inf[2]&&!t.mort?' · '+inf[2]:''}</div><div class="etat">${etat}${ici}</div>`}
   if(S.sel>=0&&monTour&&S.own[S.sel]===-1&&!T[S.sel].mort){const F=force(S.sel,S.tour),B=F.best,
-      txt=!F.touche?'<span class="hors">Ne touche aucune de vos tuiles</span>':!B?'<span class="hors">Aucune Citadelle, aucun Antre ni Donjon ne la touche</span>'
-        :`<span class="${B.f>=F.besoin?'force-ok':'hors'}">${NOM_ATT[B.type]} : force ${B.f} sur ${F.besoin}${F.moins?` (${F.moins} Assemblée${F.moins>1?'s':''} : −${F.moins})`:''}</span>`;
+      txt=!F.touche?'<span class="hors">Ne touche aucune de vos tuiles</span>':!B?'<span class="hors">Aucun de vos Antres ni Donjons n\'est à portée</span>'
+        :`<span class="${B.f>=F.besoin?'force-ok':'hors'}">${NOM_ATT[B.type]}${B.d>1?` à ${B.d} tuiles (portée ${B.portee})`:''} : force ${B.f} sur ${F.besoin}${F.moins?` (${F.moins} Assemblée${F.moins>1?'s':''} : −${F.moins})`:''}</span>`;
     h=h.replace('<div class="etat">','<div class="etat">'+txt+' · ')}
   const allable=S.sel>=0&&!T[S.sel].mort&&S.joueurs.length;
   const peut=monTour&&S.sel>=0&&prenable(S.sel,S.tour),loinDeVous=monTour&&S.sel>=0&&S.own[S.sel]===-1&&!T[S.sel].mort&&!peut;
@@ -565,15 +565,23 @@ const accessible=(i,n)=>S.own[i]===-1&&!T[i].mort&&T[i].v.some(v=>S.own[v]===n);
    - Ressource : +1 de force à l'attaquante qu'elle touche (ligne de la Ressource vers l'attaquante) ;
    - Assemblée : −1 à la force demandée pour une tuile visée qu'elle touche (ligne de l'Assemblée vers la cible), 1 au moins.
    Force demandée : 1 + le niveau de la tuile visée, sans signe (BESOIN). */
-const ATTAQUE={CIT:'Citadelle',ANT:'Antre',DON:'Donjon'},NOM_ATT=ATTAQUE;
-const FORCE_BASE=2,PORTEE2=true;const BESOIN=niv=>1+Math.ceil(Math.abs(niv)/3);
-function forceDe(a,i,n){const L=[[a,i,'att']];let f=FORCE_BASE;for(const v of T[a].v)if(S.own[v]===n&&T[v].info[1]==='RES'){f++;L.push([v,a,'res'])}return{a,type:T[a].info[1],f,L}}
-function force(i,n){const t=T[i];let best=null,touche=false,moins=0;const LM=[];
-  for(const v of t.v)if(S.own[v]===n){touche=true;const ty=T[v].info[1];if(ATTAQUE[ty]){const F=forceDe(v,i,n);if(!best||F.f>best.f)best=F}else if(ty==='MAR'){moins++;LM.push([v,i,'mar'])}}
-  /* essai (29 nov.) : les fleurs de départ ont leurs Citadelles, Antres et Donjons à l'intérieur ; une attaquante peut donc aussi
-     viser à deux tuiles, en passant par une de vos tuiles qui touche la cible (portée 2, force −1) */
-  if(touche&&PORTEE2)for(const v of t.v)if(S.own[v]===n)for(const w of T[v].v)if(w!==i&&S.own[w]===n&&ATTAQUE[T[w].info[1]]&&!t.v.includes(w)){
-    const F=forceDe(w,i,n);F.f-=1;F.L[0]=[w,v,'att'];F.L.splice(1,0,[v,i,'att']);if(!best||F.f>best.f)best=F}
+// 29 nov. (« Citadelle devrait avoir un rôle de défense de royaume ; on n'attaque plus avec ») : seuls l'Antre et le Donjon attaquent.
+// Rôle de défense de la Citadelle à préciser : rien ne reprend encore une tuile prise.
+const ATTAQUE={ANT:'Antre',DON:'Donjon'},NOM_ATT=ATTAQUE;
+const FORCE_BASE=2;const BESOIN=niv=>1+Math.ceil(Math.abs(niv)/3);
+/* 29 nov. (« la voie 1 » ; « une tuile Ressource devrait apporter de la portée pour les Donjons et de la force pour les Antres ») :
+   une attaquante vise au contact ou à deux tuiles en passant par vos tuiles (force −1 de loin). Une Ressource qui touche
+   l'attaquante lui donne : Antre +1 de force ; Donjon +1 de portée. */
+function force(i,n){const t=T[i];let best=null,moins=0;const LM=[];
+  const touche=t.v.some(v=>S.own[v]===n);if(!touche)return{touche,best,moins,besoin:BESOIN(S.niv?S.niv[i]||0:0)};
+  for(const v of t.v)if(S.own[v]===n&&T[v].info[1]==='MAR'){moins++;LM.push([v,i,'mar'])}
+  // distances depuis la cible à travers vos tuiles (1 = touche la cible)
+  const dist=new Map(),par=new Map();let front=[];for(const v of t.v)if(S.own[v]===n){dist.set(v,1);par.set(v,i);front.push(v)}
+  for(let d=2;d<=9&&front.length;d++){const nx=[];for(const u of front)for(const w of T[u].v)if(S.own[w]===n&&!dist.has(w)&&w!==i){dist.set(w,d);par.set(w,u);nx.push(w)}front=nx}
+  for(const [a,d] of dist){const ty=T[a].info[1];if(!ATTAQUE[ty])continue;const R=[];for(const v of T[a].v)if(S.own[v]===n&&T[v].info[1]==='RES')R.push(v);
+    const portee=2+(ty==='DON'?R.length:0);if(d>portee)continue;
+    const f=FORCE_BASE-(d>1?1:0)+(ty==='DON'?0:R.length),L=[];let u=a;while(u!==i){const p=par.get(u);L.push([u,p,'att']);u=p}
+    R.forEach(v=>L.push([v,a,'res']));const F={a,type:ty,f,d,portee,L};if(!best||F.f>best.f||(F.f===best.f&&F.d<best.d))best=F}
   if(best)best.L=best.L.concat(LM);
   return{touche,best,moins,besoin:Math.max(1,BESOIN(S.niv?S.niv[i]||0:0)-moins)}}
 const prenable=(i,n)=>{if(!accessible(i,n))return false;const F=force(i,n);return !!F.best&&F.best.f>=F.besoin};
@@ -615,7 +623,7 @@ const voile=document.getElementById('voile');
 function alerte(m){voile.innerHTML=`<div class="carton"><h1>Oups</h1><p>${m}</p></div>`;voile.classList.remove('cache')}
 function menu(){S.fini=true;voile.classList.remove('fin');
   const choix=(cle,val,lab,act)=>`<button class="btn${act?' choisi':''}" data-${cle}="${val}">${lab}</button>`;
-  voile.innerHTML=`<div class="carton"><h1>Le lutrin</h1><p>Chaque faction part de sa fleur. À tour de rôle, chacune prend une tuile libre qui touche son royaume, attaquée par une de vos Citadelles, un de vos Antres ou Donjons, soutenu par vos Ressources et vos Assemblées. À la fin, la plus grande mosaïque gagne.</p>
+  voile.innerHTML=`<div class="carton"><h1>Le lutrin</h1><p>Chaque faction part de sa fleur. À tour de rôle, chacune prend une tuile libre qui touche son royaume, attaquée par un de vos Antres ou Donjons, soutenu par vos Ressources et vos Assemblées. À la fin, la plus grande mosaïque gagne.</p>
   <h2>La rosace</h2><div class="rangee large">${ROSACES.map(r=>choix('r',r[0],r[1],r[0]===S.rosace)).join('')}</div>
   <h2>Votre faction</h2><div class="medaillons">${ROUE.map(k=>`<button class="medaillon${k===S.choixFac?' choisi':''}" data-f="${k}" style="--c:${FAC[k].col}">${sigleSVG(k,'sigle grand')}<b>${FAC[k].nom}</b><small>${FAC[k].dev}</small></button>`).join('')}</div>
   <div class="deux"><div><h2>Rivales</h2><div class="rangee">${[1,2,3,4].map(n=>choix('n',n,n,n===S.nbRivaux)).join('')}</div></div>
