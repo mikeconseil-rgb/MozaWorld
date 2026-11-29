@@ -7,7 +7,7 @@
    recalculées avec tp) ; masquées dans la vue la plus large. */
 (function(){
 const STYLE=+(new URLSearchParams(location.search).get('figurines')??2);
-if(!STYLE||!window.LUTRIN)return;
+if(!window.LUTRIN)return;
 const L=window.LUTRIN,{S,T}=L;
 const NS='http://www.w3.org/2000/svg';
 function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
@@ -60,7 +60,7 @@ const STYLES={
      bois:'#c77a2e',toile:'#fff4d8',roue:'#7a3e14',bete:'#7a3fae',corne:'#fff0cc',oeil:'#ffef6a'})[m],trait:'#120a05',socle:'#2a1608',lum:.95,brillant:true},
   4:{nom:'Bronze et or',mat:m=>({sombre:'#2a1606',oeil:'#fff3b0',joint:'#5a3a10',royaume:null})[m]||(['rouge','toile','corne','pierre'].includes(m)?'#d9a937':'#9a6a2a'),trait:'#2a1606',socle:'#4a2e10',lum:.85,brillant:true}
 };
-const ST=STYLES[STYLE]||STYLES[1];
+const ST=STYLES[STYLE]||STYLES[2];
 
 function defs(svg){if(document.getElementById('fig-lum'))return;const d=svg.querySelector('defs')||el('defs',{},svg);
   // une seule lumière pour toutes les figurines : claire à gauche, sombre à droite (volume), reflet en haut
@@ -70,7 +70,7 @@ function defs(svg){if(document.getElementById('fig-lum'))return;const d=svg.quer
   const h=el('linearGradient',{id:'fig-haut',x1:'0',y1:'0',x2:'0',y2:'1'},d);
   el('stop',{offset:'0','stop-color':'#fff','stop-opacity':'.6'},h);el('stop',{offset:'.35','stop-color':'#fff','stop-opacity':'0'},h)}
 
-function poser(g,quoi,t,dx,coulRoy){const f=F[quoi],px=L.cam.w/innerWidth,H=Math.max(t.r*.95,40*px)/f.haut,x=t.c[0]+dx*t.r,y=t.c[1]+t.r*(quoi==="moi"?.42:.3),tr=d=>L.tp(d,H,x,y),sw=(H*.018).toFixed(1);
+function poser(g,quoi,t,dx,coulRoy,dy,ech){const f=F[quoi],px=L.cam.w/innerWidth,H=Math.max(t.r*.95,40*px)*(ech||1)/f.haut,x=t.c[0]+dx*t.r,y=t.c[1]+t.r*(dy!=null?dy:quoi==="moi"?.42:.3),tr=d=>L.tp(d,H,x,y),sw=(H*.018).toFixed(1);
   el('path',{d:tr(OMBRE),fill:'#000','fill-opacity':'.38'},g);
   el('path',{d:tr(SOCLE_TRANCHE),fill:coulRoy||ST.socle,stroke:ST.trait,'stroke-width':sw},g);
   el('path',{d:tr(SOCLE),fill:ST.socle,stroke:coulRoy||ST.trait,'stroke-width':(H*.03).toFixed(1)},g);
@@ -80,16 +80,18 @@ function poser(g,quoi,t,dx,coulRoy){const f=F[quoi],px=L.cam.w/innerWidth,H=Math
     if(kind==='corps'){el('path',{d:tr(d),fill:'url(#fig-lum)','fill-opacity':ST.lum},g);if(ST.brillant)el('path',{d:tr(d),fill:'url(#fig-haut)'},g)}}}
 
 let cle='';
-function maj(){const g=L.G&&L.G.figs;if(g&&!g.isConnected)cle='';if(!g)return;const k=S.ici+'|'+S.own.join(',')+'|'+Math.round(Math.log2(L.cam.w));if(k===cle&&g.childNodes.length)return;cle=k;g.innerHTML='';
+function maj(){if(!STYLE)return;const g=L.G&&L.G.figs;if(g&&!g.isConnected)cle='';if(!g)return;const k=S.ici+'|'+S.own.join(',')+'|'+Math.round(Math.log2(L.cam.w));if(k===cle&&g.childNodes.length)return;cle=k;g.innerHTML='';
   if(S.ici<0||!S.joueurs.length)return;const ici=T[S.ici],d2=t=>(t.c[0]-ici.c[0])**2+(t.c[1]-ici.c[1])**2,
     proches=f=>T.filter(t=>!t.mort&&t.i!==S.ici&&f(t)).sort((a,b)=>d2(a)-d2(b));
   const moi=S.own[S.ici]>=0?S.own[S.ici]:0,roy=L.couleurRoyaume?L.couleurRoyaume(moi):'#e8c26a',
     miens=proches(t=>S.own[t.i]===moi),libres=proches(t=>S.own[t.i]<0);
   if(miens[0])poser(g,'tour',miens[0],.12,roy);
   if(miens[1])poser(g,'caravane',miens[1],.1,roy);
-  if(libres[0])poser(g,'monstre',libres[0],.1,null);
+  // 29 nov. : le monstre de démonstration est retiré, les vraies bêtes (règle 3) prennent sa place
   poser(g,'moi',ici,.18,roy)}
 L.figurines={style:ST.nom,maj};
+// pour les bêtes de la règle 3 (lutrin.js) : même rendu en étain
+L.poserFig=(g,quoi,t,dx,c,dy,ech)=>{if(!document.getElementById('fig-lum'))defs(document.getElementById('plateau'));poser(g,quoi,t,dx,c,dy,ech)};
 window.LUTRIN_FIGS=()=>{if(!document.getElementById('fig-lum')){defs(document.getElementById('plateau'));cle=''}document.documentElement.classList.add('figurines-essai');maj()};
 window.LUTRIN_FIGS();
 })();
