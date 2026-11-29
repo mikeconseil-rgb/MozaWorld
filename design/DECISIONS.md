@@ -322,3 +322,4 @@ Réponses de l'utilisateur à la liste de dix réglages du dimanche 22 nov., poi
 - 2026-11-28 soir : règle 1 du lutrin, on ne prend que les tuiles qui touchent son royaume (rivales aussi) ; accessibles cernées, inaccessibles grisées ; passer son tour sans tuile accessible (provisoire).
 - 2026-11-28 soir : niveau affiché en alvéoles en ligne (choix « 2 ») ; passer son tour sans tuile accessible confirmé (« 2a »).
 - 2026-11-29 : règle 2 du lutrin en essai : attaquent Citadelle, Antre, Donjon ; soutiens Ressource (+1 force à l'attaquante) et Assemblée (−1 au besoin de la cible) ; besoin 1 + niveau/3 ; portée 2 provisoire (fleurs bloquées sinon) ; lignes de soutien orientées.
+- 2026-11-29 : règle 2 : « la voie 1 » (portée 2 par vos tuiles) ; Ressource = force pour l'Antre, portée pour le Donjon ; la Citadelle n'attaque plus (rôle de défense à préciser).
