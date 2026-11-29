@@ -318,3 +318,20 @@ svg.loin ~ #calque .accessible{stroke-width:12}
 .force-ok{color:#bfe39a}
 .soutien-ligne.assemblee{stroke:#c9b6ff;stroke-dasharray:2 10}
 .soutien-pointe.assemblee{fill:#c9b6ff}
+
+/* règle 3 (29 nov.) : liens de soutien et mode Soutiens */
+.liens-soutien{pointer-events:none;opacity:.6}
+.liens-soutien.actif{opacity:1}
+.lien-sout{fill:none;stroke-linecap:round}
+
+.lien-pointe{stroke:#1a0c04;stroke-width:1.5;stroke-linejoin:round}
+.lien-sout.trace{stroke:#fff6dc;stroke-dasharray:14 10;fill:none}
+.lien-pointe.trace{fill:#fff6dc}
+.btn.actif{background:#5a3a14;border-color:#ffd76a}
+.bete-nb{stroke:#1a0c04;stroke-width:2}
+.bete-nb-txt{fill:#fff6dc;text-anchor:middle;font-weight:700;font-family:var(--titre)}
+svg.loin ~ #vif .betes{display:none}
+/* règle 3 : cinq boutons au téléphone, l'état sur deux lignes au plus (le nom de la zone reste visible) */
+#fiche .actions .ligne{display:flex;gap:8px;min-width:0}
+@media (max-width:520px){.btn.petit{padding:0 9px;font-size:16px;min-width:44px}#fiche .actions{gap:8px}
+  #fiche .etat{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
