@@ -507,7 +507,7 @@ function dessinerEffet(E,g,trace,cal,px,voileFait,pile){const C=E.canaux,c=E.cou
     el('text',{class:'bonus-txt','font-size':(r*.46).toFixed(0),y:(r*.16).toFixed(0)},e).textContent='Synergie'}}
 function majCurseur(){G.curseur.innerHTML='';if(S.sel<0)return;const t=T[S.sel];
   el('polygon',{points:pts(t.p),class:'curseur halo'},G.curseur);el('polygon',{points:pts(t.p),class:'curseur'},G.curseur);
-  if(S.mode==='soutiens'&&S.lienDe!=null&&S.lienDe!==S.sel){const [l,q]=fleche(S.lienDe,S.sel,Math.max(5,2.6*cam.w/pxW));el('path',{d:l,class:'lien-sout trace'},G.curseur);el('path',{d:q,class:'lien-pointe trace'},G.curseur)}}
+  if(S.mode==='soutiens'&&S.lienDe!=null&&S.lienDe!==S.sel){const ch=chemin(S.lienDe,S.sel,humain()),[l,q]=ch?trace([S.lienDe,...ch],Math.max(5,2.6*cam.w/pxW)):fleche(S.lienDe,S.sel,Math.max(5,2.6*cam.w/pxW));el('path',{d:l,class:'lien-sout trace'},G.curseur);el('path',{d:q,class:'lien-pointe trace'},G.curseur)}}
 const compte=n=>{let c=0;for(const o of S.own)if(o===n)c++;return c};
 function majBarre(){
   const tour=document.getElementById('tour'),sc=document.getElementById('scores');
@@ -533,7 +533,7 @@ function majFiche(){
       enRoute=(S.betes||[]).filter(b=>b.n===n&&b.vers===i).length,ici=(S.betes||[]).filter(b=>b.pos===i).length;let x='';
     if(o===-1)x=accessible(i,n)?`<span class="force-ok">Force demandée ${besoinDe(i,n)}</span>${enRoute?` · ${enRoute} bête${enRoute>1?'s':''} en route`:''}`:'<span class="hors">Ne touche pas votre royaume</span>';
     else if(o===n){if(ty==='ANT')x=`Antre : réserve ${S.stock[i]||0} sur ${COUT_BETE} pour une bête`;else if(ty==='DON')x=`Donjon : ${S.stock[i]||0} arme${(S.stock[i]||0)>1?'s':''} en réserve`;
-      if(L[i]!=null)x+=(x?' · ':'')+`soutient ${nom(L[i])}`;if(ici)x+=` · ${ici} bête${ici>1?'s':''} ici`}
+      if(L[i]!=null)x+=(x?' · ':'')+(relie(i,L[i],humain())?`soutient ${nom(L[i])}`:`ligne coupée vers ${nom(L[i])}`);if(ici)x+=` · ${ici} bête${ici>1?'s':''} ici`}
     if(S.mode==='soutiens')x=(S.lienDe!=null?`Lien depuis ${nom(S.lienDe)} : touchez la tuile à soutenir`:'Soutiens : glissez d\'une Ressource, d\'un Antre ou d\'un Donjon vers la tuile à soutenir')+(x?' · '+x:'');
     if(x)h=h.replace('<div class="etat">','<div class="etat">'+x+' · ')}
   const allable=S.sel>=0&&!T[S.sel].mort&&S.joueurs.length;
@@ -608,7 +608,7 @@ function capturer(i,n){
   const fl=el('circle',{cx:t.c[0],cy:t.c[1],r:t.r*2.6,fill:mix(c,'#ffffff',.6),class:'flot'},g);
   fl.animate([{transform:'scale(.05)',opacity:1},{transform:'scale(1)',opacity:.85,offset:.55},{transform:'scale(1.05)',opacity:0}],{duration:900,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>{g.remove();cp.remove()};
   etincelles(t,c);
-  setTimeout(()=>{majTuile(i);majLiens()},180);
+  setTimeout(()=>{if(T[i]){majTuile(i);majLiens()}},180);
   son('prise',n);if(!S.joueurs[n].ia&&navigator.vibrate)try{navigator.vibrate(18)}catch(e){}}
 /* règle 3 : un tour ne se joue plus en prenant une tuile, mais en finissant son tour (les bêtes marchent) ; chacun peut donc
    toujours jouer, plus besoin de passer */
@@ -644,7 +644,7 @@ function lienOk(de,vers,n){if(de===vers||S.own[de]!==n||T[de].mort)return false;
   if(a==='ANT')return (S.own[vers]===n&&tv==='DON')||accessible(vers,n);
   if(a==='DON')return accessible(vers,n);
   return false}
-function poserLien(de,vers,n){const L=S.liens[n];if(vers==null||L[de]===vers)delete L[de];else if(lienOk(de,vers,n))L[de]=vers;else return false;
+function poserLien(de,vers,n){const L=S.liens[n];if(vers==null||L[de]===vers)delete L[de];else if(lienOk(de,vers,n)&&relie(de,vers,n))L[de]=vers;else return false;
   majLiensSoutien();majFiche();sauver();return true}
 // chemin le plus court à travers vos tuiles (la dernière étape peut entrer dans la tuile visée, libre)
 function chemin(de,vers,n){if(de===vers)return[];const par=new Map([[de,-1]]);let f=[de];
@@ -652,16 +652,20 @@ function chemin(de,vers,n){if(de===vers)return[];const par=new Map([[de,-1]]);le
       if(w===vers){const ch=[w];let x=u;while(x!==de){ch.unshift(x);x=par.get(x)}return ch}
       if(S.own[w]===n){par.set(w,u);nx.push(w)}}f=nx}
   return null}
+/* 28 nov. soir (utilisateur) : « je veux que le soutien passe obligatoirement par nos tuiles, comme ça on peut couper des lignes
+   de ravitaillement de ses adversaires ». Un lien n'existe que par un chemin continu de vos tuiles ; si ce chemin est rompu,
+   le lien reste tracé mais coupé : il ne porte plus rien jusqu'à ce que le chemin revienne. */
+const relie=(de,vers,n)=>!!chemin(de,vers,n);
 function liensAuto(n,tous){const L=S.liens[n],mes=T.filter(t=>S.own[t.i]===n),d2=(a,b)=>(T[a].c[0]-T[b].c[0])**2+(T[a].c[1]-T[b].c[1])**2,
-    proche=(i,f)=>{let b=-1,bd=1e18;for(const t of mes)if(f(t)){const d=d2(i,t.i);if(d<bd){bd=d;b=t.i}}return b};
-  for(const t of mes){const ty=t.info[1];if(!tous&&L[t.i]!=null&&lienOk(t.i,L[t.i],n))continue;
+    proche=(i,f)=>{let b=-1,bd=1e18;for(const t of mes)if(f(t)){const d=d2(i,t.i);if(d<bd&&relie(i,t.i,n)){bd=d;b=t.i}}return b};
+  for(const t of mes){const ty=t.info[1];if(!tous&&L[t.i]!=null&&lienOk(t.i,L[t.i],n)&&relie(t.i,L[t.i],n))continue;
     if(ty==='RES'){const v=proche(t.i,u=>u.info[1]==='ANT'||u.info[1]==='DON');if(v>=0)L[t.i]=v}
     else if(ty==='ANT'){const v=proche(t.i,u=>u.info[1]==='DON');if(v>=0)L[t.i]=v;else{const c=meilleureCible(t.i,n);if(c>=0)L[t.i]=c;else delete L[t.i]}}
     else if(ty==='DON'){const c=meilleureCible(t.i,n);if(c>=0)L[t.i]=c;else delete L[t.i]}}}
 function meilleureCible(de,n){let b=-1,bs=1e18;for(const t of T){if(!accessible(t.i,n))continue;const s=besoinDe(t.i,n)*1e6+(T[de].c[0]-t.c[0])**2+(T[de].c[1]-t.c[1])**2;if(s<bs){bs=s;b=t.i}}return b}
 function resoudre(n){const L=S.liens[n],pris=[],perdus=[];
   for(const k in L){const de=+k,v=L[k];if(S.own[de]!==n||!lienOk(de,v,n)){delete L[k];perdus.push(de);continue}
-    if(T[de].info[1]==='RES')S.stock[v]=(S.stock[v]||0)+1}
+    if(T[de].info[1]==='RES'&&relie(de,v,n))S.stock[v]=(S.stock[v]||0)+1}
   // une cible prise (par vous ou un rival) : l'Antre ou le Donjon vise de lui-même la tuile la plus facile à côté (provisoire)
   for(const de of perdus)if(S.own[de]===n&&(T[de].info[1]==='DON'||T[de].info[1]==='ANT')){const c=T[de].info[1]==='ANT'&&T.some(t=>S.own[t.i]===n&&t.info[1]==='DON')?-1:meilleureCible(de,n);if(c>=0)L[de]=c}
   for(const k in L){const a=+k,v=L[k];if(T[a].info[1]!=='ANT'||(S.stock[a]||0)<COUT_BETE)continue;const ch=chemin(a,v,n);if(!ch)continue;
@@ -687,11 +691,17 @@ function fleche(de,vers,w){const A=T[de],Z=T[vers],dx=Z.c[0]-A.c[0],dy=Z.c[1]-A.
     x0=A.c[0]+ux*A.r*.3,y0=A.c[1]+uy*A.r*.3,x1=Z.c[0]-ux*Z.r*.38,y1=Z.c[1]-uy*Z.r*.38,hw=w*1.7,hl=w*2.6;
   return[`M${x0.toFixed(0)} ${y0.toFixed(0)}L${(x1-ux*hl*.6).toFixed(0)} ${(y1-uy*hl*.6).toFixed(0)}`,
     `M${x1.toFixed(0)} ${y1.toFixed(0)}L${(x1-ux*hl-uy*hw).toFixed(0)} ${(y1-uy*hl+ux*hw).toFixed(0)}L${(x1-ux*hl+uy*hw).toFixed(0)} ${(y1-uy*hl-ux*hw).toFixed(0)}Z`]}
+// le lien suit son chemin à travers vos tuiles, de centre en centre ; la pointe entre dans la dernière tuile
+function trace(ids,w){const P=ids.map(i=>T[i].c.slice()),k=P.length-1;const cut=(a,b,f)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return[dx/L,dy/L,L]};
+  let [ux,uy]=cut(P[0],P[1]);P[0]=[P[0][0]+ux*T[ids[0]].r*.3,P[0][1]+uy*T[ids[0]].r*.3];
+  [ux,uy]=cut(P[k-1],P[k]);const x1=P[k][0]-ux*T[ids[k]].r*.38,y1=P[k][1]-uy*T[ids[k]].r*.38,hw=w*1.7,hl=w*2.6;P[k]=[x1-ux*hl*.6,y1-uy*hl*.6];
+  return['M'+P.map(q=>q[0].toFixed(0)+' '+q[1].toFixed(0)).join('L'),
+    `M${x1.toFixed(0)} ${y1.toFixed(0)}L${(x1-ux*hl-uy*hw).toFixed(0)} ${(y1-uy*hl+ux*hw).toFixed(0)}L${(x1-ux*hl+uy*hw).toFixed(0)} ${(y1-uy*hl-ux*hw).toFixed(0)}Z`]}
 function majLiensSoutien(){if(!G.sout||!S.liens)return;G.sout.innerHTML='';if(!S.joueurs.length)return;const n=humain(),L=S.liens[n];if(!L)return;
-  const px=cam.w/pxW,w=Math.max(5,(S.mode==='soutiens'?2.6:1.8)*px),gr={res:['',''],ant:['',''],don:['','']};
-  for(const k in L){const de=+k,ty=T[de].info[1],q=ty==='RES'?'res':ty==='ANT'?'ant':'don',[l,p]=fleche(de,L[k],w);gr[q][0]+=l;gr[q][1]+=p}
-  const c=FAC[S.joueurs[n].k].col,col={res:mix(c,'#ffffff',.35),ant:'#e07a5f',don:'#ffd76a'},g=el('g',{class:'liens-soutien'+(S.mode==='soutiens'?' actif':'')},G.sout);
-  for(const q of ['res','ant','don'])if(gr[q][0]){el('path',{d:gr[q][0],class:'lien-sout '+q,stroke:col[q],'stroke-width':w.toFixed(1)},g);el('path',{d:gr[q][1],class:'lien-pointe',fill:col[q]},g)}}
+  const px=cam.w/pxW,w=Math.max(5,(S.mode==='soutiens'?2.6:1.8)*px),gr={res:['',''],ant:['',''],don:['',''],coupe:['','']};
+  for(const k in L){const de=+k,ty=T[de].info[1],ch=chemin(de,L[k],n),q=!ch?'coupe':ty==='RES'?'res':ty==='ANT'?'ant':'don',[l,p]=ch?trace([de,...ch],w):fleche(de,L[k],w);gr[q][0]+=l;gr[q][1]+=p}
+  const c=FAC[S.joueurs[n].k].col,col={res:mix(c,'#ffffff',.35),ant:'#e07a5f',don:'#ffd76a',coupe:'#7d7368'},g=el('g',{class:'liens-soutien'+(S.mode==='soutiens'?' actif':'')},G.sout);
+  for(const q of ['coupe','res','ant','don'])if(gr[q][0]){el('path',{d:gr[q][0],class:'lien-sout '+q,stroke:col[q],'stroke-width':w.toFixed(1)},g);el('path',{d:gr[q][1],class:'lien-pointe',fill:col[q]},g)}}
 function majBetes(){if(!G.betes)return;G.betes.innerHTML='';if(!S.betes||!L_FIG())return;const par=new Map();
   for(const b of S.betes){const k=b.pos+'|'+b.n;const q=par.get(k)||{b,nb:0,f:0};q.nb++;q.f=Math.max(q.f,b.force);par.set(k,q)}
   // une seule figurine par tuile et par royaume, avec le nombre de bêtes (des centaines de figurines ralentiraient le plateau)

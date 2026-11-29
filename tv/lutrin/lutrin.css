@@ -335,3 +335,4 @@ svg.loin ~ #vif .betes{display:none}
 #fiche .actions .ligne{display:flex;gap:8px;min-width:0}
 @media (max-width:520px){.btn.petit{padding:0 9px;font-size:16px;min-width:44px}#fiche .actions{gap:8px}
   #fiche .etat{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
+.lien-sout.coupe{opacity:.55}
