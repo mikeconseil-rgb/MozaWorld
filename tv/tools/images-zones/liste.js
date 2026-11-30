@@ -24,7 +24,7 @@ const sans=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const cherche=(T,s)=>{s=sans(s);for(const k in T)if(s.includes(k))return T[k];return''};
 const slug=s=>sans(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
 const txt=t=>String(t||'').replace(/[«»"“”]/g,'').replace(/\s+/g,' ').trim();
-const MOTS={bonnet:'a knitted wool cap',mitre:'a tall embroidered mitre',registre:'a closed plain leather ledger',voile:'a headscarf veil',chapka:'a fur ushanka hat',lanterne:'a lantern',fusil:'an old hunting musket',toque:'a fur-trimmed cap',couronne:'a crown',capuche:'a hood',baton:'a walking staff',livre:'a ledger book',sac:'a grain sack',cles:'a ring of keys',epee:'a sword'};
+const MOTS={bonnet:'a knitted wool cap',mitre:'a tall embroidered mitre',registre:'a sealed leather satchel',voile:'a headscarf veil',chapka:'a fur ushanka hat',lanterne:'a lantern',fusil:'an old hunting musket',toque:'a fur-trimmed cap',couronne:'a crown',capuche:'a hood',baton:'a walking staff',livre:'a ledger book',sac:'a grain sack',cles:'a ring of keys',epee:'a sword'};
 (async()=>{
   const nav=await chromium.launch({args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await nav.newPage();
   await p.route('**/three.min.js',r=>r.fulfill({body:fs.readFileSync(path.join(racine,'tv/android/assets/three.min.js')),contentType:'application/javascript'}));
