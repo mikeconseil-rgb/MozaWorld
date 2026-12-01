@@ -327,3 +327,4 @@ Réponses de l'utilisateur à la liste de dix réglages du dimanche 22 nov., poi
 - 2026-11-29 : règle 3, « oui à tout » : les cinq valeurs provisoires sont gardées (coût 2 par bête, 2 points pris au Donjon, bête directe à demi-force, force de tuile 1 + niveau, liens posés automatiquement et modifiables).
 - 2026-11-29 : le soutien passe obligatoirement par nos tuiles (« comme ça on peut couper des lignes de ravitaillement ») ; lien rompu = gris et sans effet (provisoire).
 - 2026-11-29 : « 1 » : une bête peut prendre une tuile adverse qui touche votre royaume, à force égale (même force demandée qu'une tuile libre).
+- 2026-11-30 : « 1 » : chaque fleur de départ reçoit au moins un Antre et un Donjon (une Ressource, sinon une Assemblée, change de type).
