@@ -88,11 +88,22 @@ function preparer(){
        pôle + = la faction de son mana ; pôle − = une faction non alliée choisie d'après le fond de la zone (tv/tools/lutrin-zones.js). */
     const mana=FAC[inf[3]]&&inf[3]!=='Ombre'?inf[3]:ROUE[h(d.id)%6],im=ROUE.indexOf(mana),moins=FAC[inf[4]]&&inf[4]!==mana?inf[4]:ROUE[(im+3)%6];
     T.push({i,id:d.id,p,c,r,v:[],roy:d.r,mort:!!d.m,info:inf,choix:[mana,moins],poles:[inf[5]||'',inf[6]||'']})});
+  garantirDepart();
   const key=q=>Math.round(q[0])+','+Math.round(q[1]),E={};
   T.forEach(t=>{for(let k=0;k<t.p.length;k++){const a=t.p[k],b=t.p[(k+1)%t.p.length],ka=key(a),kb=key(b),e=ka<kb?ka+'|'+kb:kb+'|'+ka;(E[e]=E[e]||[]).push({i:t.i,a,b})}});
   for(const e in E){const l=E[e];if(l.length===2&&l[0].i!==l[1].i){ARETES.push({a:l[0].i,b:l[1].i,p1:l[0].a,p2:l[0].b});T[l[0].i].v.push(l[1].i);T[l[1].i].v.push(l[0].i)}}
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;T.forEach(t=>t.p.forEach(q=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}));
   BB={x0,y0,x1,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}}
+/* 30 nov. (utilisateur, « 1 ») : certains mondes donnaient des fleurs de départ sans Antre (aucune bête, partie figée).
+   Chaque fleur de départ reçoit au moins un Antre et un Donjon : une Ressource (sinon une Assemblée) de la fleur change de type,
+   la plus proche du centre de la fleur, puis la suivante. Toujours les mêmes tuiles pour un monde donné (la reprise d'une partie
+   retrouve les mêmes types). */
+function garantirDepart(){const fleurs={};T.forEach(t=>{if(t.roy!==undefined&&!t.mort)(fleurs[t.roy]=fleurs[t.roy]||[]).push(t)});
+  for(const r in fleurs){const F=fleurs[r];let cx=0,cy=0;F.forEach(t=>{cx+=t.c[0];cy+=t.c[1]});cx/=F.length;cy/=F.length;
+    const d=t=>(t.c[0]-cx)**2+(t.c[1]-cy)**2;
+    for(const ty of ['ANT','DON']){if(F.some(t=>t.info[1]===ty))continue;
+      const pris=F.filter(t=>t.info[1]==='RES').sort((a,b)=>d(a)-d(b))[1]||F.filter(t=>t.info[1]==='MAR').sort((a,b)=>d(a)-d(b))[0]||F.filter(t=>t.info[1]==='RES').sort((a,b)=>d(a)-d(b))[0];
+      if(pris){pris.info=pris.info.slice();pris.info[1]=ty;pris.typeChange=true}}}}
 function h(s){let x=0;for(const ch of s)x=(x*31+ch.charCodeAt(0))>>>0;return x}
 function distSeg(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1;let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L;t=Math.max(0,Math.min(1,t));
   return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
