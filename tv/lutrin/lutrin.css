@@ -336,3 +336,10 @@ svg.loin ~ #vif .betes{display:none}
 @media (max-width:520px){.btn.petit{padding:0 9px;font-size:16px;min-width:44px}#fiche .actions{gap:8px}
   #fiche .etat{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
 .lien-sout.coupe{opacity:.55}
+
+/* 2 déc. : Xbox (écran noir après quelques minutes sur le plateau) : rien ne repeint le vitrail quand on ne bouge pas,
+   pas de filtres ni de motif sur des milliers de tracés (voir XBOX dans lutrin.js) */
+html.xbox-leger .lien.halo,html.xbox-leger .lien.tension,html.xbox-leger .curseur.halo,html.xbox-leger .apercu,
+html.xbox-leger .fig-bob,html.xbox-leger .synergie.etincelle{animation:none}
+html.xbox-leger .balayage,html.xbox-leger .poussiere,html.xbox-leger .pl-craquele{display:none}
+html.xbox-leger .figurine,html.xbox-leger .sigle,html.xbox-leger .sigle.grand{filter:none}

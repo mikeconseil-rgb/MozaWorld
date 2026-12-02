@@ -246,7 +246,11 @@ let loin=null,pres=null;
 /* Fluidité (28 nov., « Ça lag ») : pendant un geste, on ne touche plus au viewBox (le navigateur redessinerait tout le vitrail
    à chaque image). Le dessin est fait une fois, un peu plus grand que l'écran (MARGE de chaque côté), puis simplement déplacé et
    agrandi par la carte graphique (transform). Il est refait net dès que le geste s'arrête, ou s'il faut montrer un bord pas encore dessiné. */
-const MARGE=.25,rendu={cx:0,cy:0,w:0};let tFixe=0;
+/* 2 déc. (« sur le lutrin, ça plante après quelques minutes : écran noir », Xbox) : sur la console, le vitrail est dessiné
+   moins loin hors de l'écran (moins de mémoire graphique par calque) et la page ne repeint plus rien quand on ne bouge pas
+   (animations sans fin, filtres et motif craquelé coupés par html.xbox-leger dans lutrin.css). ?xbox=1 pour l'essayer ailleurs. */
+const XBOX=/xbox/i.test(navigator.userAgent)||/[?&]xbox=1/.test(location.search);if(XBOX)document.documentElement.classList.add('xbox-leger');
+const MARGE=XBOX?.1:.25,rendu={cx:0,cy:0,w:0};let tFixe=0;
 let vol=false;
 function fixer(v){if(!v)vol=false;v=v||cam;clearTimeout(tFixe);rendu.cx=v.cx;rendu.cy=v.cy;rendu.w=v.w;const h=v.w*pxH/pxW,f=1+2*MARGE,W=v.w*f,H=h*f;
   const vb=`${(v.cx-W/2).toFixed(1)} ${(v.cy-H/2).toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`;
