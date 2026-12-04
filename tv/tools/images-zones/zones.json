@@ -18,15 +18,6 @@
   "prompt": "Dark fantasy concept art painting, epic painterly style, dramatic cinematic lighting, wide establishing view of a place seen from a vantage point, strong depth, atmospheric perspective, rich textures, highly detailed, full-bleed illustration. Place: La Taïga de Kobor, a dungeon stronghold and its wild surroundings. Setting: boreal taiga forest of birch and pine, with Slavic (wooden kremlin, birch-bark, onion domes) architecture and motifs. Mood between Mensonge and Vérité: quiet, weathered, lived-in, a few tiny figures for scale. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no title, no caption, no lettering, no signs, no border, no corner ornaments."
  },
  {
-  "k": "DON045-vera",
-  "fichier": "portraits/DON045-vera",
-  "genre": "portrait",
-  "nom": "Vera",
-  "zone": "La Taïga de Kobor",
-  "rang": 1.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: Cheffe du hameau, an inhabitant of the place. Details: wearing a headscarf veil, holding a lantern. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
- },
- {
   "k": "ASS006",
   "fichier": "ASS006",
   "genre": "zone",
@@ -52,15 +43,6 @@
   "zone": "Le Delta de Pama",
   "rang": 4,
   "prompt": "Dark fantasy concept art painting, epic painterly style, dramatic cinematic lighting, wide establishing view of a place seen from a vantage point, strong depth, atmospheric perspective, rich textures, highly detailed, full-bleed illustration. Place: Le Delta de Pama, a gathering place and market of the clans. Setting: river delta with reeds, with Inca (terraces, fitted stone walls, gold) architecture and motifs. Mood between Ruine and Abondance: quiet, weathered, lived-in, a few tiny figures for scale. Color palette: teal, deep sea blue and pearl. Pure full-bleed wordless image, nothing written anywhere, no title, no caption, no lettering, no signs, no border, no corner ornaments."
- },
- {
-  "k": "DON045-bogdan",
-  "fichier": "portraits/DON045-bogdan",
-  "genre": "portrait",
-  "nom": "Bogdan",
-  "zone": "La Taïga de Kobor",
-  "rang": 4.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: Trappeur, an inhabitant of the place. Details: wearing a fur ushanka hat, full beard, holding an old hunting musket. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "ASS155",
@@ -90,15 +72,6 @@
   "prompt": "Dark fantasy concept art painting, epic painterly style, dramatic cinematic lighting, wide establishing view of a place seen from a vantage point, strong depth, atmospheric perspective, rich textures, highly detailed, full-bleed illustration. Place: a market fair. Setting: glacier and ice fields, with Gothic (spires, bells, stained glass) architecture and motifs. Scene: Glacier bleu, cathédrale prise dans la glace jusqu'aux arcs-boutants, étals de bois sombre. Mood between Brume and Clarté: quiet, weathered, lived-in, a few tiny figures for scale. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no title, no caption, no lettering, no signs, no border, no corner ornaments."
  },
  {
-  "k": "DON045-oustina",
-  "fichier": "portraits/DON045-oustina",
-  "genre": "portrait",
-  "nom": "Oustina",
-  "zone": "La Taïga de Kobor",
-  "rang": 7.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: Femme de Bogdan, au séchoir, an inhabitant of the place. Details: wearing a headscarf veil. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
- },
- {
   "k": "ASS152",
   "fichier": "ASS152",
   "genre": "zone",
@@ -124,15 +97,6 @@
   "zone": "Le Fjord de Rames",
   "rang": 10,
   "prompt": "Dark fantasy concept art painting, epic painterly style, dramatic cinematic lighting, wide establishing view of a place seen from a vantage point, strong depth, atmospheric perspective, rich textures, highly detailed, full-bleed illustration. Place: Le Fjord de Rames, a dungeon stronghold and its wild surroundings. Setting: deep fjord with sheer cliffs, with Ancient Egyptian (obelisks, papyrus, gold) architecture and motifs. Mood between Cauchemar and Rêve: quiet, weathered, lived-in, a few tiny figures for scale. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no title, no caption, no lettering, no signs, no border, no corner ornaments."
- },
- {
-  "k": "DON045-gleb",
-  "fichier": "portraits/DON045-gleb",
-  "genre": "portrait",
-  "nom": "Gleb",
-  "zone": "La Taïga de Kobor",
-  "rang": 10.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: Inspecteur du trésor, an inhabitant of the place. Details: wearing a fur ushanka hat, holding a sealed leather satchel. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "ASS012",
@@ -162,15 +126,6 @@
   "prompt": "Dark fantasy concept art painting, epic painterly style, dramatic cinematic lighting, wide establishing view of a place seen from a vantage point, strong depth, atmospheric perspective, rich textures, highly detailed, full-bleed illustration. Place: a dungeon stronghold and its wild surroundings. Setting: endless grass steppe, with Khmer (temple towers with stone faces, lotus) architecture and motifs. Scene: Steppe venteuse autour d'un grand réservoir peu profond, digues de latérite rouge, temple de grès sur son île, roseaux couchés par le vent. Mood between Mort and Vie: quiet, weathered, lived-in, a few tiny figures for scale. Color palette: pale grey, sky blue and white. Pure full-bleed wordless image, nothing written anywhere, no title, no caption, no lettering, no signs, no border, no corner ornaments."
  },
  {
-  "k": "DON045-ilya",
-  "fichier": "portraits/DON045-ilya",
-  "genre": "portrait",
-  "nom": "Ilya",
-  "zone": "La Taïga de Kobor",
-  "rang": 13.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: Marchand de grain, an inhabitant of the place. Details: wearing a knitted wool cap, full beard. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
- },
- {
   "k": "ANT209",
   "fichier": "ANT209",
   "genre": "zone",
@@ -196,15 +151,6 @@
   "zone": "Le Jaugeur de Ta-Senut",
   "rang": 16,
   "prompt": "Dark fantasy concept art painting, epic painterly style, dramatic cinematic lighting, wide establishing view of a place seen from a vantage point, strong depth, atmospheric perspective, rich textures, highly detailed, full-bleed illustration. Place: a gathering place and market of the clans. Setting: coral reef lagoon, with Ancient Egyptian (obelisks, papyrus, gold) architecture and motifs. Scene: Lagune turquoise sur le récif, pilier gradué à moitié immergé, pêcheurs en barques de papyrus, coraux roses et poissons rayés. Mood between Sécheresse and Déluge: quiet, weathered, lived-in, a few tiny figures for scale. Color palette: teal, deep sea blue and pearl. Pure full-bleed wordless image, nothing written anywhere, no title, no caption, no lettering, no signs, no border, no corner ornaments."
- },
- {
-  "k": "DON045-le-vieux-matvei",
-  "fichier": "portraits/DON045-le-vieux-matvei",
-  "genre": "portrait",
-  "nom": "Le vieux Matveï",
-  "zone": "La Taïga de Kobor",
-  "rang": 16.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: Gardien du Coffre, an inhabitant of the place. Details: wearing a fur ushanka hat, full beard, holding a walking staff. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "DON073",
@@ -234,15 +180,6 @@
   "prompt": "Dark fantasy concept art painting, epic painterly style, dramatic cinematic lighting, wide establishing view of a place seen from a vantage point, strong depth, atmospheric perspective, rich textures, highly detailed, full-bleed illustration. Place: a monster lair in the wild. Setting: frozen tundra, with Celtic (standing stones, knotwork, roundhouses) architecture and motifs. Scene: Toundra rousse de lichen, enclos de mottes de tourbe, bœufs-à-toison qui paissent au vent ; deux clous de fer la toison, payés au cairn du col. Mood between Exil and Foyer: quiet, weathered, lived-in, a few tiny figures for scale. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no title, no caption, no lettering, no signs, no border, no corner ornaments."
  },
  {
-  "k": "DON045-le-voievode-borislav",
-  "fichier": "portraits/DON045-le-voievode-borislav",
-  "genre": "portrait",
-  "nom": "Le voïévode Borislav",
-  "zone": "La Taïga de Kobor",
-  "rang": 19.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: Voïévode, an inhabitant of the place. Details: wearing a tall embroidered mitre, full beard. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
- },
- {
   "k": "ASS074",
   "fichier": "ASS074",
   "genre": "zone",
@@ -268,15 +205,6 @@
   "zone": "L'Almunia de Zahrabel",
   "rang": 22,
   "prompt": "Dark fantasy concept art painting, epic painterly style, dramatic cinematic lighting, wide establishing view of a place seen from a vantage point, strong depth, atmospheric perspective, rich textures, highly detailed, full-bleed illustration. Place: a gathering place and market of the clans. Setting: boreal taiga forest of birch and pine, with Andalusian Moorish (horseshoe arches, tiled courtyards, fountains) architecture and motifs. Scene: Champignons géants aux pieds cannelés, patios chaulés à l'ombre des chapeaux, rigoles d'eau claire ; un briquet d'amadou s'échange contre un pain. Mood between Exil and Foyer: quiet, weathered, lived-in, a few tiny figures for scale. Color palette: emerald green, moss and old gold. Pure full-bleed wordless image, nothing written anywhere, no title, no caption, no lettering, no signs, no border, no corner ornaments."
- },
- {
-  "k": "CIT-ouliana-la-racleuse",
-  "fichier": "portraits/CIT-ouliana-la-racleuse",
-  "genre": "portrait",
-  "nom": "Ouliana la racleuse",
-  "zone": "Berestograd, la Ville-Écorce",
-  "rang": 22.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: la racleuse, an inhabitant of the place. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "DON013",
@@ -306,15 +234,6 @@
   "prompt": "Dark fantasy concept art painting, epic painterly style, dramatic cinematic lighting, wide establishing view of a place seen from a vantage point, strong depth, atmospheric perspective, rich textures, highly detailed, full-bleed illustration. Place: a gathering place and market of the clans. Setting: sand desert dunes, with Polynesian (carved tiki, outrigger canoes, thatched halls) architecture and motifs. Scene: Un lagon asséché, croûte de sel fendue en hexagones, cercle de pierres levées au bord, galets de corail et de lave posés en parties. Mood between Chaos and Ordre: quiet, weathered, lived-in, a few tiny figures for scale. Color palette: ochre, slate grey and rust. Pure full-bleed wordless image, nothing written anywhere, no title, no caption, no lettering, no signs, no border, no corner ornaments."
  },
  {
-  "k": "CIT-le-kniaz-vsevolod",
-  "fichier": "portraits/CIT-le-kniaz-vsevolod",
-  "genre": "portrait",
-  "nom": "le kniaz Vsevolod",
-  "zone": "Berestograd, la Ville-Écorce",
-  "rang": 25.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: le kniaz Vsevolod, an inhabitant of the place. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
- },
- {
   "k": "ASS115",
   "fichier": "ASS115",
   "genre": "zone",
@@ -340,15 +259,6 @@
   "zone": "Le Hērbedestān de Tang-e Āzar",
   "rang": 28,
   "prompt": "Dark fantasy concept art painting, epic painterly style, dramatic cinematic lighting, wide establishing view of a place seen from a vantage point, strong depth, atmospheric perspective, rich textures, highly detailed, full-bleed illustration. Place: a gathering place and market of the clans. Setting: red rock canyon, with Persian (glazed tiles, iwans, gardens) architecture and motifs. Scene: Un temple du feu taillé dans la paroi rouge du canyon, une flamme qui ne s'éteint jamais, et un sentier de pèlerins qui descend vers la plaine. Mood between Corruption and Pureté: quiet, weathered, lived-in, a few tiny figures for scale. Color palette: crimson, ember orange and black. Pure full-bleed wordless image, nothing written anywhere, no title, no caption, no lettering, no signs, no border, no corner ornaments."
- },
- {
-  "k": "CIT-le-scribe-ilarion",
-  "fichier": "portraits/CIT-le-scribe-ilarion",
-  "genre": "portrait",
-  "nom": "le scribe Ilarion",
-  "zone": "Berestograd, la Ville-Écorce",
-  "rang": 28.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: le scribe Ilarion, an inhabitant of the place. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "ASS075",
@@ -378,15 +288,6 @@
   "prompt": "Dark fantasy concept art painting, epic painterly style, dramatic cinematic lighting, wide establishing view of a place seen from a vantage point, strong depth, atmospheric perspective, rich textures, highly detailed, full-bleed illustration. Place: a gathering place and market of the clans. Setting: high mountains, with Andalusian Moorish (horseshoe arches, tiled courtyards, fountains) architecture and motifs. Scene: Un village blanc accroché à la pente, des terrasses d'amandiers et de seigle, et une acequia qui descend de la neige, tenue par des vannes de bois. Mood between Tyrannie and Liberté: quiet, weathered, lived-in, a few tiny figures for scale. Color palette: ochre, slate grey and rust. Pure full-bleed wordless image, nothing written anywhere, no title, no caption, no lettering, no signs, no border, no corner ornaments."
  },
  {
-  "k": "ANT120-mandla-le-chef-berger",
-  "fichier": "portraits/ANT120-mandla-le-chef-berger",
-  "genre": "portrait",
-  "nom": "Mandla le chef berger",
-  "zone": "L'Oasis de Maulu",
-  "rang": 31.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: le chef berger, an inhabitant of the place. Zulu costume and jewelry. Blurred background: desert oasis with palms. Color palette: emerald green, moss and old gold. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
- },
- {
   "k": "ASS027",
   "fichier": "ASS027",
   "genre": "zone",
@@ -405,13 +306,112 @@
   "prompt": "Dark fantasy concept art painting, epic painterly style, dramatic cinematic lighting, wide establishing view of a place seen from a vantage point, strong depth, atmospheric perspective, rich textures, highly detailed, full-bleed illustration. Place: a place where a rare resource is harvested. Setting: floating islands in the sky, with Aztec (stepped temples, feathers, obsidian) architecture and motifs. Scene: Jardins flottants vert et bleu, temples à degrés de tuf rose, canaux qui débordent en cascades dans le vide. Mood between Folie and Raison: quiet, weathered, lived-in, a few tiny figures for scale. Color palette: pale grey, sky blue and white. Pure full-bleed wordless image, nothing written anywhere, no title, no caption, no lettering, no signs, no border, no corner ornaments."
  },
  {
+  "k": "DON045-vera",
+  "fichier": "portraits/DON045-vera",
+  "genre": "portrait",
+  "nom": "Vera",
+  "zone": "La Taïga de Kobor",
+  "rang": 33.5,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a woman, Cheffe du hameau, an inhabitant of the place. Details: wearing a headscarf veil, holding a lantern. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+ },
+ {
+  "k": "DON045-bogdan",
+  "fichier": "portraits/DON045-bogdan",
+  "genre": "portrait",
+  "nom": "Bogdan",
+  "zone": "La Taïga de Kobor",
+  "rang": 33.51,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, Trappeur, an inhabitant of the place. Details: wearing a fur ushanka hat, full beard, holding an old hunting musket. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+ },
+ {
+  "k": "DON045-oustina",
+  "fichier": "portraits/DON045-oustina",
+  "genre": "portrait",
+  "nom": "Oustina",
+  "zone": "La Taïga de Kobor",
+  "rang": 33.52,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a woman, Femme de Bogdan, au séchoir, an inhabitant of the place. Details: wearing a headscarf veil. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+ },
+ {
+  "k": "DON045-gleb",
+  "fichier": "portraits/DON045-gleb",
+  "genre": "portrait",
+  "nom": "Gleb",
+  "zone": "La Taïga de Kobor",
+  "rang": 33.53,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, Inspecteur du trésor, an inhabitant of the place. Details: wearing a fur ushanka hat, holding a sealed leather satchel. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+ },
+ {
+  "k": "DON045-ilya",
+  "fichier": "portraits/DON045-ilya",
+  "genre": "portrait",
+  "nom": "Ilya",
+  "zone": "La Taïga de Kobor",
+  "rang": 33.54,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, Marchand de grain, an inhabitant of the place. Details: wearing a knitted wool cap, full beard. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+ },
+ {
+  "k": "DON045-le-vieux-matvei",
+  "fichier": "portraits/DON045-le-vieux-matvei",
+  "genre": "portrait",
+  "nom": "Le vieux Matveï",
+  "zone": "La Taïga de Kobor",
+  "rang": 33.55,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, Gardien du Coffre, an inhabitant of the place. Details: wearing a fur ushanka hat, full beard, holding a walking staff. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+ },
+ {
+  "k": "DON045-le-voievode-borislav",
+  "fichier": "portraits/DON045-le-voievode-borislav",
+  "genre": "portrait",
+  "nom": "Le voïévode Borislav",
+  "zone": "La Taïga de Kobor",
+  "rang": 33.56,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, Voïévode, an inhabitant of the place. Details: wearing a tall embroidered mitre, full beard. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+ },
+ {
+  "k": "CIT-ouliana-la-racleuse",
+  "fichier": "portraits/CIT-ouliana-la-racleuse",
+  "genre": "portrait",
+  "nom": "Ouliana la racleuse",
+  "zone": "Berestograd, la Ville-Écorce",
+  "rang": 33.57,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a woman, a birch-bark scraper craftswoman, an inhabitant of the place. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+ },
+ {
+  "k": "CIT-le-kniaz-vsevolod",
+  "fichier": "portraits/CIT-le-kniaz-vsevolod",
+  "genre": "portrait",
+  "nom": "le kniaz Vsevolod",
+  "zone": "Berestograd, la Ville-Écorce",
+  "rang": 33.58,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, le kniaz Vsevolod, an inhabitant of the place. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+ },
+ {
+  "k": "CIT-le-scribe-ilarion",
+  "fichier": "portraits/CIT-le-scribe-ilarion",
+  "genre": "portrait",
+  "nom": "le scribe Ilarion",
+  "zone": "Berestograd, la Ville-Écorce",
+  "rang": 33.59,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, le scribe Ilarion, an inhabitant of the place. Slavic costume and jewelry. Blurred background: boreal taiga forest of birch and pine. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+ },
+ {
+  "k": "ANT120-mandla-le-chef-berger",
+  "fichier": "portraits/ANT120-mandla-le-chef-berger",
+  "genre": "portrait",
+  "nom": "Mandla le chef berger",
+  "zone": "L'Oasis de Maulu",
+  "rang": 33.6,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, le chef berger, an inhabitant of the place. Zulu costume and jewelry. Blurred background: desert oasis with palms. Color palette: emerald green, moss and old gold. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+ },
+ {
   "k": "ANT120-nomvula-la-gardienne-de-l-eau",
   "fichier": "portraits/ANT120-nomvula-la-gardienne-de-l-eau",
   "genre": "portrait",
   "nom": "Nomvula la gardienne de l'eau",
   "zone": "L'Oasis de Maulu",
-  "rang": 34.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: la gardienne de l'eau, an inhabitant of the place. Zulu costume and jewelry. Blurred background: desert oasis with palms. Color palette: emerald green, moss and old gold. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+  "rang": 33.61,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a woman, la gardienne de l'eau, an inhabitant of the place. Zulu costume and jewelry. Blurred background: desert oasis with palms. Color palette: emerald green, moss and old gold. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "ANT120-le-jeune-sipho",
@@ -419,8 +419,8 @@
   "genre": "portrait",
   "nom": "le jeune Sipho",
   "zone": "L'Oasis de Maulu",
-  "rang": 37.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: le jeune Sipho, an inhabitant of the place. Zulu costume and jewelry. Blurred background: desert oasis with palms. Color palette: emerald green, moss and old gold. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+  "rang": 33.62,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, le jeune Sipho, an inhabitant of the place. Zulu costume and jewelry. Blurred background: desert oasis with palms. Color palette: emerald green, moss and old gold. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "DON024-hesy-le-pilote",
@@ -428,8 +428,8 @@
   "genre": "portrait",
   "nom": "Hesy le pilote",
   "zone": "Le Fjord de Rames",
-  "rang": 40.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: le pilote, an inhabitant of the place. Ancient Egyptian costume and jewelry. Blurred background: deep fjord with sheer cliffs. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+  "rang": 33.63,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, le pilote, an inhabitant of the place. Ancient Egyptian costume and jewelry. Blurred background: deep fjord with sheer cliffs. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "DON024-meret-la-rameuse",
@@ -437,8 +437,8 @@
   "genre": "portrait",
   "nom": "Meret la rameuse",
   "zone": "Le Fjord de Rames",
-  "rang": 43.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: la rameuse, an inhabitant of the place. Ancient Egyptian costume and jewelry. Blurred background: deep fjord with sheer cliffs. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+  "rang": 33.64,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a woman, la rameuse, an inhabitant of the place. Ancient Egyptian costume and jewelry. Blurred background: deep fjord with sheer cliffs. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "DON024-le-pretre-des-jarres",
@@ -446,8 +446,8 @@
   "genre": "portrait",
   "nom": "le prêtre des jarres",
   "zone": "Le Fjord de Rames",
-  "rang": 46.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: le prêtre des jarres, an inhabitant of the place. Ancient Egyptian costume and jewelry. Blurred background: deep fjord with sheer cliffs. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+  "rang": 33.65,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, le prêtre des jarres, an inhabitant of the place. Ancient Egyptian costume and jewelry. Blurred background: deep fjord with sheer cliffs. Color palette: pale ice blue, silver and deep navy. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "DON-le-gouverneur-wei",
@@ -455,8 +455,8 @@
   "genre": "portrait",
   "nom": "le gouverneur Wei",
   "zone": "Le Puits des Neuf Édits",
-  "rang": 49.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: le gouverneur Wei, an inhabitant of the place. Imperial Chinese costume and jewelry. Blurred background: volcanic mountain with lava. Color palette: crimson, ember orange and black. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+  "rang": 33.66,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, le gouverneur Wei, an inhabitant of the place. Imperial Chinese costume and jewelry. Blurred background: volcanic mountain with lava. Color palette: crimson, ember orange and black. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "DON-lan-la-porteuse-de-cangue",
@@ -464,8 +464,8 @@
   "genre": "portrait",
   "nom": "Lan la porteuse de cangue",
   "zone": "Le Puits des Neuf Édits",
-  "rang": 52.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: la porteuse de cangue, an inhabitant of the place. Imperial Chinese costume and jewelry. Blurred background: volcanic mountain with lava. Color palette: crimson, ember orange and black. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+  "rang": 33.67,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a woman, la porteuse de cangue, an inhabitant of the place. Imperial Chinese costume and jewelry. Blurred background: volcanic mountain with lava. Color palette: crimson, ember orange and black. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "DON-l-inspecteur-a-la-lanterne",
@@ -473,8 +473,8 @@
   "genre": "portrait",
   "nom": "l'inspecteur à la lanterne",
   "zone": "Le Puits des Neuf Édits",
-  "rang": 55.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: l'inspecteur à la lanterne, an inhabitant of the place. Imperial Chinese costume and jewelry. Blurred background: volcanic mountain with lava. Color palette: crimson, ember orange and black. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+  "rang": 33.68,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, l'inspecteur à la lanterne, an inhabitant of the place. Imperial Chinese costume and jewelry. Blurred background: volcanic mountain with lava. Color palette: crimson, ember orange and black. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "ASS152-asta-gardienne-des-tisons",
@@ -482,8 +482,8 @@
   "genre": "portrait",
   "nom": "Ásta, gardienne des tisons",
   "zone": "Le Canyon de Fjorhel",
-  "rang": 58.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: gardienne des tisons, an inhabitant of the place. Norse costume and jewelry. Blurred background: red rock canyon. Color palette: crimson, ember orange and black. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+  "rang": 33.69,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a woman, gardienne des tisons, an inhabitant of the place. Norse costume and jewelry. Blurred background: red rock canyon. Color palette: crimson, ember orange and black. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "ASS152-le-chanteur-orri",
@@ -491,8 +491,8 @@
   "genre": "portrait",
   "nom": "le chanteur Orri",
   "zone": "Le Canyon de Fjorhel",
-  "rang": 61.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: le chanteur Orri, an inhabitant of the place. Norse costume and jewelry. Blurred background: red rock canyon. Color palette: crimson, ember orange and black. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+  "rang": 33.7,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, le chanteur Orri, an inhabitant of the place. Norse costume and jewelry. Blurred background: red rock canyon. Color palette: crimson, ember orange and black. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "ASS155-tsehay-la-convoyeuse-de-sel",
@@ -500,8 +500,8 @@
   "genre": "portrait",
   "nom": "Tsehay la convoyeuse de sel",
   "zone": "L'Oasis de Raak",
-  "rang": 64.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: la convoyeuse de sel, an inhabitant of the place. Ethiopian costume and jewelry. Blurred background: desert oasis with palms. Color palette: emerald green, moss and old gold. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+  "rang": 33.71,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a woman, la convoyeuse de sel, an inhabitant of the place. Ethiopian costume and jewelry. Blurred background: desert oasis with palms. Color palette: emerald green, moss and old gold. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "ASS155-l-ancien-graveur-mesfin",
@@ -509,8 +509,8 @@
   "genre": "portrait",
   "nom": "l'ancien graveur Mesfin",
   "zone": "L'Oasis de Raak",
-  "rang": 67.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: l'ancien graveur Mesfin, an inhabitant of the place. Ethiopian costume and jewelry. Blurred background: desert oasis with palms. Color palette: emerald green, moss and old gold. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+  "rang": 33.72,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, l'ancien graveur Mesfin, an inhabitant of the place. Ethiopian costume and jewelry. Blurred background: desert oasis with palms. Color palette: emerald green, moss and old gold. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "ASS155-le-clan-du-desert",
@@ -518,8 +518,8 @@
   "genre": "portrait",
   "nom": "le clan du désert",
   "zone": "L'Oasis de Raak",
-  "rang": 70.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: le clan du désert, an inhabitant of the place. Ethiopian costume and jewelry. Blurred background: desert oasis with palms. Color palette: emerald green, moss and old gold. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+  "rang": 33.73,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, le clan du désert, an inhabitant of the place. Ethiopian costume and jewelry. Blurred background: desert oasis with palms. Color palette: emerald green, moss and old gold. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "ASS012-le-scribe-du-conseil",
@@ -527,8 +527,8 @@
   "genre": "portrait",
   "nom": "le scribe du conseil",
   "zone": "Les Cavernes de cristal de Balpak",
-  "rang": 73.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: le scribe du conseil, an inhabitant of the place. Maya costume and jewelry. Blurred background: crystal caverns. Color palette: ochre, slate grey and rust. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+  "rang": 33.74,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a man, le scribe du conseil, an inhabitant of the place. Maya costume and jewelry. Blurred background: crystal caverns. Color palette: ochre, slate grey and rust. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "ASS012-la-porteuse-d-eau",
@@ -536,8 +536,8 @@
   "genre": "portrait",
   "nom": "la porteuse d'eau",
   "zone": "Les Cavernes de cristal de Balpak",
-  "rang": 76.5,
-  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: la porteuse d'eau, an inhabitant of the place. Maya costume and jewelry. Blurred background: crystal caverns. Color palette: ochre, slate grey and rust. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
+  "rang": 33.75,
+  "prompt": "Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. Character: a woman, la porteuse d'eau, an inhabitant of the place. Maya costume and jewelry. Blurred background: crystal caverns. Color palette: ochre, slate grey and rust. Pure full-bleed wordless image, nothing written anywhere, no decorative frame."
  },
  {
   "k": "CIT002",
