@@ -58,12 +58,12 @@ const MOTS={bonnet:'a knitted wool cap',mitre:'a tall embroidered mitre',registr
     const {biome,cult}=decor(z),L=q.look,det=[];
     if(L.coiffe)det.push('wearing '+(MOTS[L.coiffe]||L.coiffe));
     if(L.barbe!=null)det.push('full beard');if(L.objet)det.push('holding '+(MOTS[L.objet]||L.objet));
-    const prompt=`Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive weathered face looking at the viewer, dramatic rim light, rich textures, highly detailed, full-bleed illustration. `+
+    const prompt=`Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. `+
       /* pas de nom propre dans le prompt : le modèle l'écrit sur les livres et les objets */
-      `Character: ${/^(la |l'ancienne )|\b(cheffe|femme|gardienne|porteuse|rameuse|convoyeuse|racleuse)\b/i.test(q.nom+' '+q.role)||/^(Vera|Oustina|Ásta|Nomvula|Meret|Lan|Tsehay|Ouliana)\b/.test(q.nom)?'a woman':'a man'}, ordinary human with round ears, ${q.role?txt(q.role):txt(q.nom).replace(/^[A-ZÀ-Ý]\S+,? /,'')}, an inhabitant of the place.${det.length?' Details: '+det.join(', ')+'.':''} `+
+      `Character: ${/^(la |l'ancienne )|\b(cheffe|femme|gardienne|porteuse|rameuse|convoyeuse|racleuse)\b/i.test(q.nom+' '+q.role)||/^(Vera|Oustina|Ásta|Nomvula|Meret|Lan|Tsehay|Ouliana)\b/.test(q.nom)?'a woman':'a man'}, ${q.role?txt(q.role):txt(q.nom).replace(/^[A-ZÀ-Ý]\S+,? /,'').replace('la racleuse','a birch-bark scraper craftswoman')}, an inhabitant of the place.${det.length?' Details: '+det.join(', ')+'.':''} `+
       `${cult?cult.split(' (')[0]+' costume and jewelry. ':''}Blurred background: ${biome}. Color palette: ${MANA[z.mana]||MANA.Pierre}. Pure full-bleed wordless image, nothing written anywhere, no decorative frame.`;
     /* un portrait toutes les trois images environ, tant qu'il en reste */
-    liste.push({k:fichier,fichier:'portraits/'+fichier,genre:'portrait',nom:q.nom,zone:z.nom,rang:(n++)*3+1.5,prompt})}
+    liste.push({k:fichier,fichier:'portraits/'+fichier,genre:'portrait',nom:q.nom,zone:z.nom,rang:33.5+(n++)*0.01 /* après les 33 premières zones, avant les autres */,prompt})}
   liste.sort((a,b)=>a.rang-b.rang);
   fs.writeFileSync(path.join(__dirname,'zones.json'),JSON.stringify(liste,null,1));
   const sansDecor=Object.values(Z).filter(z=>z.nom&&(!cherche(BIOME,z.biome)||!cherche(CULT,z.culture)));
