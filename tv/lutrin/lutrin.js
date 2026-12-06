@@ -339,7 +339,7 @@ const tuileSous=(x,y)=>{const m=ecranVersMonde(x,y),u=cam.w/pxW,n=S.joueurs.leng
 const vibre=ms=>{if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};let tLong=0,dTap={t:0,x:0,y:0};
 const LIANT=i=>i>=0&&S.joueurs.length&&S.own[i]===humain()&&['RES','ANT','DON'].includes(T[i].info[1]);
 function lacher(e){const d=doigts.get(e.pointerId);if(!d)return;doigts.delete(e.pointerId);clearTimeout(tLong);
-  if(geste&&geste.lien!=null&&geste.bouge){const i=tuileSous(e.clientX,e.clientY),n=humain();S.lienDe=null;if(geste.tempo)S.mode=null;
+  if(geste&&geste.lien!=null&&geste.bouge){const i=tuileSous(e.clientX,e.clientY),n=humain();S.lienDe=null;S.choix1=false;if(geste.tempo)S.mode=null;
     if(i>=0&&i!==geste.lien){if(poserLien(geste.lien,i,n))vibre(18);else son('tic');viser(i,true)}majLiensSoutien();majCurseur();majFiche();geste=null;doigts.clear();return}
   if(geste&&geste.type==='tap'&&!geste.bouge&&performance.now()-geste.t0<500){
     elan.vx=elan.vy=0;const maint=performance.now(),dbl=maint-dTap.t<320&&Math.hypot(e.clientX-dTap.x,e.clientY-dTap.y)<34;dTap={t:dbl?0:maint,x:e.clientX,y:e.clientY};
@@ -539,10 +539,15 @@ function majCurseur(){G.curseur.innerHTML='';if(S.sel<0)return;const t=T[S.sel];
   el('polygon',{points:pts(t.p),class:'curseur halo'},G.curseur);el('polygon',{points:pts(t.p),class:'curseur'},G.curseur);
   /* 6 déc. (utilisateur : « le bouton soutien me laisse perplexe, je ne sais pas trop comment lier mes tuiles ») : le mode montre
      quoi toucher. Étape 1, vos tuiles qui peuvent soutenir sont cerclées ; étape 2, seules les tuiles possibles s'allument. */
-  if(S.mode==='soutiens'){const n=humain(),de=S.lienDe,px=(rendu.w||cam.w)/pxW;let d='';
-    for(const q of T){if(q.mort)continue;if(de==null?LIANT(q.i):(q.i!==de&&lienOk(de,q.i,n)&&relie(de,q.i,n)))d+='M'+q.p.map(v=>v[0].toFixed(0)+' '+v[1].toFixed(0)).join('L')+'Z'}
+  if(S.mode){const n=humain(),de=S.mode==='sources'?S.vers:S.lienDe,px=(rendu.w||cam.w)/pxW,poly=q=>'M'+q.p.map(v=>v[0].toFixed(0)+' '+v[1].toFixed(0)).join('L')+'Z';let d='';
+    const C=de==null?T.filter(q=>!q.mort&&LIANT(q.i)).map(q=>[q.i]):cibles();let dn='';for(const [k,,ok] of C)if(de==null||ok)d+=poly(T[k]);else dn+=poly(T[k]);
+    if(dn)el('path',{d:dn,class:'sout-choix faible','stroke-width':Math.max(2.5,1.8*px).toFixed(1)},G.curseur);
     if(d)el('path',{d,class:'sout-choix'+(de==null?'':' cible'),'stroke-width':Math.max(4,3*px).toFixed(1)},G.curseur);
-    if(de!=null)el('polygon',{points:pts(T[de].p),class:'sout-depart','stroke-width':Math.max(6,4.5*px).toFixed(1)},G.curseur)}
+    if(de!=null)el('polygon',{points:pts(T[de].p),class:'sout-depart','stroke-width':Math.max(6,4.5*px).toFixed(1)},G.curseur);
+    // l'étiquette de chaque tuile possible : bonus du Donjon, ou force de la bête / force demandée
+    if(de!=null&&px<9){const fs=15*px;for(const [k,txt,ok] of C){if(!ok)continue;const q=T[k],y=q.c[1]-Math.max(q.r*.45,fs*1.2);
+      el('rect',{x:(q.c[0]-fs*(.45+txt.length*.3)).toFixed(0),y:(y-fs*.78).toFixed(0),width:(fs*(.9+txt.length*.6)).toFixed(0),height:(fs*1.3).toFixed(0),rx:(fs*.4).toFixed(0),class:'sout-badge'+(ok?' ok':' non')},G.curseur);
+      el('text',{x:q.c[0].toFixed(0),y:(y+fs*.22).toFixed(0),'font-size':fs.toFixed(1),class:'sout-badge-t'},G.curseur).textContent=txt}}}
   if(S.mode==='soutiens'&&S.lienDe!=null&&S.lienDe!==S.sel){const ch=chemin(S.lienDe,S.sel,humain()),[l,q]=ch?trace([S.lienDe,...ch],Math.max(5,2.6*(rendu.w||cam.w)/pxW)):fleche(S.lienDe,S.sel,Math.max(5,2.6*(rendu.w||cam.w)/pxW));el('path',{d:l,class:'lien-sout trace'},G.curseur);el('path',{d:q,class:'lien-pointe trace'},G.curseur)}}
 const compte=n=>{let c=0;for(const o of S.own)if(o===n)c++;return c};
 function majBarre(){
@@ -570,34 +575,80 @@ function majFiche(){
     if(o===-1||(o>=0&&o!==n))x=visable(i,n)?`<span class="force-ok">Force demandée ${besoinDe(i,n)}</span>${enRoute?` · ${enRoute} bête${enRoute>1?'s':''} en route`:''}`:'<span class="hors">Ne touche pas votre royaume</span>';
     else if(o===n){if(ty==='ANT')x=`Antre : réserve ${S.stock[i]||0} sur ${COUT_BETE} pour une bête`;else if(ty==='DON')x=`Donjon : ${S.stock[i]||0} arme${(S.stock[i]||0)>1?'s':''} en réserve`;
       if(L[i]!=null)x+=(x?' · ':'')+(relie(i,L[i],humain())?`soutient ${nom(L[i])}`:`ligne coupée vers ${nom(L[i])}`);if(ici)x+=` · ${ici} bête${ici>1?'s':''} ici`}
-    if(S.mode==='soutiens'){const a=S.lienDe!=null?T[S.lienDe].info[1]:'';
-      x='<b class="etape">'+(S.refus?S.refus+' ':'')+(S.lienDe==null?'1. Touchez une de vos tuiles cerclées (Ressource, Antre ou Donjon).'
-        :a==='RES'?'2. Touchez un Antre ou un Donjon allumé : la Ressource le nourrit.'
-        :a==='ANT'?'2. Touchez un Donjon allumé (la bête y prend une arme) ou une tuile à prendre.'
-        :'2. Touchez la tuile à prendre : le Donjon y envoie ses bêtes.')+'</b>'+(S.lienDe==null&&x?' · '+x:'')}
+    if(S.mode==='soutiens'&&S.lienDe!=null){const a=T[S.lienDe].info[1],nb=cibles().length;
+      x='<b class="etape">'+(S.refus?S.refus+' ':'')+(!nb?'Aucune tuile possible pour l\'instant.'
+        :a==='RES'?'Touchez un Antre ou un Donjon allumé : la Ressource le nourrit (+1 par tour).'
+        :a==='ANT'?'Touchez votre Donjon (+force pour la bête) ou une tuile verte à prendre. Rouge : bête trop faible.'
+        :'Touchez une tuile verte à prendre. Rouge : bêtes trop faibles.')+'</b>'}
+    else if(S.mode==='sources')x='<b class="etape">'+(S.refus?S.refus+' ':'')+(cibles().length?'Touchez un Antre ou un Donjon vert : il enverra ses bêtes ici. Rouge : bêtes trop faibles.':'Aucun de vos Antres ou Donjons ne peut l\'atteindre.')+'</b>';
     if(x)h=h.replace('<div class="etat">','<div class="etat">'+x+' · ')}
-  const allable=S.sel>=0&&!T[S.sel].mort&&S.joueurs.length;
-  const sout=S.mode==='soutiens';
-  h+=`<div class="actions"><button class="btn principal" id="b-prendre" ${monTour?'':'disabled'}><span class="tch">A</span>${!monTour?'Patientez…':sout?(XBOX?'Lier':'Terminé'):'Fin du tour'}</button>
-    <div class="ligne"><button class="btn petit${sout?' actif':''}" id="b-sout" ${monTour?'':'disabled'} aria-label="Mode Soutiens"><span class="tch">B</span>${sout?'✓ Soutiens':'Soutiens'}</button><button class="btn petit aller" id="b-aller" ${allable?'':'disabled'} aria-label="Se téléporter dans la zone"><span class="tch">Y</span>✧ Y aller</button><button class="btn petit" id="b-menu" aria-label="Nouvelle partie"><span class="tch">≡</span>↻</button>
+  /* 6 déc. (utilisateur : « remplace le bouton soutien ; quand on sélectionne une tuile, on aura une liste de choix priorisés à
+     droite ») : la fiche propose les actions de la tuile visée, la plus utile en premier. */
+  const pick=S.mode==='soutiens'||S.mode==='sources';let liste='';
+  if(!pick&&S.sel>=0&&S.joueurs.length&&!S.fini)liste='<div class="choix">'+actionsDe(S.sel).map((a,k)=>`<button class="choix-b${k?'':' premier'}" data-a="${a.id}" ${(a.id==='envoi'||a.id==='attaque')&&!monTour?'disabled':''}><b>${a.t}</b>${a.s?`<small>${a.s}</small>`:''}</button>`).join('')+'</div>';
+  h+=liste+`<div class="actions"><button class="btn principal" id="b-prendre" ${monTour?'':'disabled'}><span class="tch">A</span>${!monTour?'Patientez…':pick?(XBOX?'Choisir':'Annuler'):'Fin du tour'}</button>
+    <div class="ligne"><button class="btn petit" id="b-menu" aria-label="Nouvelle partie"><span class="tch">≡</span>↻</button>
     <button class="btn petit" id="b-son" aria-label="Son">${S.son?'♪':'♪̸'}</button></div></div>`;
-  f.innerHTML=h;
+  f.innerHTML=h;f.classList.toggle('pick',pick);
   f.querySelector('#b-prendre').onclick=()=>prendreSel('doigt');
-  f.querySelector('#b-sout').onclick=()=>basculerSoutiens();
   f.querySelector('#b-menu').onclick=()=>menu();
-  f.querySelector('#b-aller').onclick=()=>{audio();aller(S.sel)};
+  f.querySelectorAll('.choix-b').forEach(b=>b.onclick=()=>{audio();faireAction(b.dataset.a)});
   f.querySelector('#b-son').onclick=()=>{S.son=!S.son;try{localStorage.setItem('lutrin-son',S.son?'1':'0')}catch(e){}majFiche()}}
+
+/* ---------- actions de la tuile visée ---------- */
+// force d'une bête née dans l'Antre a : armée au Donjon d (force des deux tuiles + points pris), ou directe à demi-force
+const forceBete=(a,d)=>d==null?Math.ceil(forceTuile(a)/2):forceTuile(a)+forceTuile(d)+Math.min(BONUS_PRIS,S.stock[d]||0);
+// force attendue des bêtes qui partent du Donjon d : la meilleure de ses Antres
+const forceDon=(d,n)=>{let m=0;const L=S.liens[n]||{};for(const k in L)if(L[k]===d&&T[+k].info[1]==='ANT'&&S.own[+k]===n)m=Math.max(m,forceBete(+k,d));return m};
+// les tuiles à toucher pendant un choix, avec leur étiquette : [tuile, texte, bon ou non]
+function cibles(){const n=humain(),R=[];
+  if(S.mode==='soutiens'&&S.lienDe!=null){const de=S.lienDe,a=T[de].info[1];
+    for(const q of T){if(q.mort||q.i===de||!lienOk(de,q.i,n)||!relie(de,q.i,n))continue;
+      if(a==='RES')R.push([q.i,'+1',true]);
+      else if(S.own[q.i]===n)R.push([q.i,'+'+(forceTuile(q.i)+Math.min(BONUS_PRIS,S.stock[q.i]||0)),true]);
+      else{const f=a==='ANT'?forceBete(de,null):forceDon(de,n),b=besoinDe(q.i,n);R.push([q.i,f+'/'+b,f>=b])}}}
+  else if(S.mode==='sources'&&S.vers!=null){const v=S.vers,b=besoinDe(v,n);
+    for(const q of T){if(S.own[q.i]!==n||q.mort||!lienOk(q.i,v,n)||!relie(q.i,v,n))continue;const f=q.info[1]==='ANT'?forceBete(q.i,null):forceDon(q.i,n);R.push([q.i,f+'/'+b,f>=b])}}
+  return R}
+function actionsDe(i){const n=humain(),t=T[i],o=S.own[i],ty=t.info[1],L=S.liens[n]||{},A=[],nom=k=>T[k].info[0];if(t.mort)return A;
+  const cur=L[i]!=null?(relie(i,L[i],n)?'à présent : '+nom(L[i]):'⚠ ligne coupée vers '+nom(L[i])):'⚠ rien pour l\'instant',
+    ici=(S.betes||[]).filter(b=>b.pos===i&&b.n===n).length,enRoute=(S.betes||[]).filter(b=>b.n===n&&b.vers===i).length;
+  if(o===n&&ty==='ANT'){A.push({id:'envoi',t:'Envoyer les créatures vers…',s:cur});A.push({id:'voir',t:'Voir les créatures',s:`réserve ${S.stock[i]||0} sur ${COUT_BETE} · ${ici} ici`})}
+  else if(o===n&&ty==='DON'){A.push({id:'envoi',t:'Attaquer avec les bêtes armées…',s:cur});A.push({id:'voir',t:'Voir les créatures',s:`${S.stock[i]||0} arme${(S.stock[i]||0)>1?'s':''} · ${ici} ici`})}
+  else if(o===n&&ty==='RES')A.push({id:'envoi',t:'Nourrir un Antre ou un Donjon…',s:cur});
+  else if(o!==n&&visable(i,n))A.push({id:'attaque',t:'Attaquer cette tuile…',s:`force demandée ${besoinDe(i,n)}${enRoute?` · ${enRoute} en route`:''}`});
+  A.push({id:'aller',t:'✧ Voyager ici',s:''});return A}
+function finChoix(){S.mode=null;S.lienDe=null;S.vers=null;S.choix1=false;S.refus='';majLiensSoutien();majCurseur();majFiche()}
+function faireAction(id){const i=S.sel;if(i<0)return;const t=T[i],j=S.joueurs[S.tour],moi=!S.fini&&j&&!j.ia;
+  if(id==='aller'){aller(i);return}
+  if(id==='voir'){viserCam(t.c[0],t.c[1],Math.max(wMin(),Math.min(cam.w,t.r*9)));return}
+  if(!moi)return;
+  if(id==='envoi'){S.mode='soutiens';S.lienDe=i;S.choix1=true}else if(id==='attaque'){S.mode='sources';S.vers=i}else return;
+  // la vue recule juste assez pour montrer toutes les tuiles possibles
+  const C=cibles();if(C.length){let x0=t.c[0],x1=x0,y0=t.c[1],y1=y0;for(const [k] of C){const q=T[k];x0=Math.min(x0,q.c[0]-q.r);x1=Math.max(x1,q.c[0]+q.r);y0=Math.min(y0,q.c[1]-q.r);y1=Math.max(y1,q.c[1]+q.r)}
+    const w=Math.max((x1-x0)*1.15,(y1-y0)*1.15*pxW/pxH);if(w>cam.w||Math.abs((x0+x1)/2-cam.cx)>cam.w*.3||Math.abs((y0+y1)/2-cam.cy)>cam.w*pxH/pxW*.3)viserCam((x0+x1)/2,(y0+y1)/2,Math.min(8.5*pxW,Math.max(w,Math.min(cam.w,w*1.4))))}
+  son('tic');majLiensSoutien();majCurseur();majFiche()}
+// manette, bouton B : la première action de la tuile, ou annuler un choix en cours
+function actionB(){if(S.mode){finChoix();return}if(S.sel>=0){const A=actionsDe(S.sel);if(A.length)faireAction(A[0].id)}}
 
 /* ---------- jeu ---------- */
 function viser(i,doux){if(i===S.sel)return;S.sel=i;majCurseur();majLiensSoutien();majFiche();if(!doux)son('tic')}
 function toucher(i,x,y){if(S.fini)return;const j=S.joueurs[S.tour],t=T[i];
   // vue de loin : un toucher rapproche d'abord la tuile, pour bien la voir
-  if(cam.w/pxW>9){viser(i);viserCam(t.c[0],t.c[1],Math.min(cam.w,3200));return}
+  if(cam.w/pxW>9&&!S.mode){viser(i);viserCam(t.c[0],t.c[1],Math.min(cam.w,3200));return}
+  if(S.mode==='sources'&&j&&!j.ia){const n=humain(),v=S.vers;
+    if(i!==v&&S.own[i]===n&&lienOk(i,v,n)&&relie(i,v,n)){S.liens[n][i]=v;sauver();vibre(18);finChoix();S.sel=-1;viser(i,true)}
+    else if(i===v)finChoix();else{son('tic');S.refus='Pas possible depuis cette tuile.';majFiche();S.refus=''}return}
   if(S.mode==='soutiens'&&j&&!j.ia){clicSoutien(i);return}
   viser(i)}
 /* mode Soutiens à la manette ou au toucher bref : une première tuile (Ressource, Antre ou Donjon à vous), puis la tuile à soutenir ;
    toucher deux fois la même retire son lien */
-function clicSoutien(i){const n=humain();viser(i,true);S.refus='';
+function clicSoutien(i){const n=humain();S.refus='';
+  // choix lancé depuis la liste d'actions : une seule tuile à toucher, puis on revient à la tuile de départ
+  if(S.choix1&&S.lienDe!=null){const de=S.lienDe;
+    if(i!==de&&lienOk(de,i,n)&&relie(de,i,n)){S.liens[n][de]=i;sauver();vibre(18);finChoix();S.sel=-1;viser(de,true)}
+    else if(i===de)finChoix();else{son('tic');S.refus='Pas possible ici.';majFiche();S.refus=''}return}
+  viser(i,true);
   if(S.lienDe==null){if(S.own[i]===n&&['RES','ANT','DON'].includes(T[i].info[1])){S.lienDe=i;son('tic')}majCurseur();majFiche();return}
   const de=S.lienDe;S.lienDe=null;if(de===i){delete S.liens[n][de];majLiensSoutien();sauver()}else if(poserLien(de,i,n))vibre(18);else{son('tic');S.refus='Pas possible ici.';if(LIANT(i))S.lienDe=i;else S.lienDe=de}majCurseur();majFiche();S.refus=''}
 function basculerSoutiens(){const j=S.joueurs[S.tour];if(S.fini||!j||j.ia)return;S.mode=S.mode==='soutiens'?null:'soutiens';S.lienDe=null;majLiensSoutien();majCurseur();majFiche()}
@@ -646,7 +697,7 @@ function majAcces(){if(!G.acces)return;if(S.fini||!S.joueurs.length){G.acces.inn
   if(pareil('acces',n+ok+'|'+gris)&&G.acces.firstChild)return;G.acces.innerHTML='';
   if(gris)el('path',{d:gris,class:'inaccessible'},G.acces);
   if(ok){const c=FAC[S.joueurs[n].k].col;el('path',{d:ok,class:'accessible-halo',stroke:c},G.acces);el('path',{d:ok,class:'accessible',stroke:mix(c,'#ffffff',.3)},G.acces)}}
-function prendreSel(e){if(S.mode==='soutiens'){if(!XBOX&&e==='doigt')basculerSoutiens();else if(S.sel>=0)clicSoutien(S.sel);return}finTour()}
+function prendreSel(e){if(S.mode){if(!XBOX&&e==='doigt')finChoix();else if(S.sel>=0)toucher(S.sel);return}finTour()}
 function prendre(i,n){capturer(i,n);tourSuivant()}
 function capturer(i,n){
   S.own[i]=n;const t=T[i],c=FAC[S.joueurs[n].k].col;
@@ -951,7 +1002,7 @@ function manette(){const gp=[...(navigator.getGamepads?navigator.getGamepads():[
   const lt=gp.buttons[6]?gp.buttons[6].value:0,rt=gp.buttons[7]?gp.buttons[7].value:0;if(lt>.1||rt>.1){cible.actif=false;zoomEn(1+(lt-rt)*.035,null,null,false)}
   const appui=i=>{const p=b(i),r=p&&!prec[i];prec[i]=p;return r};
   if(appui(0)){document.body.classList.add('manette');valider()}
-  if(appui(1)&&voile.classList.contains('cache'))basculerSoutiens();
+  if(appui(1)&&voile.classList.contains('cache'))actionB();
   if(appui(2)&&BB){if(cam.w>wMax()*.8)vueFleur(0,true);else vueTout(true)}
   if(appui(3)&&voile.classList.contains('cache')&&S.sel>=0)aller(S.sel);
   if(appui(9))menu()}
@@ -962,5 +1013,5 @@ try{S.son=localStorage.getItem('lutrin-son')!=='0'}catch(e){}
 let att;addEventListener('resize',()=>{clearTimeout(att);att=setTimeout(()=>{if(!BB)return;const p=innerHeight>innerWidth;
   if(p!==S.portrait){const o=S.own.slice();preparer();S.own=o;dessiner();taille();vueFleur(0,false)}else taille()},120)});
 boutonsZoom();if(!reprendre())menu();requestAnimationFrame(boucle);
-window.LUTRIN={S,T,G,tp,viser,majBetes,majAcces,majLiensSoutien,majTuile,majLiens,majCurseur,majFiche,majBarre,pxW:()=>pxW,prenable,force,finTour,liensAuto,resoudre,poserLien,basculerSoutiens,besoinDe,couleurRoyaume:n=>FAC[S.joueurs[n].k].col,cam,majTout,prendre,jouerIA,commencer,zoomEn,vueTout,vueFleur,aller,vueIci,JEU};
+window.LUTRIN={S,T,G,tp,viser,majBetes,majAcces,majLiensSoutien,majTuile,majLiens,majCurseur,majFiche,majBarre,pxW:()=>pxW,prenable,force,finTour,liensAuto,resoudre,poserLien,basculerSoutiens,faireAction,actionsDe,cibles,finChoix,toucher,besoinDe,couleurRoyaume:n=>FAC[S.joueurs[n].k].col,cam,majTout,prendre,jouerIA,commencer,zoomEn,vueTout,vueFleur,aller,vueIci,JEU};
 })();
