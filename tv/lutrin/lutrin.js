@@ -258,7 +258,7 @@ function fixer(v){if(!v)vol=false;v=v||cam;clearTimeout(tFixe);rendu.cx=v.cx;ren
   for(const s_ of [svg,calque,vif]){if(!meme)s_.setAttribute('viewBox',vb);s_.style.left=(-MARGE*pxW)+'px';s_.style.top=(-MARGE*pxH)+'px';s_.style.width=(pxW*f)+'px';s_.style.height=(pxH*f)+'px';s_.style.transform=''}
   const wc=vol?Math.max(cam.w,cible.w):v.w; // en vol : le décor de la vue la plus large des deux bouts
   const l=wc/pxW>9;if(l!==loin){loin=l;svg.classList.toggle('loin',l)}
-  const pr=(vol?Math.max(cam.w,cible.w):v.w)/pxW<2.1;if(pr!==pres){pres=pr;svg.classList.toggle('pres',pr)}placerFigurine();if(G.liens&&S.joueurs.length){majLiens();if(!animEnCours())majBetes()}}
+  const pr=(vol?Math.max(cam.w,cible.w):v.w)/pxW<2.1;if(pr!==pres){pres=pr;svg.classList.toggle('pres',pr)}placerFigurine();if(G.liens&&S.joueurs.length){majLiens();if(palier(v.w/pxW)!==pxSout){majLiensSoutien();if(S.mode==='soutiens'&&S.lienDe!=null)majCurseur()}if(!animEnCours())majBetes()}}
 function appliquer(){borner(cam);
   const z=document.getElementById('zoom-niveau');if(z)z.style.setProperty('--z',((wMax()-cam.w)/(wMax()-wMin())).toFixed(3));
   if(!rendu.w){fixer();return}
@@ -522,7 +522,7 @@ function dessinerEffet(E,g,trace,cal,px,voileFait,pile){const C=E.canaux,c=E.cou
     el('text',{class:'bonus-txt','font-size':(r*.46).toFixed(0),y:(r*.16).toFixed(0)},e).textContent='Synergie'}}
 function majCurseur(){G.curseur.innerHTML='';if(S.sel<0)return;const t=T[S.sel];
   el('polygon',{points:pts(t.p),class:'curseur halo'},G.curseur);el('polygon',{points:pts(t.p),class:'curseur'},G.curseur);
-  if(S.mode==='soutiens'&&S.lienDe!=null&&S.lienDe!==S.sel){const ch=chemin(S.lienDe,S.sel,humain()),[l,q]=ch?trace([S.lienDe,...ch],Math.max(5,2.6*cam.w/pxW)):fleche(S.lienDe,S.sel,Math.max(5,2.6*cam.w/pxW));el('path',{d:l,class:'lien-sout trace'},G.curseur);el('path',{d:q,class:'lien-pointe trace'},G.curseur)}}
+  if(S.mode==='soutiens'&&S.lienDe!=null&&S.lienDe!==S.sel){const ch=chemin(S.lienDe,S.sel,humain()),[l,q]=ch?trace([S.lienDe,...ch],Math.max(5,2.6*(rendu.w||cam.w)/pxW)):fleche(S.lienDe,S.sel,Math.max(5,2.6*(rendu.w||cam.w)/pxW));el('path',{d:l,class:'lien-sout trace'},G.curseur);el('path',{d:q,class:'lien-pointe trace'},G.curseur)}}
 const compte=n=>{let c=0;for(const o of S.own)if(o===n)c++;return c};
 function majBarre(){
   const tour=document.getElementById('tour'),sc=document.getElementById('scores');
@@ -718,8 +718,11 @@ function trace(ids,w){const P=ids.map(i=>T[i].c.slice()),k=P.length-1;const cut=
 const MILIEUX=new Map();
 function milieu(a,b){const k=a<b?a+'_'+b:b+'_'+a;let m=MILIEUX.get(k);if(!m){const e=ARETES.find(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a));
     m=e?[(e.p1[0]+e.p2[0])/2,(e.p1[1]+e.p2[1])/2]:[(T[a].c[0]+T[b].c[0])/2,(T[a].c[1]+T[b].c[1])/2];MILIEUX.set(k,m)}return m}
-function majLiensSoutien(){if(!G.sout||!S.liens)return;G.sout.innerHTML='';if(!S.joueurs.length)return;const n=humain(),L=S.liens[n];if(!L)return;
-  const px=cam.w/pxW,actif=S.mode==='soutiens',w=Math.max(3,(actif?2.2:1.1)*px),wf=Math.max(5,2.6*px),gr={res:['',''],ant:['',''],don:['',''],coupe:['',''],fort:['','']};
+let pxSout=0;const palier=px=>Math.round(Math.log2(Math.max(.01,px))*4);
+function majLiensSoutien(){if(!G.sout||!S.liens)return;G.sout.innerHTML='';pxSout=palier((rendu.w||cam.w)/pxW);if(!S.joueurs.length)return;const n=humain(),L=S.liens[n];if(!L)return;
+  /* 6 déc. (capture de l'utilisateur : une énorme tache orange sur le plateau) : l'épaisseur était calculée une fois, à la vue
+     du moment ; visée de loin puis vue de près, la ligne devenait une gélule géante. Elle est redessinée quand le zoom change (fixer). */
+  const px=(rendu.w||cam.w)/pxW,actif=S.mode==='soutiens',w=Math.max(3,(actif?2.2:1.1)*px),wf=Math.max(5,2.6*px),gr={res:['',''],ant:['',''],don:['',''],coupe:['',''],fort:['','']};
   /* 6 déc. (lisibilité) : les liens forment un réseau de routes : chaque tronçon entre deux tuiles n'est tracé qu'une fois par
      couleur, même si dix liens y passent, et chaque tuile soutenue ne reçoit qu'une pointe par côté. */
   const vus={res:new Set(),ant:new Set(),don:new Set(),coupe:new Set(),fort:new Set()},f0=q=>q[0].toFixed(0)+' '+q[1].toFixed(0),
