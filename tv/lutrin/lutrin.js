@@ -126,7 +126,7 @@ function dessiner(){
     el('stop',{offset:'0','stop-color':mix(c,'#ffffff',.5)},g);el('stop',{offset:'.55','stop-color':c},g);el('stop',{offset:'1','stop-color':mix(c,'#000000',.4)},g)}
   defs.insertAdjacentHTML('beforeend','<pattern id="craq" width="90" height="90" patternUnits="userSpaceOnUse"><path d="M0 20L25 28L40 5M25 28L30 55L0 62M30 55L62 48L90 70M62 48L70 15L90 22M70 15L52 0M30 55L38 90M62 48L66 90" stroke="#1a0c04" stroke-width="1.3" fill="none"/></pattern>');
   G.verres=el('g',{},svg);G.plomb=el('g',{},svg);G.plaques=el('g',{class:'plaques'},svg);G.plat=el('g',{class:'plat'},svg);
-  G.icones=el('g',{class:'icones'},svg);G.fleurs=el('g',{},svg);G.sceaux=el('g',{},svg);G.details=el('g',{class:'details'},svg);
+  G.icones=el('g',{class:'icones'},svg);G.fleurs=el('g',{},svg);G.sceaux=el('g',{class:'sceaux'},svg);G.bat=el('g',{class:'bat'},svg);G.details=el('g',{class:'details'},svg);
   // ce qui bouge ou s'anime va sur un calque à part : le vitrail (des centaines de tuiles) n'est plus redessiné à chaque image
   G.acces=el('g',{class:'acces'},calque);G.liens=el('g',{},calque);G.sout=el('g',{class:'sout'},calque);
   // boucle 3 (28 nov.) : ce qui s'anime en continu (curseur, flots, étincelles, figurine) a son propre calque, pour ne plus
@@ -258,7 +258,7 @@ function fixer(v){if(!v)vol=false;v=v||cam;clearTimeout(tFixe);rendu.cx=v.cx;ren
   for(const s_ of [svg,calque,vif]){if(!meme)s_.setAttribute('viewBox',vb);s_.style.left=(-MARGE*pxW)+'px';s_.style.top=(-MARGE*pxH)+'px';s_.style.width=(pxW*f)+'px';s_.style.height=(pxH*f)+'px';s_.style.transform=''}
   const wc=vol?Math.max(cam.w,cible.w):v.w; // en vol : le décor de la vue la plus large des deux bouts
   const l=wc/pxW>9;if(l!==loin){loin=l;svg.classList.toggle('loin',l)}
-  const pr=(vol?Math.max(cam.w,cible.w):v.w)/pxW<2.1;if(pr!==pres){pres=pr;svg.classList.toggle('pres',pr)}placerFigurine();if(G.liens&&S.joueurs.length)majLiens()}
+  const pr=(vol?Math.max(cam.w,cible.w):v.w)/pxW<2.1;if(pr!==pres){pres=pr;svg.classList.toggle('pres',pr)}placerFigurine();if(G.liens&&S.joueurs.length){majLiens();if(!animEnCours())majBetes()}}
 function appliquer(){borner(cam);
   const z=document.getElementById('zoom-niveau');if(z)z.style.setProperty('--z',((wMax()-cam.w)/(wMax()-wMin())).toFixed(3));
   if(!rendu.w){fixer();return}
@@ -345,7 +345,7 @@ vue.addEventListener('dblclick',e=>e.preventDefault());
 /* pour le test (28 nov.) : « toutes les zones niveau 3, + ou − au hasard », puis « une zone sur 6 » au niveau 0 (neutre) */
 const tirerNiv=t=>t.mort?0:Math.random()<1/6?0:(Math.random()<.5?3:-3);
 function facZone(t,o){const n=S.niv?S.niv[t.i]||0:0;if(n>0)return t.choix[0];if(n<0)return t.choix[1];return 'Neutre'}   // prise ou non, la faction de la zone ne change pas
-function majTout(){T.forEach(t=>majTuile(t.i));majAcces();majLiens(true);majLiensSoutien();majBetes();majCurseur();majBarre();majFiche();window.LUTRIN_FIGS&&LUTRIN_FIGS()}
+function majTout(){T.forEach(t=>majTuile(t.i));majBatiments();majAcces();majLiens(true);majLiensSoutien();majBetes();majCurseur();majBarre();majFiche();window.LUTRIN_FIGS&&LUTRIN_FIGS()}
 /* 28 nov. (« les derniers niveaux de zoom, le plus petit et le plus grand, ont un layout différent. Au niveau maximum on garde ça plat
    et on veut voir le statut des royaumes. Au plus petit, voir les mini figurines et plus de détails sur les états des zones ») :
    de loin, chaque tuile prise est un aplat à la couleur du royaume qui la tient ; de près, un pion du royaume et le nom de la zone. */
@@ -564,7 +564,7 @@ function majFiche(){
   f.querySelector('#b-son').onclick=()=>{S.son=!S.son;try{localStorage.setItem('lutrin-son',S.son?'1':'0')}catch(e){}majFiche()}}
 
 /* ---------- jeu ---------- */
-function viser(i,doux){if(i===S.sel)return;S.sel=i;majCurseur();majFiche();if(!doux)son('tic')}
+function viser(i,doux){if(i===S.sel)return;S.sel=i;majCurseur();majLiensSoutien();majFiche();if(!doux)son('tic')}
 function toucher(i,x,y){if(S.fini)return;const j=S.joueurs[S.tour],t=T[i];
   // vue de loin : un toucher rapproche d'abord la tuile, pour bien la voir
   if(t.r/(cam.w/pxW)<9){viser(i);viserCam(t.c[0],t.c[1],Math.min(cam.w,3200));return}
@@ -626,13 +626,13 @@ function capturer(i,n){
   const fl=el('circle',{cx:t.c[0],cy:t.c[1],r:t.r*2.6,fill:mix(c,'#ffffff',.6),class:'flot'},g);
   fl.animate([{transform:'scale(.05)',opacity:1},{transform:'scale(1)',opacity:.85,offset:.55},{transform:'scale(1.05)',opacity:0}],{duration:900,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>{g.remove();cp.remove()};
   etincelles(t,c);
-  setTimeout(()=>{if(T[i]){majTuile(i);majLiens()}},180);
+  setTimeout(()=>{if(T[i]){majTuile(i);majLiens();batSale()}},180);
   son('prise',n);if(!S.joueurs[n].ia&&navigator.vibrate)try{navigator.vibrate(18)}catch(e){}}
 /* règle 3 : un tour ne se joue plus en prenant une tuile, mais en finissant son tour (les bêtes marchent) ; chacun peut donc
    toujours jouer, plus besoin de passer */
 function tourSuivant(){
   S.tour=(S.tour+1)%S.joueurs.length;if(S.tour===0)S.tourNum++;
-  majAcces();majBetes();majLiensSoutien();
+  majAcces();majBetes(true);majLiensSoutien();batSale();
   if(!S.own.some(o=>o===-1)||(S.duree&&S.tourNum>S.duree)){S.fini=true;oublier();majBarre();majFiche();setTimeout(fin,1300);return}
   majBarre();majFiche();majCurseur();sauver();
   if(S.joueurs[S.tour].ia)setTimeout(jouerIA,520+Math.random()*300)}
@@ -716,17 +716,98 @@ function trace(ids,w){const P=ids.map(i=>T[i].c.slice()),k=P.length-1;const cut=
   return['M'+P.map(q=>q[0].toFixed(0)+' '+q[1].toFixed(0)).join('L'),
     `M${x1.toFixed(0)} ${y1.toFixed(0)}L${(x1-ux*hl-uy*hw).toFixed(0)} ${(y1-uy*hl+ux*hw).toFixed(0)}L${(x1-ux*hl+uy*hw).toFixed(0)} ${(y1-uy*hl-ux*hw).toFixed(0)}Z`]}
 function majLiensSoutien(){if(!G.sout||!S.liens)return;G.sout.innerHTML='';if(!S.joueurs.length)return;const n=humain(),L=S.liens[n];if(!L)return;
-  const px=cam.w/pxW,w=Math.max(5,(S.mode==='soutiens'?2.6:1.8)*px),gr={res:['',''],ant:['',''],don:['',''],coupe:['','']};
-  for(const k in L){const de=+k,ty=T[de].info[1],ch=chemin(de,L[k],n),q=!ch?'coupe':ty==='RES'?'res':ty==='ANT'?'ant':'don',[l,p]=ch?trace([de,...ch],w):fleche(de,L[k],w);gr[q][0]+=l;gr[q][1]+=p}
-  const c=FAC[S.joueurs[n].k].col,col={res:mix(c,'#ffffff',.35),ant:'#e07a5f',don:'#ffd76a',coupe:'#7d7368'},g=el('g',{class:'liens-soutien'+(S.mode==='soutiens'?' actif':'')},G.sout);
-  for(const q of ['coupe','res','ant','don'])if(gr[q][0]){el('path',{d:gr[q][0],class:'lien-sout '+q,stroke:col[q],'stroke-width':w.toFixed(1)},g);el('path',{d:gr[q][1],class:'lien-pointe',fill:col[q]},g)}}
-function majBetes(){if(!G.betes)return;G.betes.innerHTML='';if(!S.betes||!L_FIG())return;const par=new Map();
-  for(const b of S.betes){const k=b.pos+'|'+b.n;const q=par.get(k)||{b,nb:0,f:0};q.nb++;q.f=Math.max(q.f,b.force);par.set(k,q)}
-  // une seule figurine par tuile et par royaume, avec le nombre de bêtes (des centaines de figurines ralentiraient le plateau)
-  for(const {b,nb} of par.values()){const t=T[b.pos],c=FAC[S.joueurs[b.n].k].col;L_FIG()(G.betes,'monstre',t,-.3,c,.15,.55);
-    if(nb>1){const px=cam.w/pxW,r=Math.max(t.r*.16,9*px),x=t.c[0]-t.r*.3+r*1.4,y=t.c[1]-t.r*.25;
-      el('circle',{cx:x.toFixed(0),cy:y.toFixed(0),r:r.toFixed(1),fill:c,class:'bete-nb'},G.betes);
-      el('text',{x:x.toFixed(0),y:(y+r*.38).toFixed(0),'font-size':(r*1.1).toFixed(1),class:'bete-nb-txt'},G.betes).textContent=nb}}}
+  const px=cam.w/pxW,actif=S.mode==='soutiens',w=Math.max(3,(actif?2.2:1.1)*px),wf=Math.max(5,2.6*px),gr={res:['',''],ant:['',''],don:['',''],coupe:['',''],fort:['','']};
+  /* 6 déc. (lisibilité) : les liens forment un réseau de routes : chaque tronçon entre deux tuiles n'est tracé qu'une fois par
+     couleur, même si dix liens y passent, et chaque tuile soutenue ne reçoit qu'une pointe par côté. */
+  const vus={res:new Set(),ant:new Set(),don:new Set(),coupe:new Set(),fort:new Set()},seg=(q,a,b,wq,pointe)=>{const k=a+'>'+b+(pointe?'p':'');if(vus[q].has(k))return;vus[q].add(k);
+      const A=T[a].c,Z=T[b].c;if(!pointe){gr[q][0]+=`M${A[0].toFixed(0)} ${A[1].toFixed(0)}L${Z[0].toFixed(0)} ${Z[1].toFixed(0)}`;return}
+      const dx=Z[0]-A[0],dy=Z[1]-A[1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,x1=Z[0]-ux*Math.min(T[b].r*.5,d*.3),y1=Z[1]-uy*Math.min(T[b].r*.5,d*.3),hw=wq*1.9,hl=wq*3;
+      gr[q][0]+=`M${A[0].toFixed(0)} ${A[1].toFixed(0)}L${(x1-ux*hl*.6).toFixed(0)} ${(y1-uy*hl*.6).toFixed(0)}`;
+      gr[q][1]+=`M${x1.toFixed(0)} ${y1.toFixed(0)}L${(x1-ux*hl-uy*hw).toFixed(0)} ${(y1-uy*hl+ux*hw).toFixed(0)}L${(x1-ux*hl+uy*hw).toFixed(0)} ${(y1-uy*hl-ux*hw).toFixed(0)}Z`};
+  for(const k in L){const de=+k,ty=T[de].info[1],ch=chemin(de,L[k],n),q=!ch?'coupe':ty==='RES'?'res':ty==='ANT'?'ant':'don',wq=q==='res'?w*.6:w;
+    if(!ch){const [l,p]=fleche(de,L[k],w);gr[q][0]+=l;gr[q][1]+=p;continue}
+    const ids=[de,...ch],fort=S.sel>=0&&(de===S.sel||L[k]===S.sel);for(let m=0;m<ids.length-1;m++)seg(fort?'fort':q,ids[m],ids[m+1],fort?wf:wq,m===ids.length-2)}
+  const c=FAC[S.joueurs[n].k].col,col={res:mix(c,'#ffffff',.35),ant:'#e07a5f',don:'#ffd76a',coupe:'#7d7368',fort:'#fff3c4'},g=el('g',{class:'liens-soutien'+(S.mode==='soutiens'?' actif':'')},G.sout);
+  for(const q of ['coupe','res','ant','don','fort'])if(gr[q][0]){const wq=q==='fort'?wf:q==='res'?w*.6:w;el('path',{d:gr[q][0],class:'lien-sout fond',stroke:'#140a04','stroke-width':(wq+Math.max(2,px*.9)).toFixed(1)},g);el('path',{d:gr[q][0],class:'lien-sout '+q,stroke:col[q],'stroke-width':wq.toFixed(1)},g);el('path',{d:gr[q][1],class:'lien-pointe',fill:col[q]},g)}}
+/* 6 déc. (« le moteur du lutrin n'est pas encore satisfaisant » : fluidité) : en milieu de partie, des centaines de bêtes
+   coûtaient des milliers de nœuds, redessinés à chaque fin de tour (1 image par seconde sur Pixel). Toutes les bêtes sont
+   maintenant dessinées en une dizaine de tracés : un par couche (ombre, corps d'étain, lumière, détails) et un socle par royaume. */
+/* 6 déc. (utilisateur) : « un niveau de zoom pour bien gérer les tuiles : voir les Antres, puis les petits monstres en route vers
+   un Donjon ; je veux que tout soit lisible, avec un feeling d'être un titan jouant avec un royaume ». La vue de gestion pose sur
+   chaque tuile un petit bâtiment d'étain, lisible d'un coup d'œil (Antre = grotte, Donjon = tour, Ressource = cristaux,
+   Assemblée = temple, Citadelle = château), comme des pièces de jeu posées par un géant. Tout est dessiné en quelques tracés. */
+const BAT={
+  ANT:{corps:'M-.46 0Q-.52-.34-.3-.5Q-.2-.74.02-.66Q.2-.8.32-.52Q.5-.36.46 0Z',sombre:'M-.17 0V-.2A.17 .2 0 0 1 .17-.2V0Z',
+    vif:'M-.1-.2A.035 .035 0 1 0-.03-.2A.035 .035 0 1 0-.1-.2ZM.03-.2A.035 .035 0 1 0 .1-.2A.035 .035 0 1 0 .03-.2Z',fonce:'M.46 0Q.5-.36.32-.52Q.26-.66.16-.7Q.34-.4.28 0Z'},
+  DON:{corps:'M-.2 0L-.17-.6H-.27V-.82H-.19V-.73H-.11V-.82H-.04V-.73H.04V-.82H.11V-.73H.19V-.82H.27V-.6H.17L.2 0Z',
+    sombre:'M-.06 0V-.14A.06 .06 0 0 1 .06-.14V0ZM-.03-.38V-.48A.03 .03 0 0 1 .03-.48V-.38Z',vif:'',fonce:'M.2 0L.17-.6H.27V-.82H.19V-.73H.11V-.6L.1 0Z'},
+  RES:{corps:'M-.34 0L-.4-.3L-.26-.52L-.12-.3L-.14 0ZM-.14 0L-.18-.5L0-.84L.18-.5L.14 0ZM.14 0L.12-.26L.27-.44L.4-.26L.36 0Z',sombre:'',
+    vif:'M-.03-.7L-.1-.5L-.08-.2L-.02-.5Z',fonce:'M0-.84L.18-.5L.14 0H0ZM.27-.44L.4-.26L.36 0H.26ZM-.26-.52L-.12-.3L-.14 0H-.25Z'},
+  MAR:{corps:'M-.44-.5L0-.8L.44-.5V-.4H-.44ZM-.34-.4H-.22V-.08H-.34ZM-.06-.4H.06V-.08H-.06ZM.22-.4H.34V-.08H.22ZM-.42-.08H.42V0H-.42Z',
+    sombre:'M-.22-.4H-.06V-.08H-.22ZM.06-.4H.22V-.08H.06Z',vif:'',fonce:'M0-.8L.44-.5V-.4H0ZM.28-.4H.34V-.08H.28ZM0-.4H.06V-.08H0Z'},
+  CIT:{corps:'M-.46 0V-.62H-.4V-.7H-.33V-.62H-.27V-.7H-.2V-.62H-.14V-.36H-.07V-.44H0V-.36H.07V-.44H.14V-.62H.2V-.7H.27V-.62H.33V-.7H.4V-.62H.46V0Z',
+    sombre:'M-.09 0V-.17A.09 .09 0 0 1 .09-.17V0ZM-.32-.36V-.46H-.28V-.36ZM.28-.36V-.46H.32V-.36Z',vif:'',fonce:'M.14 0V-.62H.2V-.7H.27V-.62H.33V-.7H.4V-.62H.46V0Z'}};
+const BAT_OK=new URLSearchParams(location.search).get('batiments')!=='0';
+let tBat=0;const batSale=()=>{clearTimeout(tBat);tBat=setTimeout(majBatiments,60)};
+function majBatiments(){if(!G.bat||!BAT_OK)return;G.bat.innerHTML='';if(!S.joueurs.length)return;
+  const D={corps:'',sombre:'',vif:'',fonce:'',ombre:''},libre={corps:'',sombre:''},roy=S.joueurs.map(()=>''),g=G.bat;let perles='';
+  for(const t of T){if(t.mort)continue;const B=BAT[t.info[1]]||BAT.RES,o=S.own[t.i],ty=t.info[1],H=Math.max(ty==='ANT'||ty==='DON'?96:62,t.r*(ty==='CIT'?1.05:.92)),x=t.c[0],y=t.c[1]+Math.max(t.r*.42,H*.36);
+    if(o>=0){for(const k of ['corps','sombre','vif','fonce'])if(B[k])D[k]+=trans(B[k],H,x,y);D.ombre+=trans('M-.3 .04A.5 .14 0 1 0 .7 .04A.5 .14 0 1 0-.3 .04Z',H,x,y);
+      roy[o]+=trans('M-.5 0A.5 .13 0 1 0 .5 0A.5 .13 0 1 0-.5 0Z',H,x,y);
+      // la réserve d'un Antre (points pour sa prochaine bête) ou d'un Donjon (armes) : des perles claires au pied du bâtiment
+      if(ty==='ANT'||ty==='DON'){const nb=Math.min(5,S.stock&&S.stock[t.i]||0),r=H*.075;for(let k=0;k<nb;k++){const px_=x+(k-(nb-1)/2)*r*2.6,py=y+H*.2;
+        perles+=`M${(px_-r).toFixed(0)} ${py.toFixed(0)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2*r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2*r).toFixed(1)} 0Z`}}}
+    else{libre.corps+=trans(B.corps,H,x,y);if(B.sombre)libre.sombre+=trans(B.sombre,H,x,y)}}
+  if(libre.corps){el('path',{d:libre.corps,class:'bat-libre'},g);if(libre.sombre)el('path',{d:libre.sombre,class:'bat-libre-creux'},g)}
+  if(D.ombre)el('path',{d:D.ombre,fill:'#000','fill-opacity':'.34'},g);
+  roy.forEach((d,n)=>{if(d)el('path',{d,fill:mix(FAC[S.joueurs[n].k].col,'#000000',.25),stroke:'#101315',class:'bat-socle'},g)});
+  if(D.corps){el('path',{d:D.corps,class:'bat-corps'},g);el('path',{d:D.fonce,fill:'#000','fill-opacity':'.28'},g);
+    if(D.sombre)el('path',{d:D.sombre,fill:'#1d2226'},g);if(D.vif)el('path',{d:D.vif,fill:'#fff6c8'},g)}
+  if(perles)el('path',{d:perles,class:'bat-perle'},g)}
+const COMP=new Map();
+function trans(d,k,x,y){let c=COMP.get(d);if(!c){c=[];const tk=d.match(/[A-Za-z]|-?\d*\.?\d+/g);let cur=null;for(const t of tk){if(/[A-Za-z]/.test(t)){cur=[t,[]];c.push(cur)}else cur[1].push(+t)}COMP.set(d,c)}
+  let o='';for(const [cmd,a] of c){o+=cmd;
+    if(cmd==='A'){for(let i=0;i<a.length;i+=7)o+=(a[i]*k).toFixed(1)+' '+(a[i+1]*k).toFixed(1)+' '+a[i+2]+' '+a[i+3]+' '+a[i+4]+' '+(a[i+5]*k+x).toFixed(0)+' '+(a[i+6]*k+y).toFixed(0)+' '}
+    else if(cmd==='H'){for(const v of a)o+=(v*k+x).toFixed(0)+' '}else if(cmd==='V'){for(const v of a)o+=(v*k+y).toFixed(0)+' '}
+    else for(let i=0;i<a.length;i+=2)o+=(a[i]*k+x).toFixed(0)+' '+(a[i+1]*k+y).toFixed(0)+' '}
+  return o}
+const BETE={ombre:'M-.2 .05A.55 .17 0 1 0 .9 .05A.55 .17 0 1 0-.2 .05Z',
+  tranche:'M-.42 0V.07A.42 .12 0 0 0 .42 .07V0A.42 .12 0 0 1-.42 0Z',socle:'M-.42 0A.42 .12 0 1 0 .42 0A.42 .12 0 1 0-.42 0Z',
+  corps:'M-.38-.02Q-.47-.4-.2-.58Q.08-.72.3-.5Q.45-.32.38-.02ZM-.17-.6Q-.32-.86-.14-.93Q-.18-.76-.07-.65ZM.13-.63Q.22-.9.37-.85Q.25-.77.24-.58Z',
+  clair:'M-.36-.04Q-.45-.4-.2-.57Q-.08-.63.02-.63Q-.2-.5-.22-.04Z',fonce:'M.37-.04Q.44-.32.3-.49Q.24-.56.18-.59Q.3-.36.22-.04Z',
+  sombre:'M-.14-.3Q0-.2.16-.3Q.02-.25-.14-.3Z',
+  vif:'M-.13-.44A.04 .04 0 1 0-.05-.44A.04 .04 0 1 0-.13-.44ZM.06-.45A.04 .04 0 1 0 .14-.45A.04 .04 0 1 0 .06-.45Z'};
+/* vue de gestion : de petits monstres, posés du côté de la tuile où ils vont (on voit leur route), trois au plus par groupe
+   avec leur nombre au-delà ; à la fin d'un tour ils marchent, en sautillant, de leur ancienne place à la nouvelle. */
+const placeBete=new Map();let animBetes=0;let animFin=0;const animEnCours=()=>performance.now()<animFin;
+function placerBetes(){const px=(rendu.w||cam.w)/pxW,gr=new Map(),out=[],nbs=[];
+  for(const b of S.betes){const nx=b.ch&&b.ch.length?b.ch[0]:-1,k=b.pos+'|'+nx+'|'+b.n;let q=gr.get(k);if(!q){q={b,nx,L:[]};gr.set(k,q)}q.L.push(b)}
+  for(const {b,nx,L} of gr.values()){const t=T[b.pos],H=Math.min(t.r*.62,Math.max(t.r*.32,15*px));let x=t.c[0],y=t.c[1]-t.r*.08,ux=1,uy=0;
+    if(nx>=0){const z=T[nx],dx=z.c[0]-t.c[0],dy=z.c[1]-t.c[1],d=Math.hypot(dx,dy)||1;ux=dx/d;uy=dy/d;x+=ux*t.r*.78;y+=uy*t.r*.78}else{x-=t.r*.45;y+=t.r*.3}
+    const n=Math.min(3,L.length);L.forEach((bb,k)=>{const r=Math.min(k,n-1)-(n-1)/2;out.push({id:bb.id,n:bb.n,x:x-uy*r*H*.62+ux*(k%2)*H*.2,y:y+ux*r*H*.62+H*.45,H,vu:k<n})});
+    if(L.length>3)nbs.push([x+H*.75,y-H*.45,H*.42,L.length,b.n])}
+  return{out,nbs}}
+function dessinerBetes(L,nbs,p){const g=G.betes;g.innerHTML='';if(!L.length)return;
+  const D={ombre:'',corps:'',clair:'',fonce:'',sombre:'',vif:''},roy=S.joueurs.map(()=>({tranche:'',socle:''})),px=(rendu.w||cam.w)/pxW,
+    f=1+2*MARGE,hw=rendu.w*f/2,hh=hw*pxH/pxW,saut=p<1?Math.abs(Math.sin(p*Math.PI*3)):0;
+  for(const q of L){if(!q.vu)continue;const a=placeBete.get(q.id),x=a&&p<1?a[0]+(q.x-a[0])*p:q.x,y0=a&&p<1?a[1]+(q.y-a[1])*p:q.y;
+    if(rendu.w&&(Math.abs(x-rendu.cx)>hw+q.H||Math.abs(y0-rendu.cy)>hh+q.H))continue;
+    const y=y0-(a&&p<1&&(a[0]!==q.x||a[1]!==q.y)?saut*q.H*.22:0);
+    D.ombre+=trans(BETE.ombre,q.H,x,y0);for(const k of ['corps','clair','fonce','sombre','vif'])D[k]+=trans(BETE[k],q.H,x,y);
+    roy[q.n].tranche+=trans(BETE.tranche,q.H,x,y);roy[q.n].socle+=trans(BETE.socle,q.H,x,y)}
+  const sw=Math.max(1,1.1*px).toFixed(1);
+  el('path',{d:D.ombre,fill:'#000','fill-opacity':'.38'},g);
+  roy.forEach((R,n)=>{if(!R.socle)return;const c=FAC[S.joueurs[n].k].col;el('path',{d:R.tranche,fill:c,stroke:'#101315','stroke-width':sw},g);el('path',{d:R.socle,fill:'#5d656b',stroke:c,'stroke-width':(sw*1.6).toFixed(1)},g)});
+  el('path',{d:D.corps,fill:'#a7b0b7',stroke:'#101315','stroke-width':sw,'stroke-linejoin':'round'},g);
+  el('path',{d:D.clair,fill:'#fff','fill-opacity':'.42'},g);el('path',{d:D.fonce,fill:'#000','fill-opacity':'.3'},g);
+  el('path',{d:D.sombre,fill:'#22272b'},g);el('path',{d:D.vif,fill:'#eef4f8'},g);
+  if(p>=1&&nbs.length){const cs=S.joueurs.map(()=>'');for(const [x,y,r,nb,n] of nbs)cs[n]+=`M${(x-r).toFixed(0)} ${y.toFixed(0)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2*r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2*r).toFixed(1)} 0Z`;
+    cs.forEach((d,n)=>{if(d)el('path',{d,fill:FAC[S.joueurs[n].k].col,class:'bete-nb'},g)});
+    const tx=el('text',{class:'bete-nb-txt'},g);for(const [x,y,r,nb] of nbs){const ts=el('tspan',{x:x.toFixed(0),y:(y+r*.38).toFixed(0),'font-size':(r*1.15).toFixed(1)},tx);ts.textContent=nb}}}
+function majBetes(anim){if(!G.betes)return;cancelAnimationFrame(animBetes);if(!S.betes||!S.betes.length||loin){G.betes.innerHTML='';placeBete.clear();return}
+  const {out,nbs}=placerBetes(),fin=()=>{placeBete.clear();for(const q of out)placeBete.set(q.id,[q.x,q.y])};
+  if(anim!==true||!placeBete.size){dessinerBetes(out,nbs,1);fin();return}
+  const t0=performance.now(),D=430;animFin=t0+D+30;pas=()=>{const p=Math.min(1,(performance.now()-t0)/D);dessinerBetes(out,nbs,p<1?p*p*(3-2*p):1);if(p<1)animBetes=requestAnimationFrame(pas);else fin()};pas()}
 const L_FIG=()=>window.LUTRIN&&window.LUTRIN.poserFig;
 /* ---------- menu et fin ---------- */
 const voile=document.getElementById('voile');
@@ -829,5 +910,5 @@ try{S.son=localStorage.getItem('lutrin-son')!=='0'}catch(e){}
 let att;addEventListener('resize',()=>{clearTimeout(att);att=setTimeout(()=>{if(!BB)return;const p=innerHeight>innerWidth;
   if(p!==S.portrait){const o=S.own.slice();preparer();S.own=o;dessiner();taille();vueFleur(0,false)}else taille()},120)});
 boutonsZoom();if(!reprendre())menu();requestAnimationFrame(boucle);
-window.LUTRIN={S,T,G,tp,prenable,force,finTour,liensAuto,resoudre,poserLien,basculerSoutiens,besoinDe,couleurRoyaume:n=>FAC[S.joueurs[n].k].col,cam,majTout,prendre,jouerIA,commencer,zoomEn,vueTout,vueFleur,aller,vueIci,JEU};
+window.LUTRIN={S,T,G,tp,viser,majBetes,majAcces,majLiensSoutien,majTuile,majLiens,majCurseur,majFiche,majBarre,pxW:()=>pxW,prenable,force,finTour,liensAuto,resoudre,poserLien,basculerSoutiens,besoinDe,couleurRoyaume:n=>FAC[S.joueurs[n].k].col,cam,majTout,prendre,jouerIA,commencer,zoomEn,vueTout,vueFleur,aller,vueIci,JEU};
 })();

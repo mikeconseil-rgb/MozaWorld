@@ -343,3 +343,20 @@ html.xbox-leger .lien.halo,html.xbox-leger .lien.tension,html.xbox-leger .curseu
 html.xbox-leger .fig-bob,html.xbox-leger .synergie.etincelle{animation:none}
 html.xbox-leger .balayage,html.xbox-leger .poussiere,html.xbox-leger .pl-craquele{display:none}
 html.xbox-leger .figurine,html.xbox-leger .sigle,html.xbox-leger .sigle.grand{filter:none}
+
+/* 6 déc. : vue de gestion, bâtiments d'étain sur les tuiles (remplacent les icônes au trait) */
+.bat{pointer-events:none}
+svg.loin .bat{display:none}
+.bat-corps{fill:#b4bcc3;stroke:#0f1214;stroke-width:3;stroke-linejoin:round}
+.bat-socle{stroke-width:3}
+.bat-libre{fill:#2b1c11;stroke:#7a5c3c;stroke-width:2.5;stroke-linejoin:round;stroke-opacity:.8}
+.bat-libre-creux{fill:#0c0603}
+svg:not(.sans-bat) .icones .icone{display:none}
+/* vue de gestion désencombrée : la synergie garde son contour et son médaillon, son halo et son voile ne reviennent qu'en vue rapprochée */
+svg:not(.pres) ~ #calque .synergie.halo,svg:not(.pres) ~ #calque .synergie.ombre{display:none}
+svg:not(.pres) ~ #calque .synergie.voile{opacity:.16}
+svg:not(.pres) .sceaux .sceau:not(.neutre):not(.ombre){display:none}
+.liens-soutien{opacity:.92}
+.lien-sout.res{stroke-opacity:.75}
+.lien-sout.fond{stroke-opacity:.55}
+.bat-perle{fill:#fff0b8;stroke:#3a2208;stroke-width:2}
