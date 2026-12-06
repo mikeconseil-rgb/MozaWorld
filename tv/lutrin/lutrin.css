@@ -372,3 +372,7 @@ svg:not(.pres):not(.loin) ~ #calque .accessible{stroke-width:3;fill-opacity:.1}
 .bat-anneau.ant{fill:#ff7a2e;stroke:#ff9a4a}
 .bat-anneau.don{fill:#ffd76a;stroke:#ffe9a0}
 .liens-soutien:not(.actif){opacity:1}
+
+/* 6 déc. (commandes au doigt) : boutons de zoom à la taille d'un doigt, fiche qui ne coupe plus son texte */
+@media (pointer:coarse){#zoom{opacity:.8}#zoom .rond{width:48px;height:48px}}
+@media (max-width:520px){#fiche .etat{font-size:13.5px;line-height:1.25;-webkit-line-clamp:2}}

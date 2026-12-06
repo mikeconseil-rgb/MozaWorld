@@ -300,7 +300,7 @@ function zoomEn(f,x,y,anim){const r=vue.getBoundingClientRect();if(x==null){x=r.
   if(anim)viserCam(cx,cy,w);else{cam.cx=cx;cam.cy=cy;cam.w=w;cible.actif=false;appliquer()}}
 function vueFleur(n,anim){const L=T.filter(t=>S.own[t.i]===n);if(!L.length){vueTout(anim);return}
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;L.forEach(t=>{x0=Math.min(x0,t.c[0]);y0=Math.min(y0,t.c[1]);x1=Math.max(x1,t.c[0]);y1=Math.max(y1,t.c[1])});
-  const w=Math.max((x1-x0)*1.9,(y1-y0)*1.9*pxW/pxH,2200);if(anim)viserCam((x0+x1)/2,(y0+y1)/2,w);else{cam.cx=(x0+x1)/2;cam.cy=(y0+y1)/2;cam.w=w;appliquer()}}
+  const w=Math.max((x1-x0)*1.45,(y1-y0)*1.45*pxW/pxH,1700);if(anim)viserCam((x0+x1)/2,(y0+y1)/2,w);else{cam.cx=(x0+x1)/2;cam.cy=(y0+y1)/2;cam.w=w;appliquer()}}
 function vueTout(anim){if(anim)viserCam(BB.cx,BB.cy,wMax());else{cam.cx=BB.cx;cam.cy=BB.cy;cam.w=wMax();appliquer()}}
 function suivre(i){const t=T[i],h=cam.w*pxH/pxW,dx=t.c[0]-cam.cx,dy=t.c[1]-cam.cy;
   if(Math.abs(dx)>cam.w*.36||Math.abs(dy)>h*.36)viserCam(t.c[0],t.c[1],cam.w)}
@@ -311,8 +311,11 @@ vue.addEventListener('pointerdown',e=>{audio();vue.setPointerCapture(e.pointerId
   cible.actif=false;elan.vx=elan.vy=0;
   if(doigts.size===1){geste={type:'tap',x0:e.clientX,y0:e.clientY,cx:cam.cx,cy:cam.cy,t0:performance.now(),bouge:false};
     // mode Soutiens (« 5b ») : glisser d'une de vos Ressources, Antres ou Donjons vers la tuile à soutenir trace le lien
-    if(S.mode==='soutiens'){const i=tuileSous(e.clientX,e.clientY),n=humain();if(i>=0&&S.own[i]===n&&['RES','ANT','DON'].includes(T[i].info[1]))geste.lien=i}}
-  else if(doigts.size===2){const [a,b]=[...doigts.values()];geste={type:'pince',d0:Math.hypot(a.x-b.x,a.y-b.y),w0:cam.w,m0:ecranVersMonde((a.x+b.x)/2,(a.y+b.y)/2)}}
+    if(S.mode==='soutiens'){const i=tuileSous(e.clientX,e.clientY);if(LIANT(i))geste.lien=i}
+    // appui long sur une de vos Ressources, Antres ou Donjons : le lien se trace tout de suite, sans passer par le bouton Soutiens
+    else{const g=geste,x=e.clientX,y=e.clientY,j=S.joueurs[S.tour];clearTimeout(tLong);if(j&&!j.ia&&!S.fini)tLong=setTimeout(()=>{if(geste!==g||g.bouge||doigts.size!==1)return;
+      const i=tuileSous(x,y);if(!LIANT(i))return;g.lien=i;g.tempo=true;g.bouge=true;S.mode='soutiens';S.lienDe=i;S.sel=i;vibre(14);majLiensSoutien();majCurseur();majFiche()},380)}}
+  else if(doigts.size===2){clearTimeout(tLong);if(geste&&geste.tempo){S.mode=null;S.lienDe=null;majLiensSoutien();majCurseur();majFiche()}const [a,b]=[...doigts.values()];geste={type:'pince',d0:Math.hypot(a.x-b.x,a.y-b.y),w0:cam.w,m0:ecranVersMonde((a.x+b.x)/2,(a.y+b.y)/2)}}
   e.preventDefault()});
 vue.addEventListener('pointermove',e=>{const d=doigts.get(e.pointerId);if(!d||!geste)return;const px=d.x,py=d.y,pt=d.t;d.x=e.clientX;d.y=e.clientY;d.t=performance.now();
   const r=vue.getBoundingClientRect();
@@ -320,17 +323,29 @@ vue.addEventListener('pointermove',e=>{const d=doigts.get(e.pointerId);if(!d||!g
     cam.w=Math.max(wMin(),Math.min(wMax(),geste.w0*geste.d0/Math.max(20,dist)));const h=cam.w*pxH/pxW;
     cam.cx=geste.m0[0]-((mx-r.left)/r.width-.5)*cam.w;cam.cy=geste.m0[1]-((my-r.top)/r.height-.5)*h;appliquer();return}
   if(doigts.size!==1)return;
-  const dx=e.clientX-geste.x0,dy=e.clientY-geste.y0;if(!geste.bouge&&Math.hypot(dx,dy)>9)geste.bouge=true;
+  const dx=e.clientX-geste.x0,dy=e.clientY-geste.y0;if(!geste.bouge&&Math.hypot(dx,dy)>12){geste.bouge=true;clearTimeout(tLong)}
   if(geste.lien!=null){if(geste.bouge){const i=tuileSous(e.clientX,e.clientY);if(i>=0&&i!==S.sel){S.lienDe=geste.lien;S.sel=i;majCurseur()}}return}
   if(geste.bouge){const u=cam.w/r.width;cam.cx=geste.cx-dx*u;cam.cy=geste.cy-dy*u;
     const dt=Math.max(1,d.t-pt);elan.vx=(e.clientX-px)/dt;elan.vy=(e.clientY-py)/dt;appliquer()}});
-const tuileSous=(x,y)=>{const c=document.elementsFromPoint(x,y).find(q=>q.dataset&&q.dataset.i!==undefined);return c?+c.dataset.i:-1};
-function lacher(e){const d=doigts.get(e.pointerId);if(!d)return;doigts.delete(e.pointerId);
-  if(geste&&geste.lien!=null&&geste.bouge){const i=tuileSous(e.clientX,e.clientY),n=humain();S.lienDe=null;
-    if(i>=0&&i!==geste.lien){if(!poserLien(geste.lien,i,n))son('tic');viser(i,true)}majCurseur();majFiche();geste=null;doigts.clear();return}
+/* 6 déc. (« 1 » : commandes au doigt) : le doigt est plus gros qu'une petite tuile. Un Antre ou un Donjon du joueur s'attrape par
+   son bâtiment (à 26 px près), et un toucher tombé juste à côté du plateau prend la tuile la plus proche (à 18 px près). */
+const tuileSous=(x,y)=>{const m=ecranVersMonde(x,y),u=cam.w/pxW,n=S.joueurs.length?humain():-9;let best=-1,bd=26*u;
+  if(u<9)for(const t of T){if(t.mort||S.own[t.i]!==n)continue;const ty=t.info[1];if(ty!=='ANT'&&ty!=='DON')continue;
+    const H=Math.max(150,t.r*1.05),d=Math.hypot(m[0]-t.c[0],m[1]-(t.c[1]+Math.max(t.r*.4,H*.34)-H*.4));if(d<bd){bd=d;best=t.i}}
+  if(best>=0)return best;
+  const c=document.elementsFromPoint(x,y).find(q=>q.dataset&&q.dataset.i!==undefined);if(c)return +c.dataset.i;
+  bd=1e9;for(const t of T){if(t.mort)continue;const d=Math.hypot(m[0]-t.c[0],m[1]-t.c[1])-t.r;if(d<bd){bd=d;best=t.i}}
+  return bd<18*u?best:-1};
+const vibre=ms=>{if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};let tLong=0,dTap={t:0,x:0,y:0};
+const LIANT=i=>i>=0&&S.joueurs.length&&S.own[i]===humain()&&['RES','ANT','DON'].includes(T[i].info[1]);
+function lacher(e){const d=doigts.get(e.pointerId);if(!d)return;doigts.delete(e.pointerId);clearTimeout(tLong);
+  if(geste&&geste.lien!=null&&geste.bouge){const i=tuileSous(e.clientX,e.clientY),n=humain();S.lienDe=null;if(geste.tempo)S.mode=null;
+    if(i>=0&&i!==geste.lien){if(poserLien(geste.lien,i,n))vibre(18);else son('tic');viser(i,true)}majLiensSoutien();majCurseur();majFiche();geste=null;doigts.clear();return}
   if(geste&&geste.type==='tap'&&!geste.bouge&&performance.now()-geste.t0<500){
-    elan.vx=elan.vy=0;const cibleEl=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.dataset&&x.dataset.i!==undefined);
-    if(cibleEl)toucher(+cibleEl.dataset.i,e.clientX,e.clientY)}
+    elan.vx=elan.vy=0;const maint=performance.now(),dbl=maint-dTap.t<320&&Math.hypot(e.clientX-dTap.x,e.clientY-dTap.y)<34;dTap={t:dbl?0:maint,x:e.clientX,y:e.clientY};
+    // deux touchers rapides au même endroit : on se rapproche de ce point
+    if(dbl)zoomEn(.5,e.clientX,e.clientY,true);
+    else{const i=tuileSous(e.clientX,e.clientY);if(i>=0)toucher(i,e.clientX,e.clientY)}}
   if(geste&&geste.type==='pince'&&doigts.size===1){const [a]=[...doigts.values()];geste={type:'tap',x0:a.x,y0:a.y,cx:cam.cx,cy:cam.cy,t0:0,bouge:true}}
   else if(!doigts.size){if(geste&&geste.type==='pince')elan.vx=elan.vy=0;geste=null}}
 vue.addEventListener('pointerup',lacher);vue.addEventListener('pointercancel',lacher);
@@ -549,7 +564,7 @@ function majFiche(){
     if(o===-1||(o>=0&&o!==n))x=visable(i,n)?`<span class="force-ok">Force demandée ${besoinDe(i,n)}</span>${enRoute?` · ${enRoute} bête${enRoute>1?'s':''} en route`:''}`:'<span class="hors">Ne touche pas votre royaume</span>';
     else if(o===n){if(ty==='ANT')x=`Antre : réserve ${S.stock[i]||0} sur ${COUT_BETE} pour une bête`;else if(ty==='DON')x=`Donjon : ${S.stock[i]||0} arme${(S.stock[i]||0)>1?'s':''} en réserve`;
       if(L[i]!=null)x+=(x?' · ':'')+(relie(i,L[i],humain())?`soutient ${nom(L[i])}`:`ligne coupée vers ${nom(L[i])}`);if(ici)x+=` · ${ici} bête${ici>1?'s':''} ici`}
-    if(S.mode==='soutiens')x=(S.lienDe!=null?`Lien depuis ${nom(S.lienDe)} : touchez la tuile à soutenir`:'Soutiens : glissez d\'une Ressource, d\'un Antre ou d\'un Donjon vers la tuile à soutenir')+(x?' · '+x:'');
+    if(S.mode==='soutiens')x=(S.lienDe!=null?`Lien depuis ${nom(S.lienDe)} : touchez la tuile à soutenir`:'Glissez d\'une de vos tuiles vers celle à soutenir')+(x?' · '+x:'');
     if(x)h=h.replace('<div class="etat">','<div class="etat">'+x+' · ')}
   const allable=S.sel>=0&&!T[S.sel].mort&&S.joueurs.length;
   const sout=S.mode==='soutiens';
@@ -567,7 +582,7 @@ function majFiche(){
 function viser(i,doux){if(i===S.sel)return;S.sel=i;majCurseur();majLiensSoutien();majFiche();if(!doux)son('tic')}
 function toucher(i,x,y){if(S.fini)return;const j=S.joueurs[S.tour],t=T[i];
   // vue de loin : un toucher rapproche d'abord la tuile, pour bien la voir
-  if(t.r/(cam.w/pxW)<9){viser(i);viserCam(t.c[0],t.c[1],Math.min(cam.w,3200));return}
+  if(cam.w/pxW>9){viser(i);viserCam(t.c[0],t.c[1],Math.min(cam.w,3200));return}
   if(S.mode==='soutiens'&&j&&!j.ia){clicSoutien(i);return}
   viser(i)}
 /* mode Soutiens à la manette ou au toucher bref : une première tuile (Ressource, Antre ou Donjon à vous), puis la tuile à soutenir ;
