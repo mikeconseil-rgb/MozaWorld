@@ -1,6 +1,6 @@
 /* MozaWorld : musique symphonique (6 déc.). Demande de l'utilisateur : la musique vaut 7/10 ; la rendre non répétitive,
    lui donner de la grandeur et de la profondeur, avec plusieurs instruments, en gardant le style. Essai sur TROIS airs
-   (MUS_SYM) avant d'aller plus loin ; les autres airs gardent l'arrangement de musique.js.
+   (MUS_SYM) avant d'aller plus loin. Depuis le 6 déc. au soir (« on fait tout comme ça ») : tous les airs.
    Moyen retenu : toujours des notes jouées par le synthé du jeu (aucun fichier son, rien à télécharger, mémoire quasi nulle
    pour la Xbox), mais écrites comme pour un orchestre :
    - un MOUVEMENT au lieu d'une boucle : introduction, exposition par un bois seul, plusieurs reprises de l'air orchestrées
@@ -12,7 +12,12 @@
    - de la profondeur : chaque pupitre a sa place à gauche ou à droite, et tous jouent dans la même salle (réverbération).
    Règle du 24 nov. conservée : l'air garde ses notes et reste la voix du dessus ; le palier de la zone règle la taille de
    l'orchestre (0 : musique de chambre, 7 : grand orchestre). */
-const MUS_SYM={nachtmusik:1,clair:1,korobeiniki:1};
+const MUS_SYM={};for(const k in MUS_AIRS)MUS_SYM[k]=1;/* 6 déc. soir : « Musique excellente, on fait tout comme ça. Reste créatif » : tous les airs */
+/* le caractère de chaque air choisit ses reprises : enjoué (cordes pincées et clochettes), sombre (cloches et cuivres graves),
+   tendre (sans cuivres éclatants). Les trois airs de l'essai, validés tels quels, gardent le tirage d'origine. */
+const MUS_CAR={frere:'enjoue',mary:'enjoue',london:'enjoue',row:'enjoue',twinkle:'enjoue',cancan:'enjoue',turca:'enjoue',lanternes:'enjoue',
+  toccata:'sombre',diesirae:'sombre',funebre:'sombre',montagne:'sombre',gouffre:'sombre',forge:'sombre',
+  berceuse:'tendre',gymno:'tendre',largo:'tendre',greensleeves:'tendre',elise:'tendre',voiles:'tendre',halles:'tendre'};
 /* 6 déc. (2) : « il faut que ça donne moins synthétiseur ». Les instruments de l'orchestre sont de VRAIS enregistrements :
    banque VSCO 2 Community Edition (Versilian Studios, domaine public CC0), réduite à 59 notes de 14 instruments dans
    tv/son/orchestre.bin (4 Mo, 16 bits mono 22 050 Hz ; fabriqué par design/musique/paquet.py). Tant que le fichier n'est
@@ -78,12 +83,13 @@ function musArrangerSym(F,lv,cyc){
   const melMin=(t0,t1,dm)=>{let x=127;for(const n of P.notes)if(n.t<t1-1e-6&&n.t+n.d>t0+1e-6)x=Math.min(x,n.m+dm);return x};
   let lo=127;for(const n of P.notes)lo=Math.min(lo,n.m+decal);const graveOK=lo-12>=52;
   /* la forme du tour : tirée avant toute note, pour ne pas dépendre du niveau */
-  const duree=P.L*60/A.bpm/u,nP=Math.max(5,Math.min(11,Math.round(230/duree))),pool=['cordes','dialogue','grave','orne','bois','cuivres','harpe'];/* 6 déc. (2) : quatre minutes environ au lieu de deux */if(A.canon)pool.push('canon');
+  const duree=P.L*60/A.bpm/u,nP=Math.max(5,Math.min(MUS_CAR[F.air]?16:11,Math.round(230/duree))),pool=['cordes','dialogue','grave','orne','bois','cuivres','harpe'];/* 6 déc. (2) : quatre minutes environ au lieu de deux */if(A.canon)pool.push('canon');
+  const car=MUS_CAR[F.air];if(car==='enjoue'){pool.splice(pool.indexOf('grave'),1);pool.push('pizzi')}else if(car==='sombre'){pool.splice(pool.indexOf('harpe'),1);pool.push('cloches')}else if(car==='tendre'){pool.splice(pool.indexOf('cuivres'),1);pool.push('berce')}
   const types=['solo'];for(let i=1,sac=[];i<nP-1;i++){if(!sac.length)sac=pool.slice();types.push(sac.splice((rs()*sac.length)|0,1)[0])}types.push('tutti');/* tirage sans remise : pas deux fois la même reprise dans un tour */
   const B=pole<0?['clarinette','hautbois','cor']:pole>0?['traversiere','hautbois','clarinette']:['hautbois','traversiere','clarinette'],k0=(rs()*3)|0;
     const MOT=[[0,1,2,1],[0,2,1,2],[0,1,2,3],[2,1,0,1],[0,2,3,2]];
   const desc=types.map((ty,i)=>({solo:B[(k0+i)%3],solo2:rs()<.5?'violons':B[(k0+i+1)%3],motif:MOT[(rs()*MOT.length)|0],cc:(rs()*2)|0,
-    dia:rs()<.5?['bois','cordes','cuivres']:['cordes','cuivres','bois'],dyn:{solo:.85,orne:.9,harpe:.9,bois:.95,cuivres:.95,tutti:1.12}[ty]||1}));
+    dia:rs()<.5?['bois','cordes','cuivres']:['cordes','cuivres','bois'],dyn:{solo:.85,orne:.9,harpe:.9,bois:.95,cuivres:.95,pizzi:.95,berce:.8,tutti:1.12}[ty]||1}));
 
   function intro(T){const c=acc(P.acc[0],0),L=2*bar,v=c.tons.map(m=>range(m,50));
     for(const m of(a?v:[v[0],v[2]||v[1]]))add(T,L,m,.04,'cordes');add(T,L,basse(c.r),.1,'contrebasse');
@@ -113,13 +119,17 @@ function musArrangerSym(F,lv,cyc){
       :ty==='orne'?[[o.solo2,.18,0],['celesta',.06,12],['traversiere',.07,0],['cordes',.05,0]]
       :ty==='bois'?groupe.bois:ty==='cuivres'?groupe.cuivres
       :ty==='harpe'?[['harpeS',.2,0],['celesta',.07,12],['traversiere',.06,0],['clarinette',.04,0]]
+      :ty==='pizzi'?[['pizz',.24,0],['celesta',.07,12],['harpeS',.1,0],['traversiere',.05,0],['clarinette',.04,0]]
+      :ty==='cloches'?[['cor',.19,0],['tubulaire',.1,0],['celli',.1,-12],['bassons',.07,-12],['clarinette',.06,0]]
+      :ty==='berce'?[['traversiere',.17,0],['harpeS',.12,0],['cordes',.07,0],['clarinette',.05,0],['celli',.04,-12]]
       :ty==='canon'?groupe.cordes
       :ty==='tutti'?[['violons',.19,0],['trompette',.1,0],['hautbois',.07,0],['celli',.08,-12],['traversiere',.06,12],['cor',.06,-12],[pole<0?'bassons':'celesta',.045,pole<0?-12:12]]:null;
     for(const n of P.notes){const m=n.m+dm,t=T+n.t,V=(voix||groupe[o.dia[Math.floor(n.t/(2*bar))%3]]).slice(0,ty==='tutti'?nbV+1:nbV);
-      for(const[k,v,dec]of V){const mm=m+dec;if(mm<40||(k==='cor'&&mm>77)||(k==='trompette'&&mm>86))continue;add(t,n.d,mm,v*dy,k)}
+      let chef=V[0][1];/* si le premier instrument ne peut pas jouer la note (trop haute ou trop basse), le suivant prend sa place et son volume */
+      for(const[k,v,dec]of V){const mm=m+dec;if(mm<40||(k==='cor'&&mm>77)||(k==='trompette'&&mm>86))continue;add(t,n.d,mm,Math.max(v,chef)*dy,k);chef=0}
       if(ty==='orne'&&a>=1)for(let q=pulse;q<n.d-1e-6;q+=pulse)add(t+q,Math.min(pulse,n.d-q),m+12,.035*dy,'celesta')}
     if(ty==='canon')for(let k=1;k<=(a>=4?2:1);k++)for(const n of P.notes){const t=n.t+A.canon*k,m=n.m+dm-12*k;if(t+n.d>P.L+1e-6||m<40)continue;add(T+t,n.d,m,.1*dy,k===1?'celli':'bassons')}
-    const leger=ty==='solo'||ty==='orne'||ty==='dialogue'||ty==='harpe',vents=ty==='bois'||ty==='cuivres',tenue=ty==='bois'?'clarinette':ty==='cuivres'?'cor':'cordes';
+    const leger=ty==='solo'||ty==='orne'||ty==='dialogue'||ty==='harpe'||ty==='pizzi'||ty==='berce',vents=ty==='bois'||ty==='cuivres',tenue=ty==='bois'?'clarinette':ty==='cuivres'?'cor':'cordes';
     for(const c0 of P.acc){const c=acc(c0,tr),t=T+c0.t,mm=melMin(c0.t,c0.t+c0.d,dm),b0=basse(c.r),bas=b0<mm-2?b0:b0-12;
       /* basses : pizzicato dans les reprises légères, basson sous les bois, archet ailleurs, en marche dans le tutti */
       if(leger||ty==='grave'){if(a>=1||ty==='grave')for(let q=0;q<c.d-1e-6;q+=pulse)add(t+q,pulse*.9,(q/pulse)%2&&bas+7<mm-2?bas+7:bas,.13*dy,'pizz');else add(t,c.d,bas,.12*dy,'pizz')}
@@ -133,10 +143,10 @@ function musArrangerSym(F,lv,cyc){
       /* contre-chant du cor : une note tenue par accord, sous l'air */
       if(a>=3&&(ty==='cordes'||ty==='tutti'||ty==='canon')){const m=sous(range(c.tons[1+(o.cc+Math.round(c0.t/c0.d))%2]||c.tons[0],52),mm-1);if(m>=45)add(t,c.d,m,.07*dy,'cor')}
       /* harpe en arpèges, sous l'air */
-      if((a>=2&&(ty==='cordes'||ty==='solo'||ty==='orne'||ty==='bois'))||(a>=3&&ty==='dialogue')||(a>=4&&ty==='tutti')){const st=u/2,lo2=Math.max(40,Math.min(pole>0?62:55,mm-12));let k=0;
+      if((a>=2&&(ty==='cordes'||ty==='solo'||ty==='orne'||ty==='bois'||ty==='berce'))||(a>=3&&ty==='dialogue')||(a>=4&&ty==='tutti')){const st=u/2,lo2=Math.max(40,Math.min(pole>0?62:55,mm-12));let k=0;
         for(let q=0;q<c.d-1e-6;q+=st,k++)add(t+q,st,range(c.tons[o.motif[k%4]%c.tons.length],lo2),.045*dy,'harpeS')}
       /* timbales sur la fondamentale */
-      if(a>=3&&(ty==='tutti'||ty==='cuivres'||(a>=5&&ty!=='solo'&&ty!=='harpe'))){const bi=Math.round(c0.t/bar);if(Math.abs(c0.t-bi*bar)<1e-6&&(ty==='tutti'||bi%4===0))add(t,u,range(c.r,41),.16*dy,'timbale')}}
+      if(a>=3&&(ty==='tutti'||ty==='cuivres'||ty==='cloches'||(a>=5&&ty!=='solo'&&ty!=='harpe'))){const bi=Math.round(c0.t/bar);if(Math.abs(c0.t-bi*bar)<1e-6&&(ty==='tutti'||bi%4===0))add(t,u,range(c.r,41),.16*dy,'timbale')}}
     if(ty==='tutti'){if(a>=4)add(T,0,0,.6,'cymbale');if(a>=5&&pole<0)add(T,2*bar,range(ton0+tr,60),.07,'tubulaire')}}
 
   let T=0,trF=a>=4?2:0;intro(T);T+=2*bar;
