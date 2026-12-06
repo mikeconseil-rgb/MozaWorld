@@ -346,7 +346,7 @@ html.xbox-leger .figurine,html.xbox-leger .sigle,html.xbox-leger .sigle.grand{fi
 
 /* 6 déc. : vue de gestion, bâtiments d'étain sur les tuiles (remplacent les icônes au trait) */
 .bat{pointer-events:none}
-svg.loin .bat{display:none}
+svg.loin ~ #vif .bat{display:none}
 .bat-corps{fill:#b4bcc3;stroke:#0f1214;stroke-width:3;stroke-linejoin:round}
 .bat-socle{stroke-width:3}
 .bat-libre{fill:#2b1c11;stroke:#7a5c3c;stroke-width:2.5;stroke-linejoin:round;stroke-opacity:.8}
@@ -361,3 +361,14 @@ svg:not(.pres) .sceaux .sceau:not(.neutre):not(.ombre){display:none}
 .lien-sout.fond{stroke-opacity:.55}
 .bat-perle{fill:#fff0b8;stroke:#3a2208;stroke-width:2}
 .bat-braise{fill:#ff7a2e}.bat-drap{stroke:#101315;stroke-width:2.5;stroke-linejoin:round}
+/* 6 déc. (« 1 2 et 4 ») : dans la vue de gestion, les tuiles sont calmes : émail mat, sans craquelé, reflet ni biseau clair-obscur,
+   sans cadre de royaume par tuile (le rempart suffit) ; le contour de synergie ne revient qu'en vue rapprochée (médaillon gardé) */
+svg:not(.pres) .pl-craquele,svg:not(.pres) .pl-reflet,svg:not(.pres) .pl-face,svg:not(.pres) .pl-royaume{display:none}
+svg:not(.pres) .pl-dessus{fill:var(--c)}
+svg:not(.pres) ~ #calque .synergie.fil,svg:not(.pres) ~ #calque .synergie.voile{display:none}
+svg:not(.pres):not(.loin) ~ #calque .accessible-halo{display:none}
+svg:not(.pres):not(.loin) ~ #calque .accessible{stroke-width:3;fill-opacity:.1}
+.bat-anneau{fill-opacity:.35;stroke-width:5}
+.bat-anneau.ant{fill:#ff7a2e;stroke:#ff9a4a}
+.bat-anneau.don{fill:#ffd76a;stroke:#ffe9a0}
+.liens-soutien:not(.actif){opacity:1}

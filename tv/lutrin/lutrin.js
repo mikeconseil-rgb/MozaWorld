@@ -126,12 +126,12 @@ function dessiner(){
     el('stop',{offset:'0','stop-color':mix(c,'#ffffff',.5)},g);el('stop',{offset:'.55','stop-color':c},g);el('stop',{offset:'1','stop-color':mix(c,'#000000',.4)},g)}
   defs.insertAdjacentHTML('beforeend','<pattern id="craq" width="90" height="90" patternUnits="userSpaceOnUse"><path d="M0 20L25 28L40 5M25 28L30 55L0 62M30 55L62 48L90 70M62 48L70 15L90 22M70 15L52 0M30 55L38 90M62 48L66 90" stroke="#1a0c04" stroke-width="1.3" fill="none"/></pattern>');
   G.verres=el('g',{},svg);G.plomb=el('g',{},svg);G.plaques=el('g',{class:'plaques'},svg);G.plat=el('g',{class:'plat'},svg);
-  G.icones=el('g',{class:'icones'},svg);G.fleurs=el('g',{},svg);G.sceaux=el('g',{class:'sceaux'},svg);G.bat=el('g',{class:'bat'},svg);G.details=el('g',{class:'details'},svg);
+  G.icones=el('g',{class:'icones'},svg);G.fleurs=el('g',{},svg);G.sceaux=el('g',{class:'sceaux'},svg);G.details=el('g',{class:'details'},svg);
   // ce qui bouge ou s'anime va sur un calque à part : le vitrail (des centaines de tuiles) n'est plus redessiné à chaque image
   G.acces=el('g',{class:'acces'},calque);G.liens=el('g',{},calque);G.sout=el('g',{class:'sout'},calque);
   // boucle 3 (28 nov.) : ce qui s'anime en continu (curseur, flots, étincelles, figurine) a son propre calque, pour ne plus
   // redessiner les remparts et les effets de groupe à chaque image
-  G.flots=el('g',{},vif);G.curseur=el('g',{},vif);G.etin=el('g',{},vif);G.figure=el('g',{},vif);G.figs=el('g',{class:'figs'},vif);G.betes=el('g',{class:'betes'},vif);
+  G.flots=el('g',{},vif);G.bat=el('g',{class:'bat'},vif);G.curseur=el('g',{},vif);G.etin=el('g',{},vif);G.figure=el('g',{},vif);G.figs=el('g',{class:'figs'},vif);G.betes=el('g',{class:'betes'},vif);
   T.forEach(t=>{
     t.verre=el('polygon',{points:pts(t.p),'data-i':t.i,class:'verre',fill:'url(#g-creux)'},G.verres);t.plK=null;t.platK=undefined;t.plat=t.pion=null;t.forme=forme(t);
     if(!t.mort){const s=Math.min(46,t.r*.42);
@@ -383,10 +383,10 @@ const TEINTE_PL={};
 function teintePl(k){if(TEINTE_PL[k])return TEINTE_PL[k];const c=couleurPlaque(k);
   return TEINTE_PL[k]={clair:mix(c,'#ffffff',.45),moyen:mix(c,'#000000',.08),sombre:mix(c,'#000000',.45),tranche:mix(c,'#000000',.62),bord:mix(c,'#000000',.65)}}
 function plaque(t,k,roy){const cle=k&&k+'|'+(roy||'');if(t.plK===cle)return;t.plK=cle;if(t.pl){t.pl.remove();t.pl=null}if(!k)return;
-  const d=t.forme,c=teintePl(k),g=el('g',{class:'plaque'},null);
+  const d=t.forme,c=teintePl(k),g=el('g',{class:'plaque',style:'--c:'+mix(couleurPlaque(k),'#20140c',.2)},null);
   el('path',{d:d.ombre,class:'pl-ombre'},g);el('path',{d:d.tranche,fill:c.tranche},g);
-  el('path',{d:d.clair+d.moyen+d.sombre,fill:c.moyen},g);el('path',{d:d.clair,fill:c.clair},g);el('path',{d:d.sombre,fill:c.sombre},g);
-  el('polygon',{points:d.I,fill:`url(#g-${k})`},g);
+  el('path',{d:d.clair+d.moyen+d.sombre,fill:c.moyen},g);el('path',{d:d.clair,fill:c.clair,class:'pl-face'},g);el('path',{d:d.sombre,fill:c.sombre,class:'pl-face'},g);
+  el('polygon',{points:d.I,fill:`url(#g-${k})`,class:'pl-dessus'},g);
   el('polygon',{points:d.I,class:'pl-craquele'},g);                    // le léger craquelé de raku, sur le dessus seulement
   if(d.reflet)el('path',{d:d.reflet,class:'pl-reflet','stroke-width':d.rw},g);
   el('polygon',{points:d.P,class:'pl-bord',stroke:c.bord},g);
@@ -728,16 +728,19 @@ function majLiensSoutien(){if(!G.sout||!S.liens)return;G.sout.innerHTML='';if(!S
         x1=Z[0]-ux*rec,y1=Z[1]-uy*rec,hw=wq*1.9,hl=wq*3;
       gr[q][0]+='M'+f0(A)+`L${(x1-ux*hl*.6).toFixed(0)} ${(y1-uy*hl*.6).toFixed(0)}`;
       gr[q][1]+=`M${x1.toFixed(0)} ${y1.toFixed(0)}L${(x1-ux*hl-uy*hw).toFixed(0)} ${(y1-uy*hl+ux*hw).toFixed(0)}L${(x1-ux*hl+uy*hw).toFixed(0)} ${(y1-uy*hl-ux*hw).toFixed(0)}Z`};
-  for(const k in L){const de=+k,ty=T[de].info[1],ch=chemin(de,L[k],n),q0=!ch?'coupe':ty==='RES'?'res':ty==='ANT'?'ant':'don';
+  /* 6 déc. (« 1 2 et 4 » : liens trop présents) : hors du mode Soutiens, on ne montre que la chaîne de la tuile visée
+     (ce qui la soutient, ce qu'elle soutient, et la suite jusqu'à la cible) ; le mode Soutiens montre tout le réseau. */
+  const montre=new Set();if(!actif&&S.sel>=0){for(const k in L)if(L[k]===S.sel){montre.add(+k);for(const k2 in L)if(L[k2]===+k)montre.add(+k2)}let x=S.sel;for(let m=0;m<4&&L[x]!=null;m++){montre.add(x);x=L[x]}}
+  for(const k in L){const de=+k;if(!actif&&!montre.has(de))continue;const ty=T[de].info[1],ch=chemin(de,L[k],n),q0=!ch?'coupe':ty==='RES'?'res':ty==='ANT'?'ant':'don';
     if(!ch){const [l,p]=fleche(de,L[k],w);gr[q0][0]+=l;gr[q0][1]+=p;continue}
     // la route passe par le milieu des côtés communs, pas par le centre des tuiles traversées : les bâtiments restent dégagés
-    const ids=[de,...ch],fort=S.sel>=0&&(de===S.sel||L[k]===S.sel),q=fort?'fort':q0,wq=fort?wf:q0==='res'?w*.6:w,K=ids.length-1,M=[];
+    const ids=[de,...ch],q=q0,wq=actif?(q0==='res'?w*.6:w):(q0==='res'?wf*.7:wf),K=ids.length-1,M=[];
     for(let m=0;m<K;m++)M.push(milieu(ids[m],ids[m+1]));
     trait(q,'c'+ids[0]+'>'+ids[1],T[de].c,M[0]);
     for(let m=1;m<K;m++)trait(q,ids[m-1]+'>'+ids[m]+'>'+ids[m+1],M[m-1],M[m]);
     pointe(q,ids[K-1]+'>'+ids[K]+'p',M[K-1],ids[K],wq)}
-  const c=FAC[S.joueurs[n].k].col,col={res:mix(c,'#ffffff',.35),ant:'#e07a5f',don:'#ffd76a',coupe:'#7d7368',fort:'#fff3c4'},g=el('g',{class:'liens-soutien'+(S.mode==='soutiens'?' actif':'')},G.sout);
-  for(const q of ['coupe','res','ant','don','fort'])if(gr[q][0]){const wq=q==='fort'?wf:q==='res'?w*.6:w;el('path',{d:gr[q][0],class:'lien-sout fond',stroke:'#140a04','stroke-width':(wq+Math.max(2,px*.9)).toFixed(1)},g);el('path',{d:gr[q][0],class:'lien-sout '+q,stroke:col[q],'stroke-width':wq.toFixed(1)},g);el('path',{d:gr[q][1],class:'lien-pointe',fill:col[q]},g)}}
+  const c=FAC[S.joueurs[n].k].col,col={res:'#bfe9ff',ant:'#ff8a4a',don:'#ffd76a',coupe:'#7d7368'},g=el('g',{class:'liens-soutien'+(S.mode==='soutiens'?' actif':'')},G.sout);
+  for(const q of ['coupe','res','ant','don'])if(gr[q][0]){const wq=actif?(q==='res'?w*.6:w):(q==='res'?wf*.7:wf);el('path',{d:gr[q][0],class:'lien-sout fond',stroke:'#140a04','stroke-width':(wq+Math.max(2,px*.9)).toFixed(1)},g);el('path',{d:gr[q][0],class:'lien-sout '+q,stroke:col[q],'stroke-width':wq.toFixed(1)},g);el('path',{d:gr[q][1],class:'lien-pointe',fill:col[q]},g)}}
 /* 6 déc. (« le moteur du lutrin n'est pas encore satisfaisant » : fluidité) : en milieu de partie, des centaines de bêtes
    coûtaient des milliers de nœuds, redessinés à chaque fin de tour (1 image par seconde sur Pixel). Toutes les bêtes sont
    maintenant dessinées en une dizaine de tracés : un par couche (ombre, corps d'étain, lumière, détails) et un socle par royaume. */
@@ -759,10 +762,11 @@ const BAT={
 const BAT_OK=new URLSearchParams(location.search).get('batiments')!=='0';
 let tBat=0;const batSale=()=>{clearTimeout(tBat);tBat=setTimeout(majBatiments,60)};
 function majBatiments(){if(!G.bat||!BAT_OK)return;G.bat.innerHTML='';if(!S.joueurs.length)return;
-  const D={corps:'',sombre:'',vif:'',fonce:'',ombre:''},libre={corps:'',sombre:''},roy=S.joueurs.map(()=>''),drap=S.joueurs.map(()=>''),g=G.bat;let perles='',braise='';
-  for(const t of T){if(t.mort)continue;const B=BAT[t.info[1]]||BAT.RES,o=S.own[t.i],ty=t.info[1],H=Math.max(ty==='ANT'||ty==='DON'?128:62,t.r*(ty==='CIT'?1.05:.92)),x=t.c[0],y=t.c[1]+Math.max(t.r*.42,H*.36);
+  const D={corps:'',sombre:'',vif:'',fonce:'',ombre:''},libre={corps:'',sombre:''},roy=S.joueurs.map(()=>''),drap=S.joueurs.map(()=>''),anneau={ANT:'',DON:''},g=G.bat;let perles='',braise='';
+  for(const t of T){if(t.mort)continue;const B=BAT[t.info[1]]||BAT.RES,o=S.own[t.i],ty=t.info[1],vedette=ty==='ANT'||ty==='DON',H=vedette?Math.max(150,t.r*1.05):ty==='CIT'?t.r*.95:Math.max(50,t.r*.66),x=t.c[0],y=t.c[1]+Math.max(t.r*.4,H*.34);
     if(o>=0){for(const k of ['corps','sombre','vif','fonce'])if(B[k])D[k]+=trans(B[k],H,x,y);D.ombre+=trans('M-.3 .04A.5 .14 0 1 0 .7 .04A.5 .14 0 1 0-.3 .04Z',H,x,y);
       roy[o]+=trans('M-.5 0A.5 .13 0 1 0 .5 0A.5 .13 0 1 0-.5 0Z',H,x,y);
+      if(vedette)anneau[ty]+=trans('M-.62 .01A.62 .17 0 1 0 .62 .01A.62 .17 0 1 0-.62 .01Z',H,x,y);
       if(ty==='ANT')braise+=trans('M-.12 0V-.15A.12 .14 0 0 1 .12-.15V0Z',H,x,y);else if(ty==='DON')drap[o]+=trans('M-.012-.8V-1.04L.22-.96L.012-.89V-.8Z',H,x,y);
       // la réserve d'un Antre (points pour sa prochaine bête) ou d'un Donjon (armes) : des perles claires au pied du bâtiment
       if(ty==='ANT'||ty==='DON'){const nb=Math.min(5,S.stock&&S.stock[t.i]||0),r=H*.075;for(let k=0;k<nb;k++){const px_=x+(k-(nb-1)/2)*r*2.6,py=y+H*.2;
@@ -770,6 +774,7 @@ function majBatiments(){if(!G.bat||!BAT_OK)return;G.bat.innerHTML='';if(!S.joueu
     else{libre.corps+=trans(B.corps,H,x,y);if(B.sombre)libre.sombre+=trans(B.sombre,H,x,y)}}
   if(libre.corps){el('path',{d:libre.corps,class:'bat-libre'},g);if(libre.sombre)el('path',{d:libre.sombre,class:'bat-libre-creux'},g)}
   if(D.ombre)el('path',{d:D.ombre,fill:'#000','fill-opacity':'.34'},g);
+  if(anneau.ANT)el('path',{d:anneau.ANT,class:'bat-anneau ant'},g);if(anneau.DON)el('path',{d:anneau.DON,class:'bat-anneau don'},g);
   roy.forEach((d,n)=>{if(d)el('path',{d,fill:mix(FAC[S.joueurs[n].k].col,'#000000',.25),stroke:'#101315',class:'bat-socle'},g)});
   if(D.corps){el('path',{d:D.corps,class:'bat-corps'},g);el('path',{d:D.fonce,fill:'#000','fill-opacity':'.28'},g);
     if(D.sombre)el('path',{d:D.sombre,fill:'#1d2226'},g);if(D.vif)el('path',{d:D.vif,fill:'#fff6c8'},g)}
