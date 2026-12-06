@@ -224,7 +224,7 @@ function musBrancher(ctx,out,echo){if(MUS.ctx===ctx)return;MUS.ctx=ctx;MUS.bus=c
   const nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),c=nb.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;MUS.bruit=nb}
 function musOnde(V){const k=V.pw.join();if(!MUS.ondes[k]){const n=V.pw.length,re=new Float32Array(n),im=new Float32Array(V.pw);MUS.ondes[k]=MUS.ctx.createPeriodicWave(re,im)}return MUS.ondes[k]}
 function musJouer(t,m,d,v,nom){const X=MUS.ctx,V=MUS_VOIX[nom]||MUS_VOIX.triangle,f=440*Math.pow(2,(m-69)/12),g=X.createGain();
-  let dest=g,fin;
+  let dest=g,fin,vib=null;
   if(V.lp||V.bp){const fl=X.createBiquadFilter();fl.type=V.bp?'bandpass':'lowpass';fl.frequency.value=V.bp||V.lp;if(V.bp)fl.Q.value=1.4;
     if(V.lpe){fl.frequency.setValueAtTime(V.lpe,t);fl.frequency.exponentialRampToValueAtTime(V.lp,t+Math.min(.4,d+.1))}fl.connect(g);dest=fl}
   const vol=v*V.g;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+V.a);
@@ -232,16 +232,16 @@ function musJouer(t,m,d,v,nom){const X=MUS.ctx,V=MUS_VOIX[nom]||MUS_VOIX.triangl
   else{const tenue=Math.max(t+V.a+.01,t+d);g.gain.setValueAtTime(vol*.85,tenue);g.gain.linearRampToValueAtTime(0,tenue+V.r);fin=tenue+V.r}
   for(const dt of V.det||[0]){const o=X.createOscillator();if(V.pw)o.setPeriodicWave(musOnde(V));else o.type=V.w;o.frequency.value=f;o.detune.value=dt;
     if(V.fm){const mo=X.createOscillator(),mg=X.createGain();mo.frequency.value=f*V.fm;mg.gain.setValueAtTime(f*V.idx,t);mg.gain.exponentialRampToValueAtTime(f*.05,t+.5);mo.connect(mg);mg.connect(o.frequency);mo.start(t);mo.stop(fin+.05)}
-    if(V.vib){const l=X.createOscillator(),lg=X.createGain();l.frequency.value=V.vib;lg.gain.value=f*.006;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(fin+.05)}
+    if(V.vib){if(!vib){const l=X.createOscillator();vib=X.createGain();l.frequency.value=V.vib;vib.gain.value=f*.006;l.connect(vib);l.start(t);l.stop(fin+.05)}vib.connect(o.frequency)}/* un seul vibrato par note */
     o.connect(dest);o.start(t);o.stop(fin+.05)}
   if(V.sub){const o=X.createOscillator();o.type='sine';o.frequency.value=f/2;o.connect(dest);o.start(t);o.stop(fin+.05)}
   if(V.souffle)musBruit(t,Math.min(d,.3),V.souffle*v*4,'bandpass',f*2,2);
-  g.connect(MUS.bus)}
+  g.connect(V.sec&&MUS.sec&&MUS.sec[V.sec]||MUS.bus)}/* 6 déc. : les instruments d'orchestre passent par leur pupitre (musique-sym.js) */
 function musBruit(t,d,v,type,fq,q){const X=MUS.ctx,s=X.createBufferSource(),fl=X.createBiquadFilter(),g=X.createGain();s.buffer=MUS.bruit;fl.type=type;fl.frequency.value=fq;fl.Q.value=q||1;
-  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(fl);fl.connect(g);g.connect(MUS.bus);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(fl);fl.connect(g);g.connect(MUS.sym&&MUS.sec?MUS.sec.perc:MUS.bus);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
 function musFrappe(t,v,k){const X=MUS.ctx;
   if(k==='grosse'||k==='tom'){const o=X.createOscillator(),g=X.createGain(),f0=k==='tom'?190:120,f1=k==='tom'?80:42;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.18);
-    g.gain.setValueAtTime(.55*v,t);g.gain.exponentialRampToValueAtTime(.0005,t+(k==='tom'?.35:.3));o.connect(g);g.connect(MUS.bus);o.start(t);o.stop(t+.4);return}
+    g.gain.setValueAtTime(.55*v,t);g.gain.exponentialRampToValueAtTime(.0005,t+(k==='tom'?.35:.3));o.connect(g);g.connect(MUS.sym&&MUS.sec?MUS.sec.perc:MUS.bus);o.start(t);o.stop(t+.4);return}
   if(k==='caisse'){musBruit(t,.14,.3*v,'bandpass',1800,.8);const o=X.createOscillator(),g=X.createGain();o.frequency.value=190;g.gain.setValueAtTime(.18*v,t);g.gain.exponentialRampToValueAtTime(.0005,t+.08);o.connect(g);g.connect(MUS.bus);o.start(t);o.stop(t+.1);return}
   if(k==='charley')return musBruit(t,.045,.12*v,'highpass',7000);
   if(k==='hochet')return musBruit(t,.07,.1*v,'bandpass',5200,2);
@@ -250,14 +250,16 @@ function musFrappe(t,v,k){const X=MUS.ctx;
 /* ---------- lecture : appelée par l'ordonnanceur du jeu toutes les 60 ms ---------- */
 function musLecture(F,lv,now){const cle=F.id+':'+Math.round(lv);let C=MUS.cur;
   if(!C||C.id!==F.id){if(C){MUS.bus.gain.cancelScheduledValues(now);MUS.bus.gain.setTargetAtTime(0,now,.08);MUS.bus.gain.setTargetAtTime(MUS.vol,now+.45,.15)}
-    C=MUS.cur={id:F.id,cle:'',pos:0,i:0,tn:now+(C?.45:.1),F}}
-  if(C.cle!==cle){const R=musArranger(F,lv),f=C.R?C.pos/C.R.L:0;C.R=R;C.cle=cle;C.pos=Math.floor(f*R.L);C.i=0;while(C.i<R.ev.length&&R.ev[C.i].t<C.pos)C.i++;
+    C=MUS.cur={id:F.id,cle:'',pos:0,i:0,tn:now+(C?.45:.1),F,cyc:(Date.now()/1000|0)%997}}
+  /* 6 déc. : les airs de MUS_SYM jouent un mouvement symphonique (musique-sym.js), qui change à chaque tour */
+  const sym=typeof musArrangerSym==='function'&&!!MUS_SYM[F.air];MUS.sym=sym;if(sym)musSections();
+  if(C.cle!==cle){const R=sym?musArrangerSym(F,lv,C.cyc):musArranger(F,lv),f=C.R?C.pos/C.R.L:0;C.R=R;C.cle=cle;C.pos=sym?Math.min(C.pos,R.L-1):Math.floor(f*R.L);C.i=0;while(C.i<R.ev.length&&R.ev[C.i].t<C.pos)C.i++;
     if(MUS.envoi)MUS.envoi.gain.setTargetAtTime(R.echo,now,.3)}
   const R=C.R;if(C.tn<now-.5)C.tn=now+.05;
   while(C.tn<now+.3){const u0=C.pos;
     while(C.i<R.ev.length&&R.ev[C.i].t<u0+1){const e=R.ev[C.i++],t=Math.max(now,C.tn+(e.t-u0)*R.spu);
       if(e.d)musJouer(t,e.m,e.d*R.spu,e.v,e.voix);else musFrappe(t,e.v,e.voix)}
-    C.pos++;C.tn+=R.spu;if(C.pos>=R.L){C.pos=0;C.i=0}}}
+    C.pos++;C.tn+=R.spu;if(C.pos>=R.L){C.pos=0;C.i=0;if(sym){C.cyc++;C.cle='';break}}}}
 /* branchement au jeu : renvoie vrai si la musique de zone joue (le vieux bourdon se tait alors) */
 function musiqueTick(Z,lv,now){if(typeof AX==='undefined'||!AX||!Z)return false;try{musBrancher(AX,master,typeof delayIn!=='undefined'?delayIn:null);
   if(!Z._mus)Z._mus=musZone(Z);if(!MUS_AIRS[Z._mus.air])return false;musLecture(Z._mus,lv,now);return true}catch(e){console.warn('musique',e);return false}}
