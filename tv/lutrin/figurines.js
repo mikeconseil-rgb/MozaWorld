@@ -70,7 +70,7 @@ function defs(svg){if(document.getElementById('fig-lum'))return;const d=svg.quer
   const h=el('linearGradient',{id:'fig-haut',x1:'0',y1:'0',x2:'0',y2:'1'},d);
   el('stop',{offset:'0','stop-color':'#fff','stop-opacity':'.6'},h);el('stop',{offset:'.35','stop-color':'#fff','stop-opacity':'0'},h)}
 
-function poser(g,quoi,t,dx,coulRoy,dy,ech){const f=F[quoi],px=L.cam.w/innerWidth,H=Math.max(t.r*.95,40*px)*(ech||1)/f.haut,x=t.c[0]+dx*t.r,y=t.c[1]+t.r*(dy!=null?dy:quoi==="moi"?.42:.3),tr=d=>L.tp(d,H,x,y),sw=(H*.018).toFixed(1);
+function poser(g,quoi,t,dx,coulRoy,dy,ech){const f=F[quoi],px=L.cam.w/(L.pxW?L.pxW():innerWidth),H=Math.max(t.r*.95,40*px)*(ech||1)/f.haut,x=t.c[0]+dx*t.r,y=t.c[1]+t.r*(dy!=null?dy:quoi==="moi"?.42:.3),tr=d=>L.tp(d,H,x,y),sw=(H*.018).toFixed(1);
   el('path',{d:tr(OMBRE),fill:'#000','fill-opacity':'.38'},g);
   el('path',{d:tr(SOCLE_TRANCHE),fill:coulRoy||ST.socle,stroke:ST.trait,'stroke-width':sw},g);
   el('path',{d:tr(SOCLE),fill:ST.socle,stroke:coulRoy||ST.trait,'stroke-width':(H*.03).toFixed(1)},g);
@@ -85,10 +85,9 @@ function maj(){if(!STYLE)return;const g=L.G&&L.G.figs;if(g&&!g.isConnected)cle='
     proches=f=>T.filter(t=>!t.mort&&t.i!==S.ici&&f(t)).sort((a,b)=>d2(a)-d2(b));
   const moi=S.own[S.ici]>=0?S.own[S.ici]:0,roy=L.couleurRoyaume?L.couleurRoyaume(moi):'#e8c26a',
     miens=proches(t=>S.own[t.i]===moi),libres=proches(t=>S.own[t.i]<0);
-  if(miens[0])poser(g,'tour',miens[0],.12,roy);
-  if(miens[1])poser(g,'caravane',miens[1],.1,roy);
+  // 6 déc. : la tour et la caravane de démonstration sont retirées (vue de gestion lisible ; les bâtiments d'étain sont sur les tuiles)
   // 29 nov. : le monstre de démonstration est retiré, les vraies bêtes (règle 3) prennent sa place
-  poser(g,'moi',ici,.18,roy)}
+  poser(g,'moi',ici,.5,roy,.5,.55)}
 L.figurines={style:ST.nom,maj};
 // pour les bêtes de la règle 3 (lutrin.js) : même rendu en étain
 L.poserFig=(g,quoi,t,dx,c,dy,ech)=>{if(!document.getElementById('fig-lum'))defs(document.getElementById('plateau'));poser(g,quoi,t,dx,c,dy,ech)};

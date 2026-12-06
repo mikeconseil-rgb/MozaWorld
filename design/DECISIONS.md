@@ -328,3 +328,4 @@ Réponses de l'utilisateur à la liste de dix réglages du dimanche 22 nov., poi
 - 2026-11-29 : le soutien passe obligatoirement par nos tuiles (« comme ça on peut couper des lignes de ravitaillement ») ; lien rompu = gris et sans effet (provisoire).
 - 2026-11-29 : « 1 » : une bête peut prendre une tuile adverse qui touche votre royaume, à force égale (même force demandée qu'une tuile libre).
 - 2026-11-30 : « 1 » : chaque fleur de départ reçoit au moins un Antre et un Donjon (une Ressource, sinon une Assemblée, change de type).
+- 2026-12-06 : « le moteur du lutrin n'est pas encore satisfaisant » (fluidité, rendu, commandes, sur Pixel) ; « différentes cartes pour les niveaux de zoom » ; on commence par une vue de gestion lisible, « feeling d'être un titan jouant avec un royaume » : bâtiments d'étain sur les tuiles, petits monstres en route qui marchent, réseau de liens fin. Bêtes dessinées en une dizaine de tracés (fin de tour plus fluide en milieu de partie).
