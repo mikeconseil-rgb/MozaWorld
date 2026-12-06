@@ -223,7 +223,9 @@ function musBrancher(ctx,out,echo){if(MUS.ctx===ctx)return;MUS.ctx=ctx;MUS.bus=c
   if(echo)MUS.envoi.connect(echo);else{const d=ctx.createDelay(1),fb=ctx.createGain();d.delayTime.value=.3;fb.gain.value=.35;MUS.envoi.connect(d);d.connect(fb);fb.connect(d);d.connect(out)}
   const nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),c=nb.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;MUS.bruit=nb}
 function musOnde(V){const k=V.pw.join();if(!MUS.ondes[k]){const n=V.pw.length,re=new Float32Array(n),im=new Float32Array(V.pw);MUS.ondes[k]=MUS.ctx.createPeriodicWave(re,im)}return MUS.ondes[k]}
-function musJouer(t,m,d,v,nom){const X=MUS.ctx,V=MUS_VOIX[nom]||MUS_VOIX.triangle,f=440*Math.pow(2,(m-69)/12),g=X.createGain();
+function musJouer(t,m,d,v,nom){const X=MUS.ctx,V=MUS_VOIX[nom]||MUS_VOIX.triangle;
+  if(V.ech&&MUS.ech&&MUS.echCtx===X&&MUS.ech[V.ech])return musEchant(t,m,d,v,V);/* 6 déc. : instrument enregistré (musique-sym.js) */
+  const f=440*Math.pow(2,(m-69)/12),g=X.createGain();
   let dest=g,fin,vib=null;
   if(V.lp||V.bp){const fl=X.createBiquadFilter();fl.type=V.bp?'bandpass':'lowpass';fl.frequency.value=V.bp||V.lp;if(V.bp)fl.Q.value=1.4;
     if(V.lpe){fl.frequency.setValueAtTime(V.lpe,t);fl.frequency.exponentialRampToValueAtTime(V.lp,t+Math.min(.4,d+.1))}fl.connect(g);dest=fl}

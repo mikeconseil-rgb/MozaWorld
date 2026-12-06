@@ -16,7 +16,7 @@ button:focus,button.on{outline:2px solid var(--or)}button small{display:block;op
 <div class="niv"><button id="moins">−</button><input id="r" type="range" min="-7" max="7" step="1" value="0"><button id="plus">+</button><span id="lv">0</span></div>
 <div id="air">Appuie sur une zone pour lancer la musique.</div>
 <h2 style="font-weight:normal;color:var(--or);font-size:20px;margin:18px 0 0">Essai symphonique : trois morceaux</h2>
-<p class="n">Chaque morceau dure environ deux minutes et change à chaque tour. Le niveau règle la taille de l'orchestre.</p>
+<p class="n">Chaque morceau dure de trois à cinq minutes et change à chaque tour. Il est joué par de vrais instruments enregistrés ; le niveau règle la taille de l'orchestre. <span id="ech"></span></p>
 <div class="z" id="essai"></div>
 <h2 style="font-weight:normal;color:var(--or);font-size:20px;margin:18px 0 0">Toutes les zones</h2>
 <div class="z" id="zones"></div>
@@ -34,7 +34,7 @@ function niveau(v){lv=Math.max(-7,Math.min(7,v));$('r').value=lv;$('lv').textCon
 function jouer(z){if(!X){X=new(window.AudioContext||window.webkitAudioContext)();const c=X.createDynamicsCompressor(),g=X.createGain();g.gain.value=.55;g.connect(c);c.connect(X.destination);musBrancher(X,g,null)}
   X.resume();sel=z;document.querySelectorAll('.z button').forEach(b=>b.classList.toggle('on',b.dataset.id===z.id));
   const F=musZone(z.Z),A=MUS_AIRS[F.air];$('air').innerHTML='<b>'+z.nom+'</b> · '+z.t+(F.mana?' · mana '+F.mana:'')+'<br>♪ '+A.nom+' — '+A.src;
-  if(!tm)tm=setInterval(()=>{if(sel)musLecture(musZone(sel.Z),lv,X.currentTime)},60)}
+  if(!tm)tm=setInterval(()=>{if(sel)musLecture(musZone(sel.Z),lv,X.currentTime);$('ech').textContent=MUS.echEtat==='pret'?'Instruments chargés.':MUS.echEtat==='charge'?'Chargement des instruments…':MUS.echEtat==='absent'?'Instruments introuvables : synthé de secours.':''},60)}
 for(const z of ZS){const b=document.createElement('button');b.dataset.id=z.id;b.innerHTML=z.nom+'<small>'+z.t+' · '+MUS_AIRS[musZone(z.Z).air].nom+'</small>';b.onclick=()=>jouer(z);$('zones').appendChild(b)}
 for(const id of['CIT','ANT','DON045']){const z=ZS.find(q=>q.id===id);if(!z)continue;const b=document.createElement('button');b.dataset.id=z.id;b.innerHTML='♪ '+MUS_AIRS[musZone(z.Z).air].nom+'<small>'+z.nom+'</small>';b.onclick=()=>jouer(z);$('essai').appendChild(b)}
 $('r').oninput=e=>niveau(+e.target.value);$('moins').onclick=()=>niveau(lv-1);$('plus').onclick=()=>niveau(lv+1);
