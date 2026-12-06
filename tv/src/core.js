@@ -113,6 +113,10 @@ const TACTILE=!window.Android&&!/xbox/i.test(navigator.userAgent)&&(matchMedia('
 /* 2.41.2 : ?qualite=fluide (ou equilibree, belle, splendide) dans l'adresse impose la qualité et la garde (Xbox qui plante avant d'atteindre le menu) */
 try{const qp=(location.search.match(/[?&]qualite=([a-zA-Zéè]+)/)||[])[1];if(qp){const n=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),i=QUALS.findIndex(q=>n(q.nom).startsWith(n(qp).slice(0,4)));if(i>=0)localStorage.setItem('mz-tv-q2',String(i))}}catch(_){}
 let QI=window.Android?0:TACTILE?1:2;try{const q=localStorage.getItem('mz-tv-q2');if(q!==null&&+q>=0&&+q<QUALS.length)QI=+q}catch(_){}
+/* 6 déc. (« ça plante vraiment partout… baisse encore la RAM utilisée », Xbox) : sur la console, « Fluide » par défaut et
+   « Équilibrée » au plus (Belle et Splendide coûtaient 50 à 90 Mo de mémoire graphique de plus). Nouvelle clé pour oublier l'ancien choix. */
+const XB_Q=/xbox/i.test(navigator.userAgent)||/[?&](xbox|leger)=1/.test(location.search);
+if(XB_Q){QI=0;try{const q=localStorage.getItem('mz-xbox-q');if(q==='1')QI=1;const qp=/[?&]qualite=([a-zA-Zéè]+)/.test(location.search)&&+localStorage.getItem('mz-tv-q2');if(qp===1)QI=1}catch(_){}}
 if(GL_ESSAIS>=2&&QI>0)QI=0;   /* 22 nov. : après deux essais ratés de la carte graphique, « Fluide » pour la séance (2.41.2) */   /* 2.5 : le web part en « Belle » (la Xbox est fluide) ; nouvelle clé pour ne pas garder l'ancien réglage baissé */
 const QUAL=()=>QUALS[QI];
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,QUAL().w/Math.max(320,innerWidth)));
@@ -178,7 +182,7 @@ const secHalo=points(32,7,{opacity:.8});
 /* 21 nov. (plantages) : sur Xbox (ou ?xbox=1), maille de 5,4 m : 40 % de sommets en moins pour le sol de la région (le plus gros
    bloc de mémoire de la page, un million de sommets en 4,2 m). Edge sur Xbox manque de mémoire ; le PC garde 4,2 m. */
 const SOL_LEGER=/xbox/i.test(navigator.userAgent)||/[?&](xbox|leger)=1/.test(location.search);
-const CELL=SOL_LEGER?5.4:4.2; /* 2.6 : 4,2 m avec les zones agrandies, pour garder à peu près le même nombre de sommets */ /* version télé : maille de 3 m au lieu de 2 (2,2 fois moins de sommets) */let X0=1e9,X1=-1e9,Z0=1e9,Z1=-1e9;
+const CELL=SOL_LEGER?6.6:4.2; /* 6 déc. : 6,6 m sur Xbox (5,4 avant) : 1,5 fois moins de sommets au sol */ /* 2.6 : 4,2 m avec les zones agrandies, pour garder à peu près le même nombre de sommets */ /* version télé : maille de 3 m au lieu de 2 (2,2 fois moins de sommets) */let X0=1e9,X1=-1e9,Z0=1e9,Z1=-1e9;
 for(const Z of ZN)if(Z.reg)for(const p of Z.poly){X0=Math.min(X0,p[0]);X1=Math.max(X1,p[0]);Z0=Math.min(Z0,p[1]);Z1=Math.max(Z1,p[1])}
 X0-=64;X1+=64;Z0-=64;Z1+=64;
 const GW=Math.ceil((X1-X0)/CELL)+1,GH=Math.ceil((Z1-Z0)/CELL)+1,GN=GW*GH;
