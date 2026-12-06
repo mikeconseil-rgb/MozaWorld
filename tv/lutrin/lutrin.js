@@ -537,6 +537,12 @@ function dessinerEffet(E,g,trace,cal,px,voileFait,pile){const C=E.canaux,c=E.cou
     el('text',{class:'bonus-txt','font-size':(r*.46).toFixed(0),y:(r*.16).toFixed(0)},e).textContent='Synergie'}}
 function majCurseur(){G.curseur.innerHTML='';if(S.sel<0)return;const t=T[S.sel];
   el('polygon',{points:pts(t.p),class:'curseur halo'},G.curseur);el('polygon',{points:pts(t.p),class:'curseur'},G.curseur);
+  /* 6 déc. (utilisateur : « le bouton soutien me laisse perplexe, je ne sais pas trop comment lier mes tuiles ») : le mode montre
+     quoi toucher. Étape 1, vos tuiles qui peuvent soutenir sont cerclées ; étape 2, seules les tuiles possibles s'allument. */
+  if(S.mode==='soutiens'){const n=humain(),de=S.lienDe,px=(rendu.w||cam.w)/pxW;let d='';
+    for(const q of T){if(q.mort)continue;if(de==null?LIANT(q.i):(q.i!==de&&lienOk(de,q.i,n)&&relie(de,q.i,n)))d+='M'+q.p.map(v=>v[0].toFixed(0)+' '+v[1].toFixed(0)).join('L')+'Z'}
+    if(d)el('path',{d,class:'sout-choix'+(de==null?'':' cible'),'stroke-width':Math.max(4,3*px).toFixed(1)},G.curseur);
+    if(de!=null)el('polygon',{points:pts(T[de].p),class:'sout-depart','stroke-width':Math.max(6,4.5*px).toFixed(1)},G.curseur)}
   if(S.mode==='soutiens'&&S.lienDe!=null&&S.lienDe!==S.sel){const ch=chemin(S.lienDe,S.sel,humain()),[l,q]=ch?trace([S.lienDe,...ch],Math.max(5,2.6*(rendu.w||cam.w)/pxW)):fleche(S.lienDe,S.sel,Math.max(5,2.6*(rendu.w||cam.w)/pxW));el('path',{d:l,class:'lien-sout trace'},G.curseur);el('path',{d:q,class:'lien-pointe trace'},G.curseur)}}
 const compte=n=>{let c=0;for(const o of S.own)if(o===n)c++;return c};
 function majBarre(){
@@ -564,15 +570,19 @@ function majFiche(){
     if(o===-1||(o>=0&&o!==n))x=visable(i,n)?`<span class="force-ok">Force demandée ${besoinDe(i,n)}</span>${enRoute?` · ${enRoute} bête${enRoute>1?'s':''} en route`:''}`:'<span class="hors">Ne touche pas votre royaume</span>';
     else if(o===n){if(ty==='ANT')x=`Antre : réserve ${S.stock[i]||0} sur ${COUT_BETE} pour une bête`;else if(ty==='DON')x=`Donjon : ${S.stock[i]||0} arme${(S.stock[i]||0)>1?'s':''} en réserve`;
       if(L[i]!=null)x+=(x?' · ':'')+(relie(i,L[i],humain())?`soutient ${nom(L[i])}`:`ligne coupée vers ${nom(L[i])}`);if(ici)x+=` · ${ici} bête${ici>1?'s':''} ici`}
-    if(S.mode==='soutiens')x=(S.lienDe!=null?`Lien depuis ${nom(S.lienDe)} : touchez la tuile à soutenir`:'Glissez d\'une de vos tuiles vers celle à soutenir')+(x?' · '+x:'');
+    if(S.mode==='soutiens'){const a=S.lienDe!=null?T[S.lienDe].info[1]:'';
+      x='<b class="etape">'+(S.refus?S.refus+' ':'')+(S.lienDe==null?'1. Touchez une de vos tuiles cerclées (Ressource, Antre ou Donjon).'
+        :a==='RES'?'2. Touchez un Antre ou un Donjon allumé : la Ressource le nourrit.'
+        :a==='ANT'?'2. Touchez un Donjon allumé (la bête y prend une arme) ou une tuile à prendre.'
+        :'2. Touchez la tuile à prendre : le Donjon y envoie ses bêtes.')+'</b>'+(S.lienDe==null&&x?' · '+x:'')}
     if(x)h=h.replace('<div class="etat">','<div class="etat">'+x+' · ')}
   const allable=S.sel>=0&&!T[S.sel].mort&&S.joueurs.length;
   const sout=S.mode==='soutiens';
-  h+=`<div class="actions"><button class="btn principal" id="b-prendre" ${monTour?'':'disabled'}><span class="tch">A</span>${!monTour?'Patientez…':sout?'Lier':'Fin du tour'}</button>
+  h+=`<div class="actions"><button class="btn principal" id="b-prendre" ${monTour?'':'disabled'}><span class="tch">A</span>${!monTour?'Patientez…':sout?(XBOX?'Lier':'Terminé'):'Fin du tour'}</button>
     <div class="ligne"><button class="btn petit${sout?' actif':''}" id="b-sout" ${monTour?'':'disabled'} aria-label="Mode Soutiens"><span class="tch">B</span>${sout?'✓ Soutiens':'Soutiens'}</button><button class="btn petit aller" id="b-aller" ${allable?'':'disabled'} aria-label="Se téléporter dans la zone"><span class="tch">Y</span>✧ Y aller</button><button class="btn petit" id="b-menu" aria-label="Nouvelle partie"><span class="tch">≡</span>↻</button>
     <button class="btn petit" id="b-son" aria-label="Son">${S.son?'♪':'♪̸'}</button></div></div>`;
   f.innerHTML=h;
-  f.querySelector('#b-prendre').onclick=()=>prendreSel();
+  f.querySelector('#b-prendre').onclick=()=>prendreSel('doigt');
   f.querySelector('#b-sout').onclick=()=>basculerSoutiens();
   f.querySelector('#b-menu').onclick=()=>menu();
   f.querySelector('#b-aller').onclick=()=>{audio();aller(S.sel)};
@@ -587,9 +597,9 @@ function toucher(i,x,y){if(S.fini)return;const j=S.joueurs[S.tour],t=T[i];
   viser(i)}
 /* mode Soutiens à la manette ou au toucher bref : une première tuile (Ressource, Antre ou Donjon à vous), puis la tuile à soutenir ;
    toucher deux fois la même retire son lien */
-function clicSoutien(i){const n=humain();viser(i,true);
+function clicSoutien(i){const n=humain();viser(i,true);S.refus='';
   if(S.lienDe==null){if(S.own[i]===n&&['RES','ANT','DON'].includes(T[i].info[1])){S.lienDe=i;son('tic')}majCurseur();majFiche();return}
-  const de=S.lienDe;S.lienDe=null;if(de===i){delete S.liens[n][de];majLiensSoutien();sauver()}else if(!poserLien(de,i,n))son('tic');majCurseur();majFiche()}
+  const de=S.lienDe;S.lienDe=null;if(de===i){delete S.liens[n][de];majLiensSoutien();sauver()}else if(poserLien(de,i,n))vibre(18);else{son('tic');S.refus='Pas possible ici.';if(LIANT(i))S.lienDe=i;else S.lienDe=de}majCurseur();majFiche();S.refus=''}
 function basculerSoutiens(){const j=S.joueurs[S.tour];if(S.fini||!j||j.ia)return;S.mode=S.mode==='soutiens'?null:'soutiens';S.lienDe=null;majLiensSoutien();majCurseur();majFiche()}
 /* Règle 1 (28 nov. soir, utilisateur : « on ne prend que les tuiles collées aux nôtres ; je veux bien voir ces tuiles sur la carte ;
    les inaccessibles devraient être grisées ») : une faction ne prend qu'une tuile libre qui touche une tuile de son royaume.
@@ -627,11 +637,16 @@ function force(i,n){const t=T[i];let best=null,moins=0;const LM=[];
 const prenable=(i,n)=>{if(!accessible(i,n))return false;const F=force(i,n);return !!F.best&&F.best.f>=F.besoin};
 const peutJouer=n=>T.some(t=>prenable(t.i,n));
 const humain=()=>{const k=S.joueurs.findIndex(j=>!j.ia);return k<0?0:k};
-function majAcces(){if(!G.acces)return;G.acces.innerHTML='';if(S.fini||!S.joueurs.length)return;const n=humain();let ok='',gris='';
+/* 6 déc. (utilisateur : « la carte flashe un peu lors du fin de tour ») : chaque passage de tour (quatre par manche) vidait puis
+   redessinait le voile gris des tuiles hors de portée, les liens et les bâtiments, même inchangés ; sur téléphone, le calque peut
+   s'afficher vide le temps d'une image. Ces couches ne sont plus touchées que si leur dessin a vraiment changé. */
+const DEJA={};const pareil=(k,v)=>{if(DEJA[k]===v)return true;DEJA[k]=v;return false};
+function majAcces(){if(!G.acces)return;if(S.fini||!S.joueurs.length){G.acces.innerHTML='';DEJA.acces=null;return}const n=humain();let ok='',gris='';
   for(const t of T){if(S.own[t.i]!==-1||t.mort)continue;const d='M'+t.p.map(q=>q[0].toFixed(0)+' '+q[1].toFixed(0)).join('L')+'Z';if(accessible(t.i,n))ok+=d;else gris+=d}
+  if(pareil('acces',n+ok+'|'+gris)&&G.acces.firstChild)return;G.acces.innerHTML='';
   if(gris)el('path',{d:gris,class:'inaccessible'},G.acces);
   if(ok){const c=FAC[S.joueurs[n].k].col;el('path',{d:ok,class:'accessible-halo',stroke:c},G.acces);el('path',{d:ok,class:'accessible',stroke:mix(c,'#ffffff',.3)},G.acces)}}
-function prendreSel(){if(S.mode==='soutiens'){if(S.sel>=0)clicSoutien(S.sel);return}finTour()}
+function prendreSel(e){if(S.mode==='soutiens'){if(!XBOX&&e==='doigt')basculerSoutiens();else if(S.sel>=0)clicSoutien(S.sel);return}finTour()}
 function prendre(i,n){capturer(i,n);tourSuivant()}
 function capturer(i,n){
   S.own[i]=n;const t=T[i],c=FAC[S.joueurs[n].k].col;
@@ -734,7 +749,7 @@ const MILIEUX=new Map();
 function milieu(a,b){const k=a<b?a+'_'+b:b+'_'+a;let m=MILIEUX.get(k);if(!m){const e=ARETES.find(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a));
     m=e?[(e.p1[0]+e.p2[0])/2,(e.p1[1]+e.p2[1])/2]:[(T[a].c[0]+T[b].c[0])/2,(T[a].c[1]+T[b].c[1])/2];MILIEUX.set(k,m)}return m}
 let pxSout=0;const palier=px=>Math.round(Math.log2(Math.max(.01,px))*4);
-function majLiensSoutien(){if(!G.sout||!S.liens)return;G.sout.innerHTML='';pxSout=palier((rendu.w||cam.w)/pxW);if(!S.joueurs.length)return;const n=humain(),L=S.liens[n];if(!L)return;
+function majLiensSoutien(){if(!G.sout||!S.liens)return;pxSout=palier((rendu.w||cam.w)/pxW);if(!S.joueurs.length){G.sout.innerHTML='';DEJA.sout=null;return}const n=humain(),L=S.liens[n];if(!L){G.sout.innerHTML='';DEJA.sout=null;return}
   /* 6 déc. (capture de l'utilisateur : une énorme tache orange sur le plateau) : l'épaisseur était calculée une fois, à la vue
      du moment ; visée de loin puis vue de près, la ligne devenait une gélule géante. Elle est redessinée quand le zoom change (fixer). */
   const px=(rendu.w||cam.w)/pxW,actif=S.mode==='soutiens',w=Math.max(3,(actif?2.2:1.1)*px),wf=Math.max(5,2.6*px),gr={res:['',''],ant:['',''],don:['',''],coupe:['',''],fort:['','']};
@@ -757,6 +772,7 @@ function majLiensSoutien(){if(!G.sout||!S.liens)return;G.sout.innerHTML='';pxSou
     trait(q,'c'+ids[0]+'>'+ids[1],T[de].c,M[0]);
     for(let m=1;m<K;m++)trait(q,ids[m-1]+'>'+ids[m]+'>'+ids[m+1],M[m-1],M[m]);
     pointe(q,ids[K-1]+'>'+ids[K]+'p',M[K-1],ids[K],wq)}
+  if(pareil('sout',JSON.stringify([gr,w,wf,actif]))&&G.sout.firstChild)return;G.sout.innerHTML='';
   const c=FAC[S.joueurs[n].k].col,col={res:'#bfe9ff',ant:'#ff8a4a',don:'#ffd76a',coupe:'#7d7368'},g=el('g',{class:'liens-soutien'+(S.mode==='soutiens'?' actif':'')},G.sout);
   for(const q of ['coupe','res','ant','don'])if(gr[q][0]){const wq=actif?(q==='res'?w*.6:w):(q==='res'?wf*.7:wf);el('path',{d:gr[q][0],class:'lien-sout fond',stroke:'#140a04','stroke-width':(wq+Math.max(2,px*.9)).toFixed(1)},g);el('path',{d:gr[q][0],class:'lien-sout '+q,stroke:col[q],'stroke-width':wq.toFixed(1)},g);el('path',{d:gr[q][1],class:'lien-pointe',fill:col[q]},g)}}
 /* 6 déc. (« le moteur du lutrin n'est pas encore satisfaisant » : fluidité) : en milieu de partie, des centaines de bêtes
@@ -779,7 +795,8 @@ const BAT={
     sombre:'M-.09 0V-.17A.09 .09 0 0 1 .09-.17V0ZM-.32-.36V-.46H-.28V-.36ZM.28-.36V-.46H.32V-.36Z',vif:'',fonce:'M.14 0V-.62H.2V-.7H.27V-.62H.33V-.7H.4V-.62H.46V0Z'}};
 const BAT_OK=new URLSearchParams(location.search).get('batiments')!=='0';
 let tBat=0;const batSale=()=>{clearTimeout(tBat);tBat=setTimeout(majBatiments,60)};
-function majBatiments(){if(!G.bat||!BAT_OK)return;G.bat.innerHTML='';if(!S.joueurs.length)return;
+function majBatiments(){if(!G.bat||!BAT_OK)return;if(!S.joueurs.length){G.bat.innerHTML='';DEJA.bat=null;return}
+  if(pareil('bat',T.length+'|'+S.own.join(',')+'|'+T.map(t=>S.stock&&S.stock[t.i]||'').join(','))&&G.bat.firstChild)return;G.bat.innerHTML='';
   const D={corps:'',sombre:'',vif:'',fonce:'',ombre:''},libre={corps:'',sombre:''},roy=S.joueurs.map(()=>''),drap=S.joueurs.map(()=>''),anneau={ANT:'',DON:''},g=G.bat;let perles='',braise='';
   for(const t of T){if(t.mort)continue;const B=BAT[t.info[1]]||BAT.RES,o=S.own[t.i],ty=t.info[1],vedette=ty==='ANT'||ty==='DON',H=vedette?Math.max(150,t.r*1.05):ty==='CIT'?t.r*.95:Math.max(50,t.r*.66),x=t.c[0],y=t.c[1]+Math.max(t.r*.4,H*.34);
     if(o>=0){for(const k of ['corps','sombre','vif','fonce'])if(B[k])D[k]+=trans(B[k],H,x,y);D.ombre+=trans('M-.3 .04A.5 .14 0 1 0 .7 .04A.5 .14 0 1 0-.3 .04Z',H,x,y);
