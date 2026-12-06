@@ -24,6 +24,7 @@ Une ligne par décision de l'utilisateur, la plus récente en haut. Statuts : **
 | Sujet | Décision | Statut | Remplace |
 |---|---|---|---|
 | Musique | La musique vaut 7/10. La rendre non répétitive, avec de la grandeur, de la profondeur et plusieurs instruments, en gardant le style, en plus symphonique. Trouver le meilleur moyen, puis l'appliquer à trois morceaux avant d'aller plus loin | en vigueur ; essai sur trois airs en ligne, verdict attendu | |
+| Musique | Retour sur l'essai : que ça sonne moins synthétiseur, des morceaux plus longs, plusieurs instruments sur une même note. Choix « 1 » : un moteur qui joue nos partitions avec de vrais instruments enregistrés (sons libres CC0). Un exemple de musique composée par une IA est demandé pour comparer, après | en vigueur ; trois airs refaits en 2.56, verdict attendu | synthé seul de la 2.55 |
 
 ## 28 novembre 2026 (exploration : marche et pentes, 2.52)
 

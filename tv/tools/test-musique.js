@@ -8,7 +8,7 @@ for(const [id,type,mana] of [['CIT','CIT','Glace'],['ANT','ANT','Eau'],['DON045'
  for(const cyc of [0,1,2,3])for(let lv=-7;lv<=7;lv++){const R=M.musArrangerSym(F,lv,cyc);
   if(R.ev.some(e=>!isFinite(e.t)||!isFinite(e.v)||(e.d&&!isFinite(e.m))||e.t<0||e.t>=R.L)){bad++;console.log('NaN/hors',id,lv,cyc)}
   let haut=0,N=0,part=0;
-  for(const ps of R.passes)for(const n of P.notes){N++;const t=ps.t+n.t,mel=n.m+ps.dm;const on=R.ev.filter(e=>e.d&&Math.abs(e.t-t)<1e-6),ici=R.ev.filter(e=>e.d&&e.t<=t+1e-6&&e.t+e.d>t+1e-6&&!['contrebasse','pizz','cordes','choeurS','timbale'].includes(e.voix));
+  for(const ps of R.passes)for(const n of P.notes){N++;const t=ps.t+n.t,mel=n.m+ps.dm;const on=R.ev.filter(e=>e.d&&Math.abs(e.t-t)<1e-6),ici=R.ev.filter(e=>e.d&&e.t<=t+1e-6&&e.t+e.d>t+1e-6&&!(e.v<.09*1.55*1.1&&['contrebasse','pizz','cordes','cor','clarinette','timbale','harpeS','tubulaire','celli','bassons'].includes(e.voix)));
    if(!on.some(e=>e.m===mel)){bad++;if(bad<5)console.log('note absente',id,lv,cyc,ps.ty,n)}
    const top=ici.sort((x,y)=>y.m-x.m)[0];if(top&&pc(top.m)===pc(mel))haut++;else if(bad<8){console.log('dessus≠air',id,lv,cyc,ps.ty,top&&top.voix,top&&top.m,mel);bad++}
    const g=e=>e.v*(M.MUS_VOIX[e.voix]||{g:1}).g;part+=on.filter(e=>pc(e.m)===pc(mel)).reduce((s,e)=>s+g(e),0)/ici.reduce((s,e)=>s+g(e),0)}
