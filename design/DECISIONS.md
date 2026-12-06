@@ -19,6 +19,12 @@ Une ligne par décision de l'utilisateur, la plus récente en haut. Statuts : **
 
 
 
+## 6 décembre 2026 (musique)
+
+| Sujet | Décision | Statut | Remplace |
+|---|---|---|---|
+| Musique | La musique vaut 7/10. La rendre non répétitive, avec de la grandeur, de la profondeur et plusieurs instruments, en gardant le style, en plus symphonique. Trouver le meilleur moyen, puis l'appliquer à trois morceaux avant d'aller plus loin | en vigueur ; essai sur trois airs en ligne, verdict attendu | |
+
 ## 28 novembre 2026 (exploration : marche et pentes, 2.52)
 
 | Sujet | Décision | Statut | Remplace |
