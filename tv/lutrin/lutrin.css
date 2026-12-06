@@ -376,3 +376,9 @@ svg:not(.pres):not(.loin) ~ #calque .accessible{stroke-width:3;fill-opacity:.1}
 /* 6 déc. (commandes au doigt) : boutons de zoom à la taille d'un doigt, fiche qui ne coupe plus son texte */
 @media (pointer:coarse){#zoom{opacity:.8}#zoom .rond{width:48px;height:48px}}
 @media (max-width:520px){#fiche .etat{font-size:13.5px;line-height:1.25;-webkit-line-clamp:2}}
+
+/* 6 déc. (Soutiens guidés) : tuiles à toucher cerclées, départ du lien en blanc, consigne en gras dans la fiche */
+.sout-choix{fill:#ffe7b0;fill-opacity:.14;stroke:#ffe9b0;stroke-linejoin:round;stroke-dasharray:22 14;pointer-events:none}
+.sout-choix.cible{fill:#b9ffcf;fill-opacity:.22;stroke:#c9ffd9}
+.sout-depart{fill:none;stroke:#fff;stroke-linejoin:round;pointer-events:none}
+#fiche .etat .etape{color:#ffe9b0;font-weight:600}
