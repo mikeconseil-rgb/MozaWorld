@@ -19,8 +19,9 @@ const MANA={Feu:'crimson, ember orange and black',Glace:'pale ice blue, silver a
 const TYPE={CIT:'a fortified citadel city',DON:'a dungeon stronghold and its wild surroundings',ANT:'a monster lair in the wild',ASS:'a gathering place and market of the clans',MAR:'a market fair',RES:'a place where a rare resource is harvested'};
 /* Les 33 zones que le joueur voit en premier passent devant. */
 const VUES='CIT DON045 ASS006 ANT ASS150 ASS155 DON MAR ASS152 ANT120 DON024 ASS012 DON030 DON106 ANT209 ANT020 ASS040 DON073 ANT072 ANT239 ASS074 ASS170 ASS059 DON013 ASS166 ASS128 ASS115 ASS116 ASS039 ASS075 ASS132 ASS084 ASS027 RES'.split(' ');
-/* Retouches par personnage : même prompt et même graine redonnent la même image, il faut donc changer le prompt pour refaire un portrait raté. */
-const RETOUCHES={'ASS152-asta-gardienne-des-tisons':'Plain wool headscarf covering her hair, soot on her hands, no horns.'};
+/* Retouches par personnage : même prompt et même graine redonnent la même image, il faut donc changer le prompt pour refaire un portrait raté.
+   Une retouche remplace la phrase de costume de la culture. Ne jamais écrire de négation (« no horns » donne des cornes). */
+const RETOUCHES={'ASS152-asta-gardienne-des-tisons':'Red-haired Scandinavian woman, plain grey wool headscarf tied under the chin, simple dark wool dress, a small bronze brooch, soot on her hands.'};
 const PAS_UN_PERSONNAGE=/^(la paroi|les cristaux)$/i;
 const sans=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const cherche=(T,s)=>{s=sans(s);for(const k in T)if(s.includes(k))return T[k];return''};
@@ -63,7 +64,7 @@ const MOTS={bonnet:'a knitted wool cap',mitre:'a tall embroidered mitre',registr
     const prompt=`Dark fantasy character portrait painting, epic painterly style, head and shoulders, three-quarter view, expressive human face looking at the viewer, natural skin, dramatic rim light, rich textures, highly detailed, full-bleed illustration. `+
       /* pas de nom propre dans le prompt : le modèle l'écrit sur les livres et les objets */
       `Character: ${/^(la |l'ancienne )|\b(cheffe|femme|gardienne|porteuse|rameuse|convoyeuse|racleuse)\b/i.test(q.nom+' '+q.role)||/^(Vera|Oustina|Ásta|Nomvula|Meret|Lan|Tsehay|Ouliana)\b/.test(q.nom)?'a woman':'a man'}, ${q.role?txt(q.role):txt(q.nom).replace(/^[A-ZÀ-Ý]\S+,? /,'').replace('la racleuse','a birch-bark scraper craftswoman')}, an inhabitant of the place.${det.length?' Details: '+det.join(', ')+'.':''} `+
-      `${RETOUCHES[fichier]?RETOUCHES[fichier]+' ':''}${cult?cult.split(' (')[0]+' costume and jewelry. ':''}Blurred background: ${biome}. Color palette: ${MANA[z.mana]||MANA.Pierre}. Pure full-bleed wordless image, nothing written anywhere, no decorative frame.`;
+      `${RETOUCHES[fichier]?RETOUCHES[fichier]+' ':''}${cult&&!RETOUCHES[fichier]?cult.split(' (')[0]+' costume and jewelry. ':''}Blurred background: ${biome}. Color palette: ${MANA[z.mana]||MANA.Pierre}. Pure full-bleed wordless image, nothing written anywhere, no decorative frame.`;
     /* un portrait toutes les trois images environ, tant qu'il en reste */
     liste.push({k:fichier,fichier:'portraits/'+fichier,genre:'portrait',nom:q.nom,zone:z.nom,rang:33.5+(n++)*0.01 /* après les 33 premières zones, avant les autres */,prompt})}
   liste.sort((a,b)=>a.rang-b.rang);
