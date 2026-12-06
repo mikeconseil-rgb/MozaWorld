@@ -360,3 +360,4 @@ svg:not(.pres) .sceaux .sceau:not(.neutre):not(.ombre){display:none}
 .lien-sout.res{stroke-opacity:.75}
 .lien-sout.fond{stroke-opacity:.55}
 .bat-perle{fill:#fff0b8;stroke:#3a2208;stroke-width:2}
+.bat-braise{fill:#ff7a2e}.bat-drap{stroke:#101315;stroke-width:2.5;stroke-linejoin:round}

@@ -78,7 +78,7 @@ function choisirMondeId(){if(S.rosace==='jeu'&&JEU.monde)return JEU.monde;const 
   return B.length?B[Math.floor(Math.random()*B.length)].id:null}
 function preparer(){
   const M=window.MONDE_GEN,portrait=innerHeight>innerWidth;S.portrait=portrait;
-  T.length=0;ARETES.length=0;
+  T.length=0;ARETES.length=0;MILIEUX.clear();
   const tr=portrait?(q=>[-q[1],q[0]]):(q=>[q[0],q[1]]);
   M.tuiles.forEach((d,i)=>{const p=d.p.map(tr);let x=0,y=0;p.forEach(q=>{x+=q[0];y+=q[1]});const c=[x/p.length,y/p.length];
     let r=1e9;for(let k=0;k<p.length;k++)r=Math.min(r,distSeg(c,p[k],p[(k+1)%p.length]));
@@ -715,18 +715,27 @@ function trace(ids,w){const P=ids.map(i=>T[i].c.slice()),k=P.length-1;const cut=
   [ux,uy]=cut(P[k-1],P[k]);const x1=P[k][0]-ux*T[ids[k]].r*.38,y1=P[k][1]-uy*T[ids[k]].r*.38,hw=w*1.7,hl=w*2.6;P[k]=[x1-ux*hl*.6,y1-uy*hl*.6];
   return['M'+P.map(q=>q[0].toFixed(0)+' '+q[1].toFixed(0)).join('L'),
     `M${x1.toFixed(0)} ${y1.toFixed(0)}L${(x1-ux*hl-uy*hw).toFixed(0)} ${(y1-uy*hl+ux*hw).toFixed(0)}L${(x1-ux*hl+uy*hw).toFixed(0)} ${(y1-uy*hl-ux*hw).toFixed(0)}Z`]}
+const MILIEUX=new Map();
+function milieu(a,b){const k=a<b?a+'_'+b:b+'_'+a;let m=MILIEUX.get(k);if(!m){const e=ARETES.find(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a));
+    m=e?[(e.p1[0]+e.p2[0])/2,(e.p1[1]+e.p2[1])/2]:[(T[a].c[0]+T[b].c[0])/2,(T[a].c[1]+T[b].c[1])/2];MILIEUX.set(k,m)}return m}
 function majLiensSoutien(){if(!G.sout||!S.liens)return;G.sout.innerHTML='';if(!S.joueurs.length)return;const n=humain(),L=S.liens[n];if(!L)return;
   const px=cam.w/pxW,actif=S.mode==='soutiens',w=Math.max(3,(actif?2.2:1.1)*px),wf=Math.max(5,2.6*px),gr={res:['',''],ant:['',''],don:['',''],coupe:['',''],fort:['','']};
   /* 6 déc. (lisibilité) : les liens forment un réseau de routes : chaque tronçon entre deux tuiles n'est tracé qu'une fois par
      couleur, même si dix liens y passent, et chaque tuile soutenue ne reçoit qu'une pointe par côté. */
-  const vus={res:new Set(),ant:new Set(),don:new Set(),coupe:new Set(),fort:new Set()},seg=(q,a,b,wq,pointe)=>{const k=a+'>'+b+(pointe?'p':'');if(vus[q].has(k))return;vus[q].add(k);
-      const A=T[a].c,Z=T[b].c;if(!pointe){gr[q][0]+=`M${A[0].toFixed(0)} ${A[1].toFixed(0)}L${Z[0].toFixed(0)} ${Z[1].toFixed(0)}`;return}
-      const dx=Z[0]-A[0],dy=Z[1]-A[1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,x1=Z[0]-ux*Math.min(T[b].r*.5,d*.3),y1=Z[1]-uy*Math.min(T[b].r*.5,d*.3),hw=wq*1.9,hl=wq*3;
-      gr[q][0]+=`M${A[0].toFixed(0)} ${A[1].toFixed(0)}L${(x1-ux*hl*.6).toFixed(0)} ${(y1-uy*hl*.6).toFixed(0)}`;
+  const vus={res:new Set(),ant:new Set(),don:new Set(),coupe:new Set(),fort:new Set()},f0=q=>q[0].toFixed(0)+' '+q[1].toFixed(0),
+    trait=(q,cle,A,Z)=>{if(vus[q].has(cle))return;vus[q].add(cle);gr[q][0]+='M'+f0(A)+'L'+f0(Z)},
+    pointe=(q,cle,A,b,wq)=>{if(vus[q].has(cle))return;vus[q].add(cle);const Z=T[b].c,dx=Z[0]-A[0],dy=Z[1]-A[1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,rec=Math.min(Math.max(T[b].r*.55,30),d*.45),
+        x1=Z[0]-ux*rec,y1=Z[1]-uy*rec,hw=wq*1.9,hl=wq*3;
+      gr[q][0]+='M'+f0(A)+`L${(x1-ux*hl*.6).toFixed(0)} ${(y1-uy*hl*.6).toFixed(0)}`;
       gr[q][1]+=`M${x1.toFixed(0)} ${y1.toFixed(0)}L${(x1-ux*hl-uy*hw).toFixed(0)} ${(y1-uy*hl+ux*hw).toFixed(0)}L${(x1-ux*hl+uy*hw).toFixed(0)} ${(y1-uy*hl-ux*hw).toFixed(0)}Z`};
-  for(const k in L){const de=+k,ty=T[de].info[1],ch=chemin(de,L[k],n),q=!ch?'coupe':ty==='RES'?'res':ty==='ANT'?'ant':'don',wq=q==='res'?w*.6:w;
-    if(!ch){const [l,p]=fleche(de,L[k],w);gr[q][0]+=l;gr[q][1]+=p;continue}
-    const ids=[de,...ch],fort=S.sel>=0&&(de===S.sel||L[k]===S.sel);for(let m=0;m<ids.length-1;m++)seg(fort?'fort':q,ids[m],ids[m+1],fort?wf:wq,m===ids.length-2)}
+  for(const k in L){const de=+k,ty=T[de].info[1],ch=chemin(de,L[k],n),q0=!ch?'coupe':ty==='RES'?'res':ty==='ANT'?'ant':'don';
+    if(!ch){const [l,p]=fleche(de,L[k],w);gr[q0][0]+=l;gr[q0][1]+=p;continue}
+    // la route passe par le milieu des côtés communs, pas par le centre des tuiles traversées : les bâtiments restent dégagés
+    const ids=[de,...ch],fort=S.sel>=0&&(de===S.sel||L[k]===S.sel),q=fort?'fort':q0,wq=fort?wf:q0==='res'?w*.6:w,K=ids.length-1,M=[];
+    for(let m=0;m<K;m++)M.push(milieu(ids[m],ids[m+1]));
+    trait(q,'c'+ids[0]+'>'+ids[1],T[de].c,M[0]);
+    for(let m=1;m<K;m++)trait(q,ids[m-1]+'>'+ids[m]+'>'+ids[m+1],M[m-1],M[m]);
+    pointe(q,ids[K-1]+'>'+ids[K]+'p',M[K-1],ids[K],wq)}
   const c=FAC[S.joueurs[n].k].col,col={res:mix(c,'#ffffff',.35),ant:'#e07a5f',don:'#ffd76a',coupe:'#7d7368',fort:'#fff3c4'},g=el('g',{class:'liens-soutien'+(S.mode==='soutiens'?' actif':'')},G.sout);
   for(const q of ['coupe','res','ant','don','fort'])if(gr[q][0]){const wq=q==='fort'?wf:q==='res'?w*.6:w;el('path',{d:gr[q][0],class:'lien-sout fond',stroke:'#140a04','stroke-width':(wq+Math.max(2,px*.9)).toFixed(1)},g);el('path',{d:gr[q][0],class:'lien-sout '+q,stroke:col[q],'stroke-width':wq.toFixed(1)},g);el('path',{d:gr[q][1],class:'lien-pointe',fill:col[q]},g)}}
 /* 6 déc. (« le moteur du lutrin n'est pas encore satisfaisant » : fluidité) : en milieu de partie, des centaines de bêtes
@@ -750,10 +759,11 @@ const BAT={
 const BAT_OK=new URLSearchParams(location.search).get('batiments')!=='0';
 let tBat=0;const batSale=()=>{clearTimeout(tBat);tBat=setTimeout(majBatiments,60)};
 function majBatiments(){if(!G.bat||!BAT_OK)return;G.bat.innerHTML='';if(!S.joueurs.length)return;
-  const D={corps:'',sombre:'',vif:'',fonce:'',ombre:''},libre={corps:'',sombre:''},roy=S.joueurs.map(()=>''),g=G.bat;let perles='';
-  for(const t of T){if(t.mort)continue;const B=BAT[t.info[1]]||BAT.RES,o=S.own[t.i],ty=t.info[1],H=Math.max(ty==='ANT'||ty==='DON'?96:62,t.r*(ty==='CIT'?1.05:.92)),x=t.c[0],y=t.c[1]+Math.max(t.r*.42,H*.36);
+  const D={corps:'',sombre:'',vif:'',fonce:'',ombre:''},libre={corps:'',sombre:''},roy=S.joueurs.map(()=>''),drap=S.joueurs.map(()=>''),g=G.bat;let perles='',braise='';
+  for(const t of T){if(t.mort)continue;const B=BAT[t.info[1]]||BAT.RES,o=S.own[t.i],ty=t.info[1],H=Math.max(ty==='ANT'||ty==='DON'?128:62,t.r*(ty==='CIT'?1.05:.92)),x=t.c[0],y=t.c[1]+Math.max(t.r*.42,H*.36);
     if(o>=0){for(const k of ['corps','sombre','vif','fonce'])if(B[k])D[k]+=trans(B[k],H,x,y);D.ombre+=trans('M-.3 .04A.5 .14 0 1 0 .7 .04A.5 .14 0 1 0-.3 .04Z',H,x,y);
       roy[o]+=trans('M-.5 0A.5 .13 0 1 0 .5 0A.5 .13 0 1 0-.5 0Z',H,x,y);
+      if(ty==='ANT')braise+=trans('M-.12 0V-.15A.12 .14 0 0 1 .12-.15V0Z',H,x,y);else if(ty==='DON')drap[o]+=trans('M-.012-.8V-1.04L.22-.96L.012-.89V-.8Z',H,x,y);
       // la réserve d'un Antre (points pour sa prochaine bête) ou d'un Donjon (armes) : des perles claires au pied du bâtiment
       if(ty==='ANT'||ty==='DON'){const nb=Math.min(5,S.stock&&S.stock[t.i]||0),r=H*.075;for(let k=0;k<nb;k++){const px_=x+(k-(nb-1)/2)*r*2.6,py=y+H*.2;
         perles+=`M${(px_-r).toFixed(0)} ${py.toFixed(0)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2*r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2*r).toFixed(1)} 0Z`}}}
@@ -763,6 +773,8 @@ function majBatiments(){if(!G.bat||!BAT_OK)return;G.bat.innerHTML='';if(!S.joueu
   roy.forEach((d,n)=>{if(d)el('path',{d,fill:mix(FAC[S.joueurs[n].k].col,'#000000',.25),stroke:'#101315',class:'bat-socle'},g)});
   if(D.corps){el('path',{d:D.corps,class:'bat-corps'},g);el('path',{d:D.fonce,fill:'#000','fill-opacity':'.28'},g);
     if(D.sombre)el('path',{d:D.sombre,fill:'#1d2226'},g);if(D.vif)el('path',{d:D.vif,fill:'#fff6c8'},g)}
+  if(braise)el('path',{d:braise,class:'bat-braise'},g);if(D.vif)el('path',{d:D.vif,fill:'#fff6c8'},g);
+  drap.forEach((d,n)=>{if(d)el('path',{d,fill:FAC[S.joueurs[n].k].col,class:'bat-drap'},g)});
   if(perles)el('path',{d:perles,class:'bat-perle'},g)}
 const COMP=new Map();
 function trans(d,k,x,y){let c=COMP.get(d);if(!c){c=[];const tk=d.match(/[A-Za-z]|-?\d*\.?\d+/g);let cur=null;for(const t of tk){if(/[A-Za-z]/.test(t)){cur=[t,[]];c.push(cur)}else cur[1].push(+t)}COMP.set(d,c)}
@@ -782,7 +794,7 @@ const BETE={ombre:'M-.2 .05A.55 .17 0 1 0 .9 .05A.55 .17 0 1 0-.2 .05Z',
 const placeBete=new Map();let animBetes=0;let animFin=0;const animEnCours=()=>performance.now()<animFin;
 function placerBetes(){const px=(rendu.w||cam.w)/pxW,gr=new Map(),out=[],nbs=[];
   for(const b of S.betes){const nx=b.ch&&b.ch.length?b.ch[0]:-1,k=b.pos+'|'+nx+'|'+b.n;let q=gr.get(k);if(!q){q={b,nx,L:[]};gr.set(k,q)}q.L.push(b)}
-  for(const {b,nx,L} of gr.values()){const t=T[b.pos],H=Math.min(t.r*.62,Math.max(t.r*.32,15*px));let x=t.c[0],y=t.c[1]-t.r*.08,ux=1,uy=0;
+  for(const {b,nx,L} of gr.values()){const t=T[b.pos],H=Math.max(13*px,Math.min(56,Math.max(40,t.r*.3)));let x=t.c[0],y=t.c[1]-t.r*.08,ux=1,uy=0;
     if(nx>=0){const z=T[nx],dx=z.c[0]-t.c[0],dy=z.c[1]-t.c[1],d=Math.hypot(dx,dy)||1;ux=dx/d;uy=dy/d;x+=ux*t.r*.78;y+=uy*t.r*.78}else{x-=t.r*.45;y+=t.r*.3}
     const n=Math.min(3,L.length);L.forEach((bb,k)=>{const r=Math.min(k,n-1)-(n-1)/2;out.push({id:bb.id,n:bb.n,x:x-uy*r*H*.62+ux*(k%2)*H*.2,y:y+ux*r*H*.62+H*.45,H,vu:k<n})});
     if(L.length>3)nbs.push([x+H*.75,y-H*.45,H*.42,L.length,b.n])}
@@ -807,7 +819,7 @@ function dessinerBetes(L,nbs,p){const g=G.betes;g.innerHTML='';if(!L.length)retu
 function majBetes(anim){if(!G.betes)return;cancelAnimationFrame(animBetes);if(!S.betes||!S.betes.length||loin){G.betes.innerHTML='';placeBete.clear();return}
   const {out,nbs}=placerBetes(),fin=()=>{placeBete.clear();for(const q of out)placeBete.set(q.id,[q.x,q.y])};
   if(anim!==true||!placeBete.size){dessinerBetes(out,nbs,1);fin();return}
-  const t0=performance.now(),D=430;animFin=t0+D+30;pas=()=>{const p=Math.min(1,(performance.now()-t0)/D);dessinerBetes(out,nbs,p<1?p*p*(3-2*p):1);if(p<1)animBetes=requestAnimationFrame(pas);else fin()};pas()}
+  const t0=performance.now(),D=430;animFin=t0+D+30;const pas=()=>{const p=Math.min(1,(performance.now()-t0)/D);dessinerBetes(out,nbs,p<1?p*p*(3-2*p):1);if(p<1)animBetes=requestAnimationFrame(pas);else fin()};pas()}
 const L_FIG=()=>window.LUTRIN&&window.LUTRIN.poserFig;
 /* ---------- menu et fin ---------- */
 const voile=document.getElementById('voile');
