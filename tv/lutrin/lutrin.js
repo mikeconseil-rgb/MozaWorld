@@ -131,7 +131,7 @@ function dessiner(){
   G.acces=el('g',{class:'acces'},calque);G.liens=el('g',{},calque);G.sout=el('g',{class:'sout'},calque);
   // boucle 3 (28 nov.) : ce qui s'anime en continu (curseur, flots, étincelles, figurine) a son propre calque, pour ne plus
   // redessiner les remparts et les effets de groupe à chaque image
-  G.flots=el('g',{},vif);G.bat=el('g',{class:'bat'},vif);G.curseur=el('g',{},vif);G.etin=el('g',{},vif);G.figure=el('g',{},vif);G.figs=el('g',{class:'figs'},vif);G.betes=el('g',{class:'betes'},vif);
+  G.flots=el('g',{},vif);G.bat=el('g',{class:'bat'},vif);G.curseur=el('g',{},vif);G.etin=el('g',{},vif);G.figure=el('g',{},vif);G.figs=el('g',{class:'figs'},vif);G.betes=el('g',{class:'betes'},vif);G.monde=el('g',{class:'monde'},vif);DEJA.monde=null;
   T.forEach(t=>{
     t.verre=el('polygon',{points:pts(t.p),'data-i':t.i,class:'verre',fill:'url(#g-creux)'},G.verres);t.plK=null;t.platK=undefined;t.plat=t.pion=null;t.forme=forme(t);
     if(!t.mort){const s=Math.min(46,t.r*.42);
@@ -257,7 +257,7 @@ function fixer(v){if(!v)vol=false;v=v||cam;clearTimeout(tFixe);rendu.cx=v.cx;ren
   const meme=vb===svg.getAttribute('viewBox');
   for(const s_ of [svg,calque,vif]){if(!meme)s_.setAttribute('viewBox',vb);s_.style.left=(-MARGE*pxW)+'px';s_.style.top=(-MARGE*pxH)+'px';s_.style.width=(pxW*f)+'px';s_.style.height=(pxH*f)+'px';s_.style.transform=''}
   const wc=vol?Math.max(cam.w,cible.w):v.w; // en vol : le décor de la vue la plus large des deux bouts
-  const l=wc/pxW>9;if(l!==loin){loin=l;svg.classList.toggle('loin',l)}
+  const l=wc/pxW>9;if(l!==loin){loin=l;svg.classList.toggle('loin',l);document.body.classList.toggle('loin-vue',l)}if(loin)majMonde();
   const pr=(vol?Math.max(cam.w,cible.w):v.w)/pxW<2.1;if(pr!==pres){pres=pr;svg.classList.toggle('pres',pr)}placerFigurine();if(G.liens&&S.joueurs.length){majLiens();if(palier(v.w/pxW)!==pxSout){majLiensSoutien();if(S.mode==='soutiens'&&S.lienDe!=null)majCurseur()}if(!animEnCours())majBetes()}}
 function appliquer(){borner(cam);
   const z=document.getElementById('zoom-niveau');if(z)z.style.setProperty('--z',((wMax()-cam.w)/(wMax()-wMin())).toFixed(3));
@@ -360,7 +360,7 @@ vue.addEventListener('dblclick',e=>e.preventDefault());
 /* pour le test (28 nov.) : « toutes les zones niveau 3, + ou − au hasard », puis « une zone sur 6 » au niveau 0 (neutre) */
 const tirerNiv=t=>t.mort?0:Math.random()<1/6?0:(Math.random()<.5?3:-3);
 function facZone(t,o){const n=S.niv?S.niv[t.i]||0:0;if(n>0)return t.choix[0];if(n<0)return t.choix[1];return 'Neutre'}   // prise ou non, la faction de la zone ne change pas
-function majTout(){T.forEach(t=>majTuile(t.i));majBatiments();majAcces();majLiens(true);majLiensSoutien();majBetes();majCurseur();majBarre();majFiche();window.LUTRIN_FIGS&&LUTRIN_FIGS()}
+function majTout(){majMonde();T.forEach(t=>majTuile(t.i));majBatiments();majAcces();majLiens(true);majLiensSoutien();majBetes();majCurseur();majBarre();majFiche();window.LUTRIN_FIGS&&LUTRIN_FIGS()}
 /* 28 nov. (« les derniers niveaux de zoom, le plus petit et le plus grand, ont un layout différent. Au niveau maximum on garde ça plat
    et on veut voir le statut des royaumes. Au plus petit, voir les mini figurines et plus de détails sur les états des zones ») :
    de loin, chaque tuile prise est un aplat à la couleur du royaume qui la tient ; de près, un pion du royaume et le nom de la zone. */
@@ -612,6 +612,21 @@ function majFiche(){
   f.querySelectorAll('.choix-b').forEach(b=>b.onclick=()=>{audio();faireAction(b.dataset.a)});
   f.querySelector('#b-son').onclick=()=>{S.son=!S.son;try{localStorage.setItem('lutrin-son',S.son?'1':'0')}catch(e){}majFiche()}}
 
+/* 7 déc. (« différentes cartes pour les niveaux de zoom », « 2 oui » : les autres cartes) : la vue du monde. De loin, chaque
+   royaume porte un médaillon (nombre de tuiles, bêtes en marche, nom) et chaque tuile attaquée un losange à la couleur de
+   l'attaquant : on lit d'un coup d'œil qui grandit et où l'on se bat. */
+function majMonde(){if(!G.monde)return;if(!loin||!S.joueurs.length||!BB){if(G.monde.firstChild){G.monde.innerHTML='';DEJA.monde=null}return}
+  const px=(rendu.w||cam.w)/pxW,B=S.betes||[],nb=S.joueurs.map(()=>0),sx=S.joueurs.map(()=>0),sy=S.joueurs.map(()=>0),bt=S.joueurs.map(()=>0),att=new Map();
+  for(const t of T){const o=S.own[t.i];if(o>=0){nb[o]++;sx[o]+=t.c[0];sy[o]+=t.c[1]}}
+  for(const b of B){bt[b.n]++;if(b.vers!=null&&S.own[b.vers]!==b.n)att.set(b.vers,b.n)}
+  if(pareil('monde',palier(px)+'|'+nb+'|'+bt+'|'+[...att]+'|'+S.tour)&&G.monde.firstChild)return;G.monde.innerHTML='';
+  const g=G.monde,u=px;
+  for(const [i,n] of att){const c=T[i].c,r=9*u;el('path',{d:`M${c[0]} ${c[1]-r}L${c[0]+r} ${c[1]}L${c[0]} ${c[1]+r}L${c[0]-r} ${c[1]}Z`,fill:FAC[S.joueurs[n].k].col,class:'monde-front','stroke-width':(1.6*u).toFixed(1)},g)}
+  S.joueurs.forEach((j,n)=>{if(!nb[n])return;const x=sx[n]/nb[n],y=sy[n]/nb[n],r=21*u,col=FAC[j.k].col,moi=n===humain();
+    el('circle',{cx:x,cy:y,r,fill:mix(col,'#000000',.35),stroke:n===S.tour?'#fff6d8':'#140a04','stroke-width':((n===S.tour?3:2)*u).toFixed(1),class:'monde-med'},g);
+    el('text',{x,y:y+7.5*u,'font-size':(21*u).toFixed(1),class:'monde-nb'},g).textContent=nb[n];
+    el('text',{x,y:y+r+15*u,'font-size':(12.5*u).toFixed(1),class:'monde-nom','stroke-width':(3*u).toFixed(1)},g).textContent=(moi?'Vous':FAC[j.k].nom)+(bt[n]?' · '+bt[n]+' bête'+(bt[n]>1?'s':''):'')})}
+
 /* ---------- actions de la tuile visée ---------- */
 // force d'une bête née dans l'Antre a : armée au Donjon d (force des deux tuiles + points pris), ou directe à demi-force
 const forceBete=(a,d)=>d==null?Math.ceil(forceTuile(a)/2):forceTuile(a)+forceTuile(d)+Math.min(BONUS_PRIS,S.stock[d]||0);
@@ -730,7 +745,7 @@ function capturer(i,n){
    toujours jouer, plus besoin de passer */
 function tourSuivant(){
   S.tour=(S.tour+1)%S.joueurs.length;if(S.tour===0)S.tourNum++;
-  majAcces();majBetes(true);majLiensSoutien();batSale();
+  majAcces();majBetes(true);majLiensSoutien();batSale();majMonde();
   if(!S.own.some(o=>o===-1)||(S.duree&&S.tourNum>S.duree)){S.fini=true;oublier();majBarre();majFiche();setTimeout(fin,1300);return}
   majBarre();majFiche();majCurseur();sauver();
   if(S.joueurs[S.tour].ia)setTimeout(jouerIA,520+Math.random()*300)}
