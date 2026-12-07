@@ -398,3 +398,11 @@ svg:not(.pres):not(.loin) ~ #calque .accessible{stroke-width:3;fill-opacity:.1}
 .sout-badge-t{fill:#fff;text-anchor:middle;font-family:var(--texte,inherit);font-weight:700;pointer-events:none}
 .sout-choix.faible{fill:#b0453a;fill-opacity:.12;stroke:#d9776a;stroke-opacity:.7;stroke-dasharray:10 12}
 @media (orientation:landscape){#fiche .etat{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}#fiche.pick .etat{-webkit-line-clamp:6}.choix-b{min-height:42px;padding:5px 10px;font-size:15px}}
+
+/* 7 déc. (choix au joystick) : tuiles invalides grisées, Donjon en bleu, cadre du curseur à la couleur du résultat */
+.sout-gris{fill:#3a3632;fill-opacity:.62;pointer-events:none}
+.sout-choix.don{fill:#8fd0ff;fill-opacity:.25;stroke:#9ad6ff;stroke-dasharray:none}
+.curseur.c-vert{stroke:#5dff9a;stroke-dasharray:none}.curseur.c-bleu{stroke:#6cc4ff;stroke-dasharray:none}.curseur.c-rouge{stroke:#ff7d6e;stroke-dasharray:none}.curseur.c-gris{stroke:#9a938a}
+.curseur.halo.c-vert,.curseur.halo.c-bleu,.curseur.halo.c-rouge{opacity:.5}
+#fiche .i-vert{color:#7dffad}#fiche .i-bleu{color:#9ad6ff}#fiche .i-rouge{color:#ff9d90}#fiche .i-gris{color:#b9b2a8}
+.sout-badge.bleu{fill:#1f5f96}

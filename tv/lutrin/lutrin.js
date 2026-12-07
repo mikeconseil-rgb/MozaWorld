@@ -540,15 +540,23 @@ function majCurseur(){G.curseur.innerHTML='';if(S.sel<0)return;const t=T[S.sel];
   /* 6 déc. (utilisateur : « le bouton soutien me laisse perplexe, je ne sais pas trop comment lier mes tuiles ») : le mode montre
      quoi toucher. Étape 1, vos tuiles qui peuvent soutenir sont cerclées ; étape 2, seules les tuiles possibles s'allument. */
   if(S.mode){const n=humain(),de=S.mode==='sources'?S.vers:S.lienDe,px=(rendu.w||cam.w)/pxW,poly=q=>'M'+q.p.map(v=>v[0].toFixed(0)+' '+v[1].toFixed(0)).join('L')+'Z';let d='';
-    const C=de==null?T.filter(q=>!q.mort&&LIANT(q.i)).map(q=>[q.i]):cibles();let dn='';for(const [k,,ok] of C)if(de==null||ok)d+=poly(T[k]);else dn+=poly(T[k]);
+    const C=de==null?T.filter(q=>!q.mort&&LIANT(q.i)).map(q=>[q.i]):cibles();let dn='',db='',dg='';const dans=new Map(C.map(c=>[c[0],c]));
+    for(const [k,,ok] of C)if(de!=null&&S.mode==='soutiens'&&S.own[k]===n)db+=poly(T[k]);else if(de==null||ok)d+=poly(T[k]);else dn+=poly(T[k]);
+    /* 7 déc. (utilisateur : « avec le joystick sélectionner les tuiles ; soit la tuile est grisée car invalide, ou bien un encadré
+       vert si c'est une attaque (pour l'instant gagnée) ou bleu si c'est un Donjon ; on affiche l'information pertinente ») */
+    if(de!=null){for(const q of T)if(!q.mort&&q.i!==de&&!dans.has(q.i))dg+=poly(q);if(dg)el('path',{d:dg,class:'sout-gris'},G.curseur)
+      const c=dans.get(S.sel),cl=S.sel===de?'':!c?'c-gris':S.mode==='soutiens'&&S.own[S.sel]===n?'c-bleu':c[2]?'c-vert':'c-rouge';
+      if(cl)for(const e of G.curseur.querySelectorAll('.curseur')){e.classList.add(cl);e.style.strokeWidth=(e.classList.contains('halo')?Math.max(16,11*px):Math.max(7,5*px)).toFixed(1);S.curs=(S.curs||[]);S.curs.push(e)}}
+    if(db)el('path',{d:db,class:'sout-choix don','stroke-width':Math.max(4,3*px).toFixed(1)},G.curseur);
     if(dn)el('path',{d:dn,class:'sout-choix faible','stroke-width':Math.max(2.5,1.8*px).toFixed(1)},G.curseur);
     if(d)el('path',{d,class:'sout-choix'+(de==null?'':' cible'),'stroke-width':Math.max(4,3*px).toFixed(1)},G.curseur);
     if(de!=null)el('polygon',{points:pts(T[de].p),class:'sout-depart','stroke-width':Math.max(6,4.5*px).toFixed(1)},G.curseur);
     // l'étiquette de chaque tuile possible : bonus du Donjon, ou force de la bête / force demandée
     if(de!=null&&px<9){const fs=15*px;for(const [k,txt,ok] of C){if(!ok)continue;const q=T[k],y=q.c[1]-Math.max(q.r*.45,fs*1.2);
-      el('rect',{x:(q.c[0]-fs*(.45+txt.length*.3)).toFixed(0),y:(y-fs*.78).toFixed(0),width:(fs*(.9+txt.length*.6)).toFixed(0),height:(fs*1.3).toFixed(0),rx:(fs*.4).toFixed(0),class:'sout-badge'+(ok?' ok':' non')},G.curseur);
+      el('rect',{x:(q.c[0]-fs*(.45+txt.length*.3)).toFixed(0),y:(y-fs*.78).toFixed(0),width:(fs*(.9+txt.length*.6)).toFixed(0),height:(fs*1.3).toFixed(0),rx:(fs*.4).toFixed(0),class:'sout-badge'+(S.mode==='soutiens'&&S.own[k]===n?' bleu':ok?' ok':' non')},G.curseur);
       el('text',{x:q.c[0].toFixed(0),y:(y+fs*.22).toFixed(0),'font-size':fs.toFixed(1),class:'sout-badge-t'},G.curseur).textContent=txt}}}
-  if(S.mode==='soutiens'&&S.lienDe!=null&&S.lienDe!==S.sel){const ch=chemin(S.lienDe,S.sel,humain()),[l,q]=ch?trace([S.lienDe,...ch],Math.max(5,2.6*(rendu.w||cam.w)/pxW)):fleche(S.lienDe,S.sel,Math.max(5,2.6*(rendu.w||cam.w)/pxW));el('path',{d:l,class:'lien-sout trace'},G.curseur);el('path',{d:q,class:'lien-pointe trace'},G.curseur)}}
+  if(S.mode==='soutiens'&&S.lienDe!=null&&S.lienDe!==S.sel){const ch=chemin(S.lienDe,S.sel,humain()),[l,q]=ch?trace([S.lienDe,...ch],Math.max(5,2.6*(rendu.w||cam.w)/pxW)):fleche(S.lienDe,S.sel,Math.max(5,2.6*(rendu.w||cam.w)/pxW));el('path',{d:l,class:'lien-sout trace'},G.curseur);el('path',{d:q,class:'lien-pointe trace'},G.curseur)}
+  if(S.curs){for(const e of S.curs)G.curseur.appendChild(e);S.curs=null}}
 const compte=n=>{let c=0;for(const o of S.own)if(o===n)c++;return c};
 function majBarre(){
   const tour=document.getElementById('tour'),sc=document.getElementById('scores');
@@ -581,6 +589,15 @@ function majFiche(){
         :a==='ANT'?'Touchez votre Donjon (+force pour la bête) ou une tuile verte à prendre. Rouge : bête trop faible.'
         :'Touchez une tuile verte à prendre. Rouge : bêtes trop faibles.')+'</b>'}
     else if(S.mode==='sources')x='<b class="etape">'+(S.refus?S.refus+' ':'')+(cibles().length?'Touchez un Antre ou un Donjon vert : il enverra ses bêtes ici. Rouge : bêtes trop faibles.':'Aucun de vos Antres ou Donjons ne peut l\'atteindre.')+'</b>';
+    if(S.mode&&(S.mode==='sources'?S.vers:S.lienDe)!=null){const de=S.mode==='sources'?S.vers:S.lienDe,c=cibles().find(q=>q[0]===i);
+      if(i!==de){let y;const src=S.mode==='sources'?i:de,a=T[src].info[1],cb=S.mode==='sources'?de:i;
+        if(c&&S.mode==='soutiens'&&o===n)y=a==='RES'?`<span class="i-bleu">${TYPES[ty]} à vous : la Ressource lui apporte +1 par tour.</span>`
+          :`<span class="i-bleu">Donjon à vous : la bête y gagne ${c[1]} (force ${forceTuile(de)} → ${forceBete(de,i)}), puis repart armée.</span>`;
+        else if(c){const [f,b]=c[1].split('/');y=c[2]?`<span class="i-vert">Attaque gagnée : bête de force ${f}, force demandée ${b}${a==='ANT'?' (sans Donjon, demi-force)':''}.</span>`
+          :`<span class="i-rouge">Attaque trop faible : bête de force ${f}, il en faut ${b}${a==='ANT'?' (passez par un Donjon)':''}.</span>`}
+        else y='<span class="i-gris">Tuile invalide : '+(S.mode==='sources'?(o!==n?'elle n\'est pas à vous':ty!=='ANT'&&ty!=='DON'?'ni Antre ni Donjon':'pas de chemin par vos tuiles')
+          :o===n?(a==='ANT'?'ce n\'est pas un Donjon':a==='DON'?'elle est déjà à vous':'ni Antre ni Donjon'):a==='RES'?'une Ressource ne nourrit que vos tuiles':!visable(i,n)?'elle ne touche pas votre royaume':'pas de chemin par vos tuiles')+'.</span>';
+        x='<b class="etape">'+y+'</b>'+(XBOX?' A : choisir · B : annuler':'')}}
     if(x)h=h.replace('<div class="etat">','<div class="etat">'+x+' · ')}
   /* 6 déc. (utilisateur : « remplace le bouton soutien ; quand on sélectionne une tuile, on aura une liste de choix priorisés à
      droite ») : la fiche propose les actions de la tuile visée, la plus utile en premier. */
