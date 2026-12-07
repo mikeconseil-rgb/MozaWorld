@@ -406,3 +406,11 @@ svg:not(.pres):not(.loin) ~ #calque .accessible{stroke-width:3;fill-opacity:.1}
 .curseur.halo.c-vert,.curseur.halo.c-bleu,.curseur.halo.c-rouge{opacity:.5}
 #fiche .i-vert{color:#7dffad}#fiche .i-bleu{color:#9ad6ff}#fiche .i-rouge{color:#ff9d90}#fiche .i-gris{color:#b9b2a8}
 .sout-badge.bleu{fill:#1f5f96}
+
+/* 7 déc. (vue du monde) : médaillons des royaumes et fronts, seulement de loin */
+#vif .monde{display:none;pointer-events:none}
+svg.loin ~ #vif .monde{display:inline}
+.monde-nb{fill:#fff;text-anchor:middle;font-weight:700;font-family:var(--texte,inherit)}
+.monde-nom{fill:#fff3d2;text-anchor:middle;font-family:var(--texte,inherit);stroke:#140a04;paint-order:stroke;stroke-linejoin:round}
+.monde-front{stroke:#fff6d8}
+@media (orientation:portrait){.loin-vue .choix{display:none}}
