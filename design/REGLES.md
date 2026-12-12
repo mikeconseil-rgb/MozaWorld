@@ -1,4 +1,4 @@
-# MozaWorld : règles en vigueur
+# Les Royaumes Mosaïque (MozaWorld) : règles en vigueur
 
 État au 12 décembre 2026 (version 2.57 ; page créée le 17 novembre, relue le 20 novembre, puis le 12 décembre lors du ménage). Cette page dit **la règle qui s'applique aujourd'hui**, par sujet. Quand une décision change une règle, on corrige cette page le jour même et on ajoute une ligne à `DECISIONS.md`. En cas de désaccord avec un autre document, cette page gagne ; le détail du combat et des cartes est dans `cartes-2.2/regles-avancees.md`.
 
@@ -8,6 +8,7 @@ Légende : **(provisoire)** = accepté « pour l'instant », à revoir. **(pas e
 
 ## 1. Le cadre
 
+- **Nom du jeu (12 déc. 2026)** : le jeu s'appelle **« Les Royaumes Mosaïque »**, partout où le joueur le lit (écran d'accueil, titres de page, menu pause, carte du monde, lutrin, juke-box). Le nom remplace « La mosaïque Girih » et « MozaWorld » à l'écran. « MozaWorld » reste l'identifiant technique : nom du dépôt, adresse du site, noms de fichiers et de sauvegardes.
 - Monde ouvert découpé en zones selon une mosaïque Girih qui pave tout le plan, sans trou. Le monde est tiré au hasard.
 - La version jouée est une page web (dossier `tv/`), dans Edge sur Xbox Series S, à la manette, ou au clavier sur PC ; aussi jouable au doigt sur téléphone en paysage (Pixel 9 Pro, Chrome ; 2.34). C'est le jeu pour l'instant ; Unreal Engine 5 sur PC (RTX 2070) reste la dernière étape, sans date.
 - Jeu solo d'abord. Vue à la troisième personne. Français seule langue. Budget : gratuit seulement ; tout achat se demande au cas par cas.

@@ -57,7 +57,7 @@ plans=[]  # (durée, fonction(t, sec))
 def P(d,f): plans.append((d,f))
 fondu=lambda sec,d,e=0.6: min(ease(sec/e),ease((d-sec)/e))
 # 1 Titre
-P(3.5,lambda t,s:texte(NOIR,[('MOZAWORLD',TIT(170),IV),('—',TIT(30),OR),('La mosaïque Girih',ITA(56),OR)],fondu(s,3.5,0.9)))
+P(3.5,lambda t,s:texte(NOIR,[('LES ROYAUMES',TIT(150),IV),('—',TIT(30),OR),('MOSAÏQUE',TIT(150),OR)],fondu(s,3.5,0.9)))
 # 2 Carte
 P(4.5,lambda t,s:Image.blend(NOIR,texte(bas(kb('carte',t,1.15,1.35,0.1,0.05),420),[('Un monde taillé dans une mosaïque Girih',TIT(72),IV),('925 zones, cinq types de tuiles, pas un trou',TXT(34),OR)],ease((s-0.8)/0.8),y=830),fondu(s,4.5)))
 # 3 accroche
