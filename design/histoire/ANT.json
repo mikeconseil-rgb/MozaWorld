@@ -2,7 +2,7 @@
  "id": "ANT",
  "nom": "L'Exarchat des Lucioles",
  "conteur": "B",
- "accroche": "Une reine luciole a éteint le chenal le jour où l'on a vendu la nourriture de ses larves. Depuis, on y rame à l'oreille. Le contrat, peint sur le pilotis, attend un livreur.",
+ "accroche": "Une reine luciole a éteint le chenal le jour où l'on a vendu la chair due à ses larves. Depuis, on y rame à l'oreille. Le contrat peint sur le pilotis attend un livreur.",
  "histoire": [
   {
    "t": "Deux barques sur les racines",
@@ -10,7 +10,7 @@
   },
   {
    "t": "Le contrat au minium",
-   "txt": "Au-dessus du trou où les barques ont coulé, le plus vieux palétuvier de la mangrove porte une ruche grosse comme une maison : celle des Vespérines, des lucioles longues comme la main. Leur reine, que les pêcheurs appellent Théophanie, a un souci que l'exarque comprend aussitôt, parce que c'est un souci de fournisseur : ses larves ne mangent que la chair du murex, et les teinturiers la jettent. On peint l'accord au minium sur le pilotis. La ruche éclaire le chenal de nuit, l'Exarchat nourrit les larves. La glande part aux cuves, la chair descend dans six nasses pendues sous la ruche, et les barques rentrent à la lueur. Douze mille coquilles descendent chaque lune, et la pourpre habille trois côtes. On ajoute au comptoir un deuxième étage, puis un autre, où l'on marchande en quatre langues. Les commis du péage, l'un après l'autre, tiennent ce marché pour le meilleur jamais signé, et les comptes leur donnent raison pendant cent soixante-dix ans."
+   "txt": "Au-dessus du trou où les barques ont coulé, le plus vieux palétuvier porte une ruche grosse comme une maison : celle des Vespérines, des lucioles longues comme la main. Leur reine, Théophanie, a un souci que l'exarque comprend aussitôt, car c'est un souci de fournisseur : ses larves ne mangent que la chair du murex, et les teinturiers la jettent. On peint l'accord au minium sur le pilotis. La ruche éclaire le chenal de nuit, l'Exarchat nourrit les larves. La glande part aux cuves, la chair descend dans six nasses pendues sous la ruche, et les barques rentrent à la lueur. Douze mille coquilles descendent chaque lune, et la pourpre habille trois côtes. On ajoute au comptoir un étage, puis un autre, où l'on marchande en quatre langues. Les commis du péage, l'un après l'autre, tiennent ce marché pour le meilleur jamais signé, et les comptes leur donnent raison pendant cent soixante-dix ans."
   },
   {
    "t": "La chair aux saleurs",
@@ -18,11 +18,11 @@
   },
   {
    "t": "Huit hivers plus tard",
-   "txt": "Quand le héros arrive, la mangrove est à marée basse et personne ne gagne vraiment. Anthémios tient toujours le comptoir, mais un seul étage sert, et son contrat de sel le lie encore pour des années. Les saleurs chargent leurs barils au mouillage profond. Quelques cuves de brique fument, le prix du panier est écrit à la craie sur le pilotis, et Tropios, le commis, n'a plus grand-chose à inscrire. Là-haut, la ruche est sombre. Elle n'est pas morte : on y entend remuer. Chaque matin, Zoé remplit son panier dans la vase, passe devant le contrat, le relit à mi-voix et repart avec ses nasses, qu'elle n'a jamais vendues. Mais le banc donne des coquilles plus petites à chaque saison, et sans lueur, toute rentrée de nuit se joue à l'oreille, entre les racines et les crabes. Encore un hiver de faim, et la reine s'en va chercher une autre mangrove. Ou bien quelqu'un la prend, elle, pour en faire sa lanterne privée, et le chenal reste noir pour tous les autres."
+   "txt": "Quand le héros arrive, la mangrove est à marée basse et personne ne gagne vraiment. Anthémios tient toujours le comptoir, mais un seul étage sert, et son contrat de sel le lie encore pour des années. Quelques cuves de brique fument, le prix du panier est écrit à la craie sur le pilotis, et Tropios, le commis, n'a plus grand-chose à inscrire. Là-haut, la ruche est sombre. Elle n'est pas morte : on y entend remuer. Chaque matin, Zoé remplit son panier dans la vase, passe devant le contrat, le relit à mi-voix et repart avec ses nasses, qu'elle n'a jamais vendues. Mais le banc donne des coquilles plus petites à chaque saison, et sans lueur, toute rentrée de nuit se joue à l'oreille. Encore un hiver de faim, et la reine s'en va chercher une autre mangrove. Ou bien quelqu'un la prend, elle, pour en faire sa lanterne privée, et le chenal reste noir pour tous les autres."
   },
   {
-   "t": "Les deux additions de Tropios",
-   "txt": "Tropios a posé les deux additions côte à côte, à la craie, et il les montre à qui veut. La première rouvre le contrat. La reine rallume le chenal, la pourpre repart vers la mer, le comptoir retrouve ses étages : l'aurore revient. Seulement une reine bien nourrie pond davantage. Ses larves réclament des nasses plus lourdes à chaque lune, les pêcheurs s'endettent en coquilles, et une aube qui ne s'éteint plus est aussi une journée de travail qui ne finit pas. La seconde garde la nuit, et Barsamé la défend sans rougir : la chair salée nourrit des villages entiers, et sous les bâches la pourpre devient enfin une teinture que les teinturières peuvent s'offrir. En face, il a inscrit ce que cela coûte : les larves affamées mangent la couleur dans les cuves, chaque ballot volé luit dans la vase, et l'on rame à l'oreille. Le héros choisit quelle colonne il veut tenir, et Tropios lui donne le même conseil dans les deux cas : peser la chair avant de compter l'or."
+   "t": "Ce que Tropios additionne",
+   "txt": "Tropios a posé les deux additions côte à côte, à la craie. La première rouvre le contrat. La reine rallume le chenal, la pourpre repart vers la mer, le comptoir retrouve ses étages : l'aurore revient. Seulement une reine bien nourrie pond davantage. Ses larves réclament des nasses plus lourdes à chaque lune, les pêcheurs s'endettent en coquilles, et une aube qui ne s'éteint plus est aussi une journée de travail qui ne finit pas. La seconde garde la nuit, et Barsamé la défend : la chair salée nourrit des villages, et sous les bâches la pourpre devient enfin une teinture que les teinturières peuvent s'offrir. En face, il a inscrit ce que cela coûte : les larves affamées mangent la couleur dans les cuves, chaque ballot volé luit dans la vase, et l'on rame à l'oreille. Le héros choisit sa colonne, et Tropios lui donne le même conseil dans les deux cas : peser la chair avant de compter l'or."
   }
  ],
  "secret": {

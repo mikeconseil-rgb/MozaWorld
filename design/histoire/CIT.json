@@ -14,11 +14,11 @@
   },
   {
    "t": "Le printemps du gué",
-   "txt": "Il y a trente ans, le vieux kniaz mourut en laissant deux fils. Au printemps, l'aîné, Oleg, se noya au gué, devant trois gardes qui regardaient ailleurs. Le cadet, Vsevolod, monta au trône. Restait la boue. Le nom de l'héritier y dormait sur plus de cent écorces, et la coutume interdisait de les brûler. Le kniaz défendit dix-neuf ans qu'on creusât la cour ; puis une crue ravina la butte et rendit les vieilles couches par paniers entiers. Il trouva alors la faille de la loi : une écorce raclée n'est pas détruite, elle dit autre chose. Il prit une racleuse qui ne savait pas lire, choisie pour cela, des scribes payés à la page pour écrire dessus une lignée sans aîné, et fit tirer la sève des gens du marais, qui refusaient leur ambre, pour vernir des icônes repeintes à son visage."
+   "txt": "Il y a trente ans, le vieux kniaz mourut en laissant deux fils. Au printemps, l'aîné, Oleg, se noya au gué, devant trois gardes qui regardaient ailleurs. Le cadet, Iaropolk, monta au trône. Restait la boue. Le nom de l'héritier y dormait sur plus de cent écorces, et la coutume interdisait de les brûler. Le kniaz défendit dix-neuf ans qu'on creusât la cour ; puis une crue ravina la butte et rendit les vieilles couches par paniers entiers. Il trouva alors la faille de la loi : une écorce raclée n'est pas détruite, elle dit autre chose. Il prit une racleuse qui ne savait pas lire, choisie pour cela, des scribes payés à la page pour écrire dessus une lignée sans aîné, et fit tirer la sève des gens du marais, qui refusaient leur ambre, pour vernir des icônes repeintes à son visage."
   },
   {
    "t": "La nuit d'Ouliana",
-   "txt": "Ouliana racla onze hivers, pour trois mesures de seigle la saison et le droit de dormir dans la tour de la porte. Elle est morte cette nuit, et l'on a trouvé sous sa paillasse une écorce intacte, pliée en huit. Le scribe Ilarion tend déjà la main pour l'envoyer à la boue. Daria, la fille de la morte, serre le tesson de sa mère et ne veut pas du métier. Le kniaz est vieux, sans héritier, et réclame une racleuse neuve avant le dégel, parce que le dégel fait remonter les écorces. Onze ans d'extraction ont miné la butte : la tour penche, la cour s'est creusée en fosse, et la palissade que les hameaux voisins croient solide ne tient plus que par habitude. La ville hésite entre deux façons de tomber. Le héros arrive ce matin-là, et c'est à lui qu'on montre l'écorce."
+   "txt": "Ouliana racla onze hivers, pour trois mesures de seigle la saison et le droit de dormir dans la tour de la porte. Elle est morte cette nuit, et l'on a trouvé sous sa paillasse une écorce intacte, pliée en huit. Le scribe Ilarion tend déjà la main pour l'envoyer à la boue. Daria, la fille de la morte, serre le tesson de sa mère et ne veut pas du métier. Le kniaz est vieux, sans héritier, et réclame une racleuse neuve avant la crue de printemps, parce que la crue fait remonter les écorces. Onze ans d'extraction ont miné la butte : la tour penche, la cour s'est creusée en fosse, et la palissade que les hameaux voisins croient solide ne tient plus que par habitude. La ville hésite entre deux façons de tomber. Le héros arrive ce matin-là, et c'est à lui qu'on montre l'écorce."
   },
   {
    "t": "Deux façons de tomber",
@@ -27,25 +27,25 @@
  ],
  "secret": {
   "question": "Que dit l'écorce pliée en huit qu'Ouliana, choisie parce qu'elle ne savait pas lire, garda onze hivers sous sa paillasse ?",
-  "reponse": "C'est l'ordre écrit du crime, de la main de Vsevolod : « Je passerai le gué à l'aube avec mon frère. Par ordre, regardez ailleurs. » Les trois gardes, qu'il nomme, l'avaient exigé par écrit, selon la coutume. Ouliana ne savait pas lire quand on la prit ; elle apprit seule, en secret, en raclant, et comprit ce qu'elle tenait. Au dos, d'une main d'enfant, elle a recopié leurs noms. Le dernier est Ilarion, fait scribe pour prix de son silence."
+  "reponse": "C'est l'ordre écrit du crime, de la main du cadet : « Je passerai le gué à l'aube avec mon frère. Par ordre, regardez ailleurs. » Les trois gardes l'avaient exigé par écrit, selon la coutume, et l'ordre les nomme. Le dernier est Ilarion, fait scribe pour prix de son silence. Ouliana ne lisait pas : elle reconnut le sceau du kniaz, qu'elle voyait sur chaque décret, et garda l'écorce pour cela."
  },
  "personnages": [
   {
-   "id": "vsevolod",
-   "nom": "Le kniaz Vsevolod",
-   "role": "Kniaz de Berestograd, qui règne sous le nom d'Iaropolk",
-   "veut": "Une racleuse neuve avant le dégel, et mourir sur le trône avec sa lignée sans aîné intacte dans les archives.",
+   "id": "iaropolk",
+   "nom": "Le kniaz Iaropolk",
+   "role": "Kniaz de Berestograd, le cadet, sur le trône depuis trente ans",
+   "veut": "Une racleuse neuve avant la crue de printemps, et mourir sur le trône avec sa lignée sans aîné intacte dans les archives.",
    "cache": "Il a poussé son frère de sa main, il n'a pas d'héritier, et il sait que la butte minée ne tiendrait pas un siège.",
    "lieu": "terem",
-   "moins": "Le Kniaz Sans Visage : il a fait lisser ses traits sur toutes ses images, porte un masque de bouleau nu et ne sait plus lequel des deux frères il fut.",
-   "plus": "Un vieil homme assis sous les bouleaux du tribunal, qui répond enfin à son nom de baptême et entraîne sa ville dans sa chute."
+   "moins": "Le Kniaz au Visage raboté : il a fait lisser ses traits sur toutes ses images, porte un masque de bouleau nu et ne sait plus lequel des deux frères il fut.",
+   "plus": "Un vieil homme assis sous les bouleaux du tribunal, qui répond enfin de l'ordre qu'il a signé et entraîne sa ville dans sa chute."
   },
   {
    "id": "ilarion",
    "nom": "Ilarion",
    "role": "Scribe de la chancellerie, auteur de la généalogie neuve",
    "veut": "Que l'écorce pliée parte à la boue sans être dépliée, et que la prochaine racleuse soit aussi illettrée que la première.",
-   "cache": "Il était l'un des trois gardes du gué. Sa charge de scribe est le prix de son silence, et son nom est au dos de l'écorce.",
+   "cache": "Il était l'un des trois gardes du gué. Sa charge de scribe est le prix de son silence, et son nom est écrit sur l'écorce.",
    "lieu": "cour",
    "moins": "Chef d'une chancellerie qui récrit tout, il finit par racler son propre nom, par prudence, et signe d'une simple croix.",
    "plus": "Premier témoin appelé au tribunal : il lit lui-même à voix haute l'ordre du gué, puis la liste de ce qu'on lui a payé pour se taire."
@@ -55,7 +55,7 @@
    "nom": "Daria",
    "role": "Fille d'Ouliana, héritière du tesson",
    "veut": "Savoir ce que sa mère a gardé onze hivers, et ne pas reprendre le racloir que le kniaz lui destine.",
-   "cache": "Sa mère, qui avait appris seule en raclant, lui a montré les lettres en cachette, malgré la défense affichée à la tour. Elle sait lire, et le cache.",
+   "cache": "Un moine de passage lui a montré les lettres en cachette, malgré la défense affichée à la tour, et sa mère a laissé faire. Elle sait lire, et le cache.",
    "lieu": "tour",
    "moins": "Racleuse à son tour, logée et nourrie ; elle gratte sans lever les yeux et ne se rappelle plus de qui elle tient le tesson.",
    "plus": "Lectrice du mur : elle déchiffre à voix haute les écorces cousues, y compris celles qui accablent des gens qu'elle aime."
@@ -143,7 +143,7 @@
    "titre": "La ville sans visages",
    "arrive": "On a tout raclé : les dettes, la lignée, puis les enseignes et les bornes, par précaution. Le kniaz a fait lisser sa propre image après celle de son frère. Les habitants, n'ayant plus rien d'écrit à quoi se rapporter, ont cessé de répondre à leur nom, et la butte vidée de ses écorces s'est tassée sous eux.",
    "decor": "Rondins lessivés jusqu'au beige d'écorce morte, enduit des églises écaillé en sépia de suie, icônes d'un rose de vermillon passé. Une neige poudreuse tombe sans vent et arrondit tout : la butte n'est plus qu'un dôme bas, la cour une carrière blanche, la tour couchée sur ses étais. Lumière de lampe à suif en plein jour, places trop vastes pour les rares feux qui restent, crête pelée à l'horizon.",
-   "rencontres": "Habitants paisibles qui vous saluent sans savoir qui ils sont ; Échos sans origine qui portent le visage des gardes ; Sèvelins vidés, debout comme des fûts. Au terem, le Kniaz Sans Visage, masqué de bouleau nu, caché parmi des dizaines d'icônes à son image.",
+   "rencontres": "Habitants paisibles qui vous saluent sans savoir qui ils sont ; Échos sans origine qui portent le visage des gardes ; Sèvelins vidés, debout comme des fûts. Au terem, le Kniaz au Visage raboté, masqué de bouleau nu, caché parmi des dizaines d'icônes à son image.",
    "son": "La pleureuse toute proche, sans paroles, rien que des voyelles ; un gudok à une seule corde ; l'écho immense d'une citadelle vide."
   },
   "-4": {
@@ -155,7 +155,7 @@
   },
   "0": {
    "titre": "L'écorce pliée en huit",
-   "arrive": "Ouliana est morte cette nuit après onze hivers de raclage. La ville n'a encore rien décidé : la cour n'est creusée qu'à moitié, la moitié des écorces dort toujours dans la boue, et l'écorce pliée attend sous la paillasse que quelqu'un la jette ou la lise. Le kniaz veut une racleuse avant le dégel.",
+   "arrive": "Ouliana est morte cette nuit après onze hivers de raclage. La ville n'a encore rien décidé : la cour n'est creusée qu'à moitié, la moitié des écorces dort toujours dans la boue, et l'écorce pliée attend sous la paillasse que quelqu'un la jette ou la lise. Le kniaz veut une racleuse avant la crue.",
    "decor": "Palissade de mélèze brun à dix pans sur sa butte, bulbes de bardeaux, taïga vert sapin tout autour sous une lumière d'étain. Dans la cour, une boue noire où affleurent des lettres d'écorce blanche. Neige vieille sur les toits, fumées droites, rivière sombre au gué. La tour de la porte penche à peine ; il faut le savoir pour le voir. Sur la crête d'en face, les bouleaux sont intacts.",
    "rencontres": "Marchands de fourrures, moines, gardes du péage, un scribe pressé. Quelques Sèvelins méfiants au bord du marais, l'ambre fermé. Des loups sur la glace du gué, la nuit, et des pillards qui tâtent la palissade.",
    "son": "Une voix de femme qui chante une lamentation en vers depuis la tour ; gudok en bourdon, haches lointaines, corneilles."
@@ -205,8 +205,8 @@
   {
    "t": "La sève du marais",
    "palier": "moins",
-   "donneur": "vsevolod",
-   "resume": "Le vernis des icônes neuves ne tient l'hiver que cuit avec la sève des Sèvelins. Le kniaz envoie le héros au marais lever cette dîme : poser les godets sur les troncs qui en donnent encore. Iantar l'attend sur la levée et ne se défend pas ; il demande seulement au héros de regarder d'abord ce que son ambre contient.",
+   "donneur": "iaropolk",
+   "resume": "Le vernis des icônes neuves ne tient l'hiver que cuit avec la sève des Sèvelins. Le kniaz envoie le héros au marais la récolter : poser les godets sur les troncs qui en donnent encore. Iantar l'attend sur la levée et ne se défend pas ; il demande seulement au héros de regarder d'abord ce que son ambre contient.",
    "choix_moins": "Poser les godets et rapporter la sève au terem.",
    "prix_moins": "Les icônes sont vernies ; le marais se vide de ses témoins et ne pardonnera pas.",
    "choix_plus": "Revenir les mains vides et laisser les icônes nues.",

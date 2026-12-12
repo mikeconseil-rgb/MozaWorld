@@ -10,11 +10,11 @@
   },
   {
    "t": "L'hivernage",
-   "txt": "Depuis, la vie de Zima tient à une saison. Aux premières nuits froides, les troupeaux descendent du plateau par le sentier de la paroi de l'ouest, et tout l'hiver ils dorment au fond, sur une dalle tiède, là où la brume du matin est la plus épaisse. Les femmes plaquent la bouse fraîche sur la paroi de l'est pour qu'elle sèche et serve au feu. Certaines galettes ne se décollent jamais : elles s'amincissent et disparaissent dans la roche. On dit alors que le mur a mangé, et l'on en rit. Un autre clan, celui des mineurs, n'a pas de bêtes. Il creuse au pied de la même paroi et en tire la braise : des mottes de tourbe prises par le ferment, rouges, qui restent chaudes un an et qu'on échange sur le plateau contre du lait et du cuir. Le soir, on joue de l'arc à calebasse, une seule corde frappée d'une paille. En quatre siècles, personne ne se demanda pourquoi la chaleur venait toujours du même côté."
+   "txt": "Depuis, la vie de Zima tient à une saison. Aux premières nuits froides, les troupeaux descendent du plateau par le sentier de la paroi de l'ouest, et tout l'hiver ils dorment au fond, sur une dalle tiède, là où la brume du matin est la plus épaisse. Les femmes plaquent la bouse sur la paroi de l'est pour qu'elle sèche et serve au feu. Certaines galettes ne se décollent jamais : elles s'amincissent et disparaissent dans la roche. On dit alors que le mur a mangé, et l'on en rit. Un autre clan, celui des mineurs, n'a pas de bêtes. Il creuse au pied de la même paroi et en tire la braise : des mottes de tourbe prises par le ferment, rouges, qui restent chaudes un an et que le plateau paie en lait, en cuir et en génisses. Le soir, on joue de l'arc à calebasse, une seule corde frappée d'une paille. En quatre siècles, personne ne se demanda pourquoi la chaleur venait toujours du même côté."
   },
   {
    "t": "L'hiver des deux chaleurs",
-   "txt": "Il y a vingt-six hivers, la chaleur quitta le fond du canyon pendant neuf nuits. Les bouviers crurent le feu fini et remontèrent les bêtes. La dixième nuit, elle revint, plus forte, et pas seulement là. Sur le plateau de l'ouest, loin du bord, une bande de pâturage resta verte jusqu'au printemps ; une entaille s'y était ouverte, longue de deux portées de flèche, et elle fumait. Les mineurs y descendirent et comprirent. Le ferment n'avait pas fini la vieille veine qu'il en avait touché une seconde, plus basse et plus grasse, qui passe sous la paroi de l'ouest et sous les pâturages. Ils donnèrent un nom au cœur de la chose, un dôme de croûte rouge large comme un parc à bêtes : la Mère des Braises. Personne n'avait rien fait. Les bouviers accusèrent les galeries, les mineurs accusèrent la bouse. Elle n'avait répondu ni aux uns ni aux autres : elle avait trouvé à manger, et elle s'était tournée de ce côté."
+   "txt": "Il y a vingt-six hivers, la chaleur quitta le fond du canyon pendant neuf nuits. Les bouviers crurent le feu fini et remontèrent les bêtes. La dixième nuit, elle revint, plus forte, et pas seulement là. Sur le plateau de l'ouest, une bande d'herbe resta verte jusqu'au printemps ; une entaille s'y était ouverte, longue de deux portées de flèche, et elle fumait. Les mineurs y descendirent et comprirent. Le ferment n'avait pas fini la vieille veine qu'il en avait touché une seconde, plus basse et plus grasse, qui passe sous la paroi de l'ouest et sous les pâturages. Ils donnèrent un nom au cœur de la chose, un dôme de croûte rouge large comme un parc à bêtes : la Mère des Braises. Personne n'avait rien fait. Les bouviers accusèrent les galeries, les mineurs accusèrent la bouse. Elle n'avait répondu ni aux uns ni aux autres : elle avait trouvé à manger, et elle s'était tournée de ce côté."
   },
   {
    "t": "Les vautours changent de mur",
@@ -22,7 +22,7 @@
   },
   {
    "t": "Une galette dans la main",
-   "txt": "Chaque matin, Nomsa se tient devant le mur avec une galette fraîche dans la main, et tout Zima fait ce qu'elle fait. Si elle la plaque, la Mère mange. Qu'on y ajoute l'air des galeries et la paille des mineurs, et elle rend de la braise à pleins chariots, de l'herbe verte en plein hiver, des bêtes grasses. Elle grossit aussi. Le fond lève comme une pâte, la croûte rose sort par les fissures, et le ferment gagne tout ce qui a été vivant : le cuir des jougs, le bois des portes, la laine des couvertures. Si elle garde la galette pour son propre feu et que l'on mure les galeries, la Mère refroidit. Le sol cesse de bouger, l'air redevient sain, le canyon n'avance plus vers les pâturages. Mais le plateau n'a plus de braise, il fait aussi froid au fond qu'en haut, et une chose qui a faim ne reste pas où on l'a laissée. À Zima, manquer, c'est avoir froid exprès, et le savoir chaque matin en regardant sa main."
+   "txt": "Chaque matin, Nomsa se tient devant le mur avec une galette fraîche dans la main, et tout Zima fait ce qu'elle fait. Si elle la plaque, la Mère mange. Qu'on y ajoute l'air des galeries et la paille des mineurs, et elle rend de la braise à pleins chariots, de l'herbe verte en plein hiver, des bêtes grasses. Elle grossit aussi. Le fond lève comme une pâte, la croûte rose sort par les fissures, et le ferment gagne tout ce qui a été vivant : le cuir des jougs, le bois des portes, la laine des couvertures. Si elle garde la galette pour son propre feu et que l'on mure les galeries, la Mère refroidit. Le sol cesse de bouger, le canyon n'avance plus vers les pâturages. Mais le plateau n'a plus de braise, il fait aussi froid au fond qu'en haut, et une chose qui a faim ne reste pas où on l'a laissée. À Zima, manquer, c'est avoir froid exprès, et le savoir chaque matin en regardant sa main."
   }
  ],
  "secret": {
@@ -33,7 +33,7 @@
   {
    "id": "nomsa",
    "nom": "Nomsa",
-   "role": "Doyenne des bouviers, maîtresse du parc à bêtes du replat",
+   "role": "La plus vieille des bouviers, maîtresse du parc à bêtes du replat",
    "veut": "Garder l'hivernage tel qu'elle l'a reçu : la bouse au mur, l'herbe tiède aux bêtes, et les mineurs loin du troupeau.",
    "cache": "Elle a vu des galettes fondre aussi dans le mur de l'ouest, derrière le parc. Elle les fait gratter avant que le camp se lève.",
    "lieu": "replat",
@@ -142,7 +142,7 @@
   "-7": {
    "titre": "Le canyon éteint",
    "arrive": "Les galeries ont été murées, et pendant trois hivers on n'a plus plaqué une seule galette au mur. La Mère a mangé ce qui restait à sa portée, puis elle a refroidi. Ses gaz partis, la dalle du fond s'est rétractée et fendue. Tout Zima s'est serré sur le replat, autour d'un seul feu. Puis la Mère, qui avait faim, est sortie du Ventre.",
-   "decor": "Ciel mauve terne, sans nuage, soleil bas couleur de thé qui n'atteint jamais le fond. Parois lie-de-vin et brun de tourbe, intactes. Le fond est une peau craquelée en écailles brun de cuir, larges comme des toits, entre des crevasses sèches. Aucun givre : l'air est trop sec pour blanchir quoi que ce soit, et le froid ne se voit qu'aux outres fendues. Herbe en paille, poussière de tourbe au ras du sol. Les vaches se tiennent toutes la tête vers le Ventre.",
+   "decor": "Ciel mauve terne, sans nuage, soleil bas couleur de thé qui n'atteint jamais le fond. Parois lie-de-vin et brun de tourbe, intactes. Le fond est une peau craquelée en écailles brun de cuir, larges comme des toits, entre des crevasses sèches. Aucun givre : l'air est trop sec pour rien blanchir, et le froid ne se voit qu'aux outres fendues. Herbe en paille, poussière de tourbe au ras du sol. Les vaches se tiennent toutes la tête vers le Ventre.",
    "rencontres": "Mineurs de Zima maigres qui se disputent les mottes encore tièdes, vautours des mesas descendus au fond et marchant à pied. Gardienne : la Mère des Braises, à la croûte durcie, qui monte lentement vers le parc.",
    "son": "Une corde d'arc à calebasse frappée de loin en loin, la pierre qui tinte en se rétractant, et plus aucun souffle sous la dalle."
   },

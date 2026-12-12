@@ -18,16 +18,16 @@
   },
   {
    "t": "Les récolteurs",
-   "txt": "La ville est aujourd'hui à moitié debout : personne n'y habite et tout le monde y vient. À chaque saison sèche, les récolteurs des sept villages descendent des blocs taillés de la pyramide éboulée et les font peser sur la chaussée par Tlaco, qui tient le compte : une pierre emportée éteint une cape due, selon la meule de Citla, son aïeule. Les villages disent qu'ils se paient. Au sommet de l'éboulis campe le dernier descendant des Compteurs, qui garde la peau peinte et veut rouvrir la carrière rouge. Seulement le compte de la meule est presque soldé, et nul n'a envie de s'arrêter. La pyramide, qu'on vide par le bas, penche vers la fosse où dorment les récolteurs. Des pillards venus d'ailleurs, qui ne doivent ni ne réclament rien, chargent de nuit. Le héros arrive avec les premières charges de la saison."
+   "txt": "La ville est aujourd'hui à moitié debout : personne n'y habite et tout le monde y vient. À chaque saison sèche, les récolteurs des sept villages descendent des blocs taillés de la pyramide éboulée et les font peser sur la chaussée par Tlaco, qui tient le compte : une pierre emportée éteint une cape due, selon la meule de Citla, son aïeule. Les villages disent qu'ils se paient. Au sommet de l'éboulis campe le dernier descendant des Compteurs, qui garde la peau peinte et veut rouvrir la carrière rouge. Seulement le compte de la meule est presque soldé, et nul n'a envie de s'arrêter. La pyramide, qu'on vide par le bas, penche vers la fosse où dorment les récolteurs. Des pillards venus d'ailleurs, qui ne doivent ni ne réclament rien, chargent de nuit. Le héros arrive avec les premières charges de la saison, quand la balance vient d'être dressée sur la chaussée."
   },
   {
    "t": "La balance de la chaussée",
-   "txt": "Tlaco a recompté deux soirs de suite, et la chaussée attend qu'elle parle. Si elle laisse le compte ouvert, on continuera de prendre, la dette éteinte. La pierre taillée ira dans les seuils et les greniers de sept villages, ce qui est une façon honnête de finir pour une ville bâtie de force, et le mur aux lames partira avec le reste. Mais Teoco s'abaissera jusqu'à ses tranchées, nul ne saura plus tailler, et le jour où il n'y aura plus de bloc à ramasser, il n'y aura plus de pierre pour personne. Si elle le ferme, la carrière rouvre. La pierre neuve descend, la pyramide reprend une peau, et la vallée entière a de l'ouvrage. Seulement l'héritier des Compteurs paie comme son ancêtre, à l'achèvement, et le mur se relève autour de la fosse, d'abord contre les voleurs. La colline se vide à mesure que la ville monte. Elle n'a pas tranché : qui gagne la balance dira à sa place si le compte est soldé."
+   "txt": "Tlaco a recompté deux soirs de suite, et la chaussée attend qu'elle parle. Si elle laisse le compte ouvert, on continuera de prendre, la dette éteinte. La pierre taillée ira dans les seuils et les greniers de sept villages, ce qui est une façon honnête de finir pour une ville bâtie de force, et le mur aux lames partira avec le reste. Mais Teoco s'abaissera jusqu'à ses tranchées, nul ne saura plus tailler, et le jour où il n'y aura plus de bloc à ramasser, il n'y aura plus de pierre pour personne. Si elle le ferme, la carrière rouvre. La pierre neuve descend, la pyramide reprend une peau, et la vallée a de l'ouvrage. Seulement l'héritier des Compteurs paie comme son ancêtre, à l'achèvement, et le mur se relève autour de la fosse, d'abord contre les voleurs. La colline se vide à mesure que la ville monte. Elle n'a pas tranché : qui gagne la balance dira à sa place si le compte est soldé."
   }
  ],
  "secret": {
   "question": "Où sont passées les capes de coton que le dernier Compteur cessa de verser aux tailleurs, et que les sept villages espèrent encore retrouver ?",
-  "reponse": "Elles n'ont jamais quitté Teoco. Le dernier Compteur les fit murer dans une chambre au cœur de la pyramide, sous sa peau de pierre inachevée, pour qu'aucun village ne puisse les reprendre. Quand la peau glissa, la pluie entra. Le coton a pourri : la chambre ne contient plus qu'une poussière brune et des cordelettes. Le vieux Nopal l'a vue enfant et se tait, parce que l'espoir de ce trésor retient encore les deux camps."
+  "reponse": "Elles n'ont jamais quitté Teoco. Le dernier Compteur les fit murer dans une chambre au cœur de la pyramide, sous sa peau de pierre inachevée, pour qu'aucun village ne puisse les reprendre. Quand la peau glissa, la pluie entra. Le coton a pourri : la chambre ne contient plus qu'une poussière brune et des cordelettes. Le vieux Nopal l'a vue enfant et n'en a rien dit, parce que l'espoir de ce trésor retient encore les deux camps."
  },
  "personnages": [
   {
@@ -55,7 +55,7 @@
    "nom": "Le vieux Nopal",
    "role": "Dernier tailleur qui sache ouvrir la lave rouge",
    "veut": "Transmettre avant de mourir le geste qu'il tient de son grand-père, tailleur de la dernière peau, peu importe à quel camp.",
-   "cache": "Enfant, il est entré dans la chambre des capes et n'y a vu que de la poussière. Il n'en a jamais rien dit.",
+   "cache": "Enfant, il est entré dans la chambre des capes et n'y a vu que de la poussière. Il garde cela pour lui depuis.",
    "lieu": "carriere",
    "moins": "Il n'a plus d'apprenti ni de pierre à sa mesure ; il retaille des éclats en pilons et emporte le geste avec lui.",
    "plus": "Maître de carrière aux cent apprentis, logé dans la fosse comme eux ; il reconnaît le mur qu'on relève et continue de tailler."
@@ -142,7 +142,7 @@
   "-7": {
    "titre": "La ville emportée",
    "arrive": "La dette était éteinte depuis longtemps et l'on a continué de se servir. Parements, dalles, linteaux, puis les moellons du mur et les cases de la fosse : tout est parti dans les villages ou chez les pillards. Le dernier tailleur est parti sans apprenti. Il n'y a plus de bloc à peser, et la vallée, qui bâtissait en pierre de Teoco, rebâtit en terre.",
-   "decor": "Un plateau d'ocre lessivé sous un ciel blanc de chaleur. Plus un mur : des tranchées dessinent le plan de la ville en creux, bordées de chaux écaillée et de torchis brun. La pyramide est un tertre raviné de vingt-cinq mètres ; la carrière, une colline de cactus où le sang-de-bœuf passé de la lave ne paraît plus que par taches. Agaves bleu-gris serrés dans les tranchées et sur la fosse comblée. Air immobile, ni ombre ni eau ; des éclats d'obsidienne mats.",
+   "decor": "Plus un mur : la ville n'est qu'un plan en creux, des tranchées bordées de chaux écaillée où les agaves bleu-gris poussent serrés, en rangs, comme un jardin que nul n'a planté. Terre d'ocre lessivé, ciel blanc de chaleur. La pyramide est un tertre raviné de vingt-cinq mètres ; la carrière, une colline de cactus où le rouge passé de la lave ne paraît plus que par taches. Air immobile, ni ombre ni eau ; des éclats d'obsidienne mats.",
    "rencontres": "Glaneurs qui se disputent un seuil gravé, coyotes, vautours, serpents à sonnette dans les tranchées. Au fond de la fosse comblée, la grande bête : la Meunière, Écho de Citla penché sur sa meule, qui réclame à quiconque porte une pierre ce qu'il a pris en trop.",
    "son": "Les cigales dans les agaves ; un lithophone à deux lames qu'on frappe sans rythme ; des cailloux qui roulent."
   },

@@ -10,7 +10,7 @@
   },
   {
    "t": "Quatre cents zibelines",
-   "txt": "Le voïévode de la province finit par les trouver. Il aurait pu les rendre à leurs anciens maîtres ; il préféra les inscrire. Kobor devint terre de chasse du tsar, et ses gens furent libres contre un tribut : dix zibelines par chasseur, quarante chasseurs, quatre cents peaux chaque hiver, pendues aux crochets de la loge jusqu'au passage du convoi. Sur ce tribut, le trésor du tsar prélève sa dîme, une peau sur dix, que son inspecteur vient compter et sceller dans un sac à part. Le chiffre fut écrit une fois et ne bougea plus. Les zibelines, elles, se firent rares, et les chasseurs moins nombreux. Pour tenir les mauvaises années, chaque famille se mit à garder quelques peaux hors du compte, dans les galeries d'abord, puis dans des fosses sous la neige. Personne n'appelait cela mentir. C'était la réserve. Le hameau vécut ainsi trente ans, en règle sur le registre et prudent en dessous."
+   "txt": "Le voïévode de la province finit par les trouver. Il aurait pu les rendre à leurs anciens maîtres ; il préféra les inscrire. Kobor devint terre de chasse du tsar, et ses gens furent libres contre un tribut dû au voïévode : dix zibelines par chasseur, quarante chasseurs, quatre cents peaux chaque hiver, pendues aux crochets de la loge jusqu'au passage du convoi. L'inspecteur du trésor vient les compter et, pour sa peine, en prélève une sur dix, scellée à part. Le chiffre fut écrit une fois et ne bougea plus. Les zibelines, elles, se firent rares, et les chasseurs moins nombreux. Pour tenir les mauvaises années, chaque famille se mit à garder quelques peaux hors du compte, dans les galeries d'abord, puis dans des fosses sous la neige. Personne n'appelait cela mentir. C'était la réserve. Le hameau vécut ainsi trente ans, en règle sur le registre et prudent en dessous."
   },
   {
    "t": "La nuit de Semion",
@@ -18,7 +18,7 @@
   },
   {
    "t": "Le Coffre vide",
-   "txt": "Cet hiver, la chasse fut mauvaise et le grain manqua. Vera, la cheffe, prit sur elle de vendre les quatre cents peaux du tribut à un marchand du sud, contre quarante charges de traîneau de grain ; Bogdan les porta de la loge au traîneau, sur son ordre, sans toucher une pièce. Quand l'inspecteur Gleb descendit compter, les crochets étaient nus. Il veut un coupable avant le dégel, et le trappeur s'est accusé pour couvrir celle à qui il doit tout. L'inspecteur dit vrai : c'est bien elle qui a vendu. Mais il vole, lui aussi : il prend la dîme deux fois, une pour le trésor et une pour lui. Et il veut la perte de la cheffe, car elle porte, cousue dans son manteau, la plainte au tsar où chaque famille a mis sa marque, et qui le dénonce avec le voïévode. Le héros arrive devant une porte ouverte, un reçu de grain posé bien en vue, et un vieux gardien qui regarde vers le fond de la galerie."
+   "txt": "Cet hiver, la chasse fut mauvaise et le grain manqua. Vera, la cheffe, prit sur elle de vendre les quatre cents peaux du tribut à un marchand du sud, contre une barge de grain ; Bogdan les porta de la loge au traîneau, sur son ordre, sans toucher une pièce. Quand l'inspecteur Gleb descendit compter, les crochets étaient nus. Il veut un coupable avant le dégel, et le trappeur s'est accusé pour couvrir celle à qui il doit tout. L'inspecteur dit vrai : c'est bien elle qui a vendu. Mais il vole, lui aussi : sa peau sur dix, il la prend deux fois. Et il veut la perte de la cheffe, car elle porte, cousue dans son manteau, la plainte au tsar où chaque famille a mis sa marque, et qui le dénonce avec le voïévode. Le héros arrive devant une porte ouverte, un reçu de grain posé bien en vue, et un vieux gardien qui regarde vers le fond de la galerie."
   },
   {
    "t": "Ce que la glace garde",
@@ -55,9 +55,9 @@
    "nom": "Gleb",
    "role": "Inspecteur du trésor, venu lever le tribut",
    "veut": "Un coupable avant le dégel, de préférence Vera, dont la plainte le nomme avec le voïévode.",
-   "cache": "Il prend la dîme deux fois et revend sa part au marchand de grain. C'est lui qui a posé le reçu sur le chemin du héros.",
+   "cache": "Il prend deux fois sa peau sur dix et revend le surplus au marchand de grain. C'est lui qui a posé le reçu sur le chemin du héros.",
    "lieu": "pierre",
-   "moins": "Maître d'un registre parfait où figurent même les peaux qui n'existent pas ; il garde sa dîme et fait payer le hameau voisin.",
+   "moins": "Maître d'un registre parfait où figurent même les peaux qui n'existent pas ; il garde sa double part et fait payer le hameau voisin.",
    "plus": "Confondu par des peaux à l'estampille du trésor trouvées dans des sacs sans sceau ; il compte les jours au fort, enchaîné."
   },
   {
@@ -133,13 +133,13 @@
   "-7": {
    "titre": "Personne n'est venu",
    "arrive": "On a couvert le trappeur, truqué le registre, fait payer le hameau voisin, brûlé la plainte contre un sceau. Quand un envoyé du tsar est venu chercher l'inspecteur disparu, chaque famille a baisé la croix : personne n'est jamais venu. Le tribut est complet, nul n'a eu faim, et le jour ne se lève plus tout à fait.",
-   "decor": "Nuit qui ne finit pas, lune fixe ; à midi, une lueur bleu d'ardoise au bord du ciel. Givre bleu d'encre sur chaque branche, glace presque noire dans les fentes, peaux d'un noir de suie trop égal sur les séchoirs, jaune de lampe aux volets. La butte du Coffre a gonflé de quinze mètres et s'est fendue en étoile ; la rivière est prise jusqu'au fond, la barge soulevée. Air sans vent. Les traces de Bogdan, devant la Pierre, sont nettes comme au premier jour.",
+   "decor": "Nuit qui ne finit pas, lune fixe ; à midi, une lueur bleu d'ardoise au bord du ciel. Givre bleu d'encre sur chaque branche, glace presque noire dans les fentes, peaux d'un noir de suie trop égal sur les séchoirs, jaune de lampe aux volets. La butte du Coffre a gonflé de quinze mètres et s'est fendue en étoile ; la rivière est prise jusqu'au fond, la barge soulevée.  Les traces de Bogdan, devant la Pierre, sont nettes comme au premier jour.",
    "rencontres": "Familles polies qui répondent toutes la même phrase ; le voïévode Borislav et ses hommes au camp ; loups maigres qui ne hurlent plus. Devant la porte regelée, le gardien : Matveï et les vingt familles derrière lui, épaule contre épaule, et la glace qui avance dans votre dos.",
    "son": "Presque rien : la neige qui crisse, la glace qui claque au fond du Coffre, une psalmodie à bouche fermée."
   },
   "-4": {
    "titre": "Le registre truqué",
-   "arrive": "Le trappeur est resté enchaîné au fort, et l'inspecteur a compris toute l'affaire. Il se tait contre sa part : le registre dit désormais que les peaux furent pillées sur la route, sur le tronçon de Zverevo, qui remboursera quarante peaux par hiver pendant dix hivers. Kobor est en règle. Il le doit à une page récrite.",
+   "arrive": "Le trappeur est resté enchaîné au fort, et l'inspecteur a compris toute l'affaire. Il se tait contre sa part : le registre dit désormais que les peaux furent pillées sur la route, sur le tronçon de Zverevo, qui remboursera cinquante peaux par hiver pendant huit hivers. Kobor est en règle. Il le doit à une page récrite.",
    "decor": "Jour court, ciel bas d'un bleu d'étain sombre, soleil qu'on devine sans le voir. Le givre ne tombe plus des mélèzes à midi et les gaine d'aiguilles bleutées. La butte se bombe, sa porte force ; des bourrelets de glace soulèvent le sentier et penchent les pierres du cercle. Rivière muette sous une neige sans traces neuves. Fumées droites, volets clos, peaux mises à sécher qui déteignent sous le pouce.",
    "rencontres": "Oustina au séchoir, qui ne questionne plus ; l'inspecteur, registre ouvert ; trappeurs de Zverevo qui descendent la rivière en criant au faux. Dans les galeries, gloutons et renards venus se mettre à l'abri d'un froid qui ne desserre pas.",
    "son": "Des voix basses derrière les portes ; la plume qui gratte le registre ; au loin, des cris sur la rivière que personne ne relève."
@@ -153,7 +153,7 @@
   },
   "4": {
    "titre": "Le procès des pierres",
-   "arrive": "La cheffe a été désignée, enfermée, puis sortie du Coffre pour son procès. Le carnet du marchand a prouvé la double dîme, la plainte du hameau a été lue au cercle de pierres. Le dégel est venu tôt : il a fendu la glace du fond et rendu une sacoche de cuir, avec une ombre derrière elle. L'inspecteur disparu est retrouvé.",
+   "arrive": "La cheffe a été désignée, enfermée, puis sortie du Coffre pour son procès. Le carnet du marchand a prouvé la double part de l'inspecteur, la plainte du hameau a été lue au cercle de pierres. Le dégel est venu tôt : il a fendu la glace du fond et rendu une sacoche de cuir, avec une ombre derrière elle. L'inspecteur disparu est retrouvé.",
    "decor": "Jours longs, ciel lavé d'un bleu pâle, soleil qui chauffe les nuques. La neige se retire par plaques et découvre une tourbe brune, des mousses d'un vert cru, des airelles rouges de l'an passé. Tout ruisselle : les murs du Coffre, les mélèzes, les toits. Le sommet de la butte se creuse d'une cuvette ; les arbres y penchent les uns sur les autres. La rivière craque et charrie. Le cercle de pierres est une mare de boue où l'on se tient debout.",
    "rencontres": "Tout le hameau au cercle, témoins compris ; les hommes de Gleb, qui en viennent aux mains ; le voïévode, arrivé pour livrer son inspecteur avant d'être nommé avec lui. Au fond du Coffre, un glouton chassé de sa tanière par l'eau, installé près de la sacoche.",
    "son": "L'eau partout, goutte à goutte puis en filets ; des voix fortes qui se coupent ; la rivière qui craque comme une charpente."

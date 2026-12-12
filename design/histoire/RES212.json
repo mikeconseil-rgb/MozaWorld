@@ -2,32 +2,32 @@
  "id": "RES212",
  "nom": "La Steppe de Gramir",
  "conteur": "B",
- "accroche": "Aucun cheval n'est attaché au relais depuis la proclamation. Alors pourquoi l'anneau du poteau brille-t-il d'usure, au bord d'un ravin qui avance de dix pas par an ?",
+ "accroche": "Aucun cheval n'est attaché au relais depuis cinq ans. Alors pourquoi l'anneau du poteau brille-t-il d'usure, à cinquante pas d'un ravin qui en a pris dix en une nuit ?",
  "histoire": [
   {
    "t": "Sept kourganes, une route",
-   "txt": "Avant les proclamations, la steppe appartient aux Faneurs, un peuple de cavaliers qui vit du foin et des chevaux. Ils ont élevé sept kourganes, des tertres hauts comme des granges, coiffés chacun d'une statue de pierre trapue qui regarde le vent. L'hiver, ils descendent leurs troupeaux dans la Balka, le ravin que la rivière a creusé dans la plaine, à l'abri des bourrasques. Un maître de poste, Vassil Dorojine, traverse la steppe un automne avec six chevaux fourbus et comprend ce qu'il a sous les yeux : le meilleur foin de la route et des montures fraîches à mi-chemin de tout. Il plante un poteau de chêne au bord du ravin, y scelle un anneau de fer, et propose aux cavaliers du sel et des faux d'acier contre le relais de ses courriers. L'affaire se conclut à cheval, en une matinée."
+   "txt": "Avant la charrue, la steppe est aux Faneurs, un peuple de cavaliers qui vit du foin et des chevaux. Ils ont élevé sept kourganes, des tertres hauts comme des granges, coiffés chacun d'une statue de pierre trapue qui regarde le vent. L'hiver, ils descendent leurs troupeaux dans la Balka, le ravin que la rivière a creusé dans la plaine, à l'abri des bourrasques. Un maître de poste, Vassil Dorojine, traverse la steppe un automne avec six chevaux fourbus et voit tout de suite ce qu'il a sous les yeux : le meilleur foin de la route, et des montures fraîches à mi-chemin de tout. Il plante un poteau de chêne à cent pas du ravin, y scelle un anneau de fer, et propose aux cavaliers du sel et des faux d'acier contre le relais de ses courriers. L'affaire se conclut à cheval, en une matinée, et le premier courrier repart le soir même sur une jument qu'on n'a pas eu le temps de nommer."
   },
   {
-   "t": "Une bande fauchée, une debout",
-   "txt": "La règle des Faneurs tient en une phrase, et leur cheffe, la Mère des Herbes, la fait répéter aux enfants : une bande fauchée, une bande debout, et jamais le soc. L'herbe laissée sur pied retient la terre contre le vent et ressème la bande voisine. Les sept kourganes servent de calendrier. Chaque année les troupeaux pâturent autour d'un seul tertre, et les six autres se reposent. Le relais prospère sur cet ordre-là. Les courriers changent de chevaux à l'anneau, les chariots de foin descendent vers les villes du fleuve, le sel et le fer remontent. À force de longes, l'anneau du poteau s'use jusqu'à briller. La famille Dorojine tient le registre : dans les bonnes années, quatre cents chevaux passent par le relais entre la fonte des neiges et les premières gelées, et pas un ne repart le ventre creux."
+   "t": "La route du foin",
+   "txt": "La richesse de Gramir tient dans une botte de foin. L'herbe de la steppe, fauchée en juin, sèche en deux jours sous le vent d'ouest et garde son parfum jusqu'au printemps : un cheval nourri de ce foin fait dix lieues de plus qu'un autre. Les Faneurs ont pour cela un tour de main. Ils fauchent en longues bandes, laissent debout l'herbe d'entre-deux, qui retient la terre et ressème, et ne mettent jamais un soc dans le sol. Le relais vit de cette herbe. Les courriers changent de monture à l'anneau, les chariots de foin descendent vers les villes du fleuve, le sel et le fer remontent. À force de longes, l'anneau du poteau s'use jusqu'à briller. Les Dorojine notent tout dans leur cahier. Les bonnes années, cinq cents chevaux passent par le relais entre la fonte des neiges et les premières gelées. La botte se paie une poignée de sel, et pas une bête ne repart le ventre creux."
   },
   {
-   "t": "La proclamation clouée",
-   "txt": "Puis la régence, loin au sud, manque de pain pour ses villes. Un percepteur monte clouer une proclamation au poteau du relais : la steppe est « libérée », les Faneurs et leurs chevaux doivent la quitter, et des colons sans terre y sèmeront l'orge d'hiver. Le tribut sera levé en gerbes dès la troisième moisson. Les colons arrivent avec des bœufs et des socs, retournent l'herbe, et la terre vierge rend d'abord trente grains pour un. Ensuite le vent fait son travail. La terre nue s'envole, les rendements tombent, et le ravin, que plus rien ne retient, se met à mordre les champs. Trente ans plus tard, une seconde proclamation « libère » la steppe de ces premiers colons, qui ne paient plus, et en installe d'autres. Gramir a donc été libérée deux fois, et chaque fois de ses habitants. Le poteau, lui, est resté, avec son anneau."
+   "t": "Le dernier courrier",
+   "txt": "Il y a cinq ans, la récolte manque dans les villes du fleuve, et le pain y triple de prix en un hiver. Un grainetier, Ostap, y voit une affaire honnête. Il remonte la route avec cent familles sans terre, des bœufs et des socs vendus à crédit, et un contrat simple : à chacune une lanière de steppe large d'un attelage, contre des gerbes pendant dix moissons. Les Faneurs sont alors aux pâtures d'été, au-delà du ravin. À leur retour, la plaine du relais est retournée. Leur cheffe, Zlata, refuse d'y mener un seul cheval. Sans montures fraîches, la poste déplace sa ligne, et un soir d'octobre le dernier courrier détache sa bête de l'anneau. La terre neuve rend d'abord trente grains pour un, et le pain baisse en aval. Le foin, lui, n'y descend plus : la botte y vaut le triple. Puis la terre nue s'envole, les épis s'allègent, et le ravin, que plus rien ne retient, commence à manger les champs."
   },
   {
-   "t": "Moitié orge, moitié herbe",
-   "txt": "Quand le héros arrive, la steppe est coupée en deux par le ravin : l'orge en longues lanières d'un côté, l'herbe haute de l'autre, autour des kourganes. Darina Dorojine tient le relais, où officiellement aucun cheval n'est attaché depuis la première proclamation. L'anneau brille pourtant comme une alliance. Le staroste des colons, Miron Lebeda, laboure chaque automne un peu plus près du ravin, parce que le tribut ne baisse pas quand la récolte baisse. Le percepteur Ostap Bezmen viendra peser les gerbes à la moisson, avec sa balance romaine et son escorte. Sur l'autre rive, des cavaliers passent à l'horizon et des loups suivent leurs troupeaux. Ce qui menace se mesure au pas : le bord du ravin avance de dix pas par an vers le poteau. Dans six ans, le relais y tombe, et la route avec lui."
+   "t": "Cinquante pas",
+   "txt": "Quand le héros arrive, la steppe est coupée en deux par le ravin : l'orge en longues lanières d'un côté, l'herbe haute de l'autre, autour des tertres. Darina tient le relais, où plus un cheval n'est attaché depuis cinq ans. L'anneau brille pourtant comme une alliance. Miron, le doyen des colons, laboure chaque automne un peu plus près du bord, parce que le contrat compte les gerbes et pas la pluie. Ostap montera les peser à la moisson, avec sa balance à crochet et ses chariots. Sur l'autre rive, des cavaliers passent à l'horizon, et des loups suivent leurs troupeaux. Darina, elle, compte en pas. Il y en avait cent entre le poteau et le ravin quand le dernier courrier est parti. Ce printemps, une seule nuit d'orage en a pris dix d'un coup. Il en reste cinquante : cinq orages pareils, et le relais descend dans le ravin avec la route. Or la saison des orages commence à la moisson."
   },
   {
-   "t": "Le pain ou le foin",
-   "txt": "Gramir penche d'un côté ou de l'autre selon ce qu'on y fait pousser. Vers la pénurie, on laboure tout pour payer le tribut. Il y a de vraies raisons : ce pain nourrit des villes, et ces champs sont les premiers que les colons aient jamais possédés. Mais ici la pénurie ne vide pas d'abord les greniers, elle emporte le sol. La terre part dans le vent, le ravin se ramifie, et l'on moud la dernière orge dans des moulins rapiécés. Vers l'abondance, on rend la steppe à l'herbe. Le foin monte plus haut qu'un cavalier, les chevaux reviennent à l'anneau, la route revit. Mais l'herbe ne connaît ni clôture ni cadastre : elle recouvre les champs, efface les chemins chaque printemps, et tout le monde paie la Mère des Herbes en journées de faux. Entre les deux, il existe un marché que personne n'ose afficher. Le héros peut l'ouvrir au grand jour, et choisir ensuite de quel côté il le fait pencher."
+   "t": "Ce que Darina n'affiche pas",
+   "txt": "Chaque soir, Darina ferme le portail, allume une lanterne sourde et refait ses comptes. Elle sait ce que rapporte la charrue : ce pain nourrit des villes, et ces lanières sont les premiers champs que les colons aient eus à eux. Si l'on laboure tout pour tenir le contrat, ils les gardent quelques moissons, le temps que le vent emporte le reste et que le ravin arrive aux moulins. Elle sait aussi ce que rapporterait l'herbe. Le foin monterait plus haut qu'un cavalier, les chevaux et la poste reviendraient à l'anneau. Seulement l'herbe ne connaît ni haie ni borne : elle recouvrirait les champs, effacerait la route à chaque printemps, et tout le monde devrait ses journées de faux à Zlata. Entre les deux, il y a un marché qui se tient déjà, la nuit, et que personne n'ose afficher. Darina cherche quelqu'un pour l'ouvrir au grand jour ; le héros fera pencher la steppe du côté qu'il voudra."
   }
  ],
  "secret": {
-  "question": "Qui use l'anneau du relais, puisque aucun cheval n'y est attaché depuis la proclamation, et d'où vient le crin qui lie les gerbes du tribut ?",
-  "reponse": "Les Faneurs reviennent chaque nuit. Ils attachent leurs chevaux à l'anneau et troquent foin et crin contre le pain et le fer des colons, sur la corniche du ravin. Darina en tient le registre. Depuis dix ans l'orge ne suffit plus : la moitié du tribut est payée par le foin des Faneurs, que Darina vend en aval pour racheter des gerbes. Le percepteur le sait et se tait, car son compte tombe juste. La steppe vit déjà de l'herbe."
+  "question": "Qui use l'anneau du relais, puisque aucun cheval n'y est attaché depuis cinq ans, et d'où vient le crin qui lie les gerbes dues à Ostap ?",
+  "reponse": "Les Faneurs reviennent chaque nuit. Ils attachent leurs chevaux à l'anneau et troquent foin et crin contre le pain et le fer des colons, sur la corniche du ravin. Darina note tout dans un cahier de nuit. Depuis deux moissons l'orge ne suffit plus : la moitié des gerbes dues est rachetée avec le foin des Faneurs, qu'elle vend en aval au triple. Ostap pèse sans dénouer les liens, et son compte tombe juste. La steppe vit déjà de l'herbe."
  },
  "personnages": [
   {
@@ -35,26 +35,26 @@
    "nom": "Darina Dorojine",
    "role": "Maîtresse de poste du Relais de l'Anneau",
    "veut": "Des chevaux attachés à l'anneau en plein jour et des courriers sur la route : un relais qui affiche enfin son vrai commerce.",
-   "cache": "Elle tient un second registre, celui de la nuit : ce que les Faneurs et les colons troquent sur la corniche, et ce que le tribut lui doit.",
+   "cache": "Elle tient un second cahier, celui de la nuit : ce que les Faneurs et les colons troquent sur la corniche, et les gerbes qu'elle rachète avec le foin.",
    "lieu": "relais",
-   "moins": "Elle étaie le relais au bord du vide, vend l'ombre et l'eau aux convois de gerbes, et continue le troc de nuit tant qu'un cavalier vient.",
-   "plus": "Son relais retrouve quatre cents chevaux par saison ; chaque printemps elle fait refaucher la route, que l'herbe a reprise pendant l'hiver."
+   "moins": "Elle démonte le relais rondin par rondin pour le rebâtir cent pas plus loin, vend l'ombre et l'eau aux convois de gerbes, et troque de nuit tant qu'un cavalier vient.",
+   "plus": "Son relais retrouve cinq cents chevaux par saison ; chaque printemps elle fait refaucher la route, que l'herbe a reprise pendant l'hiver."
   },
   {
    "id": "ostap",
    "nom": "Ostap Bezmen",
-   "role": "Percepteur de la régence, peseur du tribut",
-   "veut": "Son compte de gerbes, juste, à chaque moisson : c'est tout ce que la régence lui demande, et tout ce qu'il sait garantir.",
-   "cache": "Il sait d'où vient le crin qui lie les gerbes, et que la moitié du tribut sort du foin interdit. Il se tait : sa balance tombe juste.",
+   "role": "Grainetier du fleuve, peseur des gerbes du contrat",
+   "veut": "Son compte de gerbes, juste, pendant dix moissons : il a avancé les bœufs, les socs et la semence, et il entend rentrer dans ses frais.",
+   "cache": "Il a déjà vendu les dix moissons aux boulangers du fleuve, à prix fixe. Si Gramir livre moins, c'est lui qui paie la différence, et il n'en a pas les moyens.",
    "lieu": "relais",
-   "moins": "Il fait labourer jusqu'aux kourganes, pèse des gerbes de plus en plus légères, puis réclame une troisième proclamation pour changer de colons.",
-   "plus": "Sans orge à peser, il propose à la régence un tribut en foin et en chevaux de poste, et découvre qu'elle y gagne. Il garde sa balance."
+   "moins": "Il fait labourer jusqu'aux kourganes, pèse des gerbes de plus en plus légères, puis monte saisir bœufs et moulins pour solder son avance.",
+   "plus": "Sans orge à peser, il convertit le contrat en foin et en chevaux de poste, et découvre qu'il y gagne. Il garde sa balance et pèse des bottes."
   },
   {
    "id": "miron",
    "nom": "Miron Lebeda",
-   "role": "Staroste des colons, laboureur des lanières d'orge",
-   "veut": "Garder les champs que les siens ont ouverts de leurs mains, les premiers qu'ils aient possédés. Il n'entend pas être le troisième libéré.",
+   "role": "Doyen des colons, laboureur des lanières d'orge",
+   "veut": "Garder les champs que les siens ont ouverts de leurs mains, les premiers qu'ils aient possédés, et finir de payer les bœufs.",
    "cache": "Il a déjà semé la réserve de semence. Si la prochaine moisson est maigre, il n'a plus rien à mettre en terre, ni à livrer.",
    "lieu": "champs",
    "moins": "Il laboure la corniche même, bâtit des moulins avec des roues de chariot et partage la farine au bol, à parts égales, jusqu'au dernier sac.",
@@ -62,13 +62,13 @@
   },
   {
    "id": "zlata",
-   "nom": "Zlata, la Mère des Herbes",
-   "role": "Cheffe des Faneurs, cavalière au manteau d'herbe",
-   "veut": "Les sept pâtures rendues à l'herbe et à leur tour de repos, et plus un seul soc dans la steppe.",
+   "nom": "Zlata, la Première Faux",
+   "role": "Cheffe des Faneurs, cavalière au manteau d'herbe tressée",
+   "veut": "Les sept pâtures rendues à l'herbe, chacune à son été, et plus un seul soc dans la steppe.",
    "cache": "Ses troupeaux sont plus maigres que son manteau ne le laisse croire : sans le pain et le fer des colons, les Faneurs ne passent pas l'hiver.",
    "lieu": "kourganes",
-   "moins": "Elle emmène ses derniers chevaux vers l'est et ne revient qu'en messagère, une fois l'an, compter ce qu'il reste d'herbe.",
-   "plus": "Géante à cheval sous un manteau qui traîne sur la plaine, elle mène dix mille bêtes et fait payer chaque passage en journées de faux."
+   "moins": "Elle emmène ses derniers chevaux vers l'est et ne revient qu'en messagère, à la fonte des neiges, compter ce qu'il reste d'herbe.",
+   "plus": "Toujours à cheval, sous un manteau d'herbe tressée dont deux cavaliers portent la traîne, elle mène dix mille bêtes et fait payer chaque passage en journées de faux."
   }
  ],
  "lieux": [
@@ -77,17 +77,17 @@
    "nom": "Le Fond de la Balka",
    "relief": "Un ravin encaissé de soixante-cinq mètres, large de deux cents pas, qui coupe la plaine en deux d'un trait sinueux. Au fond, une rivière maigre, des saules, et des parois de terre jaune à pic.",
    "denivele_m": 0,
-   "pourquoi": "La rivière l'a creusé dans la terre meuble de la plaine. Les Faneurs y descendaient leurs troupeaux l'hiver, à l'abri du vent ; depuis qu'on laboure, il s'élargit de dix pas par an et mord les champs.",
-   "moins": "Il se ramifie en dix bras qui découpent la plaine en îlots. La rivière, rouge de boue, charrie les champs, et les parois s'éboulent par pans entiers à chaque orage.",
+   "pourquoi": "La rivière l'a creusé dans la terre meuble de la plaine. Les Faneurs y descendaient leurs troupeaux l'hiver, à l'abri du vent. Depuis qu'on laboure, il mord les champs : cinquante pas en cinq ans du côté du relais, dont dix en une seule nuit d'orage.",
+   "moins": "Il pousse dix bras qui découpent la plaine en îlots d'argile rouge. La rivière, rouge de boue, charrie les champs, et les parois s'éboulent par pans entiers à chaque orage.",
    "plus": "Les pentes s'adoucissent sous l'herbe et les saules. La rivière s'étale en prés d'eau, et un lac d'un bleu de lin occupe le fond, où boivent les troupeaux."
   },
   {
    "id": "corniche",
    "nom": "La Corniche des Hivernages",
-   "relief": "Une terrasse à mi-pente du ravin, longue de trois cents pas, sous un surplomb de terre jaune percé d'abris et d'enclos de pierre. On y descend par une sente en lacets depuis le relais.",
+   "relief": "Une terrasse à mi-pente du ravin, longue de six cents pas, sous un surplomb de terre jaune percé d'abris et d'enclos de pierre. On y descend par une sente en lacets depuis le relais.",
    "denivele_m": 32,
    "pourquoi": "Les Faneurs y hivernaient avec leurs bêtes. C'est aujourd'hui le marché que personne n'affiche : la nuit, foin et crin s'y troquent contre pain et fer, à la lanterne sourde.",
-   "moins": "Le surplomb s'effondre et emporte la moitié des abris. Ce qui reste sert de grenier de fortune et de refuge contre les tempêtes de terre.",
+   "moins": "La terre soufflée des labours s'y dépose et comble les abris jusqu'au linteau. On en dégage deux à la pelle, qui servent de grenier de fortune et de refuge pendant les tempêtes de terre.",
    "plus": "Élargie, pavée de galets, elle devient un foirail à chevaux en plein jour, avec des enclos neufs et une rampe carrossable jusqu'au plateau."
   },
   {
@@ -95,26 +95,26 @@
    "nom": "Les Lanières d'orge",
    "relief": "Des champs étroits et très longs, tracés au cordeau du ravin jusqu'à l'horizon, jaune paille et brun de labour alternés, bordés de haies de saule tressé contre le vent.",
    "denivele_m": 62,
-   "pourquoi": "Chaque famille de colons a reçu une lanière à la proclamation, de la largeur d'un attelage. La terre vierge a rendu trente pour un pendant trois moissons, puis de moins en moins.",
-   "moins": "Les haies sont ensevelies, des ravines coupent les lanières en travers, et la couche de terre a baissé d'une hauteur d'homme. On sème dans les creux.",
-   "plus": "L'herbe à plumets efface les lanières en trois étés. Il n'en reste que des rayures plus vertes, visibles du haut des kourganes, et quelques potagers clos."
+   "pourquoi": "Chaque famille de colons a reçu une lanière il y a cinq ans, de la largeur d'un attelage. La terre vierge a rendu trente pour un pendant deux moissons, puis de moins en moins.",
+   "moins": "Les haies sont ensevelies, des ravines rouges coupent les lanières en travers, et la terre brune a baissé d'une hauteur de roue. On sème dans les creux.",
+   "plus": "L'herbe à plumets efface les lanières en quelques étés. Il n'en reste que des rayures plus vertes, visibles du haut des kourganes, et quelques potagers clos."
   },
   {
    "id": "relais",
    "nom": "Le Relais de l'Anneau",
-   "relief": "Une cour carrée de rondins au bord même du ravin, avec une tour de guet à toit de bardeaux et, devant le portail, un poteau de chêne haut de trois hommes où brille un anneau de fer.",
+   "relief": "Une cour carrée de rondins à cinquante pas du ravin, avec une tour de guet à toit de bardeaux et, devant le portail, un poteau de chêne haut de deux hommes où brille un anneau de fer.",
    "denivele_m": 66,
-   "pourquoi": "Vassil Dorojine a planté ce poteau pour ses courriers. Les deux proclamations y sont clouées l'une sur l'autre ; l'anneau, usé jusqu'au brillant, dit qu'on y attache toujours des chevaux.",
-   "moins": "Le bord du ravin passe sous la cour : une aile pend dans le vide sur des étais, et le poteau penche. On n'y attache plus que des bœufs maigres.",
+   "pourquoi": "Vassil Dorojine a planté ce poteau pour ses courriers, à cent pas du bord. Le contrat des dix moissons y est cloué ; l'anneau, usé jusqu'au brillant, dit qu'on y attache toujours des chevaux.",
+   "moins": "Le ravin arrive au pied du poteau. La cour, démontée rondin par rondin, est rebâtie cent pas plus loin ; le poteau reste au bord, haubané de cordes. On n'y attache plus que des bœufs maigres.",
    "plus": "L'herbe monte jusqu'aux fenêtres et couvre le toit ; on repère le relais à sa tour et aux cent chevaux à la longe. Le ravin a reculé derrière un talus vert."
   },
   {
    "id": "moulins",
    "nom": "La Crête des Moulins",
-   "relief": "Un long bourrelet de terre soufflée, haut de douze mètres au-dessus de la plaine, posé sous le vent des champs. Trois moulins à ailes de toile y tournent, visibles de partout.",
+   "relief": "Une longue crête d'argile, haute de douze mètres au-dessus de la plaine, posée sous le vent des champs. Trois moulins à ailes de toile y tournent, visibles de partout.",
    "denivele_m": 78,
-   "pourquoi": "C'est la terre des labours, que le vent d'ouest emporte et dépose ici grain à grain depuis la première proclamation. Les colons y ont juché leurs moulins : le vent y rend un peu de ce qu'il prend.",
-   "moins": "La crête devient une dune ocre de quarante mètres qui avance vers l'est et ensevelit les clôtures. Vingt moulins rapiécés, aux ailes de sacs, la hérissent.",
+   "pourquoi": "C'est le seul bourrelet de la plaine, et le vent d'ouest y dépose grain à grain la terre des labours depuis cinq ans. Les colons y ont juché leurs moulins : le vent y rend un peu de ce qu'il prend.",
+   "moins": "Le vent la décape jusqu'à l'argile rouge, et les ravines la découpent en lames. Vingt moulins rapiécés, aux ailes de sacs, s'y serrent, reliés par des passerelles de planches.",
    "plus": "L'herbe la fixe et l'arrondit en colline douce. Un seul moulin tourne encore ; les autres servent de perchoirs aux guetteurs et de séchoirs à foin."
   },
   {
@@ -122,72 +122,72 @@
    "nom": "Les Sept Kourganes",
    "relief": "Sept tertres ronds alignés sur une lieue, hauts de vingt-cinq mètres, chacun coiffé d'une statue de pierre trapue aux mains jointes sur le ventre. Le plus grand, au centre, domine toute la steppe.",
    "denivele_m": 91,
-   "pourquoi": "Les Faneurs les ont élevés pour leurs cheffes et s'en servaient de calendrier : on pâture autour d'un tertre par an, les six autres se reposent. C'est la règle des bandes écrite en relief.",
+   "pourquoi": "Les Faneurs les ont élevés pour leurs cheffes et s'en servent de calendrier : les troupeaux passent chaque été autour d'un tertre différent, et l'herbe des autres se refait.",
    "moins": "Le vent décape la plaine autour d'eux : les tertres se ravinent, et les statues restent juchées sur des piliers de terre de dix mètres, comme des vigies.",
    "plus": "L'herbe les habille jusqu'au sommet ; seules les têtes de pierre dépassent d'une houle verte et argent. Des meules aussi hautes qu'eux s'alignent entre les tertres."
   }
  ],
- "contraste": "La terre qui s'envole contre l'herbe qui ondule : une plaine ocre, nue, déchirée de ravins sous un ciel de poussière, face à une mer verte et argent qui efface routes, champs et clôtures.",
+ "contraste": "La terre qui s'envole contre l'herbe qui ondule : une plaine d'argile rouge, nue, déchirée de ravins sous un ciel de poussière, face à une mer verte et argent qui efface routes, champs et clôtures.",
  "niveaux": {
   "-7": {
    "titre": "La terre s'envole",
-   "arrive": "On a tout labouré pour payer le tribut, jusqu'au pied des kourganes et jusqu'à la corniche. Plus une bande d'herbe ne tient le sol. Le vent d'ouest emporte la terre, le ravin a poussé dix bras, les Faneurs sont partis vers l'est. Les colons tiennent bon autour de leurs moulins et partagent la farine au bol.",
-   "decor": "Midi jaune : un ciel couleur de paille où le soleil n'est qu'un disque pâle, et un vent qui ne tombe jamais. Sol ocre et rouille, croûté, strié de rigoles. Le ravin découpe la plaine en îlots à parois vives. À l'est, une dune de terre de quarante mètres hérissée de moulins aux ailes de jute rapiécé, bleu délavé, rouge passé. Les statues des kourganes se dressent sur des piliers de terre. Brise-vent de toile goudronnée, clôtures ensevelies.",
-   "rencontres": "Meuniers et laboureurs au foulard sur la bouche, convois de gerbes maigres, faneurs de Gramir restés en maraude. Le gardien : le grand Loup des steppes, meneur d'une meute affamée qui tient le fond du ravin.",
-   "son": "Vent continu, grincement des moulins, claquement des toiles, une guimbarde jouée à l'abri d'un mur."
+   "arrive": "On a tout labouré pour tenir le contrat, jusqu'au pied des kourganes et jusqu'à la corniche. Plus une bande d'herbe ne tient le sol. Le vent d'ouest a emporté la terre brune, le ravin a poussé dix bras, les Faneurs sont partis vers l'est. Les colons tiennent bon autour de leurs moulins et partagent la farine au bol.",
+   "decor": "Midi jaune : un ciel couleur de paille où le soleil n'est qu'un disque pâle, et un vent qui ne tombe jamais. La terre brune est partie ; reste une argile rouge brique, croûtée, striée de rigoles, que le ravin découpe en îlots à parois vives. Sur la crête décapée, vingt moulins aux ailes de jute rapiécé, bleu délavé, rouge passé. Les statues des kourganes se dressent sur des piliers de terre. Haies ensevelies, poteau haubané au bord du vide.",
+   "rencontres": "Meuniers et laboureurs au foulard sur la bouche, convois de gerbes maigres, derniers Faneurs en maraude, loups efflanqués au fond du ravin. Le gardien : Ostap, retranché au grenier du relais rebâti, avec sa balance et ses charretiers, monté saisir bœufs et moulins.",
+   "son": "Vent continu, grincement des moulins, claquement des toiles, une balance à crochet qui tinte sac après sac."
   },
   "-4": {
    "titre": "Le soc gagne",
-   "arrive": "Le tribut n'a pas baissé, la récolte si. Miron a fait labourer les bandes d'herbe qui restaient entre les lanières, puis la première pâture des kourganes. Les Faneurs ne descendent plus à la corniche qu'une nuit par lune. Le ravin a pris vingt pas en un automne.",
-   "decor": "Ciel haut, blanc jauni, tourbillons de poussière qui traversent la plaine. Chaumes jaune paille et labours bruns jusqu'à l'horizon, haies de saule à demi ensablées. Premières ravines en travers des champs, à hauteur de genou puis d'homme. Le relais est à trente pas du vide. Sur la crête, sept moulins au lieu de trois. L'herbe ne tient plus qu'autour de quatre tertres, vert pâle.",
-   "rencontres": "Colons à la charrue, bœufs maigres, percepteur et son escorte. Loups des steppes qui, faute de troupeaux à suivre, rôdent près des étables ; faneurs de Gramir qui fauchent de nuit les dernières bandes.",
-   "son": "Socs qui raclent, bœufs qu'on encourage, rafales dans les haies, la proclamation lue à voix haute au poteau."
+   "arrive": "Le contrat n'a pas baissé, la récolte si. Miron a fait labourer les bandes d'herbe qui restaient entre les lanières, puis la première pâture des kourganes. Les Faneurs ne descendent plus à la corniche qu'une nuit par lune. Le ravin a pris vingt pas en un automne.",
+   "decor": "Ciel haut, blanc jauni, tourbillons de poussière qui traversent la plaine. Chaumes jaune paille et labours bruns jusqu'à l'horizon, haies de saule à demi ensablées. Premières ravines en travers des champs, à hauteur de genou puis de roue. Le relais est à trente pas du vide. Sur la crête, sept moulins au lieu de trois. L'herbe ne tient plus qu'autour de quatre tertres, vert pâle.",
+   "rencontres": "Colons à la charrue, bœufs maigres, Ostap et ses charretiers. Loups des steppes qui, faute de troupeaux à suivre, rôdent près des étables ; Faneurs de Gramir qui fauchent de nuit les dernières bandes.",
+   "son": "Socs qui raclent, bœufs qu'on encourage, rafales dans les haies, le contrat relu à voix haute au poteau."
   },
   "0": {
    "titre": "Orge et herbe",
-   "arrive": "Deux proclamations ont chassé deux peuples, et la steppe reste partagée. Les colons labourent leurs lanières, les Faneurs tiennent l'autre rive et reviennent la nuit troquer à la corniche. L'anneau du relais brille. Le ravin avance de dix pas par an vers le poteau.",
-   "decor": "Grand ciel bleu pâle, nuages en rouleaux, vent d'ouest régulier. D'un côté du ravin, les lanières jaune paille et brunes, bordées de saule ; de l'autre, une herbe blonde aux reflets d'argent, haute jusqu'à la taille, inclinée. Parois de terre jaune du ravin, saules gris-vert au fond. Trois moulins sur leur crête, sept tertres coiffés de pierre à l'est, le relais de rondins au bord du vide.",
+   "arrive": "Cinq ans après le dernier courrier, la steppe reste partagée. Les colons labourent leurs lanières, les Faneurs tiennent l'autre rive et reviennent la nuit troquer à la corniche. L'anneau du relais brille. Le ravin, qui a pris dix pas en une nuit ce printemps, est à cinquante pas du poteau.",
+   "decor": "Grand ciel bleu pâle, nuages en rouleaux, vent d'ouest régulier. D'un côté du ravin, les lanières jaune paille et brunes, bordées de saule ; de l'autre, une herbe blonde aux reflets d'argent, haute jusqu'à la taille, inclinée. Parois de terre jaune du ravin, saules gris-vert au fond. Trois moulins sur leur crête, sept tertres coiffés de pierre à l'est, le relais de rondins à cinquante pas du vide.",
    "rencontres": "Colons aux champs, courriers rares, Darina au portail. Faneurs de Gramir à la faux d'herbe, méfiants, sur l'autre rive ; loups des steppes qui suivent les troupeaux et descendent boire au ravin le soir.",
    "son": "Vent dans l'orge et vent dans l'herbe, deux bruits différents ; un moulin ; des sabots, la nuit, qu'on fait semblant de ne pas entendre."
   },
   "4": {
    "titre": "Une bande debout",
-   "arrive": "On a laissé une bande d'herbe debout entre deux lanières, puis deux. Le sol tient, le ravin s'est arrêté. Les Faneurs attachent leurs chevaux à l'anneau en plein jour, et le percepteur a pesé sa première meule de foin sans rien dire. La corniche est devenue un foirail.",
+   "arrive": "On a laissé une bande d'herbe debout entre deux lanières, puis deux. Le sol tient, le ravin s'est arrêté. Les Faneurs attachent leurs chevaux à l'anneau en plein jour, et Ostap a pesé sa première botte de foin sans faire la grimace. La corniche est devenue un foirail.",
    "decor": "Lumière vive après l'averse, ciel bleu lavé, gros nuages blancs. La plaine est rayée : orge jaune, herbe vert tendre, orge, herbe. Des tulipes rouges et de la sauge bleue piquent les bandes. Les pentes du ravin verdissent, la rivière coule claire. Meules de foin blondes près du relais, enclos neufs en bois écorcé sur la corniche. L'herbe est remontée autour des sept tertres.",
    "rencontres": "Faneurs de Gramir et colons côte à côte à la fenaison, maquignons, courriers de poste. Loups des steppes plus nombreux, qui suivent les troupeaux revenus ; Zlata à cheval, qui inspecte les bandes.",
-   "son": "Faux qu'on aiguise, hennissements à l'anneau, marchandages en deux parlers, une flûte de berger et une guimbarde."
+   "son": "Faux qu'on aiguise, hennissements à l'anneau, marchandages en deux parlers, un grelot de poste qu'on essaie sous l'arc d'un attelage."
   },
   "7": {
    "titre": "La mer d'herbe",
-   "arrive": "On a rendu toute la steppe à l'herbe. Elle a recouvert les lanières en trois étés, comblé les ravines et repris la route. Les chevaux sont revenus par milliers, le foin part vers le fleuve par convois entiers. Il n'y a plus un champ d'orge, plus une clôture, et chacun doit ses journées de faux à la Mère des Herbes.",
+   "arrive": "On a rendu toute la steppe à l'herbe. Elle a recouvert les lanières en quelques étés, comblé les ravines et repris la route. Les chevaux sont revenus par milliers, le foin part vers le fleuve par convois entiers. Il n'y a plus un champ d'orge, plus une clôture, et chacun doit ses journées de faux à Zlata.",
    "decor": "Ciel immense, nuages en rouleaux bleu ardoise, orages qui passent au loin. Une herbe vert profond à plumets d'argent, plus haute qu'un cavalier, ondule d'un bord à l'autre ; tulipes rouges, sauge bleue, pavots orangés. Le ravin est une vallée douce avec un lac bleu de lin. Le relais n'est plus qu'une tour dans l'herbe. Des meules hautes comme les kourganes s'alignent ; seules les têtes de pierre dépassent.",
-   "rencontres": "Troupeaux de dix mille chevaux, faneurs de Gramir par centaines, meutes de loups des steppes bien nourries et hardies. La grande figure : la Mère des Herbes, géante à cheval, dont le manteau traîne sur la plaine.",
-   "son": "Houle de l'herbe, galop d'un troupeau entier, chant de fauche en appel-réponse, tonnerre lointain."
+   "rencontres": "Troupeaux de dix mille chevaux, Faneurs de Gramir par centaines, meutes de loups des steppes bien nourries et hardies. La grande figure : Zlata, la Première Faux, à cheval sous son manteau d'herbe tressée, que tous les troupeaux suivent.",
+   "son": "Houle de l'herbe, galop d'un troupeau entier, grelots de poste, cent faux qui sifflent ensemble, tonnerre lointain."
   }
  },
  "possession": {
-  "epreuve": "Faire en une saison une moisson et une fenaison, et les mener toutes deux au relais : des gerbes d'orge par la plaine, un chariot de foin par la sente de la corniche, avec les loups aux trousses. Puis attacher son cheval à l'anneau, en plein jour, devant le percepteur, et tenir le poteau jusqu'au soir.",
-  "moins": "Il laboure jusqu'au bord du ravin et escorte les gerbes du tribut à travers les tempêtes de terre, pendant que les ravines s'ouvrent sous les roues. Vers −7, la meute affamée attaque les moulins, et il doit descendre au fond du ravin affronter son meneur.",
-  "plus": "Il fauche une bande sur deux à travers les sept pâtures, au rythme des cavaliers, et garde un troupeau groupé sous l'orage. Vers +7, on ne voit plus à dix pas dans l'herbe : il doit suivre la Mère des Herbes autour des sept kourganes sans perdre une bête."
+  "epreuve": "Faire en une saison une moisson et une fenaison, et les mener toutes deux au relais : des gerbes d'orge par la plaine, un chariot de foin par la sente de la corniche, avec les loups aux trousses. Puis attacher son cheval à l'anneau, en plein jour, devant Ostap et sa balance, et tenir le poteau jusqu'au soir.",
+  "moins": "Il laboure jusqu'au bord du ravin et escorte les gerbes du contrat à travers les tempêtes de terre, pendant que les ravines s'ouvrent sous les roues. Vers −7, les charretiers d'Ostap montent saisir les moulins : il doit tenir la crête, puis aller au grenier du relais lui reprendre sa balance.",
+  "plus": "Il fauche une bande sur deux à travers les sept pâtures, au rythme des cavaliers, et garde un troupeau groupé sous l'orage. Vers +7, on ne voit plus à dix pas dans l'herbe : il doit suivre Zlata autour des sept kourganes sans perdre une bête."
  },
  "don": {
   "genre": "ressource",
   "moins": {
-   "nom": "Orge du tribut",
-   "effet": "Une gerbe liée au crin de cheval : du pain qui remet le héros et ses compagnons sur pied, et qui achète la patience des percepteurs. Mana Vent."
+   "nom": "Gerbe au crin",
+   "effet": "Une gerbe d'orge liée au crin de cheval : du pain qui remet le héros et ses compagnons sur pied, et qui achète la patience des créanciers."
   },
   "plus": {
    "nom": "Foin de Gramir",
-   "effet": "Un foin dense et parfumé qui nourrit montures et bêtes de somme : le héros voyage plus vite et plus loin sur ses routes. Mana Vent."
+   "effet": "Un foin dense et parfumé qui nourrit montures et bêtes de somme : le héros voyage plus vite et plus loin sur ses routes."
   }
  },
  "quetes": [
   {
-   "t": "Le registre de nuit",
+   "t": "Le cahier de nuit",
    "palier": "0",
    "donneur": "darina",
-   "resume": "Darina veut qu'un étranger voie le marché de la corniche. Le héros y descend de nuit par la sente, sans lanterne, croise les loups venus boire, et assiste au troc du foin contre le pain. Elle lui confie alors son second registre : la preuve que le tribut est payé pour moitié par l'herbe.",
-   "choix_moins": "Le remettre au percepteur comme preuve de fraude : le troc cesse, on laboure davantage.",
+   "resume": "Darina veut qu'un étranger voie le marché de la corniche. Le héros y descend de nuit par la sente, sans lanterne, croise les loups venus boire, et assiste au troc du foin contre le pain. Elle lui confie alors son cahier de nuit : la preuve que la moitié des gerbes du contrat est payée par l'herbe.",
+   "choix_moins": "Le remettre à Ostap comme preuve de fraude : le troc cesse, on laboure davantage.",
    "prix_moins": "Les Faneurs ne reviennent pas ; le relais perd ses derniers chevaux et sa raison d'être.",
    "choix_plus": "Le lire à voix haute au poteau, devant colons et cavaliers, pour afficher le marché.",
    "prix_plus": "Miron comprend que ses champs ne paient plus rien, et ses colons vous en veulent."
@@ -197,8 +197,8 @@
    "palier": "moins",
    "donneur": "miron",
    "resume": "Miron n'a plus de semence et la moisson s'annonce maigre. Il demande au héros d'escorter le dernier convoi de gerbes jusqu'au relais à travers une tempête de terre, entre les ravines fraîches et les loups affamés. En chemin, des Faneurs proposent du grain contre un droit de fauche sur trois lanières.",
-   "choix_moins": "Refuser, livrer tout au tribut et labourer la corniche pour compenser.",
-   "prix_moins": "Le tribut est payé cette année ; le ravin gagne trente pas et la corniche s'effondre.",
+   "choix_moins": "Refuser, tout livrer à Ostap et labourer la corniche pour compenser.",
+   "prix_moins": "Le contrat est tenu cette année ; le ravin gagne trente pas, et le poteau est au bord.",
    "choix_plus": "Accepter le grain des Faneurs et leur laisser trois lanières en herbe.",
    "prix_plus": "Trois familles de colons perdent leur champ et deviennent faneurs à gages."
   },

@@ -5,37 +5,37 @@
  "accroche": "Une source qui ne sert qu'un troupeau à la fois, deux portes, une seule clé. Elle abreuve trois bêtes : la quatrième boit à votre place.",
  "histoire": [
   {
-   "t": "L'eau qui choisit",
-   "txt": "Il était une fois, au creux d'un désert de dunes rousses, une cuvette verte autour d'une source ronde. Les bergers qui la trouvèrent l'appelèrent Maulu et y menèrent leurs chèvres. Ils n'étaient pas seuls à la connaître. La nuit, des bœufs de givre descendaient de la crête froide pour y boire, et l'eau gelait sous leur mufle en dalles bleues. À midi, les bêtes du soleil venaient de la grande dune, chacals de braise et lionnes rousses, et l'eau bouillait autour d'elles. Tant que chaque troupeau avait son heure, tout allait bien. Puis vint l'été où les rivières de l'est se turent. Par pitié, la guérisseuse Mkhize appela les deux troupeaux à boire ensemble. L'eau gela d'un côté, bouillit de l'autre, et la moitié des bêtes périt dans l'auge. On comprit ce jour-là qu'il fallait obéir à l'eau."
+   "t": "La pierre de la soif",
+   "txt": "À Maulu, on montre encore la pierre plate où un berger venait s'asseoir chaque soir, la gorge sèche, devant une auge pleine. Pour comprendre comment on peut avoir soif à cet endroit, il faut commencer par l'eau. Maulu est une cuvette verte au creux d'un désert de dunes rousses, autour d'une source ronde. Les premiers bergers y menèrent leurs chèvres. Ils n'y étaient pas seuls. Au point du jour, des bœufs de givre descendaient de la crête froide, et l'eau gelait sous leur mufle en dalles bleues. Au zénith, une meute descendait de la grande dune, chacals et lionnes rousses, et l'eau bouillait autour d'elle. Puis vint l'été où les rivières de l'est se turent. Par pitié, la guérisseuse Mekizé appela les deux troupeaux à boire ensemble. L'eau gela d'un côté, bouillit de l'autre, et les bêtes s'enfuirent sans avoir bu. On comprit ce jour-là qu'il fallait obéir à l'eau plutôt que la partager."
   },
   {
-   "t": "L'enclos et son compte",
-   "txt": "Les clans bâtirent autour de la source un enclos rond de pierres sèches, avec deux portes. Par la porte de l'aube entrent les bêtes de la nuit, par la porte de midi les bêtes du soleil, jamais ensemble : une seule clé ouvre les deux, et elle n'en ouvre qu'une par jour. Mkhize fit graver la morale sur le linteau : on n'invite pas le gel et la braise à la même auge. Puis elle partit vivre seule sur un piton, parce que c'était elle qui les avait invités. La source ajouta sa propre règle, et celle-là est piégée. À chaque ouverture, elle donne quatre parts d'eau : trois pour les bêtes, une pour celui qui a ouvert la porte. Si une quatrième bête boit, elle boit la part du berger. Et la source compte les bouches, toutes les bouches, y compris celles qu'on ne voit pas."
+   "t": "Ce que dit le linteau",
+   "txt": "Les clans bâtirent autour de la source un enclos rond de pierres sèches, avec deux portes et une seule clé. Mekizé passa une saison à compter ce que l'eau donnait, puis fit graver sa règle sur les linteaux, en trois lignes. Une porte par jour : l'aube au lever du soleil pour les bœufs de givre, ou midi au zénith pour la meute, jamais les deux le même jour. À chaque ouverture, la source donne quatre parts : trois pour les bêtes, une pour celui qui a tourné la clé. Si une quatrième bête entre, elle boit à sa place, et lui reste assoiffé. Une part bue se rend par l'autre porte : la bête qui ressort par où elle n'est pas entrée rend ce qu'elle a pris. Puis Mekizé partit vivre seule sur un piton, parce que c'était elle qui avait invité tout le monde. Sa hutte est vide depuis longtemps. Les linteaux disent tout, sauf une chose : la source compte les bouches, y compris celles qu'on ne voit pas."
   },
   {
-   "t": "La soif de Sipho",
-   "txt": "Le berger Sipho l'apprit à l'aube de ses quarante ans. Il fit entrer trois bœufs de givre, les compta deux fois, et referma la porte. Le soir, il avait soif, et aucune eau n'y changea plus rien. Voici ce qui s'était passé. L'une des trois bêtes était une vache qui portait un veau. La source avait compté quatre bouches, et le veau, qui naquit contre l'auge cette nuit-là, avait bu la part du berger. Or une bête garde la part qu'elle a bue aussi longtemps qu'elle vit. Sipho mourut assoiffé à côté de l'auge pleine, en répétant qu'il n'avait pas vu le pelage de la quatrième. Le veau, lui, grandit plus que tous les autres. Les clans se fâchèrent : ceux de l'aube dirent que le grand bœuf était né de la source et lui appartenait, ceux de midi qu'il avait volé l'eau d'un homme."
+   "t": "La bouche cachée",
+   "txt": "Il y a vingt-deux ans, le père de Nomvula tenait la clé. Un matin, il fit entrer par la porte de l'aube trois bœufs de givre, les compta deux fois, et referma. Le soir, il avait soif, et aucune eau n'y changea plus rien. L'une des bêtes était une vache qui portait un veau. La source avait compté quatre bouches, et le veau, qui naquit contre l'auge cette nuit-là, avait bu la part du berger. Il ne pouvait la rendre qu'en sortant par la porte de midi, et jamais un bœuf de givre n'a passé cette porte. Le berger garda sa soif jusqu'à son dernier jour, en répétant qu'il n'avait pas vu le pelage de la quatrième. Depuis, sa famille n'a plus de part à l'auge : elle boit ce que les voisins lui laissent. Le veau, lui, grandit plus que tous les autres. Les clans se fâchèrent : l'aube dit que le grand bœuf était né de la source et lui appartenait, midi qu'il avait bu l'eau d'un homme."
   },
   {
-   "t": "Une seule clé",
-   "txt": "Aujourd'hui, la sécheresse est revenue et amène les deux troupeaux à l'enclos le même jour. Les bœufs de givre attendent à la porte de l'aube, derrière le grand bœuf né contre l'auge. Les bêtes du soleil piétinent à la porte de midi. Le chef berger Mandla tient la clé et ne peut pas choisir : il est né dans un clan et marié dans l'autre. Il vous la donne donc, et vous dit la règle sans détour : celui qui ouvre répond du compte. Nomvula, la fille du berger assoiffé, garde l'auge entre les deux portes et compte chaque bête qui entre. Son fils, le jeune Sipho, porte le nom de son grand-père et mène les bêtes de midi ; il veut reprendre au grand bœuf l'eau de sa famille. Autour, les jardins en gradins attendent de savoir quelle eau ils recevront."
+   "t": "La clé sur la borne",
+   "txt": "Aujourd'hui, la sécheresse est revenue, et les deux troupeaux se présentent chaque jour. Les bœufs de givre attendent à la porte de l'aube, derrière le grand bœuf né contre l'auge. La meute piétine à la porte de midi. Une porte par jour ne suffit plus à personne, et chaque clan accuse le chef berger, Mandla, de favoriser l'autre : il est né dans l'un et marié dans l'autre. Mandla a donc fait ce que veut la coutume. Il a posé la clé sur la borne de l'auge, devant tout le village, et rappelé qu'ici elle ne s'hérite pas : elle va à qui compte juste. Nomvula garde l'auge et fait passer l'épreuve. Elle présente des bêtes, vous annoncez le nombre de bouches, et elle seule connaît la réponse. Son fils Sipho mène la meute et veut la clé pour reprendre au grand bœuf la part de sa famille. Vous, vous arrivez sans bête à aucune porte, et c'est ce qu'il faut pour avoir le droit d'essayer."
   },
   {
-   "t": "Aube ou midi",
-   "txt": "Si vous ouvrez l'aube, saison après saison, les bœufs tiennent l'auge et gèlent ce qui s'approche. L'oasis devient sûre : aucun pillard ne passe, et l'eau reste pure. Mais le village doit dormir dehors pour que le troupeau boive en paix, les jardins meurent sous la glace, et à la fin l'eau est si bien gardée que personne ne peut la boire. Si vous ouvrez midi, les chacals de braise chassent les pillards plus vite que l'œil, et l'eau bouillante guérit les forts. Mais le feu mange ce qu'il abreuve : l'auge s'évapore, la meute prend goût à la chasse, et elle finit par se retourner contre la main qui tient la clé. Entre les deux, l'eau est seulement fraîche, et on la partage au compte-gouttes. La source ne veut pas votre perte. Elle compte, c'est tout. Comptez avant elle."
+   "t": "La nuit de Mandla",
+   "txt": "La veille de chaque ouverture, Mandla fait le tour de l'enclos, d'une porte à l'autre, et il pèse. Devant la porte de l'aube, il voit ce qu'elle donne : des bœufs qui tiennent l'auge et gèlent ce qui s'approche, aucun pillard, une eau pure. Il voit aussi le village qui devra dormir dehors pour que le troupeau boive en paix, les jardins sous la glace, et une eau si bien gardée que nul ne la boit. Devant la porte de midi, il voit les chacals qui chassent les pillards plus vite que l'œil, et l'eau chaude qui remet les forts debout. Puis il voit l'auge qui baisse, la meute qui prend goût à la chasse, et la main qui tient la clé le jour où la meute se retourne. Entre les deux, l'eau est seulement fraîche, et on la partage au compte-gouttes. Il revient s'asseoir sur la pierre du vieux berger. Sur la borne, la clé attend, givrée d'un côté et tiède de l'autre, et la source continue de compter."
   }
  ],
  "secret": {
-  "question": "Quelle est la quatrième bête, celle dont le vieux Sipho n'a jamais vu le pelage, et pourquoi sa soif ne l'a-t-elle plus quitté ?",
-  "reponse": "C'était un veau à naître. L'une des trois bêtes que Sipho fit entrer était une vache pleine : la source compte les bouches, elle en compta quatre, et le veau but la part du berger. Une bête garde la part bue tant qu'elle vit. Ce veau est devenu le Quatrième, le grand bœuf de givre : tant qu'il boit à Maulu, la part de Sipho lui reste. Elle ne revient à la famille que s'il sort par la porte de midi."
+  "question": "Quelle est la quatrième bête, celle dont le père de Nomvula n'a jamais vu le pelage, et pourquoi sa part d'eau n'est-elle jamais revenue ?",
+  "reponse": "C'était un veau à naître. L'une des bêtes qu'il fit entrer était une vache pleine : la source compte les bouches, elle en compta quatre, et le veau but la part du berger. Une part bue ne se rend que par l'autre porte, et un bœuf de givre ne passe pas la porte de midi. Ce veau est devenu le Quatrième, le grand bœuf du troupeau de l'aube. Le jour où il sortira par la porte de midi, il rendra la part à la famille."
  },
  "personnages": [
   {
    "id": "mandla",
    "nom": "Mandla",
-   "role": "Chef berger des deux clans, il tient la clé des deux portes",
-   "veut": "Que le village reste entier. Il donne la clé à un étranger pour qu'aucun clan ne puisse dire que le chef a choisi contre lui.",
-   "cache": "Il a soif. À la dernière saison, il a laissé une quatrième chèvre du village boire sa part, et il n'en a parlé à personne.",
+   "role": "Chef berger des deux clans, il a remis la clé en jeu",
+   "veut": "Que le village reste entier. Il a posé la clé sur la borne pour qu'aucun clan ne puisse dire que le chef a choisi contre lui.",
+   "cache": "Il a soif. À la dernière saison, il a laissé une quatrième chèvre du village boire sa part, et il n'en a parlé à personne. La chèvre est toujours dans l'enclos.",
    "lieu": "enclos",
    "moins": "Il fait sortir le village de l'enclos pour que les bœufs boivent en paix, puis attend l'ordre de murer la porte de midi. Il obéira, et partira avec les siens.",
    "plus": "Il tente de retenir la meute qui veut chasser le bétail de la crête. Quand elle se retourne contre la clé, il se met devant vous."
@@ -43,41 +43,41 @@
   {
    "id": "nomvula",
    "nom": "Nomvula",
-   "role": "Gardienne de l'eau, fille du vieux Sipho, elle compte chaque bête",
+   "role": "Gardienne de l'eau, elle compte chaque bête et fait passer l'épreuve",
    "veut": "Que le compte soit juste à chaque ouverture, pour que personne ne perde sa part comme son père l'a perdue.",
-   "cache": "Elle sait depuis longtemps que la quatrième bête était un veau à naître. Elle se tait, de peur que son fils n'aille s'en prendre au grand bœuf.",
+   "cache": "Elle sait depuis longtemps que la quatrième bête était un veau à naître. Elle le garde pour elle, de peur que son fils n'aille s'en prendre au grand bœuf.",
    "lieu": "auge",
-   "moins": "Elle mure la porte de midi et continue de compter. À la fin elle reste assise contre l'auge, prise dans les dalles bleues, le livre sur les genoux.",
-   "plus": "Elle écarte les chacals de l'auge à mains nues et s'y brûle. Elle compte la meute jusqu'au dernier, même quand il n'y a plus d'eau à compter."
+   "moins": "Elle mure la porte de midi et continue de compter. Elle quitte l'auge la dernière, son livre sous le bras, quand il ne reste que de la glace à compter.",
+   "plus": "Les mains bandées, elle écarte les chacals de l'auge. Elle compte la meute jusqu'au dernier, même quand il n'y a plus d'eau à compter."
   },
   {
    "id": "sipho",
-   "nom": "Sipho le jeune",
-   "role": "Berger des bêtes de midi, petit-fils du Sipho qui eut soif",
-   "veut": "Reprendre au grand bœuf la part d'eau de son grand-père, et que les bêtes du soleil aient l'auge.",
+   "nom": "Le jeune Sipho",
+   "role": "Berger de la meute de midi, fils de Nomvula",
+   "veut": "Gagner la clé, reprendre au grand bœuf la part d'eau de sa famille, et donner l'auge à la meute de midi.",
    "cache": "Il a peur du gel plus que de tout. Il n'a jamais osé s'approcher du grand bœuf, et il parle fort pour qu'on ne le remarque pas.",
    "lieu": "dune",
-   "moins": "Son troupeau reste dehors à la porte de midi. Il ne vous parle plus, perd sa ration, et part vers le sud avec ce qui lui reste de bêtes.",
-   "plus": "Il lâche la meute et court avec elle. Il découvre trop tard qu'on ne mène pas des chacals de braise : on les suit, ou on s'écarte."
+   "moins": "Sa meute reste dehors à la porte de midi. Il ne vous parle plus, perd sa ration, et part vers le sud avec ce qui lui reste de bêtes.",
+   "plus": "Il lâche la meute et court avec elle. Il découvre trop tard qu'on ne mène pas des chacals de midi : on les suit, ou on s'écarte."
   },
   {
    "id": "quatrieme",
    "nom": "Le Quatrième",
    "role": "Grand bœuf de givre né contre l'auge, meneur du troupeau de l'aube",
    "veut": "Boire à la source où il est né et la garder pour les siens. Il ne sait pas qu'il doit quelque chose à quelqu'un.",
-   "cache": "Il porte la part d'eau du vieux Sipho. Il suit sans combattre celui qui lui cède sa propre part, car il a toujours bu celle d'un berger.",
+   "cache": "Il porte la part d'eau du père de Nomvula. Il suit sans combattre celui qui lui cède sa propre part, car il a toujours bu celle d'un berger.",
    "lieu": "crete",
    "moins": "Il se couche en travers de la porte de midi pour la fermer à jamais. À la fin, il dort debout au milieu de son troupeau, autour d'une auge gelée.",
-   "plus": "Chassé de l'auge par la chaleur, il remonte sur la crête. S'il sort par la porte de midi, il fond en eau claire et rend la part."
+   "plus": "Chassé de l'auge par la chaleur, il remonte sur la crête. S'il sort par la porte de midi, son givre tombe, il rend la part, et il repart bœuf ordinaire."
   },
   {
    "id": "langa",
    "nom": "Langa",
    "role": "Jeune lionne rousse, tête de la meute de midi",
-   "veut": "Boire, puis chasser. Elle arrive toujours la quatrième, quand trois bêtes du soleil sont déjà à l'auge.",
+   "veut": "Boire, puis chasser. Elle arrive toujours la quatrième, quand le compte de midi est déjà à l'auge.",
    "cache": "Elle n'est pas rusée : elle est en retard. Qui la laisse boire sa part gagne sa confiance ; qui la repousse, la rancune de toute la meute.",
    "lieu": "dune",
-   "moins": "Elle attend dehors à la porte de midi, de plus en plus maigre et pâle. La dernière meute de midi se bat une fois, puis s'éteint.",
+   "moins": "Elle attend dehors à la porte de midi, jour après jour. La meute tente une dernière fois d'entrer, puis s'en va vers d'autres sables, et on ne la revoit pas.",
    "plus": "Elle prend goût à l'enclos, puis à la crête, puis à tout. Quand l'auge est à sec, elle mène la meute contre celui qui tient la clé."
   }
  ],
@@ -87,98 +87,98 @@
    "nom": "La Crête froide",
    "relief": "Une échine de roche claire qui ferme la cuvette au sud, cent vingt mètres au-dessus de la source. Elle garde du givre à l'ombre même en plein jour, et un sentier de sabots y descend en lacets.",
    "denivele_m": 120,
-   "pourquoi": "Les bœufs de givre y passent le jour et en descendent la nuit. Les bergers de la nuit y gardent leur bétail ordinaire, hors de portée des bêtes du soleil.",
+   "pourquoi": "Le troupeau de l'aube y passe le jour et en descend à la fin de la nuit. Le clan de l'aube y garde son bétail ordinaire, hors de portée de la meute de midi.",
    "moins": "Une langue de glace bleue coule de la crête le long du sentier et rejoint la cuvette. La crête s'allonge et blanchit, comme un toit de givre.",
-   "plus": "Le givre disparaît. La roche chauffée se fend en dalles qui glissent dans la pente, et la meute monte y chasser le bétail des bergers."
+   "plus": "Le givre disparaît. La roche nue chauffe et blanchit au soleil, plus rien n'y garde d'ombre, et la meute y monte chasser le bétail du clan de l'aube."
   },
   {
    "id": "dune",
    "nom": "La Grande Dune de midi",
    "relief": "Une dune rousse en croissant, haute de quatre-vingt-dix mètres, qui borde la cuvette au nord. Sa crête fume de sable à midi. Des pistes de pattes en dévalent droit vers la porte de midi.",
    "denivele_m": 90,
-   "pourquoi": "Les bêtes du soleil y dorment enterrées dans le sable chaud et n'en descendent qu'au zénith. Le jeune Sipho y a planté sa hutte ronde pour vivre près d'elles.",
-   "moins": "La dune se couvre d'une croûte de givre blanc, cesse de bouger, puis s'effondre par plaques. Les bêtes du soleil n'y trouvent plus de chaleur.",
+   "pourquoi": "La meute de midi y dort enterrée dans le sable chaud et n'en descend qu'au zénith. Le jeune Sipho y a planté sa hutte ronde pour vivre près d'elle.",
+   "moins": "La dune se couvre d'une croûte de givre blanc, cesse de bouger et de fumer, et reste figée comme une vague prise. La meute n'y trouve plus de chaleur.",
    "plus": "La dune avance. Elle recouvre d'abord les jardins du nord, puis la porte de l'aube, et verse son sable rouge jusque dans l'enclos."
   },
   {
    "id": "piton",
-   "nom": "Le Piton de Mkhize",
-   "relief": "Un rocher isolé à l'ouest, en forme de dent, haut de soixante-dix mètres. Une seule hutte en dôme à son sommet, des aloès, et un escalier taillé qui en fait trois fois le tour.",
+   "nom": "Le Piton de Mekizé",
+   "relief": "Un rocher isolé à l'ouest, en forme de dent, haut de soixante-dix mètres. Une seule hutte en dôme à son sommet, des aloès, et un escalier taillé qui en fait deux fois le tour.",
    "denivele_m": 70,
-   "pourquoi": "La guérisseuse s'y est retirée après avoir gravé la morale, parce que c'est elle qui avait invité les deux troupeaux. De là-haut on voit les deux portes à la fois.",
+   "pourquoi": "La guérisseuse s'y est retirée après avoir fait graver les linteaux, parce que c'est elle qui avait invité les deux troupeaux. Sa hutte est vide depuis longtemps. De là-haut on voit les deux portes à la fois.",
    "moins": "Le piton devient une île au-dessus du lac de glace. Le village chassé de l'enclos y campe sur la pierre froide, serré autour de la hutte.",
-   "plus": "La chaleur fait éclater la roche. La dent perd sa pointe, la hutte brûle, et il reste un chicot rouge qu'on voit trembler dans l'air."
+   "plus": "Le sable de la dune monte contre le piton jusqu'à mi-hauteur. La hutte sèche et blanchit au soleil, les aloès fleurissent rouge, et la dent tremble dans l'air chaud."
   },
   {
    "id": "jardins",
-   "nom": "Les Jardins en gradins",
+   "nom": "Les Jardins en anneaux",
    "relief": "Des terrasses de pierres sèches qui montent en anneaux sur les pentes de la cuvette, jusqu'à trente-cinq mètres. Sorgho, courges, figuiers et palmiers y font un escalier vert autour de l'enclos.",
    "denivele_m": 35,
    "pourquoi": "Les clans les ont bâtis avec les pierres restées de l'enclos. L'eau fraîche de l'entre-deux, ni gelée ni bouillante, y monte par des rigoles, et la sève de l'oasis vient de là.",
-   "moins": "La sève gèle. Les arbres se figent, vert pâle sous une gaine de glace, et les murets éclatent : les gradins du bas glissent dans le lac.",
-   "plus": "La sève bout et coule des troncs en larmes brunes. Les gradins sèchent, se craquellent en argile rouge, puis disparaissent sous le sable."
+   "moins": "La sève gèle. Les arbres se figent, vert pâle sous une gaine de glace, et le lac monte d'anneau en anneau : les terrasses du bas se voient sous la glace, comme sous une vitre.",
+   "plus": "La sève bout et coule des troncs en larmes brunes. Les terrasses sèchent, se craquellent en argile ocre, puis disparaissent sous le sable."
   },
   {
    "id": "enclos",
    "nom": "L'Enclos aux deux portes",
    "relief": "Un mur rond de pierres sèches, haut de deux hommes et large de cent pas, au fond de la cuvette. Deux portes à linteau s'y font face : l'aube au sud, givrée, midi au nord, tiède. Des huttes en dôme s'y serrent.",
    "denivele_m": 8,
-   "pourquoi": "Bâti après l'été des deux troupeaux, pour qu'ils ne boivent plus jamais ensemble. Le village vit dedans. La morale est gravée sur le linteau, juste entre le côté givré et le côté tiède.",
+   "pourquoi": "Bâti après l'été des deux troupeaux, pour qu'ils ne boivent plus jamais ensemble. Le village vit dedans. Les trois lignes de Mekizé sont gravées sur les deux linteaux, celui de l'aube givré, celui de midi tiède.",
    "moins": "La glace monte contre le mur jusqu'aux linteaux. La porte de midi est murée, celle de l'aube gelée ouverte, et les huttes sont vides.",
-   "plus": "La porte de l'aube s'écroule sous le sable, le linteau de midi rougeoie et s'affaisse. Les pierres du mur éclatent une à une avec un bruit sec."
+   "plus": "La porte de l'aube s'écroule sous le poids du sable. Le linteau de midi brunit et ses lignes s'effacent ; les pierres du mur sont trop chaudes pour qu'on s'y appuie."
   },
   {
    "id": "auge",
    "nom": "L'Auge de Maulu",
    "relief": "Au centre de l'enclos, point le plus bas de la zone, un bassin rond de pierre polie, large de vingt pas, où la source monte par le fond. Une borne à trois encoches se dresse au bord.",
    "denivele_m": 0,
-   "pourquoi": "C'est la source elle-même, celle qui ne sert qu'un troupeau à la fois et compte quatre parts par ouverture. Le vieux Sipho y est mort de soif devant l'eau, et Nomvula y tient son compte.",
+   "pourquoi": "C'est la source elle-même, celle qui ne sert qu'un troupeau à la fois et donne quatre parts par ouverture. La pierre plate du vieux berger est à côté, et Nomvula y tient son compte.",
    "moins": "L'eau gèle en dalles bleues qui débordent du bassin et s'étalent en lac sur toute la cuvette, vingt-cinq mètres de glace au-dessus de la source.",
-   "plus": "L'eau bout, rougit, puis s'évapore. Le bassin vide se creuse en un trou d'argile cuite, bordé de sel blanc, où la braise danse seule."
+   "plus": "L'eau bout, se trouble, puis s'évapore. Le bassin vide se creuse en un trou d'argile cuite, ocre, bordé de sel blanc, où le soleil tombe droit."
   }
  ],
- "contraste": "La dalle et la braise : une eau gardée si pure et si froide que nul ne peut la boire, contre une eau si chaude et si vive qu'elle s'en va en vapeur.",
+ "contraste": "La dalle et la vapeur : une eau gardée si pure et si froide que nul ne peut la boire, contre une eau si chaude et si vive qu'elle s'en va dans un ciel blanc.",
  "niveaux": {
   "-7": {
    "titre": "L'oasis gelée",
-   "arrive": "La porte de l'aube s'est ouverte saison après saison, puis on a muré celle de midi. Les bœufs de givre ont tenu l'auge sans partage et l'eau n'a plus dégelé. Les bêtes du soleil se sont éteintes, le village a quitté l'enclos. Plus un pillard ne s'approche : Maulu n'a jamais été aussi bien gardée, ni aussi inutile.",
-   "decor": "Un lac de glace bleu vif remplit la cuvette jusqu'aux linteaux de l'enclos. Dessous, on voit les jardins figés, vert pâle, comme sous une vitre. La dune de midi est une croûte blanche effondrée ; une langue de glace descend de la crête. Ciel bas, violet d'aube toute la journée, lumière rasante et froide. Un givre en aiguilles pousse sur chaque pierre, et l'air pique la gorge.",
-   "rencontres": "Des bœufs de givre qui dorment debout autour de l'auge et ne laissent approcher personne, des formes de givre qui attendent dehors. Au milieu, le Quatrième, le grand Bœuf de givre. Nomvula, assise contre l'auge.",
+   "arrive": "La porte de l'aube s'est ouverte jour après jour, puis on a muré celle de midi. Les bœufs de givre ont tenu l'auge sans partage et l'eau n'a plus dégelé. La meute de midi est partie, le village a quitté l'enclos. Aucun pillard ne s'approche : Maulu n'a jamais été aussi bien gardée, ni aussi inutile.",
+   "decor": "Un lac de glace bleu vif remplit la cuvette jusqu'aux linteaux de l'enclos. Dessous, on voit les jardins figés, vert pâle, comme sous une vitre. La dune de midi est une vague blanche, prise et dure ; une langue de glace descend de la crête. Ciel bas, violet d'aube toute la journée, lumière rasante et froide. Un givre en aiguilles pousse sur chaque pierre, et l'air pique la gorge.",
+   "rencontres": "Des bœufs de givre qui dorment debout autour de l'auge et ne laissent approcher personne, des formes de givre qui attendent dehors. Au milieu, le Quatrième, le grand Bœuf de givre. Près de l'auge, la pierre du compte, vide.",
    "son": "La glace qui craque en longues notes graves, le souffle lent des bœufs, et aucun bruit d'eau."
   },
   "-4": {
    "titre": "Les dalles bleues",
-   "arrive": "La porte de l'aube s'est ouverte plusieurs fois de suite. Pour que le troupeau boive en paix, le village a dû dormir hors de l'enclos. Un premier bœuf a pris l'auge, puis un deuxième, et les chèvres ont manqué d'eau. Le troupeau du jeune Sipho est resté dehors à la porte de midi. L'oasis est tranquille, et l'on commence à y avoir soif.",
-   "decor": "Chaque matin l'eau de l'auge est prise en dalles bleues qu'il faut briser avant qu'elles ne tiennent les sabots. Du givre blanc borde les rigoles et les gradins du bas ; les feuilles des figuiers pendent, vert sombre et raides. La porte de midi est bouchée de glace. La crête a blanchi et paraît plus proche. Matins mauves, journées courtes, vent sec venu du sud.",
-   "rencontres": "Deux bœufs de givre à l'auge, lents et têtus, des bergers de l'aube emmitouflés, des villageois qui font fondre la glace entre leurs paumes pour boire. Nomvula garde la porte et compte toujours.",
+   "arrive": "La porte de l'aube s'est ouverte plusieurs jours de suite. Pour que le troupeau boive en paix, le village a dû dormir hors de l'enclos. Un premier bœuf a pris l'auge, puis un deuxième, et les chèvres ont manqué d'eau. La meute du jeune Sipho est restée dehors à la porte de midi. L'oasis est tranquille, et l'on commence à y avoir soif.",
+   "decor": "Chaque matin l'eau de l'auge est prise en dalles bleues qu'il faut briser avant qu'elles ne tiennent les sabots. Du givre blanc borde les rigoles et les terrasses du bas ; les feuilles des figuiers pendent, vert sombre et raides. La porte de midi est bouchée de glace. La crête a blanchi et paraît plus proche. Matins mauves, journées courtes, vent sec venu du sud.",
+   "rencontres": "Deux bœufs de givre à l'auge, lents et têtus, des bergers du clan de l'aube emmitouflés, des villageois qui font fondre la glace entre leurs paumes pour boire. Nomvula garde la porte et compte toujours.",
    "son": "Des dalles qu'on brise au pilon, des sabots lourds sur la pierre, des voix basses pour ne pas agiter le troupeau."
   },
   "0": {
    "titre": "Une seule auge",
-   "arrive": "La sécheresse amène les deux troupeaux le même jour. Mandla ne peut choisir sans casser le village en deux et confie la clé à un étranger. Nomvula ouvre encore l'aube au lever et midi au zénith, jamais les deux, et entre-temps l'eau est seulement fraîche. Tout tient à un compte bien fait, et à la prochaine porte ouverte.",
-   "decor": "Une cuvette verte entre une dune rousse et une crête de roche claire. Au fond, l'enclos rond de pierres sèches, ses huttes en dôme, l'eau vert d'eau de l'auge. Les jardins montent en gradins : sorgho jaune paille, courges, figuiers, palmiers. Le linteau est givré côté aube et tiède côté midi. Ciel bleu de sécheresse, lumière franche, ombres nettes des palmes.",
-   "rencontres": "Des bergers des deux clans et leurs chèvres, des bœufs de givre qui attendent à une porte, des chacals de braise qui tournent à l'autre. Mandla avec la clé, Nomvula à l'auge, le jeune Sipho sur la dune.",
-   "son": "Des clochettes de chèvres, des chants de bergers qui se répondent d'un clan à l'autre, l'eau qui monte dans l'auge."
+   "arrive": "La sécheresse amène les deux troupeaux chaque jour, et une porte par jour ne suffit plus. Mandla a posé la clé sur la borne : elle ira à qui compte juste. En attendant, Mandla alterne : l'aube au lever un jour, midi au zénith le lendemain, jamais les deux. Nomvula compte, et entre-temps l'eau est seulement fraîche. Tout tient à la prochaine porte ouverte.",
+   "decor": "Une cuvette verte entre une dune rousse et une crête de roche claire. Au fond, l'enclos rond de pierres sèches, ses huttes en dôme, l'eau vert d'eau de l'auge. Les jardins montent en anneaux : sorgho jaune paille, courges, figuiers, palmiers. Le linteau de l'aube est givré, celui de midi tiède. Ciel bleu de sécheresse, lumière franche, ombres nettes des palmes.",
+   "rencontres": "Des bergers des deux clans et leurs chèvres, des bœufs de givre qui attendent à une porte, des chacals de midi qui tournent à l'autre. Mandla près de la borne, Nomvula à l'auge, le jeune Sipho sur la dune.",
+   "son": "Des clochettes de chèvres, une trompe de corne qui annonce la porte du jour, des chants de bergers d'un clan à l'autre, l'eau qui monte dans l'auge."
   },
   "4": {
    "titre": "La meute de midi",
-   "arrive": "La porte de midi s'est ouverte plusieurs fois de suite. Le village a bu l'eau bouillante, qui a guéri les forts et épuisé les autres. Les chacals de braise ont chassé les pillards, puis une jeune lionne a pris sa place à l'auge. La porte de l'aube est tombée. La meute a pris goût à l'enclos et regarde maintenant le bétail de la crête.",
-   "decor": "L'eau de l'auge fume et son niveau baisse à vue d'œil. Les pierres de l'enclos sont chaudes sous la main, le linteau de midi a bruni. Les gradins du haut sont secs et craquelés, ocre rouge ; ceux du bas tiennent encore, d'un vert roussi. La dune a avancé jusqu'aux premiers jardins. Ciel blanc de chaleur, air qui tremble, vent brûlant qui soulève le sable à midi.",
-   "rencontres": "Des chacals de braise qui courent dans l'enclos plus vite que l'œil, la lionne Langa à l'auge, des gens de midi fiers et fatigués. Nomvula, les mains bandées, écarte les bêtes de l'eau.",
+   "arrive": "La porte de midi s'est ouverte plusieurs jours de suite. Le village a bu l'eau chaude, qui a remis les forts debout et fatigué les autres. Les chacals de midi ont chassé les pillards, puis une jeune lionne a pris sa place à l'auge. La porte de l'aube est tombée. La meute a pris goût à l'enclos et regarde maintenant le bétail de la crête.",
+   "decor": "L'eau de l'auge fume et son niveau baisse à vue d'œil. Les pierres de l'enclos sont chaudes sous la main, le linteau de midi a bruni. Les terrasses du haut sont sèches et craquelées, ocre ; celles du bas tiennent encore, d'un vert roussi. La dune a avancé jusqu'aux premiers jardins. Ciel blanc de chaleur, air qui tremble, vent brûlant qui soulève à midi un sable couleur de cuivre.",
+   "rencontres": "Des chacals de midi qui courent dans l'enclos plus vite que l'œil, la lionne Langa à l'auge, des bergers du clan de midi fiers et fatigués. Nomvula, les mains bandées, écarte les bêtes de l'eau.",
    "son": "Des jappements brefs, le sifflement de l'eau qui bout, des tambours rapides du clan de midi."
   },
   "7": {
    "titre": "L'auge à sec",
-   "arrive": "On a laissé boire toute la meute, bien au-delà de trois bêtes. L'auge a bouilli jusqu'à la pierre, et la source s'est retirée. La meute s'est retournée contre la main qui tenait la clé, puis s'est répandue sur la crête. Plus personne n'ose voler Maulu. Il n'y a plus rien à voler, ni à boire, et les gens de midi restent par fierté.",
-   "decor": "La cuvette est un creux d'argile cuite, rouge brique, fendue en plaques ; l'auge vide s'est enfoncée de vingt mètres. Un liseré de sel blanc marque l'ancien niveau de l'eau. La dune a recouvert la porte de l'aube et la moitié des jardins ; il en sort des troncs bruns qui pleurent leur sève. Ciel blanc, soleil énorme, braises orange qui courent au sol dans un vent sec.",
-   "rencontres": "La Meute de midi au complet, chacals de braise menés par la lionne Langa, qui chasse tout ce qui bouge. Quelques gens de midi sur la dune. Aucun bœuf de givre : le dernier a fondu sur la crête.",
-   "son": "Le crépitement de la braise, les pierres qui éclatent, la meute qui passe, et plus aucun chant."
+   "arrive": "On a laissé boire toute la meute, bien au-delà du compte. L'auge a bouilli jusqu'à la pierre, et la source s'est retirée. La meute s'est retournée contre la main qui tenait la clé, puis s'est répandue sur la crête. Nul n'ose plus voler Maulu. Il n'y a plus rien à voler, ni à boire, et le clan de midi reste par fierté.",
+   "decor": "Un blanc de midi sur tout : ciel blanc, soleil d'aplomb, pas une ombre. La cuvette est un creux d'argile ocre, craquelée en plaques ; à la place de l'auge, un trou sec, profond de vingt mètres. Un liseré de sel blanc marque l'ancien niveau de l'eau. La dune de sable rouge, cuivrée sous cette lumière, a recouvert la porte de l'aube et la moitié des jardins ; il en sort des troncs bruns qui pleurent leur sève. Vent sec, air qui tremble.",
+   "rencontres": "La Meute de midi au complet, chacals menés par la lionne Langa, qui chasse tout ce qui bouge. Quelques bergers du clan de midi sur la dune. Aucun bœuf de givre : le troupeau de l'aube a repassé la crête.",
+   "son": "Le sable qui siffle sur l'argile, les pierres chaudes qui tintent, la meute qui passe, et aucun chant."
   }
  },
  "possession": {
-  "epreuve": "Prendre la clé de Mandla, ouvrir une porte, et mener trois bêtes à l'auge en faisant un compte juste : trois bouches, pas une de plus, en repérant la vache pleine ou le petit caché. Une bête qui a bu grâce à vous sans vous coûter votre part vous suit. Trois bêtes ainsi menées, et l'enclos vous reconnaît pour berger.",
-  "moins": "L'eau gèle en dalles qui prennent les sabots et les pieds : il faut les briser au bon moment. Le Quatrième se couche en travers de la porte de midi. On le vainc sur la glace, ou on l'apprivoise en lui cédant sa propre part d'eau, et l'on reste alors affaibli par la soif tant qu'il vit.",
-  "plus": "L'auge baisse à chaque bête et la meute va plus vite que l'œil. Il faut retenir les chacals à trois par ouverture, ou les affronter quand ils se retournent contre la clé. On apprivoise Langa en la laissant boire sa part à soi ; si on la repousse, toute la meute s'en souvient."
+  "epreuve": "Gagner la clé : Nomvula présente des bêtes, et le héros annonce le nombre de bouches, vache pleine et petit caché compris. S'il compte juste, Mandla lui remet la clé. Il ouvre alors une porte par jour et mène trois bêtes à l'auge sans perdre sa part. Une bête qui a bu grâce à lui le suit ; trois jours justes, et l'enclos le reconnaît pour berger.",
+  "moins": "L'eau gèle en dalles qui prennent les sabots et les pieds : il faut les briser au bon moment. Le Quatrième se couche en travers de la porte de midi. On le vainc sur la glace, ou on l'apprivoise en lui cédant sa propre part d'eau, et l'on reste alors affaibli par la soif tant qu'il n'est pas sorti par la porte de midi.",
+  "plus": "L'auge baisse à chaque bête et la meute va plus vite que l'œil. Il faut retenir les chacals au compte à chaque ouverture, ou les affronter quand ils se retournent contre la clé. On apprivoise Langa en la laissant boire sa part à soi ; si on la repousse, toute la meute s'en souvient."
  },
  "don": {
   "genre": "créature",
@@ -187,8 +187,8 @@
    "effet": "Une bête lente qui tient la place où on la pose et fige ce qui s'en approche. Là où elle boit, l'eau gèle pour tout le monde, vos alliés compris."
   },
   "plus": {
-   "nom": "Chacal de braise",
-   "effet": "Une bête vive qui mord avant qu'on la voie et chasse les pillards. Elle ne dure pas : elle s'éteint au soir, et brûle un peu de ce qu'elle protège."
+   "nom": "Chacal de midi",
+   "effet": "Une bête vive qui mord avant qu'on la voie et chasse les pillards. Elle ne dure pas : elle s'en va au soir, et roussit un peu de ce qu'elle protège."
   }
  },
  "quetes": [
@@ -196,31 +196,31 @@
    "t": "Le compte de l'aube",
    "palier": "0",
    "donneur": "nomvula",
-   "resume": "Nomvula présente trois bœufs de givre à la porte de l'aube et demande au héros de les compter avant d'ouvrir. L'un des trois est une vache pleine : elle marche plus lourdement et son souffle fait deux buées. Le héros doit la reconnaître, car la source comptera quatre bouches, et la quatrième boira sa part.",
+   "resume": "C'est l'épreuve de la clé. Nomvula présente trois bœufs de givre à la porte de l'aube, et le héros doit dire le nombre de bouches avant d'ouvrir. L'une des bêtes est une vache pleine : elle marche plus lourdement et son souffle fait deux buées. S'il ne la reconnaît pas, la source comptera quatre bouches, et la quatrième boira sa part.",
    "choix_moins": "Faire entrer la vache quand même et céder votre part : un veau naîtra à l'auge.",
-   "prix_moins": "L'aube gagne une bête née de la source. Vous avez soif jusqu'à la saison suivante.",
+   "prix_moins": "L'aube gagne une bête née de la source. Vous avez soif tant que ce veau n'a pas passé la porte de midi.",
    "choix_plus": "Refuser la vache, laisser l'aube fermée et ouvrir midi ce jour-là.",
-   "prix_plus": "Votre part est sauve. La vache met bas dehors, sans eau, et les gens de l'aube vous en veulent."
+   "prix_plus": "Votre part est sauve. La vache attend dehors jusqu'au soir, et le clan de l'aube vous en veut."
   },
   {
    "t": "La part du grand-père",
    "palier": "moins",
    "donneur": "sipho",
-   "resume": "Le jeune Sipho veut reprendre au Quatrième la part d'eau de son grand-père. La règle le permet : la part revient à la famille si le grand bœuf sort de l'enclos par la porte de midi, celle où il n'est jamais entré. Or il est couché en travers, et il ne se lève que pour suivre quelqu'un qui lui cède sa propre part.",
+   "resume": "Le jeune Sipho veut reprendre au Quatrième la part d'eau de son grand-père. Le linteau le permet : une part bue se rend par l'autre porte, et le grand bœuf, entré par l'aube, la rendra s'il sort par midi. Or il est couché en travers de cette porte, et il ne se lève que pour suivre quelqu'un qui lui cède sa propre part.",
    "choix_moins": "Laisser le grand bœuf où il est : il est né ici, et l'auge a besoin d'un gardien.",
    "prix_moins": "Sipho perd sa ration, cesse de vous parler, et part vers le sud avec ses bêtes.",
-   "choix_plus": "Céder votre part et mener le bœuf par la porte de midi : il fond et rend l'eau.",
-   "prix_plus": "La soif de la famille cesse. Le troupeau de l'aube perd son meneur et se disperse."
+   "choix_plus": "Céder votre part et mener le bœuf par la porte de midi : son givre tombe, il rend l'eau.",
+   "prix_plus": "La famille retrouve sa part à l'auge. Le troupeau de l'aube perd son meneur et se disperse."
   },
   {
    "t": "Retenir la meute",
    "palier": "plus",
    "donneur": "mandla",
-   "resume": "La meute de midi a pris goût à l'enclos et veut chasser le bétail des bergers de la nuit, au-delà de la crête. Mandla demande au héros de la tenir un midi entier entre les murs, avec la clé pour seul outil. L'obstacle : les chacals n'obéissent à personne, ils suivent Langa, et Langa suit celui qui lui a donné à boire.",
-   "choix_moins": "Refermer la porte de midi sur la meute et faire boire les bergers de la nuit.",
+   "resume": "La meute de midi a pris goût à l'enclos et veut chasser le bétail du clan de l'aube, au-delà de la crête. Mandla demande au héros de la tenir un midi entier entre les murs, avec la clé pour seul outil. L'obstacle : les chacals n'obéissent à personne, ils suivent Langa, et Langa suit celui qui lui a donné à boire.",
+   "choix_moins": "Refermer la porte de midi sur la meute et donner le jour suivant au troupeau de l'aube.",
    "prix_moins": "Le bétail de la crête est sauf. La meute gronde, et le clan de midi vous dit lâche.",
    "choix_plus": "Ouvrir et lâcher la meute sur la crête, comme elle le demande.",
-   "prix_plus": "Plus un pillard à dix lieues. Les bergers de la nuit perdent leur bétail et leur paix."
+   "prix_plus": "Plus un pillard à dix lieues. Le clan de l'aube perd son bétail et sa paix."
   }
  ]
 }

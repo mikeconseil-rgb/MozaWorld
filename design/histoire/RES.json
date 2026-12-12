@@ -105,7 +105,7 @@
    "nom": "L'Île du Bac",
    "relief": "Un îlot plat de quelques pas, qui monte et descend le long d'un câble d'agave entre le sol et les premières îles, puis un chapelet de six îlots étagés comme les marches d'un escalier sans rampe.",
    "denivele_m": 60,
-   "pourquoi": "Quand le lac est monté, il a fallu un chemin pour ceux qui étaient restés en bas. Tochpan et ses aïeux ont lesté une petite île et tendu le câble ; c'est la seule entrée de l'archipel.",
+   "pourquoi": "Quand les îles sont montées, il a fallu un chemin pour ceux qui étaient restés en bas. Tochpan et ses aïeux ont lesté une petite île et tendu le câble ; c'est la seule entrée de l'archipel.",
    "moins": "Le câble pourrit et le bac oscille comme un pendule ; les îlots-marches ont glissé vers le bas et s'entrechoquent, il faut sauter entre deux chocs.",
    "plus": "Des îlots neufs ont poussé de part et d'autre du câble jusqu'à faire une rampe continue. Le bac, inutile, reste amarré en haut et se couvre de pousses."
   },
@@ -150,12 +150,12 @@
    "titre": "Les premières galles",
    "arrive": "Les glaneurs ont réussi plusieurs pillages et semé la galle sur les basses îles. Des familles en mangent exprès pour garder les leurs éveillés. Les rangs neufs manquent déjà : les ponts se détendent et les îles ont perdu vingt mètres de hauteur.",
    "decor": "Nuages en lambeaux jaunâtres, lumière trouble d'avant l'orage. Premières galles brunes sur le vert des épis ; les cordes de fibre pendent mollement. La terre des îles s'émiette par en dessous et tombe en pluie fine sur le fond du lac. Les cascades des canaux se réduisent à des filets. Dans les paniers, les épis coupés continuent de mûrir.",
-   "rencontres": "Cultivateurs aux gestes saccadés qui rient en travaillant, pillards montés par le bac, anguilles des canaux échouées dans la vase et devenues mordantes.",
+   "rencontres": "Cultivateurs aux gestes saccadés qui rient en travaillant, pillards montés par le bac, anguilles sorties des canaux à sec, devenues mordantes.",
    "son": "Baguettes entaillées raclées à contretemps, rires brefs dans les rangs, et le frottement des îles qui se rapprochent."
   },
   "0": {
    "titre": "Le compte du soir",
-   "arrive": "Trois cents ans après la montée du lac, l'archipel vit de sa récolte de maïs bleu. Les vieux comptent, les rangs neufs tiennent la terre, et personne ne cherche les manquants. Mais l'Île-Mère entre dans sa saison de bourgeons et le compte est passé d'un rang par saison à un rang par semaine.",
+   "arrive": "Trois cents ans après la montée des îles, l'archipel vit de sa récolte de maïs bleu. Les vieux comptent, les rangs neufs tiennent la terre, et personne ne cherche les manquants. Mais l'Île-Mère entre dans sa saison de bourgeons et le compte est passé d'un rang par saison à un rang par semaine.",
    "decor": "Ciel clair, vent d'altitude. Jardins flottants vert de maïs et bleu de grain clair, étagés de soixante à cent quatre-vingt-dix mètres au-dessus d'un fond de lac sec. Temples à degrés de tuf rose, ponts de fibre d'agave, canaux suspendus qui débordent en cascades dans le vide. Sur l'île du nord, un rang dépasse les autres d'une tête.",
    "rencontres": "Cultivateurs lents et polis, vieux entailleurs assis au bout des rangs, colibris, hérons, anguilles des canaux. En bas, les glaneurs hagards ; sur le bac, le passeur.",
    "son": "Baguettes entaillées qu'on racle l'une sur l'autre, graines sèches aux chevilles des moissonneurs, vent, appels de hérons, et très bas, de loin en loin, le raclement de deux îles."
