@@ -17,6 +17,8 @@ public:
 	float Hauteur(float Xm, float Zm) const;
 
 	UPROPERTY() TArray<AMzZone*> Zones;
+	/** Zone dont on impose l'ambiance (captures automatiques vues de l'exterieur de la zone). */
+	UPROPERTY() AMzZone* ZoneAmbiance = nullptr;
 private:
 	UPROPERTY() class ADirectionalLight* Soleil;
 	UPROPERTY() class AExponentialHeightFog* Brume;

@@ -40,11 +40,12 @@ void AMzMarcheur::Tick(float Dt)
 			for (AMzZone* Zo : Mode->Zones) if (Zo->Id == IdZ)
 			{
 				if (FParse::Value(FCommandLine::Get(), TEXT("MzNiveau="), Niv)) Zo->FixerNiveau(Niv);
-				const bool bHaut = Vue != TEXT("sol"); const float Recul = bHaut ? 330.f : 70.f;
+				if (!Capture.IsEmpty()) Mode->ZoneAmbiance = Zo;
+				const bool bVueHaute = Vue != TEXT("sol"); const float Recul = bVueHaute ? 330.f : 70.f;
 				const FVector2D Ce = Zo->Centre(); const FVector Dir = FRotator(0, Cap, 0).Vector();
 				const float Xm = Ce.X - Dir.X * Recul, Zm = Ce.Y - Dir.Y * Recul;
-				Lacet = Cap; Tangage = bHaut ? -22.f : 4.f; bVol = bHaut; Altitude = 150;
-				SetActorLocation(FVector(Xm * 100.f, Zm * 100.f, (Mode->Hauteur(Xm, Zm) + (bHaut ? Altitude : 1.7f)) * 100.f));
+				Lacet = Cap; Tangage = bVueHaute ? -22.f : 4.f; bVol = bVueHaute; Altitude = 150;
+				SetActorLocation(FVector(Xm * 100.f, Zm * 100.f, (Mode->Hauteur(Xm, Zm) + (bVueHaute ? Altitude : 1.7f)) * 100.f));
 			}
 	}
 	if (!Capture.IsEmpty())
