@@ -56,7 +56,7 @@ La vapeur du volcan ronge les tablettes. La loi « nul ne courra » ne se lit pl
 
 ### 7. Le silence de Jia (il y a 199 ans)
 
-Un an plus tard, c'est la loi « nul n'élèvera la voix » qui s'efface. Jia, la meilleure chanteuse de la ville, prend l'outil. Elle grave la loi et ne chante plus jamais. Elle vit encore cinquante ans en parlant tout bas, et tout ce temps la croûte ne bouge pas. Depuis elle, une loi effacée est gravée par un volontaire, qui en devient le porteur pour toute sa vie.
+Un an plus tard, c'est la loi « nul n'élèvera la voix » qui s'efface. Jia, la meilleure chanteuse de la ville, prend l'outil. Elle grave la loi et ne chante plus jamais. Elle vit encore cinquante ans en parlant tout bas, et tout ce temps la croûte ne bouge pas. Depuis elle, une loi effacée est gravée par un volontaire, qui en devient le porteur pour toute sa vie. À la mort de Jia, un autre volontaire regrave la loi du silence, puis un autre, et ainsi de suite.
 
 ### 8. Les vingt lois de Duan (il y a 150 ans)
 
@@ -64,7 +64,7 @@ Le gouverneur Duan pense que plus il y a de lois, plus la croûte est épaisse. 
 
 ### 9. Les porteurs manquent (il y a 33 ans)
 
-Le vieux porteur de la loi du silence s'éteint. Pour la première fois, personne ne veut le remplacer. D'autres lois perdent ensuite leur porteur. La croûte se fend, et la lave rougit de nouveau dans les fentes, chaque année un peu plus près de la ville.
+Le vieux porteur de la loi du silence s'éteint. C'est le dernier d'une longue suite de volontaires qui l'ont reprise après Jia. Pour la première fois, personne ne veut le remplacer. D'autres lois perdent ensuite leur porteur. La croûte se fend, et la lave rougit de nouveau dans les fentes, chaque année un peu plus près de la ville.
 
 ### 10. La loi de Wei (il y a 9 ans)
 
@@ -104,9 +104,9 @@ Quatre personnes racontent l'histoire du puits. Elles sont d'accord sur tous les
 
 ## Les deux mystères et leur réponse
 
-**Qui est le gardien assis au fond du puits ?** C'est l'empereur lui-même. Le premier jour, il a voulu remonter. Dès les premières marches, la croûte s'est fendue. Il est redescendu, et il est resté. Celui qui tient son poste au fond du puits ne vieillit pas : il est donc toujours là, vivant et très fatigué. Il offre le sceau à qui veut le prendre, sans rien cacher. Celui qui reprend le sceau devient le porteur de la neuvième loi, et c'est lui qui reste au fond à sa place. Si personne ne le reprend et que l'empereur s'en va, la neuvième loi tombe.
+**Qui est le gardien assis au fond du puits ?** C'est l'empereur lui-même. Le premier jour, il a voulu remonter. Dès les premières marches, la croûte s'est fendue. Il est redescendu, et il est resté. La neuvième loi le retient à son poste, et elle l'empêche aussi de vieillir : c'est pourquoi il est toujours là, vivant. Mais il porte seul le fond du volcan depuis si longtemps qu'il est très fatigué. Il offre le sceau à qui veut le prendre, sans rien cacher. Celui qui reprend le sceau devient le porteur de la neuvième loi, et c'est lui qui reste au fond à sa place. Si personne ne le reprend et que l'empereur s'en va, la neuvième loi tombe.
 
-**Faut-il que toute la ville obéisse pour que la lave se tienne tranquille ?** Non. La lave ne regarde que les porteurs. L'employée au tampon le sait par ses registres : que les passants courent ou non, la croûte est la même. Les tampons et les inspecteurs n'ont jamais retenu une goutte de lave, et Lan est en prison pour rien. L'employée se tait, de peur de perdre sa place.
+**Faut-il que toute la ville obéisse pour que la lave se tienne tranquille ?** Non. La lave ne regarde que les porteurs. L'employée au tampon le sait par ses registres : que les passants courent ou non, la croûte est la même. Les tampons et les inspecteurs n'ont jamais retenu une goutte de lave, et Lan est en prison pour rien. La ville arrête encore des gens parce que les gouverneurs croient, depuis le début, que la lave regarde tout le monde, et que personne ne leur a jamais montré le contraire. L'employée se tait, de peur de perdre sa place.
 
 ## Le choix du héros
 

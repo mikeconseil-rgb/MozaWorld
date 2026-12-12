@@ -56,7 +56,7 @@ Une jeune tresseuse, Yolia, refuse qu'on laisse Nenetl dormir pour toujours. Ell
 
 ### 7. La nuit du grand vent (il y a 180 ans)
 
-Une tempête casse les ponts. L'île du temple part à la dérive avec son dormeur,. Un passeur, Cuali, lance un câble, l'enroule autour d'un pilier du temple et le tient toute la nuit, seul. Au matin, l'île est encore là, et le dormeur n'a rien su.
+Une tempête casse les ponts. L'île du temple part à la dérive avec son dormeur. Un passeur, Cuali, lance un câble, l'enroule autour d'un pilier du temple et le tient toute la nuit, seul. Au matin, l'île est encore là, et le dormeur n'a rien su.
 
 ### 8. Le réveil oublié (il y a 120 ans)
 
@@ -64,11 +64,11 @@ Un printemps, personne n'a envie de prendre le tour suivant. Les anciens disent 
 
 ### 9. L'homme qui ne dormait plus (il y a 35 ans)
 
-Une maladie touche le maïs des îles basses : des boules grises poussent sur les épis. On l'appelle la galle. Celui qui en mange ne peut plus dormir, et finit par perdre la tête. Un cultivateur, Zolin, en mange par erreur. Une nuit, il arrache un vieux rang de maïs et trouve dessous un homme endormi, plus jeune que lui. Sur la pierre, il lit le nom de son arrière-grand-père. Il le dit tout haut, et l'homme se réveille. Le soir même, l'île a baissé. L'homme se recouche de lui-même, et les anciens chassent Zolin en bas, sur le fond sec du lac.
+Une maladie touche le maïs des îles basses : des boules grises poussent sur les épis. On l'appelle la galle. Celui qui en mange ne peut plus dormir, et finit par perdre la tête. Un cultivateur, Zolin, en mange par erreur. Une nuit, il arrache un vieux rang de maïs et trouve dessous un homme endormi, plus jeune que lui. Sur la pierre, il lit le nom de son arrière-grand-père. Il le dit tout haut, et l'homme se réveille. Le soir même, l'île a baissé : son dormeur était debout, et plus personne ne la chauffait. L'homme se recouche de lui-même, et les anciens chassent Zolin en bas, sur le fond sec du lac.
 
 ### 10. Les bourgeons (il y a 1 an)
 
-L'Île-Mère se met à bourgeonner. Chaque matin, une bande de terre neuve pousse au flanc d'une île. Sans dormeur, le bourgeon s'émiette et entraîne l'île avec lui. Il faut donc un dormeur de plus chaque soir. Les anciens choisissent. Celui qu'ils désignent mange le grain clair et va se coucher sans peur. On ne le réveille pas.
+L'Île-Mère se met à bourgeonner. Chaque matin, une bande de terre neuve pousse au flanc d'une île. Sans dormeur, le bourgeon s'émiette et entraîne l'île avec lui. Il faut donc un dormeur de plus chaque soir. Les anciens choisissent. Celui qu'ils désignent mange le grain clair et va se coucher sans peur. On ne le réveille pas : depuis le réveil oublié, la règle des anciens est de ne plus réveiller personne.
 
 ## Aujourd'hui
 
@@ -106,7 +106,7 @@ Quatre personnes racontent l'histoire des jardins. Elles sont d'accord sur tous 
 
 **Pourquoi l'Île-Mère bourgeonne-t-elle, et où monte-t-elle ?** La plante fait ce que fait son espèce quand son lac est fini : elle monte jusqu'au grand vent d'en haut. Chaque bourgeon est une petite île, que ce vent emportera vers un autre lac. C'est ainsi que la plante se sème. Pour elle, un dormeur n'est qu'une pierre chaude. Quand elle aura assez monté, les bourgeons se détacheront, et le vent les emportera avec ceux qui dorment dessus.
 
-**Peut-on encore réveiller les dormeurs oubliés ?** Oui. Ils sont tous là, sous leur rang de maïs. Leurs noms sont toujours écrits sur les pierres : il suffit de gratter la mousse et de lire tout haut. Ils se lèvent en bonne santé, pas plus vieux qu'au soir où ils se sont couchés. Mais ils ne reconnaissent plus personne. Et pour chacun, il faut que quelqu'un se couche à sa place avant le soir, sinon l'île descend.
+**Peut-on encore réveiller les dormeurs oubliés ?** Oui. Ce n'est pas la plante qui l'interdit : c'est la règle des anciens, et le héros peut la changer. Ils sont tous là, sous leur rang de maïs. Leurs noms sont toujours écrits sur les pierres : il suffit de gratter la mousse et de lire tout haut. Ils se lèvent en bonne santé, pas plus vieux qu'au soir où ils se sont couchés. Mais ils ne reconnaissent plus personne. Et pour chacun, il faut qu'un volontaire se couche à sa place avant le soir, comme au temps du tour de sommeil, sinon l'île descend.
 
 ## Le choix du héros
 

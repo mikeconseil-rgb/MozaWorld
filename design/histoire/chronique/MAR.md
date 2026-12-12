@@ -32,7 +32,7 @@ Les années se comptent à rebours à partir d'aujourd'hui.
 
 ### 1. L'abbaye (il y a 500 ans)
 
-Des religieuses s'installent dans la haute vallée. Leur abbesse demande aux bergers si le glacier est dangereux. Ils répondent que non : il bouge à peine. C'est vrai. L'abbesse ne demande pas vers où il bouge, et on bâtit la cathédrale juste sur son chemin.
+Des religieux s'installent dans la haute vallée. Leur abbesse demande aux bergers si le glacier est dangereux. Ils répondent que non : il bouge à peine. C'est vrai. L'abbesse ne demande pas vers où il bouge, et on bâtit la cathédrale juste sur son chemin.
 
 ### 2. La cloche (il y a 470 ans)
 
@@ -40,7 +40,7 @@ On monte au clocher une grande cloche. Chaque matin, elle est couverte de givre,
 
 ### 3. La glace au portail (il y a 380 ans)
 
-Un hiver, le glacier touche le grand portail. Les religieuses parlent de partir. Un berger, Bastien, refuse. Avec ses fils, il ouvre à la hache une tranchée devant la cathédrale. L'hiver rend la glace, et il recommence l'été suivant. Ainsi naît le métier de tailleur de glace : on retire chaque été ce que l'hiver a rendu.
+Un hiver, le glacier touche le grand portail. Les religieux parlent de partir. Un berger, Bastien, refuse. Avec ses fils, il ouvre à la hache une tranchée devant la cathédrale. L'hiver rend la glace, et il recommence l'été suivant. Ainsi naît le métier de tailleur de glace : on retire chaque été ce que l'hiver a rendu.
 
 ### 4. Le treizième lot (il y a 350 ans)
 
@@ -60,7 +60,7 @@ Le glacier vieillit et se fend. De la brume monte des fentes chaque matin et cou
 
 ### 8. La paie s'arrête (il y a 21 ans)
 
-Corbin devient le chef des douze religieux. Cet été-là, l'argent du treizième lot ne va plus aux tailleurs : il descend dans la cave de la cathédrale. Les tailleurs demandent si leur argent est perdu. Corbin répond : « Pas une pièce n'est perdue. » C'est vrai. Ce n'est pas une promesse de payer. Les tailleurs continuent sans paie, et chaque année ils sont moins nombreux.
+Corbin devient le chef des douze religieux. Cet été-là, l'argent du treizième lot ne va plus aux tailleurs : il descend dans la cave de la cathédrale. Les tailleurs demandent si leur argent est perdu. Corbin répond : « Pas une pièce n'est perdue. » C'est vrai : tout l'argent dort dans la cave, sans qu'il en manque une pièce. Mais cela trompe, car Corbin ne dit pas qu'il le leur donnera un jour. Les tailleurs continuent sans paie, et chaque année ils sont moins nombreux.
 
 ### 9. La cloche perdue (il y a 19 ans)
 
@@ -72,7 +72,7 @@ La glace gagne. Elle monte maintenant jusqu'aux arcs de pierre qui soutiennent l
 
 ## Aujourd'hui
 
-La foire se tient toujours sur le parvis. Depuis peu, on y vote aussi les prix de toute la vallée, dans la même brume. Corbin répond vrai à toute question. Hildegonde vit en haut du clocher vide, seul endroit au-dessus de la brume. Odile, la cheffe des tailleurs, taille toujours sans paie. Frère Ansgar tenait les comptes des douze religieux, et ils l'ont chassé.
+La foire se tient toujours sur le parvis. Corbin répond vrai à toute question. Hildegonde vit en haut du clocher vide, seul endroit au-dessus de la brume. Odile, la cheffe des tailleurs, taille toujours sans paie. Frère Ansgar tenait les comptes des douze religieux, et ils l'ont chassé.
 
 Les dangers se voient. La glace monte le long des murs, et les derniers tailleurs partiront à la fin de l'hiver. La crevasse s'allonge chaque hiver vers le parvis, sous les pieds des marchands. Et sans cloche, rien ne guide plus ceux qui se perdent dans la brume.
 
@@ -106,6 +106,6 @@ Quatre personnes racontent l'histoire de Givrecloche. Elles sont d'accord sur to
 
 ## Le choix du héros
 
-**Vers la Brume (−7).** Personne ne pose la question. La cave reste fermée, les tailleurs s'en vont, la glace monte. Seule la pointe du clocher dépasse encore du blanc. On achète et on vote sans voir. La brume a sa bonté : le timide peut voter contre son seigneur sans être vu. Mais nul ne sait plus ce qu'il achète, et un jour les douze religieux partiront avec l'or pour bâtir ailleurs.
+**Vers la Brume (−7).** Personne ne pose la question. La cave reste fermée, les tailleurs s'en vont, la glace monte. Seule la pointe du clocher dépasse encore du blanc. On achète sans voir. La brume a sa bonté : le pauvre peut marchander sans que ses voisins voient ce qu'il emporte. Mais nul ne sait plus ce qu'il achète, et un jour les douze religieux partiront avec l'or pour bâtir ailleurs.
 
-**Vers la Clarté (+7).** La question est posée devant tous, et Corbin répond. La cave est vidée au grand jour, les tailleurs sont payés, la cloche remonte. La cathédrale se dresse entière sous un ciel bleu dur. Mais chaque achat, chaque vote et chaque dette est affiché avec un nom. Les douze religieux disent tout, même ce qui blesse, et les amitiés ne tiennent pas longtemps. Et comme on leur fait confiance, ils gagnent encore plus qu'avant.
+**Vers la Clarté (+7).** La question est posée devant tous, et Corbin répond. La cave est vidée au grand jour, les tailleurs sont payés, la cloche remonte. La cathédrale se dresse entière sous un ciel bleu dur. Mais chaque achat et chaque dette est affiché avec un nom. Les douze religieux disent tout, même ce qui blesse, et les amitiés ne tiennent pas longtemps. Pourtant, comme chacun sait maintenant qu'ils ne cachent rien, les acheteurs de toute la vallée viennent chez eux plutôt qu'ailleurs, et ils gagnent encore plus qu'avant.
