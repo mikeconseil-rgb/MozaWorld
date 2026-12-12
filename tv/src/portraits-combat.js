@@ -46,7 +46,7 @@ const st=document.createElement('style');st.textContent=`
 const ANIM=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const SANS=s=>s.normalize('NFC');
 function cle(u){if(typeof tacImgDe==='function')return tacImgDe(u);if(u.hero)return'heros';if(u.garde)return'garde';return'bete'}
-function peindre(u){const e=u&&u.el;if(!e||e.dataset.mzp||window.TAC_ON)return;const p=e.querySelector('.por');if(!p)return;
+function peindre(u){const e=u&&u.el;if(!e||e.dataset.mzp)return;const p=e.querySelector('.por');if(!p)return;
   e.dataset.mzp=1;const k=cle(u);
   const ami=CB&&CB.allies&&CB.allies.indexOf(u)>=0||u.hero||u.garde||u.bete;
   const im=new Image();im.decoding='async';im.alt='';
