@@ -83,9 +83,9 @@ def mont(t,s):
   fr=vign(kb(rapides[i][0],u,1.0,1.1,-0.2,0),0.4); fr=etiquette(fr,rapides[i][1],1)
   return Image.blend(NOIR,fr,fondu(s,6,0.3))
 P(6,mont)
-# 6 exploration / combat
+# 6 exploration / lutrin (le combat de cartes est sorti du jeu le 27 nov.)
 P(4.5,lambda t,s:Image.blend(NOIR,texte(bas(kb('interface',t,1.0,1.06),300,0.85),[('Prenez chaque zone, une à une',TIT(68),IV)],ease((s-0.5)/0.6),y=960),fondu(s,4.5)))
-P(5,lambda t,s:Image.blend(NOIR,texte(bas(kb('combat',t,1.0,1.06,0,-0.3),300,0.9),[('Combattez avec les cartes de vos conquêtes',TIT(64),IV)],ease((s-0.5)/0.6),y=965),fondu(s,5)))
+P(5,lambda t,s:Image.blend(NOIR,texte(bas(kb('lutrin',t,1.0,1.06,0,-0.3),300,0.9),[('Menez votre faction sur le lutrin, tuile après tuile',TIT(64),IV)],ease((s-0.5)/0.6),y=965),fondu(s,5)))
 # 7 fin
 def fin(t,s):
   fr=Image.blend(NOIR,vign(kb('DON045_p7',t,1.1,1.0),0.2),0.32)
