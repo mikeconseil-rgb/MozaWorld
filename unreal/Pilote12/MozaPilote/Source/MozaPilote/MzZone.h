@@ -52,4 +52,11 @@ private:
 	TArray<int32> Grille;   // indice de sommet par pixel, -1 hors zone
 	TArray<int32> Pixels;   // pixel par sommet
 	float NiveauConstruit = 1000;
+	// maillage fin : Sub points par pixel de relief, bord projete sur le polygone
+	int32 Sub = 1, NF = 0;
+	float PasF = 2.5f;
+	TArray<FVector2D> PosXY;   // position (m) par sommet
+	TArray<uint8> Anneau;      // 1 = sommet de bord, pose sur le polygone a hauteur 0
+	TArray<float> BordFin, MicroA, MicroB, HB, HF;
+	FVector2D PlusProche(const FVector2D& P, float& Dist) const;
 };
