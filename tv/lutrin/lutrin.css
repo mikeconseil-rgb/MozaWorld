@@ -426,3 +426,4 @@ svg.pres ~ #vif .bat-reserve{display:inline}
 .creatures li small{display:block;color:var(--encre-douce);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .creatures li.plus{display:block;color:var(--encre-douce);font-size:12.5px}
 @media (orientation:landscape) and (max-height:500px){#fiche:has(.creatures) .etat{display:none}}
+.monde-nom.petit{fill:#e6d5b0}
