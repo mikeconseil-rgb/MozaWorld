@@ -414,3 +414,15 @@ svg.loin ~ #vif .monde{display:inline}
 .monde-nom{fill:#fff3d2;text-anchor:middle;font-family:var(--texte,inherit);stroke:#140a04;paint-order:stroke;stroke-linejoin:round}
 .monde-front{stroke:#fff6d8}
 @media (orientation:portrait){.loin-vue .choix{display:none}}
+
+/* 12 déc. (vue rapprochée : détail de la tuile) */
+.bete-force{fill:#22272b;stroke:#eef4f8;stroke-width:1.2}.bete-force.arme{fill:#b78431;stroke:#fff3d2}
+.bete-force-txt{fill:#fff;text-anchor:middle;font-weight:700;font-family:var(--texte,inherit);pointer-events:none}
+.bat-reserve{display:none;fill:#fff3d2;stroke:#140a04;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;font-family:var(--texte,inherit);font-weight:600;pointer-events:none}
+svg.pres ~ #vif .bat-reserve{display:inline}
+.creatures{list-style:none;margin:2px 0 0;padding:7px 10px;border-radius:10px;border:1px solid #6a4a22;background:#1a0f07e6;font-size:14px;line-height:1.25;color:#f3e3c0}
+.creatures li{display:grid;grid-template-columns:14px minmax(0,1fr);column-gap:6px;align-items:start;padding:2px 0}
+.creatures li i{width:10px;height:10px;border-radius:50%;margin-top:4px;box-shadow:0 0 0 1px #000a}
+.creatures li small{display:block;color:var(--encre-douce);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.creatures li.plus{display:block;color:var(--encre-douce);font-size:12.5px}
+@media (orientation:landscape) and (max-height:500px){#fiche:has(.creatures) .etat{display:none}}
