@@ -161,7 +161,7 @@ drawMini=function(T){if(!cv)return;const mc=cv.getContext('2d'),dt=Math.min(.2,M
 
 /* ================= 2. Carte du monde ================= */
 const ov=document.createElement('div');ov.id='mz-monde';ov.innerHTML=`<canvas></canvas>
-<div class="tete"><div class="sur">MozaWorld</div><div class="t">Carte du monde</div></div>
+<div class="tete"><div class="sur">Les Royaumes Mosaïque</div><div class="t">Carte du monde</div></div>
 <div class="fiche cadre"></div>
 <div class="leg cadre"><div class="lg2"></div></div>
 <div class="cmd cadre"></div>`;document.body.appendChild(ov);

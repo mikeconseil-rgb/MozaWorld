@@ -1,4 +1,4 @@
-# MozaWorld
+# Les Royaumes Mosaïque (dépôt MozaWorld)
 
 Jeu en monde ouvert. La version jouée aujourd'hui est une page web, à la manette dans Edge sur Xbox Series S ; la version finale est visée sur PC avec Unreal Engine 5 (RTX 2070, souris et clavier).
 

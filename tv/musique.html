@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Juke-box MozaWorld</title>
+<title>Juke-box des Royaumes Mosaïque</title>
 <style>
 :root{--fond:#0d0c0f;--texte:#efe7d6;--or:#e8c77f;--carte:#1a171d;--ligne:#3a3340}
 body{margin:0;background:var(--fond);color:var(--texte);font:18px/1.45 Georgia,serif}
@@ -11,7 +11,7 @@ button:focus,button.on{outline:2px solid var(--or)}button small{display:block;op
 .niv{display:flex;align-items:center;gap:12px;margin:18px 0}input[type=range]{flex:1;accent-color:var(--or)}
 #lv{font-size:28px;color:var(--or);min-width:2.5em;text-align:center}#air{min-height:3em}
 </style></head><body><main>
-<h1>Juke-box MozaWorld</h1>
+<h1>Juke-box des Royaumes Mosaïque</h1>
 <p class="n">Choisis une zone, puis fais glisser le niveau de −7 à +7 : au niveau 0 on n'entend que l'air, chaque palier ajoute une couche. À la manette : flèches pour choisir, A pour jouer, gâchettes LB / RB pour le niveau.</p>
 <div class="niv"><button id="moins">−</button><input id="r" type="range" min="-7" max="7" step="1" value="0"><button id="plus">+</button><span id="lv">0</span></div>
 <div id="air">Appuie sur une zone pour lancer la musique.</div>
