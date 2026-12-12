@@ -21,6 +21,15 @@ La revue du dimanche est retirée (12 déc. 2026, « 5a »). Les lignes sur les 
 
 
 
+## 12 décembre 2026 (ménage du code, 2.58)
+
+| Sujet | Décision | Statut | Remplace |
+|---|---|---|---|
+| Ménage du code | « Mets à jour le code pour ne garder que ce qui est toujours requis ». Retirés du dépôt (rien n'est perdu, tout est dans l'historique git) : le combat de cartes et tout ce qui va avec (moteur, Plateau à trois voies, champ en mosaïque de l'Arène, pages `arene.html` et `arene-pixel.html`, paquet, Grimoire, mana en combat, routes et atouts, Duel d'arguments, habillage et images des cartes, bestiaire et portraits de combat), la vieille page `artifact.html` de la télé et les fichiers de l'APK rangés dans `archives/tele-android/`. La page jouée passe de 6,3 Mo à 2,2 Mo. | en vigueur | combat de cartes encore dans le code (27 nov.) |
+| Exploration sans combat | Carte de décision, « Promenade sans combat » : une zone s'active à sa Pierre sans gardiens à battre ; plus de rencontres en chemin ; l'Assemblée passe le Chantier ; les étapes de quête qui étaient des combats se racontent (« Faire face ») ; les prix des scènes ne retirent plus ni mana, ni PV, ni carte (ils restent racontés) ; le sceau des zones hors départ ne demande plus un paquet de 15 cartes. Les épreuves d'adresse, les blessures et la mort restent. | en vigueur | activation par combat de cartes (17 nov.), Duel d'arguments (17 nov.) |
+| Gameplay du monde en sommeil | Hordes, domaines, rivaux, tours, Comptoir, Donjons aménagés, caravanes, lois, pacte, siège et pouvoirs des Assemblées : code rangé dans `tv/sommeil/` (avec leurs tests), hors de la page ; les points d'accroche gardés dans `main.js` (appels protégés par `typeof`) permettront de les rebrancher. Les tests de nuit (`tests-monde.yml`) sont retirés. | en vigueur (en sommeil) | gameplay chargé mais pas développé (12 déc., « 2a ») |
+| Test de fumée | Il ne joue plus un combat : il vérifie que la page démarre, qu'une épreuve fait changer une zone de palier, qu'une zone sauvage propose de s'activer, que le menu et le lutrin se chargent sans erreur. | en vigueur | test du combat (2.21) |
+
 ## 6 décembre 2026 (musique)
 
 | Sujet | Décision | Statut | Remplace |

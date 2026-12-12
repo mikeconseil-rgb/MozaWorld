@@ -4,7 +4,7 @@
 
    Monde   : stick gauche = marcher dans la direction poussée (vitesse selon l'inclinaison), stick droit = caméra,
              gâchette droite (RT) ou clic du stick = courir, A = sauter / agir, X = marche automatique,
-             Y = paquet de combat, B ou Menu (≡) = menu, Vue (⧉) = carte du monde (minicarte.js), LB = zoom de la minicarte.
+             B ou Menu (≡) = menu, Vue (⧉) = carte du monde (minicarte.js), LB = zoom de la minicarte.
    Combat  : stick, croix ou LB / RB = choisir la carte ou la cible, A = jouer, X = fin du tour, B = annuler / pause.
    Menus   : stick ou croix, A = valider, B = retour. Épreuves : stick ou croix, A = OK. */
 
@@ -16,15 +16,8 @@ function padInactif(){if(!PAD.on)return;PAD.on=false;document.body.classList.rem
 
 /* ---------- Boutons ---------- */
 function padBouton(n){if(AX&&AX.state==='suspended')AX.resume();
-  if(mode==='combat'&&CB){const C=CB;
-    if(n==='x'){if(!C.busy&&!C.sel&&!C.pl&&!C.man){C.f=C.main.length;cbInput('ok',false)}return}
-    if(n==='y'){if(C.tac){cbInput('y',false);return}if(!C.busy&&!C.sel&&!C.pl&&!C.man&&C.cases&&typeof debutManoeuvre==='function')debutManoeuvre();return}
-    if(n==='lb'||n==='rb'){cbInput(n==='lb'?'left':'right',false);return}
-    if(n==='a'){cbInput('ok',false);return}
-    if(n==='b'||n==='start'){cbInput('back',false);return}return}
   if(mode==='monde'){
     if(n==='x'){P.auto=P.auto?0:1;return}
-    if(n==='y'){mode='menu';document.body.classList.add('jeu-ouvert');openCombatPaquet();return}
     if(n==='select'){mode='menu';document.body.classList.add('jeu-ouvert');openVoyage();return}
     if(n==='start'){P.auto=0;openMenu();return}}
   if(n==='a')act('ok',false);

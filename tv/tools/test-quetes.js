@@ -1,5 +1,5 @@
 /* Test des quêtes de Kobor (22 nov.) : pour chaque palier de −7 à +7, parcourt l'arbre de la quête par toutes ses réponses
-   (au hasard, plusieurs passes), joue les lieux et les combats (gagnés d'office), prend chaque choix final et vérifie
+   (au hasard, plusieurs passes), joue les lieux et les étapes racontées (12 déc. 2026 : plus de combat de cartes), prend chaque choix final et vérifie
    que la zone passe au palier annoncé, sans erreur JavaScript. Usage : node tv/tools/test-quetes.js */
 const path=require('path'),fs=require('fs');const {chromium}=require('playwright');
 const racine=path.resolve(__dirname,'..');
@@ -22,9 +22,8 @@ for(const [lv,fin,de,der] of cas){
     for(let pas=0;pas<14;pas++){const et=MZquetes.etape(Z);if(!et)return{err:'pas de nœud'};chemin.push(MZquetes.etat(Z).n);
       if(et.lieu){MZquetes.lieuAtteint(Z,et)}else{const f=MZquetes.FIG.find(f=>f.id===et.qui);if(!f.g.visible)return{err:et.qui+' absent mais attendu',chemin};toMonde();MZquetes.parler(f)}
       if(et.final){if(et.fin.length<=fin)return{vers:null,lv:null,chemin,saut:1};const o=UI.opts[fin];if(!o||o.off){if(et.fin.length<=fin)return{vers:null,lv:null,chemin,saut:1};return{err:'choix final indisponible',chemin}};const vers=et.fin[fin].vers;o.go();await attendre(50);
-        if(MZ.mode==='menu'&&UI.opts[0]&&/Combattre/.test(UI.opts[0].l))UI.opts[0].go();await attendre(300);
-        if(MZ.CB){finCombat(true)}await attendre(100);return{vers,lv:MZ.S.lv.DON045,chemin}}
-      if(et.combat){UI.opts[0].go();await attendre(300);if(!MZ.CB||MZ.CB.kind!=='quete')return{err:'combat non lancé',chemin};finCombat(true);await attendre(50);UI.opts[0].go();continue}
+        if(MZ.mode==='menu'&&UI.opts[0]&&/Tenir parole/.test(UI.opts[0].l))UI.opts[0].go();await attendre(400);return{vers,lv:MZ.S.lv.DON045,chemin}}
+      if(et.combat){const n0=MZquetes.etat(Z).n;if(!/Faire face/.test(UI.opts[0].l))return{err:'étape racontée sans « Faire face »',chemin};UI.opts[0].go();await attendre(50);if(MZquetes.etat(Z).n===n0)return{err:'« Faire face » ne fait pas avancer',chemin};if(MZ.mode==='menu'&&UI.opts[0]&&/Continuer/.test(UI.opts[0].l))UI.opts[0].go();continue}
       const n=UI.opts.length;UI.opts[Math.floor(Math.random()*n)].go();await attendre(30)}
     return{err:'arbre sans fin',chemin}},[lv,fin,de,der]);
   await p.waitForTimeout(200);await p.evaluate(()=>{if(typeof mue!=='undefined'&&mue){mue.t=99}});await p.waitForTimeout(300);await p.evaluate(()=>{try{toMonde()}catch(e){}});

@@ -6,12 +6,12 @@ Le monde est découpé en zones selon une mosaïque géométrique **girih**. Cha
 
 Le joueur commence faible, prend possession des zones une à une et tire ses pouvoirs (ressources, pouvoirs, créatures) des zones qu'il contrôle. À la mort, on perd tout et on recommence.
 
-## État (12 décembre 2026, version 2.57)
+## État (12 décembre 2026, version 2.58)
 
 - **Le cœur du jeu : le lutrin** (`tv/lutrin.html`, https://mikeconseil-rgb.github.io/MozaWorld/tv/lutrin.html ). On mène une faction et on gère ses tuiles sur un plateau en mosaïque : Antres, Donjons, bêtes, liens de soutien, synergies. Pensé d'abord pour le téléphone au doigt, manette en bonus. Les règles s'écrivent une à une avec l'utilisateur.
-- **L'exploration** : on se promène à pied dans les zones. Une nouvelle partie tire un monde en rosace (cinq royaumes en fleurs, remparts dessinés) ou reprend la carte classique de 925 zones, toutes écrites. Le monde se charge par régions.
-- **Sorti du jeu le 27 novembre** : le combat de cartes et les cartes. Leur code est encore dans `tv/` mais n'est plus développé ; l'Arène de combat vit dans le dépôt `mozaarene`.
-- **En sommeil depuis le 12 décembre** : l'ancien gameplay du monde (hordes, domaines, maisons rivales, tours de guet, Comptoir, caravanes, lois des Assemblées, pacte, siège final, blessures et mort). Encore dans le jeu d'exploration, sans développement.
+- **L'exploration** : une promenade à pied dans les zones, sans combat (2.58) ; les Pierres d'éveil s'activent d'un geste et les épreuves font bondir les zones de palier en palier. Une nouvelle partie tire un monde en rosace (cinq royaumes en fleurs, remparts dessinés) ou reprend la carte classique de 925 zones, toutes écrites. Le monde se charge par régions.
+- **Sorti du jeu le 27 novembre** : le combat de cartes et les cartes. Leur code est retiré le 12 décembre (2.58, il reste dans l'historique git) ; l'Arène de combat vit dans le dépôt `mozaarene`.
+- **En sommeil depuis le 12 décembre** : l'ancien gameplay du monde (hordes, domaines, maisons rivales, tours de guet, Comptoir, caravanes, lois des Assemblées, pacte, siège final). Son code est rangé dans `tv/sommeil/`, hors de la page jouée. Les blessures et la mort restent (épreuves ratées).
 - **En cours** : peintures des zones (un lot chaque soir, pas encore branchées dans le jeu), pilote Unreal Engine 5 de douze zones.
 
 - **Moteur visé pour le jeu final :** Unreal Engine 5 (choisi le 10 novembre). Un pilote de douze zones a été lancé le 12 décembre.

@@ -1,12 +1,16 @@
-/* Test de fumée : la page démarre, une partie se lance, un combat s'ouvre et un tour se joue, sans erreur JavaScript.
+/* Test de fumée : la page démarre, une partie se lance, une zone s'active et une épreuve se gagne, le menu s'ouvre,
+   le lutrin se charge, sans erreur JavaScript.
+   12 déc. 2026 : le combat de cartes est sorti du jeu ; le test passe maintenant par l'activation d'une zone et une épreuve.
    Usage : node tv/tools/test-fumee.js   (depuis la racine du dépôt ; Playwright et Chromium doivent être installés)
    Three.js est servi depuis tv/android/assets/three.min.js, pour ne pas dépendre du réseau. */
 const path=require('path'),fs=require('fs');
 const {chromium}=require('playwright');
-const racine=path.resolve(__dirname,'..'),page0='file://'+path.join(racine,'index.html');
+const racine=path.resolve(__dirname,'..'),url=f=>'file://'+path.join(racine,f);
 const three=fs.readFileSync(path.join(racine,'android','assets','three.min.js'));
 const etapes=[];let echec=null;
 const ok=(nom,cond,detail)=>{etapes.push((cond?'OK    ':'ÉCHEC ')+nom+(detail?' : '+detail:''));if(!cond&&!echec)echec=nom};
+/* le fichier de l'orchestre ne se lit pas en file:// (il se lit sur GitHub Pages) : cette erreur-là n'est pas un défaut de la page */
+const bruit=t=>/orchestre\.bin|URL scheme "file"|net::ERR|Failed to load resource/.test(t);
 (async()=>{
   /* 1. la page publiée doit être l'assemblage exact des sources (sinon : oubli de « sh tv/build.sh ») */
   const build=fs.readFileSync(path.join(racine,'build.sh'),'utf8'),m=build.match(/cat (src\/carte\.js[^\n]*)/);
@@ -14,11 +18,11 @@ const ok=(nom,cond,detail)=>{etapes.push((cond?'OK    ':'ÉCHEC ')+nom+(detail?'
     const manque=m[1].trim().split(/\s+/).filter(f=>html.indexOf(fs.readFileSync(path.join(racine,f),'utf8').trim().slice(0,400))<0);
     ok('index.html à jour avec src/',manque.length===0,manque.length?'à reconstruire, différent de '+manque.join(', '):'')}
   const nav=await chromium.launch({args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-  const p=await nav.newPage({viewport:{width:1280,height:720}});
-  const erreurs=[];p.on('pageerror',e=>erreurs.push(String(e.message||e)));
-  await p.route('**/three.min.js',r=>r.fulfill({body:three,contentType:'application/javascript'}));
-  await p.route(/^https?:\/\/(?!.*three\.min\.js)/,r=>r.abort());
-  await p.goto(page0);
+  const ouvrir=async f=>{const p=await nav.newPage({viewport:{width:1280,height:720}});const err=[];
+    p.on('pageerror',e=>err.push(String(e.message||e)));p.on('console',c=>{if(c.type()==='error'&&!bruit(c.text()))err.push('console : '+c.text())});
+    await p.route('**/three.min.js',r=>r.fulfill({body:three,contentType:'application/javascript'}));
+    await p.route(/^https?:\/\/(?!.*three\.min\.js)/,r=>r.abort());await p.goto(url(f));return{p,err}};
+  const {p,err}=await ouvrir('index.html');
   /* 2. la page démarre */
   const pret=await p.waitForFunction(()=>window.MZ&&typeof window.MZ.start==='function',null,{timeout:30000}).then(()=>true,()=>false);
   ok('la page démarre (window.MZ existe)',pret);
@@ -27,22 +31,39 @@ const ok=(nom,cond,detail)=>{etapes.push((cond?'OK    ':'ÉCHEC ')+nom+(detail?'
     await p.evaluate(()=>window.MZ.start());await p.waitForTimeout(1500);
     const zones=await p.evaluate(()=>window.MZ.ZN.length);
     ok('une partie se lance',zones>=5,zones+' zones');
-    /* 4. un combat s'ouvre dans la première zone */
-    const id=await p.evaluate(()=>{const z=window.MZ.ZN[0].id;window.MZ.combat(z,'renc');return z});await p.waitForTimeout(1200);
-    const c=await p.evaluate(()=>window.MZ.CB?{main:window.MZ.CB.main.length,ennemis:window.MZ.CB.foes?window.MZ.CB.foes.length:-1,tour:window.MZ.CB.tour}:null);
-    ok('un combat s\'ouvre ('+id+')',!!c&&c.main>0,c?JSON.stringify(c):'pas de combat');
-    /* 5. on joue : valider la carte choisie, puis finir le tour (↓ puis Entrée), trois fois */
-    if(c){for(let i=0;i<3&&await p.evaluate(()=>!!window.MZ.CB);i++){
-        await p.keyboard.press('Enter');await p.waitForTimeout(500);await p.keyboard.press('Enter');await p.waitForTimeout(500);
-        await p.keyboard.press('ArrowDown');await p.waitForTimeout(200);await p.keyboard.press('Enter');await p.waitForTimeout(2500)}
-      /* 2.21 : le dernier tour fini peut encore se jouer (ennemis, garde qui cède) : on attend la fin du tour ennemi, 10 s au plus */
-      await p.waitForFunction(t=>!window.MZ.CB||window.MZ.CB.tour>t||!window.MZ.CB.busy,c.tour,{timeout:10000}).catch(()=>{});
-      const fin=await p.evaluate(()=>window.MZ.CB?window.MZ.CB.tour:'combat terminé');
-      ok('le combat avance',fin==='combat terminé'||fin>c.tour,'tour '+c.tour+' → '+fin)}
+    /* 4. devant la Pierre d'une zone de départ, OK ouvre son menu ; une épreuve se lance et se gagne, la zone monte d'un palier */
+    const z=await p.evaluate(()=>{const Z=MZ.ZN.find(z=>MZ.S.act[z.id]&&MZ.S.own[z.id]&&(z.mod||z.id)!=='RES'&&!z.logique);if(!Z)return null;MZ.tp(Z.id);return{id:Z.id,lv:MZ.S.lv[Z.id]}});
+    ok('une zone de départ est à vous',!!z,z?z.id+' au palier '+z.lv:'aucune');
+    if(z){await p.waitForTimeout(600);await p.keyboard.press('Enter');await p.waitForTimeout(600);
+      const opts=await p.evaluate(()=>[...document.querySelectorAll('#menu-choix .opt')].map(o=>o.innerText.replace(/\n/g,' ')));
+      ok('la Pierre d\'éveil répond',opts.length>0,opts.slice(0,2).join(' | '));
+      /* premier choix actif qui fait bouger la zone (palier, scène ou quête) */
+      const i=await p.evaluate(()=>[...document.querySelectorAll('#menu-choix .opt')].findIndex(o=>!o.classList.contains('off')&&/^[▲▼]/.test(o.innerText.trim())));
+      if(i>=0){await p.evaluate(i=>{UI.f=i;uiDraw()},i);await p.keyboard.press('Enter');await p.waitForTimeout(800);
+        const md=await p.evaluate(()=>MZ.mode);
+        if(md==='epreuve'){await p.evaluate(()=>MZ.win());await p.waitForTimeout(600)}
+        const lv=await p.evaluate(id=>MZ.S.lv[id],z.id);
+        ok('la zone change de palier',lv!==z.lv,'mode '+md+', palier '+z.lv+' → '+lv)}
+      else etapes.push('INFO  aucun palier ouvert ici (quête en cours ?)')}
+    /* 5. une zone voisine s'active sans combat */
+    const a=await p.evaluate(()=>{const Z=MZ.ZN.find(z=>!MZ.S.act[z.id]&&!z.logique&&!(z.d&&(z.d.ombre||z.d.pret===false)));if(!Z)return null;
+      return Z.id});
+    if(a){/* fin de la mue : son menu s'ouvre, « Continuer » ramène au monde */
+      for(let k=0;k<40&&await p.evaluate(()=>MZ.mode!=='monde');k++){await p.keyboard.press('Enter');await p.waitForTimeout(500)}
+      const avant=await p.evaluate(()=>MZ.mode);await p.evaluate(id=>MZ.tp(id),a);await p.waitForTimeout(800);
+      etapes.push('INFO  zone sauvage visée : '+a+' (mode avant : '+avant+', après : '+await p.evaluate(()=>MZ.mode)+')');
+      await p.keyboard.press('Enter');await p.waitForTimeout(600);
+      const t=await p.evaluate(()=>[...document.querySelectorAll('#menu-choix .opt')].map(o=>o.innerText.replace(/\n/g,' ')).join(' | '));
+      ok('la Pierre d\'une zone sauvage propose de l\'activer ou dit qu\'elle est scellée',/Activer la zone|scellée/.test(t),t.slice(0,120))}
     /* 6. le menu s'ouvre */
-    await p.keyboard.press('Escape');await p.waitForTimeout(400);
+    await p.keyboard.press('Escape');await p.waitForTimeout(300);await p.keyboard.press('Escape');await p.waitForTimeout(400);
     ok('la page répond encore',await p.evaluate(()=>typeof window.MZ.mode==='string'))}
-  ok('aucune erreur JavaScript',erreurs.length===0,erreurs.slice(0,3).join(' | '));
+  ok('aucune erreur JavaScript dans le jeu',err.length===0,err.slice(0,3).join(' | '));
+  /* 7. le lutrin se charge */
+  const L=await ouvrir('lutrin.html');await L.p.waitForTimeout(3000);
+  const tl=await L.p.evaluate(()=>document.title);
+  ok('le lutrin se charge',/lutrin/i.test(tl),tl);
+  ok('aucune erreur JavaScript dans le lutrin',L.err.length===0,L.err.slice(0,3).join(' | '));
   await nav.close();
   console.log(etapes.join('\n'));
   if(echec){console.error('\nTest de fumée : ÉCHEC ('+echec+')');process.exit(1)}

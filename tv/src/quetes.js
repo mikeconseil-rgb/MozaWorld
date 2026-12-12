@@ -50,7 +50,7 @@ function nomPnj(Z,id){const p=Q(Z).pnj[id];return p?p.nom:id}
 function consigne(Z,et){if(!et)return'';const p=pnjEtape(et);
   if(et.lieu)return'Aller '+(Q(Z).lieux&&Q(Z).lieux[et.lieu]||'au lieu indiqué');
   if(et.final)return'Trancher : parler à '+nomPnj(Z,p);
-  if(et.combat)return'Combattre : parler à '+nomPnj(Z,p);
+  if(et.combat)return'Faire face : parler à '+nomPnj(Z,p);
   return'Parler à '+nomPnj(Z,p)}
 
 /* ---------- les PNJ dans le monde ---------- */
@@ -98,22 +98,23 @@ function parler(f){const Z=f.Z,D=Q(Z),p=D.pnj[f.id],lv=lvDe(Z);ouvrir();
   if(!S.act[Z.id]){ui('menu',{sur,t:p.nom,corps:para(p.dit[BANDE(lv)]||p.dit.z)+`<p class="petit">${esc(D.avant||'Prenez d\'abord la Pierre d\'éveil de la zone : on ne confie rien à un inconnu.')}</p>`,back:toMonde,opts:[{l:'Partir',ic:'◆',go:toMonde}]});return}
   const q=queteDe(Z),et=etape(Z),pa=typeof paroleEnCours==='function'?paroleEnCours(Z):null;
   const moi=et&&pnjEtape(et)===f.id&&!et.lieu;
-  if(pa&&moi&&et.final){ /* parole donnée, combat perdu : on le retente sans rechoisir */
+  if(pa&&moi&&et.final){ /* parole donnée, pas encore tenue */
     ui('menu',{sur,t:p.nom,corps:`<p>Vous avez donné votre parole : « ${esc(pa.l)} ». Il reste à la tenir.</p>`,back:toMonde,
       opts:[{l:'Tenir parole',ic:'▲',cls:pa.vers>lv?'p':'m',go:()=>lancerFin(Z,pa)},{l:'Plus tard',ic:'◆',go:toMonde}]});return}
   if(!moi){ /* réplique d'ambiance, et rappel de la quête */
     const rappel=q?`<p class="petit" style="color:var(--laiton2)">Quête · ${esc(q.t)} — ${esc(consigne(Z,et))}</p>`:'';
     ui('menu',{sur,t:p.nom,corps:para(p.dit[BANDE(lv)]||p.dit.z)+rappel,back:toMonde,opts:[{l:'Partir',ic:'◆',go:toMonde}]});return}
   noeud(Z,et,sur,p.nom)}
-/* un nœud de l'arbre : texte, puis réponses, combat ou choix final */
+/* un nœud de l'arbre : texte, puis réponses, affrontement raconté ou choix final */
 function noeud(Z,et,sur,titre){const q=queteDe(Z),lv=lvDe(Z),tete=`<p class="petit" style="color:var(--laiton2)">Quête · ${esc(q.t)}</p>`;ouvrir();
   if(et.final){const r0=restLeft(Z);
     ui('menu',{sur,t:titre,corps:tete+para(avecTraces(et)),back:toMonde,
       opts:[...et.fin.map(r=>({l:r.l,ic:r.vers>lv?'▲':'▼',cls:r.vers>lv?'p':'m',off:r0>0,
-        d:r0>0?'la zone se repose encore '+fmt(r0):`palier ${sgn(r.vers)||'0'}${r.epreuve==='combat'?' · combat':''} · prix : ${r.cache?'?':r.prix}`,go:()=>choisir(Z,et,r)})),
+        d:r0>0?'la zone se repose encore '+fmt(r0):`palier ${sgn(r.vers)||'0'} · prix : ${r.cache?'?':r.prix}`,go:()=>choisir(Z,et,r)})),
         {l:et.refus||'Réfléchir encore',ic:'◆',d:et.refus?'vous restez à ce palier':'rien n\'est décidé',go:toMonde}]});return}
+  /* 12 déc. 2026 (« Promenade sans combat ») : l'étape qui passait par un combat de cartes se raconte ; « Faire face » la franchit */
   if(et.combat){ui('menu',{sur,t:titre,corps:tete+para(avecTraces(et))+`<p class="petit">${esc(et.combat)}</p>`,back:toMonde,
-      opts:[{l:'Combattre',ic:'⚔',cls:'p',go:()=>{QC={Z,n:etat(Z).n};startCombat(Z,'quete')}},{l:'Plus tard',ic:'◆',go:toMonde}]});return}
+      opts:[{l:'Faire face',ic:'▶',cls:'p',go:()=>{aller(Z,et.gagne,et.trace);if(et.apres){ouvrir();ui('menu',{sur:'Quête · '+q.t,t:Z.info.nom,corps:para(et.apres),back:()=>suite(Z),opts:[{l:'Continuer',ic:'▶',go:()=>suite(Z)}]})}else suite(Z)}},{l:'Plus tard',ic:'◆',go:toMonde}]});return}
   const reps=(et.rep&&et.rep.length?et.rep:[{l:'Continuer'}]);
   ui('menu',{sur,t:titre,corps:tete+para(avecTraces(et)),back:toMonde,
     opts:reps.map(r=>({l:r.l,ic:'▶',go:()=>{aller(Z,r.va,r.trace);suite(Z)}}))})}
@@ -121,27 +122,18 @@ function noeud(Z,et,sur,titre){const q=queteDe(Z),lv=lvDe(Z),tete=`<p class="pet
 function suite(Z){const et=etape(Z);toMonde();if(et)toast('Quête · '+queteDe(Z).t,consigne(Z,et),'')}
 const nomLieu=(Z,k)=>(Q(Z).lieux&&Q(Z).lieux[k]||'').replace(/^(au|à la|à l'|aux|devant la|devant le) /,'');
 function lieuAtteint(Z,et){const t=nomLieu(Z,et.lieu)||Z.info.nom;noeud(Z,et,'Lieu · '+Z.info.nom,t.charAt(0).toUpperCase()+t.slice(1))}
-/* combat d'étape */
-let QC=null;
-window.finQuete=function(C){const Z=C.Z,t=ZMANA[Z.id];gagner(t,1);S.hurt=Math.max(0,S.hurt);
-  if(QC&&QC.Z===Z){const et=etape(Z),e=etat(Z);if(e.n===QC.n&&et){aller(Z,et.gagne,et.trace);QC=null;ouvrir();
-      ui('menu',{sur:'Victoire · '+queteDe(Z).t,t:Z.info.nom,corps:para(et.apres||'')+`<p class="petit">+1 ${t}</p>`,back:()=>suite(Z),opts:[{l:'Continuer',ic:'▶',go:()=>suite(Z)}]});return}}
-  QC=null;save();suite(Z)};
 
-/* ---------- le choix : parole donnée, puis l'épreuve ou le combat qui tranche ---------- */
+/* ---------- le choix : la parole donnée fait bouger la zone ---------- */
 function choisir(Z,et,r){S.parole=S.parole||{};
-  const pa=S.parole[Z.id]={de:lvDe(Z),vers:r.vers,l:r.l,fin:r.epreuve==='combat'?'combat':'dialogue',combat:r.combat||'',suite:{trace:r.trace||null,apres:r.resultat||''}};
-  const fait=typeof payerPrix==='function'?payerPrix(r.cout):[];
-  save();etatHud();if(fait.length)toast('Parole donnée',r.l,fait.join(' · '));
-  if(pa.fin!=='combat'){lancerFin(Z,pa);return}
-  ouvrir();ui('menu',{sur:'Parole donnée',t:r.l,corps:`<p>${esc(r.combat||'Il faut se battre.')}</p><p class="petit">Gagnez ce combat de cartes : ${esc(Z.info.nom)} passera au palier ${sgn(r.vers)||'0'}.</p>`,
-    back:toMonde,opts:[{l:'Combattre',ic:'⚔',cls:r.vers>lvDe(Z)?'p':'m',go:()=>lancerFin(Z,pa)},{l:'Plus tard',ic:'◆',d:'la parole reste donnée',go:toMonde}]})}
-/* la fin : un combat de cartes à gagner, ou le dialogue suffit (la zone bouge tout de suite) */
-function lancerFin(Z,pa){if(pa.fin==='combat'){QF={Z,vers:pa.vers};startCombat(Z,'queteFin')}else{closeUI();palierReussi(Z,pa.vers)}}
-let QF=null;
-window.finQueteFin=function(C){const Z=C.Z,v=QF&&QF.Z===Z?QF.vers:null;QF=null;if(v==null){toMonde();return}
-  if(typeof palierReussi==='function')palierReussi(Z,v)};
-/* la parole est tenue (épreuve ou combat réussi) : ses suites s'appliquent */
+  const pa=S.parole[Z.id]={de:lvDe(Z),vers:r.vers,l:r.l,suite:{trace:r.trace||null,apres:r.resultat||''}};
+  save();etatHud();
+  /* le choix qui demandait un combat de cartes le raconte d'abord (12 déc. 2026) */
+  if(r.epreuve!=='combat'||!r.combat){lancerFin(Z,pa);return}
+  ouvrir();ui('menu',{sur:'Parole donnée',t:r.l,corps:`<p>${esc(r.combat)}</p>`,back:toMonde,
+    opts:[{l:'Tenir parole',ic:'▲',cls:r.vers>lvDe(Z)?'p':'m',go:()=>lancerFin(Z,pa)},{l:'Plus tard',ic:'◆',d:'la parole reste donnée',go:toMonde}]})}
+/* la fin : le dialogue suffit, la zone bouge tout de suite */
+function lancerFin(Z,pa){closeUI();palierReussi(Z,pa.vers)}
+/* la parole est tenue : ses suites s'appliquent */
 const tenir0=typeof tenirParole==='function'?tenirParole:null;
 window.suitesParole=function(Z){const pa=S.parole&&S.parole[Z.id];if(!pa||!pa.suite)return;const s=pa.suite;
   if(s.trace&&typeof poserTrace==='function')poserTrace(Z,s.trace);
@@ -150,14 +142,14 @@ window.suitesParole=function(Z){const pa=S.parole&&S.parole[Z.id];if(!pa||!pa.su
 
 /* ---------- la Pierre d'éveil : elle rappelle la quête au lieu de proposer les paliers ---------- */
 window.optionsQuete=function(Z,diff,off){const pa=typeof paroleEnCours==='function'?paroleEnCours(Z):null,lv=lvDe(Z);
-  if(pa)return[{l:'Tenir parole : '+pa.l,ic:'▲',cls:pa.vers>lv?'p':'m',d:'combat · palier '+(sgn(pa.vers)||'0')+' · on ne revient pas sur une parole',go:()=>lancerFin(Z,pa)}];
+  if(pa)return[{l:'Tenir parole : '+pa.l,ic:'▲',cls:pa.vers>lv?'p':'m',d:'palier '+(sgn(pa.vers)||'0')+' · on ne revient pas sur une parole',go:()=>lancerFin(Z,pa)}];
   const q=queteDe(Z),et=etape(Z);if(!q)return[{l:'Aucune quête à ce palier',ic:'◆',off:true,d:'la zone attend'}];
   return[{l:'Quête : '+q.t,ic:'✎',off:true,d:consigne(Z,et)}]};
 window.corpsQuete=function(Z){const q=queteDe(Z),D=Q(Z),pa=typeof paroleEnCours==='function'?paroleEnCours(Z):null;
   const ap=S.queteApres&&S.queteApres[Z.id]?`<p><i>${esc(S.queteApres[Z.id])}</i></p>`:'';
   return ap+(q?`<p class="petit" style="color:var(--laiton2)">Quête · ${esc(q.t)}</p><p>${esc(resumeDe(Z))}</p>`:'')+
-    `<p class="petit">${esc(D.regle||'Ici, ce sont vos quêtes qui font bouger la zone : parlez aux habitants (A devant eux). Chaque quête finit par un choix entre les deux pôles ; il fait monter ou descendre la zone d\'un palier (parfois après un combat).')}</p>`+
-    (pa?`<p class="petit">Vous avez donné votre parole : « ${esc(pa.l)} ». Il reste à réussir l'épreuve.</p>`:'')};
+    `<p class="petit">${esc(D.regle||'Ici, ce sont vos quêtes qui font bouger la zone : parlez aux habitants (A devant eux). Chaque quête finit par un choix entre les deux pôles ; il fait monter ou descendre la zone d\'un palier.')}</p>`+
+    (pa?`<p class="petit">Vous avez donné votre parole : « ${esc(pa.l)} ». Il reste à la tenir.</p>`:'')};
 window.queteZone=Z=>!!Q(Z);
 
 /* ---------- boucle : proximité, marqueurs, lieux, cartouche ---------- */

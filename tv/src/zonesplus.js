@@ -352,97 +352,17 @@ for(const Z of ZN)if(Z.plus)(()=>{const d=Z.d,B0=BIO[d.biome]||BIO['Steppe'],[ne
       rp.set(()=>[1+ap*.08,1+ap*.12-an*.1,1+ap*.08],(o,i,c)=>{mix3(c,cb,cSom,an*.62);if(ap>0)mix3(c,c,veine,ap*.28)})}};
 })();
 
-/* 2.15 : les tuiles hors de la région chargée ont une fiche légère (nom, pôles) pour que leurs cartes restent lisibles dans le paquet */
+/* 2.15 : les tuiles hors de la région chargée ont une fiche légère (nom, pôles) */
 for(const Z of (typeof ZW!=='undefined'?ZW:[]))if(Z.logique){const d=Z.d,F=typeof FICHES!=='undefined'&&FICHES[Z.id];Z.info={nom:F?F.nom:d.nom,sur:`${d.type} · ${d.biome}`,pm:d.pm||'Pénurie',pp:d.pp||'Abondance',pal:['','','','','']}}
 /* ---------- Tables de jeu des nouvelles tuiles (appelé à la fin de main.js, quand toutes les tables existent) ---------- */
 function plusTables(){
-  const PFX={CIT:'Rempart',DON:'Sceau',RES:'Gerbe',ANT:'Appel',MAR:'Lot'};
   const W=typeof ZW!=='undefined'?ZW:ZN;
   for(const Z of W){if(!Z.plus)continue;const id=Z.id,m=Z.mod,d=Z.d,I=Z.info;
-    const court=d.nom.replace(/^(La |Le |Les |L')/,''),deN=d.nom.replace(/^Les /,'des ').replace(/^Le /,'du ').replace(/^La /,'de la ').replace(/^L'/,"de l'");
     const jeu=m==='RES'?'MAR':m;   /* la Récolte se joue dans les îles de Tezcamixtli : ailleurs, une Ressource passe le Chantier */
-    const tj=m==='RES'&&typeof CHANTIER!=='undefined'?CHANTIER:TYPE[jeu];TYPE[id]={ep:tj.ep,kind:TYPE[m].kind,txt:tj.txt};GAMES[id]=GAMES[jeu];
-    ZMANA[id]=d.mana;ZCOL[id]=MCOL[d.mana]||ZCOL[m];ZCOURT[id]=court;ZPTS[id]=ZPTS[m];MON[id]=MON[m];
-    RECO[id]=m==='RES'?`Source de mana ${d.mana} : 1 par cycle, puis 2 au niveau 2, puis 2 et une carte de plus en main au niveau 3.`:RECO[m];
-    if(typeof DECOR!=='undefined')DECOR[id]=DECOR[m];if(typeof ART!=='undefined')ART[id]=ART[m];ZA[id]=ZA[m];
-    const L=()=>Lz(id),nom=()=>`${PFX[m]} : ${poleN(id,I.pm,I.pp)}`;
-    CK[id]=m==='CIT'?{z:id,nom,cout:1,txt:k=>`Tous vos alliés gagnent ${(6+2*L())*contreX(k)} de garde.`,jeu:k=>CB.allies.forEach(u=>u.pv>0&&garder(u,(6+2*L())*contreX(k)))}
-      :m==='DON'?{z:id,nom,cout:2,cible:1,txt:k=>`${(10+3*L())*contreX(k)} dégâts.`,jeu:(k,t)=>frappe(t,(10+3*L())*contreX(k))}
-      :m==='RES'?{z:id,nom:()=>`Gerbe ${deN}`,cout:0,txt:k=>`Piochez 1 carte, soigne le héros de ${(2+L())*contreX(k)}.`,jeu:k=>{pioche(1);soigner(CB.hero,(2+L())*contreX(k))}}
-      :m==='ANT'?{z:id,nom,cout:2,txt:k=>{const b=betePlus(id,k);return`Une bête rejoint le combat : ${b.pv} PV, frappe ${b.atk} à chaque tour.`},jeu:k=>invoquer(betePlus(id,k))}
-      :{z:id,nom,cout:0,txt:k=>`Piochez ${2*contreX(k)} cartes${L()>=5?', boost rare : +1 de capacité ce tour':''}.`,jeu:k=>{pioche(2*contreX(k));if(L()>=5){CB.mana++;CB.capT++}}}}
+    const tj=TYPE[jeu];TYPE[id]={ep:tj.ep,kind:TYPE[m].kind,txt:tj.txt};GAMES[id]=GAMES[jeu];
+    ZMANA[id]=d.mana;ZCOL[id]=MCOL[d.mana]||ZCOL[m];ZA[id]=ZA[m]}
   /* contre-pouvoir : la tuile la plus proche du type que contre la sienne */
   for(const Z of W){if(!Z.plus)continue;const cible=CONTRE[Z.mod];let b=null,bd=1e9;
     for(const Q of W){if(Q===Z||(Q.mod||Q.id)!==cible)continue;const dd=Math.hypot(Q.c[0]-Z.c[0],Q.c[1]-Z.c[1]);if(dd<bd){bd=dd;b=Q}}
     CONTRE[Z.id]=b?b.id:cible}
-  cartesPoles()}
-const betePlus=(id,k)=>{const L=Lz(id),x=contreX(k);return{nom:poleN(id,'Luciole de nuit','Lancière de l\'aurore'),pv:(7+3*L)*x,max:(7+3*L)*x,atk:(3+L)*x,g:0,bete:1}};
-
-/* ---------- Cartes propres à chaque pôle (2.0, demande du 17 nov. : « les cartes doivent être différentes selon le pôle choisi,
-   reliées au background de la zone et du pôle ») et effet propre à chaque tuile. L = écart à zéro de la zone (1 à 7), x = contre-pouvoir. ---------- */
-/* garde-fou (revue impact, 17 nov.) : un chef s'habitue ; une 2e hésitation au tour suivant ne lui retire que son élan */
-const hesite=m=>{if(!m||m.pv<=0)return;const t=CB?CB.tour:0;
-  /* Plateau, passe 5 : l'habitude tient tout le tour ; un chef n'hésite qu'une fois tous les 3 tours */
-  const pl=CB&&CB.cases;if(pl&&m.hesBloque===t){pop(m,'s\'habitue','g');return}
-  if((m.chef||pl)&&(m.hesT===t-1||(pl&&m.chef&&m.hesT!=null&&m.hesT!==t&&t-m.hesT<3))){if(m.int&&m.int.a==='c'){m.int={a:'a',v:m.atk,ic:'⚔',t:'attaque'};perdreElan(m);pop(m,'perd son élan','g')}else pop(m,'s\'habitue','g');if(typeof journal==='function')journal(m.chef&&pl?`${m.nom} s'habitue : un chef n'hésite qu'une fois tous les 3 tours.`:`${m.nom} s'habitue : une deuxième hésitation de suite ne prend plus.`);if(pl)m.hesBloque=t;else m.hesT=-9;return}
-  /* passe 8 : un renfort lourd ne lâche pas son élan */if(pl&&m.lourd&&m.int&&m.int.a==='c'){pop(m,'inébranlable','g');if(typeof journal==='function')journal(`${m.nom} est inébranlable : il garde son élan.`);return}
-  /* passe 8 : une hésitation pendant un élan le retarde d'un tour (il reprend son élan) */if(pl&&m.int&&m.int.a==='c')m.reElan=1;
-  m.hesT=t;m.int={a:'h',v:0,ic:'?',t:'hésite'};pop(m,'hésite','g')};
-const tous=()=>vivants(CB.foes);
-const perdPV=n=>{if(CB.sr)n=Math.max(1,Math.ceil(n/3));CB.hero.pv=Math.max(1,CB.hero.pv-n);pop(CB.hero,'−'+n,'deg');CB.pvPrix=(CB.pvPrix||0)+n;if(typeof journal==='function')journal(`Le héros paie ${n} PV (${CB.pvPrix} payés depuis le début du combat).`);majUnites()};
-const bete2=(nom,pv,atk)=>({nom,pv,max:pv,atk,g:0,bete:1});
-/* chaque entrée : [nom, coût, cible, texte(L,x), jeu(L,x,t)] */
-const POLES={
-  /* Berestograd : Oubli (la neige efface tout) / Mémoire (les écorces gravées, les remparts qu'on se rappelle) */
-  CIT:[['Neige de l\'oubli',1,0,(L,x)=>`Les ennemis oublient : leur garde tombe et ils subissent ${(1+L)*x} dégâts${L>=4?' ; ils oublient aussi ce qu\'ils allaient faire (hésitent ce tour)':''}.`,(L,x)=>tous().forEach(m=>{m.g=0;if(L>=4)hesite(m);frappe(m,(1+L)*x)})],
-       ['Rempart de mémoire',1,0,(L,x)=>`Tous vos alliés gagnent ${(6+2*L)*x} de garde.`,(L,x)=>CB.allies.forEach(u=>u.pv>0&&garder(u,(6+2*L)*x))]],
-  /* Neuf Édits : Tyrannie (l'édit qui écrase, même celui qui le prononce) / Liberté (l'édit qui délivre tout le monde) */
-  DON:[['Édit de fer',2,1,(L,x)=>`${(12+4*L)*x} dégâts. La cruauté coûte 2 PV au héros.`,(L,x,t)=>{frappe(t,(12+4*L)*x);perdPV(2)}],
-       ['Édit de délivrance',2,0,(L,x)=>`${(4+L)*x} dégâts à tous les ennemis, piochez 1 carte.`,(L,x)=>{tous().forEach(m=>frappe(m,(4+L)*x));pioche(1)}]],
-  /* Exarchat : Nuit (lucioles qui brûlent vite) / Aurore (lancière qui tient la ligne) */
-  ANT:[['Appel : Luciole de nuit',2,0,(L,x)=>`Une luciole rejoint le combat : ${(5+2*L)*x} PV, frappe ${(4+L)*x} à chaque tour. Fragile, mais vive.`,(L,x)=>invoquer(bete2('Luciole de nuit',(5+2*L)*x,(4+L)*x))],
-       ['Appel : Lancière de l\'aurore',2,0,(L,x)=>`Une lancière rejoint le combat : ${(10+4*L)*x} PV, frappe ${(2+L)*x}. Le héros gagne 3 de garde.`,(L,x)=>{invoquer(bete2('Lancière de l\'aurore',(10+4*L)*x,(2+L)*x));garder(CB.hero,3)}]],
-  /* Givrecloche : Brume (les lots scellés, l'adversaire ne sait plus) / Clarté (les règles neuves écrites à la craie) */
-  MAR:[['Lot de brume',1,1,(L,x)=>`Piochez ${x} carte(s). La cible se perd dans la brume : elle hésite ce tour.`,(L,x,t)=>{pioche(x);hesite(t)}],
-       ['Lot de clarté',0,0,(L,x)=>`Piochez ${2*x} cartes${L>=5?', boost rare : +1 de capacité ce tour':''}.`,(L,x)=>{pioche(2*x);if(L>=5){CB.mana++;CB.capT++}}]],
-  /* La Taïga de Kobor (Donjon) : Mensonge / Vérité */
-  DON045:[['Sceau du Mensonge',2,1,(L,x)=>`${(7+3*L)*x} dégâts ; la cible, trompée, hésite ce tour.`,(L,x,t)=>{frappe(t,(7+3*L)*x);hesite(t)}],
-          ['Sceau de Vérité',2,1,(L,x)=>`${(9+3*L)*x} dégâts qui ignorent la garde : rien ne cache la vérité.`,(L,x,t)=>{t.g=0;frappe(t,(9+3*L)*x)}]],
-  /* Le Fjord de Rames (Donjon) : Cauchemar / Rêve */
-  DON024:[['Sceau du Cauchemar',2,0,(L,x)=>`${(2+L)*x} dégâts à tous ; la peur leur retire 1 d'attaque pour le combat.`,(L,x)=>tous().forEach(m=>{frappe(m,(2+L)*x);m.atk=Math.max(1,m.atk-1)})],
-          ['Sceau du Rêve',2,1,(L,x)=>`${(7+3*L)*x} dégâts, et le héros, apaisé, se soigne de ${(2+L)*x}.`,(L,x,t)=>{frappe(t,(7+3*L)*x);soigner(CB.hero,(2+L)*x)}]],
-  /* Le Canyon de Fjorhel (Assemblée) : Silence / Chant */
-  ASS152:[['Loi du Silence',1,0,(L,x)=>`Piochez 1 carte. ${L>=4?'Deux ennemis':'Un ennemi'} se taisent : ils hésitent ce tour.`,(L,x)=>{pioche(1);tous().slice(0,L>=4?2:1).forEach(hesite)}],
-          ['Loi du Chant',0,0,(L,x)=>`Piochez 1 carte ; le chant donne ${(2+L)*x} de garde à tous vos alliés.`,(L,x)=>{pioche(1);CB.allies.forEach(u=>u.pv>0&&garder(u,(2+L)*x))}]],
-  /* L'Oasis de Raak (Assemblée) : Pierre / Cristal */
-  ASS155:[['Loi de Pierre',0,0,(L,x)=>`Le héros gagne ${(5+2*L)*x} de garde, piochez 1 carte.`,(L,x)=>{garder(CB.hero,(5+2*L)*x);pioche(1)}],
-          ['Loi de Cristal',0,0,(L,x)=>`Piochez 2 cartes ; la lumière du cristal soigne le héros de ${(1+L)*x}.`,(L,x)=>{pioche(2);soigner(CB.hero,(1+L)*x)}]],
-  /* L'Oasis de Maulu (Antre) : Glace / Feu */
-  ANT120:[['Appel : Tortue de givre',2,0,(L,x)=>`Une tortue de givre rejoint le combat : ${(12+4*L)*x} PV, frappe ${(1+L)*x}. Le héros gagne 4 de garde.`,(L,x)=>{invoquer(bete2('Tortue de givre',(12+4*L)*x,(1+L)*x));garder(CB.hero,4)}],
-          ['Appel : Salamandre d\'oasis',2,0,(L,x)=>`Une salamandre rejoint le combat : ${(5+2*L)*x} PV, frappe ${(5+L)*x} à chaque tour.`,(L,x)=>invoquer(bete2('Salamandre d\'oasis',(5+2*L)*x,(5+L)*x))]],
-  /* Les Cavernes de cristal de Balpak (Assemblée) : Cendre / Floraison */
-  ASS012:[['Loi des Cendres',0,0,(L,x)=>`${(1+L)*x} dégâts à tous les ennemis, piochez 1 carte.`,(L,x)=>{tous().forEach(m=>frappe(m,(1+L)*x));pioche(1)}],
-          ['Loi de Floraison',0,0,(L,x)=>`Tous vos alliés se soignent de ${(2+L)*x}, piochez 1 carte.`,(L,x)=>{CB.allies.forEach(u=>u.pv>0&&soigner(u,(2+L)*x));pioche(1)}]],
-  /* La Lande de Cezo (Assemblée) : Corruption / Pureté */
-  ASS006:[['Loi de Corruption',0,1,(L,x)=>`La cible perd ${(1+Math.floor(L/2))*x} d'attaque pour le combat. La corruption coûte 2 PV au héros.`,(L,x,t)=>{t.atk=Math.max(1,t.atk-(1+Math.floor(L/2))*x);pop(t,'affaibli','g');perdPV(2)}],
-          ['Loi de Pureté',0,0,(L,x)=>`Piochez 2 cartes, le héros se soigne de ${(2+L)*x}.`,(L,x)=>{pioche(2);soigner(CB.hero,(2+L)*x)}]],
-  /* Le Delta de Pama (Assemblée) : Ruine / Abondance */
-  ASS150:[['Loi de Ruine',0,1,(L,x)=>`La garde de la cible s'effondre, puis ${(3+2*L)*x} dégâts.`,(L,x,t)=>{t.g=0;frappe(t,(3+2*L)*x)}],
-          ['Loi d\'Abondance',0,0,(L,x)=>`Piochez ${3*x} cartes${L>=5?', boost rare : +1 de capacité ce tour':''}.`,(L,x)=>{pioche(3*x);if(L>=5){CB.mana++;CB.capT++}}]]};
-/* Ressources : pas de pôle (niveaux 1 à 3) ; une gerbe propre à chaque tuile, selon son mana et son biome */
-const GERBES={
-  RES227:['',1,(L,x,t)=>{pioche(1);frappe(t,(3+2*L)*x)},L=>`Piochez 1 carte, ${3+2*L} dégâts : le sable brûlant.`],
-  RES345:['',0,(L,x)=>{pioche(1);tous().forEach(m=>frappe(m,(1+L)*x))},L=>`Piochez 1 carte, ${1+L} dégâts à tous : l'éboulis du canyon.`],
-  RES079:['',0,(L,x)=>{pioche(1);CB.allies.forEach(u=>u.pv>0&&garder(u,(3+L)*x))},L=>`Piochez 1 carte, tous vos alliés gagnent ${3+L} de garde : les vieux murs.`],
-  RES374:['',0,(L,x)=>{pioche(1);garder(CB.hero,(4+2*L)*x)},L=>`Piochez 1 carte, le héros gagne ${4+2*L} de garde : l'abri des sapins.`],
-  RES122:['',0,(L,x)=>{pioche(1);CB.allies.forEach(u=>u.pv>0&&soigner(u,(2+L)*x))},L=>`Piochez 1 carte, tous vos alliés se soignent de ${2+L} : l'eau du récif.`],
-  RES021:['',0,(L,x)=>{pioche(1);soigner(CB.hero,(3+2*L)*x)},L=>`Piochez 1 carte, le héros se soigne de ${3+2*L} : la source de l'oasis.`],
-  RES212:['',0,(L,x)=>pioche(1+x),L=>`Piochez 2 cartes : le vent de la steppe.`],
-  RES136:['',0,(L,x)=>{pioche(1);garder(CB.hero,(3+L)*x);soigner(CB.hero,L*x)},L=>`Piochez 1 carte, le héros gagne ${3+L} de garde et se soigne de ${L} : l'abri de la falaise.`]};
-function cartesPoles(){
-  for(const id in POLES){const P=POLES[id],L=()=>Math.max(1,Lz(id)),side=()=>(S.lv[id]||0)<0?P[0]:P[1],old=CK[id]||{};
-    CK[id]={z:id,nom:()=>side()[0],get cout(){return side()[1]},get cible(){return side()[2]},
-      txt:k=>side()[3](L(),contreX(k)),jeu:(k,t)=>side()[4](L(),contreX(k),t),poles:P}}
-  for(const id in GERBES){if(!ZB[id])continue;const G=GERBES[id],L=()=>Math.max(1,Lz(id)),nom=CK[id].nom;
-    CK[id]={z:id,nom,cout:0,cible:G[1],txt:k=>G[3](L()),jeu:(k,t)=>G[2](L(),contreX(k),t)}}
-  if(typeof installerCartes22==='function')installerCartes22()}
+}
