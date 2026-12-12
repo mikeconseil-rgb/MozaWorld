@@ -1,0 +1,53 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "MzZone.generated.h"
+
+class UProceduralMeshComponent;
+
+/** Ambiance d'une zone a un niveau donne (valeurs de la version web). */
+struct FMzAmbiance
+{
+	FLinearColor Soleil = FLinearColor::White, Horizon = FLinearColor::White, Zenith = FLinearColor::Blue;
+	float SoleilI = 1, Brume = 0.004f, Azimut = 40, Elevation = 30;
+	static FMzAmbiance Melange(const FMzAmbiance& A, const FMzAmbiance& B, float K);
+};
+
+/** Une zone de la mosaique : sol construit a partir des reliefs exportes, qui se deforme avec le niveau (-7 a +7). */
+UCLASS()
+class AMzZone : public AActor
+{
+	GENERATED_BODY()
+public:
+	AMzZone();
+	virtual void Tick(float Dt) override;
+
+	/** Charge les fichiers de Donnees/<Id>/ et construit le maillage. Dossier = .../Donnees. */
+	bool Charger(const FString& Dossier, const TSharedPtr<class FJsonObject>& Fiche, float PasM, float HMinM, float HMaxM);
+	void ChangerNiveau(int32 Delta);
+	bool Contient(float Xm, float Zm) const;
+	/** Hauteur du sol en metres au point (x, z) du repere web, au niveau affiche. */
+	float Hauteur(float Xm, float Zm) const;
+	FMzAmbiance Ambiance() const;
+	FString TextePalier() const;
+
+	FString Id, Nom, Type, PoleMoins, PolePlus;
+	int32 NiveauCible = 0;
+	float Niveau = 0;
+
+private:
+	void Echantillons(float Lv, int32& A, int32& B, float& K) const;
+	void Reconstruire(bool bPremier);
+
+	UPROPERTY() UProceduralMeshComponent* Sol;
+	int32 N = 0;
+	float X0 = 0, Z0 = 0, Pas = 2.5f;
+	TArray<FVector2D> Poly;
+	TArray<FString> Paliers;
+	TArray<float> H[5];
+	TArray<FColor> C[5];
+	FMzAmbiance Amb[5];
+	TArray<int32> Grille;   // indice de sommet par pixel, -1 hors zone
+	TArray<int32> Pixels;   // pixel par sommet
+	float NiveauConstruit = 1000;
+};
