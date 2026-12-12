@@ -1,0 +1,35 @@
+name: Tests de nuit
+# Décision du 20 nov. (« a partout », question 4) : des tests tournent tout seuls chaque nuit et à la demande
+# (onglet Actions, « Run workflow »), pas à chaque PR.
+# 12 déc. 2026 : test-monde est retiré de la nuit (carte de choix) ; le même jour, ménage du code (2.58) : l'ancien gameplay
+# du monde et ses tests sont rangés dans tv/sommeil/ (hors de la page). Restent la fumée et les quêtes de Kobor.
+on:
+  schedule:
+    - cron: '0 8 * * *'   # 3 h du matin à Toronto
+  workflow_dispatch:
+jobs:
+  nuit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Installer Playwright et Chromium
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Tests, l'un après l'autre
+        run: |
+          rate=""
+          for t in fumee quetes; do
+            echo "::group::test-$t"
+            if node tv/tools/test-$t.js; then echo "RÉUSSI test-$t"; else echo "ÉCHEC test-$t"; rate="$rate test-$t"; fi
+            echo "::endgroup::"
+          done
+          if [ -n "$rate" ]; then
+            echo "### Tests en échec :$rate" >> "$GITHUB_STEP_SUMMARY"
+            echo "Tests en échec :$rate"; exit 1
+          fi
+          echo "### Les tests de nuit passent" >> "$GITHUB_STEP_SUMMARY"

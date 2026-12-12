@@ -3,7 +3,7 @@
 Rangé ici le 12 décembre 2026 (ménage du code, version 2.58). Ces fichiers ne sont **pas** dans `build.sh` : la page jouée ne les charge pas.
 
 - `src/` : hordes, domaines, maisons rivales, tours de guet, Comptoir (commerce), Donjons aménagés, caravanes, lois des Assemblées, pouvoirs des Assemblées, pacte, siège final.
-- `tools/` : leurs tests (`test-monde.js` et les autres), lancés chaque nuit jusqu'au 12 décembre.
+- `tools/` : leurs tests (`test-monde.js`, `test-voyage.js` et les autres), lancés chaque nuit jusqu'au 12 décembre.
 
 Décision de l'utilisateur (12 déc., « 2a ») : ce gameplay est en sommeil ; on n'y touche pas sans une demande, le lutrin décide de la suite. Règles et chiffres : `design/REGLES.md` (sections 6 et 8) et `design/DECISIONS.md`.
 

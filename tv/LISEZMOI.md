@@ -15,7 +15,7 @@ Demande : « ne garder que ce qui est toujours requis » ; choix « Promenade sa
 - **En sommeil** : `sommeil/src/` (hordes, domaines, rivaux, tours, commerce, donjons, caravanes, lois, pacte, siège, assemblées) et `sommeil/tools/` (leurs tests). Pas dans `build.sh`. Les appels de `main.js` vers eux sont protégés par `typeof` : remettre un fichier dans la liste de `build.sh` le rebranche (il faudra sans doute recoller ce qu'il prenait au combat ou à l'économie).
 - **Nouveau** : `src/tables.js` regroupe ce que la promenade prenait encore aux fichiers retirés (types et couleurs de mana, couleur des zones, voisines, `de_`).
 - **Jeu** : une zone s'active à sa Pierre sans combat ; plus de rencontres ; l'Assemblée passe le Chantier ; les étapes de quête « combat » se racontent (« Faire face ») ; les prix des scènes sont seulement racontés ; menu pause sans Grimoire, Paquet, Blessures prototype ni Rencontres ; Y de la manette ne fait plus rien en exploration ; bandeau sans réserve de mana ni paquet.
-- **Test de fumée** (`tools/test-fumee.js`) refait sans combat ; tests de nuit retirés.
+- **Test de fumée** (`tools/test-fumee.js`) refait sans combat ; `test-quetes.js` suit les étapes racontées ; la nuit ne lance plus que ces deux-là ; `jouer.js` (banc du combat) retiré, `test-voyage.js` en sommeil.
 
 ## Version 2.54.1 (28 novembre) : chargement rapide et plantages des mondes générés
 

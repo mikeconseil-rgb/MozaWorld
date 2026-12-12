@@ -13,6 +13,8 @@
 #include "Serialization/JsonSerializer.h"
 #include "Engine/Engine.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 AMzModeDeJeu::AMzModeDeJeu()
 {
@@ -63,7 +65,7 @@ void AMzModeDeJeu::Tick(float Dt)
 	APawn* P = UGameplayStatics::GetPlayerPawn(this, 0);
 	if (!P || !Soleil) return;
 	const FVector L = P->GetActorLocation();
-	AMzZone* Z = ZoneEn(L.X / 100.f, L.Y / 100.f);
+	AMzZone* Z = ZoneAmbiance ? ZoneAmbiance : ZoneEn(L.X / 100.f, L.Y / 100.f);
 	if (!Z) return;
 	const FMzAmbiance Cible = Z->Ambiance();
 	Courante = bAmbiancePrete ? FMzAmbiance::Melange(Courante, Cible, FMath::Clamp(Dt * 1.5f, 0.f, 1.f)) : Cible;
@@ -73,9 +75,9 @@ void AMzModeDeJeu::Tick(float Dt)
 	const float Max = FMath::Max3(Courante.Soleil.R, Courante.Soleil.G, Courante.Soleil.B);
 	Soleil->GetLightComponent()->SetLightColor(Max > 0 ? Courante.Soleil * (1.f / Max) : FLinearColor::White);
 	Soleil->GetLightComponent()->SetIntensity(FMath::Clamp(Courante.SoleilI * FMath::Max(Max, 0.2f) * 5.f, 0.3f, 14.f));
-	Brume->GetComponent()->SetFogDensity(FMath::Clamp(Courante.Brume * 4.f, 0.002f, 0.08f));
-	Brume->GetComponent()->SetFogInscatteringColor(Courante.Horizon);
-	if (GEngine)
+	Brume->GetComponent()->SetFogDensity(FMath::Clamp(Courante.Brume * 1.2f, 0.0005f, 0.05f));
+	Brume->GetComponent()->SetFogInscatteringColor(Courante.Horizon * 0.6f);
+	if (GEngine && !FParse::Param(FCommandLine::Get(), TEXT("MzSansTexte")))
 	{
 		GEngine->AddOnScreenDebugMessage(1, 0.f, FColor::White, FString::Printf(TEXT("%s   (%s)   niveau %+d   %s / %s"), *Z->Nom, *Z->Type, Z->NiveauCible, *Z->PoleMoins, *Z->PolePlus));
 		GEngine->AddOnScreenDebugMessage(2, 0.f, FColor(220, 210, 180), Z->TextePalier());
