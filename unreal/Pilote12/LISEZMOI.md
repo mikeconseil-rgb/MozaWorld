@@ -48,3 +48,9 @@ Projet Unreal Engine 5 en C++, écrit dans le cloud. **Jamais compilé** : à va
 - `Scripts/mz_installer.py` : crée le matériau du sol (couleur par sommet), à lancer une fois dans l'éditeur.
 
 Mise en route prévue : clic droit sur `MozaPilote.uproject`, « Generate Visual Studio project files », ouvrir le projet (il se compile), lancer le script, puis Play.
+
+## Relief (demande du 12 déc. au soir)
+L'utilisateur : « je vais vouloir travailler la création des zones sous Unreal. Je veux des zones avec du relief. » Conséquences pour le pilote :
+- Les reliefs exportés de la version web sont trop plats (souvent 10 à 20 m d'écart sur un kilomètre) : ils ne servent que de point de départ et de plan des lieux.
+- Chaque zone reçoit un relief propre, fait pour Unreal, selon son biome : falaises et gorge pour le Canyon de Zima, dunes hautes pour Balo, tombants pour le Récif, etc., avec des dénivelés de l'ordre de 50 à 200 m, et un relief qui change vraiment entre -7 et +7, pas seulement la couleur.
+- La création des zones se fait dans Unreal : les fichiers de `Donnees/` restent le format d'échange (un dossier par zone, cinq reliefs), mais ils sont produits et retouchés pour Unreal, et jugés dans Unreal (règle des 15 % de ressemblance, écart frappant entre -7 et +7).
