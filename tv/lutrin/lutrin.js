@@ -258,7 +258,7 @@ function fixer(v){if(!v)vol=false;v=v||cam;clearTimeout(tFixe);rendu.cx=v.cx;ren
   for(const s_ of [svg,calque,vif]){if(!meme)s_.setAttribute('viewBox',vb);s_.style.left=(-MARGE*pxW)+'px';s_.style.top=(-MARGE*pxH)+'px';s_.style.width=(pxW*f)+'px';s_.style.height=(pxH*f)+'px';s_.style.transform=''}
   const wc=vol?Math.max(cam.w,cible.w):v.w; // en vol : le décor de la vue la plus large des deux bouts
   const l=wc/pxW>9;if(l!==loin){loin=l;svg.classList.toggle('loin',l);document.body.classList.toggle('loin-vue',l)}if(loin)majMonde();
-  const pr=(vol?Math.max(cam.w,cible.w):v.w)/pxW<2.1;if(pr!==pres){pres=pr;svg.classList.toggle('pres',pr)}placerFigurine();if(G.liens&&S.joueurs.length){majLiens();if(palier(v.w/pxW)!==pxSout){majLiensSoutien();if(S.mode==='soutiens'&&S.lienDe!=null)majCurseur()}if(!animEnCours())majBetes()}}
+  const pr=(vol?Math.max(cam.w,cible.w):v.w)/pxW<2.1;if(pr!==pres){pres=pr;svg.classList.toggle('pres',pr);if(S.joueurs.length&&S.sel>=0)majFiche()}placerFigurine();if(G.liens&&S.joueurs.length){majLiens();if(palier(v.w/pxW)!==pxSout){majLiensSoutien();if(S.mode==='soutiens'&&S.lienDe!=null)majCurseur()}if(!animEnCours())majBetes()}}
 function appliquer(){borner(cam);
   const z=document.getElementById('zoom-niveau');if(z)z.style.setProperty('--z',((wMax()-cam.w)/(wMax()-wMin())).toFixed(3));
   if(!rendu.w){fixer();return}
@@ -603,6 +603,10 @@ function majFiche(){
      droite ») : la fiche propose les actions de la tuile visée, la plus utile en premier. */
   const pick=S.mode==='soutiens'||S.mode==='sources';let liste='';
   if(!pick&&S.sel>=0&&S.joueurs.length&&!S.fini)liste='<div class="choix">'+actionsDe(S.sel).map((a,k)=>`<button class="choix-b${k?'':' premier'}" data-a="${a.id}" ${(a.id==='envoi'||a.id==='attaque')&&!monTour?'disabled':''}><b>${a.t}</b>${a.s?`<small>${a.s}</small>`:''}</button>`).join('')+'</div>';
+  if(pres&&liste&&S.sel>=0){const i=S.sel,G_=new Map();for(const b of S.betes||[]){if(b.pos!==i)continue;const k=b.n+'|'+b.force+'|'+(b.arme?1:0)+'|'+b.vers+'|'+(b.ch?b.ch.length:0);G_.set(k,(G_.get(k)||0)+1)}
+    const li=[...G_].sort((a,c)=>c[0].split('|')[1]-a[0].split('|')[1]).map(([k,nb])=>{const [n,f,ar,v,d]=k.split('|'),j=S.joueurs[+n],quoi=!(+v>=0&&T[+v])?'attend':(+v===i||!+d)?'attend la prochaine cible':S.own[+v]===+n?(+ar?'rejoint ':'va s\'armer à ')+T[+v].info[0]:'attaque '+T[+v].info[0];
+      return `<li><i style="background:${FAC[j.k].col}"></i><span><b>${nb>1?nb+' × ':''}force ${f}</b>${+ar?(nb>1?' · armées':' · armée'):''}<small>${quoi}${+d?` · arrive dans ${d} tour${+d>1?'s':''}`:''}</small></span></li>`});
+    if(li.length)liste=liste.replace(/<\/div>$/,`<ul class="creatures">${li.slice(0,4).join('')}${li.length>4?`<li class="plus">et ${li.length-4} autre${li.length>5?'s':''} groupe${li.length>5?'s':''}</li>`:''}</ul></div>`)}
   h+=liste+`<div class="actions"><button class="btn principal" id="b-prendre" ${monTour?'':'disabled'}><span class="tch">A</span>${!monTour?'Patientez…':pick?(XBOX?'Choisir':'Annuler'):'Fin du tour'}</button>
     <div class="ligne"><button class="btn petit" id="b-menu" aria-label="Nouvelle partie"><span class="tch">≡</span>↻</button>
     <button class="btn petit" id="b-son" aria-label="Son">${S.son?'♪':'♪̸'}</button></div></div>`;
@@ -653,7 +657,7 @@ function actionsDe(i){const n=humain(),t=T[i],o=S.own[i],ty=t.info[1],L=S.liens[
 function finChoix(){S.mode=null;S.lienDe=null;S.vers=null;S.choix1=false;S.refus='';majLiensSoutien();majCurseur();majFiche()}
 function faireAction(id){const i=S.sel;if(i<0)return;const t=T[i],j=S.joueurs[S.tour],moi=!S.fini&&j&&!j.ia;
   if(id==='aller'){aller(i);return}
-  if(id==='voir'){viserCam(t.c[0],t.c[1],Math.max(wMin(),Math.min(cam.w,t.r*9)));return}
+  if(id==='voir'){viserCam(t.c[0],t.c[1],Math.max(wMin(),1.9*pxW));return}
   if(!moi)return;
   if(id==='envoi'){S.mode='soutiens';S.lienDe=i;S.choix1=true}else if(id==='attaque'){S.mode='sources';S.vers=i}else return;
   // la vue recule juste assez pour montrer toutes les tuiles possibles
@@ -898,7 +902,9 @@ function majBatiments(){if(!G.bat||!BAT_OK)return;if(!S.joueurs.length){G.bat.in
     if(D.sombre)el('path',{d:D.sombre,fill:'#1d2226'},g);if(D.vif)el('path',{d:D.vif,fill:'#fff6c8'},g)}
   if(braise)el('path',{d:braise,class:'bat-braise'},g);if(D.vif)el('path',{d:D.vif,fill:'#fff6c8'},g);
   drap.forEach((d,n)=>{if(d)el('path',{d,fill:FAC[S.joueurs[n].k].col,class:'bat-drap'},g)});
-  if(perles)el('path',{d:perles,class:'bat-perle'},g)}
+  if(perles)el('path',{d:perles,class:'bat-perle'},g);
+  const tr=el('text',{class:'bat-reserve'},g);for(const t of T){const o=S.own[t.i],ty=t.info[1];if(t.mort||o<0||(ty!=='ANT'&&ty!=='DON'))continue;const H=Math.max(150,t.r*1.05),y=t.c[1]+Math.max(t.r*.4,H*.34),st=S.stock&&S.stock[t.i]||0;
+    const ts=el('tspan',{x:t.c[0].toFixed(0),y:(y+H*.42).toFixed(0),'font-size':(H*.13).toFixed(1),'stroke-width':(H*.03).toFixed(1)},tr);ts.textContent=ty==='ANT'?`réserve ${st} sur ${COUT_BETE}`:`${st} arme${st>1?'s':''}`}}
 const COMP=new Map();
 function trans(d,k,x,y){let c=COMP.get(d);if(!c){c=[];const tk=d.match(/[A-Za-z]|-?\d*\.?\d+/g);let cur=null;for(const t of tk){if(/[A-Za-z]/.test(t)){cur=[t,[]];c.push(cur)}else cur[1].push(+t)}COMP.set(d,c)}
   let o='';for(const [cmd,a] of c){o+=cmd;
@@ -915,14 +921,20 @@ const BETE={ombre:'M-.2 .05A.55 .17 0 1 0 .9 .05A.55 .17 0 1 0-.2 .05Z',
 /* vue de gestion : de petits monstres, posés du côté de la tuile où ils vont (on voit leur route), trois au plus par groupe
    avec leur nombre au-delà ; à la fin d'un tour ils marchent, en sautillant, de leur ancienne place à la nouvelle. */
 const placeBete=new Map();let animBetes=0;let animFin=0;const animEnCours=()=>performance.now()<animFin;
-function placerBetes(){const px=(rendu.w||cam.w)/pxW,gr=new Map(),out=[],nbs=[];
+/* 12 déc. (utilisateur : « 1 », la vue rapprochée montre le détail de la tuile : ses créatures une à une, sa réserve, ses liens) :
+   de près, jusqu'à huit bêtes par groupe sont posées en rangs, la plus forte devant, chacune avec sa force (pastille dorée = armée). */
+function placerBetes(){const px=(rendu.w||cam.w)/pxW,gr=new Map(),out=[],nbs=[],fo=[];
   for(const b of S.betes){const nx=b.ch&&b.ch.length?b.ch[0]:-1,k=b.pos+'|'+nx+'|'+b.n;let q=gr.get(k);if(!q){q={b,nx,L:[]};gr.set(k,q)}q.L.push(b)}
   for(const {b,nx,L} of gr.values()){const t=T[b.pos],H=Math.max(13*px,Math.min(56,Math.max(40,t.r*.3)));let x=t.c[0],y=t.c[1]-t.r*.08,ux=1,uy=0;
     if(nx>=0){const z=T[nx],dx=z.c[0]-t.c[0],dy=z.c[1]-t.c[1],d=Math.hypot(dx,dy)||1;ux=dx/d;uy=dy/d;x+=ux*t.r*.78;y+=uy*t.r*.78}else{x-=t.r*.45;y+=t.r*.3}
+    if(pres){L.sort((a,c)=>c.force-a.force);const n=Math.min(8,L.length),col=Math.min(4,n);
+      L.forEach((bb,k)=>{const kk=Math.min(k,n-1),c=kk%4-(col-1)/2,rg=Math.floor(kk/4),bx=x-uy*c*H*.74-ux*rg*H*.8,by=y+ux*c*H*.74-uy*rg*H*.8+H*.45;
+        out.push({id:bb.id,n:bb.n,x:bx,y:by,H,vu:k<n});if(k<n)fo.push([bx+H*.3,by-H*.86,H*.25,bb.force,bb.arme])});
+      if(L.length>8)nbs.push([x-uy*H*2-ux*H*.4,y+ux*H*2-uy*H*.4,H*.42,L.length,b.n]);continue}
     const n=Math.min(3,L.length);L.forEach((bb,k)=>{const r=Math.min(k,n-1)-(n-1)/2;out.push({id:bb.id,n:bb.n,x:x-uy*r*H*.62+ux*(k%2)*H*.2,y:y+ux*r*H*.62+H*.45,H,vu:k<n})});
     if(L.length>3)nbs.push([x+H*.75,y-H*.45,H*.42,L.length,b.n])}
-  return{out,nbs}}
-function dessinerBetes(L,nbs,p){const g=G.betes;g.innerHTML='';if(!L.length)return;
+  return{out,nbs,fo}}
+function dessinerBetes(L,nbs,p,fo){const g=G.betes;g.innerHTML='';if(!L.length)return;
   const D={ombre:'',corps:'',clair:'',fonce:'',sombre:'',vif:''},roy=S.joueurs.map(()=>({tranche:'',socle:''})),px=(rendu.w||cam.w)/pxW,
     f=1+2*MARGE,hw=rendu.w*f/2,hh=hw*pxH/pxW,saut=p<1?Math.abs(Math.sin(p*Math.PI*3)):0;
   for(const q of L){if(!q.vu)continue;const a=placeBete.get(q.id),x=a&&p<1?a[0]+(q.x-a[0])*p:q.x,y0=a&&p<1?a[1]+(q.y-a[1])*p:q.y;
@@ -938,11 +950,15 @@ function dessinerBetes(L,nbs,p){const g=G.betes;g.innerHTML='';if(!L.length)retu
   el('path',{d:D.sombre,fill:'#22272b'},g);el('path',{d:D.vif,fill:'#eef4f8'},g);
   if(p>=1&&nbs.length){const cs=S.joueurs.map(()=>'');for(const [x,y,r,nb,n] of nbs)cs[n]+=`M${(x-r).toFixed(0)} ${y.toFixed(0)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2*r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2*r).toFixed(1)} 0Z`;
     cs.forEach((d,n)=>{if(d)el('path',{d,fill:FAC[S.joueurs[n].k].col,class:'bete-nb'},g)});
-    const tx=el('text',{class:'bete-nb-txt'},g);for(const [x,y,r,nb] of nbs){const ts=el('tspan',{x:x.toFixed(0),y:(y+r*.38).toFixed(0),'font-size':(r*1.15).toFixed(1)},tx);ts.textContent=nb}}}
+    const tx=el('text',{class:'bete-nb-txt'},g);for(const [x,y,r,nb] of nbs){const ts=el('tspan',{x:x.toFixed(0),y:(y+r*.38).toFixed(0),'font-size':(r*1.15).toFixed(1)},tx);ts.textContent=nb}}
+  if(p>=1&&fo&&fo.length){let da='',dn='';const vus=[];for(const q of fo){const [x,y,r]=q;if(rendu.w&&(Math.abs(x-rendu.cx)>hw||Math.abs(y-rendu.cy)>hh))continue;vus.push(q);
+      const d=`M${(x-r).toFixed(0)} ${y.toFixed(0)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2*r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2*r).toFixed(1)} 0Z`;if(q[4])da+=d;else dn+=d}
+    if(dn)el('path',{d:dn,class:'bete-force'},g);if(da)el('path',{d:da,class:'bete-force arme'},g);
+    const tx=el('text',{class:'bete-force-txt'},g);for(const [x,y,r,f] of vus){const ts=el('tspan',{x:x.toFixed(0),y:(y+r*.4).toFixed(0),'font-size':(r*1.25).toFixed(1)},tx);ts.textContent=f}}}
 function majBetes(anim){if(!G.betes)return;cancelAnimationFrame(animBetes);if(!S.betes||!S.betes.length||loin){G.betes.innerHTML='';placeBete.clear();return}
-  const {out,nbs}=placerBetes(),fin=()=>{placeBete.clear();for(const q of out)placeBete.set(q.id,[q.x,q.y])};
-  if(anim!==true||!placeBete.size){dessinerBetes(out,nbs,1);fin();return}
-  const t0=performance.now(),D=430;animFin=t0+D+30;const pas=()=>{const p=Math.min(1,(performance.now()-t0)/D);dessinerBetes(out,nbs,p<1?p*p*(3-2*p):1);if(p<1)animBetes=requestAnimationFrame(pas);else fin()};pas()}
+  const {out,nbs,fo}=placerBetes(),fin=()=>{placeBete.clear();for(const q of out)placeBete.set(q.id,[q.x,q.y])};
+  if(anim!==true||!placeBete.size){dessinerBetes(out,nbs,1,fo);fin();return}
+  const t0=performance.now(),D=430;animFin=t0+D+30;const pas=()=>{const p=Math.min(1,(performance.now()-t0)/D);dessinerBetes(out,nbs,p<1?p*p*(3-2*p):1,fo);if(p<1)animBetes=requestAnimationFrame(pas);else fin()};pas()}
 const L_FIG=()=>window.LUTRIN&&window.LUTRIN.poserFig;
 /* ---------- menu et fin ---------- */
 const voile=document.getElementById('voile');
