@@ -30,6 +30,8 @@ public:
 	float Hauteur(float Xm, float Zm) const;
 	FMzAmbiance Ambiance() const;
 	FString TextePalier() const;
+	FVector2D Centre() const { return FVector2D(X0 + (N - 1) * Pas * 0.5f, Z0 + (N - 1) * Pas * 0.5f); }
+	void FixerNiveau(int32 L) { NiveauCible = FMath::Clamp(L, -7, 7); Niveau = NiveauCible; }
 
 	FString Id, Nom, Type, PoleMoins, PolePlus;
 	int32 NiveauCible = 0;

@@ -15,5 +15,6 @@ public:
 private:
 	UPROPERTY() class UCameraComponent* Camera;
 	float Lacet = 0, Tangage = 0, Altitude = 0;
+	float Temps = 0; bool bPret = false, bPris = false; FString Capture;
 	bool bVol = false, bF = false, bHaut = false, bBas = false;
 };

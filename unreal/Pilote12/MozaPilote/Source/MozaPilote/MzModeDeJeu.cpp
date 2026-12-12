@@ -73,8 +73,8 @@ void AMzModeDeJeu::Tick(float Dt)
 	const float Max = FMath::Max3(Courante.Soleil.R, Courante.Soleil.G, Courante.Soleil.B);
 	Soleil->GetLightComponent()->SetLightColor(Max > 0 ? Courante.Soleil * (1.f / Max) : FLinearColor::White);
 	Soleil->GetLightComponent()->SetIntensity(FMath::Clamp(Courante.SoleilI * FMath::Max(Max, 0.2f) * 5.f, 0.3f, 14.f));
-	Brume->GetComponent()->SetFogDensity(FMath::Clamp(Courante.Brume * 4.f, 0.002f, 0.08f));
-	Brume->GetComponent()->SetFogInscatteringColor(Courante.Horizon);
+	Brume->GetComponent()->SetFogDensity(FMath::Clamp(Courante.Brume * 1.2f, 0.0005f, 0.05f));
+	Brume->GetComponent()->SetFogInscatteringColor(Courante.Horizon * 0.6f);
 	if (GEngine)
 	{
 		GEngine->AddOnScreenDebugMessage(1, 0.f, FColor::White, FString::Printf(TEXT("%s   (%s)   niveau %+d   %s / %s"), *Z->Nom, *Z->Type, Z->NiveauCible, *Z->PoleMoins, *Z->PolePlus));

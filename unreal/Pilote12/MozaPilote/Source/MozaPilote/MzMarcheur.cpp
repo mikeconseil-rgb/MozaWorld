@@ -3,6 +3,9 @@
 #include "Camera/CameraComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "UnrealClient.h"
 
 AMzMarcheur::AMzMarcheur()
 {
@@ -24,6 +27,31 @@ void AMzMarcheur::Tick(float Dt)
 	APlayerController* PC = Cast<APlayerController>(GetController());
 	AMzModeDeJeu* Mode = GetWorld()->GetAuthGameMode<AMzModeDeJeu>();
 	if (!PC || !Mode) return;
+	Temps += Dt;
+	if (!bPret && Mode->Zones.Num() > 0)
+	{
+		// Options de ligne de commande pour les captures automatiques :
+		//   -MzZone=MAR -MzNiveau=7 -MzVue=haut|sol -MzCap=<degres> -MzCapture=<fichier.png> (capture a 8 s, quitte a 10 s)
+		bPret = true;
+		FString IdZ, Vue; int32 Niv = 0; float Cap = 0;
+		FParse::Value(FCommandLine::Get(), TEXT("MzVue="), Vue); FParse::Value(FCommandLine::Get(), TEXT("MzCap="), Cap);
+		FParse::Value(FCommandLine::Get(), TEXT("MzCapture="), Capture);
+		if (FParse::Value(FCommandLine::Get(), TEXT("MzZone="), IdZ))
+			for (AMzZone* Zo : Mode->Zones) if (Zo->Id == IdZ)
+			{
+				if (FParse::Value(FCommandLine::Get(), TEXT("MzNiveau="), Niv)) Zo->FixerNiveau(Niv);
+				const bool bHaut = Vue != TEXT("sol"); const float Recul = bHaut ? 330.f : 70.f;
+				const FVector2D Ce = Zo->Centre(); const FVector Dir = FRotator(0, Cap, 0).Vector();
+				const float Xm = Ce.X - Dir.X * Recul, Zm = Ce.Y - Dir.Y * Recul;
+				Lacet = Cap; Tangage = bHaut ? -22.f : 4.f; bVol = bHaut; Altitude = 150;
+				SetActorLocation(FVector(Xm * 100.f, Zm * 100.f, (Mode->Hauteur(Xm, Zm) + (bHaut ? Altitude : 1.7f)) * 100.f));
+			}
+	}
+	if (!Capture.IsEmpty())
+	{
+		if (!bPris && Temps > 8.f) { bPris = true; FScreenshotRequest::RequestScreenshot(Capture, false, false); }
+		if (Temps > 10.f) { UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false); return; }
+	}
 	float dx = 0, dy = 0; PC->GetInputMouseDelta(dx, dy);
 	Lacet += dx * 2.2f; Tangage = FMath::Clamp(Tangage + dy * 2.2f, -85.f, 85.f);
 	auto T = [PC](const FKey& K) { return PC->IsInputKeyDown(K); };
