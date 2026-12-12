@@ -8,6 +8,9 @@
 #include "Materials/MaterialInterface.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Misc/PackageName.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 
 static const int32 NIVEAUX[5] = { -7, -4, 0, 4, 7 };
 static const float LARGEUR_BORD = 20.f; // metres : rampe vers la hauteur 0 au bord de chaque zone
@@ -115,10 +118,14 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 			(*A)->TryGetNumberField(TEXT("az"), Amb[k].Azimut); (*A)->TryGetNumberField(TEXT("el"), Amb[k].Elevation);
 		}
 	}
-	UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzSol.M_MzSol"));
+	// materiau propre a la zone s'il existe (M_MzSol_<Id>), sinon le materiau commun
+	const FString Propre = FString::Printf(TEXT("/Game/MozaPilote/M_MzSol_%s"), *Id);
+	UMaterialInterface* Mat = FPackageName::DoesPackageExist(Propre) ? LoadObject<UMaterialInterface>(nullptr, *(Propre + TEXT(".M_MzSol_") + Id)) : nullptr;
+	if (!Mat) Mat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzSol.M_MzSol"));
 	if (!Mat) Mat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_ColorOnly.VertexColorViewMode_ColorOnly"));
 	Reconstruire(true);
 	if (Mat) Sol->SetMaterial(0, Mat);
+	if (Id == TEXT("MAR")) { Habiller(); Reconstruire(false); }
 	return true;
 }
 
@@ -203,6 +210,11 @@ void AMzZone::Reconstruire(bool bPremier)
 		Sol->CreateMeshSection(0, Pos, Tri, Nor, UV, Col, Tan, false);
 	}
 	else Sol->UpdateMeshSection(0, Pos, Nor, UV, Col, Tan);
+	for (int32 e = 0; e < Etals.Num(); e++)
+	{
+		Etals[e]->SetWorldLocation(FVector(EtalsXY[e].X * 100.f, EtalsXY[e].Y * 100.f, Hauteur(EtalsXY[e].X, EtalsXY[e].Y) * 100.f));
+		Etals[e]->SetVisibility(Niveau > -3.f, true);
+	}
 	NiveauConstruit = Niveau;
 }
 void AMzZone::Tick(float Dt)
@@ -240,4 +252,63 @@ FString AMzZone::TextePalier() const
 	if (Paliers.Num() < 5) return FString();
 	const int32 L = NiveauCible;
 	return Paliers[L <= -6 ? 0 : L <= -2 ? 1 : L <= 1 ? 2 : L <= 5 ? 3 : 4];
+}
+
+
+void AMzZone::Habiller()
+{
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	UStaticMesh* Cone = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cone.Cone"));
+	UStaticMesh* Cyl = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	UStaticMesh* Boule = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	auto Matiere = [](const TCHAR* Nom) -> UMaterialInterface* { const FString C = FString::Printf(TEXT("/Game/MozaPilote/%s"), Nom); return FPackageName::DoesPackageExist(C) ? LoadObject<UMaterialInterface>(nullptr, *(C + TEXT(".") + Nom)) : nullptr; };
+	UMaterialInterface* Pierre = Matiere(TEXT("M_MzPierre")); UMaterialInterface* Toile = Matiere(TEXT("M_MzToile")); UMaterialInterface* Lanterne = Matiere(TEXT("M_MzLanterne"));
+	auto Groupe = [this](const FVector& PosM, float Lacet) { USceneComponent* G = NewObject<USceneComponent>(this); G->SetupAttachment(RootComponent); G->RegisterComponent(); G->SetWorldLocationAndRotation(PosM * 100.f, FRotator(0, Lacet, 0)); return G; };
+	// position et taille en metres (les formes de base du moteur font 1 m)
+	auto Piece = [this](USceneComponent* G, UStaticMesh* M, UMaterialInterface* Mat, const FVector& PosM, const FVector& TailleM, const FRotator& Rot = FRotator::ZeroRotator)
+	{
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this); C->SetStaticMesh(M); if (Mat) C->SetMaterial(0, Mat);
+		C->SetMobility(EComponentMobility::Movable); C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->SetupAttachment(G); C->RegisterComponent();
+		C->SetRelativeLocationAndRotation(PosM * 100.f, Rot); C->SetRelativeScale3D(TailleM);
+	};
+	const FVector2D Ce = Centre();
+	// Cathedrale : posee sur la dalle du parvis telle qu'elle est au niveau +7 (-18 m). Elle ne bouge pas : c'est la glace
+	// qui monte autour d'elle. A -7 seule la fleche depasse du dome, a +7 la nef est degagee dans le cirque.
+	USceneComponent* K = Groupe(FVector(Ce.X, Ce.Y, -19.f), 0.f);
+	Piece(K, Cube, Pierre, FVector(4, 0, 13), FVector(44, 16, 26));                                   // nef
+	Piece(K, Cube, Pierre, FVector(4, 0, 26), FVector(43.9f, 11.3f, 11.3f), FRotator(0, 0, 45));     // toit a deux pans
+	Piece(K, Cube, Pierre, FVector(4, 0, 7), FVector(40, 27, 14));                                    // bas-cotes
+	Piece(K, Cyl, Pierre, FVector(26, 0, 13), FVector(16, 16, 26));                                   // abside
+	Piece(K, Cone, Pierre, FVector(26, 0, 30.5f), FVector(17, 17, 9));
+	for (int32 i = 0; i < 6; i++) for (int32 c = -1; c <= 1; c += 2)
+	{
+		const float X = -12.f + i * 6.6f;
+		Piece(K, Cube, Pierre, FVector(X, c * 14.2f, 11), FVector(1.6f, 2.6f, 22));                   // contreforts
+		Piece(K, Cube, Pierre, FVector(X, c * 11.2f, 20.5f), FVector(1.0f, 6.5f, 1.2f), FRotator(0, 0, c * 32.f)); // arcs-boutants
+		Piece(K, Cone, Pierre, FVector(X, c * 14.2f, 25), FVector(2.2f, 2.2f, 6));                    // pinacles
+		if (i < 5) Piece(K, Cube, Lanterne, FVector(X + 3.3f, c * 8.05f, 19), FVector(2.2f, 0.3f, 9)); // vitraux eclaires
+	}
+	Piece(K, Cube, Pierre, FVector(-24, 0, 31), FVector(13, 13, 62));                                 // clocher
+	Piece(K, Cube, Pierre, FVector(-24, 0, 63), FVector(15, 15, 2));                                  // corniche
+	Piece(K, Cone, Pierre, FVector(-24, 0, 81), FVector(13.5f, 13.5f, 34));                           // fleche
+	for (int32 a = -1; a <= 1; a += 2) for (int32 b = -1; b <= 1; b += 2) Piece(K, Cone, Pierre, FVector(-24 + a * 6.2f, b * 6.2f, 69), FVector(3, 3, 10));
+	for (int32 a = 0; a < 4; a++)                                                                     // abat-sons eclaires, sur les quatre faces
+	{
+		const FRotator R(0, a * 90.f, 0); const FVector D = R.RotateVector(FVector(6.55f, 0, 0));
+		Piece(K, Cube, Lanterne, FVector(-24, 0, 52) + D, FVector(0.3f, 3.2f, 10), R);
+	}
+	Piece(K, Cyl, Lanterne, FVector(-30.6f, 0, 36), FVector(7, 7, 0.4f), FRotator(90, 0, 0));         // rosace
+	Piece(K, Cube, Lanterne, FVector(-30.6f, 0, 5), FVector(0.4f, 4.5f, 10));                          // portail
+	// Etals de la foire : en cercle autour du parvis, poses sur la glace du niveau courant
+	for (int32 e = 0; e < 12; e++)
+	{
+		const float Ang = e * 30.f + 15.f, Ray = (e % 2) ? 52.f : 44.f; const FVector2D P = Ce + FVector2D(FMath::Cos(FMath::DegreesToRadians(Ang)), FMath::Sin(FMath::DegreesToRadians(Ang))) * Ray;
+		USceneComponent* G = Groupe(FVector(P.X, P.Y, 0), Ang + 90.f);
+		Piece(G, Cube, Pierre, FVector(0, 0, 0.5f), FVector(3.2f, 1.4f, 1));
+		Piece(G, Cube, Toile, FVector(0, 0.2f, 2.7f), FVector(3.8f, 2.6f, 0.12f), FRotator(0, 0, 14));
+		for (int32 c = -1; c <= 1; c += 2) Piece(G, Cube, Pierre, FVector(c * 1.7f, 0.9f, 1.5f), FVector(0.12f, 0.12f, 3));
+		Piece(G, Boule, Lanterne, FVector(1.9f, -0.9f, 2.3f), FVector(0.5f));
+		Piece(G, Cube, Pierre, FVector(1.9f, -0.9f, 1.1f), FVector(0.1f, 0.1f, 2.2f));
+		Etals.Add(G); EtalsXY.Add(P);
+	}
 }

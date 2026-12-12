@@ -33,6 +33,7 @@ void AMzModeDeJeu::BeginPlay()
 	ASkyLight* Ciel = W->SpawnActor<ASkyLight>(FVector(0, 0, 60000), FRotator::ZeroRotator);
 	Ciel->GetRootComponent()->SetMobility(EComponentMobility::Movable);
 	Ciel->GetLightComponent()->SetRealTimeCapture(true);
+	Ciel->GetLightComponent()->SetIntensity(0.8f); Ciel->GetLightComponent()->SetLightColor(FLinearColor(1.f, 0.88f, 0.76f)); // ombres moins bleues
 	Brume = W->SpawnActor<AExponentialHeightFog>();
 	Brume->GetComponent()->SetVolumetricFog(true);
 

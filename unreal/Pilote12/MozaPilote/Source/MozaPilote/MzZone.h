@@ -59,4 +59,8 @@ private:
 	TArray<uint8> Anneau;      // 1 = sommet de bord, pose sur le polygone a hauteur 0
 	TArray<float> BordFin, MicroA, MicroB, HB, HF;
 	FVector2D PlusProche(const FVector2D& P, float& Dist) const;
+	// habillage de la Foire de Givrecloche : cathedrale fixe au fond du cirque, etals poses sur la glace
+	void Habiller();
+	UPROPERTY() TArray<USceneComponent*> Etals;
+	TArray<FVector2D> EtalsXY;
 };
