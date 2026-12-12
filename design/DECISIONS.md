@@ -2,7 +2,9 @@
 
 Une ligne par décision de l'utilisateur, la plus récente en haut. Statuts : **en vigueur**, **provisoire** (accepté « pour l'instant »), **remplacée** (avec ce qui la remplace). Toute nouvelle décision s'ajoute ici le jour même, et `REGLES.md` est corrigé en même temps.
 
-## Règles provisoires à revoir (revue chaque dimanche)
+## Règles provisoires à revoir
+
+La revue du dimanche est retirée (12 déc. 2026, « 5a »). Les lignes sur les cartes et le Plateau de combat sont sans objet depuis le 27 nov. ; celles du gameplay du monde sont en sommeil depuis le 12 déc.
 
 | Règle | Depuis | Ce qui manque pour trancher |
 |---|---|---|
@@ -47,6 +49,17 @@ Une ligne par décision de l'utilisateur, la plus récente en haut. Statuts : **
 | Faction et royaume des tuiles | Mots de l'utilisateur (28 nov.) : « Je vois des zones qui ne sont pas neutres, niveau 0. Malgré cela je vois les deux choix possibles », « je veux que quand je prends une tuile, garder la couleur de sa faction tout en gardant clair le royaume qui la possède ». Niveau 0 = neutre (deux choix) ; + ou − = une seule faction ; tuile prise : émail à la faction de la zone, cadre et sceau au royaume. | en vigueur | Tuile prise à la couleur du joueur ; deux choix montrés à ±3 |
 | Faction gardée et synergie | Mots de l'utilisateur (28 nov.) : « J'ai encore l'impression que quand je prends une tuile, elle change de faction... Je veux les factions qui restent et je voudrais un effet qui montre quand 3 zones de même faction se touchent ou plus ». La tuile prise garde sa faction (sceau et émail, neutre reste neutre) ; royaume = cadre, anneau, liseré. Synergie : 3+ tuiles d'un même royaume et d'une même faction qui se touchent s'illuminent (halo, étincelles, médaillon ×N). | en vigueur | Sceau du royaume sur la tuile prise ; tuile neutre prise à la faction du royaume ; contour par royaume avec ×N |
 | Zoom du lutrin | Mots de l'utilisateur (28 nov.) : « les derniers niveaux de zoom, le plus petit et le plus grand, ont un layout différent. Au niveau maximum on garde ça plat et on veut voir le statut des royaumes. Au plus petit voir les mini figurines et plus de détails sur les états des zones ». Lecture : vue la plus large = aplats aux couleurs des royaumes ; vue la plus rapprochée = pions des royaumes et noms des zones. | en vigueur (confirmé « A 2a » le 28 nov. : loin = royaumes, près = détails ; synergie = tuiles d'un même royaume seulement) | — |
+
+## 12 décembre 2026 (ménage de la mémoire et du dépôt)
+
+Réponses de l'utilisateur au plan de ménage (six questions, « 1a » à « 6a ») :
+
+- « 1a » : les fiches de mémoire abandonnées (version télé, cartes, Plateau, Arène, plans échus) sont supprimées ; le dépôt garde l'historique. **En vigueur.**
+- « 2a » : l'ancien gameplay du monde (hordes, maisons rivales, Comptoir, caravanes, lois, pacte, siège, blessures et mort) est **en sommeil** ; le lutrin décide de la suite.
+- « 3a » : les textes dans les zones (scénarios à choix moraux, quêtes de Kobor, livres, inscriptions) sont gardés, pour les activités dans les zones prévues « plus tard ». **En vigueur.**
+- « 4a » : le juge « Arkane » à 80 % et le test de ressemblance entre −7 et +7 sont gardés comme règles pour le pilote Unreal. **En vigueur.**
+- « 5a » : le rythme « 3 nouveautés par soir » et la revue des provisoires du dimanche sont retirés. **Remplace** la méthode du 17 nov.
+- « 6a » : ménage du dépôt (en-têtes de `REGLES.md`, du `README` et de `tv/LISEZMOI.md` remis à jour ; fichiers de l'APK rangés dans `archives/tele-android/`).
 
 ## 27 novembre 2026 au soir (personnage à l'image du joueur, 2.51)
 

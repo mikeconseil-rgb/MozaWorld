@@ -1,6 +1,8 @@
 # MozaWorld, version jouable (page web, Edge sur Xbox Series S)
 
-> **État au 20 novembre 2026 : version 2.24.** Depuis le 17 : les 5 cartes communes sont retirées (départ avec 12 zones à vous), le combat se joue sur le Plateau (le Nœud est l'ancien terrain), le monde compte 925 zones chargées par régions. Les règles en vigueur sont dans `design/REGLES.md`.
+> **État au 12 décembre 2026 : version 2.57.** Le cœur du jeu est le lutrin (`lutrin.html`) ; le combat de cartes est sorti du jeu le 27 novembre (son code reste ici, sans développement) ; l'ancien gameplay du monde est en sommeil. Les règles en vigueur sont dans `design/REGLES.md`. Les fichiers de l'APK télé sont dans `archives/tele-android/` ; `android/assets/` reste ici parce que la page y prend Three.js et les polices.
+>
+> **État au 20 novembre 2026 (ancien) : version 2.24.** Depuis le 17 : les 5 cartes communes sont retirées (départ avec 12 zones à vous), le combat se joue sur le Plateau (le Nœud est l'ancien terrain), le monde compte 925 zones chargées par régions. Les règles en vigueur sont dans `design/REGLES.md`.
 >
 > **Rappel du 17 novembre.** La version Google TV / Bravia est arrêtée : on ne livre plus d'APK. Le jeu se joue sur la page web (GitHub Pages, qui suit la branche main), dans Edge sur Xbox Series S, à la manette. Le dossier s'appelle encore `tv/` pour des raisons d'historique.
 >

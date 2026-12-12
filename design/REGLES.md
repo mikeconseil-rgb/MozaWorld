@@ -1,8 +1,8 @@
 # MozaWorld : règles en vigueur
 
-État au 20 novembre 2026 (version 2.24 ; page créée le 17 novembre, relue le 20 lors de la deuxième passe de cohérence). Cette page dit **la règle qui s'applique aujourd'hui**, par sujet. Quand une décision change une règle, on corrige cette page le jour même et on ajoute une ligne à `DECISIONS.md`. En cas de désaccord avec un autre document, cette page gagne ; le détail du combat et des cartes est dans `cartes-2.2/regles-avancees.md`.
+État au 12 décembre 2026 (version 2.57 ; page créée le 17 novembre, relue le 20 novembre, puis le 12 décembre lors du ménage). Cette page dit **la règle qui s'applique aujourd'hui**, par sujet. Quand une décision change une règle, on corrige cette page le jour même et on ajoute une ligne à `DECISIONS.md`. En cas de désaccord avec un autre document, cette page gagne ; le détail du combat et des cartes est dans `cartes-2.2/regles-avancees.md`.
 
-**Gel du 23 novembre (décision du 20 nov.)** : plus de nouveau système à partir du 23 nov. ; jusqu'au 28 on joue, on corrige et on règle. Les zones à écrire et les images continuent. Dimanche 22 : dix provisoires à trancher, les autres gardés tels quels jusqu'après le 28.
+**Où en est le jeu (ménage du 12 déc.)** : le cœur du jeu est **le lutrin**, la gestion des tuiles et des factions (section 7). Le combat de cartes et les cartes sont sortis du jeu le 27 nov. : la section 5, le mana en combat de la section 6 et les règles de combat ne s'appliquent plus ; elles restent ici pour mémoire, et leur code est encore dans `tv/` sans être développé. L'ancien gameplay du monde (section 8 et le commerce de la section 6 : hordes, maisons rivales, Comptoir, caravanes, lois, pacte, siège, blessures et mort) est **en sommeil** depuis le 12 déc. (« 2a ») : on n'y touche pas sans une demande, le lutrin décide de la suite. L'échéance du 28 nov. et le gel du 23 au 28 nov. sont passés ; le rythme « 3 nouveautés par soir » et la revue des provisoires du dimanche sont retirés (« 5a », 12 déc.).
 
 Légende : **(provisoire)** = accepté « pour l'instant », à revoir. **(pas encore dans le jeu)** = décidé, mais la version jouée ne le fait pas encore.
 
@@ -67,6 +67,8 @@ Légende : **(provisoire)** = accepté « pour l'instant », à revoir. **(pas e
 
 ## 5. Les cartes
 
+> **Plus en vigueur depuis le 27 nov. 2026** : les cartes sont sorties du jeu. Section gardée pour mémoire.
+
 - Départ : **plus de cartes communes** (18 nov.). Le paquet de départ, ce sont les 6 cartes de palier 1 des zones à cartes du territoire de départ, chacune du pôle tiré pour sa zone.
 - **Une seule sorte de carte** : la carte de combat. On en gagne une, distincte, à chaque palier réussi d'une zone (paliers 1 à 6). Au palier 7, la carte change de nature et porte une résonance (Braise, Givre, Sang, Racine, Sceau, Abîme) qui permet les grands combos. La « carte de pouvoir » de la première version (Mineure, Majeure, Ultime) est supprimée (retirée du jeu ; vérifié le 20 nov. dans le code).
 - Les cartes diffèrent selon le pôle et viennent toujours de l'histoire de la zone. Chaque carte doit avoir un impact et un crochet de combo.
@@ -76,6 +78,8 @@ Légende : **(provisoire)** = accepté « pour l'instant », à revoir. **(pas e
 - Contre-pouvoir : une carte de zone a son effet doublé dans la zone qu'elle contre.
 
 ## 6. Le mana et les routes
+
+> **12 déc. 2026** : le mana en combat ne s'applique plus (cartes sorties le 27 nov.) ; le commerce est en sommeil. Les six types de mana restent la base des factions.
 
 - Six types de mana, un par famille de biomes : Feu, Glace, Eau, Sève, Pierre, Vent. Une réserve par type.
 - Une Ressource donne 1 mana de son type au niveau 1, 2 au niveau 2, 2 et un atout au niveau 3 (on choisit un atout parmi trois ; ce choix tient lieu de pôle).
@@ -136,6 +140,8 @@ Légende : **(provisoire)** = accepté « pour l'instant », à revoir. **(pas e
 - Blessures (gardées le 22 nov., « 2 ok ») : façon Shadowrun (moniteur de 10 cases, niveaux L, M, S, D) ; trois défaites et le héros meurt. D'ici là, les cartes restent en chiffres.
 
 ## 8. La mort et la guerre
+
+> **En sommeil depuis le 12 déc. 2026** (« 2a ») : ces règles sont encore dans le jeu d'exploration, mais on ne les développe ni ne les règle sans une demande ; le lutrin décide de la suite.
 
 - Une défaite coûte une blessure de campagne ; à la troisième, le héros meurt.
 - À la mort, le héros perd tout : cartes, zones, tesselles, tours de guet, et les pièges de tous ses Donjons **(pièges : provisoire, 19 nov., testeur)**. L'héritier reçoit de nouveau le territoire de départ au niveau 1, pôles retirés au hasard, avec ses 6 cartes de palier 1. Ses autres zones gardent leur niveau mais redeviennent sauvages. Son empreinte rend leur reprise plus facile, tant que personne d'autre ne les a prises. La mort nourrit le monde sauvage.

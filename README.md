@@ -6,12 +6,15 @@ Le monde est découpé en zones selon une mosaïque géométrique **girih**. Cha
 
 Le joueur commence faible, prend possession des zones une à une et tire ses pouvoirs (ressources, pouvoirs, créatures) des zones qu'il contrôle. À la mort, on perd tout et on recommence.
 
-## État (20 novembre 2026, version 2.24)
+## État (12 décembre 2026, version 2.57)
 
-- **Le monde :** 925 zones posées sur une mosaïque Girih sans trou, dont 791 jouables ; les autres sont visibles mais scellées en attendant leur texte. Le monde se charge par régions.
-- **Ce qui se joue :** territoire de départ de 12 zones, cartes gagnées aux paliers, combat sur le Plateau (trois voies), choix moraux scénarisés sur 8 zones, hordes, domaines, maisons rivales, tours de guet, Comptoir, caravanes, lois des Assemblées, pacte et siège final.
+- **Le cœur du jeu : le lutrin** (`tv/lutrin.html`, https://mikeconseil-rgb.github.io/MozaWorld/tv/lutrin.html ). On mène une faction et on gère ses tuiles sur un plateau en mosaïque : Antres, Donjons, bêtes, liens de soutien, synergies. Pensé d'abord pour le téléphone au doigt, manette en bonus. Les règles s'écrivent une à une avec l'utilisateur.
+- **L'exploration** : on se promène à pied dans les zones. Une nouvelle partie tire un monde en rosace (cinq royaumes en fleurs, remparts dessinés) ou reprend la carte classique de 925 zones, toutes écrites. Le monde se charge par régions.
+- **Sorti du jeu le 27 novembre** : le combat de cartes et les cartes. Leur code est encore dans `tv/` mais n'est plus développé ; l'Arène de combat vit dans le dépôt `mozaarene`.
+- **En sommeil depuis le 12 décembre** : l'ancien gameplay du monde (hordes, domaines, maisons rivales, tours de guet, Comptoir, caravanes, lois des Assemblées, pacte, siège final, blessures et mort). Encore dans le jeu d'exploration, sans développement.
+- **En cours** : peintures des zones (un lot chaque soir, pas encore branchées dans le jeu), pilote Unreal Engine 5 de douze zones.
 
-- **Moteur visé pour le jeu final :** Unreal Engine 5 (choisi le 10 novembre). Le passage à Unreal attend que les règles soient éprouvées.
+- **Moteur visé pour le jeu final :** Unreal Engine 5 (choisi le 10 novembre). Un pilote de douze zones a été lancé le 12 décembre.
 - **Version jouable actuelle :** une page web (Three.js), dans le dossier `tv/`. Décision du 17 novembre : c'est le jeu pour l'instant, Unreal reste la dernière étape. Elle est publiée par GitHub Pages à partir de la branche `main` : https://mikeconseil-rgb.github.io/MozaWorld/ . Elle se joue à la manette dans Edge sur Xbox Series S, ou au clavier sur PC. La version Google TV (APK) est arrêtée depuis le 17 novembre.
 - **Après chaque changement dans `tv/src/` :** lancer `sh tv/build.sh` pour reconstruire `tv/index.html`, sinon la page publiée ne change pas.
 
@@ -32,7 +35,7 @@ Le joueur commence faible, prend possession des zones une à une et tire ses pou
 | `design/visuel-cartes/` | Direction artistique des cartes |
 | `design/equipe/` | Profils des quatre conteurs, consignes, races, textes des 20 premières zones, critiques |
 | `design/simulation/` | Simulateur des 20 scénarios de gameplay (9 novembre) |
-| `archives/` | Anciens prototypes (contrôle de zones, démos, préparation Unreal) |
+| `archives/` | Anciens prototypes (contrôle de zones, démos, préparation Unreal, fichiers de l'APK télé) |
 
 ## Avant de fusionner
 
