@@ -39,3 +39,12 @@ Les peintures existantes (`tv/img/zones/`) couvrent CIT, DON, RES, ANT, MAR, DON
 4. Habillage avec Megascans (gratuit sur Fab) : matériaux de sol, végétation, rochers, par biome et par niveau. D'abord une zone complète (Givrecloche), jugée à 80 %, puis les onze autres.
 5. Touches de test : marcher, et monter ou descendre le niveau de la zone où l'on se trouve.
 6. Mesure des images par seconde sur la RTX 2070 en 1080p (cible 45 à 60).
+
+## Projet `MozaPilote/` (ajout du 12 déc.)
+Projet Unreal Engine 5 en C++, écrit dans le cloud. **Jamais compilé** : à valider sur ZEUS dès qu'Unreal 5 et Visual Studio 2022 sont installés.
+- `Source/MozaPilote/MzZone` : une zone ; lit ses reliefs et teintes dans `../Donnees/<ID>/`, construit son sol, le déforme quand le niveau change.
+- `MzModeDeJeu` : au lancement, crée soleil, ciel, brume et les douze zones ; règle l'ambiance selon la zone et le niveau ; affiche nom, niveau et texte du palier.
+- `MzMarcheur` : vue à la première personne qui suit le relief. ZQSD ou WASD pour marcher, Maj pour courir, F pour voler (Espace et Ctrl pour monter et descendre), Page précédente et Page suivante pour changer le niveau de la zone, Échap pour quitter.
+- `Scripts/mz_installer.py` : crée le matériau du sol (couleur par sommet), à lancer une fois dans l'éditeur.
+
+Mise en route prévue : clic droit sur `MozaPilote.uproject`, « Generate Visual Studio project files », ouvrir le projet (il se compile), lancer le script, puis Play.
