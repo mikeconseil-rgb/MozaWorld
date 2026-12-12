@@ -1,3 +1,20 @@
+# ATTENTION : format remplacé le 12 déc. 2026 au soir
+
+L'utilisateur a rejeté le premier jet écrit selon la consigne ci-dessous (« incompréhensible »). Les douze fichiers JSON de ce dossier sont cet ancien jet : ne pas les utiliser tels quels. Le nouveau gabarit est la **chronique**, modèle `chronique/RES079.md` :
+
+1. La leçon de la zone, en une phrase, et comment les événements la portent (allégorie, jamais dite par un personnage).
+2. Les origines (le lieu avant, ce qu'on en disait).
+3. Dix événements marquants, datés à rebours depuis aujourd'hui, chacun en quatre à six phrases courtes.
+4. Aujourd'hui : qui est là, les dangers, ce qui presse.
+5. Trois ou quatre héros des temps anciens : l'exploit, et ce qu'il en reste dans le décor.
+6. Quatre historiens du présent, gens de la zone : d'accord sur tous les faits, en désaccord sur la leçon.
+7. Les mystères, chacun avec sa réponse.
+8. Le choix du héros vers chaque pôle, et son prix.
+
+Écriture : un conte dit à voix haute. Phrases courtes, mots courants, aucun mot inventé à retenir, quatre noms propres nouveaux au plus par événement. Les personnages, les lieux en relief et les niveaux −7 à +7 se tirent de la chronique une fois qu'elle est approuvée par l'utilisateur.
+
+---
+
 # Histoire de fond développée des zones : consigne aux quatre conteurs
 
 *Demande de l'utilisateur du 12 déc. 2026 : « ajouter/refaire le background histoire des zones, pour les développer ». On commence par les douze zones du pilote Unreal. Le même jour il a demandé du vrai relief dans les zones, une ressemblance entre zones de 5 % au plus, et un critique plus sévère.*

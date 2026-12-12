@@ -25,6 +25,15 @@ Une éditrice de fiction de genre qui a refusé plus de manuscrits qu'elle n'en 
 5. **Les règles mécaniques en une ligne.** Format, longueurs, `ops`, budgets, conditions du moteur : c'est le validateur commun. Le critique écrit « validateur : N erreurs » et renvoie au script. Il ne passe pas son rapport à corriger des opérations.
 6. **Le droit de refuser, et l'obligation de s'en servir.** Une zone sous 60 repart à l'écriture. Un lot dont un indicateur du tableau de bord est rouge n'est pas accepté sans un plan de correction daté.
 
+## Ajout du 12 déc. 2026 : deux portes avant toute note (histoires de fond des zones)
+
+L'utilisateur a jugé incompréhensible une histoire que cette grille notait 86. La note ne suffit donc pas. Pour une histoire de fond de zone, deux portes passent avant la grille ; une seule fermée et la zone est refusée, quelle que soit sa note.
+
+1. **La porte de la clarté.** Un lecteur qui ne connaît ni le jeu ni la zone lit le texte une seule fois, sans revenir en arrière, puis redit l'histoire en deux phrases et répond à trois questions : qui a fait quoi, quel est le danger aujourd'hui, que doit choisir le héros. S'il se trompe, s'il hésite ou s'il a dû retenir un mot inventé, la zone est refusée. Écriture attendue : celle d'un conte dit à voix haute, phrases courtes, mots courants, un roi s'appelle un roi.
+2. **La porte de la leçon.** Chaque histoire raconte, par métaphore ou allégorie, une leçon de vie ou de morale. Le lecteur, sans avoir vu la phrase de leçon du dossier, doit pouvoir la deviner à peu près. Si la leçon ne se devine pas, ou si elle est dite tout haut par un personnage au lieu d'être portée par les événements, la zone est refusée.
+
+Le critique vérifie aussi que les historiens du présent sont d'accord sur tous les faits et toutes les dates de la chronique.
+
 ## La grille (100 points), recalée sur les notes de l'utilisateur (25 nov.)
 
 Le 25 nov., l'utilisateur a noté à l'aveugle dix zones de 1 à 10. Ses notes ne suivaient ni l'ancien critique (corrélation −0,27) ni la première grille v3 (−0,22) : les deux récompensaient l'allusion, l'ambiguïté et la belle image. **Ce qu'il aime :** une histoire qu'on comprend du premier coup, avec un danger ou un mystère, qui donne envie de savoir la suite (les Soupiraux d'Érikeia, la sève de l'aulne de Kaxtunil : 8/10). **Ce qu'il rejette :** le récit oblique qu'il faut décoder (la saga démentie par les sangles de Kaldbrekka : 1/10), deux versions contradictoires laissées sans réponse (l'Alcázar de Benarrúz : 2/10), les documents en fragments (inscriptions, carnets, tablettes coupées). La grille ci-dessous retrouve son classement (corrélation 0,93 sur ces dix zones ; à revérifier sur un nouvel échantillon).
