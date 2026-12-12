@@ -76,7 +76,7 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 		for (int32 p = 0; p < N * N; p++) H[k][p] = HMinM + (HMaxM - HMinM) * P16[p] / 65535.f;
 		if (!LirePng(Base / FString::Printf(TEXT("couleur_%s.png"), SUFFIXES[k]), ERGBFormat::BGRA, 8, Brut, L) || L != N) return false;
 		C[k].SetNumUninitialized(N * N);
-		for (int32 p = 0; p < N * N; p++) C[k][p] = FColor(Brut[p * 4 + 2], Brut[p * 4 + 1], Brut[p * 4], 255);
+		for (int32 p = 0; p < N * N; p++) C[k][p] = FLinearColor::FromSRGBColor(FColor(Brut[p * 4 + 2], Brut[p * 4 + 1], Brut[p * 4], 255)).ToFColor(false); // le materiau lit la couleur de sommet en lineaire
 		const TSharedPtr<FJsonObject>* A = nullptr;
 		if (Atm && (*Atm)->TryGetObjectField(FString::FromInt(NIVEAUX[k]), A))
 		{
