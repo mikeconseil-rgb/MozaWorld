@@ -2,7 +2,8 @@ import subprocess, math, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 W,H,FPS=1920,1080,30
 S='/mnt/project-files/presentation/captures-hd/'
-F='/tmp/claude-0/-home-user/3470fe56-8aa9-521e-9e5b-c7c780637da7/scratchpad/fonts/'
+import os
+F=os.environ.get('MZ_POLICES','/tmp/fonts/')  # polices en .ttf (converties depuis tv/android/assets/fonts/*.woff2)
 TIT=lambda s:ImageFont.truetype(F+'cormorant-garamond-latin-600-normal.ttf',s)
 ITA=lambda s:ImageFont.truetype(F+'cormorant-garamond-latin-500-italic.ttf',s)
 TXT=lambda s:ImageFont.truetype(F+'jost-latin-500-normal.ttf',s)
@@ -57,7 +58,7 @@ plans=[]  # (durée, fonction(t, sec))
 def P(d,f): plans.append((d,f))
 fondu=lambda sec,d,e=0.6: min(ease(sec/e),ease((d-sec)/e))
 # 1 Titre
-P(3.5,lambda t,s:texte(NOIR,[('LES ROYAUMES',TIT(150),IV),('—',TIT(30),OR),('MOSAÏQUE',TIT(150),OR)],fondu(s,3.5,0.9)))
+P(3.5,lambda t,s:texte(NOIR,[('Les Royaumes Mosaïque',TIT(160),IV),('—',TIT(30),OR),('Un monde ouvert en mosaïque Girih',ITA(56),OR)],fondu(s,3.5,0.9)))
 # 2 Carte
 P(4.5,lambda t,s:Image.blend(NOIR,texte(bas(kb('carte',t,1.15,1.35,0.1,0.05),420),[('Un monde taillé dans une mosaïque Girih',TIT(72),IV),('925 zones, cinq types de tuiles, pas un trou',TXT(34),OR)],ease((s-0.8)/0.8),y=830),fondu(s,4.5)))
 # 3 accroche
@@ -88,7 +89,7 @@ P(5,lambda t,s:Image.blend(NOIR,texte(bas(kb('combat',t,1.0,1.06,0,-0.3),300,0.9
 # 7 fin
 def fin(t,s):
   fr=Image.blend(NOIR,vign(kb('DON045_p7',t,1.1,1.0),0.2),0.32)
-  fr=texte(fr,[('MOZAWORLD',TIT(160),IV),('—',TIT(30),OR),('Le monde est une mosaïque. Chaque tuile peut basculer.',ITA(50),OR),(' ',TXT(30),IV),('Jouable dans le navigateur',TXT(34),IV),('mikeconseil-rgb.github.io/MozaWorld',TXT(34),OR)],ease(s/1.0))
+  fr=texte(fr,[('Les Royaumes Mosaïque',TIT(150),IV),('—',TIT(30),OR),('Le monde est une mosaïque. Chaque tuile peut basculer.',ITA(50),OR),(' ',TXT(30),IV),('Jouable dans le navigateur',TXT(34),IV),('mikeconseil-rgb.github.io/MozaWorld',TXT(34),OR)],ease(s/1.0))
   return Image.blend(NOIR,fr,min(1,ease((6-s)/1.2)))
 P(6,fin)
 tot=sum(d for d,_ in plans); print('durée',tot,file=sys.stderr)
