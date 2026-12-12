@@ -330,7 +330,8 @@ vue.addEventListener('pointermove',e=>{const d=doigts.get(e.pointerId);if(!d||!g
 /* 6 déc. (« 1 » : commandes au doigt) : le doigt est plus gros qu'une petite tuile. Un Antre ou un Donjon du joueur s'attrape par
    son bâtiment (à 26 px près), et un toucher tombé juste à côté du plateau prend la tuile la plus proche (à 18 px près). */
 const tuileSous=(x,y)=>{const m=ecranVersMonde(x,y),u=cam.w/pxW,n=S.joueurs.length?humain():-9;let best=-1,bd=26*u;
-  if(u<9)for(const t of T){if(t.mort||S.own[t.i]!==n)continue;const ty=t.info[1];if(ty!=='ANT'&&ty!=='DON')continue;
+  // pendant le choix d'une cible, c'est la tuile touchée qui compte : pas de priorité aux bâtiments voisins
+  if(u<9&&!S.mode)for(const t of T){if(t.mort||S.own[t.i]!==n)continue;const ty=t.info[1];if(ty!=='ANT'&&ty!=='DON')continue;
     const H=Math.max(150,t.r*1.05),d=Math.hypot(m[0]-t.c[0],m[1]-(t.c[1]+Math.max(t.r*.4,H*.34)-H*.4));if(d<bd){bd=d;best=t.i}}
   if(best>=0)return best;
   const c=document.elementsFromPoint(x,y).find(q=>q.dataset&&q.dataset.i!==undefined);if(c)return +c.dataset.i;
@@ -552,7 +553,9 @@ function majCurseur(){G.curseur.innerHTML='';if(S.sel<0)return;const t=T[S.sel];
     if(d)el('path',{d,class:'sout-choix'+(de==null?'':' cible'),'stroke-width':Math.max(4,3*px).toFixed(1)},G.curseur);
     if(de!=null)el('polygon',{points:pts(T[de].p),class:'sout-depart','stroke-width':Math.max(6,4.5*px).toFixed(1)},G.curseur);
     // l'étiquette de chaque tuile possible : bonus du Donjon, ou force de la bête / force demandée
-    if(de!=null&&px<9){const fs=15*px;for(const [k,txt,ok] of C){if(!ok)continue;const q=T[k],y=q.c[1]-Math.max(q.r*.45,fs*1.2);
+    if(de!=null&&px<9){const fs=15*px;/* 12 déc. (passe de finition) : quarante étiquettes « 8/4 » identiques noyaient le plateau. La force de vos bêtes est dite une fois
+       dans la fiche ; chaque tuile ne porte plus qu'un chiffre : la force demandée (ou, pour choisir qui attaque, la force de la bête). */
+    for(const [k,t0,ok] of C){if(!ok)continue;const txt=t0.includes('/')?t0.split('/')[S.mode==='sources'?0:1]:t0,q=T[k],y=q.c[1]-Math.max(q.r*.45,fs*1.2);
       el('rect',{x:(q.c[0]-fs*(.45+txt.length*.3)).toFixed(0),y:(y-fs*.78).toFixed(0),width:(fs*(.9+txt.length*.6)).toFixed(0),height:(fs*1.3).toFixed(0),rx:(fs*.4).toFixed(0),class:'sout-badge'+(S.mode==='soutiens'&&S.own[k]===n?' bleu':ok?' ok':' non')},G.curseur);
       el('text',{x:q.c[0].toFixed(0),y:(y+fs*.22).toFixed(0),'font-size':fs.toFixed(1),class:'sout-badge-t'},G.curseur).textContent=txt}}}
   if(S.mode==='soutiens'&&S.lienDe!=null&&S.lienDe!==S.sel){const ch=chemin(S.lienDe,S.sel,humain()),[l,q]=ch?trace([S.lienDe,...ch],Math.max(5,2.6*(rendu.w||cam.w)/pxW)):fleche(S.lienDe,S.sel,Math.max(5,2.6*(rendu.w||cam.w)/pxW));el('path',{d:l,class:'lien-sout trace'},G.curseur);el('path',{d:q,class:'lien-pointe trace'},G.curseur)}
@@ -586,9 +589,9 @@ function majFiche(){
     if(S.mode==='soutiens'&&S.lienDe!=null){const a=T[S.lienDe].info[1],nb=cibles().length;
       x='<b class="etape">'+(S.refus?S.refus+' ':'')+(!nb?'Aucune tuile possible pour l\'instant.'
         :a==='RES'?'Touchez un Antre ou un Donjon allumé : la Ressource le nourrit (+1 par tour).'
-        :a==='ANT'?'Touchez votre Donjon (+force pour la bête) ou une tuile verte à prendre. Rouge : bête trop faible.'
-        :'Touchez une tuile verte à prendre. Rouge : bêtes trop faibles.')+'</b>'}
-    else if(S.mode==='sources')x='<b class="etape">'+(S.refus?S.refus+' ':'')+(cibles().length?'Touchez un Antre ou un Donjon vert : il enverra ses bêtes ici. Rouge : bêtes trop faibles.':'Aucun de vos Antres ou Donjons ne peut l\'atteindre.')+'</b>';
+        :a==='ANT'?`Votre Donjon (bleu) ajoute sa force à la bête. Sans lui, la bête a une force de ${forceBete(S.lienDe,null)} : le chiffre vert est la force demandée.`
+        :`Vos bêtes armées ont une force de ${forceDon(S.lienDe,humain())}. Le chiffre vert est la force demandée ; contour rouge : trop faibles.`)+'</b>'}
+    else if(S.mode==='sources')x='<b class="etape">'+(S.refus?S.refus+' ':'')+(cibles().length?`Force demandée : ${besoinDe(S.vers,humain())}. Le chiffre vert est la force des bêtes de cet Antre ou de ce Donjon ; contour rouge : trop faibles.`:'Aucun de vos Antres ou Donjons ne peut l\'atteindre.')+'</b>';
     if(S.mode&&(S.mode==='sources'?S.vers:S.lienDe)!=null){const de=S.mode==='sources'?S.vers:S.lienDe,c=cibles().find(q=>q[0]===i);
       if(i!==de){let y;const src=S.mode==='sources'?i:de,a=T[src].info[1],cb=S.mode==='sources'?de:i;
         if(c&&S.mode==='soutiens'&&o===n)y=a==='RES'?`<span class="i-bleu">${TYPES[ty]} à vous : la Ressource lui apporte +1 par tour.</span>`
@@ -629,7 +632,8 @@ function majMonde(){if(!G.monde)return;if(!loin||!S.joueurs.length||!BB){if(G.mo
   S.joueurs.forEach((j,n)=>{if(!nb[n])return;const x=sx[n]/nb[n],y=sy[n]/nb[n],r=21*u,col=FAC[j.k].col,moi=n===humain();
     el('circle',{cx:x,cy:y,r,fill:mix(col,'#000000',.35),stroke:n===S.tour?'#fff6d8':'#140a04','stroke-width':((n===S.tour?3:2)*u).toFixed(1),class:'monde-med'},g);
     el('text',{x,y:y+7.5*u,'font-size':(21*u).toFixed(1),class:'monde-nb'},g).textContent=nb[n];
-    el('text',{x,y:y+r+15*u,'font-size':(12.5*u).toFixed(1),class:'monde-nom','stroke-width':(3*u).toFixed(1)},g).textContent=(moi?'Vous':FAC[j.k].nom)+(bt[n]?' · '+bt[n]+' bête'+(bt[n]>1?'s':''):'')})}
+    el('text',{x,y:y+r+15*u,'font-size':(12.5*u).toFixed(1),class:'monde-nom','stroke-width':(3*u).toFixed(1)},g).textContent=moi?'Vous':FAC[j.k].nom;
+    if(bt[n])el('text',{x,y:y+r+28*u,'font-size':(10.5*u).toFixed(1),class:'monde-nom petit','stroke-width':(2.5*u).toFixed(1)},g).textContent=bt[n]+' bête'+(bt[n]>1?'s':'')})}
 
 /* ---------- actions de la tuile visée ---------- */
 // force d'une bête née dans l'Antre a : armée au Donjon d (force des deux tuiles + points pris), ou directe à demi-force
