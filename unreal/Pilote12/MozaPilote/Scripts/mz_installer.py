@@ -1,7 +1,7 @@
 """MozaPilote : cree le materiau du sol (couleur par sommet). A lancer une fois dans l'editeur :
 Tools > Execute Python Script, ou
-  UnrealEditor-Cmd.exe MozaPilote.uproject -run=pythonscript -script="Scripts/mz_installer.py"
-Premier jet ecrit sans Unreal sous la main, a valider sur le PC."""
+  UnrealEditor-Cmd.exe MozaPilote.uproject -run=pythonscript -script="<chemin complet>/Scripts/mz_installer.py" -AllowCommandletRendering
+Valide sur le PC avec Unreal 5.9 (sans -AllowCommandletRendering, le materiau ne peut pas etre compile)."""
 import unreal
 
 DEST = "/Game/MozaPilote"
