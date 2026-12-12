@@ -1,0 +1,226 @@
+{
+ "id": "MAR",
+ "nom": "La Foire de Givrecloche",
+ "conteur": "C",
+ "accroche": "Sous un clocher qui dépasse du glacier, douze chanoines tiennent une foire aux enchères où ils ne mentent jamais. Écoutez donc bien ce qu'ils disent.",
+ "histoire": [
+  {
+   "t": "Une cathédrale sous la glace",
+   "txt": "Avant la foire, il y avait une abbaye. Des moniales avaient bâti leur cathédrale au fond d'une haute vallée, parce que la pierre y était belle et le silence complet. Elles avaient mal compté une chose : le glacier descendait d'un pas par an. En trois générations, la glace atteignit le portail, puis les vitraux, puis les arcs-boutants. Seul le clocher dépassait encore. Pour ne pas perdre la nef, l'abbaye engagea des tailleurs de glace, qui retiraient chaque été ce que l'hiver rendait. Il fallait les payer. Les chanoines du Chapitre, qui tenaient les comptes, eurent une idée de comptables : vendre aux enchères, sur le parvis, les fourrures et les reliques qu'offraient les pèlerins. Les pèlerins prirent goût aux enchères, et la foire de Givrecloche était née."
+  },
+  {
+   "t": "La règle du treizième",
+   "txt": "Le Chapitre compte douze chanoines-croupiers. Leurs capuchons de feutre à long bec, raidis par le givre, leur font des têtes de vautours, mais ils ont une vertu rare : ils ne mentent jamais. Leurs règles sont écrites à la craie au-dessus de chaque table. Toutes sont justes, sauf une, qui est seulement vraie : la Maison prend le treizième lot. Voici ce qu'elle veut dire. Les lots se vendent par séries de treize. Douze contiennent ce qu'on annonce. Le treizième est un bloc vide : celui qui l'emporte paie sa mise et ne reçoit rien. Cette mise payait les tailleurs de glace. Le piège est qu'on ne vous dit pas où commence la série. L'orgue de barbarie du parvis, lui, vous le dit : il tire ses airs des cartons perforés qui numérotent les lots, un trou par note. Le treizième carton n'a aucun trou. Pendant ce lot-là, l'orgue se tait."
+  },
+  {
+   "t": "L'hiver du Grand Brelan",
+   "txt": "Tout a basculé un hiver, celui du Grand Brelan. Les tailleurs n'avaient pas été payés depuis deux étés : le Chapitre gardait la part de la Maison dans la crypte, au lieu de la leur verser. Personne n'avait menti, puisque personne n'avait posé la question. La glace remontait. L'abbesse Hildegonde voulut payer les tailleurs elle-même. Elle n'avait plus rien à vendre, sauf la grande cloche. Elle la mit en jeu un soir de brume, sur trois dés, sans écouter l'orgue. C'était le treizième lot de la série : la Maison prit la mise, et la cloche descendit dans la crypte avec le reste. Depuis, la foire n'a plus de signal pour ouvrir ni pour fermer, les tailleurs travaillent à crédit, et le glacier bouge. Quand il bouge, il se fend, et de ses crevasses monte la brume."
+  },
+  {
+   "t": "Des lots aux lois",
+   "txt": "Il y a quarante hivers, les marchands de fourrures ont exigé qu'on vote les prix au lieu de les miser. Le Chapitre a accepté sans discuter, car une loi s'adjuge aussi bien qu'un lot. La foire est devenue une Assemblée, qui siège dans la nef, et la règle a suivi : sur treize bulletins, le treizième appartient à la Maison. Quand vous arrivez, le temps hésite. Brume le matin : les lots et les votes sont scellés dans la glace dépolie, et l'on mise sans voir. Ciel clair à midi : tout est lu à la craie devant tous. Frère Ansgar, rayé du Chapitre pour avoir dit un compte juste à voix haute, tient ses annales près de l'orgue. La vieille Hildegonde vit dans le clocher sans cloche. Odile, la cheffe des tailleurs, attend sa paie. Le doyen, lui, attend que vous preniez un étal."
+  },
+  {
+   "t": "Brume ou clarté",
+   "txt": "La pente dépend d'une seule chose : qui paie les tailleurs. Si la part de la Maison reste dans la crypte, le glacier avance, les crevasses s'ouvrent et la brume monte. On vote et on mise à l'aveugle. La brume a sa bonté : le délégué timide peut voter contre son seigneur sans être vu, et le pauvre miser sans dire son nom. Elle cache aussi le fourbe, et la crevasse sous un feutre vert. Si la part sert de nouveau à tailler la glace, la cathédrale se dégage et le ciel s'ouvre. Tout est compté en public, plus personne ne triche. Mais chaque dette porte un nom affiché, chaque perdant sait qui l'a fait tomber, et la Maison gagne toujours, à la règle, sans rien cacher. Dans les deux cas, le Chapitre vous aura dit la vérité. À vous de compter jusqu'à treize."
+  }
+ ],
+ "secret": {
+  "question": "Qu'est-ce que le treizième lot, celui dont le carton n'a aucun trou, et que devient ce que la Maison prend ?",
+  "reponse": "Le treizième lot de chaque série est un bloc vide : le gagnant paie sa mise et ne reçoit rien. Cette mise est la part de la Maison. Elle devait payer les tailleurs qui dégagent la cathédrale. Depuis le Grand Brelan, le Chapitre l'entasse dans la crypte sous la nef, avec la grande cloche de l'abbesse, gagnée de la même façon. C'est pour cela que le glacier remonte et que la brume s'installe."
+ },
+ "personnages": [
+  {
+   "id": "ansgar",
+   "nom": "Frère Ansgar",
+   "role": "Chanoine rayé du Chapitre, il tient des annales près de l'orgue",
+   "veut": "Que les comptes soient dits à voix haute, une bonne fois, y compris celui de la crypte. Il croit que la vérité publique guérit tout.",
+   "cache": "Il sait depuis toujours où va la part de la Maison. Il a compté pour le Chapitre pendant vingt ans avant d'ouvrir la bouche.",
+   "lieu": "parvis",
+   "moins": "Il achète une grille pour lire les cartons en la sachant fausse, et ne sort plus sans tenir une corde. Il finit par voter scellé comme les autres.",
+   "plus": "Réintégré, il compte chaque séance devant la nef : votes, dettes, noms. Ses chiffres sont exacts, et il y perd ses amis un par un."
+  },
+  {
+   "id": "hildegonde",
+   "nom": "L'abbesse Hildegonde",
+   "role": "Abbesse sans cloche, elle vit en haut du clocher",
+   "veut": "Retrouver la grande cloche et la remonter, pour que la foire ait de nouveau une heure d'ouverture et une heure de clôture.",
+   "cache": "Elle n'a pas été trompée. Elle savait compter les cartons et ne l'a pas fait ce soir-là, par orgueil. Elle laisse dire qu'on l'a volée.",
+   "lieu": "clocher",
+   "moins": "Elle ne descend plus du clocher, seul endroit au-dessus de la brume. Elle y fait monter ceux qui veulent voir clair, un par un, contre une pièce.",
+   "plus": "La cloche retrouvée, elle sonne chaque séance à l'heure exacte. Nul ne peut plus arriver en retard, ni partir avant le compte de ses dettes."
+  },
+  {
+   "id": "corbin",
+   "nom": "Dom Corbin",
+   "role": "Doyen du Chapitre des douze chanoines-croupiers",
+   "veut": "Que la foire dure et que la Maison gagne par la règle seule. Il vous offrira un étal, et répondra vrai à toute question posée.",
+   "cache": "Rien, si on l'interroge. Il se tait sur ce qu'on ne demande pas : la crypte, la cloche, et la paie que les tailleurs n'ont jamais reçue.",
+   "lieu": "nef",
+   "moins": "Il n'appelle plus les enchères que par numéros, à la crécelle, sous sa capuche. Ses réponses restent vraies et deviennent très courtes.",
+   "plus": "Il tient les comptes en public et rebat les cartons devant tous. Il n'a plus rien à taire, et la Maison gagne plus qu'avant."
+  },
+  {
+   "id": "odile",
+   "nom": "Odile",
+   "role": "Cheffe des tailleurs de glace, payée à crédit depuis des années",
+   "veut": "Sa paie et celle de ses gens, toute la part due depuis le Grand Brelan. Avec cela, elle dégage la nef en trois étés.",
+   "cache": "Elle a déjà trouvé la crypte en taillant. Elle n'a rien pris : elle veut que la paie soit votée, pas volée, et elle doute de tenir encore un hiver.",
+   "lieu": "chantier",
+   "moins": "Ses gens partent un à un. Elle tend des cordes entre les crevasses et vend le passage, puisque plus personne ne paie la taille.",
+   "plus": "Payée, elle taille la glace en terrasses jusqu'au sol de la nef. Elle affiche aussi, au mur du chantier, le nom de ceux qui ont voté contre."
+  },
+  {
+   "id": "ombeline",
+   "nom": "Mère Ombeline, la Mise Aveugle",
+   "role": "Chanoinesse de la brume, elle scelle les lots et les bulletins",
+   "veut": "Que nul ne sache qui a misé ou voté quoi. Elle protège ainsi les faibles, et elle y tient plus qu'à la Maison.",
+   "cache": "Elle scelle sans regarder : elle-même ignore ce que contiennent les blocs. La règle du treizième lui prend ses lots comme aux autres.",
+   "lieu": "crevasse",
+   "moins": "Elle devient la Croupière des Crevasses et distribue le sol comme un jeu : treize dalles de glace, dont une tombe à chaque donne.",
+   "plus": "Elle n'a plus rien à sceller. Elle range ses housses et regarde les Fil-de-Brume devenir des traits de craie qui suivent chaque mise."
+  }
+ ],
+ "lieux": [
+  {
+   "id": "clocher",
+   "nom": "Le Clocher sans cloche",
+   "relief": "Une flèche gothique de pierre pâle qui sort du glacier comme un doigt, haute de soixante mètres au-dessus de la glace. Ses abat-sons sont vides. C'est le point le plus haut de la zone, visible de partout par temps clair.",
+   "denivele_m": 160,
+   "pourquoi": "C'est tout ce que le glacier a laissé dépasser de la cathédrale. La grande cloche y pendait jusqu'au Grand Brelan ; Hildegonde y habite depuis, dans la chambre du sonneur.",
+   "moins": "La glace monte de trente mètres et la brume couvre tout le reste : seule la pointe de la flèche dépasse du blanc. Y grimper est le seul moyen de voir.",
+   "plus": "Dégagé jusqu'à sa base, il se dresse de toute sa hauteur au-dessus de la fosse. La cloche y sonne, et son ombre courte sert de cadran à la foire."
+  },
+  {
+   "id": "parvis",
+   "nom": "Le Parvis de l'orgue",
+   "relief": "Un plateau de glace bleue au pied du clocher, à la hauteur des arcs-boutants qui sortent de la neige comme des côtes. Des étals de bois sombre s'y alignent sous les gargouilles, autour d'un orgue de barbarie.",
+   "denivele_m": 100,
+   "pourquoi": "La foire s'y tient depuis que le vrai parvis est sous la glace. L'orgue y a remplacé la cloche : ses cartons numérotent les lots, et son silence désigne le treizième.",
+   "moins": "Le plateau se couvre de givre opaque et de tables à feutre vert. Certains feutres, d'un vert de mousse à peine différent, sont tendus sur des crevasses.",
+   "plus": "Le plateau est taillé en terrasses de glace sablée qui descendent vers la nef. Tables de feutre blanc, un seul carré vert chacune, tout à découvert."
+  },
+  {
+   "id": "nef",
+   "nom": "La Nef de l'Assemblée",
+   "relief": "Une salle longue et haute, prise dans la glace : on y descend par une galerie taillée depuis le parvis. Les piliers gothiques montent dans une voûte de glace bleue, et un mur de glace garde des bulletins pliés.",
+   "denivele_m": 65,
+   "pourquoi": "C'est la nef de la cathédrale engloutie. L'Assemblée y vote les prix depuis quarante hivers, et chaque bulletin est scellé dans le mur. Sur treize, un appartient à la Maison.",
+   "moins": "La galerie se resserre, le mur de bulletins devient opaque et épais d'un pas. On vote dans le blanc, à la corde, sans voir ses voisins.",
+   "plus": "La voûte de glace est abattue : la nef est à ciel ouvert, au fond d'une fosse en gradins. Les bulletins sont épinglés à la vue de tous, signés."
+  },
+  {
+   "id": "crypte",
+   "nom": "La Crypte de la Maison",
+   "relief": "Sous le chœur, une cave basse à voûtes trapues, fermée par la glace. Des blocs dépolis y sont rangés par séries de treize, et une forme de cloche, haute comme deux hommes, se devine dans le plus gros.",
+   "denivele_m": 45,
+   "pourquoi": "Le Chapitre y entasse la part de la Maison depuis le Grand Brelan, au lieu de payer les tailleurs. La grande cloche de l'abbesse y est, gagnée à la règle comme le reste.",
+   "moins": "La glace scelle l'entrée. La crypte grossit d'un rang à chaque série, et son poids fait craquer le glacier au-dessus d'elle.",
+   "plus": "Ouverte et vidée devant tous, elle devient la salle des comptes. Chaque dette y est affichée avec un nom, et l'on y fait la queue."
+  },
+  {
+   "id": "chantier",
+   "nom": "Le Chantier des tailleurs",
+   "relief": "Le front du glacier en aval, une falaise de glace bleue haute de trente mètres, entaillée de gradins, d'échelles et de traîneaux. Des blocs découpés s'empilent au pied comme des pierres de taille.",
+   "denivele_m": 30,
+   "pourquoi": "C'est ici qu'on retire chaque été ce que l'hiver rend. Depuis que la paie n'arrive plus, Odile et ses gens taillent à crédit et le front regagne du terrain.",
+   "moins": "Le chantier est abandonné. Le front avance, bascule par pans et enterre les échelles ; il n'en reste que des cordes tendues dans le blanc.",
+   "plus": "Le chantier a gagné : la falaise recule jusqu'à la cathédrale et la dégage en amphithéâtre de terrasses mates, bleu dur sous le soleil."
+  },
+  {
+   "id": "crevasse",
+   "nom": "La Grande Crevasse",
+   "relief": "Une fente longue de trois cents pas qui coupe le glacier en biais, large comme une rue et profonde à y perdre une lanterne. C'est le point le plus bas de la zone. Une piste à fanions la longe.",
+   "denivele_m": 0,
+   "pourquoi": "Elle s'est ouverte l'hiver du Grand Brelan, quand le glacier a recommencé à bouger. La brume en sort, et les Fil-de-Brume y vivent, à tricoter des housses pour les lots.",
+   "moins": "Elle s'élargit et se ramifie jusque sous le parvis. La brume en monte sans arrêt ; les fanions vert de mousse givrée en marquent le bord, pas le chemin.",
+   "plus": "Les tailleurs la comblent avec leurs blocs. Il en reste un escalier de glace aux marches numérotées de un à treize, la dernière réservée à la Maison."
+  }
+ ],
+ "contraste": "La housse et l'ardoise : un blanc laiteux où tout est scellé et où l'on mise sans voir, contre un midi bleu dur où tout est affiché, les dettes avec les noms.",
+ "niveaux": {
+  "-7": {
+   "titre": "La mise aveugle",
+   "arrive": "La part de la Maison n'a jamais quitté la crypte, et les tailleurs sont partis. Le glacier a avancé, s'est fendu de partout, et la brume a tout couvert. On ne vend plus que des blocs scellés, on ne vote plus que des bulletins scellés. Personne ne sait qui a gagné, qui doit, ni qui a voté. Le timide est à l'abri, le fourbe aussi.",
+   "decor": "Une brume blanc laiteux monte plus haut que les têtes ; le soleil n'est qu'une tache pâle. Un givre opaque couvre la glace, montée de trente mètres : seule la pointe du clocher dépasse. Les étals sont des blocs de glace dépolie posés sur deux feutres presque pareils, vert de feutre et vert de mousse givrée. Lanternes brun de corne, neige mouillée, crevasses partout sous le blanc.",
+   "rencontres": "Des Fil-de-Brume qui tricotent la brume en housses autour des lots, des chanoines qui appellent les enchères à la crécelle sans quitter leur capuche, des bonimenteurs. Dans les crevasses règne Mère Ombeline, la Mise Aveugle.",
+   "son": "L'orgue joué très lentement, noyé : le souffle des tuyaux, le claquement des cartons, et un bourdon de vent qui monte des crevasses."
+  },
+  "-4": {
+   "titre": "Brume à la taille",
+   "arrive": "Les tailleurs travaillent à crédit depuis trop longtemps et la moitié a quitté le chantier. La Grande Crevasse s'est ramifiée, et la brume tient maintenant toute la matinée. Le Chapitre scelle les lots à demi, « pour les protéger du gel ». C'est vrai. Des bonimenteurs en profitent pour vendre des grilles à lire les cartons, toutes fausses.",
+   "decor": "Une brume blanche jusqu'à la taille, d'où sortent les arcs-boutants et le haut des étals de bois brun. Lanternes de corne à la lueur jaune pâle, neige mouillée qui colle. On devine la forme des lots sous leur glace à demi dépolie. Le parvis s'est bosselé : la glace pousse, et des fanions de feutre jalonnent une piste entre les fentes. Ciel blanc, sans ombres.",
+   "rencontres": "Des pèlerins-joueurs qui avancent en tenant une corde, des bonimenteurs à fausses grilles, des Fil-de-Brume qui retendent leurs housses à chaque rafale. Les tailleurs qui restent vendent le passage des crevasses.",
+   "son": "L'orgue étouffé, des crécelles, des voix qui annoncent des numéros sans visage, et la neige mouillée sous les pas."
+  },
+  "0": {
+   "titre": "Le temps hésite",
+   "arrive": "Quarante hivers après le premier vote, rien n'est tranché. Les tailleurs retirent en été à peu près ce que l'hiver rend. Il y a de la brume le matin et du ciel clair à midi. Le Chapitre tient la banque et dit vrai, la crypte reste fermée, et personne n'a encore demandé tout haut où va la part de la Maison.",
+   "decor": "Un glacier bleu sous des flocons légers. La cathédrale est prise dans la glace jusqu'aux arcs-boutants, qui sortent comme des côtes de pierre pâle ; le clocher dépasse de soixante mètres. Étals de bois sombre sous les gargouilles, feutre vert sur les tables, neige fraîche et blanche. La Grande Crevasse fume un peu au loin. Lumière douce, ombres bleues.",
+   "rencontres": "Des pèlerins-joueurs, des marchands de fourrures et de reliques, des chanoines-croupiers à capuchon en bec, quelques Fil-de-Brume au bord des crevasses. Frère Ansgar près de l'orgue, Odile au chantier.",
+   "son": "Un orgue de barbarie qui joue une danse à tempo modéré, la manivelle qui grince, des dés sur le feutre, la neige qui crisse."
+  },
+  "4": {
+   "titre": "Règles à la craie",
+   "arrive": "La part de la Maison a recommencé à payer la taille, par un vote ou par un scandale. Les tailleurs ont repris le front et comblé les premières crevasses. La brume ne monte plus. Le Chapitre, qui ne ment jamais, a sorti les lots de leurs blocs et récrit ses règles en grandes lettres. Les joueurs se sont mis à compter, et à se surveiller.",
+   "decor": "Ciel dégagé, bleu pâle, soleil bas et franc qui allonge les ombres. Neige damée, blanche et dure. Les lots sont posés à découvert sur les tables, les règles redessinées à la craie en lettres hautes d'une main. Le parvis est entaillé de premières terrasses, et le haut des vitraux sort de la glace, rouge et bleu. Des cordeaux blancs délimitent les cases d'enchères.",
+   "rencontres": "Des joueurs qui prennent des notes sur des ardoises, des délégués qui signent leur bulletin, des tailleurs enfin payés. Les Fil-de-Brume tendent leurs fils en cordeaux. Ansgar compte tout haut, et on l'écoute.",
+   "son": "L'orgue net, au premier plan, un tambourin dont on peut compter les coups, et le pic régulier des tailleurs."
+  },
+  "7": {
+   "titre": "Midi sans ombre",
+   "arrive": "La crypte a été ouverte et vidée devant tous, et la cloche est remontée. Les tailleurs ont dégagé la cathédrale jusqu'au sol de la nef. Tout est affiché : les cotes, les votes, les dettes, les noms. Plus personne ne triche, et la Maison gagne quand même, par la règle. Ceux qui ont compté trop lentement mendient au bas des terrasses.",
+   "decor": "Midi de glacier sous un ciel bleu dur, aux ombres courtes. La cathédrale se dresse entière au fond d'une fosse en amphithéâtre, taillée en terrasses de glace bleue, mate et sablée pour qu'on n'y glisse pas. Chaque table est un feutre blanc sur la neige blanc de craie, avec un seul carré vert : celui où tombe le treizième lot. Air sec, froid coupant, aucune brume nulle part.",
+   "rencontres": "Des parieurs de métier à bouliers d'os, des chanoines qui tiennent les comptes en public, des Fil-de-Brume réduits à des lignes de craie qui suivent chaque mise. Sur le parvis, libéré de sa glace, le Grand Orgue du Chapitre.",
+   "son": "L'orgue en danse rapide, treize coups de tambourin par carton, une vielle en bourdon, la cloche à l'heure juste."
+  }
+ },
+ "possession": {
+  "epreuve": "Tenir un étal pendant une série entière de treize lots et finir plus riche que les autres marchands. Il faut vendre, miser, et surtout repérer le treizième lot en écoutant l'orgue : celui qui l'emporte paie pour un bloc vide. Le Chapitre répond vrai à toute question. Encore faut-il la poser.",
+  "moins": "Toutes les ventes se font à l'aveugle, sur des blocs scellés. On reconnaît un bloc vide à la mesure que saute l'orgue dans la brume. Les mises montent jusqu'à engager votre équipement, et un étal posé sur le mauvais vert tombe dans la crevasse. Au bout, la Mise Aveugle distribue treize dalles : amenez-la sur la treizième.",
+  "plus": "Tout est visible et personne ne triche. Il faut compter les cartons pour ne jamais remporter le treizième lot, et le faire tomber chez un rival qui compte aussi. Le Chapitre rebat les cartons en public à chaque série. Au bout, le Grand Orgue annonce ses coups sur un carton géant : on frappe pendant son silence."
+ },
+ "don": {
+  "genre": "pouvoir",
+  "moins": {
+   "nom": "Bloc Scellé",
+   "effet": "Dans tout marché, vous achetez à prix fixe un lot fermé. Il vaut bien plus que son prix, sauf le treizième de chaque série, qui est vide. À vous de tenir le compte."
+  },
+  "plus": {
+   "nom": "La Part de la Maison",
+   "effet": "Vous touchez une part de chaque vente conclue autour de vous. En échange, vos comptes sont affichés : chacun sait ce que vous possédez et ce que vous devez."
+  }
+ },
+ "quetes": [
+  {
+   "t": "Compter tout haut",
+   "palier": "0",
+   "donneur": "ansgar",
+   "resume": "Ansgar demande au héros de s'asseoir près de l'orgue pendant une série, de compter les cartons, et de reconnaître le treizième avant l'enchère. L'obstacle : des bonimenteurs crient pour couvrir l'air, et un Fil-de-Brume enveloppe l'orgue dès qu'on s'approche. Une fois le compte fait, reste à décider à qui il profite.",
+   "choix_moins": "Garder le compte pour vous et laisser un rival emporter le bloc vide.",
+   "prix_moins": "Vous vous enrichissez. La Maison touche sa part, et la crypte gagne un rang.",
+   "choix_plus": "Annoncer le treizième tout haut : personne ne mise, la Maison ne prend rien.",
+   "prix_plus": "Le Chapitre vous raye de ses tables pour une série, comme il a rayé Ansgar."
+  },
+  {
+   "t": "La cloche de l'abbesse",
+   "palier": "moins",
+   "donneur": "hildegonde",
+   "resume": "Hildegonde veut sa cloche. Le héros doit descendre dans la crypte par une galerie de tailleurs, dans la brume, entre des rangées de blocs dépolis tous pareils. La cloche se reconnaît au son : elle répond d'une note basse quand on frappe son bloc. Elle pèse trop pour un seul porteur, et le doyen, interrogé, dira honnêtement qu'elle appartient à la Maison.",
+   "choix_moins": "La laisser scellée, et vendre à l'abbesse le droit de descendre la toucher.",
+   "prix_moins": "Elle retrouve sa cloche sans la ravoir. La crypte reste secrète, et la brume avec.",
+   "choix_plus": "La racheter à la Maison en séance publique et la faire hisser au clocher.",
+   "prix_plus": "Toute la foire apprend ce que la crypte contient. Vous y laissez votre fortune du jour."
+  },
+  {
+   "t": "La paie des tailleurs",
+   "palier": "plus",
+   "donneur": "odile",
+   "resume": "Odile veut que la part de la Maison paie de nouveau la taille, et que ce soit voté. Le héros doit porter la motion dans la nef et réunir une majorité, sachant qu'un bulletin sur treize appartient à la Maison. Les fourreurs voteront pour si les prix baissent, les pèlerins si la cloche sonne. Il faut promettre, et tout sera noté.",
+   "choix_moins": "Faire voter à bulletins scellés et acheter trois voix dans la brume.",
+   "prix_moins": "La motion passe, mais nul ne sait qui l'a voulue : le Chapitre paiera quand il voudra.",
+   "choix_plus": "Faire voter à découvert, chaque bulletin signé et lu à la craie.",
+   "prix_plus": "Les tailleurs sont payés. Ceux qui ont voté contre sont affichés au chantier, et s'en souviendront."
+  }
+ ]
+}

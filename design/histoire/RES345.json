@@ -1,0 +1,226 @@
+{
+ "id": "RES345",
+ "nom": "Le Canyon de Zima",
+ "conteur": "D",
+ "accroche": "Le canyon de Zima réchauffe ses troupeaux tout l'hiver. Personne n'a allumé ce feu. Il est plus vieux que la pierre, et il vient de trouver à manger ailleurs.",
+ "histoire": [
+  {
+   "t": "La forêt sous la pierre",
+   "txt": "Il y a trois cents millions d'années, une forêt de marais poussait ici. Elle s'enfonça dans sa vase, un sable rouge la recouvrit, et ce sable devint du grès, strate après strate. La forêt devint une veine de tourbe dure, épaisse comme dix hommes. Quelque chose y resta vivant : un ferment rouge, qui mange le vieux bois de la largeur d'un doigt par siècle et qui chauffe en mangeant, comme chauffe un tas de fumier. Là où il avait mangé, plus rien ne portait la pierre, et elle descendit. Cela fit une rigole, puis un ravin, puis un canyon profond de cent soixante mètres où aucune rivière n'a jamais coulé. Les bouviers n'arrivèrent qu'il y a quatre siècles, avec leurs bêtes à longues cornes, sur un plateau sans arbres où les nuits d'hiver gèlent l'eau des outres. Ils trouvèrent un canyon dont le fond restait chaud jusqu'à l'aube, et ils y descendirent."
+  },
+  {
+   "t": "L'hivernage",
+   "txt": "Depuis, la vie de Zima tient à une saison. Aux premières nuits froides, les troupeaux descendent du plateau par le sentier de la paroi de l'ouest, et tout l'hiver ils dorment au fond, sur une dalle tiède, là où la brume du matin est la plus épaisse. Les femmes plaquent la bouse fraîche sur la paroi de l'est pour qu'elle sèche et serve au feu. Certaines galettes ne se décollent jamais : elles s'amincissent et disparaissent dans la roche. On dit alors que le mur a mangé, et l'on en rit. Un autre clan, celui des mineurs, n'a pas de bêtes. Il creuse au pied de la même paroi et en tire la braise : des mottes de tourbe prises par le ferment, rouges, qui restent chaudes un an et qu'on échange sur le plateau contre du lait et du cuir. Le soir, on joue de l'arc à calebasse, une seule corde frappée d'une paille. En quatre siècles, personne ne se demanda pourquoi la chaleur venait toujours du même côté."
+  },
+  {
+   "t": "L'hiver des deux chaleurs",
+   "txt": "Il y a vingt-six hivers, la chaleur quitta le fond du canyon pendant neuf nuits. Les bouviers crurent le feu fini et remontèrent les bêtes. La dixième nuit, elle revint, plus forte, et pas seulement là. Sur le plateau de l'ouest, loin du bord, une bande de pâturage resta verte jusqu'au printemps ; une entaille s'y était ouverte, longue de deux portées de flèche, et elle fumait. Les mineurs y descendirent et comprirent. Le ferment n'avait pas fini la vieille veine qu'il en avait touché une seconde, plus basse et plus grasse, qui passe sous la paroi de l'ouest et sous les pâturages. Ils donnèrent un nom au cœur de la chose, un dôme de croûte rouge large comme un parc à bêtes : la Mère des Braises. Personne n'avait rien fait. Les bouviers accusèrent les galeries, les mineurs accusèrent la bouse. Elle n'avait répondu ni aux uns ni aux autres : elle avait trouvé à manger, et elle s'était tournée de ce côté."
+  },
+  {
+   "t": "Les vautours changent de mur",
+   "txt": "Aujourd'hui, la vieille Nomsa tient le parc à bêtes du replat, sur la paroi de l'ouest. Depuis l'hiver des deux chaleurs, on n'ose plus laisser les troupeaux au fond la nuit : le sol s'y soulève sous eux et retombe à l'aube. Le jour, ils descendent brouter l'herbe tiède, et les femmes plaquent encore la bouse au mur d'en face. Dabulo tient les galeries. Ses mineurs donnent de l'air à la Mère, la nourrissent de paille, et tout le plateau se chauffe à leur braise. Un guetteur vit sur la mesa avec les vautours. Ces oiseaux sentent la pierre céder : ils se posent en face d'une paroi trois jours avant qu'il en tombe quelque chose. Pendant quatre siècles, ils ont regardé la paroi de l'est. Depuis la dernière lune, ils regardent celle de l'ouest, juste sous le parc. Le héros arrive à la saison froide, le jour où les troupeaux descendent du plateau et où le replat est plein."
+  },
+  {
+   "t": "Une galette dans la main",
+   "txt": "Chaque matin, Nomsa se tient devant le mur avec une galette fraîche dans la main, et tout Zima fait ce qu'elle fait. Si elle la plaque, la Mère mange. Qu'on y ajoute l'air des galeries et la paille des mineurs, et elle rend de la braise à pleins chariots, de l'herbe verte en plein hiver, des bêtes grasses. Elle grossit aussi. Le fond lève comme une pâte, la croûte rose sort par les fissures, et le ferment gagne tout ce qui a été vivant : le cuir des jougs, le bois des portes, la laine des couvertures. Si elle garde la galette pour son propre feu et que l'on mure les galeries, la Mère refroidit. Le sol cesse de bouger, l'air redevient sain, le canyon n'avance plus vers les pâturages. Mais le plateau n'a plus de braise, il fait aussi froid au fond qu'en haut, et une chose qui a faim ne reste pas où on l'a laissée. À Zima, manquer, c'est avoir froid exprès, et le savoir chaque matin en regardant sa main."
+  }
+ ],
+ "secret": {
+  "question": "Pourquoi le fond du canyon est-il chaud, pourquoi se soulève-t-il la nuit, et que regardent les vautours sur la paroi de l'ouest ?",
+  "reponse": "Sous le canyon, une forêt enterrée depuis trois cents millions d'années est mangée par un ferment rouge, la Mère des Braises, qui chauffe comme un tas de fumier. C'est elle qui a creusé le canyon, en digérant ce qui le portait. Il y a vingt-six hivers, elle a touché une seconde veine sous la paroi de l'ouest et les pâturages. Ses gaz soulèvent le sol la nuit. Les vautours sentent la pierre céder : elle mange à présent sous le parc."
+ },
+ "personnages": [
+  {
+   "id": "nomsa",
+   "nom": "Nomsa",
+   "role": "Doyenne des bouviers, maîtresse du parc à bêtes du replat",
+   "veut": "Garder l'hivernage tel qu'elle l'a reçu : la bouse au mur, l'herbe tiède aux bêtes, et les mineurs loin du troupeau.",
+   "cache": "Elle a vu des galettes fondre aussi dans le mur de l'ouest, derrière le parc. Elle les fait gratter avant que le camp se lève.",
+   "lieu": "replat",
+   "moins": "Garde toute la bouse pour un seul grand feu au milieu du parc, où les deux clans sont admis, et dort enfin sur un sol qui ne bouge pas.",
+   "plus": "Riche de bêtes grasses qui ne se couchent plus sur un sol trop chaud. Elle dort debout comme elles, et fait changer les jougs à chaque lune."
+  },
+  {
+   "id": "dabulo",
+   "nom": "Dabulo",
+   "role": "Chef des mineurs, le clan qui n'a jamais eu de bêtes",
+   "veut": "Que son clan possède enfin un troupeau : le plateau paie la braise en génisses, et il lui en faut encore deux cents.",
+   "cache": "Il descend seul au Ventre et parle à la Mère comme à une vache qu'on engraisse. C'est la seule bête que son clan ait jamais eue.",
+   "lieu": "le_ventre",
+   "moins": "Gratte les dernières mottes tièdes avec ses hommes, rend les génisses une à une, puis démure une galerie, une nuit, sans prévenir.",
+   "plus": "Maître d'un grand troupeau qu'il ne sait pas mener, un linge mouillé sur le visage, il ne remonte du Ventre que pour le compter."
+  },
+  {
+   "id": "sibeko",
+   "nom": "Sibeko",
+   "role": "Guetteur de la mesa, il lit où se posent les vautours",
+   "veut": "Affamer la Mère en murant les galeries, parce que le canyon pousse un bras neuf vers les pâturages du plateau.",
+   "cache": "Il sait plusieurs jours à l'avance où la pierre va céder, et ne prévient que ceux qu'il aime. Il n'a encore rien dit du parc.",
+   "lieu": "mesa",
+   "moins": "Maître d'un canyon froid et sûr, il nourrit ses vautours à la main et n'a plus rien à annoncer à qui que ce soit.",
+   "plus": "Reste sur une mesa cernée de vapeur, sous des vautours qui tournent sans se poser : il n'y a plus un mur qu'ils ne regardent."
+  },
+  {
+   "id": "thandi",
+   "nom": "Thandi",
+   "role": "Bouvière du plateau, dont le pré est au-dessus de la seconde veine",
+   "veut": "Que la chaleur monte jusque chez elle : son herbe reste verte en hiver depuis vingt-six hivers, et elle n'a jamais eu à descendre.",
+   "cache": "La nuit, ses vaches ne ruminent plus. Elles restent debout, le mufle au sol, toutes tournées vers le même point du pré.",
+   "lieu": "bras_neuf",
+   "moins": "Son pré jaunit comme ceux des autres. Elle descend pour la première fois au fond du canyon, et demande une place près du feu.",
+   "plus": "Son pré est vert toute l'année, coupé de cinq entailles qui fument. Elle mène ses bêtes de l'une à l'autre et ne les compte plus."
+  },
+  {
+   "id": "mere_braises",
+   "nom": "La Mère des Braises",
+   "role": "Le ferment rouge au cœur de la veine, vieux comme la forêt enterrée",
+   "veut": "Rien qu'on puisse appeler une volonté : manger ce qui a vécu, recevoir de l'air, et s'étendre vers ce qui la nourrit.",
+   "cache": "Elle ne distingue pas la bouse, le cuir, la paille et le bois. Pour elle, une galette et un parc à bêtes sont la même nourriture.",
+   "lieu": "le_ventre",
+   "moins": "Sa croûte durcit et vire au lie-de-vin. Elle sort du Ventre et monte vers le parc, d'un pas d'homme par heure, sans se détourner.",
+   "plus": "Colline de croûte rose qui porte sur le dos les dalles de son plafond, et laisse une petite mère dans chaque galerie."
+  }
+ ],
+ "lieux": [
+  {
+   "id": "le_ventre",
+   "nom": "Le Ventre",
+   "relief": "Vu des mesas, ce n'est qu'une bouche basse au pied de la paroi de l'est, d'où sort une vapeur blanche. Derrière, une galerie descend en pente jusqu'à une salle ronde, le point le plus bas de la zone.",
+   "denivele_m": 0,
+   "pourquoi": "C'est la plus vieille galerie des mineurs, creusée motte après motte jusqu'au cœur du ferment. La Mère des Braises occupe la salle du fond ; toute la braise vendue sort d'ici, et tout l'air qu'elle respire y entre.",
+   "moins": "La bouche est murée de dalles, puis ouverte de l'intérieur. La salle est vide et froide, tapissée d'une croûte lie-de-vin ; une trace large comme un chariot en sort.",
+   "plus": "La croûte rose déborde de la bouche et lui bâtit des lèvres hautes de vingt mètres, qui soufflent de la vapeur ; des cheminées de croûte poussent le long de la paroi."
+  },
+  {
+   "id": "fond_tiede",
+   "nom": "Le Fond tiède",
+   "relief": "Une dalle de grès rouge large de quatre cents pas, plate, fendillée en grandes écailles, couverte d'herbe courte en plein hiver. Au matin, une brume tiède y reste posée à hauteur de genou.",
+   "denivele_m": 15,
+   "pourquoi": "C'est le toit de la vieille veine. Les troupeaux y ont dormi quatre siècles. Depuis l'hiver des deux chaleurs, la dalle se soulève la nuit sous les gaz du ferment et retombe à l'aube : on n'y couche plus les bêtes.",
+   "moins": "Refroidie, la dalle se rétracte et se fend en écailles larges comme des toits, séparées par des crevasses sèches de trente mètres ; l'herbe est une paille brune, le sol sonne creux.",
+   "plus": "La dalle lève en dômes de cinquante mètres, fendus au sommet, d'où montent des fumerolles ; l'herbe y est verte et haute, le sol brûle les sabots."
+  },
+  {
+   "id": "replat",
+   "nom": "Le Replat du Parc",
+   "relief": "Une corniche large de cent pas, à mi-hauteur de la paroi de l'ouest. Elle porte un parc à bêtes en dalles de grès dressées, hautes comme des portes, et des huttes de bouse séchée, brunes et carrées, visibles de partout.",
+   "denivele_m": 70,
+   "pourquoi": "Depuis que le fond se soulève la nuit, les bouviers parquent les bêtes ici, sur la paroi que le ferment n'avait jamais touchée. Nomsa y garde le troupeau. Les vautours regardent cette corniche depuis une lune.",
+   "moins": "Plein et serré : toute la bouse gardée sert à épaissir les huttes et à doubler le parc d'un second rang de dalles. Un seul grand feu brûle au centre, sous un ciel sans vapeur.",
+   "plus": "Une croûte rose monte par la paroi et borde la corniche d'un bourrelet tiède. Les dalles du parc se déchaussent, le cuir des jougs se couvre d'un duvet rouge, et l'herbe pousse sur les toits."
+  },
+  {
+   "id": "paroi",
+   "nom": "La Paroi aux Galettes",
+   "relief": "La paroi de l'est : cent cinquante mètres de strates rouges et roses, verticales. Son tiers inférieur est couvert de galettes de bouse rondes, alignées comme des écailles, et tiède sous la main.",
+   "denivele_m": 95,
+   "pourquoi": "Le ferment affleure derrière cette paroi. Depuis quatre siècles, on y plaque la bouse à sécher, et le mur en mange une partie : c'est par là que les bouviers nourrissent la Mère sans le savoir.",
+   "moins": "Nue et froide. Les dernières galettes restent au mur sans sécher ni fondre, et les strates se lisent jusqu'en bas, avec des troncs de pierre pris dedans.",
+   "plus": "Les galettes posées à l'aube ont disparu avant midi. La paroi suinte, rosit, se creuse à sa base, et tombe par pans de trente mètres."
+  },
+  {
+   "id": "bras_neuf",
+   "nom": "Le Bras neuf",
+   "relief": "Une entaille étroite en forme de V dans le bord du plateau, à l'ouest, qui descend en zigzag jusqu'au fond. Ses flancs sont d'un rose plus vif que le reste du canyon, et une vapeur mince y monte tout le jour.",
+   "denivele_m": 130,
+   "pourquoi": "Elle s'est ouverte en un hiver, il y a vingt-six hivers, au-dessus de la seconde veine. C'est le canyon qui recommence : le ferment mange dessous, et la pierre suit. Thandi fait paître juste au-dessus.",
+   "moins": "Le ferment éteint, l'entaille ne s'allonge plus. Le vent du plateau la comble à moitié de poussière brune et d'herbe sèche : elle devient une rampe douce, le chemin le plus sûr vers le haut.",
+   "plus": "Elle gagne le bord de la zone et se ramifie en cinq doigts qui fument ; entre eux, le pâturage reste vert tout l'hiver et tiède sous le pied."
+  },
+  {
+   "id": "mesa",
+   "nom": "La Mesa des Vautours",
+   "relief": "Une table de grès au sommet plat, détachée du plateau par une faille, point le plus haut de la zone. Ses bords sont blancs de fientes ; des dizaines de vautours à cou rouge y tiennent leurs perchoirs.",
+   "denivele_m": 175,
+   "pourquoi": "C'est ce qui reste du plateau entre le canyon et son bras neuf. Les vautours y nichent parce qu'ils sentent la pierre céder avant les hommes ; Sibeko y vit pour lire où ils se posent.",
+   "moins": "Entière et calme. Le vent, que plus aucune vapeur n'arrête, la décape jusqu'au lie-de-vin ; les vautours l'ont quittée pour le fond, où ils marchent entre les crevasses.",
+   "plus": "Le fond qui lève lui prend cinquante mètres de hauteur, et la vapeur noie son pied : elle n'est plus qu'une île plate sur une mer blanche, où les vautours ne se posent plus."
+  }
+ ],
+ "contraste": "Le cuir sec contre la pâte levée. Pénurie : un canyon éteint, brun et lie-de-vin, craquelé, immobile, que le froid vide sans le blanchir. Abondance : un canyon rose et chaud qui lève, fume et digère tout ce qui a vécu.",
+ "niveaux": {
+  "-7": {
+   "titre": "Le canyon éteint",
+   "arrive": "Les galeries ont été murées, et pendant trois hivers on n'a plus plaqué une seule galette au mur. La Mère a mangé ce qui restait à sa portée, puis elle a refroidi. Ses gaz partis, la dalle du fond s'est rétractée et fendue. Tout Zima s'est serré sur le replat, autour d'un seul feu. Puis la Mère, qui avait faim, est sortie du Ventre.",
+   "decor": "Ciel mauve terne, sans nuage, soleil bas couleur de thé qui n'atteint jamais le fond. Parois lie-de-vin et brun de tourbe, intactes. Le fond est une peau craquelée en écailles brun de cuir, larges comme des toits, entre des crevasses sèches. Aucun givre : l'air est trop sec pour blanchir quoi que ce soit, et le froid ne se voit qu'aux outres fendues. Herbe en paille, poussière de tourbe au ras du sol. Les vaches se tiennent toutes la tête vers le Ventre.",
+   "rencontres": "Mineurs de Zima maigres qui se disputent les mottes encore tièdes, vautours des mesas descendus au fond et marchant à pied. Gardienne : la Mère des Braises, à la croûte durcie, qui monte lentement vers le parc.",
+   "son": "Une corde d'arc à calebasse frappée de loin en loin, la pierre qui tinte en se rétractant, et plus aucun souffle sous la dalle."
+  },
+  "-4": {
+   "titre": "Le mur à jeun",
+   "arrive": "Le guetteur a convaincu une partie des bouviers de garder leur bouse, et un premier mur de dalles réduit l'air des galeries. La Mère mange moins et chauffe moins. La braise est comptée sur le plateau, les mineurs rendent des génisses, et les deux clans ne se parlent plus.",
+   "decor": "Lumière rase, couleur de thé clair. Le rouge des parois tourne au rose terne, puis au brun ; l'herbe du fond jaunit par plaques. La brume du matin a disparu et l'air pique la gorge de poussière. Deux premières crevasses traversent la dalle près de la paroi de l'est, larges d'un pas. Les galettes restent au mur, entières, sans sécher. Le Bras neuf a cessé de fumer.",
+   "rencontres": "Bouviers serrés autour de feux petits, mineurs qui volent la bouse la nuit, vautours perchés bas, tous tournés vers le fond.",
+   "son": "Arc à calebasse joué bas, troupeau qui piétine sans se coucher, et sous la dalle un souffle qui s'espace."
+  },
+  "0": {
+   "titre": "La saison froide",
+   "arrive": "Vingt-six hivers après l'hiver des deux chaleurs, les deux clans se partagent le canyon : les bouviers hivernent, parquent sur le replat et plaquent la bouse, les mineurs nourrissent la Mère et vendent la braise. Le sol du fond se soulève chaque nuit. Depuis une lune, les vautours regardent la paroi de l'ouest.",
+   "decor": "Grès rouge de brique et rose en strates nettes, ciel bleu pâle d'hiver, soleil oblique qui n'éclaire le fond qu'à midi. Herbe courte et verte sur la dalle, brume tiède à hauteur de genou au matin. Sur le replat, les dalles dressées du parc et les huttes brunes. La paroi de l'est est tapissée de galettes rondes. Une vapeur sort de la bouche du Ventre, une autre, plus mince, du Bras neuf. La nuit, le sol monte sous qui s'y couche.",
+   "rencontres": "Bouviers et leurs vaches à longues cornes, femmes aux galettes, Mineurs de Zima rouges de poussière, Vautours des mesas alignés face à la paroi de l'ouest.",
+   "son": "Arc à calebasse, une corde frappée d'une paille, une voix de bouvier toute proche, les vaches qui ruminent, et la nuit un souffle bas sous la dalle."
+  },
+  "4": {
+   "titre": "La pâte lève",
+   "arrive": "Les mineurs ont ouvert une galerie au pied du Bras neuf et font descendre la bouse de dix troupeaux loués. La Mère, gavée, rend la braise par chariots. Tout le plateau se chauffe, et l'on vient de loin hiverner ici. Le sol ne retombe plus au matin.",
+   "decor": "Air doux, lourd, qui sent l'étable. La dalle a levé en plusieurs dômes de dix mètres, fendus de fissures corail d'où filent des fumerolles blanches. Herbe grasse et haute jusque sur les toits des huttes. La paroi de l'est rosit et suinte ; celle de l'ouest est tiède sous la main. Les galettes plaquées à l'aube ont disparu avant midi. Le Bras neuf a deux doigts de plus.",
+   "rencontres": "Troupeaux nombreux et gras, marchands de braise, mineurs au visage couvert d'un linge mouillé, vautours qui se posent de plus en plus souvent en face du replat.",
+   "son": "Meuglements, roulement des chariots, arcs à calebasse par dizaines, et des bulles qui crèvent sous la dalle."
+  },
+  "7": {
+   "titre": "Le canyon levé",
+   "arrive": "Nourrie sans mesure, la Mère est sortie du Ventre par toutes les fissures. Elle tient les deux veines : le fond a levé comme une pâte, la paroi de l'est est tombée par pans, et le Bras neuf a cinq doigts dans les pâturages. Tout le monde est riche de braise et de bêtes, et rien de ce qui est en cuir ou en bois ne dure une saison.",
+   "decor": "Croûte rose vif de chair neuve sur tout le fond, levée en dômes de cinquante mètres, fendue de corail. Vapeur blanc laiteux qui noie le pied des parois, pluie chaude qui en retombe, nuit rose où il ne fait jamais froid. Herbe d'un vert gras sur chaque replat. Des lèvres et des cheminées de croûte le long des murs. Les jougs pendus dans le parc sont chauds, et couverts d'un duvet rouge.",
+   "rencontres": "Vaches grasses qui ne se couchent plus, mineurs riches et masqués, vautours qui tournent sans se poser. Gardienne : la Mère des Braises, colline de croûte en marche, les dalles de son plafond sur le dos.",
+   "son": "Un bouillonnement épais et continu, comme une marmite grande comme le canyon, des jets de vapeur, et une corde d'arc que la croûte a détendue."
+  }
+ },
+ "possession": {
+  "epreuve": "Tenir un hivernage : descendre un troupeau du replat au fond par le sentier de la paroi, le garder trois jours contre les vautours et les voleurs de braise, le remonter au parc chaque soir avant que le sol se soulève, puis rapporter un panier de braise ramassé à la bouche du Ventre, sans y entrer.",
+  "moins": "Les nuits sont glaciales et sèches : il faut garder le troupeau en vie autour du seul feu de bouse, lui faire traverser une dalle fendue de crevasses, et trouver les dernières mottes tièdes avant les mineurs, pendant que la Mère affamée monte vers le parc.",
+  "plus": "Le sol lève et crache de la vapeur, les bêtes s'affolent, et la braise se ramasse dans des galeries où la croûte repousse en travers des sorties. Le cuir et le bois que porte le héros se couvrent de rouge s'il s'attarde."
+ },
+ "don": {
+  "genre": "ressource",
+  "moins": {
+   "nom": "Braise dormante",
+   "effet": "Une motte éteinte du ferment, qu'un souffle rallume. Elle donne un feu petit et sûr, qui ne grandit jamais, ne consume rien autour de lui et tient toute une nuit de gel."
+  },
+  "plus": {
+   "nom": "Braise vive",
+   "effet": "Une motte rouge qui reste chaude un an. Elle chauffe une place entière et y fait pousser l'herbe en hiver, mais elle entame peu à peu le bois, le cuir et la paille qu'on laisse près d'elle."
+  }
+ },
+ "quetes": [
+  {
+   "t": "Le mur des vautours",
+   "palier": "0",
+   "donneur": "nomsa",
+   "resume": "Nomsa veut savoir pourquoi les vautours fixent son replat depuis une lune. Elle envoie le héros sur la mesa interroger Sibeko, puis à la tête du Bras neuf, creuser sous l'herbe tiède et en rapporter une motte. Les mineurs ne veulent aucun témoin là-haut, et Thandi refuse qu'on dise son pré condamné. La motte est rouge.",
+   "choix_moins": "Porter la motte à Nomsa, qui déplace le parc et fait cesser de plaquer la bouse.",
+   "prix_moins": "La braise se raréfie dès cet hiver, et le plateau, qui ne se chauffe qu'à elle, commence à avoir froid.",
+   "choix_plus": "Vendre la motte à Dabulo, qui sait désormais où ouvrir sa seconde galerie.",
+   "prix_plus": "Nomsa n'apprend rien, et le parc continue de dormir sur une corniche que les vautours ne quittent plus des yeux."
+  },
+  {
+   "t": "Murer le Ventre",
+   "palier": "moins",
+   "donneur": "sibeko",
+   "resume": "Sibeko veut fermer la bouche de la galerie avec les dalles de l'ancien parc du fond, pendant la veillée des arcs, quand les mineurs sont montés au replat. Il charge le héros de les traîner jusqu'au pied de la paroi et de les dresser, sur un sol qui se soulève dès la nuit tombée. Les vautours se sont posés la veille en face du Ventre : quelque chose va en sortir.",
+   "choix_moins": "Dresser les dalles : la galerie est bouchée, la Mère n'a plus d'air.",
+   "prix_moins": "Des hivers sans braise pour tout le plateau, et une Mère affamée qui finira par sortir chercher à manger.",
+   "choix_plus": "Prévenir Dabulo, qui poste ses hommes et fait chasser le guetteur de la mesa.",
+   "prix_plus": "Nul ne lit plus les vautours : ce qui tombera de la paroi tombera sans avertissement."
+  },
+  {
+   "t": "Dix troupeaux loués",
+   "palier": "plus",
+   "donneur": "dabulo",
+   "resume": "Dabulo a loué dix troupeaux sur le plateau : leur bouse doublera la braise avant la grande foire d'hiver, et la foire lui paiera ses génisses. Il demande au héros de les escorter jusqu'au fond. Les vautours suivent les bêtes, le sentier de la paroi est étroit, et Nomsa refuse que tant de sabots passent par son replat.",
+   "choix_moins": "Détourner les troupeaux et les ramener sur le plateau avant la descente.",
+   "prix_moins": "Dabulo est ruiné et rend ses bêtes. Ses mineurs, sans paie, descendent gratter le Ventre à mains nues.",
+   "choix_plus": "Faire descendre les dix troupeaux et les garder au fond jusqu'à la foire.",
+   "prix_plus": "La Mère, gavée, pousse sa croûte sous le replat : le parc est tiède au printemps, et le cuir y rougit."
+  }
+ ]
+}

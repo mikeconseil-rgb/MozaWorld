@@ -1,0 +1,217 @@
+{
+ "id": "DON045",
+ "nom": "La Taïga de Kobor",
+ "conteur": "A",
+ "accroche": "Le Coffre de Kobor est vide et un trappeur s'accuse pour couvrir sa cheffe. Au fond, sous la glace, la sacoche d'un autre inspecteur attend depuis quarante ans.",
+ "histoire": [
+  {
+   "t": "Les fuyards et la butte",
+   "txt": "Il y a trois générations, une vingtaine de familles quittèrent de nuit les terres à blé du sud, où elles devaient la corvée, et remontèrent la rivière jusqu'à ce que personne ne les suive. Elles s'arrêtèrent à Kobor, sous une butte ronde couverte de mélèzes, que le gel pousse hors du sol comme une ampoule et qui a de la glace pour noyau. Elles y creusèrent le Coffre : une loge pour la viande et les peaux, puis des galeries plus basses où tout le hameau descendait se cacher quand un homme du sud paraissait sur la rivière. Un guetteur restait dehors. Le danger passé, il frappait la pierre dressée devant la porte, et ceux d'en bas remontaient. On l'appelle encore la Pierre d'éveil. Le premier usage du Coffre fut donc de faire croire qu'il n'y avait personne."
+  },
+  {
+   "t": "Quatre cents zibelines",
+   "txt": "Le voïévode de la province finit par les trouver. Il aurait pu les rendre à leurs anciens maîtres ; il préféra les inscrire. Kobor devint terre de chasse du tsar, et ses gens furent libres contre un tribut : dix zibelines par chasseur, quarante chasseurs, quatre cents peaux chaque hiver, pendues aux crochets de la loge jusqu'au passage du convoi. Sur ce tribut, le trésor du tsar prélève sa dîme, une peau sur dix, que son inspecteur vient compter et sceller dans un sac à part. Le chiffre fut écrit une fois et ne bougea plus. Les zibelines, elles, se firent rares, et les chasseurs moins nombreux. Pour tenir les mauvaises années, chaque famille se mit à garder quelques peaux hors du compte, dans les galeries d'abord, puis dans des fosses sous la neige. Personne n'appelait cela mentir. C'était la réserve. Le hameau vécut ainsi trente ans, en règle sur le registre et prudent en dessous."
+  },
+  {
+   "t": "La nuit de Semion",
+   "txt": "Il y a quarante ans, un hameau voisin se plaignit de payer plus que les autres, et le trésor envoya un inspecteur, Semion. Il descendit dans les galeries, trouva les peaux cachées et annonça qu'il écrirait au trésor. Le hameau eut peur de tout perdre, la réserve et la liberté avec. On brûla son carnet de comptes, puis on l'enferma une nuit au fond du Coffre, pour l'effrayer ; le jeune Matveï tourna la clé. Au matin, il ne répondit pas, et l'on n'osa pas rouvrir. Personne n'avait voulu cela, et tout le monde se tut. On récrivit une page du registre, on répondit au trésor qu'aucun inspecteur n'était arrivé jusque-là, et la glace monta dans la galerie du fond. Matveï garde la porte depuis ce jour, un trait gravé au linteau par hiver. Le hameau en retint une leçon dont il ne s'est pas remis : un mensonge peut tenir aussi longtemps que la glace."
+  },
+  {
+   "t": "Le Coffre vide",
+   "txt": "Cet hiver, la chasse fut mauvaise et le grain manqua. Vera, la cheffe, prit sur elle de vendre les quatre cents peaux du tribut à un marchand du sud, contre quarante charges de traîneau de grain ; Bogdan les porta de la loge au traîneau, sur son ordre, sans toucher une pièce. Quand l'inspecteur Gleb descendit compter, les crochets étaient nus. Il veut un coupable avant le dégel, et le trappeur s'est accusé pour couvrir celle à qui il doit tout. L'inspecteur dit vrai : c'est bien elle qui a vendu. Mais il vole, lui aussi : il prend la dîme deux fois, une pour le trésor et une pour lui. Et il veut la perte de la cheffe, car elle porte, cousue dans son manteau, la plainte au tsar où chaque famille a mis sa marque, et qui le dénonce avec le voïévode. Le héros arrive devant une porte ouverte, un reçu de grain posé bien en vue, et un vieux gardien qui regarde vers le fond de la galerie."
+  },
+  {
+   "t": "Ce que la glace garde",
+   "txt": "Ici, le sol suit la parole. Vers le Mensonge, le gel ne lâche plus rien : la butte enfle, la porte se soude, les traces restent nettes d'un hiver sur l'autre, et l'on teint à la suie des peaux de lièvre pour faire le compte. Ce froid a sa générosité : on y ment pour qu'un homme ne parte pas aux mines, pour que le hameau mange, pour qu'un vieillard finisse ses jours chez lui. On y devient le hameau le plus en règle de la taïga, et le plus muet. Vers la Vérité, le dégel rend tout ce qu'on avait enfoui, les peaux, les noms et la sacoche du fond. La plainte est enfin entendue, les voleurs à sceau tombent. Mais la butte s'effondre avec ses secrets, chaque famille avoue sa fosse, et Kobor se retrouve pauvre, sans réserve, à attendre un maître que personne ne connaît. Le Coffre se traverse dans les deux cas : gelé, il faut s'y ouvrir un passage ; fondu, il faut en sortir avant qu'il ne tombe."
+  }
+ ],
+ "secret": {
+  "question": "Que disait la lettre de mission restée dans la sacoche de Semion, l'inspecteur enfermé au Coffre il y a quarante ans, et que personne à Kobor n'a jamais ouverte ?",
+  "reponse": "Le trésor lui ordonnait de recompter les chasseurs et, s'ils étaient moins de quarante, de ramener le tribut à trois cents peaux. Ils étaient vingt-huit. Semion trouva les peaux cachées, se fâcha, dit qu'il écrirait au trésor, et on ne le laissa pas finir. Kobor paie donc cent zibelines de trop chaque hiver depuis ce jour : quatre mille peaux, pour avoir fait taire l'homme qui venait alléger sa charge."
+ },
+ "personnages": [
+  {
+   "id": "vera",
+   "nom": "Vera",
+   "role": "Cheffe du hameau de Kobor",
+   "veut": "Que Kobor passe l'hiver, et que la plainte au tsar parte au printemps avec la marque de chaque famille.",
+   "cache": "Elle a vendu le tribut contre le grain. Son père était là, la nuit où l'on enferma Semion, et le lui a dit avant de mourir.",
+   "lieu": "cercle",
+   "moins": "Starosta par la grâce du voïévode, sceau au cou, plainte brûlée ; elle tient un hameau nourri qui baisse la voix quand elle passe.",
+   "plus": "Enfermée au Coffre, puis entendue au cercle de pierres ; elle avoue la première sa fosse et sort du procès pauvre et debout."
+  },
+  {
+   "id": "bogdan",
+   "nom": "Bogdan",
+   "role": "Trappeur, celui qui s'accuse à la place de la cheffe",
+   "veut": "Payer sa dette à Vera, qui régla la sienne l'an passé, et que sa femme n'ait pas honte de lui.",
+   "cache": "Il a porté les peaux jusqu'au traîneau sans toucher une pièce. Il ne les a pas vendues, et il le sait mieux que personne.",
+   "lieu": "belvedere",
+   "moins": "Enchaîné au fort du voïévode, puis emmené par le convoi de printemps ; il ne reste de lui que ses traces devant la Pierre.",
+   "plus": "Libre, et méprisé pour avoir laissé enfermer la cheffe ; il relève ses pièges sous des regards qui le fixent enfin en face."
+  },
+  {
+   "id": "gleb",
+   "nom": "Gleb",
+   "role": "Inspecteur du trésor, venu lever le tribut",
+   "veut": "Un coupable avant le dégel, de préférence Vera, dont la plainte le nomme avec le voïévode.",
+   "cache": "Il prend la dîme deux fois et revend sa part au marchand de grain. C'est lui qui a posé le reçu sur le chemin du héros.",
+   "lieu": "pierre",
+   "moins": "Maître d'un registre parfait où figurent même les peaux qui n'existent pas ; il garde sa dîme et fait payer le hameau voisin.",
+   "plus": "Confondu par des peaux à l'estampille du trésor trouvées dans des sacs sans sceau ; il compte les jours au fort, enchaîné."
+  },
+  {
+   "id": "matvei",
+   "nom": "Le vieux Matveï",
+   "role": "Gardien du Coffre depuis quarante hivers",
+   "veut": "Que la galerie du fond reste fermée tant qu'il vivra, et finir ses jours chez lui.",
+   "cache": "C'est lui qui tourna la clé sur Semion. Il grave un trait au linteau chaque hiver et n'a jamais ouvert la sacoche.",
+   "lieu": "coffre",
+   "moins": "Il fait jurer à chaque famille que personne n'est jamais venu, et tient la porte regelée comme on tient une digue.",
+   "plus": "Il avoue devant le voïévode, rend son nom à l'inspecteur disparu et attend le convoi sous garde, près d'une tombe creusée sous les mélèzes."
+  },
+  {
+   "id": "oustina",
+   "nom": "Oustina",
+   "role": "Femme de Bogdan, elle tient le séchoir à peaux",
+   "veut": "Savoir si son mari est un voleur, ou pour qui il ment.",
+   "cache": "Vingt peaux mises de côté pour leurs vieux jours, hors du compte, comme le font toutes les familles sans le dire.",
+   "lieu": "camp",
+   "moins": "Elle dit comme tout le monde que son mari est un voleur ; le séchoir tourne et elle ne pose plus de questions.",
+   "plus": "Elle apprend pour qui il mentait, puis montre ses propres peaux ; elle respire mieux et n'a plus rien pour ses vieux jours."
+  }
+ ],
+ "lieux": [
+  {
+   "id": "camp",
+   "nom": "Le camp des trappeurs",
+   "relief": "Le point bas : une grève de galets au bord de la rivière, sous les mélèzes, avec ses cabanes de rondins, le séchoir à peaux sur pilotis et une barge de grain prise de biais dans la glace.",
+   "denivele_m": 0,
+   "pourquoi": "Les fuyards s'y fixèrent parce que la rivière était leur seule route et leur seul danger. La barge du marchand y est bloquée depuis l'automne, vidée du grain qui a coûté le tribut.",
+   "moins": "La rivière gèle jusqu'au fond et la glace, en gonflant, soulève la barge et les pilotis ; les cabanes s'enfoncent sous des congères dures, greniers pleins et portes closes.",
+   "plus": "La débâcle emporte la barge et noie la grève ; le camp recule sur la pente, le sol mou avale les pilotis, et le séchoir tourne à vide au-dessus d'une eau couleur de thé."
+  },
+  {
+   "id": "cercle",
+   "nom": "Le cercle de pierres",
+   "relief": "Une terrasse plane à mi-pente, dégagée dans les mélèzes : vingt pierres debout, hautes comme un homme assis, en rond autour d'un foyer. De la rivière, on en voit la fumée.",
+   "denivele_m": 45,
+   "pourquoi": "Chaque famille fondatrice y planta sa pierre et y parle à son tour. C'est là qu'on décida, la nuit de Semion, de faire peur à l'inspecteur.",
+   "moins": "Le gel soulève les pierres et les penche vers le dehors ; on ne s'y réunit plus que pour baiser la croix, sans feu, et le givre remplit le rond.",
+   "plus": "L'eau de fonte noie le foyer et fait du rond une mare ; les pierres déchaussées se resserrent vers le dedans, et l'on y tient procès debout dans la boue, en plein jour."
+  },
+  {
+   "id": "pierre",
+   "nom": "La Pierre d'éveil",
+   "relief": "Un bloc dressé de trois mètres, veiné de quartz clair, sur le flanc de la butte aux mélèzes, juste devant la porte basse du Coffre. Le replat qui l'entoure est le seul endroit sans arbres de la pente.",
+   "denivele_m": 62,
+   "pourquoi": "Le guetteur des fuyards la frappait pour faire remonter ceux qui se cachaient en bas. On y lit aujourd'hui les messages scellés du voïévode, et l'inspecteur y tient son registre.",
+   "moins": "Une gangue de givre l'épaissit jusqu'à la confondre avec la porte ; les traces de pas alentour ne s'effacent plus d'un hiver sur l'autre.",
+   "plus": "Le sol fond sous son pied : elle penche, puis se couche en travers du replat ; on s'en sert comme d'un banc devant la porte restée ouverte."
+  },
+  {
+   "id": "coffre",
+   "nom": "Le Coffre",
+   "relief": "Une butte ronde de trente mètres, à noyau de glace, coiffée de mélèzes : elle a la forme d'un bol retourné. Dedans, trois étages descendent : la loge aux crochets, les galeries des niches, la glacière du fond.",
+   "denivele_m": 30,
+   "pourquoi": "Creusé par les fuyards comme cellier et comme cachette, il garda ensuite le tribut. Sa galerie la plus basse fut abandonnée à la glace il y a quarante ans, et nul n'y est redescendu.",
+   "moins": "Le noyau de glace enfle : la butte gagne quinze mètres, se fend en étoile au sommet, et la glace bleue remplit les galeries jusqu'à souder la porte.",
+   "plus": "Le noyau fond : le sommet s'effondre en un cratère où monte un étang brun ; les galeries ruissellent, les mélèzes versent, et la loge ouverte ne garde plus rien."
+  },
+  {
+   "id": "belvedere",
+   "nom": "Le belvédère",
+   "relief": "Un éperon de roche sombre qui domine la vallée de cent trente mètres, à pic côté rivière, en pente douce côté forêt. Du bord, on voit le camp, la butte, la piste du nord et la fumée du hameau voisin.",
+   "denivele_m": 135,
+   "pourquoi": "C'était le poste du guetteur, d'où l'on voyait venir les hommes du sud à une journée. Les trappeurs y passent pour leurs lignes de pièges, et l'on y guette aujourd'hui le convoi.",
+   "moins": "Le givre le coiffe d'une corniche qui avance sur le vide ; on y voit loin dans un air immobile, et rien ne bouge sur aucune piste.",
+   "plus": "Le dégel le déshabille : la neige partie, des cascades rayent la roche sombre et les mousses la gagnent ; de là-haut, on voit luire des dizaines de fosses dans la neige fondue."
+  }
+ ],
+ "contraste": "La nuit de gel où rien ne bouge ni ne se dit, sous une butte qui enfle, contre le jour sans ombre du dégel, où le sol s'ouvre, coule et rend tout, le bon et le pire.",
+ "niveaux": {
+  "-7": {
+   "titre": "Personne n'est venu",
+   "arrive": "On a couvert le trappeur, truqué le registre, fait payer le hameau voisin, brûlé la plainte contre un sceau. Quand un envoyé du tsar est venu chercher l'inspecteur disparu, chaque famille a baisé la croix : personne n'est jamais venu. Le tribut est complet, nul n'a eu faim, et le jour ne se lève plus tout à fait.",
+   "decor": "Nuit qui ne finit pas, lune fixe ; à midi, une lueur bleu d'ardoise au bord du ciel. Givre bleu d'encre sur chaque branche, glace presque noire dans les fentes, peaux d'un noir de suie trop égal sur les séchoirs, jaune de lampe aux volets. La butte du Coffre a gonflé de quinze mètres et s'est fendue en étoile ; la rivière est prise jusqu'au fond, la barge soulevée. Air sans vent. Les traces de Bogdan, devant la Pierre, sont nettes comme au premier jour.",
+   "rencontres": "Familles polies qui répondent toutes la même phrase ; le voïévode Borislav et ses hommes au camp ; loups maigres qui ne hurlent plus. Devant la porte regelée, le gardien : Matveï et les vingt familles derrière lui, épaule contre épaule, et la glace qui avance dans votre dos.",
+   "son": "Presque rien : la neige qui crisse, la glace qui claque au fond du Coffre, une psalmodie à bouche fermée."
+  },
+  "-4": {
+   "titre": "Le registre truqué",
+   "arrive": "Le trappeur est resté enchaîné au fort, et l'inspecteur a compris toute l'affaire. Il se tait contre sa part : le registre dit désormais que les peaux furent pillées sur la route, sur le tronçon de Zverevo, qui remboursera quarante peaux par hiver pendant dix hivers. Kobor est en règle. Il le doit à une page récrite.",
+   "decor": "Jour court, ciel bas d'un bleu d'étain sombre, soleil qu'on devine sans le voir. Le givre ne tombe plus des mélèzes à midi et les gaine d'aiguilles bleutées. La butte se bombe, sa porte force ; des bourrelets de glace soulèvent le sentier et penchent les pierres du cercle. Rivière muette sous une neige sans traces neuves. Fumées droites, volets clos, peaux mises à sécher qui déteignent sous le pouce.",
+   "rencontres": "Oustina au séchoir, qui ne questionne plus ; l'inspecteur, registre ouvert ; trappeurs de Zverevo qui descendent la rivière en criant au faux. Dans les galeries, gloutons et renards venus se mettre à l'abri d'un froid qui ne desserre pas.",
+   "son": "Des voix basses derrière les portes ; la plume qui gratte le registre ; au loin, des cris sur la rivière que personne ne relève."
+  },
+  "0": {
+   "titre": "Le Coffre vide",
+   "arrive": "Le tribut a été vendu contre du grain, un trappeur s'accuse à la place de la cheffe, et l'inspecteur exige un nom avant le dégel. Rien n'est encore décidé : le hameau mange, baisse la voix, et attend de voir ce que dira l'étranger qui vient d'arriver.",
+   "decor": "Mélèzes roux qui ont gardé la moitié de leurs aiguilles sur une neige propre, rivière gelée en surface où court encore une eau noire. Lumière rasante et rose d'un soleil bas, ombres longues et bleues. La butte du Coffre fait un bol retourné sous les arbres ; sa porte est ouverte, ses crochets nus. Le sol sonne dur sous le pied et ne dégèle qu'en surface, au plus chaud du jour. Des traces de traîneau vont de la Pierre au camp.",
+   "rencontres": "Trappeurs, femmes du séchoir, un marchand de grain bloqué par la glace, un inspecteur et son scribe. Loups affamés autour du séchoir ; un glouton dans les galeries. Au fond, Matveï et sa lanterne, devant une paroi de glace où l'on devine une sacoche de cuir.",
+   "son": "La hache et le traîneau, les chiens du camp, le vent dans les mélèzes ; le soir, une cithare à cinq cordes qu'on pince bas dans une seule cabane."
+  },
+  "4": {
+   "titre": "Le procès des pierres",
+   "arrive": "La cheffe a été désignée, enfermée, puis sortie du Coffre pour son procès. Le carnet du marchand a prouvé la double dîme, la plainte du hameau a été lue au cercle de pierres. Le dégel est venu tôt : il a fendu la glace du fond et rendu une sacoche de cuir, avec une ombre derrière elle. L'inspecteur disparu est retrouvé.",
+   "decor": "Jours longs, ciel lavé d'un bleu pâle, soleil qui chauffe les nuques. La neige se retire par plaques et découvre une tourbe brune, des mousses d'un vert cru, des airelles rouges de l'an passé. Tout ruisselle : les murs du Coffre, les mélèzes, les toits. Le sommet de la butte se creuse d'une cuvette ; les arbres y penchent les uns sur les autres. La rivière craque et charrie. Le cercle de pierres est une mare de boue où l'on se tient debout.",
+   "rencontres": "Tout le hameau au cercle, témoins compris ; les hommes de Gleb, qui en viennent aux mains ; le voïévode, arrivé pour livrer son inspecteur avant d'être nommé avec lui. Au fond du Coffre, un glouton chassé de sa tanière par l'eau, installé près de la sacoche.",
+   "son": "L'eau partout, goutte à goutte puis en filets ; des voix fortes qui se coupent ; la rivière qui craque comme une charpente."
+  },
+  "7": {
+   "titre": "Le séchoir vide",
+   "arrive": "Tout est sorti de la glace : l'inspecteur disparu a une tombe et un nom, l'inspecteur voleur et le voïévode sont tombés, chaque famille a montré sa fosse, la cheffe la première. La plainte partira au printemps. Kobor n'a plus de maître corrompu ni de secret. Il n'a plus de réserve non plus, et personne ne sait qui viendra gouverner.",
+   "decor": "Un jour sans nuit, blanc et plat, qui ne laisse d'ombre à rien. La butte s'est effondrée en cratère : un étang rond, couleur de thé fort, où trempent des mélèzes couchés. Forêt ivre tout autour, troncs de travers sur un sol qui tremble sous le pas. Vert cru des mousses, roux des aiguilles neuves, brun luisant de la tourbe, fosses ouvertes pleines d'eau. Rivière large et rapide ; le belvédère ruisselle de cascades. Moustiques.",
+   "rencontres": "Familles maigres qui vous regardent en face et disent ce qu'elles pensent de vous ; le scribe d'un voïévode inconnu, qui note qui a creusé. Dans la loge béante, le gardien : le Vieux Glouton, engraissé de tout ce que le dégel a rendu, sur des galeries qui s'effondrent.",
+   "son": "Eau vive, moustiques, oiseaux revenus ; la cithare à pleines cordes, et des gens qui parlent tous à la fois sans baisser la voix."
+  }
+ },
+ "possession": {
+  "epreuve": "Descendre le Coffre jusqu'à son gardien : la loge aux crochets, les galeries des niches, où le vieux Matveï a tendu ses pièges de trappeur et où gîtent loups et gloutons, puis la glacière du fond. Là, devant la paroi de glace et ce qu'elle garde, le gardien demande ce qu'on dira en remontant. Qui remonte avec une réponse tient Kobor.",
+  "moins": "La glace gagne : chaque galerie franchie se referme derrière le héros, les torches meurent, et il faut s'ouvrir la route au feu et au pic. À −7, la porte est soudée ; le hameau entier la tient, et qui entre peut s'y retrouver enfermé. On ne sort qu'en jurant, ou en brisant la glace du fond.",
+  "plus": "L'eau gagne : les galeries ruissellent, les étais lâchent, le plafond tombe par pans et le chemin change à chaque passage. Il faut faire vite et sortir ce que la fonte découvre. À +7, le Vieux Glouton défend le fond pendant que la butte s'effondre, et l'on se bat dans l'eau jusqu'à la taille."
+ },
+ "don": {
+  "genre": "pouvoir",
+  "moins": {
+   "nom": "Le Coffre scellé",
+   "effet": "Dresse autour d'un ennemi, ou devant le héros, une paroi de glace qui ne laisse rien passer : ni coup, ni cri, ni ordre. Ce qu'elle enferme s'engourdit sans un bruit."
+  },
+  "plus": {
+   "nom": "Le Pouce mouillé",
+   "effet": "Marque un ennemi : ses ruses, ses leurres et ses points faibles se montrent à tous, et les coups portent juste. La marque déteint aussi sur celui qui la pose."
+  }
+ },
+ "quetes": [
+  {
+   "t": "Le coupable volontaire",
+   "palier": "0",
+   "donneur": "gleb",
+   "resume": "Les quatre cents zibelines du tribut ont disparu. Gleb veut un nom avant le dégel ; il tient déjà un aveu, celui de Bogdan, et un reçu de grain à la marque de Vera. Le héros interroge le camp, suit les traces du traîneau et descend voir la loge vide. L'obstacle : tout le monde ici ment pour quelqu'un, et l'inspecteur dit vrai pour de mauvaises raisons.",
+   "choix_moins": "Confirmer que Bogdan a vendu les peaux.",
+   "prix_moins": "Bogdan est enchaîné au fort en attendant le convoi des mines ; le hameau garde son grain.",
+   "choix_plus": "Désigner Vera, qui a vendu le tribut contre le grain.",
+   "prix_plus": "Vera est enfermée au Coffre, le grain est saisi et Kobor a faim."
+  },
+  {
+   "t": "La question d'Oustina",
+   "palier": "moins",
+   "donneur": "oustina",
+   "resume": "Une lettre de Bogdan arrive du fort. Oustina, qui soupçonne depuis le début que son mari ment pour quelqu'un, demande au héros ce qu'il sait. Il sait tout. L'obstacle n'est pas de trouver la vérité, mais de la refuser en face à quelqu'un qui y a droit, alors que le conseil parle déjà de lui retirer la ligne de pièges du « voleur ».",
+   "choix_moins": "Lui dire que son mari a bien vendu les peaux.",
+   "prix_moins": "Elle cesse de questionner et répète la version de tous ; le hameau tient, elle un peu moins.",
+   "choix_plus": "Lui dire pour qui Bogdan s'est accusé.",
+   "prix_plus": "Elle va trouver Vera devant tout le camp ; le silence du hameau se fissure."
+  },
+  {
+   "t": "L'inspecteur sous la glace",
+   "palier": "plus",
+   "donneur": "matvei",
+   "resume": "Le dégel a fendu la glace du fond et rendu la sacoche de Semion, intacte. Le voïévode est au camp. Matveï demande au héros de descendre avec lui chercher ce que la glace rend, malgré l'eau qui ruisselle et le glouton qui s'est installé là, puis de décider ce qu'il dira : s'il avoue, on l'emmène ; s'il se tait, Kobor doit un silence au voïévode.",
+   "choix_moins": "Dire que la sacoche est celle d'un trappeur égaré, perdu il y a longtemps.",
+   "prix_moins": "Kobor ne paie rien et doit un silence au voïévode Borislav, qui s'en servira. La sacoche reste fermée.",
+   "choix_plus": "Laisser Matveï avouer et rendre son nom à Semion.",
+   "prix_plus": "Matveï est emmené et ne reviendra pas ; Kobor paie trente zibelines pour la tombe."
+  }
+ ]
+}

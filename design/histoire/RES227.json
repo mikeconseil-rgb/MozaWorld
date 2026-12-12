@@ -1,0 +1,226 @@
+{
+ "id": "RES227",
+ "nom": "Les Dunes de Balo",
+ "conteur": "D",
+ "accroche": "À Balo, il tonne chaque soir et il ne pleut jamais. L'eau est sous le sable depuis quarante mille ans, et quelqu'un vient de compter ce qu'il en reste.",
+ "histoire": [
+  {
+   "t": "La mer sous le sable",
+   "txt": "Il y a quarante mille ans, une mer chaude et peu profonde couvrait ce pays. Quand le climat sécha, elle ne s'en alla pas : elle s'enfonça dans son propre sable, et le vent entassa par-dessus des dunes hautes de cent cinquante mètres, pâles parce qu'elles sont faites de coquilles broyées. Il n'a plus plu ici depuis. Les derniers animaux de cette mer restèrent dans l'eau enfouie : des vers aveugles, longs de trente pas. Pour pondre, il leur faut de l'air. Chaque soir d'orage, ils montent sur une crête, le corps chargé de sel, et se dressent. La foudre les frappe, sans leur nuire, et fond le sable autour d'eux en un tube de verre vert qui descend jusqu'à l'eau. L'eau y remonte. Les gardiennes de chèvres arrivèrent il y a trois siècles, derrière leurs boucliers de cuir plantés contre le vent. Elles trouvèrent des puits de verre déjà faits, et crurent à un cadeau."
+  },
+  {
+   "t": "Une poignée, une poignée",
+   "txt": "Le peuple des dunes ne creusa jamais un puits : il attendait que la foudre les fasse. À l'aube, avant que le soleil rende le sable brûlant, les gardiennes ramassent les éclats de verre restés en surface. La règle tient en une phrase : une poignée dans la paume, une poignée dans le feu. On en garde une pour la vendre, on rend l'autre au trou encore chaud de la foudre, pour que le puits reste bordé. Pour l'eau, la règle est aussi courte : une outre par famille et par jour, tirée au Premier Puits avec une corde à nœuds. La gardienne de cette corde porte le titre de Mère des Dunes. Elle fait un nœud de plus chaque fois que le seau touche l'eau plus bas. En trois siècles, la corde a gagné dix nœuds, un par génération. On disait que la mer d'en dessous était patiente. On ne se demandait pas ce qui la remplissait."
+  },
+  {
+   "t": "Les sagaies de Themba",
+   "txt": "Il y a vingt ans, un porteur d'eau nommé Themba arriva seul à Balo : sa caravane était morte de soif à deux jours de marche. Il regarda l'orage trois soirs de suite et vit que la foudre choisit ce qui se dresse le plus haut. Le quatrième soir, il planta douze sagaies de fer sur une crête. Il y eut douze éclairs, douze tubes de verre, douze puits. Balo n'avait plus à attendre. En dix ans, le camp devint un marché, les troupeaux furent dix fois plus nombreux, et l'on vendit le verre par ballots. Deux choses changèrent sans bruit. La corde du Premier Puits prit un nœud par an, et non plus un par génération : aucune pluie ne remplit la vieille mer, et chaque outre tirée est perdue pour toujours. Et les vers, dont les anciens tubes s'asséchaient, cessèrent de monter aux crêtes. Ils montèrent là où il y avait de l'eau : aux abreuvoirs."
+  },
+  {
+   "t": "Le compte de Zanele",
+   "txt": "Aujourd'hui, la vieille Zanele est la Mère des Dunes. Elle garde le Premier Puits et veut faire boucher les puits neufs. Themba tient la crête aux sagaies avec ses puiseurs, et veut en planter cent de plus. Entre les deux, les gardiennes continuent de ramasser le verre à l'aube. Ce qui menace tient en deux mesures. La première est sur la corde : il reste quarante brasses d'eau sous Balo. Au rythme des sagaies, cela fait douze ans ; puits fermés, mille. Zanele n'a pas encore dit ce chiffre au camp. La seconde est dans le sable : chaque matin, la trace du plus vieux ver fait le tour des enclos. Elle passait à trois cents pas à la dernière lune. Elle passe à deux cents. Le héros arrive un soir, à l'heure où l'orage sec monte derrière la plus haute dune et où tout le camp compte les éclairs."
+  },
+  {
+   "t": "Dépenser ou garder",
+   "txt": "Vers l'Abondance, on plante des sagaies sur toutes les crêtes. La foudre tombe toute la nuit, l'eau monte dans des centaines de tubes et finit par s'étaler dans les creux. Il y a des lacs, de l'herbe, des troupeaux, une forêt de verre à vendre. Mais c'est la vieille mer qu'on étale ainsi au soleil, qui la boit : une génération de fête, payée par toutes les suivantes. Et les vers, qui ont enfin de l'eau à l'air libre, y pondent par centaines. Vers la Pénurie, on arrache le fer et l'on bouche les puits. L'eau reste en bas, pour mille ans ; les vers redescendent. Mais on boit une outre pour trois jours, les troupeaux partent, et les dunes, que plus rien ne fixe, reprennent leur marche et recouvrent le camp. À Balo, la pénurie est une épargne. L'abondance est un héritage qu'on dépense en une fois."
+  }
+ ],
+ "secret": {
+  "question": "D'où vient l'eau de Balo, où il n'a pas plu depuis quarante mille ans, et combien en reste-t-il ?",
+  "reponse": "C'est une mer ancienne, enfouie sous les dunes quand le pays a séché. Aucune pluie ne la remplit : chaque outre tirée est perdue pour toujours. Les vers des sables sont ses derniers animaux ; ils attirent la foudre pour fondre des tubes de verre jusqu'à elle et y pondre à l'air. La corde à nœuds de la Mère des Dunes donne le compte : au rythme des sagaies, douze ans d'eau ; puits fermés, mille."
+ },
+ "personnages": [
+  {
+   "id": "zanele",
+   "nom": "Zanele, la Mère des Dunes",
+   "role": "Doyenne voilée, gardienne du Premier Puits et de la corde à nœuds",
+   "veut": "Boucher les puits neufs et arracher les sagaies, pour que l'eau d'en bas dure mille ans et non douze.",
+   "cache": "Elle connaît le compte exact depuis deux hivers et le tait, de peur que chacun ne tire tout ce qu'il peut avant les autres.",
+   "lieu": "premier_puits",
+   "moins": "Scelle tous les puits de sa main et distribue une outre pour trois jours. Sa robe traîne dans le vent comme un pan de dune.",
+   "plus": "Jette sa corde dans le lac, puisqu'il n'y a plus rien à mesurer avec, et s'assoit au bord pour regarder l'eau baisser."
+  },
+  {
+   "id": "themba",
+   "nom": "Themba",
+   "role": "Chef des puiseurs, celui qui a planté les premières sagaies",
+   "veut": "De l'eau pour tous et tout de suite, parce qu'il a vu sa caravane mourir de soif et refuse qu'on rationne à côté d'un puits.",
+   "cache": "Il sait que ses douze premiers puits sont à sec. Il plante chaque année plus loin et fait reboucher les anciens de nuit.",
+   "lieu": "crete_sagaies",
+   "moins": "Désarmé de son fer, il redevient porteur d'eau : il marche trois jours pour une outre et la partage au retour.",
+   "plus": "Maître d'un pays de lacs, il plante encore, parce que le lac baisse d'un doigt par jour et qu'il l'a mesuré lui aussi."
+  },
+  {
+   "id": "jozana",
+   "nom": "Jozana",
+   "role": "Gardienne de chèvres, la meilleure ramasseuse de verre du camp",
+   "veut": "Garder son troupeau en vie et vendre assez de verre pour ne dépendre ni de la doyenne ni des puiseurs.",
+   "cache": "Elle laisse chaque aube une outre percée au bord de l'Auge. Le plus vieux ver vient y boire, et il a commencé à la suivre.",
+   "lieu": "creux_du_troupeau",
+   "moins": "Mène ses dernières chèvres lécher la rosée sur le verre à l'aube, et connaît la place de chaque puits enfoui sous les dunes.",
+   "plus": "Riche d'un troupeau qu'elle ne peut plus compter, elle ne dort plus : les chèvres refusent de boire au lac la nuit."
+  },
+  {
+   "id": "mandla",
+   "nom": "Mandla",
+   "role": "Marchand de verre venu du dehors, acheteur de toute la récolte",
+   "veut": "Des tubes entiers, hauts comme un homme, et pas des éclats : il paie le fer des sagaies pour qu'on lui fasse une forêt.",
+   "cache": "Ses acheteurs plantent ce verre autour de leurs villes pour y attirer l'orage. Il sait ce qui monte ensuite, et le tait.",
+   "lieu": "verriere",
+   "moins": "Sans verre neuf à acheter, il fouille les vieux tubes, casse ce qu'il arrache, et finit par vendre de l'eau au gobelet.",
+   "plus": "Charge des caravanes entières de troncs de verre, et repart chaque fois plus vite, sans jamais passer une nuit à Balo."
+  },
+  {
+   "id": "le_doyen",
+   "nom": "Le Doyen",
+   "role": "Le plus vieux ver des sables, long de trente pas, aveugle",
+   "veut": "De l'eau à l'air libre pour pondre. Il ne veut rien d'autre, et ne fait pas de différence entre un puits et une outre.",
+   "cache": "Il n'a rien à cacher : il tourne autour du camp parce que c'est là qu'est l'eau. Chaque nuit, son cercle se resserre.",
+   "lieu": "auge",
+   "moins": "Privé de foudre, il redescend. On l'entend frapper sous le sable contre les tubes scellés, de plus en plus bas.",
+   "plus": "Règne sur le lac avec des centaines de jeunes. Les soirs d'orage, il se dresse hors de l'eau, plus haut que les sagaies."
+  }
+ ],
+ "lieux": [
+  {
+   "id": "premier_puits",
+   "nom": "Le Premier Puits",
+   "relief": "Au fond du plus grand creux entre les dunes, une margelle de verre vert haute comme un homme et large de trois pas, luisante, qui dépasse du sable comme le goulot d'une bouteille enterrée.",
+   "denivele_m": 0,
+   "pourquoi": "C'est le plus vieux tube de Balo, frappé par la foudre des centaines de fois au même endroit, bien avant l'arrivée des gardiennes. Zanele y tire l'eau du camp et y tient le compte des nœuds.",
+   "moins": "Bouché d'une dalle de sel et de cuir, puis recouvert par une dune de vingt mètres ; seul un bouclier planté au sommet marque sa place.",
+   "plus": "Noyé au milieu d'un lac de trois cents pas, dont il est la source ; la margelle dépasse à peine, et l'eau en déborde sans qu'on la tire."
+  },
+  {
+   "id": "auge",
+   "nom": "L'Auge des Vers",
+   "relief": "Un entonnoir de sable fin large de quatre-vingts mètres, aux pentes lisses, où le sable glisse sans arrêt vers le centre. Le bord est marqué d'une croûte de sel rose.",
+   "denivele_m": 5,
+   "pourquoi": "Les vers y remontent depuis toujours : c'est l'endroit où la vieille mer est la plus proche de la surface. Le sel vient d'elle. Personne n'y campe, et Jozana y laisse son outre.",
+   "moins": "L'entonnoir se comble et se referme sous une croûte de sel dure et rose, bombée, que l'on entend cogner par en dessous.",
+   "plus": "L'entonnoir devient un bassin d'eau verte, tiède et salée, où les jeunes vers tournent par dizaines ; ses bords s'effondrent et il s'élargit chaque nuit."
+  },
+  {
+   "id": "creux_du_troupeau",
+   "nom": "Le Creux du Troupeau",
+   "relief": "Un creux abrité entre deux dunes, semé d'enclos ronds en branches d'épine et de huttes basses. Une rangée de grands boucliers ovales, plantés debout dans le sable, le ferme du côté du vent.",
+   "denivele_m": 15,
+   "pourquoi": "Les gardiennes s'y sont installées à l'abri de la plus haute dune, à portée du Premier Puits. Depuis les sagaies, le camp a triplé ; la trace du Doyen en fait le tour chaque matin.",
+   "moins": "La dune avance et recouvre les enclos un à un ; il ne reste que trois huttes et le haut des boucliers, qui dépassent du sable.",
+   "plus": "Le creux est une prairie humide, coupée de rigoles, où le camp s'est fait ville de tentes ; le sable mouillé s'y tasse et les huttes penchent."
+  },
+  {
+   "id": "verriere",
+   "nom": "La Verrière",
+   "relief": "Une pente où le vent a déchaussé les vieux tubes : des centaines de tiges de verre vert, creuses, hautes d'un à quatre mètres, penchées dans tous les sens, qui sifflent dès qu'il vente.",
+   "denivele_m": 55,
+   "pourquoi": "C'est un ancien champ de ponte des vers, vieux de milliers d'années, que la dune a quitté en avançant. On y ramasse le plus beau verre, et Mandla y tient son comptoir.",
+   "moins": "Le sable et le vent dépolissent les tiges, qui blanchissent et cassent au ras du sol ; la pente n'est plus qu'un champ d'éclats coupants.",
+   "plus": "Des tubes neufs poussent chaque nuit entre les anciens, épais comme des troncs, hauts de dix mètres ; la pente devient une forêt où l'on se perd."
+  },
+  {
+   "id": "crete_sagaies",
+   "nom": "La Crête aux Sagaies",
+   "relief": "Une longue crête en lame de couteau, hérissée de sagaies de fer plantées tous les dix pas. À leur pied, le sable est fondu en plaques de verre, et la pente porte des rangées de puits neufs.",
+   "denivele_m": 120,
+   "pourquoi": "C'est là que Themba planta ses douze premières sagaies, il y a vingt ans. Ses puiseurs y gardent les puits et y replantent le fer chaque fois que la foudre l'a tordu.",
+   "moins": "Le fer arraché, la crête retrouve son arête vive et se remet à fumer de sable au vent ; elle avance d'un pas par jour et enterre ses puits.",
+   "plus": "Cent sagaies et autant de troncs de verre : la crête ne bouge plus, soudée en une seule arête vitrifiée que la foudre frappe toute la nuit."
+  },
+  {
+   "id": "dune_marcheuse",
+   "nom": "La Dune Marcheuse",
+   "relief": "La plus haute dune de Balo, en étoile à trois bras, au sommet toujours fumant de sable. Elle domine tout le pays, et l'orage du soir monte chaque jour derrière elle.",
+   "denivele_m": 160,
+   "pourquoi": "Elle avance d'un pas par jour vers le sud depuis que le pays a séché. Le premier camp des gardiennes est dessous, avec ses puits de verre : elles l'ont quitté sans hâte, en trois générations.",
+   "moins": "Elle grandit de quarante mètres, sa crête se fait tranchante, et elle double son pas : le camp actuel sera dessous en une saison.",
+   "plus": "Gorgée d'eau, elle s'affaisse de trente mètres et s'arrête ; ses bras glissent en coulées de sable mouillé, et l'herbe monte jusqu'à mi-pente."
+  }
+ ],
+ "contraste": "Le sec qui marche contre le mouillé qui tonne. Pénurie : des dunes blanches, hautes et mobiles sous un ciel vide. Abondance : des lacs verts, une forêt de verre et la foudre toute la nuit.",
+ "niveaux": {
+  "-7": {
+   "titre": "L'eau gardée",
+   "arrive": "Le fer a été arraché de toutes les crêtes et la Mère des Dunes a scellé chaque puits de sa main. Sans sagaies ni vers dressés, la foudre ne trouve plus rien à frapper : l'orage a cessé de venir. L'eau reste en bas, entière. Les troupeaux sont partis, et les dunes, que plus rien ne fixe, ont repris leur marche et recouvert le camp.",
+   "decor": "Ciel bleu pâle, vide, d'une lumière dure du matin au soir. Sable blanc d'os, crêtes tranchantes hautes de deux cents mètres qui fument au vent et avancent à vue d'œil. Dans les creux, une croûte de sel rose de gencive. Le verre de la Verrière, dépoli, a blanchi et cassé. Plus un nuage, plus une ombre à midi. On entend tonner quand même : cela vient d'en dessous.",
+   "rencontres": "Puiseurs des dunes maigres qui cherchent les puits scellés, chèvres léchant la rosée sur le verre. Gardienne : la Mère des Dunes, voilée, debout sur la dune qui recouvre le Premier Puits.",
+   "son": "Le vent sur les crêtes, une seule outre vide qui bat contre un poteau, et les vers qui frappent sous le sable."
+  },
+  "-4": {
+   "titre": "Une outre, trois jours",
+   "arrive": "La doyenne a dit le compte au camp. La moitié des sagaies ont été arrachées et les puits neufs bouchés de cuir et de sel. On tire une outre pour trois jours. Plusieurs familles sont parties de nuit avec leurs bêtes, et la Dune Marcheuse a touché les premiers enclos.",
+   "decor": "Sable ivoire, ciel haut et sec. L'orage passe encore chaque soir, mais les éclairs restent dans le nuage et ne touchent plus le sol. Les crêtes s'aiguisent et fument ; un tiers du camp est sous le sable. Sel rose au bord de l'Auge. Les tiges de la Verrière commencent à blanchir. Les boucliers plantés ne servent plus qu'à marquer les puits fermés.",
+   "rencontres": "Gardiennes aux troupeaux réduits, puiseurs qui rouvrent des puits la nuit, vers des sables remontant sans foudre, lents, à l'odeur des outres.",
+   "son": "Tonnerre lointain qui ne tombe pas, chants de marche à voix basse, sifflement des tubes dans le vent sec."
+  },
+  "0": {
+   "titre": "L'orage sec",
+   "arrive": "Vingt ans après les sagaies de Themba, Balo est un camp riche qui vit du verre et de puits faits sur commande. La corde du Premier Puits prend un nœud par an. Le plus vieux ver tourne autour des enclos, et la doyenne n'a pas encore dit ce qu'il reste d'eau.",
+   "decor": "Dunes en longues courbes, abricot au soleil et ivoire à l'ombre, sable brûlant dès le milieu du matin. Grand soleil rouge au couchant, puis ciel violet de méduse, zébré d'éclairs blancs. Margelles et tiges de verre vert bouteille, boucliers ovales plantés contre le vent, sagaies de fer sur une crête. Il tonne chaque soir. Il ne tombe jamais une goutte.",
+   "rencontres": "Gardiennes de chèvres ramassant le verre à l'aube, Puiseurs des dunes chargés d'outres, marchands de verre. La nuit, un Ver des sables rôde près des abreuvoirs.",
+   "son": "Chants des gardiennes, bâtons frappés sur les boucliers, tonnerre sec du soir, et les tubes de verre qui sifflent une note basse."
+  },
+  "4": {
+   "titre": "Les puits débordent",
+   "arrive": "Les puiseurs ont planté cent sagaies de plus, payées par le marchand de verre. La foudre tombe vingt fois par nuit et l'eau monte seule dans les tubes. Le camp a encore doublé. La corde de la doyenne ne sert plus : l'eau vient à la margelle.",
+   "decor": "Ciel violet dès l'après-midi, air lourd, première rosée que Balo ait connue. Sable brun rosé et humide dans les creux, herbe vert tendre au pied de chaque sagaie, flaques vertes autour des puits. Les tubes neufs, luisants, hauts de trois mètres, bordent les crêtes, qui ne fument plus. La foudre frappe la même sagaie neuf nuits de suite.",
+   "rencontres": "Troupeaux nombreux, caravanes de verre, puiseurs fiers. Vers des sables par deux ou trois, qui sortent au crépuscule et se dressent sur les crêtes, immobiles.",
+   "son": "Tonnerre toutes les minutes, chèvres par centaines, eau qui clapote dans les tubes, chants forts pour couvrir l'orage."
+  },
+  "7": {
+   "titre": "La mer remontée",
+   "arrive": "Il y a du fer sur toutes les crêtes. La foudre a percé tant de tubes que la vieille mer est remontée dans les creux et s'y étale en lacs. Les dunes, mouillées et soudées par le verre, ne marchent plus. Les vers pondent à l'air libre, par centaines. Balo n'a jamais été aussi riche. Le lac baisse d'un doigt par jour : le soleil le boit.",
+   "decor": "Orage permanent, ciel violet et bleu de veine, éclairs blancs toute la nuit. Lacs vert d'eau dans chaque creux, tièdes et un peu salés ; herbe vert tendre jusqu'à mi-pente ; dunes tassées, brun rosé. Sur les crêtes, une forêt de troncs de verre vert hauts de dix mètres. Hors de l'eau, des vers se tiennent dressés comme des poteaux, par dizaines, sans bouger.",
+   "rencontres": "Jeunes vers en bancs dans les lacs, troupeaux qui refusent de boire la nuit, puiseurs devenus bateliers. Gardien : le Doyen, dressé au milieu du lac, plus haut que les sagaies, que la foudre frappe sans le blesser.",
+   "son": "Des centaines de tubes qui sifflent chacun leur note, le tonnerre roulant, l'eau qui clapote, et une voix de femme seule."
+  }
+ },
+ "possession": {
+  "epreuve": "Tenir un puits du soir à l'aube : attendre l'orage sur une crête, ramasser le verre avant que le soleil le rende brûlant, en garder une poignée et en rendre une, puis défendre l'outre du troupeau contre le ver qui monte la nuit à l'odeur de l'eau.",
+  "moins": "L'orage ne vient plus. Il faut retrouver un puits scellé sous une dune qui a bougé, y descendre par la corde à nœuds et remonter une seule outre sans briser le sceau, pendant que des puiseurs assoiffés guettent la sortie.",
+  "plus": "La foudre tombe toute la nuit : on avance entre deux éclairs, sans jamais être le point le plus haut de la crête. Le verre pousse en travers des pistes, et les vers sortent du lac par dizaines dès qu'on y puise."
+ },
+ "don": {
+  "genre": "ressource",
+  "moins": {
+   "nom": "Outre scellée",
+   "effet": "De l'eau de la vieille mer, gardée sous cuir et sel. Elle ne s'évapore pas et ne se gâte pas : une gorgée suffit pour une longue marche, et l'outre dure une saison."
+  },
+  "plus": {
+   "nom": "Verre de foudre",
+   "effet": "Un tube vert qui garde l'orage. Planté dans une zone possédée, il attire la foudre sur ce qui s'en approche ; mais il appelle aussi, avec le temps, ce qui vit sous le sol."
+  }
+ },
+ "quetes": [
+  {
+   "t": "La corde à nœuds",
+   "palier": "0",
+   "donneur": "zanele",
+   "resume": "Zanele veut une preuve avant de parler au camp. Elle confie sa corde au héros : il doit descendre dans trois puits neufs de la crête et compter les nœuds jusqu'à l'eau. Les puiseurs gardent leurs puits et n'aiment pas qu'on les mesure. Dans le troisième, le seau ne touche pas l'eau : quelque chose l'arrête avant.",
+   "choix_moins": "Rapporter le compte à la doyenne, qui l'annonce le soir même devant tous les feux.",
+   "prix_moins": "La peur prend le camp : la moitié des familles partent de nuit, et le marché du verre se vide.",
+   "choix_plus": "Donner le compte à Themba seul, qui promet de planter ses sagaies plus loin.",
+   "prix_plus": "Zanele ne prête plus sa corde. Le camp continue de boire sans savoir ce qu'il lui reste."
+  },
+  {
+   "t": "Arracher le fer",
+   "palier": "moins",
+   "donneur": "jozana",
+   "resume": "Le Doyen vient chaque nuit plus près des abreuvoirs de Jozana, et il ne la suit plus seulement elle. Elle demande au héros d'arracher les sagaies de la crête la plus proche, pour que la foudre et les vers s'éloignent du camp. Il faut le faire en plein orage, quand les puiseurs sont à l'abri, et le fer est ce que l'éclair cherche.",
+   "choix_moins": "Arracher toutes les sagaies et les jeter dans l'Auge des Vers.",
+   "prix_moins": "Le ver redescend, mais les trois puits du camp sont à sec dans le mois, et il faut rationner.",
+   "choix_plus": "Replanter le fer plus loin, au sommet de la Dune Marcheuse.",
+   "prix_plus": "La dune, soudée par le verre, s'arrête. Un champ de puits neufs s'ouvre, et la corde gagne deux nœuds en une lune."
+  },
+  {
+   "t": "La forêt de verre",
+   "palier": "plus",
+   "donneur": "themba",
+   "resume": "Themba veut un lac avant la saison chaude. Il demande au héros de porter cent sagaies jusqu'au bord de l'Auge des Vers et de les planter en cercle au premier coup de tonnerre. Le sable de l'Auge glisse vers le centre, les vers y remontent à l'approche de l'orage, et Mandla, qui a payé le fer, veut des troncs entiers.",
+   "choix_moins": "Laisser glisser le fer au fond de l'Auge, où personne n'ira le reprendre.",
+   "prix_moins": "Les puiseurs, sans puits neufs, viennent prendre de force l'eau du Premier Puits.",
+   "choix_plus": "Planter le cercle entier et tenir la place jusqu'à la fin de l'orage.",
+   "prix_plus": "Le lac vient en une nuit. Les vers y pondent par centaines, et la vieille mer perd six nœuds d'un coup."
+  }
+ ]
+}

@@ -1,0 +1,226 @@
+{
+ "id": "RES122",
+ "nom": "Le Récif de Cezo",
+ "conteur": "B",
+ "accroche": "Une foire de six heures sur un récif que la marée découvre, un corail rouge qui ne repousse plus, et au fond du gouffre une épave posée sur la réponse.",
+ "histoire": [
+  {
+   "t": "Six heures de terre ferme",
+   "txt": "La capitaine Bianca Tornavento cherchait un raccourci vers la lagune quand la marée s'est retirée sous sa coque et l'a posée sur le récif de Cezo. Elle a eu six heures pour regarder. Autour d'elle, un plateau de corail large d'une demi-lieue sortait de l'eau, couvert d'éventails rouges, et en son milieu s'ouvrait un gouffre rond où la mer descendait en tournant. Au retour du flot, elle avait rempli sa cale de branches. Le rouge de Cezo s'est vendu en perles avant même qu'elle ait fini de décharger. Elle est revenue avec trente barques à fond plat et des pieux de chêne, qu'elle a fait planter dans les têtes de corail et peindre en rayures rouges et blanches, pour qu'on retrouve la passe à marée haute. Une foire est née là, sur des planches posées entre deux rochers : elle dure le temps que l'eau met à revenir."
+  },
+  {
+   "t": "La règle du sixième brin",
+   "txt": "Au fond du gouffre, les plongeurs de Bianca ont trouvé la Mère des Coraux : une colonie plus vieille que la lagune, haute comme un clocher, coiffée d'une couronne de branches rouges. Ils ont vite compris ce que tout planteur comprend. Le corail de Cezo ne pousse bien que là où on l'attache. La règle tenait donc en deux lignes, criées à l'ouverture de chaque foire. On ne coupe que ce que la marée découvre. Et de six brins coupés, on en rattache un à un pieu avant de partir. Les pieux servaient ainsi d'amarres et de pépinière, et leurs rayures rouges étaient du corail vivant. Pendant près de trois siècles, la foire a pesé le rouge à la balance de laiton, brin par brin, contre le verre bleu des marchands de la lagune. Le péage de la passe, un sou par coque, payait les pieux neufs. Personne n'est devenu très riche en une saison, et tout le monde l'est resté longtemps."
+  },
+  {
+   "t": "La saison des cloches",
+   "txt": "Il y a quarante ans, le maître verrier Zanobi Fiolar a soufflé une cloche de verre assez grande pour un homme debout. Descendue au bout d'un câble, pleine d'air, elle laissait un plongeur scier sous la ligne de marée du matin au soir. Zanobi ne voulait de mal à personne : il trouvait absurde qu'une foire ferme à midi. En une saison, quarante cloches ont vidé le gouffre jusqu'à la couronne de la Mère, sciée la dernière semaine. Trois cents barques sont rentrées pleines, et le prix du rouge est tombé au tiers sur les quais de la lagune. Personne n'a rattaché le sixième brin : on le vendait aussi. Le dernier soir, la barge des cloches, chargée à couler, a coulé. Elle s'est posée sur la tête de la Mère, au milieu du gouffre. Depuis, le corail coupé ne repousse plus, et les murènes ont pris pour terriers les trous laissés par les troncs sciés."
+  },
+  {
+   "t": "La foire d'Alvise",
+   "txt": "Quand le héros arrive, la marée descend et Alvise Moranzon pose ses planches. Il a rétabli la foire de six heures à lui tout seul, par entêtement, et pèse brin par brin un corail qui se fait mince : ce qu'il reste des vieilles têtes, taillé avec ménagement. Les plongeurs de Nerina Sottomar descendent chaque année un gradin plus bas dans le gouffre et remontent plus fatigués. Sur son îlot, la fournaise de Zanobi tourne jour et nuit. Faute de vrai rouge, le vieux verrier souffle du corail de verre, qui se vend bien et ne demande rien à personne. À la passe, la fermière du péage compte les coques. Deux choses menacent. Le récif, rogné, casse de moins en moins la houle, et les planches ont été emportées deux fois cet hiver. Et quelqu'un parle de remettre les cloches à l'eau pour une dernière bonne saison."
+  },
+  {
+   "t": "Le rare et le trop",
+   "txt": "Cezo peut glisser de deux côtés, et un marchand y voit deux affaires. Vers la pénurie, on finit de couper. Le brin de vrai corail vaut alors une barque, la fournaise invente pour tous un rouge de verre à trois sous, et la passe, élargie, laisse entrer n'importe qui sans payer. C'est gai, c'est inventif, et cela dure tant que tiennent les pilotis : un récif rasé ne retient plus la mer. Vers l'abondance, on dégage la Mère et on replante. Le corail revient, monte, dépasse l'eau, dresse des tours. Les prises sont belles, les murènes aussi. Mais un corail que tout le monde possède se vend au prix de la pierre, les passes se referment d'elles-mêmes, et la dernière ouverte appartient à celle qui tient le péage. On ne récolte plus : on taille pour ne pas être muré. Le héros n'a pas à choisir le bien. Il choisit ce qu'il préfère avoir en trop."
+  }
+ ],
+ "secret": {
+  "question": "Pourquoi le corail de Cezo ne repousse-t-il plus depuis la saison des cloches, alors que la Mère des Coraux vit toujours au fond du gouffre ?",
+  "reponse": "Parce que ce corail ne se sème pas seul. Chaque branche du récif était une bouture de la Mère, rattachée à un pieu par un plongeur : le sixième brin de la règle n'était pas une taxe, c'était la semence. La saison des cloches a vendu jusqu'au sixième et scié la couronne, seule à donner des boutures. Une couronne neuve repousse depuis quarante ans sous la barge coulée, qui la prive de jour. Dégagez l'épave, replantez : le récif repart."
+ },
+ "personnages": [
+  {
+   "id": "alvise",
+   "nom": "Alvise Moranzon",
+   "role": "Peseur de la foire de six heures",
+   "veut": "Une foire qui ferme à l'heure, un poids juste, et qu'on rattache de nouveau le sixième brin avant de partir.",
+   "cache": "Il plongeait sous cloche à vingt ans : c'est lui qui a scié la couronne. Il garde depuis une bouture vivante dans un baquet d'eau de mer, sous ses planches.",
+   "lieu": "planches",
+   "moins": "Il pèse le corail de verre au même plateau, apprend à le distinguer du vrai au son, et finit par certifier les deux : sceau bleu, sceau rouge.",
+   "plus": "Il crie la règle à chaque marée devant mille barques, puis range sa balance : on ne pèse pas un corail qui se vend à la brouette."
+  },
+  {
+   "id": "zanobi",
+   "nom": "Zanobi Fiolar",
+   "role": "Maître verrier, inventeur de la cloche et du corail de verre",
+   "veut": "Que Cezo cesse de dépendre d'une bête lente : du rouge pour tous, soufflé en une heure, et une foire qui ne ferme jamais.",
+   "cache": "Il sait que la barge repose sur la Mère, et qu'en la dégageant le vrai corail reviendrait ruiner son rouge de verre.",
+   "lieu": "fournaise",
+   "moins": "Roi d'un récif de verre : cent fours sur pilotis, des cloches neuves, et des perles rouges vendues sur toutes les côtes au prix du pain.",
+   "plus": "Sa fournaise ne souffle plus que des bouées et des lanternes de passe. Il s'y fait, et dessine une cloche pour tailler le corail en trop."
+  },
+  {
+   "id": "nerina",
+   "nom": "Nerina Sottomar",
+   "role": "Cheffe des plongeurs de Cezo",
+   "veut": "Une paie qui vaille la descente : ses plongeurs vont plus bas chaque année pour remonter moins.",
+   "cache": "Elle a vu des pousses rouges sous l'épave et n'en dit rien : elle craint qu'on rescie tout à la cloche dès que cela se saura.",
+   "lieu": "epave",
+   "moins": "Elle reprend les cloches, parce qu'un brin vaut une barque, et perd des câbles aux murènes affamées du gouffre.",
+   "plus": "Ses plongeurs deviennent tailleurs de passes, payés à la toise dégagée. L'ouvrage ne manque jamais ; le repos, si."
+  },
+  {
+   "id": "mere",
+   "nom": "La Mère des Coraux",
+   "role": "Colonie géante du gouffre, souche de tout le corail rouge",
+   "veut": "Du jour sur sa tête et ses boutures attachées aux pieux : elle ne s'étend que par la main des plongeurs.",
+   "cache": "Sa couronne a déjà repoussé sous la barge coulée, pâle faute de lumière, prête à donner des boutures.",
+   "lieu": "gouffre",
+   "moins": "Sciée jusqu'au tronc, elle se referme comme une pierre ; une murène doyenne loge dans sa souche creuse.",
+   "plus": "Elle sort du gouffre, haute de quarante mètres, et bourgeonne sur tout ce qui reste immobile : pieux, coques, planches."
+  },
+  {
+   "id": "oriana",
+   "nom": "Oriana Dalpalo",
+   "role": "Fermière du péage de la Passe aux Pieux",
+   "veut": "Que toutes les coques entrent par sa passe et paient au pieu : un récif bien fermé fait un péage bien plein.",
+   "cache": "Elle paie des plongeurs pour laisser le corail boucher les passes voisines, et fait planter des boutures là où il ne faudrait pas.",
+   "lieu": "passe",
+   "moins": "Sa passe, élargie par la houle, ne retient plus personne. Elle se fait pilote et vend sa connaissance des hauts-fonds, coque par coque.",
+   "plus": "Seule porte d'une muraille rouge, elle double le péage à chaque lune et paie elle-même les tailleurs qui la gardent ouverte."
+  }
+ ],
+ "lieux": [
+  {
+   "id": "gouffre",
+   "nom": "Le Gouffre de la Mère",
+   "relief": "Un puits rond de deux cents pas de large, ouvert au milieu du récif. Ses parois descendent en gradins de corail sur quatre-vingt-dix mètres ; la marée basse le vide à moitié par des fissures, en tourbillon.",
+   "denivele_m": 0,
+   "pourquoi": "La Mère des Coraux pousse au fond depuis toujours. Les gradins sont les paliers de coupe des plongeurs, un par génération ; les trous ronds qui les criblent sont les troncs sciés pendant la saison des cloches.",
+   "moins": "Vidé jusqu'au fond par les brèches du récif, hérissé de câbles et de cloches de verre. Les gradins, sciés à ras, s'éboulent ; la Mère n'est plus qu'une souche.",
+   "plus": "La Mère le remplit : sa couronne dépasse le bord et des contreforts rouges comblent les gradins. On n'y descend plus, on l'escalade."
+  },
+  {
+   "id": "epave",
+   "nom": "La Barge aux Cloches",
+   "relief": "Une coque large et plate posée de travers au sommet de la Mère, comme un chapeau, au milieu du gouffre. La marée basse la découvre ; ses cloches de verre verdâtre pendent encore aux mâts de charge.",
+   "denivele_m": 24,
+   "pourquoi": "Chargée à couler le dernier soir de la saison des cloches, elle a coulé. Elle prive la Mère de jour depuis quarante ans ; dessous, à l'abri, une couronne neuve et pâle attend.",
+   "moins": "Renflouée à demi et calée sur des madriers, elle sert de ponton aux cloches neuves : on scie depuis son pont ce qui repousse dessous.",
+   "plus": "Halée sur le platier, elle devient la pépinière où l'on trie les boutures. La couronne libérée rougit en une saison et monte de dix mètres par an."
+  },
+  {
+   "id": "passe",
+   "nom": "La Passe aux Pieux",
+   "relief": "Un chenal d'eau turquoise large de trente pas qui coupe le récif, jalonné sur toute sa longueur de pieux rayés rouge et blanc, hauts comme des mâts. Une cabane de péage sur pilotis en garde l'entrée.",
+   "denivele_m": 82,
+   "pourquoi": "Bianca Tornavento y a planté les premiers pieux pour retrouver l'entrée à marée haute. Les rayures rouges étaient du corail vivant : chaque pieu portait les boutures du sixième brin.",
+   "moins": "Les pieux, nus et blanchis, penchent dans la houle. Le récif rasé laisse dix brèches ouvertes, et celle-ci, large de cent pas, ne fait plus payer personne.",
+   "plus": "Les pieux disparaissent dans des troncs de corail qui se rejoignent en voûte : la passe devient un couloir rouge, étroit, qu'il faut retailler à chaque marée."
+  },
+  {
+   "id": "planches",
+   "nom": "Les Planches de la Foire",
+   "relief": "Un platier de corail plat comme une place, que la marée découvre six heures. Des planches posées de tête en tête y dessinent des allées ; au centre, une balance de laiton sur un tréteau.",
+   "denivele_m": 92,
+   "pourquoi": "C'est ici que Bianca s'est échouée. La foire s'y tient depuis, le temps d'une marée : ce qui reste sur les planches à midi appartient à la mer, et cette hâte a toujours fait les prix.",
+   "moins": "Rasé à la scie, le platier reste sous un mètre d'eau même à marée basse. La foire monte sur des radeaux et des pilotis rapiécés que la houle déplace chaque nuit.",
+   "plus": "Le platier s'élève en terrasses de corail qui retiennent des bassins d'eau calme. La foire dure tout le jour, sur trois niveaux, et l'on y marche entre des murs rouges."
+  },
+  {
+   "id": "fournaise",
+   "nom": "L'Îlot de la Fournaise",
+   "relief": "Un îlot bossu fait de scories de verre et de gravats de corail, haut de quinze mètres, coiffé d'un four à coupole et d'une cheminée de brique. La nuit, sa gueule orange se voit de la passe.",
+   "denivele_m": 108,
+   "pourquoi": "Zanobi y a soufflé ses cloches, puis son corail de verre. L'îlot grandit de ses propres déchets : quarante ans de verre raté, vert bouteille, bleu et rouge, fondus en talus luisants.",
+   "moins": "L'îlot double de hauteur et essaime : cent fours sur pilotis reliés par des passerelles, et des talus de verre coloré qui remplacent le récif comme brise-lames.",
+   "plus": "Le corail gagne les talus et scelle la cheminée. Un seul four reste allumé, cerné de branches, et souffle des bouées de verre."
+  },
+  {
+   "id": "campanile",
+   "nom": "Le Campanile de Corail",
+   "relief": "Une tour naturelle de corail ancien, rouge sombre, dressée à quarante-cinq mètres au-dessus du platier et percée en haut d'une arche où pend un bourdon de bronze. On la voit du large avant le récif lui-même.",
+   "denivele_m": 138,
+   "pourquoi": "C'est la seule vieille tête que personne n'a jamais coupée : elle porte le bourdon qui sonne l'ouverture et la fermeture de la foire. Même les scieurs de la grande saison l'ont laissée debout.",
+   "moins": "Sciée étage par étage pour ses dernières branches, elle n'est plus qu'un moignon de vingt mètres étayé de bois flotté ; le bourdon pend à une chèvre de charpente.",
+   "plus": "Elle n'est plus seule : douze tours pareilles sortent de l'eau autour d'elle. La sienne gagne dix mètres, et son arche se referme peu à peu sur le bourdon."
+  }
+ ],
+ "contraste": "Le verre contre le corail : un récif rasé, lisse, transparent et ouvert à toutes les houles, face à une muraille rouge, hérissée, opaque, qui se referme sur ses propres passes.",
+ "niveaux": {
+  "-7": {
+   "titre": "Le récif de verre",
+   "arrive": "Les cloches sont revenues et on a tout coupé, jusqu'au Campanile. Le brin de vrai corail vaut une barque, et il n'y en a plus. Zanobi a couvert le récif de fours : Cezo vit de verre rouge. Le platier rasé ne casse plus la houle, la mer entre par dix brèches, et la Mère, sciée au tronc, s'est refermée.",
+   "decor": "Grand vent du nord sous un ciel lavé, bleu dur. L'eau, claire comme une vitre, laisse voir un platier ivoire scié à ras, strié de traits de scie. La houle longue y déferle sans obstacle. Cent fours sur pilotis rapiécés de toile goudronnée, gueules orange ; talus de verre vert bouteille, bleu de cobalt, rouge sang ; guirlandes de perles qui tintent. Le gouffre est à sec jusqu'au fond, hérissé de câbles. Embruns froids.",
+   "rencontres": "Murènes affamées qui sortent des troncs sciés et montent jusque sur les radeaux ; plongeurs à cloche, souffleurs, contrebandiers de vrai rouge. Le gardien : la Doyenne des murènes, lovée dans la souche creuse de la Mère.",
+   "son": "Tintement des perles de verre au vent, soufflets des fours, houle qui cogne sous les pilotis."
+  },
+  "-4": {
+   "titre": "Les cloches redescendent",
+   "arrive": "Une dernière bonne saison, a-t-on dit. Les cloches de verre sont retournées au gouffre et l'on scie sous la ligne de marée. Le prix du rouge grimpe à chaque foire, ce qui encourage à couper plus bas. Plus personne ne rattache le sixième brin : il vaut trop cher pour qu'on le laisse à un pieu.",
+   "decor": "Ciel voilé, blanc de lait, crachin salé. L'eau est trouble de poudre de corail, rose pâle près des chantiers. Les têtes du platier sont sciées à plat comme des tables ; les pieux de la passe, déshabillés, montrent leur chêne blanchi. Deux brèches neuves laissent entrer un clapot court. La fournaise a trois fours et un talus de verre frais. Le Campanile porte un échafaudage à mi-hauteur.",
+   "rencontres": "Plongeurs de Cezo épuisés qui défendent leurs câbles, murènes du récif délogées qui mordent les tuyaux d'air, acheteurs pressés. Alvise pèse encore, moitié corail, moitié verre.",
+   "son": "Scies sous l'eau, sourdes ; treuils des cloches ; le bourdon qui sonne la fermeture et que personne n'écoute."
+  },
+  "0": {
+   "titre": "La foire de marée",
+   "arrive": "Quarante ans après la saison des cloches, le corail ne repousse pas et l'on vit sur les restes. Alvise a rétabli la foire de marée et sa règle, que la moitié des barques respecte. La barge coulée coiffe toujours la Mère au milieu du gouffre. La fournaise vend son rouge de verre à côté du vrai.",
+   "decor": "Matin clair, brise tiède. À marée basse, le platier sort de l'eau turquoise : corail bordeaux en éventails clairsemés, taches ivoire des têtes coupées, planches de bois blond. Les pieux rayés rouge et blanc jalonnent la passe. Le gouffre tourne lentement, vert sombre. Au nord fume la cheminée de brique de l'îlot ; au sud le Campanile, rouge sombre, seul debout.",
+   "rencontres": "Plongeurs de Cezo au filet lesté, souffleurs de perles, marchands de verre bleu de la lagune. Des murènes du récif dans les trous des troncs sciés, qui happent les mains et les paniers. Alvise à sa balance.",
+   "son": "Le bourdon du Campanile à l'ouverture, criée des prix, clapot sous les planches, pesons de laiton."
+  },
+  "4": {
+   "titre": "Les pieux refleurissent",
+   "arrive": "On a halé la barge hors du gouffre et la couronne neuve de la Mère a revu le jour. Les plongeurs rattachent de nouveau un brin sur six, et les boutures prennent en une saison. La foire s'allonge d'une heure : le platier, qui monte, reste découvert plus longtemps.",
+   "decor": "Soleil franc, eau calme d'un turquoise plus profond. Les pieux de la passe portent des manchons de corail vermillon ; des éventails bordeaux repoussent sur les têtes, mêlés de gorgones violettes et d'éponges orangées. Premières terrasses, premiers bassins où l'eau reste. Le gouffre se resserre : la couronne de la Mère, rouge vif, affleure à vingt mètres sous le bord. Bancs de poissons argentés en losanges.",
+   "rencontres": "Plongeurs-planteurs, barques deux fois plus nombreuses, acheteurs de trois côtes. Murènes du récif plus grosses, repues et lentes ; les hommes d'Oriana, qui plantent des boutures dans les passes voisines.",
+   "son": "Maillets qui lient les boutures aux pieux, criée en plusieurs langues, mandoline d'un marchand de la lagune."
+  },
+  "7": {
+   "titre": "La muraille rouge",
+   "arrive": "On a replanté sans compter, et la Mère, dégagée et choyée, bourgeonne sur tout ce qui ne bouge pas. Le corail a dépassé l'eau, dressé des tours et refermé les passes une à une. Il se vend au prix de la pierre : on en fait des quais. Les plongeurs ne récoltent plus, ils taillent, jour et nuit, pour garder une porte ouverte.",
+   "decor": "Chaleur moite, air immobile, ciel bleu pâle chargé de sel. Douze tours de corail vermillon et bordeaux sortent de l'eau, reliées par des remparts hérissés ; gorgones violettes, éponges orange, anémones vert pomme. Derrière la muraille, des bassins en terrasses, sans une ride, pleins de poissons. La Mère dépasse du gouffre de quarante mètres. Une seule passe, étroite, voûtée de rouge.",
+   "rencontres": "Tailleurs de passes, maçons de corail, péagers d'Oriana ; murènes du récif longues comme des barques dans les bassins. La grande bête : la Mère des Coraux, qui bourgeonne sur les coques à l'ancre et défend chaque branche.",
+   "son": "Ciseaux et masses des tailleurs, sans pause ; crépitement du corail qui pousse ; chaîne du péage qu'on lève."
+  }
+ },
+ "possession": {
+  "epreuve": "Tenir une foire entière. Pendant les six heures de marée basse, le héros récolte six paniers de corail sur le platier, chasse les murènes des troncs sciés, fait peser sa prise par Alvise et rattache le sixième brin à un pieu. Quand le bourdon sonne, il défend les planches jusqu'à ce que la dernière barque ait chargé.",
+  "moins": "Il descend sous cloche dans le gouffre et scie sous la ligne de marée, pendant que les murènes affamées mordent les câbles et les tuyaux d'air. Vers −7, la houle balaie les radeaux de la foire, et il doit déloger la Doyenne de la souche de la Mère.",
+  "plus": "Il dégage la barge, replante, et garde les boutures une saison. Vers +7, le corail pousse plus vite qu'on ne le taille : il doit tenir la dernière passe ouverte, ciseau en main, contre les murènes géantes, puis tailler la Mère elle-même sans la tuer."
+ },
+ "don": {
+  "genre": "ressource",
+  "moins": {
+   "nom": "Corail de verre",
+   "effet": "Un rouge soufflé, léger et abondant : il se troque partout au prix du vrai et pare qui le porte, mais se brise au premier coup reçu. Mana Eau."
+  },
+  "plus": {
+   "nom": "Branche de corail rouge",
+   "effet": "Un corail vrai, dur et tranchant, qu'on monte sur les armes et les coques : qui frappe son porteur s'y écorche. Mana Eau."
+  }
+ },
+ "quetes": [
+  {
+   "t": "Sous la barge",
+   "palier": "0",
+   "donneur": "nerina",
+   "resume": "Nerina a vu du rouge sous l'épave et veut un témoin avant de parler. Le héros descend les gradins du gouffre à marée basse, entre les murènes des troncs sciés, se glisse sous la coque et trouve la couronne neuve de la Mère. Il remonte avec un secret qui vaut cher, et deux acheteurs.",
+   "choix_moins": "Le vendre à Zanobi, qui lestera la barge pour que rien ne repousse jamais.",
+   "prix_moins": "Le vrai corail reste rare et cher ; Nerina perd confiance et plonge sans vous.",
+   "choix_plus": "Le dire à Alvise, qui fera haler l'épave devant toute la foire.",
+   "prix_plus": "Zanobi perd son marché du rouge et vous ferme sa fournaise et ses cloches."
+  },
+  {
+   "t": "Dix passes ou une",
+   "palier": "plus",
+   "donneur": "oriana",
+   "resume": "Oriana paie bien pour qu'on plante des boutures dans les trois passes voisines de la sienne, de nuit, afin que le corail les referme. Les pêcheurs qui les empruntent montent la garde, et les murènes des bassins aussi. Le héros peut planter, ou aller tailler ce qu'elle a déjà fait pousser.",
+   "choix_moins": "Tailler les trois passes et les rouvrir aux barques qui ne paient pas.",
+   "prix_moins": "Le péage s'effondre ; plus personne ne finance les pieux, qui pourrissent.",
+   "choix_plus": "Planter pour Oriana : une seule porte, bien tenue, bien balisée.",
+   "prix_plus": "Elle double le tarif à la lune suivante, et vous n'en êtes pas exempté."
+  },
+  {
+   "t": "Une dernière bonne saison",
+   "palier": "moins",
+   "donneur": "zanobi",
+   "resume": "Zanobi a soufflé douze cloches neuves et cherche un plongeur pour la première descente. Il faut scier sous la ligne de marée ce qui reste de la couronne, pendant que les murènes affamées s'en prennent aux câbles. Alvise, sur ses planches, propose autre chose : la bouture qu'il cache depuis quarante ans.",
+   "choix_moins": "Descendre sous cloche et remonter la couronne : un seul panier paie une barque.",
+   "prix_moins": "La Mère se referme ; après cette saison il n'y aura plus de vrai rouge à vendre.",
+   "choix_plus": "Rattacher la bouture d'Alvise au premier pieu de la passe, devant tous.",
+   "prix_plus": "Vous renoncez à la prime, et il faut garder ce pieu des scies toute une saison."
+  }
+ ]
+}

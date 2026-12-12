@@ -1,0 +1,206 @@
+{
+ "CIT": {
+  "nom": "Berestograd, la Ville-Écorce",
+  "sur": "Citadelle · Décagone · Forêt boréale · Inspiration slave",
+  "pole_moins": "Oubli",
+  "pole_plus": "Mémoire",
+  "recit": "Ouliana racla des écorces pendant onze hivers, pour trois mesures de seigle par saison et le droit de dormir dans la tour de la porte. On les lui apportait par paniers, tirées de la boue où les gens de Berestograd jetaient tout ce qu'ils avaient écrit. Elle ne savait pas lire. On l'avait choisie pour cela. À sa mort, on trouva sous sa paillasse une seule écorce intacte, pliée en huit, que personne ne déplia.",
+  "paliers": [
+   "Rondins lessivés jusqu'au beige d'écorce morte. La neige efface les contours, les places sont trop vastes pour les rares feux.",
+   "Bouleaux pelés, tas de copeaux blancs, ciel bas et lumière de lampe à suif.",
+   "Palissade de mélèze brun, bulbes de bois, taïga vert sapin sous une lumière d'étain.",
+   "Écorces lisibles cousues aux murs comme des écailles, lumière de cire derrière les volets.",
+   "Chaque rondin gravé et repeint en minium, ocre et malachite. Aube froide et claire, lucioles d'ambre."
+  ],
+  "biome": null,
+  "mana": null,
+  "culture": null
+ },
+ "DON": {
+  "nom": "Le Puits des Neuf Édits",
+  "sur": "Donjon · Pentagone · Volcan · Inspiration chinoise impériale",
+  "pole_moins": "Tyrannie",
+  "pole_plus": "Liberté",
+  "recit": "Il était une fois un empereur qui voulait des lois auxquelles la lave elle-même obéirait. Il fit creuser au fond du cratère un puits de neuf étages et grava un Édit à chacun. Le neuvième, il le fit tailler dans un sceau de jade céladon, à l'envers, comme tous les sceaux. La lave obéit et durcit en croûte. L'empereur, lui, ne remonta jamais. Le puits a sa morale, gravée sous la margelle : un ordre s'applique d'abord à la main qui le grave.",
+  "paliers": [
+   "Croûte brun-violet laquée d'empreintes vermillon. Dalles céladon et dalles de jade fondu, presque du même vert. Pluie tiède de lapilli.",
+   "Fumerolles rabattues en voiles jaune soufre, auvents de laque rouge, une tablette clouée à chaque palier.",
+   "Cratère de basalte brun, pagodes de tuf à demi fondues, lueurs orange, fumerolles libres.",
+   "La croûte se fend, la lave coule en rigoles. Les tablettes sont retournées face contre terre.",
+   "Le puits est ouvert sur le ciel. Fontaines de lave vermillon, panaches jaune soufre, et une passerelle de dominos que nulle règle ne prévoit."
+  ],
+  "biome": null,
+  "mana": null,
+  "culture": null
+ },
+ "RES": {
+  "nom": "Les Chinampas Dérivantes de Tezcamixtli",
+  "sur": "Ressource · Hexagone allongé · Îles flottantes · Inspiration aztèque",
+  "pole_moins": "Folie",
+  "pole_plus": "Raison",
+  "recit": "Depuis que le lac de Tezcamixtli s'est évaporé vers le haut en emportant ses jardins, les chinampas flottent à hauteur de nuage, reliées par des ponts de fibre d'agave, et la récolte se fait comme avant, avec les mêmes paniers. Le soir, les vieux refont le compte sur leurs baguettes : l'île du nord a un rang de plus que la veille, et un cultivateur de moins. Personne ne le cherche.",
+  "paliers": [
+   "Îles qui s'entrechoquent sous un ciel vert de bile. Épis couverts de galles gonflées, ponts d'agave pourris qui pendent dans le vide.",
+   "Nuages en lambeaux jaunâtres, premières galles, la terre des îles s'émiette et tombe en pluie fine.",
+   "Jardins flottants vert et bleu, temples à degrés de tuf rose, canaux qui débordent en cascades dans le vide.",
+   "Maïs vert vif plus haut que les hommes. Chaque matin, une île bourgeonne au flanc d'une autre.",
+   "L'archipel a doublé. Vert acide du jeune maïs, rouge d'amarante, nuées de pollen jaune pâle. Les bourgeons montent jusqu'à l'Île-Mère."
+  ],
+  "biome": null,
+  "mana": null,
+  "culture": null
+ },
+ "ANT": {
+  "nom": "L'Exarchat des Lucioles",
+  "sur": "Antre · Nœud papillon · Mangrove · Inspiration byzantine",
+  "pole_moins": "Nuit",
+  "pole_plus": "Aurore",
+  "recit": "Le panier de Zoé Kalliganis se remplit à marée basse, entre les racines des palétuviers : des murex, ces coquillages à épines qui saignent la pourpre. La chair descend dans des nasses suspendues sous la ruche de la reine Vespérine. C'est le contrat, peint au minium sur le pilotis du péage : la ruche éclaire le chenal de nuit, l'Exarchat nourrit les larves. Puis un exarque a vendu la chair aux saleurs. La reine a fermé sa lumière. Zoé a gardé ses nasses. Elle attend qu'on rouvre le contrat.",
+  "paliers": [
+   "Nuit close sur des chenaux couleur de goudron, sans une étoile. Seules luisent les larves affamées, bleu-vert, à travers les ballots de contrebande.",
+   "Crépuscule figé couleur de prune, pluie tiède. La ruche ne s'allume plus qu'une seconde, en éclats brefs.",
+   "Mangrove à marée basse, vase brune, racines-échasses vert sombre, lumière d'après-midi tamisée.",
+   "Pré-aube rose de garance, brume basse. Les premières pièces de pourpre sèchent sur les racines.",
+   "Aurore tenue en permanence par la reine. Des lieues d'étoffes pourpres, safran et indigo tendues de racine en racine."
+  ],
+  "biome": null,
+  "mana": null,
+  "culture": null
+ },
+ "MAR": {
+  "nom": "La Foire de Givrecloche",
+  "sur": "Marché · Losange · Glacier · Inspiration gothique",
+  "pole_moins": "Brume",
+  "pole_plus": "Clarté",
+  "recit": "Sous le clocher qui dépasse du glacier, la foire n'a qu'une banque : le Chapitre, douze chanoines-croupiers en chasuble. Ils ne mentent jamais. Leurs règles sont justes, sauf une, qui est seulement vraie : la Maison prend le treizième lot. Quand la brume monte des crevasses, les lots arrivent enfermés dans des blocs de glace dépolie, et vous misez sans voir. Sur le parvis, un orgue de barbarie tire ses airs des cartons qui numérotent les lots. Et le treizième carton n'a aucun trou.",
+  "paliers": [
+   "Une brume laiteuse monte au-dessus des têtes. Lots scellés dans la glace dépolie, posés sur deux feutres presque du même vert. Grimpez au clocher : il dépasse.",
+   "Brume jusqu'à la taille, lanternes de corne sur des étals de bois brun, neige mouillée.",
+   "Glacier bleu, cathédrale prise dans la glace jusqu'aux arcs-boutants, étals de bois sombre.",
+   "Ciel dégagé, soleil bas et franc. Les lots sortent de leurs blocs, les règles sont redessinées à la craie.",
+   "Midi de glacier sous un ciel bleu dur. Terrasses de glace sablée, feutre blanc, un seul carré vert par table. La cathédrale est dégagée jusqu'à la nef."
+  ],
+  "biome": null,
+  "mana": null,
+  "culture": null
+ },
+ "RES122": {
+  "nom": "Le Récif de Cezo",
+  "sur": "Ressource · Hexagone · Récif · Inspiration vénitienne",
+  "pole_moins": "Pénurie",
+  "pole_plus": "Abondance",
+  "recit": null,
+  "paliers": [
+   "Récif méconnaissable : sol noirci, crevasses, ciel bas. Le pôle Pénurie a tout pris.",
+   "Récif qui se fend : la couleur s'en va, les premières failles s'ouvrent.",
+   "Récif à l'équilibre, telle que la mosaïque l'a tirée au sort. Mana Eau.",
+   "Récif qui s'élève : gradins, veines de lumière, végétation plus haute.",
+   "Récif transfigurée par Abondance : terrasses lumineuses et ciel clair, méconnaissable."
+  ],
+  "biome": "Récif",
+  "mana": "Eau",
+  "culture": "Vénitienne"
+ },
+ "DON045": {
+  "nom": "La Taïga de Kobor",
+  "sur": "Donjon · Pentagone · Forêt boréale · Inspiration slave",
+  "pole_moins": "Mensonge",
+  "pole_plus": "Vérité",
+  "recit": null,
+  "paliers": [
+   "Forêt boréale méconnaissable : sol noirci, crevasses, ciel bas. Le pôle Mensonge a tout pris.",
+   "Forêt boréale qui se fend : la couleur s'en va, les premières failles s'ouvrent.",
+   "Forêt boréale à l'équilibre, telle que la mosaïque l'a tirée au sort. Mana Glace.",
+   "Forêt boréale qui s'élève : gradins, veines de lumière, végétation plus haute.",
+   "Forêt boréale transfigurée par Vérité : terrasses lumineuses et ciel clair, méconnaissable."
+  ],
+  "biome": "Forêt boréale",
+  "mana": "Glace",
+  "culture": "Slave"
+ },
+ "RES345": {
+  "nom": "Le Canyon de Zima",
+  "sur": "Ressource · Hexagone · Canyon · Inspiration zouloue",
+  "pole_moins": "Pénurie",
+  "pole_plus": "Abondance",
+  "recit": null,
+  "paliers": [
+   "Canyon méconnaissable : sol noirci, crevasses, ciel bas. Le pôle Pénurie a tout pris.",
+   "Canyon qui se fend : la couleur s'en va, les premières failles s'ouvrent.",
+   "Canyon à l'équilibre, telle que la mosaïque l'a tirée au sort. Mana Feu.",
+   "Canyon qui s'élève : gradins, veines de lumière, végétation plus haute.",
+   "Canyon transfigurée par Abondance : terrasses lumineuses et ciel clair, méconnaissable."
+  ],
+  "biome": "Canyon",
+  "mana": "Feu",
+  "culture": "Zouloue"
+ },
+ "RES212": {
+  "nom": "La Steppe de Gramir",
+  "sur": "Ressource · Hexagone · Steppe · Inspiration slave",
+  "pole_moins": "Pénurie",
+  "pole_plus": "Abondance",
+  "recit": null,
+  "paliers": [
+   "Steppe méconnaissable : sol noirci, crevasses, ciel bas. Le pôle Pénurie a tout pris.",
+   "Steppe qui se fend : la couleur s'en va, les premières failles s'ouvrent.",
+   "Steppe à l'équilibre, telle que la mosaïque l'a tirée au sort. Mana Vent.",
+   "Steppe qui s'élève : gradins, veines de lumière, végétation plus haute.",
+   "Steppe transfigurée par Abondance : terrasses lumineuses et ciel clair, méconnaissable."
+  ],
+  "biome": "Steppe",
+  "mana": "Vent",
+  "culture": "Slave"
+ },
+ "ANT120": {
+  "nom": "L'Oasis de Maulu",
+  "sur": "Antre · Papillon · Oasis · Inspiration zouloue",
+  "pole_moins": "Glace",
+  "pole_plus": "Feu",
+  "recit": null,
+  "paliers": [
+   "Oasis méconnaissable : sol noirci, crevasses, ciel bas. Le pôle Glace a tout pris.",
+   "Oasis qui se fend : la couleur s'en va, les premières failles s'ouvrent.",
+   "Oasis à l'équilibre, telle que la mosaïque l'a tirée au sort. Mana Sève.",
+   "Oasis qui s'élève : gradins, veines de lumière, végétation plus haute.",
+   "Oasis transfigurée par Feu : terrasses lumineuses et ciel clair, méconnaissable."
+  ],
+  "biome": "Oasis",
+  "mana": "Sève",
+  "culture": "Zouloue"
+ },
+ "RES079": {
+  "nom": "Les Ruines de Teoco",
+  "sur": "Ressource · Hexagone · Cité en ruines · Inspiration aztèque",
+  "pole_moins": "Pénurie",
+  "pole_plus": "Abondance",
+  "recit": null,
+  "paliers": [
+   "Cité en ruines méconnaissable : sol noirci, crevasses, ciel bas. Le pôle Pénurie a tout pris.",
+   "Cité en ruines qui se fend : la couleur s'en va, les premières failles s'ouvrent.",
+   "Cité en ruines à l'équilibre, telle que la mosaïque l'a tirée au sort. Mana Pierre.",
+   "Cité en ruines qui s'élève : gradins, veines de lumière, végétation plus haute.",
+   "Cité en ruines transfigurée par Abondance : terrasses lumineuses et ciel clair, méconnaissable."
+  ],
+  "biome": "Cité en ruines",
+  "mana": "Pierre",
+  "culture": "Aztèque"
+ },
+ "RES227": {
+  "nom": "Les Dunes de Balo",
+  "sur": "Ressource · Hexagone · Désert de sable · Inspiration zouloue",
+  "pole_moins": "Pénurie",
+  "pole_plus": "Abondance",
+  "recit": null,
+  "paliers": [
+   "Désert de sable méconnaissable : sol noirci, crevasses, ciel bas. Le pôle Pénurie a tout pris.",
+   "Désert de sable qui se fend : la couleur s'en va, les premières failles s'ouvrent.",
+   "Désert de sable à l'équilibre, telle que la mosaïque l'a tirée au sort. Mana Feu.",
+   "Désert de sable qui s'élève : gradins, veines de lumière, végétation plus haute.",
+   "Désert de sable transfigurée par Abondance : terrasses lumineuses et ciel clair, méconnaissable."
+  ],
+  "biome": "Désert de sable",
+  "mana": "Feu",
+  "culture": "Zouloue"
+ }
+}
