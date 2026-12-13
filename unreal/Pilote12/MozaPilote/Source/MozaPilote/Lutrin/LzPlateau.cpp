@@ -42,7 +42,7 @@ void ALzPlateau::Construire(const FLzPartie& P)
 		// face avant : (b-a)^(c-a) tourné vers l'extérieur ; on remet l'ordre d'aplomb si besoin
 		FVector n = FVector::CrossProduct(b - a, c - a).GetSafeNormal(); const int32 k = V.Num();
 		V.Add(a); V.Add(b); V.Add(c); for (int32 j = 0; j < 3; j++) { N.Add(n); C.Add(Co); UV.Add(FVector2D(V[k + j].X, V[k + j].Y) * 0.001f); }
-		I.Add(k); I.Add(k + 1); I.Add(k + 2);
+		I.Add(k); I.Add(k + 2); I.Add(k + 1);   // Unreal : face avant dans le sens horaire vu de dehors
 	};
 	auto TriVers = [&](FVector a, FVector b, FVector c, const FVector& Dehors, const FColor& Co)
 	{ if (FVector::DotProduct(FVector::CrossProduct(b - a, c - a), Dehors) < 0) Swap(b, c); Tri(a, b, c, Co); };
@@ -138,7 +138,7 @@ void ALzPlateau::Mettre(const FLzPartie& P)
 			const FVector nn = FVector::CrossProduct(b - a, c - a).GetSafeNormal(); const int32 k0 = V.Num();
 			const FColor Co = CouleurSommet(Teinte * (.92f + .16f * Var), Eclat);
 			V.Add(a); V.Add(b); V.Add(c); for (int32 j = 0; j < 3; j++) { N.Add(nn); C.Add(Co); UV.Add(FVector2D(Phase, Var)); }
-			I.Add(k0); I.Add(k0 + 1); I.Add(k0 + 2);
+			I.Add(k0); I.Add(k0 + 2); I.Add(k0 + 1);   // sens horaire pour Unreal
 		};
 		for (int32 k = 0; k < n; k++)
 		{
@@ -183,7 +183,7 @@ void ALzPlateau::Ruban(TArray<FVector>& V, TArray<int32>& I, TArray<FVector>& N,
 	V.Add(A - Cote); V.Add(B - Cote); V.Add(B + Cote); V.Add(A + Cote);
 	for (int32 j = 0; j < 4; j++) { N.Add(FVector::UpVector); C.Add(CouleurSommet(Col, Eclat)); }
 	// face tournée vers le haut, quel que soit le sens du segment
-	if (FVector::CrossProduct(V[k + 1] - V[k], V[k + 2] - V[k]).Z >= 0) { I.Append({ k, k + 1, k + 2, k, k + 2, k + 3 }); }
+	if (FVector::CrossProduct(V[k + 1] - V[k], V[k + 2] - V[k]).Z < 0) { I.Append({ k, k + 1, k + 2, k, k + 2, k + 3 }); }
 	else { I.Append({ k, k + 2, k + 1, k, k + 3, k + 2 }); }
 }
 void ALzPlateau::Contour(TArray<FVector>& V, TArray<int32>& I, TArray<FVector>& N, TArray<FColor>& C, const FLzTuile& t, float Ins, float Z, float Larg, const FLinearColor& Col, float Eclat)
@@ -205,7 +205,7 @@ void ALzPlateau::Perle(TArray<FVector>& V, TArray<int32>& I, TArray<FVector>& N,
 		if (FVector::DotProduct(FVector::CrossProduct(b - a, c - a), Centre) < 0) Swap(b, c);
 		const int32 k0 = V.Num(); V.Add(a); V.Add(b); V.Add(c);
 		const FVector nn = Centre.GetSafeNormal(); for (int32 j = 0; j < 3; j++) { N.Add(nn); C.Add(CouleurSommet(Col, Eclat)); }
-		I.Append({ k0, k0 + 1, k0 + 2 });
+		I.Append({ k0, k0 + 2, k0 + 1 });
 	}
 }
 
@@ -282,7 +282,7 @@ void ALzPlateau::Lumieres(const FLzPartie& P)
 					const FVector D = (Fin - A).GetSafeNormal2D(), Co(-D.Y, D.X, 0); const int32 k0 = V.Num();
 					V.Add(Fin + D * 40.f); V.Add(Fin + Co * 26.f); V.Add(Fin - Co * 26.f);
 					for (int32 j = 0; j < 3; j++) { N.Add(FVector::UpVector); C.Add(CouleurSommet(Col, .8f)); }
-					if (FVector::CrossProduct(V[k0 + 1] - V[k0], V[k0 + 2] - V[k0]).Z >= 0) I.Append({ k0, k0 + 1, k0 + 2 }); else I.Append({ k0, k0 + 2, k0 + 1 });
+					if (FVector::CrossProduct(V[k0 + 1] - V[k0], V[k0 + 2] - V[k0]).Z < 0) I.Append({ k0, k0 + 1, k0 + 2 }); else I.Append({ k0, k0 + 2, k0 + 1 });
 				}
 			}
 		}
