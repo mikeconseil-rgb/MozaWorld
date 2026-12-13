@@ -104,7 +104,7 @@ void ALzPlateau::Mettre(const FLzPartie& P)
 {
 	Derniere = &P;
 	TArray<FVector> V, N; TArray<int32> I; TArray<FColor> C; TArray<FVector2D> UV;
-	Sommets.SetNum(P.T.Num());
+	Sommets.SetNum(P.T.Num()); Biseaux.SetNum(P.T.Num());
 	// 13 déc. (« augmente légèrement un effet plus ou moins fort pour le groupe de tuiles de même faction ») : les éclats d'une
 	// synergie brillent davantage, d'autant plus que le groupe est grand (de +20 % à 3 tuiles jusqu'à +80 % à 8 et plus)
 	TMap<int32, int32> Groupe; for (const TArray<int32>& G : P.Synergies()) for (int32 k : G) Groupe.Add(k, G.Num());
@@ -124,7 +124,7 @@ void ALzPlateau::Mettre(const FLzPartie& P)
 		const float Z1 = t.bMort ? 6.f : bPrise ? 14.f + r * .1f : 6.f + r * .04f;
 		const float ZA = t.bMort ? 10.f : Z1 + (bPrise ? r * (.16f + .02f * Nv) : r * .07f) * (.85f + .3f * Bruit(h));
 		const float ZM = Z1 + (ZA - Z1) * (.5f + .15f * Bruit(h * 7 + 1));
-		Sommets[i] = ZA;
+		Sommets[i] = ZA; Biseaux[i] = Z1;
 		const int32 n = t.P.Num();
 		TArray<FVector2D> Pb, Pt, Pm; Pb.SetNum(n); Pt.SetNum(n); Pm.SetNum(n);
 		const FVector2D Decal = FVector2D(Bruit(h * 3) - .5f, Bruit(h * 5) - .5f) * r * .18f;
@@ -220,6 +220,24 @@ void ALzPlateau::Lumieres(const FLzPartie& P)
 		const FLzTuile& t = P.T[i]; const int32 o = P.Own[i];
 		if (o >= 0) Contour(V, I, N, C, t, .955f, 2.5f, FMath::Clamp(t.R * .05f, 6.f, 14.f), Lz::Couleur(P.Joueurs[o].K), .55f);
 		else if (bJeu && P.Accessible(i, Hu) && P.Mode.IsEmpty()) Contour(V, I, N, C, t, .9f, Sommets[i] * .3f + 2.f, 5.f, Lz::Couleur(P.Joueurs[Hu].K), .22f);
+	}
+	// 13 déc. (« il faut aussi voir quelle est l'autre faction ; ça permet de jouer à retourner les tuiles ») : le biseau de chaque
+	// éclat porte un filet à la couleur du pôle opposé, celui vers lequel la tuile basculera si son niveau passe de l'autre côté
+	// de 0. Une zone neutre montre ses deux pôles, moitié + et moitié −. Ainsi soit gravé le double visage de chaque tuile.
+	for (int32 i = 0; i < P.T.Num(); i++)
+	{
+		const FLzTuile& t = P.T[i]; if (t.bMort || t.P.Num() < 3) continue;
+		const int32 Nv = P.Niv.IsValidIndex(i) ? P.Niv[i] : 0; const int32 n = t.P.Num();
+		const float Z = (Biseaux.IsValidIndex(i) ? Biseaux[i] : 6.f) + 1.5f;
+		const float Larg = FMath::Clamp(t.R * .035f, 4.f, 9.f);
+		for (int32 k = 0; k < n; k++)
+		{
+			const FString& Pole = Nv > 0 ? t.Moins : Nv < 0 ? t.Plus : (k < n / 2 ? t.Plus : t.Moins);
+			if (Pole.IsEmpty()) continue;
+			const FVector2D a = t.C + (t.P[k] - t.C) * .87f, b = t.C + (t.P[(k + 1) % n] - t.C) * .87f;
+			const FVector2D e = (b - a).GetSafeNormal() * Larg * .5f;
+			Ruban(V, I, N, C, Monde(a - e, Z), Monde(b + e, Z), Larg, Lz::Couleur(Pole), Nv == 0 ? .3f : .45f);
+		}
 	}
 	// synergies : 3 tuiles et plus d'un même royaume et d'une même faction qui se touchent
 	for (const TArray<int32>& G : P.Synergies())

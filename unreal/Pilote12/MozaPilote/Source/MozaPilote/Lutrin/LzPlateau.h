@@ -47,6 +47,7 @@ private:
 	UPROPERTY() UMaterialInterface* MatEtain = nullptr;
 
 	TArray<float> Sommets;
+	TArray<float> Biseaux;   // hauteur du biseau de chaque éclat (là où l'on grave l'autre pôle)
 	TArray<float> AgeEclair;
 	float RayonMonde = 5000.f, Temps = 0.f;
 	int32 Survol = -1, DernierePrise = 0, DernierArmement = 0;

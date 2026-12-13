@@ -148,7 +148,7 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 	{
 		const FLzTuile& t = P.T[P.Sel]; const int32 o = P.Own[P.Sel]; const int32 Nv = P.Niv[P.Sel];
 		const TArray<FLzAction> A = P.ActionsDe(P.Sel);
-		const float W = 400 * E, X = Canvas->ClipX - W - 18 * E, Y = 64 * E, H = (244 + A.Num() * 64 + (P.Mode.IsEmpty() ? 0 : 70)) * E;
+		const float W = 400 * E, X = Canvas->ClipX - W - 18 * E, Y = 64 * E, H = (270 + A.Num() * 64 + (P.Mode.IsEmpty() ? 0 : 70)) * E;
 		Panneau(X, Y, W, H);
 		float y = Y + 16 * E;
 		Texte(t.Nom, X + 20 * E, y, OR, 1.15f, false, GEngine->GetLargeFont()); y += 44 * E;
@@ -158,6 +158,14 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 			? FString::Printf(TEXT("Zone neutre, niveau 0 (terne)  ·  %s / %s"), *Lz::NomFaction(t.Plus), *Lz::NomFaction(t.Moins))
 			: FString::Printf(TEXT("%s, niveau %+d"), *Lz::NomFaction(Fz), Nv);
 		DrawRect(Lz::Couleur(Fz), X + 20 * E, y + 5 * E, 12 * E, 12 * E); Texte(Zone, X + 40 * E, y, ENCRE, .85f); y += 28 * E;
+		// l'autre pôle : la faction vers laquelle la tuile se retourne si son niveau passe de l'autre côté de 0
+		if (!t.bMort && Nv != 0)
+		{
+			const FString Autre = Nv > 0 ? t.Moins : t.Plus;
+			DrawRect(Lz::Couleur(Autre), X + 22 * E, y + 7 * E, 8 * E, 8 * E);
+			Texte(FString::Printf(TEXT("Autre face : %s (si le niveau passe %s 0)"), *Lz::NomFaction(Autre), Nv > 0 ? TEXT("sous") : TEXT("au-dessus de")), X + 40 * E, y, PALE, .78f);
+			y += 26 * E;
+		}
 		// 13 déc. (« pour la démo, je veux un contrôle pour changer le niveau ») : − et + (ou Page bas / Page haut)
 		if (!t.bMort)
 		{
