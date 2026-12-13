@@ -74,7 +74,7 @@ function chargerMonde(id,suite){
   if(window.MONDE_GEN&&window.MONDE_GEN.id===id){suite();return}
   window.MONDE_GEN=null;const s=document.createElement('script');s.src='mondes/'+id+'.js';
   s.onload=()=>suite();s.onerror=()=>{alerte('Monde introuvable : '+id)};document.head.appendChild(s)}
-function choisirMondeId(){if(S.rosace==='jeu'&&JEU.monde)return JEU.monde;const L=BANQUE.filter(m=>S.rosace==='hasard'||m.rosace===S.rosace);const B=L.length?L:BANQUE;
+function choisirMondeId(){if(S.rosace==='jeu'&&JEU.monde)return JEU.monde;const L0=BANQUE.filter(m=>S.rosace==='hasard'||m.rosace===S.rosace),L=L0.filter(m=>!m.facs||m.facs.includes(S.choixFac));const B=L.length?L:L0.length?L0:BANQUE;
   return B.length?B[Math.floor(Math.random()*B.length)].id:null}
 function preparer(){
   const M=window.MONDE_GEN,portrait=innerHeight>innerWidth;S.portrait=portrait;
@@ -92,31 +92,39 @@ function preparer(){
   T.forEach(t=>{for(let k=0;k<t.p.length;k++){const a=t.p[k],b=t.p[(k+1)%t.p.length],ka=key(a),kb=key(b),e=ka<kb?ka+'|'+kb:kb+'|'+ka;(E[e]=E[e]||[]).push({i:t.i,a,b})}});
   for(const e in E){const l=E[e];if(l.length===2&&l[0].i!==l[1].i){ARETES.push({a:l[0].i,b:l[1].i,p1:l[0].a,p2:l[0].b});T[l[0].i].v.push(l[1].i);T[l[1].i].v.push(l[0].i)}}
   garantirDepart();ecarterOmbre();
-  /* 13 déc. (utilisateur, carte « Ma Citadelle de départ = Berestograd ») : la première Citadelle de votre fleur prend le nom, l'histoire
-     et les pôles de Berestograd (Mémoire + Glace, Oubli − Feu), et ouvre son livre dont vous êtes le héros (tv/livre.html). */
-  {const c=T.find(t=>t.roy===0&&t.info[1]==='CIT'&&!t.mort);if(c&&ZI.CIT){c.info=ZI.CIT.slice();c.info[5]='Mémoire';c.info[6]='Oubli';c.choix=['Glace','Feu'];c.poles=['Mémoire','Oubli'];c.livre='CIT'}}
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;T.forEach(t=>t.p.forEach(q=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}));
   BB={x0,y0,x1,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}}
+/* 13 déc. (utilisateur : « il y a parité dans les factions? », puis carte « Une fleur par faction, la vôtre ») : chaque fleur garde
+   une faction (le pôle + de ses zones), et vous partez dans la fleur de la faction choisie ; les rivaux prennent les autres fleurs,
+   chacun avec la faction de sa fleur. perm[r] = le royaume qui part dans la fleur r (gardé dans la sauvegarde). */
+function facFleurs(){const N={};T.forEach(t=>{if(t.roy===undefined||t.mort)return;const c=(N[t.roy]=N[t.roy]||{});c[t.choix[0]]=(c[t.choix[0]]||0)+1});
+  const F=[];for(const r in N)F[r]=Object.keys(N[r]).sort((a,b)=>N[r][b]-N[r][a])[0];return F}
+function tirerFleurs(){const F=facFleurs(),nb=F.length;let moi=F.indexOf(S.choixFac);if(moi<0)moi=0;
+  const autres=[...Array(nb).keys()].filter(r=>r!==moi).sort(()=>Math.random()-.5),perm=Array(nb);perm[moi]=0;autres.forEach((r,n)=>perm[r]=n+1);
+  const ordre=[moi].concat(autres);return {perm,facs:ordre.map(r=>F[r])}}
+function placerFleurs(perm){if(Array.isArray(perm))T.forEach(t=>{if(t.roy!==undefined&&perm[t.roy]!==undefined)t.roy=perm[t.roy]});
+  /* 13 déc. (utilisateur, carte « Ma Citadelle de départ = Berestograd ») : la première Citadelle de votre fleur prend le nom, l'histoire
+     et les pôles de Berestograd (Mémoire + Glace, Oubli − Feu), et ouvre son livre dont vous êtes le héros (tv/livre.html). */
+  const c=T.find(t=>t.roy===0&&t.info[1]==='CIT'&&!t.mort);if(c&&ZI.CIT){c.info=ZI.CIT.slice();c.info[5]='Mémoire';c.info[6]='Oubli';c.choix=['Glace','Feu'];c.poles=['Mémoire','Oubli'];c.livre='CIT'}}
+/* 13 déc. (utilisateur : « la citadelle donne le nom du choix de départ ») : un royaume porte le nom de sa Citadelle de départ. */
+/* … et une vague de lumière part de votre Citadelle et traverse votre fleur, tuile après tuile. */
+function eveilFleur(){const c=T.find(t=>t.roy===0&&t.info[1]==='CIT'&&!t.mort);if(!c)return;son('eveil');
+  const col=S.joueurs[0]?FAC[S.joueurs[0].k].col:'#ffd76a',F=T.filter(t=>S.own[t.i]===0).map(t=>[t,Math.hypot(t.c[0]-c.c[0],t.c[1]-c.c[1])]).sort((a,b)=>a[1]-b[1]),dm=F.length?F[F.length-1][1]||1:1;
+  F.forEach(([t,d])=>setTimeout(()=>{eclat(t.i);if(t===c)etincelles(t,col)},120+900*d/dm))}
+function nomRoyaume(o){const c=T.find(t=>t.roy===o&&t.info[1]==='CIT'&&!t.mort);return c?c.info[0]:(S.joueurs[o]?FAC[S.joueurs[o].k].nom:'')}
 /* 13 déc. (utilisateur, relayé par le fil Unreal) : « une zone zéro ne produit rien », puis « Un Hobbit » ; « ce Hobbit est très
    faible » ; « il doit se rendre dans un Donjon » ; « on préfère les laisser là à rien faire. Donc signaler une Antre à développer ».
    Une Ressource au niveau 0 ne verse rien. Un Antre au niveau 0 fait naître un Hobbit : force 1, 2 une fois armé au Donjon, sans
    autre bonus (valeurs provisoires) ; il ne part que vers un Donjon, puis vise comme les autres une tuile collée au royaume.
    Un tel Antre n'a pas de lien automatique et porte un signal fixe « à développer » au lieu de clignoter. */
-/* 30 nov. (utilisateur, « 1 ») : certains mondes donnaient des fleurs de départ sans Antre (aucune bête, partie figée) : chaque fleur
-   de départ reçoit au moins un Antre et un Donjon.
-   13 déc. (utilisateur : « j'avais un Donjon qui n'avait pas la bonne tuile, faudrait valider ») : on changeait le type d'une Ressource,
-   et le Donjon se retrouvait sur un hexagone. Désormais la forme fait le type, sans exception : la fleur s'étend jusqu'au vrai
-   Donjon (pentagone) ou au vrai Antre (nœud papillon) libre le plus proche, avec les tuiles du chemin (quatre cases au plus).
-   Plus loin que cela, la fleur commence sans ce type (une fleur sur 110). Toujours les mêmes tuiles pour un monde donné.
-   Le scrapcode de l'ancien rite est purgé. */
-const COTES={RES:6,ANT:6,MAR:4,DON:5,CIT:10},PORTEE_DEPART=4;
+/* 30 nov. (utilisateur, « 1 ») : chaque fleur de départ doit avoir au moins un Antre et un Donjon.
+   13 déc. (utilisateur : « j'avais un Donjon qui n'avait pas la bonne tuile, faudrait valider ») : on changeait le type d'une
+   Ressource et le Donjon se retrouvait sur un hexagone. La forme fait toujours le type. La portée de quatre cases essayée ensuite
+   a été refusée (« 2. non ») ; choix « Donjon dans la fleur de départ » : ce sont les mondes eux-mêmes qui ont été refaits
+   (tv/tools/mondes/reparer.js). Ici on ne fait plus que marquer une fleur incomplète, pour le test de fumée. */
+const COTES={RES:6,ANT:6,MAR:4,DON:5,CIT:10};
 function garantirDepart(){const fleurs={};T.forEach(t=>{if(t.roy!==undefined&&!t.mort)(fleurs[t.roy]=fleurs[t.roy]||[]).push(t)});
-  for(const r in fleurs){const F=fleurs[r];
-    for(const ty of ['ANT','DON']){if(F.some(t=>t.info[1]===ty))continue;
-      const de=new Map();let q=T.filter(t=>t.roy===F[0].roy&&!t.mort).map(t=>t.i),but=-1;q.forEach(i=>de.set(i,-1));
-      for(let d=1;d<=PORTEE_DEPART&&but<0&&q.length;d++){const n=[];for(const i of q){for(const j of T[i].v){if(de.has(j)||T[j].mort||T[j].roy!==undefined)continue;de.set(j,i);if(T[j].info[1]===ty){but=j;break}n.push(j)}if(but>=0)break}q=n}
-      if(but<0){F[0].sansType=(F[0].sansType||'')+ty;continue}
-      for(let j=but;j>=0&&T[j].roy===undefined;j=de.get(j)){T[j].roy=F[0].roy;T[j].annexe=true;F.push(T[j])}}}}
+  for(const r in fleurs){const F=fleurs[r];for(const ty of ['ANT','DON'])if(!F.some(t=>t.info[1]===ty))F[0].sansType=(F[0].sansType||'')+ty}}
 /* 13 déc. (utilisateur : « les zones d'ombre devraient être à X cases des royaumes au départ ») : au début, toute zone d'Ombre à
    moins de X cases d'une fleur de départ redevient une zone libre. X = 3 (lecture « au moins X » et valeur provisoires, les mêmes
    que sous Unreal) ; ?ombre=N pour essayer. */
@@ -249,12 +257,12 @@ function retourLivre(){let R=null;try{R=JSON.parse(lire('mz-livre-retour')||'nul
   setTimeout(()=>{eclat(i);if(!R.avant&&S.niv[i]&&S.own[i]===humain())sacre(i);else son('pose')},500)}
 
 /* ---------- la partie du lutrin reste en mémoire (pour revenir après l'exploration) ---------- */
-function sauver(){if(!S.joueurs.length||S.fini)return;try{localStorage.setItem('lutrin-partie',JSON.stringify({monde:S.monde,own:S.own,niv:S.niv,joueurs:S.joueurs,tour:S.tour,tourNum:S.tourNum,duree:S.duree,sel:S.sel,choixFac:S.choixFac,nbRivaux:S.nbRivaux,rosace:S.rosace,liens:S.liens,betes:S.betes,stock:S.stock}))}catch(e){}}
+function sauver(){if(!S.joueurs.length||S.fini)return;try{localStorage.setItem('lutrin-partie',JSON.stringify({monde:S.monde,own:S.own,niv:S.niv,joueurs:S.joueurs,tour:S.tour,tourNum:S.tourNum,duree:S.duree,sel:S.sel,perm:S.perm,choixFac:S.choixFac,nbRivaux:S.nbRivaux,rosace:S.rosace,liens:S.liens,betes:S.betes,stock:S.stock}))}catch(e){}}
 function oublier(){try{localStorage.removeItem('lutrin-partie')}catch(e){}}
 function reprendre(){let P=null;try{P=JSON.parse(lire('lutrin-partie')||'null')}catch(e){}
   if(!P||!P.monde||!Array.isArray(P.own)||!Array.isArray(P.joueurs))return false;
   voile.innerHTML='<div class="carton"><h1>…</h1><p>Le maître verrier remet la rosace en place.</p></div>';voile.classList.remove('cache');
-  chargerMonde(P.monde,()=>{preparer();if(T.length!==P.own.length){oublier();menu();return}
+  chargerMonde(P.monde,()=>{preparer();placerFleurs(P.perm);S.perm=P.perm;if(T.length!==P.own.length){oublier();menu();return}
     Object.assign(S,{monde:P.monde,own:P.own,niv:Array.isArray(P.niv)&&P.niv.length===T.length?P.niv:T.map(tirerNiv),joueurs:P.joueurs,tour:P.tour||0,tourNum:P.tourNum||1,duree:P.duree,sel:P.sel>=0?P.sel:-1,choixFac:P.choixFac||S.choixFac,nbRivaux:P.nbRivaux||S.nbRivaux,rosace:P.rosace||S.rosace,liens:P.liens,betes:P.betes||[],stock:P.stock||{},fini:false});
     if(!Array.isArray(S.liens)||S.liens.length!==S.joueurs.length)initBetes();idBete=S.betes.reduce((m,b)=>Math.max(m,b.id||0),0);S.mode=null;
     dessiner();taille();voile.classList.add('cache');
@@ -603,7 +611,7 @@ function majBarre(){
   const tour=document.getElementById('tour'),sc=document.getElementById('scores');
   if(!S.joueurs.length){tour.innerHTML='';sc.innerHTML='';return}
   const j=S.joueurs[S.tour],dur=S.duree?` · tour ${Math.min(S.tourNum,S.duree)}/${S.duree}`:` · tour ${S.tourNum}`;
-  tour.innerHTML=S.fini?'<span>Partie finie</span>':`<span class="pastille" style="--c:${FAC[j.k].col}"></span><span>${j.ia?'<b>'+FAC[j.k].nom+'</b> <span class="pense">choisit…</span>':'<b>À vous</b>'+dur+(commande(S.tour)?'':' · <span class="rappel">montez votre Citadelle</span>')}</span>`;
+  tour.innerHTML=S.fini?'<span>Partie finie</span>':`<span class="pastille" style="--c:${FAC[j.k].col}"></span><span>${j.ia?'<b>'+FAC[j.k].nom+'</b> · '+nomRoyaume(S.tour)+' <span class="pense">choisit…</span>':'<b>À vous</b> · '+nomRoyaume(0)+dur+(commande(S.tour)?'':' · <span class="rappel">montez votre Citadelle</span>')}</span>`;
   sc.innerHTML=S.joueurs.map((p,n)=>`<span class="score${n===S.tour&&!S.fini?' actif':''}" style="--c:${FAC[p.k].col}" title="${FAC[p.k].nom}">${sigleSVG(p.k)}${compte(n)}</span>`).join('')}
 function majFiche(){
   const f=document.getElementById('fiche');const j=S.joueurs[S.tour],monTour=!S.fini&&j&&!j.ia;let h='';
@@ -615,7 +623,7 @@ function majFiche(){
     const etat=t.mort?`${sigleSVG('Ombre')}L'Ombre, le monde sauvage : personne ne la prend`
       :o<0?(n?`${sigleSVG(fz)}${FAC[fz].nom}${niv}${pz?' ('+pz+')':''} · à l'envers : ${sigleSVG(n>0?cb:ca)}${FAC[n>0?cb:ca].nom} · libre`
         :`Neutre · + ${sigleSVG(ca)}${FAC[ca].nom}${t.poles[0]?' ('+t.poles[0]+')':''} · − ${sigleSVG(cb)}${FAC[cb].nom}${t.poles[1]?' ('+t.poles[1]+')':''}`)
-      :`${fz==='Neutre'?`Neutre · + ${sigleSVG(ca)}${FAC[ca].nom} · − ${sigleSVG(cb)}${FAC[cb].nom}`:sigleSVG(fz)+FAC[fz].nom+niv+' · à l\'envers : '+sigleSVG(n>0?cb:ca)+FAC[n>0?cb:ca].nom} · royaume : ${o===0?'à vous':sigleSVG(roy)+FAC[roy].nom}${estDepart(T[S.sel],o)?'':' · tuile ajoutée'}`;
+      :`${fz==='Neutre'?`Neutre · + ${sigleSVG(ca)}${FAC[ca].nom} · − ${sigleSVG(cb)}${FAC[cb].nom}`:sigleSVG(fz)+FAC[fz].nom+niv+' · à l\'envers : '+sigleSVG(n>0?cb:ca)+FAC[n>0?cb:ca].nom} · royaume : ${o===0?nomRoyaume(0)+', à vous':sigleSVG(roy)+FAC[roy].nom+' · '+nomRoyaume(o)}${estDepart(T[S.sel],o)?'':' · tuile ajoutée'}`;
     const ici=S.sel===S.ici?' · <span class="ici-txt">'+(S.iciVrai?'vous étiez ici':'vous êtes ici')+'</span>':'';
     h=`<div class="nom">${t.mort?'Zone d\'ombre (l\'Ombre)':inf[0]}</div><div class="quoi">${TYPES[inf[1]]||''}${inf[2]&&!t.mort?' · '+inf[2]:''}</div><div class="etat">${etat}${ici}</div>`}
   // règle 3 : ce que la tuile visée fait dans la chaîne des bêtes
@@ -1178,8 +1186,10 @@ function commencer(){const id=choisirMondeId();if(!id){alerte('Aucun monde dans 
   voile.innerHTML='<div class="carton"><h1>…</h1><p>Le maître verrier assemble la rosace.</p></div>';
   oublier();
   chargerMonde(id,()=>{S.monde=id;preparer();
-    const autres=ROUE.filter(k=>k!==S.choixFac).sort(()=>Math.random()-.5);
-    S.joueurs=[{k:S.choixFac,ia:false}].concat(autres.slice(0,S.nbRivaux).map(k=>({k,ia:true})));
+    // Mécanicus : que l'Omnimessie range chaque faction dans sa fleur.
+    const P=tirerFleurs();S.perm=P.perm;placerFleurs(P.perm);
+    const libres=ROUE.filter(k=>k!==S.choixFac&&!P.facs.includes(k)).sort(()=>Math.random()-.5),facs=P.facs.slice(1).concat(libres);
+    S.joueurs=[{k:S.choixFac,ia:false}].concat(facs.filter(k=>k!==S.choixFac).slice(0,S.nbRivaux).map(k=>({k,ia:true})));
     S.own=T.map(t=>t.mort?-2:(t.roy!==undefined&&t.roy<S.joueurs.length?t.roy:-1));
     // 28 nov. (« pour le test, toutes les zones sont niveau 3, + ou − au hasard »)
     S.niv=T.map(tirerNiv);T.forEach(t=>{if(t.roy!==undefined&&t.info[1]==='CIT')S.niv[t.i]=0});CMD=null;initBetes();S.mode=null;
@@ -1187,7 +1197,7 @@ function commencer(){const id=choisirMondeId();if(!id){alerte('Aucun monde dans 
     // la tuile visée au départ : une tuile libre au bord de votre fleur
     const bord=T.filter(t=>S.own[t.i]===-1&&t.v.some(v=>S.own[v]===0));S.sel=bord.length?bord[0].i:-1;
     dessiner();taille();vueTout(false);voile.classList.add('cache');sauver();
-    setTimeout(()=>{if(S.iciVrai)vueIci(true);else vueFleur(0,true)},450)})}
+    setTimeout(()=>{if(S.iciVrai)vueIci(true);else vueFleur(0,true)},450);setTimeout(eveilFleur,1300)})}
 function fin(){
   const cl=S.joueurs.map((p,n)=>({p,n,c:compte(n),g:plusGrand(n)})).sort((a,b)=>b.g-a.g||b.c-a.c);
   const gagne=cl[0].n===0,nm=FAC[cl[0].p.k].nom;
@@ -1239,6 +1249,8 @@ function son(q,n){if(!S.son||!AC)return;const t=AC.currentTime;
   else if(q==='prise'){const b=330*Math.pow(2,GAMME[(n||0)%GAMME.length]/12),v=S.joueurs[n]&&S.joueurs[n].ia?.045:.09;
     note(b*2,t,1.2,v);note(b*3,t+.06,1,v*.6);note(b*4.02,t+.12,.8,v*.35)}
   else if(q==='aller'){[0,7,12,19,24].forEach((s,k)=>note(523*Math.pow(2,s/12),t+k*.07,1.1,.06))}
+  /* 13 déc. (touche de la mise à jour « une fleur par faction ») : trois cloches graves quand votre royaume s'éveille. */
+  else if(q==='eveil'){[0,7,12].forEach((s,k)=>{note(196*Math.pow(2,s/12),t+k*.22,2.2,.07,'sine');note(392*Math.pow(2,s/12)*1.005,t+k*.22+.01,1.6,.025,'triangle')})}
   else if(q==='fin'){[0,4,7,12].forEach((s,k)=>note(392*Math.pow(2,s/12),t+k*.14,1.4,.07))}}
 
 /* ---------- manette et clavier (en bonus) ---------- */
@@ -1276,7 +1288,7 @@ addEventListener('pointerdown',()=>{document.body.classList.remove('manette');if
 /* ---------- départ ---------- */
 try{S.son=localStorage.getItem('lutrin-son')!=='0'}catch(e){}
 let att;addEventListener('resize',()=>{clearTimeout(att);att=setTimeout(()=>{if(!BB)return;const p=innerHeight>innerWidth;
-  if(p!==S.portrait){const o=S.own.slice();preparer();S.own=o;dessiner();taille();vueFleur(0,false)}else taille()},120)});
+  if(p!==S.portrait){const o=S.own.slice();preparer();placerFleurs(S.perm);S.own=o;dessiner();taille();vueFleur(0,false)}else taille()},120)});
 boutonsZoom();if(!reprendre())menu();requestAnimationFrame(boucle);
-window.LUTRIN={formesFausses,mondes:()=>BANQUE.map(m=>m.id),essaiMonde:id=>new Promise(r=>chargerMonde(id,()=>{preparer();r({id,faux:formesFausses(),sans:T.filter(t=>t.sansType).map(t=>t.sansType),annexes:T.filter(t=>t.annexe).length,fleurs:new Set(T.filter(t=>t.roy!==undefined).map(t=>t.roy)).size})})),S,T,G,tp,viser,majBetes,majAcces,majLiensSoutien,majTuile,majLiens,majCurseur,majFiche,majBarre,pxW:()=>pxW,prenable,force,finTour,liensAuto,resoudre,poserLien,basculerSoutiens,faireAction,actionsDe,cibles,finChoix,toucher,besoinDe,couleurRoyaume:n=>FAC[S.joueurs[n].k].col,cam,majTout,prendre,jouerIA,commencer,zoomEn,vueTout,vueFleur,aller,vueIci,JEU};
+window.LUTRIN={formesFausses,mondes:()=>BANQUE.map(m=>m.id),essaiMonde:id=>new Promise(r=>chargerMonde(id,()=>{preparer();r({id,facs:facFleurs(),faux:formesFausses(),sans:T.filter(t=>t.sansType).map(t=>t.sansType),annexes:T.filter(t=>t.annexe).length,fleurs:new Set(T.filter(t=>t.roy!==undefined).map(t=>t.roy)).size})})),S,T,G,tp,viser,majBetes,majAcces,majLiensSoutien,majTuile,majLiens,majCurseur,majFiche,majBarre,pxW:()=>pxW,prenable,force,finTour,liensAuto,resoudre,poserLien,basculerSoutiens,faireAction,actionsDe,cibles,finChoix,toucher,besoinDe,couleurRoyaume:n=>FAC[S.joueurs[n].k].col,cam,majTout,prendre,jouerIA,commencer,zoomEn,vueTout,vueFleur,aller,vueIci,JEU};
 })();

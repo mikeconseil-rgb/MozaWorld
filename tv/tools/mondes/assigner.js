@@ -31,12 +31,22 @@ const ordre=[],vu=new Set();const file=T.filter(t=>t.fixe||t.roy>=0).map(t=>t.i)
 for(let h=0;h<file.length;h++){const i=file[h];ordre.push(i);const L=[...V[i]].filter(j=>!vu.has(j)).sort(()=>rnd()-.5);for(const j of L){vu.add(j);file.push(j)}}
 for(const t of T)if(!vu.has(t.i))ordre.push(t.i);
 let nOmbre=0;
+/* 13 déc. 2026 (utilisateur : « il y a parité dans les factions ? », choix « Une fleur par faction, la vôtre ») : on peut imposer la
+   faction de chaque fleur (FLEURS=Feu,Eau,... : cinq factions différentes), toutes ses zones la prennent au pôle + ; et dans chaque
+   fleur on prend, parmi les fiches possibles, celle dont l'autre face (pôle −) est la moins présente, pour que les faces − soient à
+   parts égales. */
+const FORCE=(process.env.FLEURS||'').split(',').filter(Boolean);
+const ZL=(()=>{try{const w={};new Function('window',fs.readFileSync(path.join(__dirname,'..','..','lutrin','zones.js'),'utf8'))(w);return w.LUTRIN_ZONES||{}}catch(e){return{}}})();
+const moinsDe=id=>(ZL[id]||[])[4]||null,FM=[0,1,2,3,4].map(()=>({}));
 for(const i of ordre){const t=T[i];if(t.id)continue;const vm=[...V[i]].map(j=>T[j]).filter(u=>u.id&&!u.ombre).map(u=>u.mana);
   let best=null,bs=-1e9;
-  for(const m of ROUE){const n=dispo(t.mod,m);if(!n)continue;if(vm.some(x=>lien(x,m)==='oppose'))continue;
+  const impose=t.roy>=0&&FORCE[t.roy]&&dispo(t.mod,FORCE[t.roy])?FORCE[t.roy]:null;
+  for(const m of ROUE){const n=dispo(t.mod,m);if(!n)continue;if(impose&&m!==impose)continue;if(!impose&&vm.some(x=>lien(x,m)==='oppose'))continue;
     let sc=0;for(const x of vm){const l=lien(x,m);sc+=l==='meme'?4:l==='allie'?1:0}sc+=Math.min(3,n/12)+rnd()*1.2;if(sc>bs){bs=sc;best=m}}
   if(best===null){t.ombre=true;t.id='OMB'+String(++nOmbre).padStart(3,'0');continue}
-  const d=RES[t.mod+'|'+best].shift();t.id=d.id;t.mana=best}
+  const R_=RES[t.mod+'|'+best];let q=0;
+  if(t.roy>=0){let bq=1e9;for(let k=0;k<R_.length;k++){if((R_[k].pret!==false)!==(R_[0].pret!==false))break;const v=FM[t.roy][moinsDe(R_[k].id)]||0;if(v<bq){bq=v;q=k}}}
+  const d=R_.splice(q,1)[0];t.id=d.id;t.mana=best;if(t.roy>=0){const mo=moinsDe(d.id);if(mo)FM[t.roy][mo]=(FM[t.roy][mo]||0)+1}}
 /* note : regroupement (part des côtés entre deux zones de même faction), ombres, fiches non écrites, royaumes */
 let paires=0,memes=0,opp=0;for(const L of E.values())if(L.length===2){const a=T[L[0]],b=T[L[1]];if(a.ombre||b.ombre||(a.fixe&&b.fixe))continue;paires++;const l=lien(a.mana,b.mana);if(l==='meme')memes++;if(l==='oppose')opp++}
 const ecrite=id=>{const d=CP.find(x=>x.id===id);return!d||d.pret!==false};
