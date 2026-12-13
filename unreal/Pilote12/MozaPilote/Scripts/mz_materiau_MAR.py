@@ -51,6 +51,7 @@ struct MZ {
     float gris = dot(col, float3(0.33, 0.34, 0.33));
     col = lerp(lerp(float3(gris, gris * 1.01, gris * 0.97), col, 0.55), col, smoothstep(0.0, 0.5, LV));
     rough = lerp(max(rough, 0.72), rough, smoothstep(0.15, 0.6, LV));
+    col *= lerp(1.7, 1.0, smoothstep(0.0, 0.4, LV));   // -7 : glace depolie claire sous la brume, pas un sol sombre
     col = saturate(col);
     emi = float3(0.0, 0.012, 0.035) * crev * (0.25 + LV);
     // relief fin (normale en espace monde)
@@ -100,7 +101,7 @@ unreal.EditorAssetLibrary.save_asset(CHEMIN)
 unreal.log("MozaPilote : materiau %s cree" % NOM)
 
 # --- materiaux de l'habillage : pierre de la cathedrale (enneigee sur le dessus), toile des etals, lanternes
-def simple(nom, couleur, rugosite, emissif=None, code=None):
+def simple(nom, couleur, rugosite, emissif=None, code=None, prop=None, metal=None):
     chemin = DEST + "/" + nom
     if unreal.EditorAssetLibrary.does_asset_exist(chemin):
         unreal.EditorAssetLibrary.delete_asset(chemin)
@@ -114,7 +115,7 @@ def simple(nom, couleur, rugosite, emissif=None, code=None):
             e = unreal.CustomInput(); e.set_editor_property("input_name", nm); entrees.append(e)
         c.set_editor_property("inputs", entrees); c.set_editor_property("code", code); c.set_editor_property("output_type", T.CMOT_FLOAT3)
         lib.connect_material_expressions(w, "", c, "WP"); lib.connect_material_expressions(n, "", c, "N")
-        lib.connect_material_property(c, "", P.MP_BASE_COLOR)
+        lib.connect_material_property(c, "", prop or P.MP_BASE_COLOR)
     else:
         k = lib.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 0)
         k.set_editor_property("constant", unreal.LinearColor(couleur[0], couleur[1], couleur[2], 1))
@@ -125,6 +126,10 @@ def simple(nom, couleur, rugosite, emissif=None, code=None):
         e = lib.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 500)
         e.set_editor_property("constant", unreal.LinearColor(emissif[0], emissif[1], emissif[2], 1))
         lib.connect_material_property(e, "", P.MP_EMISSIVE_COLOR)
+    if metal is not None:
+        mt = lib.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 700)
+        mt.set_editor_property("r", metal); lib.connect_material_property(mt, "", P.MP_METALLIC)
+    m.set_editor_property("two_sided", True)
     lib.recompile_material(m)
     unreal.EditorAssetLibrary.save_asset(chemin)
     unreal.log("MozaPilote : materiau %s cree" % nom)
@@ -139,7 +144,7 @@ struct MP {
     float2 q = abs(N.z) > 0.7 ? p.xy : (abs(N.x) > abs(N.y) ? p.yz : p.xz);
     float taches = n(q * 0.35) * 0.6 + n(q * 1.7) * 0.4;
     float assise = smoothstep(0.0, 0.08, abs(frac(p.z / 1.2) - 0.5) - 0.42);      // joints des assises de pierre
-    float3 c = lerp(float3(0.045, 0.047, 0.06), float3(0.17, 0.165, 0.16), taches) * (1.0 - 0.45 * assise * (1.0 - abs(N.z)));
+    float3 c = lerp(float3(0.05, 0.052, 0.06), float3(0.2, 0.19, 0.18), taches * taches) * (1.0 - 0.45 * assise * (1.0 - abs(N.z)));
     float neige = smoothstep(0.55, 0.8, N.z + (n(p.xy * 0.8) - 0.5) * 0.3);
     return lerp(c, float3(0.82, 0.87, 0.94), neige);
   }
@@ -149,3 +154,43 @@ MP m; return m.calc(WP, N);
 simple("M_MzPierre", None, 0.85, code=PIERRE)
 simple("M_MzToile", (0.42, 0.06, 0.05), 0.9)
 simple("M_MzLanterne", (0.9, 0.6, 0.2), 0.5, emissif=(14.0, 6.5, 1.6))
+
+# --- vitraux eclaires de l'interieur : mosaique de verres colores sertis de plomb
+VITRAIL = r"""
+struct MV {
+  float h(float2 p){ float3 q = frac(float3(p.x, p.y, p.x) * 0.1031); q += dot(q, q.yzx + 33.33); return frac((q.x + q.y) * q.z); }
+  float3 calc(float3 WP, float3 N){
+    float3 p = WP * 0.01;
+    float2 q = float2(dot(p.xy, float2(-N.y, N.x)), p.z) / 0.36;
+    float2 c = floor(q); float2 f = frac(q); float k = h(c);
+    float3 col = k < 0.36 ? float3(0.02, 0.09, 0.75) : (k < 0.6 ? float3(0.7, 0.02, 0.04) : (k < 0.8 ? float3(0.9, 0.5, 0.05) : (k < 0.92 ? float3(0.04, 0.45, 0.12) : float3(0.85, 0.85, 0.7))));
+    float plomb = smoothstep(0.0, 0.1, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
+    return lerp(col, float3(0.5, 0.45, 0.3), 0.18) * plomb * (1.0 + 2.2 * h(c + 7.3));
+  }
+};
+MV m; return m.calc(WP, N);
+"""
+simple("M_MzVitrail", None, 0.3, code=VITRAIL, prop=P.MP_EMISSIVE_COLOR)
+
+# --- bronze de la cloche : vert-de-gris, coulures brunes, neige sur l'epaule
+BRONZE = r"""
+struct MB {
+  float h(float2 p){ float3 q = frac(float3(p.x, p.y, p.x) * 0.1031); q += dot(q, q.yzx + 33.33); return frac((q.x + q.y) * q.z); }
+  float n(float2 p){ float2 i = floor(p); float2 f = frac(p); f = f * f * (3.0 - 2.0 * f);
+    return lerp(lerp(h(i), h(i + float2(1, 0)), f.x), lerp(h(i + float2(0, 1)), h(i + float2(1, 1)), f.x), f.y); }
+  float3 calc(float3 WP, float3 N){
+    float3 p = WP * 0.01;
+    float2 q = float2(p.x * 0.8 + p.y * 0.6, p.z);
+    float taches = n(q * 0.18) * 0.55 + n(q * 0.7) * 0.3 + n(q * 2.6) * 0.15;
+    float coulures = n(float2(q.x * 1.3, q.y * 0.07));
+    float3 vert = lerp(float3(0.05, 0.22, 0.17), float3(0.22, 0.5, 0.4), taches);
+    float3 brun = lerp(float3(0.07, 0.035, 0.015), float3(0.2, 0.11, 0.04), taches);
+    float3 c = lerp(vert, brun, smoothstep(0.52, 0.72, coulures * 0.6 + taches * 0.5));
+    float neige = smoothstep(0.5, 0.75, N.z + (n(p.xy * 0.5) - 0.5) * 0.3);
+    return lerp(c, float3(0.85, 0.9, 0.96), neige);
+  }
+};
+MB m; return m.calc(WP, N);
+"""
+simple("M_MzBronze", None, 0.5, code=BRONZE, metal=0.35)
+simple("M_MzGivre", (0.55, 0.75, 0.9), 0.15)
