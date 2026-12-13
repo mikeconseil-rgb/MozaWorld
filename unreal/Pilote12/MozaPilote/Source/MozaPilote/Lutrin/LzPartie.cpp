@@ -98,6 +98,8 @@ void FLzPartie::Commencer(const FString& Fac, int32 NbRivaux, int32 DureeTours, 
 		// 28 nov. (« pour le test, toutes les zones sont niveau 3, + ou − au hasard », puis « une zone sur 6 » au niveau 0)
 		Niv[i] = T[i].bMort ? 0 : (H.FRand() < 1.f / 6.f ? 0 : (H.FRand() < .5f ? 3 : -3));
 	}
+	// 13 déc. (« première action à faire : monter sa Citadelle ») : les Citadelles des fleurs de départ commencent au niveau 0
+	for (int32 i = 0; i < T.Num(); i++) if (Own[i] >= 0 && T[i].Type == TEXT("CIT")) Niv[i] = 0;
 	Liens.Reset(); Liens.SetNum(Joueurs.Num()); Betes.Reset(); Stock.Reset();
 	for (int32 n = 0; n < Joueurs.Num(); n++) LiensAuto(n, true);
 	Tour = 0; TourNum = 1; Duree = DureeTours; bFini = false; FinChoix(); Prises.Reset(); Armements.Reset();
@@ -230,6 +232,13 @@ TArray<int32> FLzPartie::AntresADevelopper() const
 {
 	TArray<int32> L; if (!Joueurs.Num() || bFini) return L; const int32 n = Humain();
 	for (int32 i = 0; i < T.Num(); i++) if (Own[i] == n && T[i].Type == TEXT("ANT") && Niv[i] == 0) L.Add(i);
+	return L;
+}
+
+TArray<int32> FLzPartie::CitadellesAMonter() const
+{
+	TArray<int32> L; if (!Joueurs.Num() || bFini) return L; const int32 n = Humain();
+	for (int32 i = 0; i < T.Num(); i++) if (Own[i] == n && T[i].Type == TEXT("CIT") && Niv[i] == 0) L.Add(i);
 	return L;
 }
 

@@ -87,7 +87,8 @@ public:
 	TArray<FLzCible> Cibles() const;
 	TArray<TArray<int32>> Synergies() const;
 	TArray<int32> AntresAuRepos() const;
-	TArray<int32> AntresADevelopper() const;       // nos Antres au niveau 0 (Hobbits) : à faire monter de niveau          // nos Antres sans ordre d'attaque (aucun lien, ou ligne coupée)       // groupes de 3 tuiles et plus : même royaume, même faction de zone, qui se touchent
+	TArray<int32> AntresADevelopper() const;
+	TArray<int32> CitadellesAMonter() const;       // nos Citadelles au niveau 0 : sans commandement, à monter en premier       // nos Antres au niveau 0 (Hobbits) : à faire monter de niveau          // nos Antres sans ordre d'attaque (aucun lien, ou ligne coupée)       // groupes de 3 tuiles et plus : même royaume, même faction de zone, qui se touchent
 
 	// actions
 	void Viser(int32 i) { Sel = i; }
