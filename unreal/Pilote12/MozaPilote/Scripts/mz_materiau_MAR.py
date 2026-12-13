@@ -1,7 +1,30 @@
 """MozaPilote : materiau du sol de la Foire de Givrecloche (neige, glace, roche, crevasse), entierement procedural.
   UnrealEditor-Cmd.exe MozaPilote.uproject -run=pythonscript -script="<chemin complet>/Scripts/mz_materiau_MAR.py" -AllowCommandletRendering
 La couleur par sommet reste la teinte de base (elle porte l'effet du niveau) ; l'alpha du sommet donne le niveau (0 = -7, 1 = +7)."""
-import unreal
+import unreal, os
+
+# --- textures Poly Haven (CC0, voir unreal/Pilote12/CREDITS.md), importees depuis PolyHaven-sources a cote du projet
+PH = "/Game/MozaPilote/PolyHaven"
+PH_SRC = os.path.normpath(os.path.join(unreal.Paths.project_dir(), "..", "PolyHaven-sources"))
+def importer_ph():
+    if not os.path.isdir(PH_SRC): return   # les .uasset sont deja dans Content ; les sources se retelechargent (CREDITS.md)
+    taches = []
+    for f in sorted(os.listdir(PH_SRC)):
+        if not f.endswith(".jpg"): continue
+        t = unreal.AssetImportTask(); t.set_editor_property("filename", os.path.join(PH_SRC, f))
+        t.set_editor_property("destination_path", PH); t.set_editor_property("replace_existing", True)
+        t.set_editor_property("automated", True); t.set_editor_property("save", False); taches.append(t)
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(taches)
+    for t in taches:
+        for chemin in t.get_editor_property("imported_object_paths"):
+            tex = unreal.load_asset(chemin)
+            if "_nor_gl" in chemin:
+                tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
+                tex.set_editor_property("srgb", False)
+            unreal.EditorAssetLibrary.save_asset(chemin.split(".")[0])
+            unreal.log("MozaPilote : texture %s" % chemin)
+importer_ph()
+def tex_ph(nom): return unreal.load_asset(PH + "/" + nom)
 
 DEST = "/Game/MozaPilote"
 NOM = "M_MzSol_MAR"
@@ -14,7 +37,7 @@ struct MZ {
   float n(float2 p){ float2 i = floor(p); float2 f = frac(p); f = f * f * (3.0 - 2.0 * f);
     return lerp(lerp(h(i), h(i + float2(1, 0)), f.x), lerp(h(i + float2(0, 1)), h(i + float2(1, 1)), f.x), f.y); }
   float fbm(float2 p){ float a = 0.5; float s = 0.0; for (int k = 0; k < 4; k++) { s += a * n(p); p = p * 2.03 + 17.0; a *= 0.5; } return s; }
-  void calc(float3 WP, float3 N, float3 VC, float LV){
+  void calc(float3 WP, float3 N, float3 VC, float LV, float3 rD, float3 rN, float3 sD, float3 sN){
     float2 p = WP.xy * 0.01; float z = WP.z * 0.01;
     float large = fbm(p * 0.12); float moyen = fbm(p * 0.7); float fin = fbm(p * 3.1);
     float lum = dot(VC, float3(0.33, 0.34, 0.33));
@@ -27,7 +50,7 @@ struct MZ {
     roche *= (1.0 - crev);
     float glace = saturate(max(smoothstep(0.44, 0.6, bl + j * 0.3), smoothstep(0.3, 0.55, pente + j * 0.3))) * (1.0 - roche) * (1.0 - crev);
     // neige : la teinte du sommet, avec des congeres et un grain fin
-    float3 cNeige = VC * (0.86 + 0.2 * large) + (fin - 0.5) * 0.05;
+    float3 cNeige = VC * (0.62 + 0.5 * dot(sD, float3(0.33, 0.34, 0.33)) + 0.12 * large) + (fin - 0.5) * 0.03;   // grain de la neige Poly Haven, teinte du niveau
     cNeige = lerp(cNeige, float3(0.93, 0.96, 1.0) * max(lum, 0.5), 0.35 * LV);
     float rNeige = 0.8;
     // glace : bleutee, veinee, lisse
@@ -36,8 +59,7 @@ struct MZ {
     float rGlace = 0.22 + 0.25 * fin;
     // roche : sombre, striee par des strates, saupoudree de neige sur les replats
     float strates = smoothstep(-0.3, 0.7, sin(z * 0.8 + fbm(p * 0.2) * 5.0));
-    float3 cRoche = lerp(float3(0.028, 0.028, 0.036), float3(0.15, 0.14, 0.135), moyen) * (0.75 + 0.35 * strates);
-    cRoche *= 0.8 + 0.5 * fin;
+    float3 cRoche = lerp(dot(rD, float3(0.33, 0.34, 0.33)) * float3(0.86, 0.9, 1.0), rD, 0.25) * 0.7 * (0.8 + 0.3 * strates) * (0.85 + 0.3 * moyen);   // gris alpin    // roche Poly Haven (rock_face_03), strates en plus
     float poudre = smoothstep(0.78, 0.93, N.z + (fin - 0.5) * 0.25) * smoothstep(0.3, 0.6, moyen + LV * 0.2);
     cRoche = lerp(cRoche, float3(0.8, 0.86, 0.94), poudre * 0.85);
     float rRoche = lerp(0.93, 0.7, poudre);
@@ -59,10 +81,23 @@ struct MZ {
     float sc = lerp(lerp(1.3, 0.5, glace), 2.6, roche);
     float h0 = fbm(p * sc); float hx = fbm((p + float2(e, 0)) * sc); float hy = fbm((p + float2(0, e)) * sc);
     float amp = lerp(lerp(0.35, 0.18, glace), 1.6, roche) * (0.5 + 0.5 * LV);
-    nor = normalize(N - float3(hx - h0, hy - h0, 0.0) / e * amp * 0.25);
+    float3 nt = lerp(sN * 0.6, rN * 1.3, roche) * (0.45 + 0.55 * LV);
+    nor = normalize(N - float3(hx - h0, hy - h0, 0.0) / e * amp * 0.12 + nt);
   }
 };
-MZ m; m.calc(WP, N, VC, LV);
+float3 rD = float3(0.1, 0.1, 0.1), rN = 0, sD = float3(0.8, 0.8, 0.8), sN = 0;
+#if MZ_TEX
+{
+  float3 an = pow(abs(N), 4.0); an /= (an.x + an.y + an.z);
+  float2 ux = WP.yz / 520.0, uy = WP.xz / 520.0, uz = WP.xy / 520.0;
+  rD = Texture2DSample(TR, TRSampler, ux).rgb * an.x + Texture2DSample(TR, TRSampler, uy).rgb * an.y + Texture2DSample(TR, TRSampler, uz).rgb * an.z;
+  float2 nx = Texture2DSample(TRN, TRNSampler, ux).rg * 2 - 1, ny = Texture2DSample(TRN, TRNSampler, uy).rg * 2 - 1, nz = Texture2DSample(TRN, TRNSampler, uz).rg * 2 - 1;
+  rN = float3(0, nx.x, nx.y) * an.x + float3(ny.x, 0, ny.y) * an.y + float3(nz.x, nz.y, 0) * an.z;
+  sD = Texture2DSample(TS, TSSampler, WP.xy / 380.0).rgb;
+  float2 s2 = Texture2DSample(TSN, TSNSampler, WP.xy / 380.0).rg * 2 - 1; sN = float3(s2.x, s2.y, 0);
+}
+#endif
+MZ m; m.calc(WP, N, VC, LV, rD, rN, sD, sN);
 """
 
 if unreal.EditorAssetLibrary.does_asset_exist(CHEMIN):
@@ -73,13 +108,20 @@ wp = lib.create_material_expression(mat, unreal.MaterialExpressionWorldPosition,
 nw = lib.create_material_expression(mat, unreal.MaterialExpressionVertexNormalWS, -900, 200)
 vc = lib.create_material_expression(mat, unreal.MaterialExpressionVertexColor, -900, 400)
 
-def sortie(fin, type_sortie, prop, y):
+TEX_SOL = (("TR", "rock_face_03_Diffuse"), ("TRN", "rock_face_03_nor_gl"), ("TS", "snow_02_Diffuse"), ("TSN", "snow_02_nor_gl"))
+def sortie(fin, type_sortie, prop, y, textures=False):
     c = lib.create_material_expression(mat, unreal.MaterialExpressionCustom, -400, y)
     entrees = []
-    for nom in ("WP", "N", "VC", "LV"):
+    for nom in ("WP", "N", "VC", "LV") + (tuple(t[0] for t in TEX_SOL) if textures else ()):
         e = unreal.CustomInput(); e.set_editor_property("input_name", nom); entrees.append(e)
     c.set_editor_property("inputs", entrees)
-    c.set_editor_property("code", PRELUDE + fin)
+    c.set_editor_property("code", ("#define MZ_TEX 1\n" if textures else "#define MZ_TEX 0\n") + PRELUDE + fin)
+    if textures:
+        for i, (nom, asset) in enumerate(TEX_SOL):
+            to = lib.create_material_expression(mat, unreal.MaterialExpressionTextureObject, -1300, y + i * 120)
+            to.set_editor_property("texture", tex_ph(asset))
+            if "nor" in asset: to.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+            lib.connect_material_expressions(to, "", c, nom)
     c.set_editor_property("output_type", type_sortie)
     c.set_editor_property("description", "MzGlacier " + str(prop))
     ok = [lib.connect_material_expressions(wp, "", c, "WP"), lib.connect_material_expressions(nw, "", c, "N"),
@@ -89,10 +131,10 @@ def sortie(fin, type_sortie, prop, y):
 
 T = unreal.CustomMaterialOutputType
 P = unreal.MaterialProperty
-sortie("return m.col;", T.CMOT_FLOAT3, P.MP_BASE_COLOR, 0)
+sortie("return m.col;", T.CMOT_FLOAT3, P.MP_BASE_COLOR, 0, True)
 sortie("return m.rough;", T.CMOT_FLOAT1, P.MP_ROUGHNESS, 250)
 sortie("return m.spec;", T.CMOT_FLOAT1, P.MP_SPECULAR, 500)
-sortie("return m.nor;", T.CMOT_FLOAT3, P.MP_NORMAL, 750)
+sortie("return m.nor;", T.CMOT_FLOAT3, P.MP_NORMAL, 750, True)
 sortie("return m.emi;", T.CMOT_FLOAT3, P.MP_EMISSIVE_COLOR, 1000)
 mat.set_editor_property("tangent_space_normal", False)
 mat.set_editor_property("two_sided", True)
@@ -101,7 +143,7 @@ unreal.EditorAssetLibrary.save_asset(CHEMIN)
 unreal.log("MozaPilote : materiau %s cree" % NOM)
 
 # --- materiaux de l'habillage : pierre de la cathedrale (enneigee sur le dessus), toile des etals, lanternes
-def simple(nom, couleur, rugosite, emissif=None, code=None, prop=None, metal=None, param=None):
+def simple(nom, couleur, rugosite, emissif=None, code=None, prop=None, metal=None, param=None, tex=None):
     chemin = DEST + "/" + nom
     if unreal.EditorAssetLibrary.does_asset_exist(chemin):
         unreal.EditorAssetLibrary.delete_asset(chemin)
@@ -111,10 +153,13 @@ def simple(nom, couleur, rugosite, emissif=None, code=None, prop=None, metal=Non
         n = lib.create_material_expression(m, unreal.MaterialExpressionVertexNormalWS, -900, 200)
         c = lib.create_material_expression(m, unreal.MaterialExpressionCustom, -400, 0)
         entrees = []
-        for nm in (("WP", "N", "K") if param else ("WP", "N")):
+        for nm in (("WP", "N", "K") if param else ("WP", "N")) + (tuple(t[0] for t in tex) if tex else ()):
             e = unreal.CustomInput(); e.set_editor_property("input_name", nm); entrees.append(e)
         c.set_editor_property("inputs", entrees); c.set_editor_property("code", code); c.set_editor_property("output_type", T.CMOT_FLOAT3)
         lib.connect_material_expressions(w, "", c, "WP"); lib.connect_material_expressions(n, "", c, "N")
+        for i, (nm, asset) in enumerate(tex or ()):
+            to = lib.create_material_expression(m, unreal.MaterialExpressionTextureObject, -1300, 400 + i * 120)
+            to.set_editor_property("texture", tex_ph(asset)); lib.connect_material_expressions(to, "", c, nm)
         if param:   # parametre scalaire regle par le jeu (nom, valeur par defaut)
             sp = lib.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -900, 400)
             sp.set_editor_property("parameter_name", param[0]); sp.set_editor_property("default_value", param[1])
@@ -146,7 +191,7 @@ struct MP {
   float h(float2 p){ float3 q = frac(float3(p.x, p.y, p.x) * 0.1031); q += dot(q, q.yzx + 33.33); return frac((q.x + q.y) * q.z); }
   float n(float2 p){ float2 i = floor(p); float2 f = frac(p); f = f * f * (3.0 - 2.0 * f);
     return lerp(lerp(h(i), h(i + float2(1, 0)), f.x), lerp(h(i + float2(0, 1)), h(i + float2(1, 1)), f.x), f.y); }
-  float3 calc(float3 WP, float3 N){
+  float3 calc(float3 WP, float3 N, float3 TX){
     float3 p = WP * 0.01;
     float2 q = abs(N.z) > 0.7 ? p.xy : (abs(N.x) > abs(N.y) ? p.yz : p.xz);
     float taches = n(q * 0.35) * 0.6 + n(q * 1.7) * 0.4;
@@ -158,15 +203,17 @@ struct MP {
     float coul = n(float2(q.x * 1.4, p.z * 0.07));                                                         // coulures noires sous les rebords
     float3 c = lerp(float3(0.038, 0.035, 0.033), float3(0.075, 0.067, 0.058), taches * 0.6 + bloc * 0.4);      // gres gris-brun
     c *= lerp(0.5, 1.0, smoothstep(0.3, 0.62, coul)) * (1.0 - 0.5 * max(assise, joint) * vert);
+    c *= 0.3 + 1.6 * dot(TX, float3(0.33, 0.34, 0.33));                                                  // grain de pierre reelle (medieval_blocks_02), sans sa couleur
     c = lerp(c, float3(0.7, 0.78, 0.86), 0.1 * smoothstep(0.55, 0.9, n(q * 2.3)) * vert);                 // voile de givre
     c = lerp(c, float3(0.8, 0.86, 0.93), vert * smoothstep(0.38, 0.5, frac(p.z / 1.2) - 0.5 + 0.08 * n(q * 3.0)) * 0.3); // givre accroche aux rebords d'assise
     float neige = smoothstep(0.55, 0.8, N.z + (n(p.xy * 0.8) - 0.5) * 0.3);
     return lerp(c, float3(0.82, 0.87, 0.94), neige);
   }
 };
-MP m; return m.calc(WP, N);
+float2 uq = (abs(N.z) > 0.7 ? WP.xy : (abs(N.x) > abs(N.y) ? WP.yz : WP.xz)) / 300.0;
+MP m; return m.calc(WP, N, Texture2DSample(TP, TPSampler, uq).rgb);
 """
-simple("M_MzPierre", None, 0.85, code=PIERRE)
+simple("M_MzPierre", None, 0.85, code=PIERRE, tex=(("TP", "medieval_blocks_02_Diffuse"),))
 simple("M_MzToile", (0.42, 0.06, 0.05), 0.9)
 simple("M_MzLanterne", (0.9, 0.6, 0.2), 0.5, emissif=(14.0, 6.5, 1.6))
 

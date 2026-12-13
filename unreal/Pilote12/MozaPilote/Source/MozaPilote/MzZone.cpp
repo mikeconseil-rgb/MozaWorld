@@ -15,7 +15,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 
 static const int32 NIVEAUX[5] = { -7, -4, 0, 4, 7 };
-static const float LARGEUR_BORD = 20.f; // metres : rampe vers la hauteur 0 au bord de chaque zone
+static const float LARGEUR_BORD = 55.f; // metres : rampe vers la hauteur 0 au bord de chaque zone
 static const TCHAR* SUFFIXES[5] = { TEXT("m7"), TEXT("m4"), TEXT("p0"), TEXT("p4"), TEXT("p7") };
 
 FMzAmbiance FMzAmbiance::Melange(const FMzAmbiance& A, const FMzAmbiance& B, float K)
@@ -83,14 +83,14 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 		{ const int32 a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < NF && b < NF && Ded[b * NF + a]) { bAnneau = true; break; } }
 		if (!bDedans && !bAnneau) continue;
 		FVector2D P(X0 + i * PasF, Z0 + j * PasF); float Dist = 0; const FVector2D Q = PlusProche(P, Dist);
-		if (bAnneau) P = Q; else BordFin[q] = FMath::SmoothStep(0.f, LARGEUR_BORD, Dist);
+		if (bAnneau) P = Q; else BordFin[q] = FMath::SmoothStep(0.f, LargeurBord(), Dist);
 		Grille[q] = Pixels.Num(); Pixels.Add(q); PosXY.Add(P); Anneau.Add(bAnneau ? 1 : 0);
 	}
 	TArray<float> Bord; Bord.SetNumZeroed(N * N); // meme rampe a la resolution du relief, cuite dans les hauteurs
 	for (int32 j = 0; j < N; j++) for (int32 i = 0; i < N; i++)
 	{
 		const FVector2D P(X0 + i * Pas, Z0 + j * Pas); float Dist = 0; PlusProche(P, Dist);
-		Bord[j * N + i] = Contient(P.X, P.Y) ? FMath::SmoothStep(0.f, LARGEUR_BORD, Dist) : 0.f;
+		Bord[j * N + i] = Contient(P.X, P.Y) ? FMath::SmoothStep(0.f, LargeurBord(), Dist) : 0.f;
 	}
 	if (Sub > 1)
 	{
@@ -132,20 +132,21 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 		// du pic, autant que la frontiere de la zone le permet, pour laisser au massif la place d'un vrai versant.
 		int32 pMax = 0; for (int32 p = 1; p < N * N; p++) if (H[4][p] > H[4][pMax]) pMax = p;
 		Sommet = FVector2D(X0 + (pMax % N) * Pas, Z0 + (pMax / N) * Pas);
-		float Db = 0; const FVector2D Qb = PlusProche(Sommet, Db); if (Db < 115.f) Sommet += (Sommet - Qb).GetSafeNormal() * (115.f - Db); // le sommet garde 115 m de versant jusqu'a la frontiere
+		// le sommet est ramene vers le centre jusqu'a avoir 125 m de versant de tous les cotes (la zone est un polygone a coins)
+		float Db = 0; { const FVector2D S0 = Sommet; for (float t = 0.f; t <= 1.f; t += 0.01f) { Sommet = FMath::Lerp(S0, Centre(), t); PlusProche(Sommet, Db); if (Db >= 125.f) break; } }
 		const FVector2D Ax0 = (Sommet - Centre()).GetSafeNormal();
 		for (float Dec = 80.f; Dec >= 0.f; Dec -= 10.f) { Coeur = Centre() - Ax0 * Dec; float Dc = 0; PlusProche(Coeur, Dc); if (Dc >= 165.f) break; }
 		const FVector2D Ax = (Sommet - Coeur).GetSafeNormal(), Ur(-Ax.Y, Ax.X); const float DistC = (Sommet - Coeur).Size();
 		const int32 im = FMath::RoundToInt((Sommet.X - X0) / Pas), jm = FMath::RoundToInt((Sommet.Y - Z0) / Pas), Ry = FMath::CeilToInt(270.f / Pas);
-		const int32 ic = FMath::RoundToInt((Coeur.X - X0) / Pas), jc = FMath::RoundToInt((Coeur.Y - Z0) / Pas), Rc = FMath::CeilToInt(210.f / Pas);
-		UE_LOG(LogTemp, Display, TEXT("MozaPilote : Givrecloche, sommet a %.0f m du coeur, coeur decale de %.0f m"), DistC, (Coeur - Centre()).Size());
+		const int32 ic = FMath::RoundToInt((Coeur.X - X0) / Pas), jc = FMath::RoundToInt((Coeur.Y - Z0) / Pas), Rc = FMath::CeilToInt(310.f / Pas);
+		UE_LOG(LogTemp, Display, TEXT("MozaPilote : Givrecloche, sommet a %.0f m du coeur et %.0f m de la frontiere, coeur decale de %.0f m"), DistC, Db, (Coeur - Centre()).Size());
 		// --- Sommet : l'aiguille du relief est remplacee par une crete alpine massive (arete large, epaulements, faces striees,
 		// couloirs de neige) perpendiculaire a l'axe cathedrale-sommet, avec la cuvette d'impact ou la cloche du titan s'est fichee.
 		const FColor Neige = FLinearColor(0.82f, 0.86f, 0.92f).ToFColor(false), Roche = FLinearColor(0.085f, 0.085f, 0.095f).ToFColor(false);
 		for (int32 k = 0; k < 5; k++)
 		{
-			const float Ht = FMath::Min(H[k][pMax] - 70.f, 1.7f * Db + 9.f), Fond = H[k][jc * N + ic]; // le sommet reste sous le versant qui descend vers la frontiere
-			const float PenteSud = FMath::Clamp((Ht - Fond) / FMath::Max(DistC - 34.f - 112.f, 30.f), 1.35f, 2.6f); // la face sud descend jusqu'au chevet
+			const float Ht = FMath::Min(H[k][pMax] - 70.f, 1.6f * (Db - 45.f) + 9.f), Fond = H[k][jc * N + ic]; // le sommet reste sous le versant qui descend vers la frontiere
+			const float PenteSud = FMath::Clamp((Ht - Fond) / FMath::Max(DistC - 34.f - 112.f, 30.f), 0.9f, 1.5f); // la face sud descend jusqu'au chevet
 			for (int32 j = FMath::Max(0, jm - Ry); j <= FMath::Min(N - 1, jm + Ry); j++) for (int32 i = FMath::Max(0, im - Ry); i <= FMath::Min(N - 1, im + Ry); i++)
 			{
 				const int32 p = j * N + i; const FVector2D Pm(X0 + i * Pas, Z0 + j * Pas); if (Bord[p] <= 0) continue;
@@ -155,16 +156,17 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 				// ligne de crete : descend en deux epaulements de part et d'autre du sommet, puis plonge
 				const float Hc = Ht - 0.2f * aa - 24.f * FMath::SmoothStep(55.f, 80.f, aa) - 30.f * FMath::SmoothStep(120.f, 150.f, aa) - 1.5f * FMath::Max(0.f, aa - 150.f) + 5.f * FMath::Sin(a * 0.085f + 1.3f) + 2.f * FMath::Sin(a * 0.21f);
 				const float Larg = FMath::Lerp(34.f, 8.f, FMath::SmoothStep(40.f, 95.f, aa));           // arete large au sommet, fine sur les epaulements
-				const float Pente = b > 0 ? 2.2f : PenteSud;                                              // face nord raide, face sud vers la cathedrale
-				const float Strie = 3.f * FMath::Sin(a * 0.2f + 0.8f * FMath::Sin(a * 0.07f)) + 1.5f * FMath::Sin(a * 0.43f + b * 0.05f);
+				const float Pente = b > 0 ? 1.45f : PenteSud;                                              // face nord raide, face sud vers la cathedrale
+				const float Strie = 2.f * FMath::Sin(a * 0.11f + 0.8f * FMath::Sin(a * 0.05f)) + 0.8f * FMath::Sin(a * 0.23f + b * 0.04f); // nervures larges, pas de palissade
 				float T = ab < Larg ? Hc + Bosse * 0.6f - 9.f * FMath::Square(ab / Larg) : -9.f + Hc - (ab - Larg) * Pente + Strie * FMath::Min(1.f, (ab - Larg) / 12.f) + Bosse * 0.5f;
 				// impact ancien : cuvette sous la cloche, bourrelet de roche souleve autour
-				T += 6.f * FMath::Exp(-FMath::Square((dd - 66.f) / 8.f)) - 4.f * FMath::Square(FMath::Max(0.f, 1.f - dd / 60.f));
-				if (dd < 60.f) T = FMath::Max(T, Ht - 9.f - 4.f * FMath::Square(1.f - dd / 60.f)); // replat d'impact assez large pour le collier d'eboulis
+				T += 3.f * FMath::Exp(-FMath::Square((dd - 48.f) / 9.f));
+				// replat d'impact horizontal sous la cloche (collier d'eboulis pose dessus), raccorde a la crete sans falaise
+				T = FMath::Lerp(Ht - 9.f, FMath::Min(T, Ht - 9.f + 4.f), FMath::SmoothStep(48.f, 78.f, dd));
 				// pres de la frontiere de la zone le massif redescend en versant (pas de mur) ; l'ancienne aiguille est rabotee
-				float DistB = 0; PlusProche(Pm, DistB); const float Versant = 1.7f * DistB;
-				if (dd > 70.f) T = FMath::Min(T, Versant); // le replat d'impact reste horizontal
-				const float Plafond = dd > 70.f ? FMath::Min(Ht + 6.f - 0.9f * dd, Versant) : Ht + 6.f - 0.9f * dd;
+				float DistB = 0; PlusProche(Pm, DistB); const float Versant = 1.6f * DistB;
+				T = FMath::Min(FMath::Min(T, Versant), Ht - 7.f); // jamais de mur vers la frontiere ; le replat de la cloche reste le point culminant
+				const float Plafond = FMath::Min(Ht - 7.f - 0.6f * FMath::Max(0.f, dd - 40.f), Versant);
 				if (dd < 60.f || T > H[k][p] || H[k][p] > Plafond)
 				{
 					H[k][p] = (dd < 60.f) ? T : FMath::Max(T, FMath::Min(H[k][p], Plafond));
@@ -182,7 +184,7 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 			{
 				const int32 p = j * N + i; const float dd = FVector2D((i - ic) * Pas, (j - jc) * Pas).Size();
 				if (Monte[k] > 0) H[k][p] += Monte[k] * (1.f - FMath::SmoothStep(80.f, 185.f, dd)) * FMath::Min(1.f, Bord[p]);
-				else if (dd < 205.f) H[k][p] = FMath::Min(H[k][p], Fond + FMath::Max(0.f, dd - 112.f) * 2.2f);
+				else { const float x = FMath::Max(0.f, dd - 112.f), dS = FVector2D(X0 + i * Pas - Sommet.X, Z0 + j * Pas - Sommet.Y).Size(); H[k][p] = FMath::Min(H[k][p], Fond + 0.9f * x + 0.004f * x * x + 4.f * FMath::Max(0.f, 115.f - dS)); } // le talus ne mord pas le replat de la cloche // talus en pente douce et continue, plus de mur
 			}
 		}
 	}
@@ -198,6 +200,9 @@ void AMzZone::Echantillons(float Lv, int32& A, int32& B, float& K) const
 	A = 0; while (A < 3 && Lv > NIVEAUX[A + 1]) A++;
 	B = A + 1; K = (Lv - NIVEAUX[A]) / float(NIVEAUX[B] - NIVEAUX[A]);
 }
+
+// rampe vers la hauteur 0 au bord : assez longue pour que deux zones voisines se raccordent sans mur
+float AMzZone::LargeurBord() const { return LARGEUR_BORD; }
 
 FVector2D AMzZone::PlusProche(const FVector2D& P, float& Dist) const
 {
@@ -359,7 +364,7 @@ void AMzZone::Habiller()
 		if (UMaterialInterface* Br = Matiere(TEXT("M_MzBronze"))) Cl->SetMaterial(0, Br); else if (Pierre) Cl->SetMaterial(0, Pierre);
 		if (UMaterialInterface* Gi = Matiere(TEXT("M_MzGivre"))) Cl->SetMaterial(1, Gi);
 		if (Pierre) Cl->SetMaterial(2, Pierre);
-		Etals.Add(Cl); EtalsXY.Add(Sommet); EtalsDz.Add(-0.28f * 78.f - 2.f); EtalsToujours.Add(1); // enterree aux deux tiers (le sol du constructeur est a 0,28 x hauteur ; +4 m pour la cuvette)
+		Etals.Add(Cl); EtalsXY.Add(Sommet); EtalsDz.Add(-0.28f * 78.f + 1.f); EtalsToujours.Add(1); // enterree aux deux tiers (le sol du constructeur est a 0,28 x hauteur ; +4 m pour la cuvette)
 	}	// Etals de la foire : en eventail sur le parvis devant la facade, poses sur la glace du niveau courant
 	for (int32 e = 0; e < 12; e++)
 	{
