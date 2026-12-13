@@ -1,7 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "Lutrin/LzPartie.h"
+#include "LzPartie.h"
 #include "LzPlateau.generated.h"
 
 class UProceduralMeshComponent; class UInstancedStaticMeshComponent; class UPointLightComponent; class UMaterialInterface;

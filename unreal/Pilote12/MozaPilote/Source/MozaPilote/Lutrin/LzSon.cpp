@@ -1,4 +1,4 @@
-#include "Lutrin/LzSon.h"
+#include "LzSon.h"
 #include "Kismet/GameplayStatics.h"
 
 void LzSon::Jouer(UObject* Ctx, EGenre G, float Volume, float Hauteur)

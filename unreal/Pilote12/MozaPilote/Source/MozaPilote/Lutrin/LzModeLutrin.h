@@ -1,7 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
-#include "Lutrin/LzPartie.h"
+#include "LzPartie.h"
 #include "LzModeLutrin.generated.h"
 
 /* Mode de jeu du lutrin, à part du pilote des zones (accord avec le fil du pilote, 13 déc.). Lancement :

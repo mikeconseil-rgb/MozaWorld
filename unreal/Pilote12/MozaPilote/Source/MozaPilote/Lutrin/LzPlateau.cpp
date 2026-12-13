@@ -1,4 +1,4 @@
-#include "Lutrin/LzPlateau.h"
+#include "LzPlateau.h"
 #include "ProceduralMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"

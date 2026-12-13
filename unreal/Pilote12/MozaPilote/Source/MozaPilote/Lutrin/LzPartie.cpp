@@ -1,4 +1,4 @@
-#include "Lutrin/LzPartie.h"
+#include "LzPartie.h"
 #include "Templates/Function.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonReader.h"
