@@ -11,7 +11,7 @@ Antre, mangrove d'inspiration byzantine. Pôles : Nuit (−7) et Aurore (+7). Un
 Toute l'histoire de la zone raconte cette leçon, sans jamais la dire tout haut :
 
 - Kallin promet un panier chaque soir, et cette seule promesse fait vivre un port pendant des générations.
-- Daphné vide son coffre pour nourrir la ruche pendant la tempête, et la lumière qu'elle a payée sauve quarante barques.
+- Théodora vide son coffre pour nourrir la ruche pendant la tempête, et la lumière qu'elle a payée sauve quarante barques.
 - Côme promet une poignée de poisson à un crabe géant, et le crabe laisse la ruche en paix tant que la poignée tombe.
 - Timon vend le repas des lucioles pour un seul hiver, et il perd la lumière, les marchands et son coffre.
 - Zoé tient la promesse toute seule, à ses frais, et c'est grâce à elle qu'il reste quelque chose à sauver.
@@ -42,7 +42,7 @@ Avec la lumière, les barques passent de nuit comme de jour. Le port devient ric
 
 ### 4. Le mois de la tempête (il y a 120 ans)
 
-Une tempête dure tout un mois. Personne ne peut pêcher, et il n'y a plus de chair pour la ruche. La gouverneure Daphné ouvre le coffre du comptoir. Elle achète du poisson aux villages de la côte, à prix d'or, pour remplir le panier chaque soir. Le pacte tient. La dernière nuit, quarante barques perdues dans la tempête voient la lumière et entrent dans le chenal. Toutes sont sauvées.
+Une tempête dure tout un mois. Personne ne peut pêcher, et il n'y a plus de chair pour la ruche. La gouverneure Théodora ouvre le coffre du comptoir. Elle achète du poisson aux villages de la côte, à prix d'or, pour remplir le panier chaque soir. Le pacte tient. La dernière nuit, quarante barques perdues dans la tempête voient la lumière et entrent dans le chenal. Toutes sont sauvées.
 
 ### 5. Le crabe du Trou (il y a 90 ans)
 
@@ -83,7 +83,7 @@ La question que le héros devra trancher : que doit le port à la reine, et, les
 | Héros | Époque | Son exploit | Ce qu'il en reste aujourd'hui |
 | --- | --- | --- | --- |
 | Kallin, marchand | Il y a 180 ans | Il perd deux barques, découvre la pourpre et conclut le pacte avec la ruche. | Deux proues couvertes de mousse au bord du Trou, et le poteau rouge du pacte. |
-| Daphné, gouverneure | Il y a 120 ans | Elle vide son coffre pour nourrir la ruche pendant la tempête. Quarante barques sont sauvées. | Quarante lanternes de proue, offertes par les capitaines, clouées sur la façade du comptoir. |
+| Théodora, gouverneure | Il y a 120 ans | Elle vide son coffre pour nourrir la ruche pendant la tempête. Quarante barques sont sauvées. | Quarante lanternes de proue, offertes par les capitaines, clouées sur la façade du comptoir. |
 | Côme, pêcheur | Il y a 90 ans | Il éloigne le crabe géant sans le tuer et lui promet sa part. | Une vieille carapace du crabe, large comme une barque. Elle sert de toit à la cabane de Tropios. |
 | Théa, capitaine | Il y a 60 ans | Elle passe le grand cap de nuit avec des lanternes vivantes et ouvre la route du sud. | La rangée de lanternes d'osier, vides, pendues le long du quai. La sienne est la plus haute. |
 

@@ -2,116 +2,112 @@
 
 Assemblée (marché), glacier d'inspiration gothique. Pôles : Brume (−7) et Clarté (+7).
 
-> Une cathédrale est prise dans un glacier, et seul son clocher dépasse. À ses pieds, douze religieux tiennent une foire. Ils ne mentent jamais, et pourtant on s'y fait avoir, parce que personne ne leur pose la bonne question.
+> Une cathédrale est prise dans un glacier, et seul son clocher dépasse. À ses pieds, deux maisons tiennent la foire d'hiver, chacune de son côté, et ne se parlent plus depuis que la cloche est tombée. Entre elles, dans la nef vide, la glace monte, et un garçon d'une maison y retrouve chaque nuit une fille de l'autre.
 
 ## La leçon de Givrecloche
 
-**On peut tromper sans jamais mentir : il suffit de taire ce qu'on ne vous demande pas.**
+**La haine dont on hérite ne vaut rien tant qu'on ne la reprend pas.**
 
-Une chose à savoir d'abord : le treizième lot. À la foire, les douze religieux vendent des objets enfermés dans des blocs de glace, et un bloc sur treize est vide : celui qui l'achète paie pour rien. Cet argent devait payer les tailleurs qui dégagent la glace, mais aujourd'hui les douze religieux le gardent. La règle est écrite sur le mur, donc personne ne ment. Seulement la glace est devenue blanche, on ne voit plus quel bloc est vide, et personne ne le dit.
+Toute l'histoire de la zone raconte cette leçon, sans jamais la dire tout haut :
 
-Toute l'histoire raconte la leçon, sans jamais la dire tout haut :
+- Tant que les deux maisons vivent ensemble dans la nef, elle reste sèche.
+- La cloche tombe, et un chagrin juste devient une haine. Chaque maison quitte la nef pour ne plus voir l'autre.
+- Les parents donnent cette haine à leurs enfants avec le métier, et la glace entre dans la nef vide.
+- Michael et Audrey ont reçu la même haine, et ils ne la prennent pas. Autour du pilier où ils se retrouvent, la glace recule.
+- Aujourd'hui, leurs familles veulent les séparer pour que la haine continue. Le héros porte les mots que les maisons ne se disent plus.
 
-- La première abbesse demande si le glacier est dangereux. Elle ne demande pas où il va.
-- Tant que la glace est claire, chacun voit quel bloc est vide, et la foire est honnête. Quand la glace devient blanche, la même règle devient un piège.
-- Les tailleurs demandent si leur argent est perdu. On leur répond non, et c'est vrai. Ils ne demandent pas quand on les paiera.
-- L'abbesse Hildegonde offre la cloche contre un bloc, sans demander s'il est vide.
-- Aujourd'hui, personne ne demande aux douze religieux ce qu'ils gardent dans la cave.
-
-Les trois héros anciens ont montré les choses au lieu de les cacher : Bastien ouvre la glace, sœur Marthe vend le vide sans le déguiser, Josselin sonne pour ceux qui ne voient plus rien. Le héros du joueur doit poser les questions que personne ne pose. À −7, plus personne ne demande rien. À +7, tout est dit, même ce qui blesse.
+Les trois héros anciens ont travaillé pour tous : la fondeuse coule une cloche, Bastien ouvre la glace, Josselin sonne pour des inconnus. Le froid du glacier, ici, c'est la rancune : il prend tout ce qu'on cesse d'habiter. Vers la Brume (−7), l'amour se sauve en fuyant la haine, et la haine garde la ville. Vers la Clarté (+7), l'amour défait la haine, mais on n'efface pas le passé sans perdre quelque chose de lui.
 
 ## Les origines
 
-Avant la cathédrale, il y avait une haute vallée de pierre pâle, très silencieuse, avec un glacier tout en haut. Des bergers y montaient l'été avec leurs moutons.
+Avant la cathédrale, il y avait une haute vallée de pierre pâle, avec un glacier tout en haut. Des bergers y montaient l'été. Ils disaient que le glacier marchait, si lentement qu'on ne le voyait pas bouger.
 
-Les bergers disaient que le glacier marchait : un bâton planté au bord de la glace était dessous l'année suivante. Mais il allait si lentement qu'on ne le voyait pas bouger, et cela leur semblait sans danger.
+Les bergers savaient aussi une chose, et c'est la seule règle de ce pays : la glace ne prend jamais un lieu où l'on vit. Là où il y a du feu et des voix, elle recule. Une cabane qu'on quitte, elle la remplit en un hiver.
 
 ## Dix événements marquants
 
 Les années se comptent à rebours à partir d'aujourd'hui.
 
-### 1. L'abbaye (il y a 500 ans)
+### 1. La cathédrale (il y a 500 ans)
 
-Des religieux s'installent dans la haute vallée. Leur abbesse demande aux bergers si le glacier est dangereux. Ils répondent que non : il bouge à peine. C'est vrai. L'abbesse ne demande pas vers où il bouge, et on bâtit la cathédrale juste sur son chemin.
+Des religieux bâtissent dans la haute vallée une grande cathédrale, avec une longue nef et un clocher très haut. Personne ne leur a dit que le glacier marchait : ils la bâtissent sur son chemin.
 
 ### 2. La cloche (il y a 470 ans)
 
-On monte au clocher une grande cloche. Chaque matin, elle est couverte de givre, et le premier coup fait tomber une pluie de glace sur le parvis, la place devant la cathédrale. On l'appelle la Givrecloche, et le nom reste à tout le lieu.
+Sur le parvis, la place devant le grand portail, une fondeuse coule une grande cloche de bronze dans une fosse. On la monte au clocher. Chaque matin, le premier coup fait tomber une pluie de givre. On l'appelle la Givrecloche, et le nom reste à tout le lieu. Sa voix s'entend jusqu'au bas de la vallée.
 
-### 3. La glace au portail (il y a 380 ans)
+### 3. La tranchée de Bastien (il y a 380 ans)
 
-Un hiver, le glacier touche le grand portail. Les religieux parlent de partir. Un berger, Bastien, refuse. Avec ses fils, il ouvre à la hache une tranchée devant la cathédrale. L'hiver rend la glace, et il recommence l'été suivant. Ainsi naît le métier de tailleur de glace : on retire chaque été ce que l'hiver a rendu.
+Le glacier arrive et monte le long des murs, jusqu'à ce que seul le clocher dépasse. Les religieux partent. Un berger, Bastien, refuse. Avec ses fils, il ouvre à la hache une tranchée dans la glace, du haut du glacier jusqu'au grand portail. Depuis, des tailleurs de glace la gardent ouverte, chaque été.
 
-### 4. Le treizième lot (il y a 350 ans)
+### 4. La foire dans la nef (il y a 300 ans)
 
-Il faut payer les tailleurs. Sœur Marthe, qui tient les comptes, ouvre une foire sur le parvis. Elle y vend au plus offrant les fourrures et les objets précieux offerts par les pèlerins, chacun dans un bloc de glace claire. Puis elle écrit une règle sur le mur : sur treize blocs, un est vide, et l'argent de ce bloc va aux tailleurs. C'est le treizième lot. Tout le monde voit à travers la glace que le bloc est vide. L'acheter, c'est faire un cadeau aux tailleurs devant toute la foire : on grave le nom de l'acheteur sur le mur, et l'on se dispute cet honneur.
+La nef vide est encore sèche. Deux maisons de marchands s'y installent pour l'hiver. La maison des Marmites fait les soupes dans de grands chaudrons de cuivre. La maison des Patins forge les lames et les lanternes. Ensemble, elles tiennent la foire sous les voûtes. Avec leurs feux et leurs voix, la glace s'arrête aux fenêtres.
 
-### 5. Les douze religieux (il y a 290 ans)
+### 5. Les jours de Josselin (il y a 210 ans)
 
-La foire grandit. Douze religieux sont chargés de la tenir. Ils font un vœu : ne jamais dire une chose fausse. À toute question, ils répondent vrai. Mais leur vœu ne les oblige pas à dire ce qu'on ne leur demande pas.
+Une caravane de voyageurs se perd dans la brume, sur le glacier. Josselin, un forgeron des Patins, monte au clocher et sonne trois jours et trois nuits. Les cuisinières des Marmites portent la soupe en haut de l'escalier pour qu'il tienne. Les voyageurs marchent vers le son et arrivent tous. Ensuite, les deux maisons plantent ensemble une ligne de poteaux de pierre là où la caravane a marché.
 
-### 6. Les trois jours de Josselin (il y a 210 ans)
+### 6. Les noces sous la cloche (il y a 150 ans)
 
-Une brume épaisse tombe sur le glacier. Une caravane de pèlerins s'y perd. Le sonneur, Josselin, monte au clocher et sonne la grande cloche trois jours et trois nuits. Les pèlerins marchent vers le son et arrivent tous au parvis.
+Les deux maisons se marient souvent entre elles. On fait les noces dans la nef, et la grande cloche sonne pour chaque couple. On dit encore « les deux maisons », mais c'est presque une seule famille.
 
-### 7. La glace blanche (il y a 90 ans)
+### 7. La cloche tombe (il y a 70 ans)
 
-Le glacier vieillit et se fend. De la brume monte des fentes chaque matin et couvre les blocs de givre. La glace devient blanche : on ne voit plus ce qu'il y a dedans. Les douze religieux continuent de vendre. Les habitués demandent toujours : « Ce bloc est-il vide ? », et on leur répond vrai. Les nouveaux venus ne demandent rien, et paient parfois très cher un bloc vide. Personne ne leur a menti.
+Par le matin le plus froid dont on se souvienne, le sonneur, fils aîné des Marmites, monte sonner à l'aube. Au premier coup, la cloche se fend. Elle tombe à travers les planchers du clocher, avec lui. Il meurt sur le coup. Les Marmites accusent les Patins : c'est leur forgeron qui a fait la poutre de fer qui tenait la cloche. Les Patins accusent les Marmites : leur fils a sonné trop fort, par un froid pareil.
 
-### 8. La paie s'arrête (il y a 21 ans)
+### 8. La nef coupée (il y a 69 ans)
 
-Corbin devient le chef des douze religieux. Cet été-là, l'argent du treizième lot ne va plus aux tailleurs : il descend dans la cave, sous la nef. Les tailleurs demandent si leur argent est perdu. Corbin répond : « Pas une pièce n'est perdue. » C'est vrai : tout dort dans la cave. Mais il ne dit pas qu'il le leur donnera un jour. Puis il écrit une règle sous celle de sœur Marthe : à la foire, nul ne demande à voix haute ce que devient l'argent du treizième lot, et qui le demande est chassé de la foire. Frère Ansgar, qui tient les comptes, veut poser la question quand même : les douze religieux le chassent. Les tailleurs continuent sans paie, et chaque année ils sont moins nombreux.
+Personne ne veut plus voir l'autre. Les Patins sortent leurs étals de la nef et s'installent dehors, sur la glace, au nord. Les Marmites s'installent au sud. Entre eux passe le faîte de la nef, une longue crête de neige qui part du clocher. Le vieux forgeron des Patins ne touche plus jamais à son marteau. Son fils, Corbin, est encore un enfant. Il apprend à détourner les yeux devant un Marmite.
 
-### 9. La cloche perdue (il y a 19 ans)
+### 9. La glace dans la nef (il y a 40 ans)
 
-L'abbesse Hildegonde veut payer les tailleurs elle-même. Elle n'a plus qu'un trésor : la grande cloche. Un soir de brume, on met en vente un bloc blanc. La foule raconte qu'il contient un coffre d'or. L'abbesse offre la cloche en échange, sans demander si le bloc est vide. Il est vide. Les douze religieux décrochent la cloche et la descendent dans la cave. Depuis, le clocher est muet.
+Une grande fenêtre cède sous le poids du glacier, et la glace entre dans la nef vide, comme une langue blanche. Elle couvre la cloche tombée. Odile, la cheffe des tailleurs de glace, demande de l'aide pour la dégager. Chaque maison répond la même chose : « Je ne vais pas dégager la nef pour l'autre. » Depuis, chaque hiver, la glace monte un peu plus haut le long des piliers.
 
-### 10. La glace dans la nef (il y a 6 ans)
+### 10. Le pilier du fond (il y a 1 an)
 
-La glace pèse sur le flanc nord de la cathédrale. Un hiver, une grande fenêtre de verre cède. Le glacier entre dans la nef par le trou, lentement, comme une langue blanche. Les tailleurs sont trop peu nombreux : Odile, leur cheffe, garde le parvis et le portail, et elle laisse la nef. Depuis, chaque hiver, la glace monte un peu plus haut le long des piliers.
+Un soir de brume, Michael, le petit-fils de Corbin, entre seul dans la nef interdite pour voir la cloche. Il y trouve Audrey, la fille de la cheffe des Marmites, venue pour la même raison. On leur a appris à se détester, et ils se mettent à rire. Depuis, ils reviennent chaque nuit avec une lanterne, au pied du pilier du fond. Autour de ce pilier, la glace a reculé : on voit de nouveau la pierre.
 
 ## Aujourd'hui
 
-Le matin, la foire s'ouvre sur le parvis. On entend les maillets sur le givre des blocs, les moutons qui bêlent, et les religieux qui répondent, toujours vrai. Ici, on achète à crédit, et les religieux gardent chaque dette en mémoire, sans la dire à personne. Le pauvre emporte une fourrure sur parole, et ses voisins n'en savent rien.
+À la tombée du jour, la foire s'allume : lanternes jaunes au sud, blanches au nord. Les patins crissent sur la glace, les marteaux tintent. Au sud, la vapeur des marmites sent l'oignon et la cannelle. Au-dessus, le clocher muet sort de la brume.
 
-Du portail, on voit le danger : la glace entre par la fenêtre brisée et grimpe le long des piliers de la nef. La nuit, on l'entend craquer, un bruit sec comme un coup de fouet, et chaque matin elle a gagné un peu. Au fond de la nef, l'escalier de la cave est à moitié pris. Quand la glace touchera les voûtes, elles céderont.
+Le héros est un voyageur arrivé par les poteaux de Josselin. Lui seul passe d'un côté à l'autre du faîte sans qu'on le regarde de travers. Michael et Audrey deviennent ses amis, et il devient leur messager : un mot glissé dans un gant, une lanterne posée en signal.
 
-Odile n'a plus que quelques tailleurs, et ils partiront à la fin de l'hiver. Hildegonde vit en haut du clocher muet. Corbin répond vrai à toute question : c'est pour cela que sa règle en défend une.
+Les dangers se voient. Dans la nef, la glace grimpe le long des piliers, et on l'entend craquer la nuit. Une fente court déjà dans la voûte. Dehors, le faîte devient une paroi de glace entre les deux moitiés de la foire, et chaque hiver la brume monte plus tôt.
 
-Ce sont les tailleurs qui scient les blocs : Odile sait lequel est vide cette année, et elle le montre au héros. Qui achète ce bloc en le sachant peut demander à Corbin, tout bas, que l'argent aille aux tailleurs. Corbin dira oui, pourvu que l'acheteur se taise ensuite.
+Puis un enfant a vu les deux amoureux sortir de la nef, et toute la foire l'a su. La mère d'Audrey l'a promise à un cousin de la vallée : les noces auront lieu la dernière nuit de la foire, et Audrey partira avec lui. Corbin a interdit à Michael de s'approcher du faîte. Odile, elle, a vu le pilier du fond.
 
-Frère Ansgar, lui, pousse le héros vers le milieu de la foire : il suffit d'une phrase, dite fort.
-
-Le héros posera-t-il la question interdite devant tout le monde ? Ou achètera-t-il lui-même le bloc vide, en silence ?
+Michael veut fuir avec Audrey. Odile veut qu'on fasse les noces dans la nef, au grand jour. Le héros portera le dernier message : lequel ?
 
 ## Trois héros des temps anciens
 
 | Héros | Époque | Son exploit | Ce qu'il en reste aujourd'hui |
 | --- | --- | --- | --- |
-| Bastien, berger | Il y a 380 ans | Il ouvre à la hache, avec ses fils, la première tranchée devant la cathédrale. | La tranchée de Bastien : une falaise de glace bleue, haute comme une tour, taillée en marches. Sa hache est plantée dans la première marche. |
-| Sœur Marthe, comptable | Il y a 350 ans | Elle invente le treizième lot : un bloc vide, vendu à la vue de tous, qui paie les tailleurs pendant des siècles. | Le mur des noms : des milliers de noms gravés sur le flanc de la cathédrale. Les plus bas sont sous la glace. |
-| Josselin, sonneur | Il y a 210 ans | Il sonne la cloche trois jours et trois nuits et ramène une caravane de pèlerins perdus dans la brume. | Une ligne de hauts poteaux de pierre à travers le glacier, là où les pèlerins ont marché. Et la corde de la cloche, qui pend encore dans le clocher vide. |
+| La fondeuse | Il y a 470 ans | Elle coule sur le parvis la grande cloche dont la voix descend toute la vallée. | La fosse de la fondeuse : un grand trou rond, noirci par le feu, au fond de la tranchée de Bastien, devant le grand portail. |
+| Bastien, berger | Il y a 380 ans | Il ouvre à la hache, avec ses fils, la tranchée qui mène au grand portail. | La tranchée de Bastien : une falaise de glace bleue taillée en marches. Sa hache est plantée dans la première marche. |
+| Josselin, forgeron | Il y a 210 ans | Il sonne trois jours et trois nuits et ramène une caravane perdue dans la brume, nourri par les cuisinières de l'autre maison. | La ligne de poteaux de pierre à travers le glacier. Et la corde de la cloche, qui pend encore dans le clocher vide. |
 
 ## Ce que disent les historiens d'aujourd'hui
 
-Quatre personnes racontent l'histoire de Givrecloche. Elles sont d'accord sur tous les faits et sur toutes les dates ci-dessus. Elles ne sont pas d'accord sur la leçon à en tirer, et c'est ce désaccord que le héros devra trancher.
+Quatre personnes racontent l'histoire de Givrecloche. Elles sont d'accord sur tous les faits et sur toutes les dates ci-dessus. Elles ne sont pas d'accord sur la leçon.
 
-**Frère Ansgar, l'ancien comptable.** « On a bâti sur le chemin d'un glacier parce qu'une abbesse n'a pas posé la bonne question. Bastien était courageux, et la glace est revenue chaque hiver. Elle reviendra après nous. »
+**Corbin, le vieux maître des Patins.** « Les Marmites ont traité mon père d'assassin, et il n'a plus jamais forgé. On a mêlé cuisiniers et forgerons pendant des siècles, et un seul matin a tout cassé. Ce qui a cassé une fois cassera encore. Que chacun garde son côté. »
 
-**Odile, la cheffe des tailleurs.** « Pendant des siècles, le treizième lot a payé les haches, et la cathédrale est restée libre. Qu'on nous paie ce qu'on nous doit, et en quelques étés je dégage les murs jusqu'au sol. »
+**Odile, la cheffe des tailleurs.** « Pendant des siècles, la nef est restée sèche, parce qu'on y vivait. Qu'on rallume les marmites et les forges sous les voûtes, et en un hiver mes tailleurs sortent toute la glace. Le pilier du fond le montre déjà. »
 
-**Corbin, le chef des douze religieux.** « Je ne dis que des choses vraies, en voici une. Un bloc sur treize est vide, c'est écrit sur le mur depuis toujours. Ici, on devient riche en posant de bonnes questions. Posez-m'en une. »
+**La marieuse de la foire.** « Ne parlez pas de pardon, personne n'en veut. Parlez de noce. Une noce entre les deux maisons, tout le monde voudrait y être vu. Celle qui l'arrangera n'aura plus jamais besoin de travailler. »
 
-**Hildegonde, l'abbesse.** « Vous parlez tous de la cathédrale. Regardez plus bas. Le glacier marchait avant nous : nous sommes seulement sur sa route. Au bout de cette route, il y a les villages de la vallée. Depuis Bastien, ce sont nos tailleurs qui le retiennent. »
+**La vieille sonneuse.** « Vous regardez tous la nef. Regardez le clocher. Il tient sur les piliers du fond. Si la voûte cède, il tombe, et plus rien ne guide les voyageurs dans la brume. »
 
 ## Les deux mystères et leur réponse
 
-**Que veut faire Corbin de l'argent de la cave ?** Corbin croit la cathédrale perdue. Il garde l'argent pour bâtir une nouvelle foire plus bas, dans la vallée, loin du glacier et sans tailleurs à payer. Il veut y pendre la cloche. En tête-à-tête, il le dit à qui le demande, et celui qui l'apprend se tait, car il serait chassé sans preuve.
+**Qui a fait tomber la cloche ?** Personne. La cloche avait une petite fente que personne n'avait vue. L'eau de la brume y gelait chaque nuit. Ce matin-là, la glace a ouvert la fente en grand, et au premier coup le bronze a cédé. La poutre de fer, elle, n'a jamais cassé : elle est toujours là-haut, dans le clocher, droite et entière. Depuis ce matin-là, personne des deux maisons n'est monté la voir.
 
-**La cathédrale est-elle perdue, comme le croit Corbin ?** Non, mais elle ne sera jamais sauvée une fois pour toutes. Avec l'argent de la cave, Odile peut sortir la glace de la nef en un été et murer la fenêtre brisée. Avec l'argent d'un seul bloc vide, elle garde ses tailleurs un hiver : la glace s'arrête où elle est, sans reculer. Et le glacier pousse plus fort chaque hiver : il faudra payer les tailleurs chaque été. Sinon, la glace couvre tout, puis descend vers les villages.
+**Pourquoi le sonneur a-t-il sonné ce matin-là, par un froid pareil ?** Il sonnait pour une fille des Patins. Ils s'aimaient et voulaient annoncer leurs noces ce jour-là. Les deux maisons l'ont su à l'époque, puis l'ont oublié, parce que cela n'allait pas avec leur colère. La fille est partie dans la vallée au printemps suivant. Dans le clocher, sur la dernière marche, on voit encore une louche et une lame gravées côte à côte.
 
 ## Le choix du héros
 
-**Vers la Brume (−7).** Le héros achète le bloc vide que lui a montré Odile, et il demande tout bas que l'argent aille aux tailleurs. Corbin dit oui. Odile garde ses tailleurs un hiver de plus. La glace s'arrête à mi-hauteur des piliers, l'escalier de la cave reste pris, et la cloche reste en bas. Chaque année, il faudra que quelqu'un achète le bloc vide sans rien dire. Peu à peu, chacun a son petit secret avec Corbin. La foire est joyeuse, et le pauvre emporte encore sa fourrure sur parole. Mais elle est trouble. Les nouveaux venus paient toujours pour du vide, la brume monte de la nef à demi gelée, et personne ne sonne pour ceux qui se perdent.
+**Vers la Brume (−7).** Le héros aide Michael et Audrey à fuir. La veille des noces, il pose la lanterne du signal. Les amoureux sortent par la tranchée de Bastien et suivent les poteaux de Josselin dans la nuit, jusqu'au vieux refuge des bergers, vide depuis longtemps. Le refuge redevient chaud. Là grandissent leurs enfants, Albert, Arnaud, Charlie et Daphné, qui apprennent à faire la soupe et à forger des patins, et n'ont jamais entendu parler d'une haine. Mais en bas, chaque maison accuse l'autre d'avoir volé son enfant. Le faîte devient un mur. La glace remplit la nef jusqu'aux voûtes, et le clocher se met à pencher. Les soirs clairs, depuis le refuge, Albert, Arnaud, Charlie et Daphné regardent les deux moitiés de la foire, jaune et blanche, plus petites chaque année.
 
-**Vers la Clarté (+7).** Au milieu de la foire, le héros demande à voix haute : « Que devient l'argent du treizième lot ? » Le vœu oblige Corbin : il répond, devant tous. Puis il chasse le héros, comme le veut sa règle, mais tout le monde a entendu. On ouvre la cave au grand jour. Les tailleurs sont payés, la cloche remonte, et Odile sort la glace de la nef en un été. Désormais, les douze religieux écrivent tout sur le mur du parvis : chaque lot, chaque prix, et chaque dette, avec le nom de celui qui doit. Plus personne n'est trompé, mais plus personne ne fait crédit : on voit qui doit, et on ne lui vend plus rien sur parole. Le pauvre reste au bord du parvis, les mains vides, devant une foire claire, juste et froide.
+**Vers la Clarté (+7).** Le héros porte un autre message : les noces de Michael et Audrey auront lieu dans la nef, et chaque maison est priée d'apporter un cadeau. Aux Marmites un chaudron de cuivre, aux Patins un sac de vieilles lames. Les deux maisons viennent d'abord pour empêcher les noces. Puis on dégage la cloche, on monte voir la poutre et la louche gravée près de la lame, et les plus vieux se taisent. On rallume les feux dans la nef. Dans la fosse de la fondeuse, devant le portail, on refond la cloche avec le cuivre et le fer des deux maisons. Au printemps, elle sonne pour les noces, et la glace commence à reculer le long des piliers. Michael et Audrey tiennent un étal au milieu de la nef, mi-soupe, mi-forge. Albert, Arnaud, Charlie et Daphné y grandissent entre les marmites et les enclumes, et courent d'un côté à l'autre sans savoir qu'il y avait un côté. Mais la cloche neuve n'a plus la voix de l'ancienne. On ne l'entend plus jusqu'au bas de la vallée. Et Corbin ne vient pas aux noces. Le matin même, il descend seul vers la vallée, et ne revient jamais. Son marteau reste accroché au mur de la nef.
