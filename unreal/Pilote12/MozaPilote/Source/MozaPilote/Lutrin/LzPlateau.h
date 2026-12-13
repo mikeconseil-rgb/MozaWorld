@@ -41,7 +41,7 @@ private:
 	UPROPERTY() UProceduralMeshComponent* Alertes;
 	UPROPERTY() UProceduralMeshComponent* Ondes;     // anneaux qui s'élargissent (bête armée au Donjon)   // ce qui clignote : nos Antres au repos
 	UPROPERTY() TArray<UInstancedStaticMeshComponent*> Etain;      // cube, cylindre, cône, sphère
-	UPROPERTY() TArray<UInstancedStaticMeshComponent*> Betes;      // par joueur : corps, tête
+	UPROPERTY() TArray<UInstancedStaticMeshComponent*> Betes;      // par joueur : cube, cylindre, cône, sphère
 	UPROPERTY() TArray<UPointLightComponent*> Eclairs;             // éclat d'une prise
 	UPROPERTY() UMaterialInterface* MatLueur = nullptr;
 	UPROPERTY() UMaterialInterface* MatEtain = nullptr;
@@ -53,7 +53,7 @@ private:
 	struct FOnde { FVector Pos; float R, Age; FLinearColor Col; };
 	TArray<FOnde> LesOndes;
 	bool bVoirBetes = true;
-	struct FVueBete { int32 Id, N; FVector Pos, But; };
+	struct FVueBete { int32 Id, N; ELzGenre Genre; FVector Pos, But; float Lacet; };
 	TArray<FVueBete> VuesBetes;
 	const FLzPartie* Derniere = nullptr;
 };

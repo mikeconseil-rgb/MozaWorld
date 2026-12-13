@@ -86,7 +86,7 @@ void ALzPlateau::Construire(const FLzPartie& P)
 	{
 		UMaterialInstanceDynamic* MI = UMaterialInstanceDynamic::Create(MatEtain, this);
 		if (MI) MI->SetVectorParameterValue(TEXT("Teinte"), Lz::Couleur(P.Joueurs[n].K));
-		Betes.Add(Nouvel(Formes[3], MI)); Betes.Add(Nouvel(Formes[2], MI));
+		for (const TCHAR* F : Formes) Betes.Add(Nouvel(F, MI));
 	}
 	for (int32 k = 0; k < 6; k++)
 	{
@@ -362,8 +362,8 @@ void ALzPlateau::PlacerBetes(const FLzPartie& P, bool)
 		FVector2D Dir = b.Ch.Num() ? (P.T[b.Ch[0]].C - t.C).GetSafeNormal() : FVector2D(1, 0);
 		const float a = FMath::Atan2(Dir.Y, Dir.X) + (k - 1) * .55f; const float d = t.R * (.45f + .08f * (k / 5));
 		const FVector But = Monde(t.C + FVector2D(FMath::Cos(a), FMath::Sin(a)) * d, Sommets[b.Pos] * .5f + 10.f);
-		FVueBete V{ b.Id, b.N, But, But };
-		for (const FVueBete& A : VuesBetes) if (A.Id == b.Id) { V.Pos = A.Pos; break; }
+		FVueBete V{ b.Id, b.N, b.Genre, But, But, FMath::RadiansToDegrees(FMath::Atan2((float)Dir.X, (float)-Dir.Y)) };
+		for (const FVueBete& A : VuesBetes) if (A.Id == b.Id) { V.Pos = A.Pos; V.Lacet = A.Lacet; break; }
 		Nv.Add(V);
 	}
 	VuesBetes = MoveTemp(Nv);
@@ -403,12 +403,51 @@ void ALzPlateau::Tick(float Dt)
 	TArray<TArray<FTransform>> X; X.SetNum(Betes.Num());
 	for (FVueBete& B : VuesBetes)
 	{
+		const FVector D = B.But - B.Pos;
+		if (D.SizeSquared2D() > 25.f) B.Lacet = FMath::RInterpTo(FRotator(0, B.Lacet, 0), FRotator(0, FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X)), 0), Dt, 6.f).Yaw;
 		B.Pos = FMath::VInterpTo(B.Pos, B.But, Dt, 2.5f);
-		const float Saut = FMath::Abs(FMath::Sin(Temps * 9.f + B.Id)) * FMath::Min(1.f, (B.But - B.Pos).Size() / 40.f) * 18.f;
-		const FVector P = B.Pos + FVector(0, 0, Saut);
-		if (!X.IsValidIndex(B.N * 2 + 1)) continue;
-		X[B.N * 2].Add(FTransform(FRotator::ZeroRotator, P + FVector(0, 0, 21), FVector(.42f, .42f, .48f)));
-		X[B.N * 2 + 1].Add(FTransform(FRotator::ZeroRotator, P + FVector(0, 0, 57), FVector(.24f, .24f, .36f)));
+		const float Marche = FMath::Min(1.f, D.Size() / 40.f);
+		if (!X.IsValidIndex(B.N * 4 + 3)) continue;
+		const FTransform Corps(FRotator(0, B.Lacet, 0), B.Pos);
+		const float ph = Temps * 9.f + B.Id;
+		// pièce : forme (0 cube, 1 cylindre, 2 cône, 3 sphère), position et taille en unités du plateau, dans le repère de la bête
+		auto Piece = [&](int32 F, const FVector& Pos, const FVector& Taille, const FRotator& R = FRotator::ZeroRotator)
+		{ X[B.N * 4 + F].Add(FTransform(R, Pos, Taille / 100.f) * Corps); };
+		switch (B.Genre)
+		{
+		case ELzGenre::Fee:    // fée : petit corps lumineux qui flotte, robe en cône, quatre ailes qui battent
+		{
+			const float Vol = 70.f + 10.f * FMath::Sin(Temps * 2.4f + B.Id); const float Aile = 25.f * FMath::Sin(Temps * 22.f + B.Id);
+			Piece(2, FVector(0, 0, Vol - 10), FVector(22, 22, 30), FRotator(180, 0, 0));
+			Piece(3, FVector(0, 0, Vol + 14), FVector(16, 16, 16));
+			for (int32 c = -1; c <= 1; c += 2) for (int32 h2 = 0; h2 < 2; h2++)
+				Piece(0, FVector(-4, c * 16, Vol + 4 - h2 * 12), FVector(14, 30, 2), FRotator(0, c * (20.f + h2 * 25.f), c * (Aile + 15.f)));
+			break;
+		}
+		case ELzGenre::Zombie: // zombie : silhouette longue et voûtée, bras tendus, qui titube
+		{
+			const float Tit = 8.f * FMath::Sin(ph * .5f) * Marche + 6.f;
+			const FTransform Pench(FRotator(-12.f, 0, Tit), FVector::ZeroVector);
+			auto P2 = [&](int32 F, const FVector& Pos, const FVector& Taille, const FRotator& R = FRotator::ZeroRotator)
+			{ X[B.N * 4 + F].Add(FTransform(R, Pos, Taille / 100.f) * Pench * Corps); };
+			for (int32 c = -1; c <= 1; c += 2) P2(1, FVector(0, c * 7, 14 + (c * FMath::Sin(ph) * 4 * Marche)), FVector(8, 8, 28));
+			P2(1, FVector(0, 0, 44), FVector(20, 18, 34));
+			P2(3, FVector(6, 2, 70), FVector(17, 16, 18));
+			for (int32 c = -1; c <= 1; c += 2) P2(0, FVector(20, c * 11, 54 + c * 2), FVector(30, 6, 6), FRotator(c * 6.f, 0, 0));
+			break;
+		}
+		default:               // ork : trapu, épaules larges, défenses, gourdin
+		{
+			const float Pas = FMath::Abs(FMath::Sin(ph)) * 10.f * Marche;
+			for (int32 c = -1; c <= 1; c += 2) Piece(1, FVector(0, c * 11, 13 + (c > 0 ? Pas : 0)), FVector(13, 13, 26));
+			Piece(0, FVector(0, 0, 44 + Pas * .3f), FVector(30, 40, 30));
+			Piece(3, FVector(8, 0, 68 + Pas * .3f), FVector(24, 24, 20));
+			for (int32 c = -1; c <= 1; c += 2) Piece(2, FVector(18, c * 6, 64), FVector(5, 5, 10), FRotator(0, 0, 0));
+			Piece(1, FVector(10, 26, 52), FVector(9, 9, 34), FRotator(-50.f + 30.f * FMath::Sin(ph * .5f) * Marche, 0, 0));
+			Piece(3, FVector(28, 26, 66), FVector(14, 14, 14));
+			break;
+		}
+		}
 	}
 	for (int32 k = 0; k < Betes.Num(); k++) { Betes[k]->ClearInstances(); if (X[k].Num()) Betes[k]->AddInstances(X[k], false); }
 }
