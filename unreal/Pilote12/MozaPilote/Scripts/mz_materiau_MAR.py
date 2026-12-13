@@ -144,7 +144,15 @@ struct MP {
     float2 q = abs(N.z) > 0.7 ? p.xy : (abs(N.x) > abs(N.y) ? p.yz : p.xz);
     float taches = n(q * 0.35) * 0.6 + n(q * 1.7) * 0.4;
     float assise = smoothstep(0.0, 0.08, abs(frac(p.z / 1.2) - 0.5) - 0.42);      // joints des assises de pierre
-    float3 c = lerp(float3(0.05, 0.052, 0.06), float3(0.2, 0.19, 0.18), taches * taches) * (1.0 - 0.45 * assise * (1.0 - abs(N.z)));
+    float vert = 1.0 - abs(N.z);
+    float rang = floor(p.z / 1.2);
+    float joint = smoothstep(0.0, 0.05, abs(frac(q.x / 2.6 + 0.5 * frac(rang * 0.5) * 2.0) - 0.5) - 0.47);   // joints verticaux en quinconce
+    float bloc = h(float2(floor(q.x / 2.6 + frac(rang * 0.5)), rang));                                      // chaque bloc a sa teinte
+    float coul = n(float2(q.x * 1.4, p.z * 0.07));                                                         // coulures noires sous les rebords
+    float3 c = lerp(float3(0.02, 0.019, 0.019), float3(0.085, 0.076, 0.066), taches * 0.7 + bloc * 0.3);      // gres gris-brun
+    c *= lerp(0.5, 1.0, smoothstep(0.3, 0.62, coul)) * (1.0 - 0.5 * max(assise, joint) * vert);
+    c = lerp(c, float3(0.7, 0.78, 0.86), 0.1 * smoothstep(0.55, 0.9, n(q * 2.3)) * vert);                 // voile de givre
+    c = lerp(c, float3(0.8, 0.86, 0.93), vert * smoothstep(0.38, 0.5, frac(p.z / 1.2) - 0.5 + 0.08 * n(q * 3.0)) * 0.3); // givre accroche aux rebords d'assise
     float neige = smoothstep(0.55, 0.8, N.z + (n(p.xy * 0.8) - 0.5) * 0.3);
     return lerp(c, float3(0.82, 0.87, 0.94), neige);
   }
@@ -163,9 +171,9 @@ struct MV {
     float3 p = WP * 0.01;
     float2 q = float2(dot(p.xy, float2(-N.y, N.x)), p.z) / 0.36;
     float2 c = floor(q); float2 f = frac(q); float k = h(c);
-    float3 col = k < 0.36 ? float3(0.02, 0.09, 0.75) : (k < 0.6 ? float3(0.7, 0.02, 0.04) : (k < 0.8 ? float3(0.9, 0.5, 0.05) : (k < 0.92 ? float3(0.04, 0.45, 0.12) : float3(0.85, 0.85, 0.7))));
-    float plomb = smoothstep(0.0, 0.1, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
-    return lerp(col, float3(0.5, 0.45, 0.3), 0.18) * plomb * (1.0 + 2.2 * h(c + 7.3));
+    float3 col = k < 0.4 ? float3(0.008, 0.04, 0.5) : (k < 0.66 ? float3(0.45, 0.004, 0.012) : (k < 0.86 ? float3(0.7, 0.3, 0.015) : (k < 0.94 ? float3(0.02, 0.25, 0.07) : float3(0.6, 0.55, 0.4))));
+    float plomb = smoothstep(0.03, 0.14, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
+    return col * plomb * (0.9 + 1.7 * h(c + 7.3));
   }
 };
 MV m; return m.calc(WP, N);

@@ -124,6 +124,23 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 	UMaterialInterface* Mat = FPackageName::DoesPackageExist(Propre) ? LoadObject<UMaterialInterface>(nullptr, *(Propre + TEXT(".M_MzSol_") + Id)) : nullptr;
 	if (!Mat) Mat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzSol.M_MzSol"));
 	if (!Mat) Mat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_ColorOnly.VertexColorViewMode_ColorOnly"));
+	if (Id == TEXT("MAR"))
+	{
+		// Epaulement rocheux au sommet du pic : l'aiguille est remplacee par un replat creuse, la ou la cloche du titan s'est fichee
+		int32 pMax = 0; for (int32 p = 1; p < N * N; p++) if (H[4][p] > H[4][pMax]) pMax = p;
+		const int32 im = pMax % N, jm = pMax / N, Ry = FMath::CeilToInt(190.f / Pas); Sommet = FVector2D(X0 + im * Pas, Z0 + jm * Pas);
+		for (int32 k = 0; k < 5; k++)
+		{
+			const float Hp = H[k][pMax] - 30.f, B0 = FMath::Max(Bord[pMax], 0.05f);
+			for (int32 j = FMath::Max(0, jm - Ry); j <= FMath::Min(N - 1, jm + Ry); j++) for (int32 i = FMath::Max(0, im - Ry); i <= FMath::Min(N - 1, im + Ry); i++)
+			{
+				const int32 p = j * N + i; const float dd = FVector2D((i - im) * Pas, (j - jm) * Pas).Size();
+				const float Bosse = 1.6f * FMath::Sin(i * 0.9f) * FMath::Cos(j * 1.1f) + 0.9f * FMath::Sin(i * 2.3f + j * 1.7f);
+				const float Cible = (dd < 30.f ? Hp + Bosse - 3.f * FMath::Square(1.f - dd / 30.f) : Hp + Bosse - (dd - 30.f) * 2.4f) * FMath::Min(1.f, Bord[p] / B0);
+				H[k][p] = dd < 30.f ? Cible : FMath::Max(H[k][p], Cible);
+			}
+		}
+	}
 	Reconstruire(true);
 	if (Mat) Sol->SetMaterial(0, Mat);
 	if (Id == TEXT("MAR")) { Habiller(); Reconstruire(false); }
@@ -213,8 +230,8 @@ void AMzZone::Reconstruire(bool bPremier)
 	else Sol->UpdateMeshSection(0, Pos, Nor, UV, Col, Tan);
 	for (int32 e = 0; e < Etals.Num(); e++)
 	{
-		Etals[e]->SetWorldLocation(FVector(EtalsXY[e].X * 100.f, EtalsXY[e].Y * 100.f, (Hauteur(EtalsXY[e].X, EtalsXY[e].Y) + EtalsDz[e]) * 100.f));
-		Etals[e]->SetVisibility(EtalsToujours[e] || Niveau > -3.f, true);
+		Etals[e]->SetWorldLocation(FVector(EtalsXY[e].X * 100.f, EtalsXY[e].Y * 100.f, (Hauteur(EtalsXY[e].X, EtalsXY[e].Y) + EtalsDz[e] + (EtalsToujours[e] ? 0.f : -1.4f * FMath::Clamp((-2.f - Niveau) / 2.f, 0.f, 1.f))) * 100.f)); // aux niveaux bas les etals sont a demi pris dans la glace
+		
 	}
 	NiveauConstruit = Niveau;
 }
@@ -288,14 +305,13 @@ void AMzZone::Habiller()
 	}
 	// Cloche titanesque tombee au sommet du pic, de guingois, a demi enfoncee : elle suit la hauteur du sommet
 	{
-		int32 pMax = 0; for (int32 p = 1; p < N * N; p++) if (H[4][p] > H[4][pMax]) pMax = p;
-		Sommet = FVector2D(X0 + (pMax % N) * Pas, Z0 + (pMax / N) * Pas);
 		UProceduralMeshComponent* Cl = NewObject<UProceduralMeshComponent>(this); Cl->SetupAttachment(RootComponent); Cl->RegisterComponent();
 		Cl->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		MzConstruireCloche(Cl, 60.f);
 		if (UMaterialInterface* Br = Matiere(TEXT("M_MzBronze"))) Cl->SetMaterial(0, Br); else if (Pierre) Cl->SetMaterial(0, Pierre);
 		if (UMaterialInterface* Gi = Matiere(TEXT("M_MzGivre"))) Cl->SetMaterial(1, Gi);
-		Etals.Add(Cl); EtalsXY.Add(Sommet); EtalsDz.Add(-13.f); EtalsToujours.Add(1);
+		if (Pierre) Cl->SetMaterial(2, Pierre);
+		Etals.Add(Cl); EtalsXY.Add(Sommet); EtalsDz.Add(-4.f); EtalsToujours.Add(1);
 	}	// Etals de la foire : en eventail sur le parvis devant la facade, poses sur la glace du niveau courant
 	for (int32 e = 0; e < 12; e++)
 	{
@@ -312,5 +328,25 @@ void AMzZone::Habiller()
 		Piece(G, Cyl, Toile, FVector(2.7f, 0.6f, 0.55f), FVector(0.8f, 0.8f, 1.1f));
 		Piece(G, Cube, Matiere(TEXT("M_MzGivre")), FVector(0.6f, -1.5f, 0.45f), FVector(0.9f, 0.9f, 0.9f), FRotator(0, 30, 0));
 		Etals.Add(G); EtalsXY.Add(P); EtalsDz.Add(0.f); EtalsToujours.Add(0);
+	}
+	// Chemin de lanternes de corne vers le parvis, avec des traces de pas : visibles a tous les niveaux, elles percent la brume a -7
+	for (int32 e = 0; e < 12; e++)
+	{
+		const float Ray = 58.f + e * 9.f, Lat = (e % 2) ? 3.5f : -3.5f, a = FMath::DegreesToRadians(AzFacade);
+		const FVector2D P = Ce + FVector2D(FMath::Cos(a), FMath::Sin(a)) * Ray + FVector2D(-FMath::Sin(a), FMath::Cos(a)) * Lat;
+		USceneComponent* G = Groupe(FVector(P.X, P.Y, 0), AzFacade + 90.f);
+		Piece(G, Cube, Pierre, FVector(0, 0, 1.7f), FVector(0.14f, 0.14f, 3.4f));
+		Piece(G, Cube, Pierre, FVector(Lat > 0 ? -0.35f : 0.35f, 0, 3.3f), FVector(0.8f, 0.08f, 0.08f));
+		Piece(G, Boule, Lanterne, FVector(Lat > 0 ? -0.7f : 0.7f, 0, 2.9f), FVector(0.6f));
+		Etals.Add(G); EtalsXY.Add(P); EtalsDz.Add(0.f); EtalsToujours.Add(1);
+	}
+	// traces de pas le long du chemin : chacune suit le sol pour rester posee sur la pente
+	for (int32 t = 0; t < 110; t++)
+	{
+		const float Ray = 56.f + t * 1.0f, a = FMath::DegreesToRadians(AzFacade), Lat = ((t % 2) ? 0.28f : -0.28f) + 0.5f * FMath::Sin(t * 0.21f);
+		const FVector2D P = Ce + FVector2D(FMath::Cos(a), FMath::Sin(a)) * Ray + FVector2D(-FMath::Sin(a), FMath::Cos(a)) * Lat;
+		USceneComponent* G = Groupe(FVector(P.X, P.Y, 0), AzFacade);
+		Piece(G, Cube, Pierre, FVector(0, 0, -0.03f), FVector(0.34f, 0.15f, 0.08f));
+		Etals.Add(G); EtalsXY.Add(P); EtalsDz.Add(0.f); EtalsToujours.Add(1);
 	}
 }

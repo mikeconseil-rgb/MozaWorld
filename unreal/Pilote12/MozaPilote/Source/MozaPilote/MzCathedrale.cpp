@@ -265,14 +265,26 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM)
 	B.Tr = FTransform::Identity;
 	// --- fleche de la croisee
 	B.Tourelle(FVector(15, 0, 40), 1.9f, 12.f, 22.f);
+	// lueur au pied de chaque fleche : on la voit a travers la dentelle, seule lumiere a -7
+	B.Tr = FTransform::Identity; B.Cur = 2; for (int32 c = -1; c <= 1; c += 2) B.Tronc(8, FVector(-41.5f, c * 13.5f, 70.f), 0.9f, 73.5f, 0.3f, 0.f);
 	for (int32 s = 0; s < 3; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), false);
+}
+
+// normales lissees : moyenne des faces voisines qui font moins de ~37 degres entre elles (les aretes vives restent vives)
+static void MzLisser(FSec& s, float CosSeuil)
+{
+	TMap<FIntVector, TArray<int32>> G;
+	for (int32 i = 0; i < s.P.Num(); i++) G.FindOrAdd(FIntVector((int32)FMath::RoundToInt(s.P[i].X), (int32)FMath::RoundToInt(s.P[i].Y), (int32)FMath::RoundToInt(s.P[i].Z))).Add(i);
+	TArray<FVector> Nv = s.N;
+	for (const auto& kv : G) for (int32 i : kv.Value) { FVector n = FVector::ZeroVector; for (int32 j : kv.Value) if (FVector::DotProduct(s.N[i], s.N[j]) > CosSeuil) n += s.N[j]; Nv[i] = n.GetSafeNormal(); }
+	s.N = Nv;
 }
 
 void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur)
 {
-	FBat B; const float E = Hauteur; const int32 NS = 72;
+	FBat B; const float E = Hauteur; const int32 NS = 128;
 	// de guingois : inclinee, la levre enfouie d'un cote
-	B.Tr = FTransform(FRotator(24, 35, 9), FVector(0, 0, 0));
+	B.Tr = FTransform(FRotator(40, 80, 6), FVector(0, 0, 0));
 	// profil exterieur (rayon, hauteur) : pince, robe evasee, epaule, cerveau ; puis profil interieur (epaisseur du bronze)
 	const FVector2D Ext[] = { {0.50f, 0.0f}, {0.56f, 0.012f}, {0.565f, 0.04f}, {0.52f, 0.09f}, {0.45f, 0.17f}, {0.395f, 0.28f}, {0.35f, 0.42f}, {0.32f, 0.58f}, {0.305f, 0.72f}, {0.30f, 0.80f}, {0.28f, 0.86f}, {0.22f, 0.915f}, {0.12f, 0.955f}, {0.0f, 0.97f} };
 	const FVector2D Int[] = { {0.50f, 0.0f}, {0.47f, 0.05f}, {0.41f, 0.15f}, {0.35f, 0.28f}, {0.31f, 0.42f}, {0.28f, 0.58f}, {0.265f, 0.72f}, {0.24f, 0.82f}, {0.14f, 0.89f}, {0.0f, 0.905f} };
@@ -321,5 +333,23 @@ void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur)
 		const float Lg = FMath::Min(L.Z * 0.75f, (0.05f + 0.09f * FMath::Abs(FMath::Sin(k * 2.3f))) * E);
 		B.Tronc(5, L, 0.012f * E + 0.004f * E * FMath::Abs(FMath::Sin(k * 1.3f)), L.Z - Lg, 0, k * 17.f);
 	}
-	for (int32 s = 0; s < 2; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), false);
+	// point d'impact : bourrelet de glace et eboulis autour de la levre enfoncee (dans ce repere le sol est a z = Sol)
+	const float Sol = 4.f; FRandomStream Rs(7);
+	for (int32 k = 0; k < NS; k += 2)
+	{
+		const FVector L = Incl.TransformPosition(Pt(FVector2D(0.585f, 0.0f), k, 0));
+		if (L.Z > Sol + 5.f) continue;
+		const FVector Rd = FVector(L.X, L.Y, 0).GetSafeNormal();
+		B.Cur = 1; const float r = Rs.FRandRange(3.5f, 7.f);
+		B.Tronc(6, FVector(L.X, L.Y, Sol - 2.f) + Rd * Rs.FRandRange(1.f, 5.f), r, Sol + Rs.FRandRange(1.5f, 5.f), r * 0.35f, Rs.FRandRange(0.f, 60.f));
+		B.Cur = 2;
+		for (int32 b = 0; b < 2; b++)
+		{
+			const FVector C = FVector(L.X, L.Y, Sol + Rs.FRandRange(-0.5f, 1.2f)) + Rd * Rs.FRandRange(5.f, 20.f) + FVector(Rs.FRandRange(-3.f, 3.f), Rs.FRandRange(-3.f, 3.f), 0);
+			const FRotator Ro(Rs.FRandRange(0.f, 90.f), Rs.FRandRange(0.f, 360.f), Rs.FRandRange(0.f, 90.f)); const float t = Rs.FRandRange(1.f, 3.6f);
+			B.BoxV(C, Ro.RotateVector(FVector(t, 0, 0)), Ro.RotateVector(FVector(0, t * 0.7f, 0)), Ro.RotateVector(FVector(0, 0, t * 0.55f)));
+		}
+	}
+	MzLisser(B.S[0], 0.8f);
+	for (int32 s = 0; s < 3; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), false);
 }
