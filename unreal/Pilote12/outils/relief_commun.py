@@ -55,3 +55,37 @@ def ombrage(H, C, pas, az=315, el=35):
     gz, gx = np.gradient(H, pas); nrm = np.dstack([-gx, -gz, np.ones_like(H)]); nrm /= np.linalg.norm(nrm, axis=2, keepdims=True)
     a, e = np.radians(az), np.radians(el); L = np.array([np.sin(a) * np.cos(e), -np.cos(a) * np.cos(e), np.sin(e)])
     return np.clip(C * (0.35 + 0.9 * np.clip(nrm @ L, 0, 1))[..., None], 0, 1)
+
+# --- aides des générateurs des onze zones (relief_<ID>.py)
+def axe(X, Z, cx, cz, ang):
+    """Coordonnées locales tournées : s le long de l'axe d'angle `ang` (radians), t en travers."""
+    c, s_ = np.cos(ang), np.sin(ang); dx, dz = X - cx, Z - cz
+    return dx * c + dz * s_, -dx * s_ + dz * c
+
+def pente(H, pas):
+    gz, gx = np.gradient(H, pas); return np.hypot(gx, gz)
+
+def coul(*v): return np.array(v, float)
+def peindre(C, c, k):
+    """Mélange la couleur c (3,) ou (n,n,3) dans C avec le poids k (n,n)."""
+    return melange(C, c, np.clip(k, 0, 1)[..., None])
+def uni(X, c): return np.broadcast_to(np.array(c, float), X.shape + (3,)).copy()
+
+def marches(H, h, arete=.25):
+    """Quantifie H en gradins de hauteur h, avec une contremarche douce de largeur relative `arete`."""
+    q = H / h; f = q - np.floor(q)
+    return (np.floor(q) + lisse(1 - arete, 1, f)) * h
+
+def finir(idz, d, z, lv, H, C, D, pas, rampe=55.0):
+    """Raccord à 0 au bord (rampe de 55 m), bornes, écriture des PNG ; renvoie l'aperçu ombré."""
+    anneau = (D > rampe) & (D < 2.2 * rampe)
+    if anneau.any(): H = H - min(max(.8 * float(np.median(H[anneau])), 0), float(H.min()) + 60)   # pas de socle : le sol revient vers 0 avant la rampe
+    H = H * lisse(0, rampe, D); H = np.where(D < 0, 0, H)
+    H = np.clip(H, d['h_min_m'] + 1, d['h_max_m'] - 1)
+    C = np.clip(melange((C @ np.array([.3, .59, .11]))[..., None], C, .85), 0, 1)   # palette naturelle : 15 % moins saturee
+    ecrire(idz, d, z, lv, H, C)
+    print(idz, lv, 'h', round(float(H.min()), 1), round(float(H.max()), 1), 'teinte', np.round(C.reshape(-1, 3).mean(0), 2))
+    return ombrage(H, C, pas)
+
+def apercu(idz, apercus, chemin=None):
+    Image.fromarray((np.hstack(apercus) * 255).astype(np.uint8)).save(chemin or os.path.join(ICI, '..', 'apercus', 'relief_%s.png' % idz))
