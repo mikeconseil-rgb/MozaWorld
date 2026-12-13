@@ -293,9 +293,21 @@ void ALzPlateau::Lumieres(const FLzPartie& P)
 			Contour(V, I, N, C, P.T[Ci.I], .9f, Sommets[Ci.I] * .45f + 4.f, 12.f, Col, .9f);
 		}
 	}
+	for (int32 a : P.AntresADevelopper())
+	{
+		const float Z0 = Sommets[a] + FMath::Clamp(P.T[a].R * .55f, 60.f, 170.f) * 1.35f * 2.4f;
+		for (int32 k = 0; k < 3; k++)
+		{
+			// chevron « monter de niveau », posé à plat et tourné vers le haut de l'écran (axe X du monde)
+			const FVector C0 = Monde(P.T[a].C, Z0 + k * 22.f) + FVector(k * 26.f, 0, 0);
+			Ruban(V, I, N, C, C0 + FVector(-18, -30, 0), C0 + FVector(12, 0, 0), 10.f, FLinearColor(.55f, 1.f, .6f), .9f - k * .2f);
+			Ruban(V, I, N, C, C0 + FVector(12, 0, 0), C0 + FVector(-18, 30, 0), 10.f, FLinearColor(.55f, 1.f, .6f), .9f - k * .2f);
+		}
+	}
 	if (P.T.IsValidIndex(Survol) && Survol != P.Sel) Contour(V, I, N, C, P.T[Survol], .97f, 3.f, 6.f, FLinearColor(1.f, .92f, .75f), .35f);
 	if (P.T.IsValidIndex(P.Sel)) Contour(V, I, N, C, P.T[P.Sel], 1.0f, Sommets[P.Sel] * .5f + 6.f, 14.f, FLinearColor(1.f, .85f, .5f), 1.f);
-	// nos Antres sans ordre : un double anneau ambré qui clignote (Tick) au-dessus de la tuile
+	// nos Antres sans ordre : un double anneau ambré qui clignote (Tick) au-dessus de la tuile ;
+	// nos Antres au niveau 0 (à développer) : trois chevrons vert pâle, fixes, qui montent au-dessus du fanal
 	{
 		TArray<FVector> V2, N2; TArray<int32> I2; TArray<FColor> C2;
 		for (int32 a : P.AntresAuRepos())
@@ -472,6 +484,15 @@ void ALzPlateau::Tick(float Dt)
 			Piece(1, FVector(0, 0, 58), FVector(20, 20, 64), FRotator(0, 0, Bal));
 			for (int32 c = -1; c <= 1; c += 2) Piece(1, FVector(0, c * 20, 70), FVector(7, 7, 34), FRotator(0, 0, c * 55.f + Bal));
 			Piece(3, FVector(0, 0, 98), FVector(42, 42, 30)); Piece(3, FVector(4, 18, 88), FVector(24, 24, 20)); Piece(3, FVector(-4, -18, 90), FVector(24, 24, 20));
+			break;
+		}
+		case ELzGenre::Hobbit: // hobbit (zones au niveau 0) : petit, cheveux bouclés, grands pieds, cape
+		{
+			const float Pas = FMath::Abs(FMath::Sin(ph * 1.3f)) * 6.f * Marche;
+			for (int32 c = -1; c <= 1; c += 2) { Piece(1, FVector(0, c * 5, 7 + (c > 0 ? Pas : 0)), FVector(6, 6, 12)); Piece(0, FVector(4, c * 5, 1.5f + (c > 0 ? Pas : 0)), FVector(14, 8, 4)); }
+			Piece(2, FVector(-2, 0, 22), FVector(22, 22, 22));
+			Piece(3, FVector(1, 0, 38), FVector(14, 14, 14));
+			for (int32 k2 = 0; k2 < 5; k2++) { const float a = k2 * 1.26f; Piece(3, FVector(-1 + FMath::Cos(a) * 5, FMath::Sin(a) * 5, 44), FVector(7, 7, 7)); }
 			break;
 		}
 		default:               // polype volant (l'Ombre, zones ternes) : une cloche qui flotte et des tentacules qui ondulent

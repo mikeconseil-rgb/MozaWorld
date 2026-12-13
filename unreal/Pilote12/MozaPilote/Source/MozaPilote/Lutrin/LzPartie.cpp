@@ -80,6 +80,17 @@ void FLzPartie::Commencer(const FString& Fac, int32 NbRivaux, int32 DureeTours, 
 	for (int32 i = Autres.Num() - 1; i > 0; i--) Autres.Swap(i, H.RandRange(0, i));
 	Joueurs.Reset(); Joueurs.Add({ Fac, false });
 	for (int32 k = 0; k < FMath::Min(NbRivaux, Autres.Num()); k++) Joueurs.Add({ Autres[k], true });
+	{
+		// distance en cases depuis les fleurs des royaumes en jeu ; l'Ombre trop proche se dissipe
+		TArray<int32> D; D.Init(MAX_int32, T.Num()); TArray<int32> F;
+		for (int32 i = 0; i < T.Num(); i++) if (!T[i].bMort && T[i].Roy >= 0 && T[i].Roy < Joueurs.Num()) { D[i] = 0; F.Add(i); }
+		for (int32 d = 1; d < OmbreDistance && F.Num(); d++)
+		{
+			TArray<int32> Nx; for (int32 u : F) for (int32 w : T[u].V) if (D[w] == MAX_int32) { D[w] = d; Nx.Add(w); }
+			F = MoveTemp(Nx);
+		}
+		for (int32 i = 0; i < T.Num(); i++) if (T[i].bMort && D[i] < OmbreDistance) T[i].bMort = false;
+	}
 	Own.SetNum(T.Num()); Niv.SetNum(T.Num());
 	for (int32 i = 0; i < T.Num(); i++)
 	{
@@ -116,16 +127,29 @@ bool FLzPartie::Visable(int32 i, int32 n) const
 	for (int32 v : T[i].V) if (Own[v] == n) return true;
 	return false;
 }
+/* 13 déc. (utilisateur) : la Citadelle « prend un rôle de commandement » : « un bonus à la faction de la Citadelle », « bonus 1 et 2 ».
+   Chaque Citadelle tenue donne, à la faction de sa zone : +1 de force à vos bêtes de cette faction, et +1 de défense à vos tuiles
+   de cette faction (un rival doit apporter 1 de force de plus pour les prendre). Plusieurs Citadelles s'additionnent. */
+int32 FLzPartie::BonusCitadelle(int32 n, const FString& Fac) const
+{
+	if (n < 0 || Fac == TEXT("Neutre") || Fac == TEXT("Ombre")) return 0;
+	int32 b = 0; for (int32 i = 0; i < T.Num(); i++) if (Own[i] == n && T[i].Type == TEXT("CIT") && FacZone(i) == Fac) b++;
+	return b;
+}
 int32 FLzPartie::BesoinDe(int32 i, int32 n) const
 {
 	int32 m = 0; for (int32 v : T[i].V) if (Own[v] == n && T[v].Type == TEXT("MAR")) m++;
-	return FMath::Max(1, ForceTuile(i) - m);
+	const int32 Def = (Own[i] >= 0 && Own[i] != n) ? BonusCitadelle(Own[i], FacZone(i)) : 0;
+	return FMath::Max(1, ForceTuile(i) - m) + Def;
 }
 int32 FLzPartie::ForceBete(int32 a, int32 d) const
 {
-	if (d < 0) return FMath::DivideAndRoundUp(ForceTuile(a), 2);
+	// 13 déc. (« ce Hobbit est très faible ») : force 1, et un Donjon ne lui ajoute que 1 (provisoire)
+	if (Niv[a] == 0) return d < 0 ? 1 : 2;
+	const int32 Cit = BonusCitadelle(Own[a], FacZone(a));
+	if (d < 0) return FMath::DivideAndRoundUp(ForceTuile(a), 2) + Cit;
 	const int32* S = Stock.Find(d);
-	return ForceTuile(a) + ForceTuile(d) + FMath::Min(BONUS_PRIS, S ? *S : 0);
+	return ForceTuile(a) + ForceTuile(d) + FMath::Min(BONUS_PRIS, S ? *S : 0) + Cit;
 }
 int32 FLzPartie::ForceDon(int32 d, int32 n) const
 {
@@ -194,10 +218,18 @@ TArray<int32> FLzPartie::AntresAuRepos() const
 	TArray<int32> L; if (!Joueurs.Num() || bFini) return L; const int32 n = Humain();
 	for (int32 i = 0; i < T.Num(); i++)
 	{
-		if (Own[i] != n || T[i].Type != TEXT("ANT") || Niv[i] == 0) continue;   // une Antre au niveau 0 ne produit rien : rien à signaler
+		if (Own[i] != n || T[i].Type != TEXT("ANT") || Niv[i] == 0) continue;   // au niveau 0 : à développer, pas « au repos »
 		const int32* v = Liens[n].Find(i);
 		if (!v || !LienOk(i, *v, n) || !Relie(i, *v, n)) L.Add(i);
 	}
+	return L;
+}
+
+/* 13 déc. (« on préfère les laisser là à rien faire. Donc signaler une Antre à développer ») : nos Antres au niveau 0 */
+TArray<int32> FLzPartie::AntresADevelopper() const
+{
+	TArray<int32> L; if (!Joueurs.Num() || bFini) return L; const int32 n = Humain();
+	for (int32 i = 0; i < T.Num(); i++) if (Own[i] == n && T[i].Type == TEXT("ANT") && Niv[i] == 0) L.Add(i);
 	return L;
 }
 
@@ -289,6 +321,7 @@ void FLzPartie::LiensAuto(int32 n, bool bTous)
 		const FString& ty = T[i].Type; const int32* Cur = L.Find(i);
 		if (!bTous && Cur && LienOk(i, *Cur, n) && Relie(i, *Cur, n)) continue;
 		if (ty == TEXT("RES")) { const int32 v = Proche(i, [this](int32 u) { return T[u].Type == TEXT("ANT") || T[u].Type == TEXT("DON"); }); if (v >= 0) L.Add(i, v); }
+		else if (ty == TEXT("ANT") && Niv[i] == 0 && n == Humain()) continue;   // nos Hobbits restent à l'Antre, sauf ordre du joueur
 		else if (ty == TEXT("ANT"))
 		{
 			const int32 v = Proche(i, [this](int32 u) { return T[u].Type == TEXT("DON"); });
@@ -296,6 +329,12 @@ void FLzPartie::LiensAuto(int32 n, bool bTous)
 		}
 		else if (ty == TEXT("DON")) { const int32 c = MeilleureCible(i, n); if (c >= 0) L.Add(i, c); else L.Remove(i); }
 	}
+}
+int32 FLzPartie::MeilleureVoisine(int32 De, int32 n) const
+{
+	int32 b = -1, bs = 1 << 30;
+	for (int32 v : T[De].V) if (Visable(v, n) && BesoinDe(v, n) < bs) { bs = BesoinDe(v, n); b = v; }
+	return b;
 }
 int32 FLzPartie::MeilleureCible(int32 De, int32 n) const
 {
@@ -325,12 +364,15 @@ void FLzPartie::Resoudre(int32 n)
 	for (const auto& Kv : L)
 	{
 		const int32 a = Kv.Key, v = Kv.Value; int32* S = Stock.Find(a);
-		if (T[a].Type != TEXT("ANT") || Niv[a] == 0 || !S || *S < COUT_BETE) continue;   // une Antre au niveau 0 ne fait naître aucune bête
+		if (T[a].Type != TEXT("ANT") || !S || *S < COUT_BETE) continue;
 		TArray<int32> Ch; if (!Chemin(a, v, n, Ch)) continue;
+		if (Niv[a] == 0 && !(Own[v] == n && T[v].Type == TEXT("DON"))) continue;   // 13 déc. : le Hobbit doit se rendre dans un Donjon
 		*S -= COUT_BETE; const bool bDirect = T[v].Type != TEXT("DON");
 		FLzBete B; B.Id = ++IdBete; B.N = n; B.Pos = a; B.Ch = Ch; B.Vers = v;
-		{ const FString Fz = FacZone(a); B.Genre = ELzGenre::Polype; // l'Ombre : aucune Antre ne l'engendre encore for (int32 r = 0; r < 6; r++) if (Fz == Lz::ROUE[r]) B.Genre = (ELzGenre)r; }
+		// zone 0 : un Hobbit ; le polype reste à l'Ombre
+		{ const FString Fz = FacZone(a); B.Genre = Niv[a] == 0 ? ELzGenre::Hobbit : ELzGenre::Polype; for (int32 r = 0; r < 6; r++) if (Fz == Lz::ROUE[r]) B.Genre = (ELzGenre)r; }
 		B.Force = bDirect ? FMath::DivideAndRoundUp(ForceTuile(a), 2) : ForceTuile(a);
+		if (Niv[a] == 0) B.Force = 1;
 		Betes.Add(B);
 	}
 	// Que l'Omnimessie guide chaque bête d'une tuile à l'autre ; celles qui tombent retournent au scrapcode.
@@ -344,7 +386,7 @@ void FLzPartie::Resoudre(int32 n)
 		b.Ch.RemoveAt(0); b.Pos = nx;
 		if (!b.Ch.Num())
 		{
-			if (nx == b.Vers && Visable(nx, n)) { if (b.Force >= BesoinDe(nx, n)) { if (Own[nx] >= 0) Stock.Remove(nx); Capturer(nx, n); } b.bMort = true; }
+			if (nx == b.Vers && Visable(nx, n)) { if (b.Force + ((int32)b.Genre < 6 ? BonusCitadelle(n, Lz::ROUE[(int32)b.Genre]) : 0) >= BesoinDe(nx, n)) { if (Own[nx] >= 0) Stock.Remove(nx); Capturer(nx, n); } b.bMort = true; }
 			else if (Own[nx] == n && T[nx].Type == TEXT("DON")) Armer(b);
 			else if (Own[nx] != n) b.bMort = true;
 			return false;
@@ -368,6 +410,7 @@ bool FLzPartie::Rediriger(FLzBete& B)
 void FLzPartie::Armer(FLzBete& B)
 {
 	const int32 i = B.Pos, n = B.N;
+	if (!B.bArme && B.Genre == ELzGenre::Hobbit) { B.Force = 2; B.bArme = true; Armements.Add(TPair<int32, int32>(i, n)); }
 	if (!B.bArme) { int32& S = Stock.FindOrAdd(i); const int32 p = FMath::Min(BONUS_PRIS, S); S -= p; B.Force += ForceTuile(i) + p; B.bArme = true; Armements.Add(TPair<int32, int32>(i, n)); }
 	if (const int32* v = Liens[n].Find(i)) if (Visable(*v, n)) { TArray<int32> Ch; if (Chemin(i, *v, n, Ch)) { B.Ch = Ch; B.Vers = *v; } }
 }

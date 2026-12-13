@@ -30,9 +30,9 @@ struct FLzArete { int32 A, B; FVector2D P1, P2; };
 struct FLzJoueur { FString K; bool bIA = true; };
 /* 13 déc. (« crée-nous pour l'instant 3 types de créatures », puis « donc créatures : phénix, ours polaire, crabe géant, Ents,
    ogre, fée, un polype volant ») : une créature par faction, visuel seulement. Le type vient de la faction de la zone de l'Antre
-   à la naissance (pôle + ou − selon le signe du niveau). Une zone au niveau 0 ne produit rien (« une zone zéro ne produit rien ») :
-   ni bête, ni ressource. Le polype volant est la créature de l'Ombre. */
-enum class ELzGenre : uint8 { Phenix, Ogre, Fee, Ours, Crabe, Ent, Polype };   // ordre de la roue : Feu, Pierre, Vent, Glace, Eau, Sève, puis l'Ombre
+   à la naissance (pôle + ou − selon le signe du niveau). Une zone au niveau 0 ne produit rien (« une zone zéro ne produit rien »),
+   sauf son Antre qui fait naître un Hobbit (« Un Hobbit », juste après), petit et faible. Le polype volant est la créature de l'Ombre. */
+enum class ELzGenre : uint8 { Phenix, Ogre, Fee, Ours, Crabe, Ent, Polype, Hobbit };   // ordre de la roue : Feu, Pierre, Vent, Glace, Eau, Sève, puis l'Ombre
 struct FLzBete { ELzGenre Genre = ELzGenre::Polype; int32 Id = 0, N = 0, Pos = 0, Vers = 0, Force = 1; TArray<int32> Ch; bool bArme = false, bNe = true, bMort = false; };
 struct FLzAction { FString Id, Titre, Sous; };
 struct FLzCible { int32 I; FString Texte; bool bBon; };
@@ -54,6 +54,9 @@ public:
 	// 13 déc. (« j'aime les voir se déplacer d'une case par tour, bien que je veuille pouvoir augmenter ou diminuer ce nombre
 	// avec des règles de gameplay ») : cases parcourues par une bête à chaque fin de tour. 1 pour l'instant ; réglable (-LzPas=).
 	int32 PasParTour = 1;
+	// 13 déc. (« les zones d'ombre devraient être à X cases des royaumes au départ ») : au départ, une zone d'Ombre plus proche
+	// que X cases d'une fleur de départ redevient une zone libre. 3 pour l'instant ; réglable (-LzOmbre=).
+	int32 OmbreDistance = 3;
 	bool bFini = true;
 	// choix en cours (liste d'actions) : "" , "soutiens" (de LienDe vers une tuile) ou "sources" (vers Vers, depuis une de nos tuiles)
 	int32 Sel = -1; FString Mode; int32 LienDe = -1, VersSel = -1; FString Refus;
@@ -72,6 +75,7 @@ public:
 	bool Visable(int32 i, int32 n) const;
 	int32 ForceTuile(int32 i) const { return 1 + FMath::Abs(Niv.IsValidIndex(i) ? Niv[i] : 0); }
 	int32 BesoinDe(int32 i, int32 n) const;
+	int32 BonusCitadelle(int32 n, const FString& Fac) const;   // nombre de Citadelles de n dont la zone est de la faction Fac
 	int32 ForceBete(int32 a, int32 d) const;
 	int32 ForceDon(int32 d, int32 n) const;
 	bool LienOk(int32 De, int32 Vers, int32 n) const;
@@ -82,7 +86,8 @@ public:
 	TArray<FLzAction> ActionsDe(int32 i) const;
 	TArray<FLzCible> Cibles() const;
 	TArray<TArray<int32>> Synergies() const;
-	TArray<int32> AntresAuRepos() const;          // nos Antres sans ordre d'attaque (aucun lien, ou ligne coupée)       // groupes de 3 tuiles et plus : même royaume, même faction de zone, qui se touchent
+	TArray<int32> AntresAuRepos() const;
+	TArray<int32> AntresADevelopper() const;       // nos Antres au niveau 0 (Hobbits) : à faire monter de niveau          // nos Antres sans ordre d'attaque (aucun lien, ou ligne coupée)       // groupes de 3 tuiles et plus : même royaume, même faction de zone, qui se touchent
 
 	// actions
 	void Viser(int32 i) { Sel = i; }
@@ -96,6 +101,7 @@ public:
 private:
 	void LiensAuto(int32 n, bool bTous);
 	int32 MeilleureCible(int32 De, int32 n) const;
+	int32 MeilleureVoisine(int32 De, int32 n) const;   // la tuile visable la plus facile qui touche De
 	void Resoudre(int32 n);
 	bool Rediriger(FLzBete& B);
 	void Armer(FLzBete& B);

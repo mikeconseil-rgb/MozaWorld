@@ -161,7 +161,9 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 		const FString Tenue = o >= 0 ? TEXT("Tenue par ") + Lz::NomFaction(P.Joueurs[o].K) : o == -1 ? (P.Accessible(P.Sel, Hu) ? FString(TEXT("Libre, à portée de votre royaume")) : FString(TEXT("Libre, hors de portée"))) : FString(TEXT("Morte"));
 		if (o >= 0) DrawRect(Lz::Couleur(P.Joueurs[o].K), X + 20 * E, y + 5 * E, 12 * E, 12 * E);
 		Texte(Tenue, X + 40 * E, y, ENCRE, .85f); y += 30 * E;
-		Texte(FString::Printf(TEXT("Force de la tuile %d"), P.ForceTuile(P.Sel)), X + 20 * E, y, PALE, .8f); y += 40 * E;
+		Texte(FString::Printf(TEXT("Force de la tuile %d"), P.ForceTuile(P.Sel)), X + 20 * E, y, PALE, .8f);
+		if (t.Type == TEXT("CIT") && Fz != TEXT("Neutre") && !t.bMort) Texte(FString::Printf(TEXT("Commandement : %s, +1 force aux bêtes, +1 défense"), *Lz::NomFaction(Fz)), X + 20 * E, y + 22 * E, OR, .75f);
+		y += 48 * E;
 		for (int32 k = 0; k < A.Num(); k++)
 		{
 			ActionsVisibles.Add(A[k].Id);
@@ -180,6 +182,8 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 	if (M->AgeMessage < 2.5f) Texte(M->Message, Canvas->ClipX * .5f, Canvas->ClipY - 110 * E, FLinearColor(OR.R, OR.G, OR.B, FMath::Clamp(2.5f - M->AgeMessage, 0.f, 1.f)), 1.f, true);
 	const int32 Repos = P.AntresAuRepos().Num();
 	if (Repos && FMath::Fmod(GetWorld()->GetTimeSeconds(), 1.1f) < .8f) Texte(FString::Printf(TEXT("%d Antre%s sans ordre d'attaque"), Repos, Repos > 1 ? TEXT("s") : TEXT("")), 20 * E, 84 * E, FLinearColor(1.f, .65f, .2f), .9f);
+	const int32 Dev = P.AntresADevelopper().Num();
+	if (Dev) Texte(FString::Printf(TEXT("%d Antre%s à développer (niveau 0 : Hobbits)"), Dev, Dev > 1 ? TEXT("s") : TEXT("")), 20 * E, 108 * E, FLinearColor(.6f, 1.f, .65f), .9f);
 	const TCHAR* NomCarte[3] = { TEXT("Carte du monde"), TEXT("Carte de gestion"), TEXT("Vue rapprochée") };
 	Texte(NomCarte[FMath::Clamp(Carte, 0, 2)], 20 * E, 58 * E, PALE, .8f);
 }
