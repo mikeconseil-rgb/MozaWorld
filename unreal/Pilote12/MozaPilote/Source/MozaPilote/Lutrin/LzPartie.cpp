@@ -381,7 +381,6 @@ void FLzPartie::Resoudre(int32 n)
 }
 bool FLzPartie::Rediriger(FLzBete& B)
 {
-	if (B.Genre == ELzGenre::Hobbit) { const int32 c = MeilleureVoisine(B.Pos, B.N); if (c < 0) return false; B.Ch = { c }; B.Vers = c; return true; }
 	const int32 c = MeilleureCible(B.Pos, B.N); if (c < 0) return false;
 	TArray<int32> Ch; if (!Chemin(B.Pos, c, B.N, Ch) || !Ch.Num()) return false;
 	B.Ch = Ch; B.Vers = c; return true;
@@ -391,13 +390,6 @@ void FLzPartie::Armer(FLzBete& B)
 	const int32 i = B.Pos, n = B.N;
 	if (!B.bArme && B.Genre == ELzGenre::Hobbit) { B.Force = 2; B.bArme = true; Armements.Add(TPair<int32, int32>(i, n)); }
 	if (!B.bArme) { int32& S = Stock.FindOrAdd(i); const int32 p = FMath::Min(BONUS_PRIS, S); S -= p; B.Force += ForceTuile(i) + p; B.bArme = true; Armements.Add(TPair<int32, int32>(i, n)); }
-	if (B.Genre == ELzGenre::Hobbit)
-	{
-		// 13 déc. (« il ne se déplace qu'à une case de sa faction ») : armé, il n'attaque qu'une tuile qui touche son Donjon (lecture provisoire)
-		const int32* v = Liens[n].Find(i); int32 c = (v && Visable(*v, n) && T[i].V.Contains(*v)) ? *v : MeilleureVoisine(i, n);
-		if (c >= 0) { B.Ch = { c }; B.Vers = c; }
-		return;
-	}
 	if (const int32* v = Liens[n].Find(i)) if (Visable(*v, n)) { TArray<int32> Ch; if (Chemin(i, *v, n, Ch)) { B.Ch = Ch; B.Vers = *v; } }
 }
 void FLzPartie::Capturer(int32 i, int32 n) { Own[i] = n; Prises.Add(TPair<int32, int32>(i, n)); Version++; }
