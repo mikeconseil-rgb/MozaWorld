@@ -199,6 +199,15 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 				else { const float x = FMath::Max(0.f, dd - 112.f), dS = FVector2D(X0 + i * Pas - Sommet.X, Z0 + j * Pas - Sommet.Y).Size(); H[k][p] = FMath::Min(H[k][p], Fond + 0.9f * x + 0.004f * x * x + 4.f * FMath::Max(0.f, 115.f - dS)); } // le talus ne mord pas le replat de la cloche // talus en pente douce et continue, plus de mur
 			}
 		}
+		// --- Pas de mur au bord de la zone : le sol ne monte pas plus vite qu'un versant (pente 0,85) depuis la frontiere,
+		// ni ne descend plus vite (le petit mur strie du bord est venait d'un massif coupe par la rampe de 55 m)
+		for (int32 p = 0; p < N * N; p++)
+		{
+			if (Bord[p] <= 0.f) continue;
+			float DistB = 0; PlusProche(FVector2D(X0 + (p % N) * Pas, Z0 + (p / N) * Pas), DistB);
+			if (DistB > 260.f) continue;
+			for (int32 k = 0; k < 5; k++) H[k][p] = FMath::Clamp(H[k][p], -0.85f * DistB, 0.85f * DistB);
+		}
 	}
 	Reconstruire(true);
 	if (Mat) Sol->SetMaterial(0, Mat);
