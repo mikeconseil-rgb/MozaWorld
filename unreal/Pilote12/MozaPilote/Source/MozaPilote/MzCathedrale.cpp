@@ -263,6 +263,10 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM)
 		for (int32 c = -1; c <= 1; c += 2) for (int32 i = 0; i < 2; i++) B.Ogive(FVector(s * (21.f + i * 6.f), c * 5.02f, 20.5f), FVector(0, c, 0), 3.0f, 9.8f);
 	}
 	B.Tr = FTransform::Identity;
+	// --- socle de pierre sous tout l'edifice, parvis et marches devant le portail : le pied des tours ne se perd plus dans la neige
+	B.Cur = 0; B.Box(FVector(5.f, 0, -3.6f), FVector(57.f, 35.f, 4.f));
+	B.Box(FVector(-66.f, 0, -4.3f), FVector(14.f, 24.f, 4.f));                      // parvis, 0,3 m sous le socle
+	for (int32 m = 0; m < 4; m++) B.Box(FVector(-81.f - m * 1.6f, 0, -4.6f - m * 0.45f), FVector(1.f, 24.f - m * 0.8f, 4.f));   // marches qui descendent vers la foire
 	// --- fleche de la croisee
 	B.Tourelle(FVector(15, 0, 40), 1.9f, 12.f, 22.f);
 	// eclats de vitrail tombes au pied des fenetres : devant la facade et le long des bas-cotes

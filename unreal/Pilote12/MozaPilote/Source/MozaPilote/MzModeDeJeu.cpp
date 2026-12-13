@@ -90,7 +90,12 @@ void AMzModeDeJeu::ConstruireLointain()
 		}
 		Hh[j * NG + i] = H; P[j * NG + i] = FVector(Q.X * 100.f, Q.Y * 100.f, H * 100.f);
 		{ const float Ro = FMath::SmoothStep(0.22f, 0.5f, (float)Bruit(Q.X * 1.9f + 7.f, Q.Y * 1.9f) + 0.25f * FMath::SmoothStep(9000.f, 20000.f, float((Q - C0).Size()))); // affleurements de roche, plus nombreux sur les montagnes
-		  Co[j * NG + i] = FLinearColor::LerpUsingHSV(FLinearColor(0.4f, 0.44f, 0.5f), FLinearColor(0.06f, 0.06f, 0.07f), Ro).ToFColor(false); Co[j * NG + i].A = 128; } // neige grise et roche, niveau 0 (alpha)
+		  const float Dz = ZoneEn(Q.X, Q.Y) ? 0.f : 1.f; const float Rq = float((Q - C0).Size());
+		  // forets de coniferes en grandes taches sur le plateau et les collines, plus rares vers les montagnes
+		  const float Fo = Dz * FMath::SmoothStep(0.05f, 0.35f, (float)Bruit(Q.X * 0.8f + 91.f, Q.Y * 0.8f - 13.f) + 0.15f * (float)Bruit(Q.X * 3.1f, Q.Y * 3.1f)) * (1.f - FMath::SmoothStep(8000.f, 16000.f, Rq));
+		  FLinearColor K = FMath::Lerp(FLinearColor(0.5f, 0.55f, 0.62f), FLinearColor(0.035f, 0.035f, 0.04f), Ro);   // neige bleutee, roche
+		  K = FMath::Lerp(K, FLinearColor(0.022f, 0.045f, 0.03f), Fo * 0.9f);                                          // sapins
+		  Co[j * NG + i] = K.ToFColor(false); Co[j * NG + i].A = 255; } // materiau commun du sol : il lit la teinte (lineaire)
 	}
 	Nn.SetNumUninitialized(NG * NG);
 	for (int32 j = 0; j < NG; j++) for (int32 i = 0; i < NG; i++)
@@ -109,7 +114,7 @@ void AMzModeDeJeu::ConstruireLointain()
 	AActor* Hote = GetWorld()->SpawnActor<AActor>(); // le mode de jeu est un acteur cache : le terrain a son propre acteur
 	Lointain = NewObject<UProceduralMeshComponent>(Hote); Hote->SetRootComponent(Lointain); Lointain->RegisterComponent(); Lointain->SetWorldLocation(FVector::ZeroVector);
 	Lointain->CreateMeshSection(0, P, T, Nn, TArray<FVector2D>(), Co, TArray<FProcMeshTangent>(), false);
-	if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzSol_MAR.M_MzSol_MAR"))) Lointain->SetMaterial(0, M);
+	if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzSol.M_MzSol"))) Lointain->SetMaterial(0, M);
 	UE_LOG(LogTemp, Display, TEXT("MozaPilote : terrain lointain %d sommets, %d triangles, jusqu'a %.0f km"), P.Num(), T.Num() / 3, (R0 + R1) / 1000.f);
 }
 

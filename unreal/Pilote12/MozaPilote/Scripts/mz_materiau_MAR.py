@@ -59,7 +59,8 @@ struct MZ {
     float rGlace = 0.22 + 0.25 * fin;
     // roche : sombre, striee par des strates, saupoudree de neige sur les replats
     float strates = smoothstep(-0.3, 0.7, sin(z * 0.8 + fbm(p * 0.2) * 5.0));
-    float3 cRoche = lerp(dot(rD, float3(0.33, 0.34, 0.33)) * float3(0.86, 0.9, 1.0), rD, 0.25) * 0.7 * (0.8 + 0.3 * strates) * (0.85 + 0.3 * moyen);   // gris alpin    // roche Poly Haven (rock_face_03), strates en plus
+    float macro = fbm(p * 0.016) * 0.65 + fbm(p * 0.05 + 7.0) * 0.35;   // grandes plages claires et sombres sur le flanc (60 m)
+    float3 cRoche = (0.62 + 0.75 * macro) * lerp(dot(rD, float3(0.33, 0.34, 0.33)) * float3(0.86, 0.9, 1.0), rD, 0.25) * 0.7 * (0.8 + 0.3 * strates) * (0.85 + 0.3 * moyen);   // gris alpin    // roche Poly Haven (rock_face_03), strates en plus
     float poudre = smoothstep(0.78, 0.93, N.z + (fin - 0.5) * 0.25) * smoothstep(0.3, 0.6, moyen + LV * 0.2);
     cRoche = lerp(cRoche, float3(0.8, 0.86, 0.94), poudre * 0.85);
     float rRoche = lerp(0.93, 0.7, poudre);
@@ -91,6 +92,8 @@ float3 rD = float3(0.1, 0.1, 0.1), rN = 0, sD = float3(0.8, 0.8, 0.8), sN = 0;
   float3 an = pow(abs(N), 4.0); an /= (an.x + an.y + an.z);
   float2 ux = WP.yz / 520.0, uy = WP.xz / 520.0, uz = WP.xy / 520.0;
   rD = Texture2DSample(TR, TRSampler, ux).rgb * an.x + Texture2DSample(TR, TRSampler, uy).rgb * an.y + Texture2DSample(TR, TRSampler, uz).rgb * an.z;
+  float3 rD2 = Texture2DSample(TR, TRSampler, ux * 0.23 + 0.31).rgb * an.x + Texture2DSample(TR, TRSampler, uy * 0.23 + 0.17).rgb * an.y + Texture2DSample(TR, TRSampler, uz * 0.23 + 0.59).rgb * an.z;
+  rD = lerp(rD, rD2, 0.45);   // seconde echelle (22 m) : le motif de la roche ne se repete plus sur le flanc
   float2 nx = Texture2DSample(TRN, TRNSampler, ux).rg * 2 - 1, ny = Texture2DSample(TRN, TRNSampler, uy).rg * 2 - 1, nz = Texture2DSample(TRN, TRNSampler, uz).rg * 2 - 1;
   rN = float3(0, nx.x, nx.y) * an.x + float3(ny.x, 0, ny.y) * an.y + float3(nz.x, nz.y, 0) * an.z;
   sD = Texture2DSample(TS, TSSampler, WP.xy / 380.0).rgb;
