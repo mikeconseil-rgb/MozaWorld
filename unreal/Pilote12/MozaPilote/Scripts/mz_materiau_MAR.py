@@ -101,7 +101,7 @@ unreal.EditorAssetLibrary.save_asset(CHEMIN)
 unreal.log("MozaPilote : materiau %s cree" % NOM)
 
 # --- materiaux de l'habillage : pierre de la cathedrale (enneigee sur le dessus), toile des etals, lanternes
-def simple(nom, couleur, rugosite, emissif=None, code=None, prop=None, metal=None):
+def simple(nom, couleur, rugosite, emissif=None, code=None, prop=None, metal=None, param=None):
     chemin = DEST + "/" + nom
     if unreal.EditorAssetLibrary.does_asset_exist(chemin):
         unreal.EditorAssetLibrary.delete_asset(chemin)
@@ -111,11 +111,18 @@ def simple(nom, couleur, rugosite, emissif=None, code=None, prop=None, metal=Non
         n = lib.create_material_expression(m, unreal.MaterialExpressionVertexNormalWS, -900, 200)
         c = lib.create_material_expression(m, unreal.MaterialExpressionCustom, -400, 0)
         entrees = []
-        for nm in ("WP", "N"):
+        for nm in (("WP", "N", "K") if param else ("WP", "N")):
             e = unreal.CustomInput(); e.set_editor_property("input_name", nm); entrees.append(e)
         c.set_editor_property("inputs", entrees); c.set_editor_property("code", code); c.set_editor_property("output_type", T.CMOT_FLOAT3)
         lib.connect_material_expressions(w, "", c, "WP"); lib.connect_material_expressions(n, "", c, "N")
+        if param:   # parametre scalaire regle par le jeu (nom, valeur par defaut)
+            sp = lib.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -900, 400)
+            sp.set_editor_property("parameter_name", param[0]); sp.set_editor_property("default_value", param[1])
+            lib.connect_material_expressions(sp, "", c, "K")
         lib.connect_material_property(c, "", prop or P.MP_BASE_COLOR)
+        if prop:    # la couleur de base n'est pas calculee : presque noire (interieur sombre derriere les vitraux)
+            bn = lib.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 900)
+            bn.set_editor_property("constant", unreal.LinearColor(0.012, 0.011, 0.012, 1)); lib.connect_material_property(bn, "", P.MP_BASE_COLOR)
     else:
         k = lib.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 0)
         k.set_editor_property("constant", unreal.LinearColor(couleur[0], couleur[1], couleur[2], 1))
@@ -144,7 +151,15 @@ struct MP {
     float2 q = abs(N.z) > 0.7 ? p.xy : (abs(N.x) > abs(N.y) ? p.yz : p.xz);
     float taches = n(q * 0.35) * 0.6 + n(q * 1.7) * 0.4;
     float assise = smoothstep(0.0, 0.08, abs(frac(p.z / 1.2) - 0.5) - 0.42);      // joints des assises de pierre
-    float3 c = lerp(float3(0.05, 0.052, 0.06), float3(0.2, 0.19, 0.18), taches * taches) * (1.0 - 0.45 * assise * (1.0 - abs(N.z)));
+    float vert = 1.0 - abs(N.z);
+    float rang = floor(p.z / 1.2);
+    float joint = smoothstep(0.0, 0.05, abs(frac(q.x / 2.6 + 0.5 * frac(rang * 0.5) * 2.0) - 0.5) - 0.47);   // joints verticaux en quinconce
+    float bloc = h(float2(floor(q.x / 2.6 + frac(rang * 0.5)), rang));                                      // chaque bloc a sa teinte
+    float coul = n(float2(q.x * 1.4, p.z * 0.07));                                                         // coulures noires sous les rebords
+    float3 c = lerp(float3(0.038, 0.035, 0.033), float3(0.075, 0.067, 0.058), taches * 0.6 + bloc * 0.4);      // gres gris-brun
+    c *= lerp(0.5, 1.0, smoothstep(0.3, 0.62, coul)) * (1.0 - 0.5 * max(assise, joint) * vert);
+    c = lerp(c, float3(0.7, 0.78, 0.86), 0.1 * smoothstep(0.55, 0.9, n(q * 2.3)) * vert);                 // voile de givre
+    c = lerp(c, float3(0.8, 0.86, 0.93), vert * smoothstep(0.38, 0.5, frac(p.z / 1.2) - 0.5 + 0.08 * n(q * 3.0)) * 0.3); // givre accroche aux rebords d'assise
     float neige = smoothstep(0.55, 0.8, N.z + (n(p.xy * 0.8) - 0.5) * 0.3);
     return lerp(c, float3(0.82, 0.87, 0.94), neige);
   }
@@ -159,18 +174,32 @@ simple("M_MzLanterne", (0.9, 0.6, 0.2), 0.5, emissif=(14.0, 6.5, 1.6))
 VITRAIL = r"""
 struct MV {
   float h(float2 p){ float3 q = frac(float3(p.x, p.y, p.x) * 0.1031); q += dot(q, q.yzx + 33.33); return frac((q.x + q.y) * q.z); }
-  float3 calc(float3 WP, float3 N){
+  float n(float2 p){ float2 i = floor(p); float2 f = frac(p); f = f * f * (3.0 - 2.0 * f);
+    return lerp(lerp(h(i), h(i + float2(1, 0)), f.x), lerp(h(i + float2(0, 1)), h(i + float2(1, 1)), f.x), f.y); }
+  float3 calc(float3 WP, float3 N, float K){
     float3 p = WP * 0.01;
-    float2 q = float2(dot(p.xy, float2(-N.y, N.x)), p.z) / 0.36;
+    float2 u = float2(dot(p.xy, float2(-N.y, N.x)), p.z);
+    float2 q = u / 0.42;
     float2 c = floor(q); float2 f = frac(q); float k = h(c);
-    float3 col = k < 0.36 ? float3(0.02, 0.09, 0.75) : (k < 0.6 ? float3(0.7, 0.02, 0.04) : (k < 0.8 ? float3(0.9, 0.5, 0.05) : (k < 0.92 ? float3(0.04, 0.45, 0.12) : float3(0.85, 0.85, 0.7))));
-    float plomb = smoothstep(0.0, 0.1, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
-    return lerp(col, float3(0.5, 0.45, 0.3), 0.18) * plomb * (1.0 + 2.2 * h(c + 7.3));
+    float3 col = k < 0.4 ? float3(0.008, 0.04, 0.5) : (k < 0.66 ? float3(0.45, 0.004, 0.012) : (k < 0.86 ? float3(0.7, 0.3, 0.015) : (k < 0.94 ? float3(0.02, 0.25, 0.07) : float3(0.6, 0.55, 0.4))));
+    float plomb = smoothstep(0.03, 0.14, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
+    float3 verre = col * plomb * (0.9 + 1.7 * h(c + 7.3)) * lerp(1.15, 0.3, K);
+    // casse : chaque fenetre a son taux (certaines presque intactes, d'autres videes), les trous suivent un bruit large,
+    // et leur bord est dechire panneau par panneau, avec des pointes
+    float fen = h(float2(floor(u.x / 6.5), 3.0));
+    float taux = saturate(K + (fen - 0.5) * 0.8);
+    float b = n(u * 0.3) * 0.6 + n(u * 1.0) * 0.28 + n(u * 3.1) * 0.12 + 0.13 * (k - 0.5) + 0.09 * abs(frac((q.x + q.y) * 0.5) - 0.5);
+    float seuil = 0.2 + 0.55 * taux;
+    float casse = step(b, seuil);
+    float bord = smoothstep(0.07, 0.0, seuil - b);                                   // givre accroche au bord des trous
+    float arm = step(0.04, min(abs(frac(q.x / 4.0) - 0.5), abs(frac(q.y / 6.0) - 0.5))); // armature de plomb qui reste dans le vide
+    float3 vide = (float3(0.05, 0.03, 0.012) * (0.6 + 0.8 * n(u * 0.6)) + bord * float3(0.2, 0.25, 0.3)) * lerp(0.15, 1.0, arm);
+    return lerp(verre, vide, casse);
   }
 };
-MV m; return m.calc(WP, N);
+MV m; return m.calc(WP, N, K);
 """
-simple("M_MzVitrail", None, 0.3, code=VITRAIL, prop=P.MP_EMISSIVE_COLOR)
+simple("M_MzVitrail", None, 0.3, code=VITRAIL, prop=P.MP_EMISSIVE_COLOR, param=("Casse", 0.5))
 
 # --- bronze de la cloche : vert-de-gris, coulures brunes, neige sur l'epaule
 BRONZE = r"""
