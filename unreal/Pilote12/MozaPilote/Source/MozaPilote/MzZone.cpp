@@ -162,7 +162,7 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 				// impact ancien : cuvette sous la cloche, bourrelet de roche souleve autour
 				T += 3.f * FMath::Exp(-FMath::Square((dd - 48.f) / 9.f));
 				// replat d'impact horizontal sous la cloche (collier d'eboulis pose dessus), raccorde a la crete sans falaise
-				T = FMath::Lerp(Ht - 9.f, FMath::Min(T, Ht - 9.f + 4.f), FMath::SmoothStep(48.f, 78.f, dd));
+				T = FMath::Lerp(Ht - 9.f, FMath::Min(T, Ht - 9.f + 4.f), FMath::SmoothStep(56.f, 86.f, dd));
 				// pres de la frontiere de la zone le massif redescend en versant (pas de mur) ; l'ancienne aiguille est rabotee
 				float DistB = 0; PlusProche(Pm, DistB); const float Versant = 1.6f * DistB;
 				T = FMath::Min(FMath::Min(T, Versant), Ht - 7.f); // jamais de mur vers la frontiere ; le replat de la cloche reste le point culminant
@@ -172,6 +172,18 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 					H[k][p] = (dd < 60.f) ? T : FMath::Max(T, FMath::Min(H[k][p], Plafond));
 					C[k][p] = (ab < Larg + 3.f || (FMath::Sin(a * 0.13f + 2.f + 1.6f * FMath::Sin(b * 0.035f)) > 0.9f && ab > Larg + 14.f) || (dd > 58.f && dd < 74.f)) ? Neige : Roche; // neves sur l'arete, couloirs, bourrelet givre
 				}
+			}
+		}
+		// les neves et la roche sont des couleurs par point de la grille de 2,5 m : un flou leger leur donne des bords doux,
+	// que le materiau decoupe ensuite avec du bruit (plus de bords en escalier)
+		for (int32 k = 0; k < 5; k++) for (int32 pass = 0; pass < 2; pass++)
+		{
+			TArray<FColor> Src = C[k];
+			for (int32 j = 1; j + 1 < N; j++) for (int32 i = 1; i + 1 < N; i++)
+			{
+				int32 r = 0, g = 0, b = 0;
+				for (int32 dj = -1; dj <= 1; dj++) for (int32 di = -1; di <= 1; di++) { const FColor& s = Src[(j + dj) * N + i + di]; r += s.R; g += s.G; b += s.B; }
+				C[k][j * N + i] = FColor(r / 9, g / 9, b / 9, Src[j * N + i].A);
 			}
 		}
 		// --- Cirque de la cathedrale : la glace monte plus haut aux niveaux bas pour ne laisser depasser que les fleches,

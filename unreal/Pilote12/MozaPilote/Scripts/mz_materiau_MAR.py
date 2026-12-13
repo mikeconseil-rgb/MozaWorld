@@ -10,7 +10,7 @@ def importer_ph():
     if not os.path.isdir(PH_SRC): return   # les .uasset sont deja dans Content ; les sources se retelechargent (CREDITS.md)
     taches = []
     for f in sorted(os.listdir(PH_SRC)):
-        if not f.endswith(".jpg"): continue
+        if not (f.endswith(".jpg") or f.endswith(".hdr")): continue   # .hdr : ciel HDRI importe en cubemap
         t = unreal.AssetImportTask(); t.set_editor_property("filename", os.path.join(PH_SRC, f))
         t.set_editor_property("destination_path", PH); t.set_editor_property("replace_existing", True)
         t.set_editor_property("automated", True); t.set_editor_property("save", False); taches.append(t)
@@ -44,7 +44,7 @@ struct MZ {
     float bl = (VC.b - VC.r) / (VC.b + 0.02);
     float j = (moyen - 0.47) * 0.5;
     float pente = 1.0 - N.z;
-    float sombre = smoothstep(0.26, 0.10, lum + j * 0.15);
+    float sombre = smoothstep(0.24, 0.13, lum + j * 0.22 + (fin - 0.5) * 0.1);   // bord neve/roche decoupe par le bruit
     float crev = sombre * smoothstep(0.34, 0.52, bl + j * 0.3);
     float roche = max(sombre * (1.0 - crev), smoothstep(0.42, 0.66, pente + j * 0.25) * smoothstep(0.62, 0.38, lum));
     roche *= (1.0 - crev);
@@ -201,7 +201,7 @@ struct MP {
     float joint = smoothstep(0.0, 0.05, abs(frac(q.x / 2.6 + 0.5 * frac(rang * 0.5) * 2.0) - 0.5) - 0.47);   // joints verticaux en quinconce
     float bloc = h(float2(floor(q.x / 2.6 + frac(rang * 0.5)), rang));                                      // chaque bloc a sa teinte
     float coul = n(float2(q.x * 1.4, p.z * 0.07));                                                         // coulures noires sous les rebords
-    float3 c = lerp(float3(0.038, 0.035, 0.033), float3(0.075, 0.067, 0.058), taches * 0.6 + bloc * 0.4);      // gres gris-brun
+    float3 c = lerp(float3(0.06, 0.056, 0.052), float3(0.12, 0.108, 0.094), taches * 0.6 + bloc * 0.4);      // gres gris-brun
     c *= lerp(0.5, 1.0, smoothstep(0.3, 0.62, coul)) * (1.0 - 0.5 * max(assise, joint) * vert);
     c *= 0.3 + 1.6 * dot(TX, float3(0.33, 0.34, 0.33));                                                  // grain de pierre reelle (medieval_blocks_02), sans sa couleur
     c = lerp(c, float3(0.7, 0.78, 0.86), 0.1 * smoothstep(0.55, 0.9, n(q * 2.3)) * vert);                 // voile de givre

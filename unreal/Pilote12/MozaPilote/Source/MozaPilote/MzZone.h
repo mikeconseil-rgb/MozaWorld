@@ -31,6 +31,7 @@ public:
 	FMzAmbiance Ambiance() const;
 	FString TextePalier() const;
 	FVector2D Centre() const { return FVector2D(X0 + (N - 1) * Pas * 0.5f, Z0 + (N - 1) * Pas * 0.5f); }
+	FVector2D PlusProche(const FVector2D& P, float& Dist) const; // point du bord le plus proche (m)
 	void FixerNiveau(int32 L) { NiveauCible = FMath::Clamp(L, -7, 7); Niveau = NiveauCible; }
 
 	FString Id, Nom, Type, PoleMoins, PolePlus;
@@ -58,7 +59,6 @@ private:
 	TArray<FVector2D> PosXY;   // position (m) par sommet
 	TArray<uint8> Anneau;      // 1 = sommet de bord, pose sur le polygone a hauteur 0
 	TArray<float> BordFin, MicroA, MicroB, HB, HF;
-	FVector2D PlusProche(const FVector2D& P, float& Dist) const;
 	float LargeurBord() const;
 	// habillage de la Foire de Givrecloche : cathedrale fixe au fond du cirque, etals poses sur la glace
 	void Habiller();

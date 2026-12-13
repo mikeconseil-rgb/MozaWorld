@@ -15,6 +15,9 @@
 #include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "ProceduralMeshComponent.h"
+#include "Engine/TextureCube.h"
+#include "Materials/MaterialInterface.h"
 
 AMzModeDeJeu::AMzModeDeJeu()
 {
@@ -30,10 +33,17 @@ void AMzModeDeJeu::BeginPlay()
 	Soleil->GetRootComponent()->SetMobility(EComponentMobility::Movable);
 	if (UDirectionalLightComponent* L = Cast<UDirectionalLightComponent>(Soleil->GetLightComponent())) { L->SetAtmosphereSunLight(true); L->SetIntensity(6.f); }
 	W->SpawnActor<ASkyAtmosphere>();
-	ASkyLight* Ciel = W->SpawnActor<ASkyLight>(FVector(0, 0, 60000), FRotator::ZeroRotator);
+	Ciel = W->SpawnActor<ASkyLight>(FVector(0, 0, 60000), FRotator::ZeroRotator);
 	Ciel->GetRootComponent()->SetMobility(EComponentMobility::Movable);
 	Ciel->GetLightComponent()->SetRealTimeCapture(true);
 	Ciel->GetLightComponent()->SetIntensity(0.6f); Ciel->GetLightComponent()->SetLightColor(FLinearColor(1.f, 0.8f, 0.62f)); // ombres moins bleues
+	// lumiere d'ambiance : ciel d'hiver Poly Haven (horn-koppe_snow, CC0) a la place de la capture du ciel calcule
+	if (UTextureCube* Hdri = LoadObject<UTextureCube>(nullptr, TEXT("/Game/MozaPilote/PolyHaven/horn_koppe_snow.horn_koppe_snow")))
+	{
+		USkyLightComponent* SL = Ciel->GetLightComponent();
+		SL->SetRealTimeCapture(false); SL->SourceType = ESkyLightSourceType::SLS_SpecifiedCubemap; SL->SetCubemap(Hdri);
+		SL->SetIntensity(1.1f); SL->SetLightColor(FLinearColor::White); SL->RecaptureSky();
+	}
 	Brume = W->SpawnActor<AExponentialHeightFog>();
 	Brume->GetComponent()->SetVolumetricFog(true);
 
@@ -50,6 +60,57 @@ void AMzModeDeJeu::BeginPlay()
 		if (Z->Charger(Dossier, V->AsObject(), Pas, HMin, HMax)) Zones.Add(Z); else Z->Destroy();
 	}
 	UE_LOG(LogTemp, Display, TEXT("MozaPilote : %d zones chargees depuis %s"), Zones.Num(), *Dossier);
+	ConstruireLointain();
+}
+
+// Sol continu sous tout le pilote et terrain lointain jusqu'a l'horizon : plateau enneige qui part de la hauteur 0 au bord
+// des zones (raccord sans marche), collines basses puis montagnes au loin, perdues dans la brume. Sous les zones il descend
+// a -80 m, cache par leur sol.
+void AMzModeDeJeu::ConstruireLointain()
+{
+	if (Zones.Num() == 0) return;
+	FBox2D Bo(ForceInit); for (AMzZone* Z : Zones) { Bo += Z->Centre(); }
+	const FVector2D C0 = Bo.GetCenter();
+	const int32 NG = 401; const float R0 = 2600.f, R1 = 42000.f;
+	auto Coord = [&](int32 i) { const float u = 2.f * i / (NG - 1) - 1.f; return FMath::Sign(u) * (R0 * FMath::Abs(u) + R1 * FMath::Pow(FMath::Abs(u), 4.f)); };
+	auto Bruit = [](float x, float y) { return 0.5f * FMath::Sin(x * 0.0021f + 1.3f) * FMath::Cos(y * 0.0017f) + 0.3f * FMath::Sin(x * 0.0063f - y * 0.0049f + 0.7f) + 0.2f * FMath::Sin((x + y) * 0.013f); };
+	TArray<FVector> P; TArray<FVector> Nn; TArray<FColor> Co; TArray<int32> T; TArray<float> Hh;
+	P.SetNumUninitialized(NG * NG); Hh.SetNumUninitialized(NG * NG); Co.SetNumUninitialized(NG * NG);
+	for (int32 j = 0; j < NG; j++) for (int32 i = 0; i < NG; i++)
+	{
+		const FVector2D Q(C0.X + Coord(i), C0.Y + Coord(j)); float H;
+		if (ZoneEn(Q.X, Q.Y)) H = -80.f;
+		else
+		{
+			float Dm = TNumericLimits<float>::Max(); for (AMzZone* Z : Zones) { float D = 0; Z->PlusProche(Q, D); Dm = FMath::Min(Dm, D); }
+			const float r = (Q - C0).Size();
+			H = -0.6f + FMath::SmoothStep(0.f, 300.f, Dm) * (12.f + 10.f * Bruit(Q.X, Q.Y))      // plateau ondule pres des zones
+				+ FMath::SmoothStep(600.f, 5000.f, Dm) * (60.f + 50.f * Bruit(Q.X * 0.4f, Q.Y * 0.4f))   // collines basses
+				+ FMath::SmoothStep(9000.f, 22000.f, r) * (500.f + 450.f * Bruit(Q.X * 0.15f + 40.f, Q.Y * 0.15f)); // montagnes a l'horizon
+		}
+		Hh[j * NG + i] = H; P[j * NG + i] = FVector(Q.X * 100.f, Q.Y * 100.f, H * 100.f);
+		{ const float Ro = FMath::SmoothStep(0.22f, 0.5f, (float)Bruit(Q.X * 1.9f + 7.f, Q.Y * 1.9f) + 0.25f * FMath::SmoothStep(9000.f, 20000.f, float((Q - C0).Size()))); // affleurements de roche, plus nombreux sur les montagnes
+		  Co[j * NG + i] = FLinearColor::LerpUsingHSV(FLinearColor(0.4f, 0.44f, 0.5f), FLinearColor(0.06f, 0.06f, 0.07f), Ro).ToFColor(false); Co[j * NG + i].A = 128; } // neige grise et roche, niveau 0 (alpha)
+	}
+	Nn.SetNumUninitialized(NG * NG);
+	for (int32 j = 0; j < NG; j++) for (int32 i = 0; i < NG; i++)
+	{
+		const int32 a = FMath::Max(i - 1, 0), b = FMath::Min(i + 1, NG - 1), c = FMath::Max(j - 1, 0), d = FMath::Min(j + 1, NG - 1);
+		const FVector Dx = P[j * NG + b] - P[j * NG + a], Dy = P[d * NG + i] - P[c * NG + i];
+		Nn[j * NG + i] = FVector::CrossProduct(Dx, Dy).GetSafeNormal();
+		if (Nn[j * NG + i].Z < 0) Nn[j * NG + i] *= -1.f;
+	}
+	for (int32 j = 0; j + 1 < NG; j++) for (int32 i = 0; i + 1 < NG; i++)
+	{
+		const int32 a = j * NG + i, b = a + 1, c = a + NG, d = c + 1;
+		if (Hh[a] < -50.f && Hh[b] < -50.f && Hh[c] < -50.f && Hh[d] < -50.f) continue; // entierement sous une zone
+		T.Append({ a, c, b, b, c, d });
+	}
+	AActor* Hote = GetWorld()->SpawnActor<AActor>(); // le mode de jeu est un acteur cache : le terrain a son propre acteur
+	Lointain = NewObject<UProceduralMeshComponent>(Hote); Hote->SetRootComponent(Lointain); Lointain->RegisterComponent(); Lointain->SetWorldLocation(FVector::ZeroVector);
+	Lointain->CreateMeshSection(0, P, T, Nn, TArray<FVector2D>(), Co, TArray<FProcMeshTangent>(), false);
+	if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzSol_MAR.M_MzSol_MAR"))) Lointain->SetMaterial(0, M);
+	UE_LOG(LogTemp, Display, TEXT("MozaPilote : terrain lointain %d sommets, %d triangles, jusqu'a %.0f km"), P.Num(), T.Num() / 3, (R0 + R1) / 1000.f);
 }
 
 AMzZone* AMzModeDeJeu::ZoneEn(float X, float Z) const
@@ -80,7 +141,10 @@ void AMzModeDeJeu::Tick(float Dt)
 	Soleil->GetLightComponent()->SetLightColor(Max > 0 ? Courante.Soleil * (1.f / Max) : FLinearColor::White);
 	Soleil->GetLightComponent()->SetIntensity(FMath::Clamp(Courante.SoleilI * FMath::Max(Max, 0.2f) * 5.f, 0.3f, 14.f));
 	Brume->GetComponent()->SetFogDensity(FMath::Clamp(Courante.Brume * 1.2f, 0.0005f, 0.05f));
-	Brume->GetComponent()->SetFogInscatteringColor(Courante.Horizon * 0.6f);
+	FLinearColor Teinte = Courante.Horizon * 0.6f;
+	// Givrecloche : brume froide et laiteuse aux niveaux bas (plus de voile sepia), ciel dur et bleu vers +7
+	if (Z->Id == TEXT("MAR")) Teinte = FMath::Lerp(FLinearColor(0.5f, 0.58f, 0.68f), FLinearColor(0.32f, 0.42f, 0.6f), FMath::Clamp((Z->Niveau + 7.f) / 14.f, 0.f, 1.f));
+	Brume->GetComponent()->SetFogInscatteringColor(Teinte);
 	if (GEngine && !FParse::Param(FCommandLine::Get(), TEXT("MzSansTexte")))
 	{
 		GEngine->AddOnScreenDebugMessage(1, 0.f, FColor::White, FString::Printf(TEXT("%s   (%s)   niveau %+d   %s / %s"), *Z->Nom, *Z->Type, Z->NiveauCible, *Z->PoleMoins, *Z->PolePlus));

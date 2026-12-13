@@ -22,6 +22,9 @@ public:
 private:
 	UPROPERTY() class ADirectionalLight* Soleil;
 	UPROPERTY() class AExponentialHeightFog* Brume;
+	UPROPERTY() class ASkyLight* Ciel;
+	UPROPERTY() class UProceduralMeshComponent* Lointain;
+	void ConstruireLointain();
 	FMzAmbiance Courante;
 	bool bAmbiancePrete = false;
 };
