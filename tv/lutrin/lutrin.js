@@ -337,11 +337,11 @@ const tuileSous=(x,y)=>{const m=ecranVersMonde(x,y),u=cam.w/pxW,n=S.joueurs.leng
   const c=document.elementsFromPoint(x,y).find(q=>q.dataset&&q.dataset.i!==undefined);if(c)return +c.dataset.i;
   bd=1e9;for(const t of T){if(t.mort)continue;const d=Math.hypot(m[0]-t.c[0],m[1]-t.c[1])-t.r;if(d<bd){bd=d;best=t.i}}
   return bd<18*u?best:-1};
-const vibre=ms=>{if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};let tLong=0,dTap={t:0,x:0,y:0};
+const poseOk=()=>{vibre(18);son('pose')};const vibre=ms=>{if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};let tLong=0,dTap={t:0,x:0,y:0};
 const LIANT=i=>i>=0&&S.joueurs.length&&S.own[i]===humain()&&['RES','ANT','DON'].includes(T[i].info[1]);
 function lacher(e){const d=doigts.get(e.pointerId);if(!d)return;doigts.delete(e.pointerId);clearTimeout(tLong);
   if(geste&&geste.lien!=null&&geste.bouge){const i=tuileSous(e.clientX,e.clientY),n=humain();S.lienDe=null;S.choix1=false;if(geste.tempo)S.mode=null;
-    if(i>=0&&i!==geste.lien){if(poserLien(geste.lien,i,n))vibre(18);else son('tic');viser(i,true)}majLiensSoutien();majCurseur();majFiche();geste=null;doigts.clear();return}
+    if(i>=0&&i!==geste.lien){if(poserLien(geste.lien,i,n))poseOk();else son('tic');viser(i,true)}majLiensSoutien();majCurseur();majFiche();geste=null;doigts.clear();return}
   if(geste&&geste.type==='tap'&&!geste.bouge&&performance.now()-geste.t0<500){
     elan.vx=elan.vy=0;const maint=performance.now(),dbl=maint-dTap.t<320&&Math.hypot(e.clientX-dTap.x,e.clientY-dTap.y)<34;dTap={t:dbl?0:maint,x:e.clientX,y:e.clientY};
     // deux touchers rapides au même endroit : on se rapproche de ce point
@@ -503,7 +503,7 @@ function majLiens(force){const px=(rendu.w||cam.w)/pxW,cle=(loin?'L':'')+S.own.j
 /* 28 nov. (« un effet qui montre quand 3 zones de même faction se touchent ou plus », puis « accentue l'effet de groupe de faction ») :
    voile de lumière, constellation de rayons, contour épais lisible à tous les zooms, étincelles, médaillon au sigle et « ×N ». */
 function dessinerEffet(E,g,trace,cal,px,voileFait,pile){const C=E.canaux,c=E.couleur(g.n),clair=mix(c,'#ffffff',.65),dans=new Set(g.m),f2=q=>q[0].toFixed(0)+' '+q[1].toFixed(0);
-  if(C.voile&&!g.m.some(i=>voileFait.has(i))){let v='';g.m.forEach(i=>{voileFait.add(i);v+='M'+T[i].p.map(f2).join('L')+'Z'});el('path',{d:v,class:'synergie voile',fill:c},cal)}
+  if(C.voile&&!g.m.some(i=>voileFait.has(i))){let v='';g.m.forEach(i=>{voileFait.add(i);v+='M'+T[i].p.map(f2).join('L')+'Z'});el('path',{d:v,class:'synergie voile',fill:c,style:'--f:'+Math.min(.62,.2+.045*g.m.length).toFixed(2)},cal)}
   if(C.contour){const d=C.contour.decal||0,w=x=>Math.max(x[0],x[1]*px)+d*px;const pointille=C.contour.motif==='pointille'?{'stroke-dasharray':`${(14*px).toFixed(0)} ${(10*px).toFixed(0)}`}:{};
     el('path',{d:trace,class:'synergie ombre','stroke-width':w([22,9]).toFixed(1)},cal);
     const halo=el('path',Object.assign({d:trace,class:'synergie halo',stroke:c,'stroke-width':w([46,20]).toFixed(1)},pointille),cal);
@@ -511,7 +511,8 @@ function dessinerEffet(E,g,trace,cal,px,voileFait,pile){const C=E.canaux,c=E.cou
     if(avant&&g.m.length>avant||!avant&&S.tourNum>1)halo.animate([{opacity:1,strokeWidth:w([90,40])},{opacity:.6,strokeWidth:w([46,20])}],{duration:1100,easing:'ease-out'});
     el('path',Object.assign({d:trace,class:'synergie fil',stroke:clair,'stroke-width':Math.max(9,4*px).toFixed(1)},pointille),cal);
     if(C.contour.etincelles&&0)el('path',{d:trace,class:'synergie etincelle','stroke-width':Math.max(6,3*px).toFixed(1),'stroke-dasharray':`${(5*px).toFixed(0)} ${(40*px).toFixed(0)}`},cal)}
-  const LS=new URLSearchParams(location.search).get('liens')||'perles';   // 28 nov. : choix « 2 » (perles sur les joints) ; « les lignes, on les utilisera dans une prochaine phase » : rayons gardés en réserve (?liens=rayons)
+  /* 12 déc. soir (utilisateur : « les petits points lumineux pour identifier les tuiles de même faction : enlève-les et augmente légèrement un effet plus ou moins fort pour le groupe ») : perles retirées (?liens=perles les remet), voile du groupe plus fort quand le groupe est grand. */
+  const LS=new URLSearchParams(location.search).get('liens')||'aucun';   // 28 nov. : choix « 2 » (perles sur les joints) ; « les lignes, on les utilisera dans une prochaine phase » : rayons gardés en réserve (?liens=rayons)
   // 28 nov. soir (« mets les perles visibles plus bas dans le zoom ») : les perles n'apparaissent qu'en vue rapprochée (moins de 3 unités par pixel)
   if(C.rayons&&LS==='perles'&&px<3){g.m.forEach(i=>{for(const v of T[i].v)if(v>i&&dans.has(v)){const a=ARETES.find(e=>(e.a===i&&e.b===v)||(e.a===v&&e.b===i));if(!a)continue;
       const mx=(a.p1[0]+a.p2[0])/2,my=(a.p1[1]+a.p2[1])/2,rr=Math.max(14,7*px);
@@ -606,9 +607,9 @@ function majFiche(){
      droite ») : la fiche propose les actions de la tuile visée, la plus utile en premier. */
   const pick=S.mode==='soutiens'||S.mode==='sources';let liste='';
   if(!pick&&S.sel>=0&&S.joueurs.length&&!S.fini)liste='<div class="choix">'+actionsDe(S.sel).map((a,k)=>`<button class="choix-b${k?'':' premier'}" data-a="${a.id}" ${(a.id==='envoi'||a.id==='attaque')&&!monTour?'disabled':''}><b>${a.t}</b>${a.s?`<small>${a.s}</small>`:''}</button>`).join('')+'</div>';
-  if(pres&&liste&&S.sel>=0){const i=S.sel,G_=new Map();for(const b of S.betes||[]){if(b.pos!==i)continue;const k=b.n+'|'+b.force+'|'+(b.arme?1:0)+'|'+b.vers+'|'+(b.ch?b.ch.length:0);G_.set(k,(G_.get(k)||0)+1)}
-    const li=[...G_].sort((a,c)=>c[0].split('|')[1]-a[0].split('|')[1]).map(([k,nb])=>{const [n,f,ar,v,d]=k.split('|'),j=S.joueurs[+n],quoi=!(+v>=0&&T[+v])?'attend':(+v===i||!+d)?'attend la prochaine cible':S.own[+v]===+n?(+ar?'rejoint ':'va s\'armer à ')+T[+v].info[0]:'attaque '+T[+v].info[0];
-      return `<li><i style="background:${FAC[j.k].col}"></i><span><b>${nb>1?nb+' × ':''}force ${f}</b>${+ar?(nb>1?' · armées':' · armée'):''}<small>${quoi}${+d?` · arrive dans ${d} tour${+d>1?'s':''}`:''}</small></span></li>`});
+  if(pres&&liste&&S.sel>=0){const i=S.sel,G_=new Map();for(const b of S.betes||[]){if(b.pos!==i)continue;const k=b.n+'|'+b.force+'|'+(b.arme?1:0)+'|'+b.vers+'|'+(b.ch?b.ch.length:0)+'|'+(b.type||'polype');G_.set(k,(G_.get(k)||0)+1)}
+    const li=[...G_].sort((a,c)=>c[0].split('|')[1]-a[0].split('|')[1]).map(([k,nb])=>{const [n,f,ar,v,d,ty]=k.split('|'),j=S.joueurs[+n],quoi=!(+v>=0&&T[+v])?'attend':(+v===i||!+d)?'attend la prochaine cible':S.own[+v]===+n?(+ar?'rejoint ':'va s\'armer à ')+T[+v].info[0]:'attaque '+T[+v].info[0];
+      return `<li><i style="background:${FAC[j.k].col}"></i><span><b>${nb>1?nb+' '+(CREA[ty]||CREA.polype).pl:(CREA[ty]||CREA.polype).nom} · force ${f}</b>${+ar?' · armé'+((CREA[ty]||{}).f?'e':'')+(nb>1?'s':''):''}<small>${quoi}${+d?` · arrive dans ${d} tour${+d>1?'s':''}`:''}</small></span></li>`});
     if(li.length)liste=liste.replace(/<\/div>$/,`<ul class="creatures">${li.slice(0,4).join('')}${li.length>4?`<li class="plus">et ${li.length-4} autre${li.length>5?'s':''} groupe${li.length>5?'s':''}</li>`:''}</ul></div>`)}
   h+=liste+`<div class="actions"><button class="btn principal" id="b-prendre" ${monTour?'':'disabled'}><span class="tch">A</span>${!monTour?'Patientez…':pick?(XBOX?'Choisir':'Annuler'):'Fin du tour'}</button>
     <div class="ligne"><button class="btn petit" id="b-menu" aria-label="Nouvelle partie"><span class="tch">≡</span>↻</button>
@@ -672,13 +673,32 @@ function faireAction(id){const i=S.sel;if(i<0)return;const t=T[i],j=S.joueurs[S.
 function actionB(){if(S.mode){finChoix();return}if(S.sel>=0){const A=actionsDe(S.sel);if(A.length)faireAction(A[0].id)}}
 
 /* ---------- jeu ---------- */
-function viser(i,doux){if(i===S.sel)return;S.sel=i;majCurseur();majLiensSoutien();majFiche();if(!doux)son('tic')}
+function viser(i,doux){if(i===S.sel)return;S.sel=i;majCurseur();majLiensSoutien();majFiche();if(!doux)son('tic');eclat(i)}
+// un éclat de lumière passe sur la tuile qu'on vient de choisir
+let nEclat=0;
+function eclat(i){const t=T[i];if(!t||!G.etin||loin)return;const id='cp-eclat-'+(++nEclat),cp=el('clipPath',{id},G.etin);el('polygon',{points:pts(t.p)},cp);
+  const g=el('g',{'clip-path':`url(#${id})`},G.etin),r=t.r*1.25,w=t.r*.42,x=t.c[0],y=t.c[1];
+  // une bande de lumière inclinée traverse l'émail de gauche à droite, comme un reflet sur du verre
+  const b=el('path',{d:`M${x-w} ${y-r}h${w}l${-w*.9} ${2*r}h${-w}Z`,class:'eclat'},g),b2=el('path',{d:`M${x+w*.35} ${y-r}h${w*.3}l${-w*.9} ${2*r}h${-w*.3}Z`,class:'eclat fin'},g);
+  const k=[{transform:`translateX(${-r*1.5}px)`,opacity:0},{opacity:.6,offset:.25},{opacity:.6,offset:.7},{transform:`translateX(${r*1.7}px)`,opacity:0}],o={duration:620,easing:'cubic-bezier(.3,.1,.3,1)'};
+  b2.animate(k,o);b.animate(k,o).onfinish=()=>{g.remove();cp.remove()}}
+/* 12 déc. soir (utilisateur : « un effet quand une bête arrive dans un Donjon ») : un anneau doré s'ouvre sur le Donjon, des étincelles
+   jaillissent et le fer tinte ; une seule fois par Donjon même si dix bêtes y entrent ensemble. */
+const vuArme=new Map();
+let armeT=0,armeN=0;
+function arriveeDonjon(i,n){if(!S.joueurs.length||n!==humain()||loin||!G.etin)return;const m=performance.now();if(m-(vuArme.get(i)||0)<600)return;vuArme.set(i,m);
+  /* pas plus de quatre arrivées fêtées à la fois, et seulement à l'écran : un grand royaume en compte des dizaines par tour */
+  if(m-armeT>600){armeT=m;armeN=0}if(++armeN>4)return;{const t=T[i];if(rendu.w&&(Math.abs(t.c[0]-rendu.cx)>rendu.w*.6||Math.abs(t.c[1]-rendu.cy)>rendu.w*.6))return}
+  const t=T[i],e=el('circle',{cx:t.c[0],cy:t.c[1],r:t.r*.9,class:'anneau-arme'},G.etin);
+  e.animate([{transform:'scale(.25)',opacity:1},{transform:'scale(1.15)',opacity:0}],{duration:700,easing:'ease-out'}).onfinish=()=>e.remove();
+  etincelles(t,'#ffd76a');son('arme')}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button')){audio();son('clic')}},true);
 function toucher(i,x,y){if(S.fini)return;const j=S.joueurs[S.tour],t=T[i];
   // vue de loin : un toucher rapproche d'abord la tuile, pour bien la voir
   if(cam.w/pxW>9&&!S.mode){viser(i);viserCam(t.c[0],t.c[1],Math.min(cam.w,3200));return}
   if(S.mode==='sources'&&j&&!j.ia){const n=humain(),v=S.vers;
-    if(i!==v&&S.own[i]===n&&lienOk(i,v,n)&&relie(i,v,n)){S.liens[n][i]=v;sauver();vibre(18);finChoix();S.sel=-1;viser(i,true)}
-    else if(i===v)finChoix();else{son('tic');S.refus='Pas possible depuis cette tuile.';majFiche();S.refus=''}return}
+    if(i!==v&&S.own[i]===n&&lienOk(i,v,n)&&relie(i,v,n)){S.liens[n][i]=v;sauver();poseOk();finChoix();S.sel=-1;viser(i,true)}
+    else if(i===v)finChoix();else{son('refus');S.refus='Pas possible depuis cette tuile.';majFiche();S.refus=''}return}
   if(S.mode==='soutiens'&&j&&!j.ia){clicSoutien(i);return}
   viser(i)}
 /* mode Soutiens à la manette ou au toucher bref : une première tuile (Ressource, Antre ou Donjon à vous), puis la tuile à soutenir ;
@@ -686,11 +706,11 @@ function toucher(i,x,y){if(S.fini)return;const j=S.joueurs[S.tour],t=T[i];
 function clicSoutien(i){const n=humain();S.refus='';
   // choix lancé depuis la liste d'actions : une seule tuile à toucher, puis on revient à la tuile de départ
   if(S.choix1&&S.lienDe!=null){const de=S.lienDe;
-    if(i!==de&&lienOk(de,i,n)&&relie(de,i,n)){S.liens[n][de]=i;sauver();vibre(18);finChoix();S.sel=-1;viser(de,true)}
-    else if(i===de)finChoix();else{son('tic');S.refus='Pas possible ici.';majFiche();S.refus=''}return}
+    if(i!==de&&lienOk(de,i,n)&&relie(de,i,n)){S.liens[n][de]=i;sauver();poseOk();finChoix();S.sel=-1;viser(de,true)}
+    else if(i===de)finChoix();else{son('refus');S.refus='Pas possible ici.';majFiche();S.refus=''}return}
   viser(i,true);
   if(S.lienDe==null){if(S.own[i]===n&&['RES','ANT','DON'].includes(T[i].info[1])){S.lienDe=i;son('tic')}majCurseur();majFiche();return}
-  const de=S.lienDe;S.lienDe=null;if(de===i){delete S.liens[n][de];majLiensSoutien();sauver()}else if(poserLien(de,i,n))vibre(18);else{son('tic');S.refus='Pas possible ici.';if(LIANT(i))S.lienDe=i;else S.lienDe=de}majCurseur();majFiche();S.refus=''}
+  const de=S.lienDe;S.lienDe=null;if(de===i){delete S.liens[n][de];majLiensSoutien();sauver()}else if(poserLien(de,i,n))poseOk();else{son('refus');S.refus='Pas possible ici.';if(LIANT(i))S.lienDe=i;else S.lienDe=de}majCurseur();majFiche();S.refus=''}
 function basculerSoutiens(){const j=S.joueurs[S.tour];if(S.fini||!j||j.ia)return;S.mode=S.mode==='soutiens'?null:'soutiens';S.lienDe=null;majLiensSoutien();majCurseur();majFiche()}
 /* Règle 1 (28 nov. soir, utilisateur : « on ne prend que les tuiles collées aux nôtres ; je veux bien voir ces tuiles sur la carte ;
    les inaccessibles devraient être grisées ») : une faction ne prend qu'une tuile libre qui touche une tuile de son royaume.
@@ -775,6 +795,10 @@ function etincelles(t,c){const n=Math.round(Math.min(22,6+t.r/(cam.w/pxW)));for(
       (1 + niveau, −1 par Assemblée à vous qui la touche, 1 au moins) ; sinon elle tombe.
    5. « 5b » : un mode « Soutiens » à part, où l'on trace les liens en glissant d'une tuile à l'autre. */
 const COUT_BETE=2,BONUS_PRIS=2;let idBete=0;
+/* 12 déc. soir (utilisateur : « j'aime les voir se déplacer d'une case par tour, bien que je veuille pouvoir augmenter ou diminuer ce
+   nombre avec des règles de gameplay ») : le nombre de cases par tour est un réglage. Il reste à 1 tant qu'aucune règle ne le change
+   (?pas=2 pour essayer). */
+const PAS_BETE=Math.max(1,Math.min(4,+new URLSearchParams(location.search).get('pas')||1));
 const forceTuile=i=>1+Math.abs(S.niv?S.niv[i]||0:0);
 const besoinDe=(i,n)=>{let m=0;for(const v of T[i].v)if(S.own[v]===n&&T[v].info[1]==='MAR')m++;return Math.max(1,forceTuile(i)-m)};
 function initBetes(){S.liens=S.joueurs.map(()=>({}));S.betes=[];S.stock={};S.joueurs.forEach((j,n)=>liensAuto(n,true))}
@@ -809,19 +833,23 @@ function resoudre(n){const L=S.liens[n],pris=[],perdus=[];
   for(const de of perdus)if(S.own[de]===n&&(T[de].info[1]==='DON'||T[de].info[1]==='ANT')){const c=T[de].info[1]==='ANT'&&T.some(t=>S.own[t.i]===n&&t.info[1]==='DON')?-1:meilleureCible(de,n);if(c>=0)L[de]=c}
   for(const k in L){const a=+k,v=L[k];if(T[a].info[1]!=='ANT'||(S.stock[a]||0)<COUT_BETE)continue;const ch=chemin(a,v,n);if(!ch)continue;
     S.stock[a]-=COUT_BETE;const direct=T[v].info[1]!=='DON';
-    S.betes.push({id:++idBete,n,pos:a,ch,vers:v,force:direct?Math.ceil(forceTuile(a)/2):forceTuile(a),arme:false,ne:true})}
-  for(const b of S.betes){if(b.n!==n)continue;if(b.ne){b.ne=false;continue}   // une bête née ce tour attend le suivant pour partir
-    if(!b.ch.length){if(S.own[b.pos]===n&&T[b.pos].info[1]==='DON')armer(b);else if(!rediriger(b))b.mort=true;continue}
+    S.betes.push({id:++idBete,n,pos:a,ch,vers:v,force:direct?Math.ceil(forceTuile(a)/2):forceTuile(a),arme:false,ne:true,type:typeBete(a)})}
+  // un pas d'une bête ; renvoie vrai si elle peut encore avancer ce tour
+  const unPas=b=>{
+    if(!b.ch.length){if(S.own[b.pos]===n&&T[b.pos].info[1]==='DON')armer(b);else if(!rediriger(b))b.mort=true;return false}
     // la tuile visée a été prise entre-temps : la bête cherche la tuile libre la plus facile à côté d'elle (provisoire)
-    if(!visable(b.vers,n)&&!(S.own[b.vers]===n&&T[b.vers].info[1]==='DON')&&!rediriger(b)){b.mort=true;continue}
+    if(!visable(b.vers,n)&&!(S.own[b.vers]===n&&T[b.vers].info[1]==='DON')&&!rediriger(b)){b.mort=true;return false}
     const nx=b.ch[0];
-    if(S.own[nx]!==n&&nx!==b.vers){b.mort=true;continue}  // le chemin est coupé
+    if(S.own[nx]!==n&&nx!==b.vers){b.mort=true;return false}  // le chemin est coupé
     b.ch.shift();b.pos=nx;
     if(!b.ch.length){if(nx===b.vers&&visable(nx,n)){if(b.force>=besoinDe(nx,n)){pris.push(nx);if(S.own[nx]>=0)delete S.stock[nx];capturer(nx,n)}b.mort=true}
-      else if(S.own[nx]===n&&T[nx].info[1]==='DON')armer(b);else if(S.own[nx]!==n)b.mort=true}}
+      else if(S.own[nx]===n&&T[nx].info[1]==='DON')armer(b);else if(S.own[nx]!==n)b.mort=true;return false}
+    return true};
+  for(const b of S.betes){if(b.n!==n)continue;if(b.ne){b.ne=false;continue}   // une bête née ce tour attend le suivant pour partir
+    for(let k=0;k<PAS_BETE;k++)if(!unPas(b))break}
   S.betes=S.betes.filter(b=>!b.mort);return pris}
 function rediriger(b){const c=meilleureCible(b.pos,b.n);if(c<0)return false;const ch=chemin(b.pos,c,b.n);if(!ch||!ch.length)return false;b.ch=ch;b.vers=c;return true}
-function armer(b){const i=b.pos,n=b.n;if(!b.arme){const p=Math.min(BONUS_PRIS,S.stock[i]||0);S.stock[i]=(S.stock[i]||0)-p;b.force+=forceTuile(i)+p;b.arme=true}
+function armer(b){const i=b.pos,n=b.n;if(!b.arme){arriveeDonjon(i,n);const p=Math.min(BONUS_PRIS,S.stock[i]||0);S.stock[i]=(S.stock[i]||0)-p;b.force+=forceTuile(i)+p;b.arme=true}
   const v=S.liens[n][i];if(v!=null&&visable(v,n)){const ch=chemin(i,v,n);if(ch){b.ch=ch;b.vers=v}}}
 function finTour(){const j=S.joueurs[S.tour];if(S.fini||!j||j.ia)return;S.mode=null;resoudre(S.tour);tourSuivant()}
 function jouerIA(){if(S.fini)return;const n=S.tour;liensAuto(n,false);resoudre(n);tourSuivant()}
@@ -863,7 +891,25 @@ function majLiensSoutien(){if(!G.sout||!S.liens)return;pxSout=palier((rendu.w||c
     trait(q,'c'+ids[0]+'>'+ids[1],T[de].c,M[0]);
     for(let m=1;m<K;m++)trait(q,ids[m-1]+'>'+ids[m]+'>'+ids[m+1],M[m-1],M[m]);
     pointe(q,ids[K-1]+'>'+ids[K]+'p',M[K-1],ids[K],wq)}
-  if(pareil('sout',JSON.stringify([gr,w,wf,actif]))&&G.sout.firstChild)return;G.sout.innerHTML='';
+  /* 12 déc. soir (utilisateur : « c'est important de voir les Antres, et si elles ont déployé leurs bêtes vers une autre tuile, un
+     ennemi ou vers un Donjon, on devrait le voir ; un peu comme une ligne de MOBA ») : chaque Antre et chaque Donjon du joueur montre
+     en permanence sa route, en chevrons qui pointent vers la cible (bleu vers un Donjon, orange vers une tuile à prendre) ; un Antre
+     sans ordre, ou dont la ligne est coupée, porte un point d'exclamation. */
+  const voie={don:'',att:''},vuSeg=new Set();let alerte='';   // vuSeg : un tronçon partagé par plusieurs routes n'est dessiné qu'une fois
+  if(!actif&&px<9){const pas=27*px,a=7.5*px;
+    for(const t of T){if(S.own[t.i]!==n||t.mort)continue;const ty=t.info[1];if(ty!=='ANT'&&ty!=='DON')continue;const v=L[t.i],ch=v!=null?chemin(t.i,v,n):null;
+      if(!ch){if(ty==='ANT'){const H=Math.max(150,t.r*1.05),x=t.c[0]+H*.36,y=t.c[1]+Math.max(t.r*.4,H*.34)-H*.78,r=Math.max(7*px,H*.11);alerte+=`M${(x-r).toFixed(0)} ${y.toFixed(0)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2*r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2*r).toFixed(1)} 0ZM${(x-r*.13).toFixed(1)} ${(y-r*.6).toFixed(1)}h${(r*.26).toFixed(1)}l${(-r*.06).toFixed(1)} ${(r*.75).toFixed(1)}h${(-r*.14).toFixed(1)}ZM${(x-r*.12).toFixed(1)} ${(y+r*.36).toFixed(1)}h${(r*.24).toFixed(1)}v${(r*.24).toFixed(1)}h${(-r*.24).toFixed(1)}Z`}continue}
+      const ids=[t.i,...ch],P=[t.c];for(let m=0;m<ids.length-1;m++)P.push(milieu(ids[m],ids[m+1]),T[ids[m+1]].c);   // par le centre de chaque tuile : les routes qui se rejoignent partagent leurs tronçons
+      const q=S.own[v]===n?'don':'att';let reste=Math.max(pas,t.r*.55),tot=0;for(let m=1;m<P.length;m++)tot+=Math.hypot(P[m][0]-P[m-1][0],P[m][1]-P[m-1][1]);
+      const finA=tot-Math.max(T[v].r*.45,pas);let fait=0;
+      for(let m=1;m<P.length;m++){const A=P[m-1],Z=P[m],dx=Z[0]-A[0],dy=Z[1]-A[1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,ks=(A[0]|0)+','+(A[1]|0)+'>'+(Z[0]|0)+','+(Z[1]|0),neuf=!vuSeg.has(ks);vuSeg.add(ks);
+        while(reste<=d&&fait+reste<=finA){const x=A[0]+ux*reste,y=A[1]+uy*reste;
+          if(neuf)voie[q]+=`M${(x-ux*a-uy*a).toFixed(0)} ${(y-uy*a+ux*a).toFixed(0)}L${x.toFixed(0)} ${y.toFixed(0)}L${(x-ux*a+uy*a).toFixed(0)} ${(y-uy*a-ux*a).toFixed(0)}`;reste+=pas}
+        reste-=d;fait+=d}}}
+  if(pareil('sout',JSON.stringify([gr,w,wf,actif,voie,alerte]))&&G.sout.firstChild)return;G.sout.innerHTML='';
+  if(voie.don||voie.att||alerte){const gv=el('g',{class:'voies'},G.sout),sw=Math.max(2.6,3.1*px);
+    for(const [q,c2] of [['don','#7fd0ff'],['att','#ffb066']])if(voie[q]){el('path',{d:voie[q],class:'voie fond','stroke-width':(sw*2.1).toFixed(1)},gv);el('path',{d:voie[q],class:'voie',stroke:c2,'stroke-width':sw.toFixed(1)},gv)}
+    if(alerte)el('path',{d:alerte,class:'antre-alerte','stroke-width':Math.max(1,1.2*px).toFixed(1)},gv)}
   const c=FAC[S.joueurs[n].k].col,col={res:'#bfe9ff',ant:'#ff8a4a',don:'#ffd76a',coupe:'#7d7368'},g=el('g',{class:'liens-soutien'+(S.mode==='soutiens'?' actif':'')},G.sout);
   for(const q of ['coupe','res','ant','don'])if(gr[q][0]){const wq=actif?(q==='res'?w*.6:w):(q==='res'?wf*.7:wf);el('path',{d:gr[q][0],class:'lien-sout fond',stroke:'#140a04','stroke-width':(wq+Math.max(2,px*.9)).toFixed(1)},g);el('path',{d:gr[q][0],class:'lien-sout '+q,stroke:col[q],'stroke-width':wq.toFixed(1)},g);el('path',{d:gr[q][1],class:'lien-pointe',fill:col[q]},g)}}
 /* 6 déc. (« le moteur du lutrin n'est pas encore satisfaisant » : fluidité) : en milieu de partie, des centaines de bêtes
@@ -922,6 +968,63 @@ const BETE={ombre:'M-.2 .05A.55 .17 0 1 0 .9 .05A.55 .17 0 1 0-.2 .05Z',
   clair:'M-.36-.04Q-.45-.4-.2-.57Q-.08-.63.02-.63Q-.2-.5-.22-.04Z',fonce:'M.37-.04Q.44-.32.3-.49Q.24-.56.18-.59Q.3-.36.22-.04Z',
   sombre:'M-.14-.3Q0-.2.16-.3Q.02-.25-.14-.3Z',
   vif:'M-.13-.44A.04 .04 0 1 0-.05-.44A.04 .04 0 1 0-.13-.44ZM.06-.45A.04 .04 0 1 0 .14-.45A.04 .04 0 1 0 .06-.45Z'};
+/* 12 déc. soir (utilisateur : « améliore le visuel des bêtes, et crée-nous pour l'instant 3 types de créatures »), puis le 13 déc.
+   (« Donc créatures : phénix, ours polaire, crabe géant, Ents, ogre, fée, un polype volant », correspondance confirmée par « Oui ») :
+   sept figurines peintes, une par faction, plus le Hobbit des zones neutres. Le type d'une bête est la faction de la zone de son Antre à sa naissance, gardé jusqu'à
+   sa mort ; une zone sans faction (niveau 0) fait naître un Hobbit, neutre (13 déc., « Un Hobbit »), comme sous Unreal.
+   Visuel seulement : aucune règle ne les distingue encore. Que l'Omnimessie bénisse ce bestiaire. */
+const CREA={
+  phenix:{nom:'Phénix',pl:'Phénix',col:'#f07a34',dos:'#ffb93f',extra:'#ffe27a',vifc:'#fff6c0',
+    dos_:'M-.06-.5Q-.4-.98-.62-.62Q-.5-.6-.47-.47Q-.36-.5-.31-.37Q-.18-.42-.06-.34ZM.06-.5Q.4-.98.62-.62Q.5-.6.47-.47Q.36-.5.31-.37Q.18-.42.06-.34Z',
+    corps:'M0-.12Q-.2-.2-.16-.46Q-.12-.6 0-.62Q.12-.6.16-.46Q.2-.2 0-.12ZM-.11 -.72A.11 .11 0 1 0 .11 -.72A.11 .11 0 1 0 -.11 -.72Z',
+    clair:'M0-.12Q-.2-.2-.16-.46Q-.12-.6-.04-.62Q-.1-.4-.04-.13Z',fonce:'M0-.12Q.2-.2.16-.46Q.13-.56.08-.6Q.12-.4.05-.13Z',
+    sombre:'M-.065 -.74A.02 .02 0 1 0 -.025 -.74A.02 .02 0 1 0 -.065 -.74ZM.025 -.74A.02 .02 0 1 0 .065 -.74A.02 .02 0 1 0 .025 -.74Z',
+    extra:'M-.08-.17L-.22.02L-.07-.05L0 .06L.07-.05L.22.02L.08-.17ZM-.035-.82L0-1L.035-.82ZM-.03-.69L0-.61L.03-.69Z',vif:''},
+  ours:{nom:'Ours polaire',pl:'Ours polaires',col:'#eef4f8',dos:'#cfdbe4',extra:'#cfdde8',vifc:'#fff',
+    dos_:'',
+    corps:'M-.4-.02Q-.5-.36-.3-.52Q0-.64.3-.52Q.5-.36.4-.02ZM-.24 -.8A.07 .07 0 1 0 -.1 -.8A.07 .07 0 1 0 -.24 -.8ZM.1 -.8A.07 .07 0 1 0 .24 -.8A.07 .07 0 1 0 .1 -.8ZM-.2 -.62A.2 .2 0 1 0 .2 -.62A.2 .2 0 1 0 -.2 -.62Z',
+    clair:'M-.4-.02Q-.5-.36-.3-.52Q-.34-.3-.26-.02Z',fonce:'M.4-.02Q.5-.36.3-.52Q.36-.3.24-.02Z',
+    sombre:'M-.104 -.66A.024 .024 0 1 0 -.056 -.66A.024 .024 0 1 0 -.104 -.66ZM.056 -.66A.024 .024 0 1 0 .104 -.66A.024 .024 0 1 0 .056 -.66ZM-.032 -.59A.032 .024 0 1 0 .032 -.59A.032 .024 0 1 0 -.032 -.59Z',
+    extra:'M-.36 -.03A.1 .06 0 1 0 -.16 -.03A.1 .06 0 1 0 -.36 -.03ZM.16 -.03A.1 .06 0 1 0 .36 -.03A.1 .06 0 1 0 .16 -.03ZM-.09 -.56A.09 .07 0 1 0 .09 -.56A.09 .07 0 1 0 -.09 -.56Z',vif:''},
+  crabe:{nom:'Crabe géant',pl:'Crabes géants',col:'#3d8fd0',dos:'#2a6a9e',extra:'#7cc4f0',vifc:'#fff',
+    dos_:'M-.3-.2L-.56-.02L-.5 0L-.26-.13ZM.3-.2L.56-.02L.5 0L.26-.13ZM-.34-.28L-.62-.2L-.59-.13L-.32-.21ZM.34-.28L.62-.2L.59-.13L.32-.21Z',
+    corps:'M-.36 -.25A.36 .2 0 1 0 .36 -.25A.36 .2 0 1 0 -.36 -.25ZM-.13-.42H-.07V-.58H-.13ZM.07-.42H.13V-.58H.07Z',
+    clair:'M-.34-.3Q-.2-.46 0-.45Q-.2-.38-.26-.2Z',fonce:'M.34-.2Q.2-.06 0-.05Q.22-.1.3-.26Z',
+    sombre:'M-.1-.18Q0-.12.1-.18Q0-.15-.1-.18Z',
+    extra:'M-.3-.36L-.46-.6Q-.62-.66-.6-.86Q-.5-.8-.46-.7Q-.42-.84-.32-.86Q-.3-.68-.4-.58L-.24-.4ZM.3-.36L.46-.6Q.62-.66.6-.86Q.5-.8.46-.7Q.42-.84.32-.86Q.3-.68.4-.58L.24-.4Z',
+    vif:'M-.145 -.6A.045 .045 0 1 0 -.055 -.6A.045 .045 0 1 0 -.145 -.6ZM.055 -.6A.045 .045 0 1 0 .145 -.6A.045 .045 0 1 0 .055 -.6Z'},
+  ent:{nom:'Ent',pl:'Ents',col:'#8a623c',dos:'#4f9a38',extra:'#8fd45a',vifc:'#e6ff9a',
+    dos_:'M-.35 -.72A.2 .2 0 1 0 .05 -.72A.2 .2 0 1 0 -.35 -.72ZM-.05 -.72A.2 .2 0 1 0 .35 -.72A.2 .2 0 1 0 -.05 -.72ZM-.2 -.86A.2 .15 0 1 0 .2 -.86A.2 .15 0 1 0 -.2 -.86Z',
+    corps:'M-.24-.02L-.14-.2L-.16-.62H.16L.14-.2L.24-.02H.08L0-.12L-.08-.02ZM-.16-.5L-.44-.62L-.47-.55L-.16-.38ZM.16-.5L.44-.62L.47-.55L.16-.38Z',
+    clair:'M-.16-.62H-.07L-.06-.2L-.14-.2Z',fonce:'M.16-.62H.1L.08-.2L.14-.2Z',
+    sombre:'M-.06-.3H.06V-.26H-.06ZM-.115 -.46A.045 .045 0 1 0 -.025 -.46A.045 .045 0 1 0 -.115 -.46ZM.025 -.46A.045 .045 0 1 0 .115 -.46A.045 .045 0 1 0 .025 -.46Z',
+    extra:'M-.555 -.63A.085 .085 0 1 0 -.385 -.63A.085 .085 0 1 0 -.555 -.63ZM.385 -.63A.085 .085 0 1 0 .555 -.63A.085 .085 0 1 0 .385 -.63Z',vif:'M-.092 -.46A.022 .022 0 1 0 -.048 -.46A.022 .022 0 1 0 -.092 -.46ZM.048 -.46A.022 .022 0 1 0 .092 -.46A.022 .022 0 1 0 .048 -.46Z'},
+  ogre:{nom:'Ogre',pl:'Ogres',col:'#c79a68',dos:'#6b4a30',extra:'#f1ead2',vifc:'#fff',
+    dos_:'M.38-.9Q.5-1 .56-.86L.48-.04H.42Z',
+    corps:'M-.37-.02Q-.47-.34-.3-.5Q-.1-.6.12-.57Q.38-.52.4-.3Q.42-.14.36-.02ZM-.275 -.67A.055 .055 0 1 0 -.165 -.67A.055 .055 0 1 0 -.275 -.67ZM.165 -.67A.055 .055 0 1 0 .275 -.67A.055 .055 0 1 0 .165 -.67ZM-.21 -.66A.21 .18 0 1 0 .21 -.66A.21 .18 0 1 0 -.21 -.66Z',
+    clair:'M-.37-.02Q-.47-.34-.3-.5Q-.2-.56-.12-.57Q-.26-.4-.24-.02Z',fonce:'M.36-.02Q.42-.14.4-.3Q.38-.46.26-.53Q.32-.3.24-.02Z',
+    sombre:'M-.14-.72H-.03V-.68H-.14ZM.03-.72H.14V-.68H.03ZM-.38-.24H.4V-.17H-.38Z',
+    extra:'M-.13-.54L-.1-.68L-.06-.54ZM.06-.54L.1-.68L.13-.54ZM-.05-.245H.05V-.165H-.05Z',vif:''},
+  fee:{nom:'Fée',pl:'Fées',f:1,col:'#f1d6ff',dos:'#9fe8ff',extra:'#ffe98a',vifc:'#fffbd0',
+    dos_:'M-.04-.52Q-.52-1-.56-.5Q-.44-.28-.04-.44ZM.04-.52Q.52-1 .56-.5Q.44-.28.04-.44ZM-.04-.42Q-.42-.36-.36-.12Q-.16-.16-.04-.36ZM.04-.42Q.42-.36.36-.12Q.16-.16.04-.36Z',
+    corps:'M-.21-.06L-.05-.6H.05L.21-.06ZM-.14-.73A.14 .14 0 1 0 .14-.73A.14 .14 0 1 0-.14-.73Z',
+    clair:'M-.21-.06L-.05-.6H0L-.1-.06Z',fonce:'M.21-.06L.05-.6H.03L.11-.06Z',
+    sombre:'M-.14-.75A.14 .14 0 0 1 .14-.75Q0-.82-.14-.75ZM-.07-.72A.022 .022 0 1 0-.03-.72A.022 .022 0 1 0-.07-.72ZM.03-.72A.022 .022 0 1 0 .07-.72A.022 .022 0 1 0 .03-.72Z',
+    extra:'M.24-.5L.4-.82L.43-.8L.27-.48Z',vif:'M.36-.84A.06 .06 0 1 0 .48-.84A.06 .06 0 1 0 .36-.84Z'},
+  polype:{nom:'Polype volant',pl:'Polypes volants',col:'#8a56ad',dos:'#4f2d6b',extra:'#c9a3e8',vifc:'#ffe98a',
+    dos_:'M-.26-.42Q-.36-.2-.22-.04Q-.24-.2-.16-.4ZM-.09-.38Q-.15-.16-.04 .02Q-.04-.18 0-.38ZM.07-.38Q.03-.18.12 0Q.14-.2.16-.38ZM.2-.4Q.3-.24.3-.06Q.38-.26.28-.42Z',
+    corps:'M-.34-.42Q-.4-.9 0-.92Q.4-.9.34-.42Q.2-.34 0-.36Q-.2-.34-.34-.42Z',
+    clair:'M-.34-.42Q-.4-.9 0-.92Q-.22-.8-.2-.4Z',fonce:'M.34-.42Q.4-.8.2-.88Q.3-.64.22-.4Z',
+    sombre:'M-.12 -.62A.12 .09 0 1 0 .12 -.62A.12 .09 0 1 0 -.12 -.62Z',
+    extra:'M-.22 -.78A.04 .04 0 1 0 -.14 -.78A.04 .04 0 1 0 -.22 -.78ZM.175 -.52A.035 .035 0 1 0 .245 -.52A.035 .035 0 1 0 .175 -.52Z',vif:'M-.055 -.62A.055 .055 0 1 0 .055 -.62A.055 .055 0 1 0 -.055 -.62Z'}};
+CREA.hobbit={nom:'Hobbit',pl:'Hobbits',col:'#6f9a4a',dos:'#6b4a30',extra:'#f0c9a0',vifc:'#fff',
+  dos_:'M.27-.72H.32V-.02H.27Z',
+  corps:'M-.2-.04L-.14-.4Q0-.48.14-.4L.2-.04Z',
+  clair:'M-.2-.04L-.14-.4Q-.08-.43-.04-.44L-.08-.04Z',fonce:'M.2-.04L.14-.4L.1-.42L.1-.04Z',
+  sombre:'M-.14-.53A.14 .14 0 0 1 .14-.53Q.07-.6 0-.57Q-.07-.6-.14-.53ZM-.068 -.5A.018 .018 0 1 0 -.032 -.5A.018 .018 0 1 0 -.068 -.5ZM.032 -.5A.018 .018 0 1 0 .068 -.5A.018 .018 0 1 0 .032 -.5Z',
+  extra:'M-.21 -.02A.1 .045 0 1 0 -.01 -.02A.1 .045 0 1 0 -.21 -.02ZM.01 -.02A.1 .045 0 1 0 .21 -.02A.1 .045 0 1 0 .01 -.02ZM-.13 -.52A.13 .13 0 1 0 .13 -.52A.13 .13 0 1 0 -.13 -.52Z',vif:''};
+const CREA_FAC={Feu:'phenix',Glace:'ours',Eau:'crabe',Sève:'ent',Pierre:'ogre',Vent:'fee',Ombre:'polype'};
+const typeBete=i=>CREA_FAC[facZone(T[i])]||'hobbit';
 /* vue de gestion : de petits monstres, posés du côté de la tuile où ils vont (on voit leur route), trois au plus par groupe
    avec leur nombre au-delà ; à la fin d'un tour ils marchent, en sautillant, de leur ancienne place à la nouvelle. */
 const placeBete=new Map();let animBetes=0;let animFin=0;const animEnCours=()=>performance.now()<animFin;
@@ -929,29 +1032,32 @@ const placeBete=new Map();let animBetes=0;let animFin=0;const animEnCours=()=>pe
    de près, jusqu'à huit bêtes par groupe sont posées en rangs, la plus forte devant, chacune avec sa force (pastille dorée = armée). */
 function placerBetes(){const px=(rendu.w||cam.w)/pxW,gr=new Map(),out=[],nbs=[],fo=[];
   for(const b of S.betes){const nx=b.ch&&b.ch.length?b.ch[0]:-1,k=b.pos+'|'+nx+'|'+b.n;let q=gr.get(k);if(!q){q={b,nx,L:[]};gr.set(k,q)}q.L.push(b)}
-  for(const {b,nx,L} of gr.values()){const t=T[b.pos],H=Math.max(13*px,Math.min(56,Math.max(40,t.r*.3)));let x=t.c[0],y=t.c[1]-t.r*.08,ux=1,uy=0;
+  for(const {b,nx,L} of gr.values()){const t=T[b.pos],H=Math.max(13*px,Math.min(56,Math.max(40,t.r*.3)))*(pres?1.3:1);let x=t.c[0],y=t.c[1]-t.r*.08,ux=1,uy=0;
     if(nx>=0){const z=T[nx],dx=z.c[0]-t.c[0],dy=z.c[1]-t.c[1],d=Math.hypot(dx,dy)||1;ux=dx/d;uy=dy/d;x+=ux*t.r*.78;y+=uy*t.r*.78}else{x-=t.r*.45;y+=t.r*.3}
     if(pres){L.sort((a,c)=>c.force-a.force);const n=Math.min(8,L.length),col=Math.min(4,n);
       L.forEach((bb,k)=>{const kk=Math.min(k,n-1),c=kk%4-(col-1)/2,rg=Math.floor(kk/4),bx=x-uy*c*H*.74-ux*rg*H*.8,by=y+ux*c*H*.74-uy*rg*H*.8+H*.45;
-        out.push({id:bb.id,n:bb.n,x:bx,y:by,H,vu:k<n});if(k<n)fo.push([bx+H*.3,by-H*.86,H*.25,bb.force,bb.arme])});
+        out.push({id:bb.id,n:bb.n,ty:bb.type||(bb.type=typeBete(bb.pos)),x:bx,y:by,H,vu:k<n});if(k<n)fo.push([bx+H*.3,by-H*.86,H*.25,bb.force,bb.arme])});
       if(L.length>8)nbs.push([x-uy*H*2-ux*H*.4,y+ux*H*2-uy*H*.4,H*.42,L.length,b.n]);continue}
-    const n=Math.min(3,L.length);L.forEach((bb,k)=>{const r=Math.min(k,n-1)-(n-1)/2;out.push({id:bb.id,n:bb.n,x:x-uy*r*H*.62+ux*(k%2)*H*.2,y:y+ux*r*H*.62+H*.45,H,vu:k<n})});
+    const n=Math.min(3,L.length);L.forEach((bb,k)=>{const r=Math.min(k,n-1)-(n-1)/2;out.push({id:bb.id,n:bb.n,ty:bb.type||(bb.type=typeBete(bb.pos)),x:x-uy*r*H*.62+ux*(k%2)*H*.2,y:y+ux*r*H*.62+H*.45,H,vu:k<n})});
     if(L.length>3)nbs.push([x+H*.75,y-H*.45,H*.42,L.length,b.n])}
   return{out,nbs,fo}}
 function dessinerBetes(L,nbs,p,fo){const g=G.betes;g.innerHTML='';if(!L.length)return;
-  const D={ombre:'',corps:'',clair:'',fonce:'',sombre:'',vif:''},roy=S.joueurs.map(()=>({tranche:'',socle:''})),px=(rendu.w||cam.w)/pxW,
+  const D={ombre:''},CR={},roy=S.joueurs.map(()=>({tranche:'',socle:''})),px=(rendu.w||cam.w)/pxW,
     f=1+2*MARGE,hw=rendu.w*f/2,hh=hw*pxH/pxW,saut=p<1?Math.abs(Math.sin(p*Math.PI*3)):0;
   for(const q of L){if(!q.vu)continue;const a=placeBete.get(q.id),x=a&&p<1?a[0]+(q.x-a[0])*p:q.x,y0=a&&p<1?a[1]+(q.y-a[1])*p:q.y;
     if(rendu.w&&(Math.abs(x-rendu.cx)>hw+q.H||Math.abs(y0-rendu.cy)>hh+q.H))continue;
     const y=y0-(a&&p<1&&(a[0]!==q.x||a[1]!==q.y)?saut*q.H*.22:0);
-    D.ombre+=trans(BETE.ombre,q.H,x,y0);for(const k of ['corps','clair','fonce','sombre','vif'])D[k]+=trans(BETE[k],q.H,x,y);
+    D.ombre+=trans(BETE.ombre,q.H,x,y0);const C=CREA[q.ty]||CREA.polype,A=CR[q.ty]||(CR[q.ty]=p<1?{dos_:'',corps:'',extra:''}:{dos_:'',corps:'',clair:'',fonce:'',sombre:'',extra:'',vif:''});for(const k in A)if(C[k])A[k]+=trans(C[k],q.H*1.12,x,y);   // en marche : silhouettes seules, le détail revient à l'arrêt
     roy[q.n].tranche+=trans(BETE.tranche,q.H,x,y);roy[q.n].socle+=trans(BETE.socle,q.H,x,y)}
   const sw=Math.max(1,1.1*px).toFixed(1);
   el('path',{d:D.ombre,fill:'#000','fill-opacity':'.38'},g);
   roy.forEach((R,n)=>{if(!R.socle)return;const c=FAC[S.joueurs[n].k].col;el('path',{d:R.tranche,fill:c,stroke:'#101315','stroke-width':sw},g);el('path',{d:R.socle,fill:'#5d656b',stroke:c,'stroke-width':(sw*1.6).toFixed(1)},g)});
-  el('path',{d:D.corps,fill:'#a7b0b7',stroke:'#101315','stroke-width':sw,'stroke-linejoin':'round'},g);
-  el('path',{d:D.clair,fill:'#fff','fill-opacity':'.42'},g);el('path',{d:D.fonce,fill:'#000','fill-opacity':'.3'},g);
-  el('path',{d:D.sombre,fill:'#22272b'},g);el('path',{d:D.vif,fill:'#eef4f8'},g);
+  for(const ty in CR){const A=CR[ty],C=CREA[ty];
+    if(A.dos_)el('path',{d:A.dos_,fill:C.dos,stroke:'#101315','stroke-width':sw,'stroke-linejoin':'round','fill-opacity':ty==='fee'?'.82':'1'},g);
+    el('path',{d:A.corps,fill:C.col,stroke:'#101315','stroke-width':sw,'stroke-linejoin':'round'},g);
+    if(A.clair)el('path',{d:A.clair,fill:'#fff','fill-opacity':'.34'},g);if(A.fonce)el('path',{d:A.fonce,fill:'#000','fill-opacity':'.26'},g);
+    if(A.extra)el('path',{d:A.extra,fill:C.extra,stroke:'#101315','stroke-width':(sw*.7).toFixed(1),'stroke-linejoin':'round'},g);
+    if(A.sombre)el('path',{d:A.sombre,fill:'#1b1f22'},g);if(A.vif)el('path',{d:A.vif,fill:C.vifc},g)}
   if(p>=1&&nbs.length){const cs=S.joueurs.map(()=>'');for(const [x,y,r,nb,n] of nbs)cs[n]+=`M${(x-r).toFixed(0)} ${y.toFixed(0)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2*r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2*r).toFixed(1)} 0Z`;
     cs.forEach((d,n)=>{if(d)el('path',{d,fill:FAC[S.joueurs[n].k].col,class:'bete-nb'},g)});
     const tx=el('text',{class:'bete-nb-txt'},g);for(const [x,y,r,nb] of nbs){const ts=el('tspan',{x:x.toFixed(0),y:(y+r*.38).toFixed(0),'font-size':(r*1.15).toFixed(1)},tx);ts.textContent=nb}}
@@ -1023,6 +1129,12 @@ function note(f,t0,dur,vol,type){const o=AC.createOscillator(),g=AC.createGain()
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+dur+.05)}
 function son(q,n){if(!S.son||!AC)return;const t=AC.currentTime;
   if(q==='tic')note(1760,t,.08,.025,'triangle');
+  /* 12 déc. soir (utilisateur : « ajouter à chaque mise à jour une amélioration graphique, comme un reflet, un bruit de clic ») :
+     un clic de bois pour les boutons, deux notes qui montent quand un ordre est donné, une note sourde quand il est refusé. */
+  else if(q==='clic'){note(190,t,.05,.07,'square');note(760,t,.03,.02,'triangle')}
+  else if(q==='pose'){note(660,t,.16,.06,'triangle');note(990,t+.07,.22,.05,'triangle')}
+  else if(q==='refus')note(140,t,.14,.07,'sawtooth');
+  else if(q==='arme'){note(1320,t,.25,.05,'triangle');note(1980,t+.03,.3,.035);note(2640,t+.05,.2,.02)}
   else if(q==='prise'){const b=330*Math.pow(2,GAMME[(n||0)%GAMME.length]/12),v=S.joueurs[n]&&S.joueurs[n].ia?.045:.09;
     note(b*2,t,1.2,v);note(b*3,t+.06,1,v*.6);note(b*4.02,t+.12,.8,v*.35)}
   else if(q==='aller'){[0,7,12,19,24].forEach((s,k)=>note(523*Math.pow(2,s/12),t+k*.07,1.1,.06))}
