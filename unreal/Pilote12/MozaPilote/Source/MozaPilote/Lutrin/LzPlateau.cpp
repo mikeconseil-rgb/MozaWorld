@@ -404,7 +404,7 @@ void ALzPlateau::Tick(float Dt)
 	for (FVueBete& B : VuesBetes)
 	{
 		const FVector D = B.But - B.Pos;
-		if (D.SizeSquared2D() > 25.f) B.Lacet = FMath::FInterpTo(B.Lacet, FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X)), Dt, 6.f);
+		if (D.SizeSquared2D() > 25.f) B.Lacet = FMath::RInterpTo(FRotator(0, B.Lacet, 0), FRotator(0, FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X)), 0), Dt, 6.f).Yaw;
 		B.Pos = FMath::VInterpTo(B.Pos, B.But, Dt, 2.5f);
 		const float Marche = FMath::Min(1.f, D.Size() / 40.f);
 		if (!X.IsValidIndex(B.N * 4 + 3)) continue;
