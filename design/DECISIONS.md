@@ -33,7 +33,7 @@ La revue du dimanche est retirée (12 déc. 2026, « 5a »). Les lignes sur les 
 | Synergie sans perles | « Les petits points lumineux pour identifier les zones de même faction. Enlève-les et augmente légèrement un effet plus ou moins fort pour le groupe de tuiles de même faction » : perles retirées, éclat des tuiles du groupe +20 % à +80 % selon sa taille | en vigueur | perles sur les joints |
 | Effet d'arrivée au Donjon | « Je voudrais un effet quand une bête arrive dans un Donjon » : éclair doré, trois anneaux qui s'élargissent, coup d'enclume | en vigueur | — |
 | Créatures par faction | « Donc créatures : phénix, ours polaire, crabe géant, Ents, ogre, fée, un polype volant », correspondance confirmée (« Oui ») : Phénix Feu, Ogre Pierre, Fée Vent, Ours polaire Glace, Crabe géant Eau, Ent Sève, Polype volant Ombre ; type = faction de la zone de l'Antre à la naissance  | en vigueur | Fée, Zombie, Ork (même soir) |
-| Zone 0 : rien, sauf un Hobbit | « Non rien. Une zone zéro ne produit rien », puis « Un Hobbit » : Ressource au niveau 0 sans apport ; Antre au niveau 0 fait naître un Hobbit (créature neutre, faible) | en vigueur (lecture de « Un Hobbit » par Claude, à corriger d'un mot) | niveau 0 → polype (proposé le même soir) |
+| Zone 0 : rien, sauf un Hobbit | « Non rien. Une zone zéro ne produit rien », puis « Un Hobbit » : Ressource au niveau 0 sans apport ; Antre au niveau 0 fait naître un Hobbit ; « Mais ce Hobbit est très faible » : force 1, 2 une fois armé au Donjon (valeurs provisoires) | en vigueur (lecture de « Un Hobbit » par Claude, à corriger d'un mot) | niveau 0 → polype (proposé le même soir) |
 
 ## 12 décembre 2026 (ménage du code, 2.58)
 

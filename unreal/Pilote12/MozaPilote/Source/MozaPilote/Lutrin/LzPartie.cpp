@@ -123,6 +123,8 @@ int32 FLzPartie::BesoinDe(int32 i, int32 n) const
 }
 int32 FLzPartie::ForceBete(int32 a, int32 d) const
 {
+	// 13 déc. (« ce Hobbit est très faible ») : force 1, et un Donjon ne lui ajoute que 1 (provisoire)
+	if (Niv[a] == 0) return d < 0 ? 1 : 2;
 	if (d < 0) return FMath::DivideAndRoundUp(ForceTuile(a), 2);
 	const int32* S = Stock.Find(d);
 	return ForceTuile(a) + ForceTuile(d) + FMath::Min(BONUS_PRIS, S ? *S : 0);
@@ -331,6 +333,7 @@ void FLzPartie::Resoudre(int32 n)
 		FLzBete B; B.Id = ++IdBete; B.N = n; B.Pos = a; B.Ch = Ch; B.Vers = v;
 		{ const FString Fz = FacZone(a); B.Genre = Niv[a] == 0 ? ELzGenre::Hobbit : ELzGenre::Polype; // zone 0 : un Hobbit ; le polype reste à l'Ombre for (int32 r = 0; r < 6; r++) if (Fz == Lz::ROUE[r]) B.Genre = (ELzGenre)r; }
 		B.Force = bDirect ? FMath::DivideAndRoundUp(ForceTuile(a), 2) : ForceTuile(a);
+		if (Niv[a] == 0) B.Force = 1;
 		Betes.Add(B);
 	}
 	// Que l'Omnimessie guide chaque bête d'une tuile à l'autre ; celles qui tombent retournent au scrapcode.
@@ -368,6 +371,7 @@ bool FLzPartie::Rediriger(FLzBete& B)
 void FLzPartie::Armer(FLzBete& B)
 {
 	const int32 i = B.Pos, n = B.N;
+	if (!B.bArme && B.Genre == ELzGenre::Hobbit) { B.Force = 2; B.bArme = true; Armements.Add(TPair<int32, int32>(i, n)); }
 	if (!B.bArme) { int32& S = Stock.FindOrAdd(i); const int32 p = FMath::Min(BONUS_PRIS, S); S -= p; B.Force += ForceTuile(i) + p; B.bArme = true; Armements.Add(TPair<int32, int32>(i, n)); }
 	if (const int32* v = Liens[n].Find(i)) if (Visable(*v, n)) { TArray<int32> Ch; if (Chemin(i, *v, n, Ch)) { B.Ch = Ch; B.Vers = *v; } }
 }
