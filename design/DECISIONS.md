@@ -32,6 +32,7 @@ La revue du dimanche est retirée (12 déc. 2026, « 5a »). Les lignes sur les 
 | Antre au repos | « Si une Antre n'a pas déployé son attaque elle doit nous l'indiquer (en clignotant peut-être, à voir) » : anneau ambré clignotant sur vos Antres sans ordre, compte dans le bandeau | provisoire (clignotement à juger) | — |
 | Synergie sans perles | « Les petits points lumineux pour identifier les zones de même faction. Enlève-les et augmente légèrement un effet plus ou moins fort pour le groupe de tuiles de même faction » : perles retirées, éclat des tuiles du groupe +20 % à +80 % selon sa taille | en vigueur | perles sur les joints |
 | Effet d'arrivée au Donjon | « Je voudrais un effet quand une bête arrive dans un Donjon » : éclair doré, trois anneaux qui s'élargissent, coup d'enclume | en vigueur | — |
+| Trois créatures | « Améliore le visuel des bêtes. Et crée-nous pour l'instant 3 types de créatures. Fée, zombie et Ork » : visuel seulement ; type fixé par le niveau de la zone de l'Antre à la naissance (+ Fée, − Ork, 0 Zombie), web et Unreal alignés | provisoire (attribution choisie par Claude) | — |
 
 ## 12 décembre 2026 (ménage du code, 2.58)
 
