@@ -28,6 +28,7 @@ La revue du dimanche est retirée (12 déc. 2026, « 5a »). Les lignes sur les 
 | Lutrin sous Unreal | « monte le lutrin sur unreal » : le lutrin est porté dans le projet Unreal 5.9 du pilote, mode de jeu à part (`LzModeLutrin`), mêmes règles et mêmes mondes que la page web, souris et clavier | en vigueur | — |
 | Rendu des tuiles sous Unreal | « profite en pour améliorer le rendu des tuiles. les tuiles sont des éclats magiques » ; « les factions donnent la teinte » ; « les zones 0 sont ternes » : éclats taillés, teinte = faction de la zone, éclat = niveau sans signe, niveau 0 gris et mat ; royaume au liseré lumineux | en vigueur (lecture de « zones 0 ternes » à confirmer) | l'émail biseauté, pour la version Unreal seulement |
 | Une amélioration par mise à jour | « Le rendu c'est ok. Mais il faudra ajouter à chaque mise à jour une amélioration graphique. Comme un reflet. Un bruit de clique... » | en vigueur (consigne permanente) | — |
+| Antres et lignes de bêtes | « Il faut améliorer le visuel. C'est important de voir les Antres… J'aime les voir se déplacer d'une case par tour (bien que je veuille pouvoir augmenter ou diminuer ce nombre avec des règles de gameplay). Un peu comme une ligne de MOBA » : fanal sur chaque Antre, lignes en perles de chaque Antre et Donjon vers sa cible, une case par tour, nombre de cases réglable | en vigueur (règles qui changent le nombre de cases : à dicter) | — |
 
 ## 12 décembre 2026 (ménage du code, 2.58)
 

@@ -221,6 +221,33 @@ void ALzPlateau::Lumieres(const FLzPartie& P)
 	}
 	if (bJeu)
 	{
+		// 13 déc. (« c'est important de voir les Antres, et si elles ont déployé leurs bêtes vers une autre tuile, un ennemi ou un
+		// Donjon ; un peu comme une ligne de MOBA ») : chaque Antre porte un fanal à la couleur de son royaume, et chaque Antre ou
+		// Donjon qui envoie ses bêtes trace sa ligne en perles, case par case, jusqu'à la cible (cadre rouge : ennemi ; bleu : Donjon).
+		for (int32 i = 0; i < P.T.Num(); i++)
+			if (P.Own[i] >= 0 && P.T[i].Type == TEXT("ANT"))
+			{
+				const FLinearColor Col = Lz::Couleur(P.Joueurs[P.Own[i]].K);
+				Perle(V, I, N, C, Monde(P.T[i].C, Sommets[i] + FMath::Clamp(P.T[i].R * .55f, 60.f, 170.f) * 1.9f), 26.f, Col * .6f + FLinearColor(.4f, .4f, .4f), 1.f);
+				Contour(V, I, N, C, P.T[i], .7f, Sommets[i] * .55f + 4.f, 10.f, Col, .8f);
+			}
+		for (int32 n = 0; n < P.Joueurs.Num(); n++)
+			for (const auto& Kv : P.Liens[n])
+			{
+				const FString& Ty = P.T[Kv.Key].Type; if (Ty != TEXT("ANT") && Ty != TEXT("DON")) continue;
+				TArray<int32> Ch; if (!P.Chemin(Kv.Key, Kv.Value, n, Ch)) continue;
+				const bool bEnnemi = P.Own[Kv.Value] != n; const FLinearColor Col = Lz::Couleur(P.Joueurs[n].K);
+				TArray<int32> Pas = { Kv.Key }; Pas.Append(Ch);
+				for (int32 k = 0; k + 1 < Pas.Num(); k++)
+				{
+					const float Z = FMath::Max(Sommets[Pas[k]], Sommets[Pas[k + 1]]) + 18.f;
+					const FVector A = Monde(P.T[Pas[k]].C, Z), B = Monde(P.T[Pas[k + 1]].C, Z);
+					const int32 Nb = FMath::Max(2, FMath::RoundToInt((B - A).Size() / 70.f));
+					for (int32 j = 0; j < Nb; j++) Perle(V, I, N, C, FMath::Lerp(A, B, (j + .5f) / Nb), j == 0 ? 13.f : 8.f, Col, n == Hu ? .75f : .45f);
+				}
+				const FLinearColor Fin = bEnnemi ? FLinearColor(1.f, .25f, .1f) : FLinearColor(.2f, .5f, 1.f);
+				Contour(V, I, N, C, P.T[Kv.Value], .82f, Sommets[Kv.Value] * .5f + 6.f, 9.f, Fin * .7f + Col * .3f, .85f);
+			}
 		// liens de soutien du joueur : ils suivent le chemin à travers nos tuiles ; coupés, ils rougissent
 		for (const auto& Kv : P.Liens[Hu])
 		{
@@ -265,7 +292,7 @@ void ALzPlateau::Batiments(const FLzPartie& P)
 	for (int32 i = 0; i < P.T.Num(); i++)
 	{
 		if (P.Own[i] < 0) continue;
-		const FLzTuile& t = P.T[i]; const float s = FMath::Clamp(t.R * .55f, 60.f, 170.f);
+		const FLzTuile& t = P.T[i]; const float s = FMath::Clamp(t.R * .55f, 60.f, 170.f) * (t.Type == TEXT("ANT") ? 1.35f : 1.f);
 		const FVector B = Monde(t.C, Sommets[i] * .82f);
 		const FString& Ty = t.Type;
 		if (Ty == TEXT("ANT"))      // l'Antre : un tertre et trois crocs de pierre
@@ -334,8 +361,8 @@ void ALzPlateau::Tick(float Dt)
 		const float Saut = FMath::Abs(FMath::Sin(Temps * 9.f + B.Id)) * FMath::Min(1.f, (B.But - B.Pos).Size() / 40.f) * 18.f;
 		const FVector P = B.Pos + FVector(0, 0, Saut);
 		if (!X.IsValidIndex(B.N * 2 + 1)) continue;
-		X[B.N * 2].Add(FTransform(FRotator::ZeroRotator, P + FVector(0, 0, 14), FVector(.28f, .28f, .32f)));
-		X[B.N * 2 + 1].Add(FTransform(FRotator::ZeroRotator, P + FVector(0, 0, 38), FVector(.16f, .16f, .24f)));
+		X[B.N * 2].Add(FTransform(FRotator::ZeroRotator, P + FVector(0, 0, 21), FVector(.42f, .42f, .48f)));
+		X[B.N * 2 + 1].Add(FTransform(FRotator::ZeroRotator, P + FVector(0, 0, 57), FVector(.24f, .24f, .36f)));
 	}
 	for (int32 k = 0; k < Betes.Num(); k++) { Betes[k]->ClearInstances(); if (X[k].Num()) Betes[k]->AddInstances(X[k], false); }
 }

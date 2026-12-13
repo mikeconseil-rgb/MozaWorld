@@ -46,6 +46,9 @@ public:
 	TArray<FLzBete> Betes;
 	TMap<int32, int32> Stock;
 	int32 Tour = 0, TourNum = 1, Duree = 20, IdBete = 0;
+	// 13 déc. (« j'aime les voir se déplacer d'une case par tour, bien que je veuille pouvoir augmenter ou diminuer ce nombre
+	// avec des règles de gameplay ») : cases parcourues par une bête à chaque fin de tour. 1 pour l'instant ; réglable (-LzPas=).
+	int32 PasParTour = 1;
 	bool bFini = true;
 	// choix en cours (liste d'actions) : "" , "soutiens" (de LienDe vers une tuile) ou "sources" (vers Vers, depuis une de nos tuiles)
 	int32 Sel = -1; FString Mode; int32 LienDe = -1, VersSel = -1; FString Refus;
