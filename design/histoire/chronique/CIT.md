@@ -46,7 +46,7 @@ Un hiver, des pillards venus du nord descendent la rivière gelée. Les hameaux 
 
 ### 5. Le premier prince (il y a 265 ans)
 
-Après le siège, la ville se choisit un prince pour commander les gardes. Mais elle lui fait écrire une promesse sur une écorce, clouée à la porte : le prince répond de ce qu'il écrit, comme n'importe quel habitant. Chaque prince a sa marque, qu'il grave au bas de ses écorces.
+Après le siège, la ville se choisit un prince pour commander les gardes. Mais elle lui fait écrire une promesse sur une écorce, clouée à la porte : le prince répond de ce qu'il écrit, comme n'importe quel habitant. Chaque printemps, toute la ville se réunit sur la place pour l'assemblée, et le prince y relit sa promesse à voix haute. Chaque prince a sa marque, qu'il grave au bas de ses écorces.
 
 ### 6. La grande crue (il y a 150 ans)
 
@@ -70,13 +70,17 @@ Le prince veut toutes les écorces qui nomment Radim. Il fait creuser la grande 
 
 ## Aujourd'hui
 
-Ouliana est morte cet hiver. Elle ne savait pas lire, mais à force de racler elle avait appris à reconnaître deux dessins : le nom de Radim et la marque du prince Zoran. Un jour, elle a trouvé une écorce qui portait les deux. Elle ne l'a pas raclée. Elle l'a pliée en huit et cachée sous son lit. On vient de la retrouver, et personne ne l'a encore dépliée.
+C'est la fin de l'hiver. La nuit, la glace de la rivière craque comme une porte qu'on claque. Sur la place, sous les bouleaux de Lubim, on balaie la neige : l'assemblée de printemps approche, et le vieux prince Zoran y relira sa promesse.
 
-Tout le monde devine qu'elle raconte le matin du gué. Ilarion, l'ancien garde, est devenu le chef des scribes : il veut qu'on la racle comme les autres. Daria, la fille d'Ouliana, la garde contre elle. Le prince veut que Daria devienne la nouvelle racleuse.
+À côté, la grande cour n'est plus qu'une fosse noire pleine d'eau gelée. Au bord, la tour de la porte penche au-dessus de la palissade. Ses poutres grincent dès que le vent se lève. Chaque matin, le charpentier y tend son fil à plomb, et chaque matin le fil s'écarte un peu plus.
 
-Les dangers se voient. La tour de la porte penche un peu plus chaque mois. La crue de printemps arrive : elle rongera encore la butte. Et des pillards du nord ont été revus sur la rivière gelée, alors que les hameaux croient toujours la palissade solide.
+Ouliana, la racleuse, est morte cet hiver. Elle ne savait pas lire, mais elle reconnaissait deux dessins : le nom de Radim et la marque du prince. Une écorce portait les deux. Elle ne l'a pas raclée : elle l'a pliée en huit et cachée sous son lit. Sa fille Daria l'a retrouvée, et elle la confie au héros, un étranger qui n'a pas d'aïeux dans la butte.
 
-Zoran est vieux et n'a pas d'enfant. Celui qui tiendra la ville après lui décidera du sort des écorces. Alors Daria montre l'écorce pliée au héros.
+Le prince veut cette écorce. Ilarion, le chef des scribes, propose au héros de la brûler en secret dans le feu du prince, « pour rendre la paix à la ville ». Personne n'a jamais brûlé une écorce à Berestograd.
+
+Les dangers se voient. Si la tour tombe, elle emporte la porte et un pan de la palissade. La crue de printemps rongera encore la butte. Et des pillards du nord ont été revus sur la rivière gelée.
+
+Tant que Zoran cherche cette écorce, il fait creuser, et la ville s'enfonce. Le héros peut la lire tout haut devant l'assemblée, ou la jeter au feu et briser la plus vieille loi de la ville.
 
 ## Trois héros des temps anciens
 
@@ -100,12 +104,12 @@ Quatre personnes racontent l'histoire de Berestograd. Elles sont d'accord sur to
 
 ## Les deux mystères et leur réponse
 
-**Que dit l'écorce pliée ?** C'est un ordre du prince Zoran au garde du gué, écrit la veille de la chute : « Demain matin, je passe le gué avec mon frère. Quoi qu'il arrive, regarde ailleurs. » Radim n'est donc pas tombé par accident : son frère avait tout préparé. Le garde, c'était Ilarion. Il avait exigé cet ordre par écrit pour être sûr d'être payé, et Zoran l'a payé en le nommant chef des scribes. Comme on ne brûle pas une écorce, Ilarion l'a enfoncée dans la boue de la grande cour. La crue l'a fait remonter jusqu'au panier d'Ouliana.
+**Que dit l'écorce pliée ?** C'est un ordre du prince Zoran au garde du gué, écrit la veille de la chute : « Demain matin, je passe le gué avec mon frère. Quoi qu'il arrive, regarde ailleurs. » Radim n'est pas tombé par accident. Le garde, c'était Ilarion. Zoran l'a payé en le nommant chef des scribes. Comme on ne brûle pas une écorce, Ilarion l'a enfoncée dans la boue de la grande cour, et la crue l'a fait remonter. Voilà pourquoi il tient tant à la voir brûler.
 
-**Le prince sait-il que sa ville s'enfonce ?** Oui. Le charpentier le lui a dit. Zoran continue quand même, parce qu'il a plus peur d'un nom que d'une tour qui tombe. Il sait aussi que la palissade ne tiendrait plus un siège. Il le cache aux hameaux.
+**Peut-on sauver la tour ?** Oui. Les écorces tiennent la boue de la butte : chaque panier sorti de la fosse fait glisser la tour. Zoran le sait, mais il a plus peur d'un nom que d'une tour. Il faut combler la fosse. Comblée de pierres, la butte cesse de glisser, mais la tour reste penchée pour toujours. Comblée d'écorces, comme le veut la loi de Milava, la butte reprend son poids, et on peut redresser la tour.
 
 ## Le choix du héros
 
-**Vers l'Oubli (−7).** On racle tout, l'écorce pliée la première. Les dettes et les vieilles querelles s'éteignent, et c'est une vraie douceur. Radim n'a jamais existé, et Zoran finit ses jours tranquille. Mais les noms partent avec le reste. Les gardes ne savent plus quels hameaux ils protègent. La butte vidée s'affaisse sous la neige, la tour tombe, et la palissade ne garde plus rien.
+**Vers l'Oubli (−7).** Le héros jette l'écorce au feu. Personne ne saura jamais ce qu'elle disait. Zoran respire enfin et fait combler la fosse de pierres. La tour reste penchée, calée de poutres, mais elle tient. Puis le prince dit tout haut ce que chacun pense : puisqu'une écorce peut brûler, pourquoi pas les autres ? À chaque crue, les écorces qui remontent finissent dans un grand feu sur la place. Les vieilles dettes et les querelles partent en fumée. Plus de procès : la ville est légère, et c'est une vraie douceur. Mais Radim n'est vengé par personne, et Ilarion garde sa plume. Même l'écorce de Milava finit au feu : son poteau n'a plus que son clou. Le banc de Lubim se couvre de mousse près d'un grand rond de cendre. Deux générations plus tard, les enfants ne disent plus Berestograd, mais « le gué ». Personne ne sait plus pourquoi la palissade est plus sombre au nord.
 
-**Vers la Mémoire (+7).** On déplie tout, et on ne creuse plus : la butte tient bon. Chaque écorce est cousue aux murs, jusqu'à couvrir la ville comme des écailles. Radim retrouve son nom, Zoran et Ilarion sont jugés sous les bouleaux. Mais toutes les dettes de toutes les familles sont réclamées en même temps. Chacun découvre un voleur parmi ses ancêtres, et plus personne ne pardonne rien. Le prince tombe sans héritier, les hameaux se disputent sa place, et la ville qui voulait être juste entre en guerre avec ses voisins.
+**Vers la Mémoire (+7).** À l'assemblée, juste après la promesse du prince, le héros monte sur le banc de Lubim et lit l'écorce tout haut. Zoran ne nie pas, Ilarion non plus. On les juge sous les bouleaux, et la promesse du prince est décrochée de la porte. Puis on fait ce que veut la loi : l'écorce lue est jetée dans la fosse, et toutes celles qu'on avait sorties la suivent. La fosse se remplit, et le charpentier redresse la tour avant l'été. Mais une fois Radim nommé, plus personne ne veut se taire. À chaque crue, chaque famille trouve un vieux tort dans les écorces qui remontent. Une écorce plus vieille que celle de Lubim montre que le pré rendu par Lubim avait d'abord été volé à sa famille : une clôture neuve le coupe en deux. Les portes se couvrent d'écorces clouées, comme des reproches. La ville est droite et juste, mais elle n'a plus de prince, et plus un jour sans procès.

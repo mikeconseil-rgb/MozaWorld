@@ -60,23 +60,29 @@ Le glacier vieillit et se fend. De la brume monte des fentes chaque matin et cou
 
 ### 8. La paie s'arrête (il y a 21 ans)
 
-Corbin devient le chef des douze religieux. Cet été-là, l'argent du treizième lot ne va plus aux tailleurs : il descend dans la cave de la cathédrale. Les tailleurs demandent si leur argent est perdu. Corbin répond : « Pas une pièce n'est perdue. » C'est vrai : tout l'argent dort dans la cave, sans qu'il en manque une pièce. Mais cela trompe, car Corbin ne dit pas qu'il le leur donnera un jour. Les tailleurs continuent sans paie, et chaque année ils sont moins nombreux.
+Corbin devient le chef des douze religieux. Cet été-là, l'argent du treizième lot ne va plus aux tailleurs : il descend dans la cave, sous la nef. Les tailleurs demandent si leur argent est perdu. Corbin répond : « Pas une pièce n'est perdue. » C'est vrai : tout dort dans la cave. Mais il ne dit pas qu'il le leur donnera un jour. Puis il écrit une règle sous celle de sœur Marthe : à la foire, nul ne demande à voix haute ce que devient l'argent du treizième lot, et qui le demande est chassé de la foire. Frère Ansgar, qui tient les comptes, veut poser la question quand même : les douze religieux le chassent. Les tailleurs continuent sans paie, et chaque année ils sont moins nombreux.
 
 ### 9. La cloche perdue (il y a 19 ans)
 
 L'abbesse Hildegonde veut payer les tailleurs elle-même. Elle n'a plus qu'un trésor : la grande cloche. Un soir de brume, on met en vente un bloc blanc. La foule raconte qu'il contient un coffre d'or. L'abbesse offre la cloche en échange, sans demander si le bloc est vide. Il est vide. Les douze religieux décrochent la cloche et la descendent dans la cave. Depuis, le clocher est muet.
 
-### 10. La grande crevasse (il y a 6 ans)
+### 10. La glace dans la nef (il y a 6 ans)
 
-La glace gagne. Elle monte maintenant jusqu'aux arcs de pierre qui soutiennent les murs. Puis le glacier se fend en travers, tout près du parvis. La crevasse est large comme une rue, on n'en voit pas le fond, et de la brume en sort tous les jours.
+La glace pèse sur le flanc nord de la cathédrale. Un hiver, une grande fenêtre de verre cède. Le glacier entre dans la nef par le trou, lentement, comme une langue blanche. Les tailleurs sont trop peu nombreux : Odile, leur cheffe, garde le parvis et le portail, et elle laisse la nef. Depuis, chaque hiver, la glace monte un peu plus haut le long des piliers.
 
 ## Aujourd'hui
 
-La foire se tient toujours sur le parvis. Corbin répond vrai à toute question. Hildegonde vit en haut du clocher vide, seul endroit au-dessus de la brume. Odile, la cheffe des tailleurs, taille toujours sans paie. Frère Ansgar tenait les comptes des douze religieux, et ils l'ont chassé.
+Le matin, la foire s'ouvre sur le parvis. On entend les maillets sur le givre des blocs, les moutons qui bêlent, et les religieux qui répondent, toujours vrai. Ici, on achète à crédit, et les religieux gardent chaque dette en mémoire, sans la dire à personne. Le pauvre emporte une fourrure sur parole, et ses voisins n'en savent rien.
 
-Les dangers se voient. La glace monte le long des murs, et les derniers tailleurs partiront à la fin de l'hiver. La crevasse s'allonge chaque hiver vers le parvis, sous les pieds des marchands. Et sans cloche, rien ne guide plus ceux qui se perdent dans la brume.
+Du portail, on voit le danger : la glace entre par la fenêtre brisée et grimpe le long des piliers de la nef. La nuit, on l'entend craquer, un bruit sec comme un coup de fouet, et chaque matin elle a gagné un peu. Au fond de la nef, l'escalier de la cave est à moitié pris. Quand la glace touchera les voûtes, elles céderont.
 
-Une seule question n'a jamais été posée à voix haute : que font les douze religieux de l'argent du treizième lot ?
+Odile n'a plus que quelques tailleurs, et ils partiront à la fin de l'hiver. Hildegonde vit en haut du clocher muet. Corbin répond vrai à toute question : c'est pour cela que sa règle en défend une.
+
+Ce sont les tailleurs qui scient les blocs : Odile sait lequel est vide cette année, et elle le montre au héros. Qui achète ce bloc en le sachant peut demander à Corbin, tout bas, que l'argent aille aux tailleurs. Corbin dira oui, pourvu que l'acheteur se taise ensuite.
+
+Frère Ansgar, lui, pousse le héros vers le milieu de la foire : il suffit d'une phrase, dite fort.
+
+Le héros posera-t-il la question interdite devant tout le monde ? Ou achètera-t-il lui-même le bloc vide, en silence ?
 
 ## Trois héros des temps anciens
 
@@ -100,12 +106,12 @@ Quatre personnes racontent l'histoire de Givrecloche. Elles sont d'accord sur to
 
 ## Les deux mystères et leur réponse
 
-**Pourquoi les douze religieux gardent-ils l'argent du treizième lot ?** Tout l'argent est dans la cave, rangé dans des blocs de glace blanche, avec la grande cloche au milieu. Corbin croit la cathédrale perdue. Il garde l'argent pour bâtir une nouvelle foire plus bas, dans la vallée, sans les tailleurs. Il le dira à qui lui posera la question. Odile a trouvé la cave en taillant. Elle n'a rien pris : elle veut être payée devant tous.
+**Que veut faire Corbin de l'argent de la cave ?** Corbin croit la cathédrale perdue. Il garde l'argent pour bâtir une nouvelle foire plus bas, dans la vallée, loin du glacier et sans tailleurs à payer. Il veut y pendre la cloche. En tête-à-tête, il le dit à qui le demande, et celui qui l'apprend se tait, car il serait chassé sans preuve.
 
-**La cathédrale est-elle perdue, comme le croit Corbin ?** Non, mais elle ne sera jamais sauvée une fois pour toutes. Avec l'argent de la cave, Odile peut dégager les murs en quelques étés. Mais le glacier pousse un peu plus fort chaque hiver : il faudra payer les tailleurs chaque été, pour toujours. Et Hildegonde a raison : si l'on cesse de tailler, la glace couvre la cathédrale, puis descend vers les villages.
+**La cathédrale est-elle perdue, comme le croit Corbin ?** Non, mais elle ne sera jamais sauvée une fois pour toutes. Avec l'argent de la cave, Odile peut sortir la glace de la nef en un été et murer la fenêtre brisée. Avec l'argent d'un seul bloc vide, elle garde ses tailleurs un hiver : la glace s'arrête où elle est, sans reculer. Et le glacier pousse plus fort chaque hiver : il faudra payer les tailleurs chaque été. Sinon, la glace couvre tout, puis descend vers les villages.
 
 ## Le choix du héros
 
-**Vers la Brume (−7).** Personne ne pose la question. La cave reste fermée, les tailleurs s'en vont, la glace monte. Seule la pointe du clocher dépasse encore du blanc. On achète sans voir. La brume a sa bonté : le pauvre peut marchander sans que ses voisins voient ce qu'il emporte. Mais nul ne sait plus ce qu'il achète, et un jour les douze religieux partiront avec l'or pour bâtir ailleurs.
+**Vers la Brume (−7).** Le héros achète le bloc vide que lui a montré Odile, et il demande tout bas que l'argent aille aux tailleurs. Corbin dit oui. Odile garde ses tailleurs un hiver de plus. La glace s'arrête à mi-hauteur des piliers, l'escalier de la cave reste pris, et la cloche reste en bas. Chaque année, il faudra que quelqu'un achète le bloc vide sans rien dire. Peu à peu, chacun a son petit secret avec Corbin. La foire est joyeuse, et le pauvre emporte encore sa fourrure sur parole. Mais elle est trouble. Les nouveaux venus paient toujours pour du vide, la brume monte de la nef à demi gelée, et personne ne sonne pour ceux qui se perdent.
 
-**Vers la Clarté (+7).** La question est posée devant tous, et Corbin répond. La cave est vidée au grand jour, les tailleurs sont payés, la cloche remonte. La cathédrale se dresse entière sous un ciel bleu dur. Mais chaque achat et chaque dette est affiché avec un nom. Les douze religieux disent tout, même ce qui blesse, et les amitiés ne tiennent pas longtemps. Pourtant, comme chacun sait maintenant qu'ils ne cachent rien, les acheteurs de toute la vallée viennent chez eux plutôt qu'ailleurs, et ils gagnent encore plus qu'avant.
+**Vers la Clarté (+7).** Au milieu de la foire, le héros demande à voix haute : « Que devient l'argent du treizième lot ? » Le vœu oblige Corbin : il répond, devant tous. Puis il chasse le héros, comme le veut sa règle, mais tout le monde a entendu. On ouvre la cave au grand jour. Les tailleurs sont payés, la cloche remonte, et Odile sort la glace de la nef en un été. Désormais, les douze religieux écrivent tout sur le mur du parvis : chaque lot, chaque prix, et chaque dette, avec le nom de celui qui doit. Plus personne n'est trompé, mais plus personne ne fait crédit : on voit qui doit, et on ne lui vend plus rien sur parole. Le pauvre reste au bord du parvis, les mains vides, devant une foire claire, juste et froide.

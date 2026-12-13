@@ -44,7 +44,7 @@ Le lac baisse. Sur la berge, une pyramide a ses marches dans l'eau, et à chaque
 
 ### 4. La nuit où le lac est monté (il y a 300 ans)
 
-Il ne pleut plus pendant des années. Le lac n'est plus qu'une mare. Alors l'Île-Mère boit ce qui reste en une seule nuit. Elle gonfle de grosses poches d'air chaud sous chaque jardin, et elle s'élève. Au matin, les jardins sont des îles qui flottent à hauteur de nuage, loin au-dessus du fond sec. Personne n'est tombé.
+Il ne pleut plus pendant des années. Le lac n'est plus qu'une mare. Alors l'Île-Mère boit ce qui reste en une seule nuit et garde toute cette eau dans ses racines. Elle gonfle de grosses poches d'air chaud sous chaque jardin, et elle s'élève. Au matin, les jardins sont des îles qui flottent à hauteur de nuage, loin au-dessus du fond sec. Personne n'est tombé.
 
 ### 5. La première dormeuse (il y a 299 ans)
 
@@ -68,17 +68,21 @@ Une maladie touche le maïs des îles basses : des boules grises poussent sur le
 
 ### 10. Les bourgeons (il y a 1 an)
 
-L'Île-Mère se met à bourgeonner. Chaque matin, une bande de terre neuve pousse au flanc d'une île. Sans dormeur, le bourgeon s'émiette et entraîne l'île avec lui. Il faut donc un dormeur de plus chaque soir. Les anciens choisissent. Celui qu'ils désignent mange le grain clair et va se coucher sans peur. On ne le réveille pas : depuis le réveil oublié, la règle des anciens est de ne plus réveiller personne.
+L'Île-Mère se met à bourgeonner. Chaque matin, une bande de terre neuve pousse au flanc d'une île et repousse un peu plus loin les îles voisines. Sans dormeur, le bourgeon s'émiette et entraîne l'île avec lui. Il faut donc un dormeur de plus chaque soir. Les anciens choisissent. Celui qu'ils désignent mange le grain clair et va se coucher sans peur. On ne le réveille pas : depuis le réveil oublié, la règle des anciens est de ne plus réveiller personne.
 
 ## Aujourd'hui
 
-Le dernier à s'être couché s'appelle Tepin. Il est jeune, et il a dit oui en souriant. Sa sœur Iluen a cessé de manger le grain clair. Elle seule est en colère, et elle veut le réveiller. Elle est prête à dormir à sa place.
+Le dernier à s'être couché s'appelle Tepin. Il est jeune, et il a dit oui en souriant. Il dort sur le bourgeon le plus neuf, au bord de l'île du temple. Sa sœur Iluen a cessé de manger le grain clair. Elle seule est en colère. Chaque soir, elle répète son nom tout bas, sans oser le dire assez fort pour le réveiller.
+
+La règle de Yolia tient toujours. On réveille un dormeur en l'appelant par son nom, tout haut. Mais il faut que quelqu'un se couche à sa place avant le soir, sinon l'île descend.
 
 La doyenne, Ameya, désigne les dormeurs et se tait. En bas, sur le fond sec, le vieux Zolin accueille ceux qui descendent.
 
-Les dangers se voient. Chaque matin, il y a un rang de maïs de plus et quelqu'un de moins aux champs. La galle monte d'île en île : deux îles basses, toutes grises, se sont déjà posées sur le fond. Et l'Île-Mère s'élève un peu plus chaque mois. Les ponts qui la relient aux autres îles sont tendus vers le haut, et le premier vient de casser.
+Les dangers se voient et s'entendent. Les bourgeons poussent entre les îles et les écartent un peu chaque matin. Les ponts de corde se tendent, puis ils cassent, l'un après l'autre. Chaque pont claque comme un fouet en cassant. Ce mois-ci, trois îles se sont retrouvées seules dans le vide. Pour les rejoindre, il ne reste que le vieux pont de Yolia, la corde unique que personne n'ose plus prendre.
 
-Personne ne demande où elle va.
+La galle monte aussi d'île en île. Deux îles basses, toutes grises, se sont déjà posées sur le fond sec. Zolin campe près d'elles. Il a vu une chose que personne ne croit là-haut : sous les deux îles posées, les racines ont lâché de l'eau. Il y a maintenant une mare dans la poussière, avec des roseaux.
+
+Ameya a interdit aux gens des îles de prendre la place de Tepin. Le héros, lui, n'est pas d'ici. Alors Iluen vient le voir. Elle lui pose une seule question : qui doit dormir sur l'île du temple, son frère ou le héros ?
 
 ## Trois héros des temps anciens
 
@@ -104,12 +108,12 @@ Quatre personnes racontent l'histoire des jardins. Elles sont d'accord sur tous 
 
 ## Les deux mystères et leur réponse
 
-**Pourquoi l'Île-Mère bourgeonne-t-elle, et où monte-t-elle ?** La plante fait ce que fait son espèce quand son lac est fini : elle monte jusqu'au grand vent d'en haut. Chaque bourgeon est une petite île, que ce vent emportera vers un autre lac. C'est ainsi que la plante se sème. Pour elle, un dormeur n'est qu'une pierre chaude. Quand elle aura assez monté, les bourgeons se détacheront, et le vent les emportera avec ceux qui dorment dessus.
+**Pourquoi l'Île-Mère bourgeonne-t-elle maintenant, après tant de siècles ?** À cause des dormeurs qu'on ne réveille plus. Un dormeur qu'on réveille au bout d'une saison donne à la plante juste assez de chaleur pour tenir son île. Un dormeur qu'on laisse cent ans en donne beaucoup trop. Depuis le réveil oublié, la plante garde cette chaleur en plus, saison après saison. Il y a un an, elle en a eu tant qu'elle s'est mise à pousser. C'est pour cela que les îles s'écartent et que les ponts cassent. Ameya le devine, et elle se tait.
 
-**Peut-on encore réveiller les dormeurs oubliés ?** Oui. Ce n'est pas la plante qui l'interdit : c'est la règle des anciens, et le héros peut la changer. Ils sont tous là, sous leur rang de maïs. Leurs noms sont toujours écrits sur les pierres : il suffit de gratter la mousse et de lire tout haut. Ils se lèvent en bonne santé, pas plus vieux qu'au soir où ils se sont couchés. Mais ils ne reconnaissent plus personne. Et pour chacun, il faut qu'un volontaire se couche à sa place avant le soir, comme au temps du tour de sommeil, sinon l'île descend.
+**Où est passé le lac ?** Il n'est pas parti. L'Île-Mère l'a bu en une nuit, il y a trois cents ans, et elle le garde dans ses racines. Une île qui reste en l'air garde son eau. Une île qui se pose sur le fond la rend : c'est la mare de Zolin. Si toutes les îles redescendaient, toute l'eau sortirait des racines, et le lac reviendrait à sa place, aussi grand qu'avant.
 
 ## Le choix du héros
 
-**Vers la Folie (−7).** On réveille tout le monde, et personne ne se recouche. Les familles se retrouvent. Mais la galle gagne toutes les îles, et plus personne ne dort. Les îles descendent une à une sous un ciel vert et se posent en tas sur le fond sec. Et un peuple qui ne dort plus perd la tête : on danse autour des épis gris, et on oublie jusqu'au nom de ceux qu'on a réveillés.
+**Vers la Folie (−7).** Le héros appelle Tepin par son nom, tout haut, devant tout le monde, et il se couche dans son sillon. Tepin se lève. Alors les familles comprennent qu'un nom suffit. Toute la nuit, elles grattent la mousse des pierres et lisent les vieux noms. Des centaines de dormeurs se lèvent, pas plus vieux qu'au soir où ils se sont couchés. Mais il n'y a pas assez de volontaires pour se coucher à leur place. Les îles descendent une à une, lentement. Chacune, en touchant le fond, rend son eau. À la fin de l'été, le lac de Tezcamixtli est revenu, et les jardins flottent de nouveau sur l'eau, comme il y a six cents ans. Iluen vient réveiller le héros quand son île se pose à son tour. Tout le monde est éveillé. On a retrouvé les siens, le lac et le sol. On a perdu le ciel, le grain clair et le calme : les nuits sont bruyantes, les vieux réveillés cherchent leurs maisons, et personne ne dort plus bien.
 
-**Vers la Raison (+7).** Tout le monde mange le grain clair. Le maïs dépasse les hommes, tout est jaune pâle sous un ciel très bleu. Chaque soir, quelqu'un pose son panier et va se coucher, calmement, parce que c'est raisonnable. À la fin, les jardins sont plus beaux qu'ils ne l'ont jamais été, et il n'y a plus personne debout pour les récolter. Puis les bourgeons se détachent, et le vent emporte les dormeurs vers des lacs que personne ne connaît.
+**Vers la Raison (+7).** Le héros laisse Tepin dormir. Mais il ne laisse pas son nom sous le maïs. Il le grave sur la planche du pont le plus neuf, et il fait la même chose pour chaque dormeur, les anciens compris. Désormais, on honore ceux qui portent. Chaque soir, on passe la main sur leurs noms d'un bout à l'autre des ponts, en silence, pour ne réveiller personne. Chaque bourgeon reçoit son dormeur, et les jardins grandissent jusqu'à couvrir le ciel. L'archipel devient immense, doré, plus beau qu'il n'a jamais été. Mais il y a plus de noms gravés sur les ponts que de gens debout pour les lire. Les îles sont silencieuses, et Tochpan y monte des étrangers riches qui paient pour dormir. Iluen touche chaque soir le nom de son frère, et elle ne l'a plus jamais dit.

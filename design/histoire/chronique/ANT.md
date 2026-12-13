@@ -16,7 +16,7 @@ Toute l'histoire de la zone raconte cette leçon, sans jamais la dire tout haut 
 - Timon vend le repas des lucioles pour un seul hiver, et il perd la lumière, les marchands et son coffre.
 - Zoé tient la promesse toute seule, à ses frais, et c'est grâce à elle qu'il reste quelque chose à sauver.
 
-Les quatre héros anciens ont tous tenu parole un jour où cela leur coûtait. Le héros du joueur doit décider ce que vaut la vieille promesse aujourd'hui. Vers la Nuit (−7), on la vend pour de bon. Vers l'Aurore (+7), on promet plus qu'on ne pourra jamais donner.
+Les quatre héros anciens ont tous tenu parole un jour où cela leur coûtait. Le héros du joueur devra fixer lui-même ce que le port doit à la reine. Vers la Nuit (−7), le port ne lui promet que ses restes, et la reine finit sur une chaîne. Vers l'Aurore (+7), il lui promet sa première part, et ses propres enfants mangent après elle.
 
 ## Les origines
 
@@ -34,7 +34,7 @@ Un marchand nommé Kallin cherche un passage vers la mer. Il entre dans le chena
 
 ### 2. Le pacte (il y a 179 ans)
 
-Pour la pourpre, il ne faut qu'une petite poche du coquillage. Tout le reste de la chair est jeté. Kallin remarque que les lucioles viennent la manger, et que leur reine a beaucoup de petits à nourrir. Il fait alors une promesse à la ruche : un panier de chair chaque soir, et en échange, de la lumière sur le chenal chaque nuit. C'est le pacte. Kallin le fait peindre en rouge sur un grand poteau, à l'entrée du chenal. Le soir même, la ruche s'allume.
+Pour la pourpre, il ne faut qu'une petite poche du coquillage. Tout le reste de la chair est jeté. Kallin remarque que les lucioles viennent la manger, et que leur reine a beaucoup de petits à nourrir. Il fait alors une promesse à la ruche : un panier de chair chaque soir, et en échange, de la lumière sur le chenal chaque nuit : c'est le pacte. Kallin le fait peindre en rouge sur un grand poteau, à l'entrée du chenal. Le soir même, la ruche s'allume. Elle brille à la mesure de ce qu'elle mange : petit panier, petite lumière ; grand panier, grande lumière.
 
 ### 3. Le grand comptoir (il y a 150 ans)
 
@@ -58,7 +58,7 @@ Le poisson manque sur toute la côte. Barsamé remonte le chenal. Elle est la ch
 
 ### 8. Le printemps dans le noir (il y a 7 ans)
 
-Le poisson revient, et Timon veut reprendre le pacte. Mais des barques se sont abîmées sur les racines, et les marchands ne viennent plus de nuit. Le port manque d'argent. Timon accepte alors celui de Barsamé. En échange, il signe : toute la chair ira aux saleurs, cette année et les suivantes. Il n'a plus rien à donner à la ruche.
+Le poisson revient, et Timon veut reprendre le pacte. Mais des barques se sont abîmées sur les racines, et les marchands ne viennent plus de nuit. Le port manque d'argent. Timon accepte alors celui de Barsamé. En échange, il signe : toute la chair ira aux saleurs, cette année et les suivantes. Il n'a plus rien à donner à la ruche. Dans le noir, seules passent encore des barques sans lanterne : des contrebandiers, qui connaissent les racines par cœur et ne paient pas le passage.
 
 ### 9. Les petits descendent (il y a 4 ans)
 
@@ -70,11 +70,13 @@ Barsamé propose d'acheter la reine. Elle veut l'enchaîner sur une barge, un gr
 
 ## Aujourd'hui
 
-Le chenal est noir. Timon gouverne un comptoir dont un seul étage reste ouvert. Zoé, la meilleure pêcheuse de coquillages, remplit son panier à marée basse. Elle attend qu'on reprenne le pacte.
+Le chenal est noir. Le soir, le comptoir n'allume plus qu'une fenêtre, celle de Timon. Zoé, la meilleure pêcheuse de coquillages, remplit son panier à marée basse et regarde la ruche éteinte.
 
-Trois dangers pressent. Les petits des lucioles, affamés, boivent la teinture et commencent à mordre les filets. La barge de Barsamé est là, avec sa chaîne prête sur le pont. Et depuis l'hiver dernier, la nuit, quelque chose secoue l'arbre de la ruche. La ruche penche un peu plus à chaque fois.
+Les dangers se voient la nuit. Les petits des lucioles, affamés, boivent la teinture dans les cuves et mordent les filets. Les barques des contrebandiers glissent sans lanterne sous les racines et sans payer. La barge attend au-dessus du Trou, sa chaîne prête sur le pont. Et depuis l'hiver dernier, quelque chose secoue l'arbre de la ruche. On entend craquer les racines. La ruche penche un peu plus à chaque fois.
 
-La question que le héros devra trancher : faut-il encore tenir une promesse faite à une reine d'insectes, quand elle coûte cher et que personne ne peut vous y forcer ?
+Le vieux pacte ne peut pas revenir tel quel : la chair est promise aux saleurs, et le port a faim. Timon signera le nouveau pacte qu'on lui rapportera. Il faut monter à l'arbre de nuit avec un panier et peindre sur le poteau rouge ce que le port devra désormais. Si la reine mange, la ruche s'allume, et le pacte est fait.
+
+La question que le héros devra trancher : que doit le port à la reine, et, les soirs où il n'y a pas assez pour tout le monde, qui mange le premier ?
 
 ## Quatre héros des temps anciens
 
@@ -101,10 +103,12 @@ Quatre personnes racontent l'histoire du chenal. Elles sont d'accord sur tous le
 
 **Pourquoi la reine est-elle encore là, après tant d'hivers sans panier ?** Parce que Zoé la nourrit. Presque chaque nuit, elle rame sans lumière jusqu'à la ruche et y monte un panier de sa propre pêche, sans être payée. C'est trop peu pour éclairer le chenal, mais assez pour que la reine et ses plus jeunes petits restent en vie. Zoé grave une encoche au pied du poteau rouge pour chaque panier, et le bois en est couvert.
 
-**Qu'est-ce qui secoue l'arbre de la ruche, la nuit ?** C'est le crabe de Côme. Il est toujours vivant, et il a encore grandi. Tant que le port était plein, les barques lui jetaient sa part et il restait au fond du Trou. Depuis que le chenal est noir, plus personne ne passe ni ne jette rien. Le crabe a faim. Chaque hiver, il monte un peu plus haut dans les racines. Le héros peut le combattre, ou lui rendre sa part.
+**Qu'est-ce qui secoue l'arbre de la ruche, la nuit ?** C'est le crabe de Côme. Il a encore grandi. Tant que le port était plein, les barques lui jetaient sa part et il restait au fond du Trou. Depuis que le chenal est noir, presque plus personne ne passe. Le crabe a faim. Chaque hiver, il monte un peu plus haut dans les racines. Pour atteindre la ruche, il faut d'abord lui jeter sa part, comme au temps de Côme.
 
 ## Le choix du héros
 
-**Vers la Nuit (−7).** Timon accepte l'offre. Le pacte est gratté, le poteau passé au goudron. La reine est enchaînée sur la barge et ne brille plus que sur ordre, pour qui paie. L'argent du sel rentre à chaque lune. Mais le chenal appartient aux saleurs, et Zoé cesse de monter à la ruche. Plus personne ici ne croit une promesse.
+Le héros monte à la ruche avec Zoé, jette sa part au crabe, et peint le nouveau pacte sur le poteau.
 
-**Vers l'Aurore (+7).** Le pacte est repris, et pour se faire pardonner on promet à la reine tous les paniers qu'elle voudra. Bien nourrie, elle éclaire si fort qu'il ne fait plus jamais nuit sur le chenal. Les étoffes pourpres sèchent de racine en racine, et le comptoir rouvre tous ses étages. Mais une reine bien nourrie a toujours plus de petits, et il faut toujours plus de paniers. Le jour approche où le port, qui a promis plus qu'il ne possède, devra de nouveau manquer à sa parole.
+**Vers la Nuit (−7).** Le héros écrit : la reine aura ce qui reste, une fois les familles nourries et les saleurs payés. Les bons soirs, la ruche s'allume un peu. Les soirs maigres, il ne reste rien, et elle s'éteint. Barsamé dit alors qu'une reine si faible ne sert à rien en liberté. Elle l'achète, l'enchaîne sur sa barge et la nourrit bien. Le chenal reste noir, et le noir fait vivre la côte : les contrebandiers passent en foule, et le port leur vend poisson et sel. On mange à sa faim. Mais la cabane de Tropios ferme, le poteau rouge se couvre de mousse, et Zoé range son panier. La nuit, une seule lumière traverse le chenal : la barge, qui glisse avec sa reine enchaînée vers celui qui a payé.
+
+**Vers l'Aurore (+7).** Le héros écrit : la reine aura le premier panier de chaque pêche, avant les saleurs et avant les tables du port. Et la part du crabe tombera juste après. Timon signe et rompt son marché avec Barsamé, dont la barge repart, chaîne vide. Le soir même, la ruche s'allume d'un coup. Le chenal brille en vert jusqu'à la mer. Les contrebandiers n'ont plus d'ombre où passer, et le crabe redescend au fond du Trou. Mais le pacte ne connaît pas les mauvais hivers. Chaque crépuscule, une file de paniers monte à l'arbre avant que les familles se mettent à table. Les hivers maigres, la soupe du port est claire et les enfants mangent après les lucioles, sous la plus belle lumière de la côte.
