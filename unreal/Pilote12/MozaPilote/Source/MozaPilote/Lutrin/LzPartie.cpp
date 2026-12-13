@@ -328,7 +328,7 @@ void FLzPartie::Resoudre(int32 n)
 		TArray<int32> Ch; if (!Chemin(a, v, n, Ch)) continue;
 		*S -= COUT_BETE; const bool bDirect = T[v].Type != TEXT("DON");
 		FLzBete B; B.Id = ++IdBete; B.N = n; B.Pos = a; B.Ch = Ch; B.Vers = v;
-		B.Genre = Niv[a] > 0 ? ELzGenre::Fee : Niv[a] < 0 ? ELzGenre::Ork : ELzGenre::Zombie;
+		{ const FString Fz = FacZone(a); B.Genre = ELzGenre::Polype; for (int32 r = 0; r < 6; r++) if (Fz == Lz::ROUE[r]) B.Genre = (ELzGenre)r; }
 		B.Force = bDirect ? FMath::DivideAndRoundUp(ForceTuile(a), 2) : ForceTuile(a);
 		Betes.Add(B);
 	}
