@@ -58,7 +58,7 @@ Par le matin le plus froid dont on se souvienne, le sonneur, fils aîné des Mar
 
 ### 8. La nef coupée (il y a 69 ans)
 
-Personne ne veut plus voir l'autre. Les Patins sortent leurs étals de la nef et s'installent dehors, sur la glace, au nord. Les Marmites s'installent au sud. Entre eux passe le faîte de la nef, une longue crête de neige qui part du clocher. Le vieux forgeron des Patins ne touche plus jamais à son marteau. Son fils, Corbin, est encore un enfant. Il apprend à détourner les yeux devant un Marmite.
+Personne ne veut plus voir l'autre. Les Patins sortent leurs étals de la nef et s'installent dehors, sur la glace, au nord. Les Marmites s'installent au sud. Entre eux passe une longue crête de neige qui part du clocher. Le vieux forgeron des Patins ne touche plus jamais à son marteau. Son fils, Corbin, est encore un enfant. Il apprend à détourner les yeux devant un Marmite.
 
 ### 9. La glace dans la nef (il y a 40 ans)
 
@@ -72,11 +72,11 @@ Un soir de brume, Michael, le petit-fils de Corbin, entre seul dans la nef inter
 
 À la tombée du jour, la foire s'allume : lanternes jaunes au sud, blanches au nord. Les patins crissent sur la glace, les marteaux tintent. Au sud, la vapeur des marmites sent l'oignon et la cannelle. Au-dessus, le clocher muet sort de la brume.
 
-Le héros est un voyageur arrivé par les poteaux de Josselin. Lui seul passe d'un côté à l'autre du faîte sans qu'on le regarde de travers. Michael et Audrey deviennent ses amis, et il devient leur messager : un mot glissé dans un gant, une lanterne posée en signal.
+Le héros est un voyageur arrivé par les poteaux de Josselin. Lui seul passe d'un côté à l'autre de la crête sans qu'on le regarde de travers. Michael et Audrey deviennent ses amis, et il devient leur messager : un mot glissé dans un gant, une lanterne posée en signal.
 
-Les dangers se voient. Dans la nef, la glace grimpe le long des piliers, et on l'entend craquer la nuit. Une fente court déjà dans la voûte. Dehors, le faîte devient une paroi de glace entre les deux moitiés de la foire, et chaque hiver la brume monte plus tôt.
+Les dangers se voient. Dans la nef, la glace grimpe le long des piliers, et on l'entend craquer la nuit. Une fente court déjà dans la voûte. Dehors, la crête devient une paroi de glace entre les deux moitiés de la foire, et chaque hiver la brume monte plus tôt.
 
-Puis un enfant a vu les deux amoureux sortir de la nef, et toute la foire l'a su. La mère d'Audrey l'a promise à un cousin de la vallée : les noces auront lieu la dernière nuit de la foire, et Audrey partira avec lui. Corbin a interdit à Michael de s'approcher du faîte. Odile, elle, a vu le pilier du fond.
+Puis un enfant a vu les deux amoureux sortir de la nef, et toute la foire l'a su. La mère d'Audrey l'a promise à un cousin de la vallée : les noces auront lieu la dernière nuit de la foire, et Audrey partira avec lui. Corbin a interdit à Michael de s'approcher de la crête. Odile, elle, a vu le pilier du fond.
 
 Michael veut fuir avec Audrey. Odile veut qu'on fasse les noces dans la nef, au grand jour. Le héros portera le dernier message : lequel ?
 
@@ -108,6 +108,6 @@ Quatre personnes racontent l'histoire de Givrecloche. Elles sont d'accord sur to
 
 ## Le choix du héros
 
-**Vers la Brume (−7).** Le héros aide Michael et Audrey à fuir. La veille des noces, il pose la lanterne du signal. Les amoureux sortent par la tranchée de Bastien et suivent les poteaux de Josselin dans la nuit, jusqu'au vieux refuge des bergers, vide depuis longtemps. Le refuge redevient chaud. Là grandissent leurs enfants, Albert, Arnaud, Charlie et Daphné, qui apprennent à faire la soupe et à forger des patins, et n'ont jamais entendu parler d'une haine. Mais en bas, chaque maison accuse l'autre d'avoir volé son enfant. Le faîte devient un mur. La glace remplit la nef jusqu'aux voûtes, et le clocher se met à pencher. Les soirs clairs, depuis le refuge, Albert, Arnaud, Charlie et Daphné regardent les deux moitiés de la foire, jaune et blanche, plus petites chaque année.
+**Vers la Brume (−7).** Le héros aide Michael et Audrey à fuir. La veille des noces, il pose la lanterne du signal. Les amoureux sortent par la tranchée de Bastien et suivent les poteaux de Josselin dans la nuit, jusqu'au vieux refuge des bergers, vide depuis longtemps. Le refuge redevient chaud. Là grandissent leurs enfants, Albert, Arnaud, Charlie et Daphné, qui apprennent à faire la soupe et à forger des patins, et n'ont jamais entendu parler d'une haine. Mais en bas, chaque maison accuse l'autre d'avoir volé son enfant. La crête devient un mur. La glace remplit la nef jusqu'aux voûtes, et le clocher se met à pencher. Les soirs clairs, depuis le refuge, Albert, Arnaud, Charlie et Daphné regardent les deux moitiés de la foire, jaune et blanche, plus petites chaque année.
 
 **Vers la Clarté (+7).** Le héros porte un autre message : les noces de Michael et Audrey auront lieu dans la nef, et chaque maison est priée d'apporter un cadeau. Aux Marmites un chaudron de cuivre, aux Patins un sac de vieilles lames. Les deux maisons viennent d'abord pour empêcher les noces. Puis on dégage la cloche, on monte voir la poutre et la louche gravée près de la lame, et les plus vieux se taisent. On rallume les feux dans la nef. Dans la fosse de la fondeuse, devant le portail, on refond la cloche avec le cuivre et le fer des deux maisons. Au printemps, elle sonne pour les noces, et la glace commence à reculer le long des piliers. Michael et Audrey tiennent un étal au milieu de la nef, mi-soupe, mi-forge. Albert, Arnaud, Charlie et Daphné y grandissent entre les marmites et les enclumes, et courent d'un côté à l'autre sans savoir qu'il y avait un côté. Mais la cloche neuve n'a plus la voix de l'ancienne. On ne l'entend plus jusqu'au bas de la vallée. Et Corbin ne vient pas aux noces. Le matin même, il descend seul vers la vallée, et ne revient jamais. Son marteau reste accroché au mur de la nef.
