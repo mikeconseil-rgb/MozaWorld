@@ -63,9 +63,11 @@ private:
 	void Habiller();
 	UPROPERTY() TArray<USceneComponent*> Etals;
 	TArray<FVector2D> EtalsXY;
+	UPROPERTY() class UMaterialInstanceDynamic* VitrailDyn = nullptr; // vitraux : le taux de casse suit le niveau
 	TArray<float> EtalsDz;       // decalage vertical par rapport au sol
 	TArray<uint8> EtalsToujours;  // 1 = visible a tous les niveaux (la cloche)
 public:
+	FVector2D Coeur = FVector2D::ZeroVector;  // point d'interet principal de la zone (m) : le centre, sauf decalage (cathedrale de Givrecloche)
 	FVector2D Sommet = FVector2D::ZeroVector; // point le plus haut de la zone (m)
 private:
 };
