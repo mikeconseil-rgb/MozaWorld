@@ -196,10 +196,18 @@ TArray<int32> FLzPartie::AntresAuRepos() const
 	TArray<int32> L; if (!Joueurs.Num() || bFini) return L; const int32 n = Humain();
 	for (int32 i = 0; i < T.Num(); i++)
 	{
-		if (Own[i] != n || T[i].Type != TEXT("ANT")) continue;
+		if (Own[i] != n || T[i].Type != TEXT("ANT") || Niv[i] == 0) continue;   // au niveau 0 : à développer, pas « au repos »
 		const int32* v = Liens[n].Find(i);
 		if (!v || !LienOk(i, *v, n) || !Relie(i, *v, n)) L.Add(i);
 	}
+	return L;
+}
+
+/* 13 déc. (« on préfère les laisser là à rien faire. Donc signaler une Antre à développer ») : nos Antres au niveau 0 */
+TArray<int32> FLzPartie::AntresADevelopper() const
+{
+	TArray<int32> L; if (!Joueurs.Num() || bFini) return L; const int32 n = Humain();
+	for (int32 i = 0; i < T.Num(); i++) if (Own[i] == n && T[i].Type == TEXT("ANT") && Niv[i] == 0) L.Add(i);
 	return L;
 }
 
@@ -291,6 +299,7 @@ void FLzPartie::LiensAuto(int32 n, bool bTous)
 		const FString& ty = T[i].Type; const int32* Cur = L.Find(i);
 		if (!bTous && Cur && LienOk(i, *Cur, n) && Relie(i, *Cur, n)) continue;
 		if (ty == TEXT("RES")) { const int32 v = Proche(i, [this](int32 u) { return T[u].Type == TEXT("ANT") || T[u].Type == TEXT("DON"); }); if (v >= 0) L.Add(i, v); }
+		else if (ty == TEXT("ANT") && Niv[i] == 0 && n == Humain()) continue;   // nos Hobbits restent à l'Antre, sauf ordre du joueur
 		else if (ty == TEXT("ANT"))
 		{
 			const int32 v = Proche(i, [this](int32 u) { return T[u].Type == TEXT("DON"); });

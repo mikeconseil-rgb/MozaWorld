@@ -180,6 +180,8 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 	if (M->AgeMessage < 2.5f) Texte(M->Message, Canvas->ClipX * .5f, Canvas->ClipY - 110 * E, FLinearColor(OR.R, OR.G, OR.B, FMath::Clamp(2.5f - M->AgeMessage, 0.f, 1.f)), 1.f, true);
 	const int32 Repos = P.AntresAuRepos().Num();
 	if (Repos && FMath::Fmod(GetWorld()->GetTimeSeconds(), 1.1f) < .8f) Texte(FString::Printf(TEXT("%d Antre%s sans ordre d'attaque"), Repos, Repos > 1 ? TEXT("s") : TEXT("")), 20 * E, 84 * E, FLinearColor(1.f, .65f, .2f), .9f);
+	const int32 Dev = P.AntresADevelopper().Num();
+	if (Dev) Texte(FString::Printf(TEXT("%d Antre%s à développer (niveau 0 : Hobbits)"), Dev, Dev > 1 ? TEXT("s") : TEXT("")), 20 * E, 108 * E, FLinearColor(.6f, 1.f, .65f), .9f);
 	const TCHAR* NomCarte[3] = { TEXT("Carte du monde"), TEXT("Carte de gestion"), TEXT("Vue rapprochée") };
 	Texte(NomCarte[FMath::Clamp(Carte, 0, 2)], 20 * E, 58 * E, PALE, .8f);
 }
