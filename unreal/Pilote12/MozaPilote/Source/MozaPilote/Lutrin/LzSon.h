@@ -5,10 +5,10 @@
 
 /* Les sons du lutrin, synthétisés au vol (aucun fichier) : 13 déc. 2026, utilisateur : « ajouter à chaque mise à jour une
    amélioration graphique. Comme un reflet. Un bruit de clic… ».
-   Tic : un ongle sur du verre. Prise : un carillon de cristal, à la hauteur de la faction. Fin du tour : un coup sourd dans le bois. */
+   Tic : un ongle sur du verre. Prise : un carillon de cristal, à la hauteur de la faction. Fin du tour : un coup sourd dans le bois. Bête armée au Donjon : un coup d'enclume. */
 namespace LzSon
 {
-	enum EGenre { Tic, Prise, Bois, Refus };
+	enum EGenre { Tic, Prise, Bois, Refus, Enclume };
 	void Jouer(UObject* Contexte, EGenre Genre, float Volume = 1.f, float Hauteur = 1.f);
 }
 

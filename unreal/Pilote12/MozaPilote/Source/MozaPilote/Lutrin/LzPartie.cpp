@@ -89,7 +89,7 @@ void FLzPartie::Commencer(const FString& Fac, int32 NbRivaux, int32 DureeTours, 
 	}
 	Liens.Reset(); Liens.SetNum(Joueurs.Num()); Betes.Reset(); Stock.Reset();
 	for (int32 n = 0; n < Joueurs.Num(); n++) LiensAuto(n, true);
-	Tour = 0; TourNum = 1; Duree = DureeTours; bFini = false; FinChoix(); Prises.Reset();
+	Tour = 0; TourNum = 1; Duree = DureeTours; bFini = false; FinChoix(); Prises.Reset(); Armements.Reset();
 	Sel = -1; for (int32 i = 0; i < T.Num(); i++) if (Accessible(i, 0)) { Sel = i; break; }
 	Version++;
 }
@@ -366,7 +366,7 @@ bool FLzPartie::Rediriger(FLzBete& B)
 void FLzPartie::Armer(FLzBete& B)
 {
 	const int32 i = B.Pos, n = B.N;
-	if (!B.bArme) { int32& S = Stock.FindOrAdd(i); const int32 p = FMath::Min(BONUS_PRIS, S); S -= p; B.Force += ForceTuile(i) + p; B.bArme = true; }
+	if (!B.bArme) { int32& S = Stock.FindOrAdd(i); const int32 p = FMath::Min(BONUS_PRIS, S); S -= p; B.Force += ForceTuile(i) + p; B.bArme = true; Armements.Add(TPair<int32, int32>(i, n)); }
 	if (const int32* v = Liens[n].Find(i)) if (Visable(*v, n)) { TArray<int32> Ch; if (Chemin(i, *v, n, Ch)) { B.Ch = Ch; B.Vers = *v; } }
 }
 void FLzPartie::Capturer(int32 i, int32 n) { Own[i] = n; Prises.Add(TPair<int32, int32>(i, n)); Version++; }

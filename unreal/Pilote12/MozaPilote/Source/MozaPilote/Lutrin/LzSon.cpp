@@ -4,7 +4,7 @@
 void LzSon::Jouer(UObject* Ctx, EGenre G, float Volume, float Hauteur)
 {
 	if (!Ctx) return;
-	const int32 Freq = 44100; const float Duree = G == Prise ? 1.4f : G == Bois ? .25f : G == Refus ? .18f : .07f;
+	const int32 Freq = 44100; const float Duree = G == Prise ? 1.4f : G == Bois ? .25f : G == Refus ? .18f : G == Enclume ? .9f : .07f;
 	const int32 N = FMath::CeilToInt(Duree * Freq);
 	TArray<int16> Pcm; Pcm.SetNumZeroed(N);
 	FRandomStream H(77);
@@ -24,6 +24,11 @@ void LzSon::Jouer(UObject* Ctx, EGenre G, float Volume, float Hauteur)
 		case Bois:   // coup de jointure dans le bois du lutrin
 			s = (FMath::Sin(2 * PI * 170.f * Hauteur * t) * .7f + FMath::Sin(2 * PI * 410.f * Hauteur * t) * .25f) * FMath::Exp(-t * 28.f) + (k < 300 ? H.FRandRange(-1.f, 1.f) * .25f * (1.f - k / 300.f) : 0.f);
 			break;
+		case Enclume: { // frappe métallique : partiels serrés, attaque bruitée
+			const float P[4] = { 1.f, 1.58f, 2.33f, 3.41f };
+			for (int32 j = 0; j < 4; j++) s += FMath::Sin(2 * PI * 620.f * Hauteur * P[j] * t) * (.4f / (j + 1)) * FMath::Exp(-t * (5.f + j * 3.f));
+			if (k < 220) s += H.FRandRange(-1.f, 1.f) * .5f * (1.f - k / 220.f);
+			break; }
 		case Refus:  // deux notes basses, brèves
 			s = FMath::Sin(2 * PI * (t < .08f ? 330.f : 247.f) * t) * .4f * FMath::Exp(-FMath::Fmod(t, .09f) * 30.f);
 			break;

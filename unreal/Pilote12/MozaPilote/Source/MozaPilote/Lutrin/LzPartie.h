@@ -54,6 +54,7 @@ public:
 	int32 Sel = -1; FString Mode; int32 LienDe = -1, VersSel = -1; FString Refus;
 	// ce qui vient de se passer, pour les effets
 	TArray<TPair<int32, int32>> Prises;             // (tuile, joueur)
+	TArray<TPair<int32, int32>> Armements;          // (Donjon, joueur) : une bête vient d'y arriver et d'y être armée
 	int32 Version = 0;                              // augmente à chaque changement du plateau
 
 	bool Charger(const FString& Fichier);

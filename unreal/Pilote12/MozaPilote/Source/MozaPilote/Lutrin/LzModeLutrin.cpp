@@ -87,7 +87,7 @@ void ALzModeLutrin::Commencer()
 	Plat->Construire(Partie); bMenu = false; VuVersion = -1;
 	if (AutoManches > 0)
 		for (int32 k = 0; k < AutoManches * Partie.Joueurs.Num() && !Partie.bFini; k++) Partie.JouerIA(true);
-	VuPrises = Partie.Prises.Num();
+	VuPrises = Partie.Prises.Num(); VuArmements = Partie.Armements.Num();
 	VueDepart();
 }
 
@@ -171,6 +171,8 @@ void ALzModeLutrin::Tick(float Dt)
 		const int32 n = Partie.Prises[VuPrises].Value; int32 r = 0; for (int32 k = 0; k < 6; k++) if (Partie.Joueurs[n].K == Lz::ROUE[k]) r = k;
 		if (CaptureFichier.IsEmpty()) LzSon::Jouer(this, LzSon::Prise, n == Partie.Humain() ? .9f : .35f, FMath::Pow(2.f, r / 12.f * 2.f));
 	}
+	for (; VuArmements < Partie.Armements.Num(); VuArmements++)
+		if (CaptureFichier.IsEmpty()) LzSon::Jouer(this, LzSon::Enclume, Partie.Armements[VuArmements].Value == Partie.Humain() ? .7f : .25f);
 	if (Partie.Version != VuVersion) { VuVersion = Partie.Version; Plat->Mettre(Partie); VuSel = Partie.Sel; VuMode = Partie.Mode; }
 	if (Ti) { const int32 C = Ti->Carte(); Plat->MontrerDetails(C >= 1, C >= 1); }
 	Capturer(Dt);
