@@ -75,6 +75,7 @@ public:
 	bool Visable(int32 i, int32 n) const;
 	int32 ForceTuile(int32 i) const { return 1 + FMath::Abs(Niv.IsValidIndex(i) ? Niv[i] : 0); }
 	int32 BesoinDe(int32 i, int32 n) const;
+	int32 BonusCitadelle(int32 n, const FString& Fac) const;   // nombre de Citadelles de n dont la zone est de la faction Fac
 	int32 ForceBete(int32 a, int32 d) const;
 	int32 ForceDon(int32 d, int32 n) const;
 	bool LienOk(int32 De, int32 Vers, int32 n) const;

@@ -127,18 +127,29 @@ bool FLzPartie::Visable(int32 i, int32 n) const
 	for (int32 v : T[i].V) if (Own[v] == n) return true;
 	return false;
 }
+/* 13 déc. (utilisateur) : la Citadelle « prend un rôle de commandement » : « un bonus à la faction de la Citadelle », « bonus 1 et 2 ».
+   Chaque Citadelle tenue donne, à la faction de sa zone : +1 de force à vos bêtes de cette faction, et +1 de défense à vos tuiles
+   de cette faction (un rival doit apporter 1 de force de plus pour les prendre). Plusieurs Citadelles s'additionnent. */
+int32 FLzPartie::BonusCitadelle(int32 n, const FString& Fac) const
+{
+	if (n < 0 || Fac == TEXT("Neutre") || Fac == TEXT("Ombre")) return 0;
+	int32 b = 0; for (int32 i = 0; i < T.Num(); i++) if (Own[i] == n && T[i].Type == TEXT("CIT") && FacZone(i) == Fac) b++;
+	return b;
+}
 int32 FLzPartie::BesoinDe(int32 i, int32 n) const
 {
 	int32 m = 0; for (int32 v : T[i].V) if (Own[v] == n && T[v].Type == TEXT("MAR")) m++;
-	return FMath::Max(1, ForceTuile(i) - m);
+	const int32 Def = (Own[i] >= 0 && Own[i] != n) ? BonusCitadelle(Own[i], FacZone(i)) : 0;
+	return FMath::Max(1, ForceTuile(i) - m) + Def;
 }
 int32 FLzPartie::ForceBete(int32 a, int32 d) const
 {
 	// 13 déc. (« ce Hobbit est très faible ») : force 1, et un Donjon ne lui ajoute que 1 (provisoire)
 	if (Niv[a] == 0) return d < 0 ? 1 : 2;
-	if (d < 0) return FMath::DivideAndRoundUp(ForceTuile(a), 2);
+	const int32 Cit = BonusCitadelle(Own[a], FacZone(a));
+	if (d < 0) return FMath::DivideAndRoundUp(ForceTuile(a), 2) + Cit;
 	const int32* S = Stock.Find(d);
-	return ForceTuile(a) + ForceTuile(d) + FMath::Min(BONUS_PRIS, S ? *S : 0);
+	return ForceTuile(a) + ForceTuile(d) + FMath::Min(BONUS_PRIS, S ? *S : 0) + Cit;
 }
 int32 FLzPartie::ForceDon(int32 d, int32 n) const
 {
@@ -375,7 +386,7 @@ void FLzPartie::Resoudre(int32 n)
 		b.Ch.RemoveAt(0); b.Pos = nx;
 		if (!b.Ch.Num())
 		{
-			if (nx == b.Vers && Visable(nx, n)) { if (b.Force >= BesoinDe(nx, n)) { if (Own[nx] >= 0) Stock.Remove(nx); Capturer(nx, n); } b.bMort = true; }
+			if (nx == b.Vers && Visable(nx, n)) { if (b.Force + ((int32)b.Genre < 6 ? BonusCitadelle(n, Lz::ROUE[(int32)b.Genre]) : 0) >= BesoinDe(nx, n)) { if (Own[nx] >= 0) Stock.Remove(nx); Capturer(nx, n); } b.bMort = true; }
 			else if (Own[nx] == n && T[nx].Type == TEXT("DON")) Armer(b);
 			else if (Own[nx] != n) b.bMort = true;
 			return false;

@@ -161,7 +161,9 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 		const FString Tenue = o >= 0 ? TEXT("Tenue par ") + Lz::NomFaction(P.Joueurs[o].K) : o == -1 ? (P.Accessible(P.Sel, Hu) ? FString(TEXT("Libre, à portée de votre royaume")) : FString(TEXT("Libre, hors de portée"))) : FString(TEXT("Morte"));
 		if (o >= 0) DrawRect(Lz::Couleur(P.Joueurs[o].K), X + 20 * E, y + 5 * E, 12 * E, 12 * E);
 		Texte(Tenue, X + 40 * E, y, ENCRE, .85f); y += 30 * E;
-		Texte(FString::Printf(TEXT("Force de la tuile %d"), P.ForceTuile(P.Sel)), X + 20 * E, y, PALE, .8f); y += 40 * E;
+		Texte(FString::Printf(TEXT("Force de la tuile %d"), P.ForceTuile(P.Sel)), X + 20 * E, y, PALE, .8f);
+		if (t.Type == TEXT("CIT") && Fz != TEXT("Neutre") && !t.bMort) Texte(FString::Printf(TEXT("Commandement : %s, +1 force aux bêtes, +1 défense"), *Lz::NomFaction(Fz)), X + 20 * E, y + 22 * E, OR, .75f);
+		y += 48 * E;
 		for (int32 k = 0; k < A.Num(); k++)
 		{
 			ActionsVisibles.Add(A[k].Id);
