@@ -384,7 +384,9 @@ svg:not(.pres):not(.loin) ~ #calque .accessible{stroke-width:3;fill-opacity:.1}
 #fiche .etat .etape{color:#ffe9b0;font-weight:600}
 
 /* 6 déc. (liste d'actions de la tuile visée, remplace le bouton Soutiens) */
-.choix{display:flex;flex-direction:column;gap:6px;margin:8px 0 6px}
+.choix{display:flex;flex-flow:row wrap;gap:6px;margin:8px 0 6px}
+.choix-b{flex:1 1 100%}
+.choix-b[data-a^="niv"]{flex:1 1 40%;min-height:38px;padding:4px 10px;font-size:14px}   /* contrôle de démo : deux demi-boutons côte à côte */
 .choix-b{text-align:left;padding:7px 12px;border-radius:10px;border:1px solid #6a4a22;background:#24160acc;color:#f3e3c0;font:inherit;font-size:16px;min-height:46px;line-height:1.2;cursor:pointer}
 .choix-b b{font-weight:600;display:block}
 .choix-b small{display:block;color:var(--encre-douce);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -446,3 +448,8 @@ svg.loin ~ #calque .voies{display:none}
 /* 13 déc. : Antre au niveau 0, « à développer » : deux chevrons verts fixes */
 .antre-devel{fill:none;stroke:#8be06a;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .antre-devel.fond{stroke:#140a04}
+.antre-devel.cit{stroke:#ffd76a}
+.rappel{color:#ffd76a}
+.envers-p{stroke:#140a04;stroke-width:3;pointer-events:none}
+svg.loin ~ #calque .envers{display:none}
+.pf{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;border:1px solid #140a04;vertical-align:-1px}
