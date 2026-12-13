@@ -413,38 +413,76 @@ void ALzPlateau::Tick(float Dt)
 		// pièce : forme (0 cube, 1 cylindre, 2 cône, 3 sphère), position et taille en unités du plateau, dans le repère de la bête
 		auto Piece = [&](int32 F, const FVector& Pos, const FVector& Taille, const FRotator& R = FRotator::ZeroRotator)
 		{ X[B.N * 4 + F].Add(FTransform(R, Pos, Taille / 100.f) * Corps); };
+		const float Vol = 70.f + 10.f * FMath::Sin(Temps * 2.4f + B.Id), Bat = FMath::Sin(Temps * 14.f + B.Id);
 		switch (B.Genre)
 		{
-		case ELzGenre::Fee:    // fée : petit corps lumineux qui flotte, robe en cône, quatre ailes qui battent
+		case ELzGenre::Phenix: // phénix : oiseau de feu en vol, grandes ailes, longue queue
+			Piece(3, FVector(0, 0, Vol), FVector(34, 18, 18));
+			Piece(3, FVector(20, 0, Vol + 10), FVector(14, 13, 13)); Piece(2, FVector(30, 0, Vol + 9), FVector(6, 6, 12), FRotator(-90, 0, 0));
+			Piece(2, FVector(10, 0, Vol + 20), FVector(5, 5, 12), FRotator(-30, 0, 0));
+			for (int32 c = -1; c <= 1; c += 2) Piece(0, FVector(0, c * 26, Vol + 4 + Bat * 6), FVector(20, 46, 3), FRotator(0, c * -12.f, c * 30.f * Bat));
+			Piece(2, FVector(-30, 0, Vol - 2), FVector(10, 22, 34), FRotator(90, 0, 0));
+			break;
+		case ELzGenre::Ogre:   // ogre : très grand, ventru, petite tête, massue
 		{
-			const float Vol = 70.f + 10.f * FMath::Sin(Temps * 2.4f + B.Id); const float Aile = 25.f * FMath::Sin(Temps * 22.f + B.Id);
+			const float Pas = FMath::Abs(FMath::Sin(ph * .6f)) * 9.f * Marche;
+			for (int32 c = -1; c <= 1; c += 2) Piece(1, FVector(0, c * 13, 16 + (c > 0 ? Pas : 0)), FVector(16, 16, 32));
+			Piece(3, FVector(4, 0, 50), FVector(44, 46, 42)); Piece(0, FVector(0, 0, 74), FVector(30, 48, 18));
+			Piece(3, FVector(8, 0, 92), FVector(18, 18, 18));
+			Piece(1, FVector(0, -28, 60), FVector(11, 11, 36), FRotator(0, 0, -15));
+			Piece(1, FVector(14, 30, 64), FVector(10, 10, 40), FRotator(-60.f + 35.f * FMath::Sin(ph * .4f) * Marche, 0, 0));
+			Piece(3, FVector(34, 30, 76), FVector(20, 20, 20));
+			break;
+		}
+		case ELzGenre::Fee:    // fée : petit corps qui flotte, robe en cône, quatre ailes qui battent
+		{
+			const float Aile = 25.f * FMath::Sin(Temps * 22.f + B.Id);
 			Piece(2, FVector(0, 0, Vol - 10), FVector(22, 22, 30), FRotator(180, 0, 0));
 			Piece(3, FVector(0, 0, Vol + 14), FVector(16, 16, 16));
 			for (int32 c = -1; c <= 1; c += 2) for (int32 h2 = 0; h2 < 2; h2++)
 				Piece(0, FVector(-4, c * 16, Vol + 4 - h2 * 12), FVector(14, 30, 2), FRotator(0, c * (20.f + h2 * 25.f), c * (Aile + 15.f)));
 			break;
 		}
-		case ELzGenre::Zombie: // zombie : silhouette longue et voûtée, bras tendus, qui titube
+		case ELzGenre::Ours:   // ours polaire : long corps massif, tête basse, quatre pattes
 		{
-			const float Tit = 8.f * FMath::Sin(ph * .5f) * Marche + 6.f;
-			const FTransform Pench(FRotator(-12.f, 0, Tit), FVector::ZeroVector);
-			auto P2 = [&](int32 F, const FVector& Pos, const FVector& Taille, const FRotator& R = FRotator::ZeroRotator)
-			{ X[B.N * 4 + F].Add(FTransform(R, Pos, Taille / 100.f) * Pench * Corps); };
-			for (int32 c = -1; c <= 1; c += 2) P2(1, FVector(0, c * 7, 14 + (c * FMath::Sin(ph) * 4 * Marche)), FVector(8, 8, 28));
-			P2(1, FVector(0, 0, 44), FVector(20, 18, 34));
-			P2(3, FVector(6, 2, 70), FVector(17, 16, 18));
-			for (int32 c = -1; c <= 1; c += 2) P2(0, FVector(20, c * 11, 54 + c * 2), FVector(30, 6, 6), FRotator(c * 6.f, 0, 0));
+			const float Pas = FMath::Sin(ph * .7f) * 7.f * Marche;
+			for (int32 a = -1; a <= 1; a += 2) for (int32 c = -1; c <= 1; c += 2) Piece(1, FVector(a * 14 + (a * c > 0 ? Pas : -Pas), c * 10, 12), FVector(11, 11, 24));
+			Piece(3, FVector(0, 0, 32), FVector(56, 32, 30));
+			Piece(3, FVector(30, 0, 34), FVector(22, 20, 19)); Piece(3, FVector(40, 0, 31), FVector(11, 10, 9));
+			for (int32 c = -1; c <= 1; c += 2) Piece(3, FVector(26, c * 7, 44), FVector(6, 6, 6));
 			break;
 		}
-		default:               // ork : trapu, épaules larges, défenses, gourdin
+		case ELzGenre::Crabe:  // crabe géant : carapace plate, six pattes, deux pinces levées
 		{
-			const float Pas = FMath::Abs(FMath::Sin(ph)) * 10.f * Marche;
-			for (int32 c = -1; c <= 1; c += 2) Piece(1, FVector(0, c * 11, 13 + (c > 0 ? Pas : 0)), FVector(13, 13, 26));
-			Piece(0, FVector(0, 0, 44 + Pas * .3f), FVector(30, 40, 30));
-			Piece(3, FVector(8, 0, 68 + Pas * .3f), FVector(24, 24, 20));
-			for (int32 c = -1; c <= 1; c += 2) Piece(2, FVector(18, c * 6, 64), FVector(5, 5, 10), FRotator(0, 0, 0));
-			Piece(1, FVector(10, 26, 52), FVector(9, 9, 34), FRotator(-50.f + 30.f * FMath::Sin(ph * .5f) * Marche, 0, 0));
-			Piece(3, FVector(28, 26, 66), FVector(14, 14, 14));
+			Piece(3, FVector(0, 0, 22), FVector(40, 50, 16));
+			for (int32 c = -1; c <= 1; c += 2) for (int32 k2 = 0; k2 < 3; k2++)
+				Piece(1, FVector(-10 + k2 * 10, c * 28, 12 + (k2 % 2 ? 1.f : -1.f) * FMath::Sin(ph) * 3 * Marche), FVector(4, 4, 26), FRotator(0, 0, c * 55.f));
+			for (int32 c = -1; c <= 1; c += 2)
+			{
+				Piece(1, FVector(22, c * 18, 28), FVector(6, 6, 22), FRotator(-50, c * 20.f, 0));
+				Piece(3, FVector(32, c * 22, 40 + c * 3 * Bat), FVector(16, 12, 12)); Piece(2, FVector(42, c * 22, 44), FVector(7, 7, 14), FRotator(-70, 0, 0));
+			}
+			for (int32 c = -1; c <= 1; c += 2) Piece(1, FVector(16, c * 6, 34), FVector(3, 3, 12));
+			break;
+		}
+		case ELzGenre::Ent:    // ent : arbre qui marche, tronc, branches et feuillage
+		{
+			const float Bal = 5.f * FMath::Sin(ph * .35f) * Marche;
+			for (int32 c = -1; c <= 1; c += 2) Piece(1, FVector(c * 3, c * 9, 14), FVector(10, 10, 28), FRotator(c * Bal, 0, 0));
+			Piece(1, FVector(0, 0, 58), FVector(20, 20, 64), FRotator(0, 0, Bal));
+			for (int32 c = -1; c <= 1; c += 2) Piece(1, FVector(0, c * 20, 70), FVector(7, 7, 34), FRotator(0, 0, c * 55.f + Bal));
+			Piece(3, FVector(0, 0, 98), FVector(42, 42, 30)); Piece(3, FVector(4, 18, 88), FVector(24, 24, 20)); Piece(3, FVector(-4, -18, 90), FVector(24, 24, 20));
+			break;
+		}
+		default:               // polype volant (l'Ombre, zones ternes) : une cloche qui flotte et des tentacules qui ondulent
+		{
+			const float Pul = 1.f + .1f * FMath::Sin(Temps * 3.f + B.Id);
+			Piece(3, FVector(0, 0, Vol + 8), FVector(34 * Pul, 34 * Pul, 26 / Pul));
+			for (int32 k2 = 0; k2 < 6; k2++)
+			{
+				const float a = k2 * PI / 3; const float Ond = 15.f * FMath::Sin(Temps * 4.f + k2 + B.Id);
+				Piece(1, FVector(FMath::Cos(a) * 11, FMath::Sin(a) * 11, Vol - 14), FVector(4, 4, 32), FRotator(Ond * FMath::Sin(a), 0, Ond * FMath::Cos(a)));
+			}
 			break;
 		}
 		}
