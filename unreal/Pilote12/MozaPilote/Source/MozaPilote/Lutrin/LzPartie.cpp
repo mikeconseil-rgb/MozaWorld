@@ -319,21 +319,28 @@ void FLzPartie::Resoudre(int32 n)
 		Betes.Add(B);
 	}
 	// Que l'Omnimessie guide chaque bête d'une tuile à l'autre ; celles qui tombent retournent au scrapcode.
-	for (FLzBete& b : Betes)
+	// une étape d'une tuile ; faux quand la bête s'arrête (arrivée, armée au Donjon, tombée)
+	auto Etape = [this, n](FLzBete& b) -> bool
 	{
-		if (b.N != n) continue;
-		if (b.bNe) { b.bNe = false; continue; }   // une bête née ce tour attend le suivant pour partir
-		if (!b.Ch.Num()) { if (Own[b.Pos] == n && T[b.Pos].Type == TEXT("DON")) Armer(b); else if (!Rediriger(b)) b.bMort = true; continue; }
-		if (!Visable(b.Vers, n) && !(Own[b.Vers] == n && T[b.Vers].Type == TEXT("DON")) && !Rediriger(b)) { b.bMort = true; continue; }
+		if (!b.Ch.Num()) { if (Own[b.Pos] == n && T[b.Pos].Type == TEXT("DON")) Armer(b); else if (!Rediriger(b)) b.bMort = true; return false; }
+		if (!Visable(b.Vers, n) && !(Own[b.Vers] == n && T[b.Vers].Type == TEXT("DON")) && !Rediriger(b)) { b.bMort = true; return false; }
 		const int32 nx = b.Ch[0];
-		if (Own[nx] != n && nx != b.Vers) { b.bMort = true; continue; } // le chemin est coupé
+		if (Own[nx] != n && nx != b.Vers) { b.bMort = true; return false; } // le chemin est coupé
 		b.Ch.RemoveAt(0); b.Pos = nx;
 		if (!b.Ch.Num())
 		{
 			if (nx == b.Vers && Visable(nx, n)) { if (b.Force >= BesoinDe(nx, n)) { if (Own[nx] >= 0) Stock.Remove(nx); Capturer(nx, n); } b.bMort = true; }
 			else if (Own[nx] == n && T[nx].Type == TEXT("DON")) Armer(b);
 			else if (Own[nx] != n) b.bMort = true;
+			return false;
 		}
+		return true;
+	};
+	for (FLzBete& b : Betes)
+	{
+		if (b.N != n) continue;
+		if (b.bNe) { b.bNe = false; continue; }   // une bête née ce tour attend le suivant pour partir
+		for (int32 s = 0; s < FMath::Max(1, PasParTour) && !b.bMort; s++) if (!Etape(b)) break;
 	}
 	Betes.RemoveAll([](const FLzBete& b) { return b.bMort; });
 }
