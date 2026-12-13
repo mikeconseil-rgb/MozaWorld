@@ -235,6 +235,43 @@ TArray<int32> FLzPartie::AntresADevelopper() const
 	return L;
 }
 
+/* 13 déc. (« affiche également un état pour les Donjons ») : comme les Antres, nos Donjons disent où ils en sont.
+   Sans ordre : aucune cible, ou la ligne est coupée (les bêtes armées attendent). Sans bête : aucune de nos Antres ne l'envoie. */
+TArray<int32> FLzPartie::DonjonsSansOrdre() const
+{
+	TArray<int32> L; if (!Joueurs.Num() || bFini) return L; const int32 n = Humain();
+	for (int32 i = 0; i < T.Num(); i++)
+	{
+		if (Own[i] != n || T[i].Type != TEXT("DON")) continue;
+		const int32* v = Liens[n].Find(i);
+		if (!v || !LienOk(i, *v, n) || !Relie(i, *v, n)) L.Add(i);
+	}
+	return L;
+}
+TArray<int32> FLzPartie::DonjonsSansBete() const
+{
+	TArray<int32> L; if (!Joueurs.Num() || bFini) return L; const int32 n = Humain();
+	for (int32 i = 0; i < T.Num(); i++)
+	{
+		if (Own[i] != n || T[i].Type != TEXT("DON")) continue;
+		bool bNourri = false;
+		for (const auto& Kv : Liens[n]) if (Kv.Value == i && T[Kv.Key].Type == TEXT("ANT")) { bNourri = true; break; }
+		if (!bNourri) for (const FLzBete& b : Betes) if (b.N == n && !b.bMort && (b.Pos == i || b.Vers == i)) { bNourri = true; break; }
+		if (!bNourri) L.Add(i);
+	}
+	return L;
+}
+FString FLzPartie::EtatDonjon(int32 i) const
+{
+	if (!T.IsValidIndex(i) || T[i].Type != TEXT("DON") || !Joueurs.Num() || Own[i] != Humain()) return FString();
+	const int32 n = Humain(); int32 Armees = 0; for (const FLzBete& b : Betes) if (b.N == n && !b.bMort && b.Pos == i && b.bArme) Armees++;
+	const bool bSansOrdre = DonjonsSansOrdre().Contains(i), bSansBete = DonjonsSansBete().Contains(i);
+	FString E = bSansOrdre ? (Armees ? FString::Printf(TEXT("Sans ordre : %d bête%s armée%s attend%s"), Armees, Armees > 1 ? TEXT("s") : TEXT(""), Armees > 1 ? TEXT("s") : TEXT(""), Armees > 1 ? TEXT("ent") : TEXT("")) : FString(TEXT("Sans ordre d'attaque")))
+		: FString(TEXT("En marche vers ")) + T[Liens[n][i]].Nom;
+	if (bSansBete) E += TEXT("  ·  aucune Antre ne l'envoie");
+	return E;
+}
+
 TArray<int32> FLzPartie::CitadellesAMonter() const
 {
 	TArray<int32> L; if (!Joueurs.Num() || bFini) return L; const int32 n = Humain();

@@ -88,6 +88,9 @@ public:
 	TArray<TArray<int32>> Synergies() const;
 	TArray<int32> AntresAuRepos() const;
 	TArray<int32> AntresADevelopper() const;
+	TArray<int32> DonjonsSansOrdre() const;       // nos Donjons sans cible (ou ligne coupée) : clignotent en bleu
+	TArray<int32> DonjonsSansBete() const;        // nos Donjons qu'aucune de nos Antres ne nourrit : anneau bleu pâle fixe
+	FString EtatDonjon(int32 i) const;            // l'état d'un Donjon, en clair, pour la fiche
 	TArray<int32> CitadellesAMonter() const;       // nos Citadelles au niveau 0 : sans commandement, à monter en premier       // nos Antres au niveau 0 (Hobbits) : à faire monter de niveau          // nos Antres sans ordre d'attaque (aucun lien, ou ligne coupée)       // groupes de 3 tuiles et plus : même royaume, même faction de zone, qui se touchent
 
 	// actions

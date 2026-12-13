@@ -148,7 +148,7 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 	{
 		const FLzTuile& t = P.T[P.Sel]; const int32 o = P.Own[P.Sel]; const int32 Nv = P.Niv[P.Sel];
 		const TArray<FLzAction> A = P.ActionsDe(P.Sel);
-		const float W = 400 * E, X = Canvas->ClipX - W - 18 * E, Y = 64 * E, H = (270 + A.Num() * 64 + (P.Mode.IsEmpty() ? 0 : 70)) * E;
+		const float W = 400 * E, X = Canvas->ClipX - W - 18 * E, Y = 64 * E, H = (296 + A.Num() * 64 + (P.Mode.IsEmpty() ? 0 : 70)) * E;
 		Panneau(X, Y, W, H);
 		float y = Y + 16 * E;
 		Texte(t.Nom, X + 20 * E, y, OR, 1.15f, false, GEngine->GetLargeFont()); y += 44 * E;
@@ -178,6 +178,10 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 		const FString Tenue = o >= 0 ? TEXT("Tenue par ") + Lz::NomFaction(P.Joueurs[o].K) : o == -1 ? (P.Accessible(P.Sel, Hu) ? FString(TEXT("Libre, à portée de votre royaume")) : FString(TEXT("Libre, hors de portée"))) : FString(TEXT("Morte"));
 		if (o >= 0) DrawRect(Lz::Couleur(P.Joueurs[o].K), X + 20 * E, y + 5 * E, 12 * E, 12 * E);
 		Texte(Tenue, X + 40 * E, y, ENCRE, .85f); y += 30 * E;
+		{
+			const FString Ed = P.EtatDonjon(P.Sel);
+			if (!Ed.IsEmpty()) { Texte(TEXT("État : ") + Ed, X + 20 * E, y, FLinearColor(.6f, .8f, 1.f), .78f); y += 26 * E; }
+		}
 		Texte(FString::Printf(TEXT("Force de la tuile %d"), P.ForceTuile(P.Sel)), X + 20 * E, y, PALE, .8f);
 		if (t.Type == TEXT("CIT") && Fz != TEXT("Neutre") && !t.bMort) Texte(FString::Printf(TEXT("Commandement : %s, +1 force aux bêtes, +1 défense"), *Lz::NomFaction(Fz)), X + 20 * E, y + 22 * E, OR, .75f);
 		y += 48 * E;
@@ -199,6 +203,10 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 	if (M->AgeMessage < 2.5f) Texte(M->Message, Canvas->ClipX * .5f, Canvas->ClipY - 110 * E, FLinearColor(OR.R, OR.G, OR.B, FMath::Clamp(2.5f - M->AgeMessage, 0.f, 1.f)), 1.f, true);
 	const int32 Repos = P.AntresAuRepos().Num();
 	if (Repos && FMath::Fmod(GetWorld()->GetTimeSeconds(), 1.1f) < .8f) Texte(FString::Printf(TEXT("%d Antre%s sans ordre d'attaque"), Repos, Repos > 1 ? TEXT("s") : TEXT("")), 20 * E, 84 * E, FLinearColor(1.f, .65f, .2f), .9f);
+	const int32 DonSo = P.DonjonsSansOrdre().Num();
+	if (DonSo && FMath::Fmod(GetWorld()->GetTimeSeconds(), 1.1f) < .8f) Texte(FString::Printf(TEXT("%d Donjon%s sans ordre d'attaque"), DonSo, DonSo > 1 ? TEXT("s") : TEXT("")), 20 * E, 156 * E, FLinearColor(.45f, .7f, 1.f), .9f);
+	const int32 DonSb = P.DonjonsSansBete().Num();
+	if (DonSb) Texte(FString::Printf(TEXT("%d Donjon%s qu'aucune Antre n'envoie"), DonSb, DonSb > 1 ? TEXT("s") : TEXT("")), 20 * E, 180 * E, FLinearColor(.6f, .78f, 1.f), .85f);
 	const int32 Cm = P.CitadellesAMonter().Num();
 	if (Cm) Texte(FString::Printf(TEXT("Première action : monter votre Citadelle (%d au niveau 0, sans commandement)"), Cm), 20 * E, 132 * E, OR, .9f);
 	const int32 Dev = P.AntresADevelopper().Num();
