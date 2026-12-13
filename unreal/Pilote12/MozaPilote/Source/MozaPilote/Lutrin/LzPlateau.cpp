@@ -25,7 +25,8 @@ ALzPlateau::ALzPlateau()
 	Bois = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Bois")); Bois->SetupAttachment(RootComponent);
 	Eclats = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Eclats")); Eclats->SetupAttachment(RootComponent);
 	Lueurs = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Lueurs")); Lueurs->SetupAttachment(RootComponent);
-	for (UProceduralMeshComponent* M : { Bois, Eclats, Lueurs }) { M->SetCollisionEnabled(ECollisionEnabled::NoCollision); M->bUseAsyncCooking = true; }
+	Alertes = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Alertes")); Alertes->SetupAttachment(RootComponent); Alertes->SetCastShadow(false);
+	for (UProceduralMeshComponent* M : { Bois, Eclats, Lueurs, Alertes }) { M->SetCollisionEnabled(ECollisionEnabled::NoCollision); M->bUseAsyncCooking = true; }
 	Lueurs->SetCastShadow(false);
 }
 
@@ -278,6 +279,17 @@ void ALzPlateau::Lumieres(const FLzPartie& P)
 	}
 	if (P.T.IsValidIndex(Survol) && Survol != P.Sel) Contour(V, I, N, C, P.T[Survol], .97f, 3.f, 6.f, FLinearColor(1.f, .92f, .75f), .35f);
 	if (P.T.IsValidIndex(P.Sel)) Contour(V, I, N, C, P.T[P.Sel], 1.0f, Sommets[P.Sel] * .5f + 6.f, 14.f, FLinearColor(1.f, .85f, .5f), 1.f);
+	// nos Antres sans ordre : un double anneau ambré qui clignote (Tick) au-dessus de la tuile
+	{
+		TArray<FVector> V2, N2; TArray<int32> I2; TArray<FColor> C2;
+		for (int32 a : P.AntresAuRepos())
+		{
+			Contour(V2, I2, N2, C2, P.T[a], 1.02f, Sommets[a] + 30.f, 16.f, FLinearColor(1.f, .62f, .1f), 1.f);
+			Contour(V2, I2, N2, C2, P.T[a], .78f, Sommets[a] + 30.f, 8.f, FLinearColor(1.f, .85f, .4f), .8f);
+		}
+		if (V2.Num()) { Alertes->CreateMeshSection(0, V2, I2, N2, TArray<FVector2D>(), C2, TArray<FProcMeshTangent>(), false); Alertes->SetMaterial(0, MatLueur); }
+		else Alertes->ClearAllMeshSections();
+	}
 	if (V.Num()) { Lueurs->CreateMeshSection(0, V, I, N, TArray<FVector2D>(), C, TArray<FProcMeshTangent>(), false); Lueurs->SetMaterial(0, MatLueur); }
 	else Lueurs->ClearAllMeshSections();
 }
@@ -351,6 +363,7 @@ void ALzPlateau::MontrerDetails(bool bBatiments, bool bLesBetes)
 void ALzPlateau::Tick(float Dt)
 {
 	Super::Tick(Dt); Temps += Dt;
+	Alertes->SetVisibility(FMath::Fmod(Temps, 1.1f) < .65f);
 	for (int32 j = 0; j < Eclairs.Num(); j++) { AgeEclair[j] += Dt; const float a = AgeEclair[j]; Eclairs[j]->SetIntensity(a < 1.4f ? 2500.f * FMath::Exp(-a * 3.f) : 0.f); }
 	if (!bVoirBetes || Betes.Num() == 0) return;
 	// les petites figurines marchent vers leur place (un pas de tuile à chaque fin de tour)

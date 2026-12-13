@@ -75,7 +75,8 @@ public:
 	int32 PlusGrand(int32 n) const;
 	TArray<FLzAction> ActionsDe(int32 i) const;
 	TArray<FLzCible> Cibles() const;
-	TArray<TArray<int32>> Synergies() const;       // groupes de 3 tuiles et plus : même royaume, même faction de zone, qui se touchent
+	TArray<TArray<int32>> Synergies() const;
+	TArray<int32> AntresAuRepos() const;          // nos Antres sans ordre d'attaque (aucun lien, ou ligne coupée)       // groupes de 3 tuiles et plus : même royaume, même faction de zone, qui se touchent
 
 	// actions
 	void Viser(int32 i) { Sel = i; }

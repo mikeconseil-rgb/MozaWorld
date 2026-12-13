@@ -188,6 +188,19 @@ TArray<TArray<int32>> FLzPartie::Synergies() const
 	return L;
 }
 
+/* 13 déc. (« si une Antre n'a pas déployé son attaque, elle doit nous l'indiquer, en clignotant peut-être ») */
+TArray<int32> FLzPartie::AntresAuRepos() const
+{
+	TArray<int32> L; if (!Joueurs.Num() || bFini) return L; const int32 n = Humain();
+	for (int32 i = 0; i < T.Num(); i++)
+	{
+		if (Own[i] != n || T[i].Type != TEXT("ANT")) continue;
+		const int32* v = Liens[n].Find(i);
+		if (!v || !LienOk(i, *v, n) || !Relie(i, *v, n)) L.Add(i);
+	}
+	return L;
+}
+
 TArray<FLzAction> FLzPartie::ActionsDe(int32 i) const
 {
 	TArray<FLzAction> A; if (!T.IsValidIndex(i) || T[i].bMort || Joueurs.Num() == 0) return A;

@@ -38,6 +38,7 @@ private:
 	UPROPERTY() UProceduralMeshComponent* Bois;
 	UPROPERTY() UProceduralMeshComponent* Eclats;
 	UPROPERTY() UProceduralMeshComponent* Lueurs;
+	UPROPERTY() UProceduralMeshComponent* Alertes;   // ce qui clignote : nos Antres au repos
 	UPROPERTY() TArray<UInstancedStaticMeshComponent*> Etain;      // cube, cylindre, cône, sphère
 	UPROPERTY() TArray<UInstancedStaticMeshComponent*> Betes;      // par joueur : corps, tête
 	UPROPERTY() TArray<UPointLightComponent*> Eclairs;             // éclat d'une prise
