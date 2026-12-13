@@ -60,7 +60,7 @@ bool FLzPartie::Charger(const FString& Fichier)
 	}
 	// arêtes partagées (pour les contours de synergie), retrouvées comme sur le web : sommets arrondis
 	TMap<FString, TArray<TPair<int32, int32>>> E;
-	auto Cle = [](const FVector2D& q) { return FString::Printf(TEXT("%d,%d"), FMath::RoundToInt(q.X), FMath::RoundToInt(q.Y)); };
+	auto Cle = [](const FVector2D& q) { return FString::Printf(TEXT("%d,%d"), (int32)FMath::RoundToInt(q.X), (int32)FMath::RoundToInt(q.Y)); };
 	for (int32 i = 0; i < T.Num(); i++) for (int32 k = 0; k < T[i].P.Num(); k++)
 	{
 		const FString A = Cle(T[i].P[k]), B = Cle(T[i].P[(k + 1) % T[i].P.Num()]);

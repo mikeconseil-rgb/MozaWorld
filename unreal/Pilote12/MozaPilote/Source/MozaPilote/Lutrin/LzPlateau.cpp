@@ -15,7 +15,7 @@ static UMaterialInterface* LzMateriau(const TCHAR* Nom)
 	return M;
 }
 // couleur de sommet : le matériau la lit telle quelle (linéaire), l'alpha porte l'éclat
-static FColor Sommet(const FLinearColor& L, float A) { FLinearColor c = L; c.A = FMath::Clamp(A, 0.f, 1.f); return c.ToFColor(false); }
+static FColor CouleurSommet(const FLinearColor& L, float A) { FLinearColor c = L; c.A = FMath::Clamp(A, 0.f, 1.f); return c.ToFColor(false); }
 static float Bruit(uint32 h) { h ^= h >> 16; h *= 0x7feb352d; h ^= h >> 15; h *= 0x846ca68b; h ^= h >> 16; return (h & 0xffff) / 65535.f; }
 
 ALzPlateau::ALzPlateau()
@@ -47,7 +47,7 @@ void ALzPlateau::Construire(const FLzPartie& P)
 	auto TriVers = [&](FVector a, FVector b, FVector c, const FVector& Dehors, const FColor& Co)
 	{ if (FVector::DotProduct(FVector::CrossProduct(b - a, c - a), Dehors) < 0) Swap(b, c); Tri(a, b, c, Co); };
 	const int32 NP = 24; const float R0 = RayonMonde + 420.f, R1 = R0 + 90.f, Ep = 160.f;
-	const FColor Dessus = Sommet(FLinearColor(1, 1, 1), 0), Tranche = Sommet(FLinearColor(.55f, .5f, .45f), 0), Sol = Sommet(FLinearColor(.22f, .2f, .19f), 0);
+	const FColor Dessus = CouleurSommet(FLinearColor(1, 1, 1), 0), Tranche = CouleurSommet(FLinearColor(.55f, .5f, .45f), 0), Sol = CouleurSommet(FLinearColor(.22f, .2f, .19f), 0);
 	for (int32 k = 0; k < NP; k++)
 	{
 		const float a0 = 2 * PI * k / NP, a1 = 2 * PI * (k + 1) / NP;
@@ -60,7 +60,7 @@ void ALzPlateau::Construire(const FLzPartie& P)
 		TriVers(FVector(0, 0, -Ep - 600), d0 * R1 * 3.5f + FVector(0, 0, -Ep - 600), d1 * R1 * 3.5f + FVector(0, 0, -Ep - 600), FVector::UpVector, Sol); // la table du titan
 	}
 	// alvéoles : un creux sombre sous chaque tuile (le joint entre deux éclats laisse voir le fond)
-	const FColor Creux = Sommet(FLinearColor(.07f, .055f, .045f), 0);
+	const FColor Creux = CouleurSommet(FLinearColor(.07f, .055f, .045f), 0);
 	for (const FLzTuile& t : P.T)
 		for (int32 k = 0; k < t.P.Num(); k++)
 		{
@@ -136,7 +136,7 @@ void ALzPlateau::Mettre(const FLzPartie& P)
 		{
 			if (FVector::CrossProduct(b - a, c - a).Z < 0) Swap(b, c);
 			const FVector nn = FVector::CrossProduct(b - a, c - a).GetSafeNormal(); const int32 k0 = V.Num();
-			const FColor Co = Sommet(Teinte * (.92f + .16f * Var), Eclat);
+			const FColor Co = CouleurSommet(Teinte * (.92f + .16f * Var), Eclat);
 			V.Add(a); V.Add(b); V.Add(c); for (int32 j = 0; j < 3; j++) { N.Add(nn); C.Add(Co); UV.Add(FVector2D(Phase, Var)); }
 			I.Add(k0); I.Add(k0 + 1); I.Add(k0 + 2);
 		};
@@ -181,7 +181,7 @@ void ALzPlateau::Ruban(TArray<FVector>& V, TArray<int32>& I, TArray<FVector>& N,
 {
 	const FVector D = (B - A).GetSafeNormal2D(); const FVector Cote = FVector(-D.Y, D.X, 0) * Larg * .5f; const int32 k = V.Num();
 	V.Add(A - Cote); V.Add(B - Cote); V.Add(B + Cote); V.Add(A + Cote);
-	for (int32 j = 0; j < 4; j++) { N.Add(FVector::UpVector); C.Add(Sommet(Col, Eclat)); }
+	for (int32 j = 0; j < 4; j++) { N.Add(FVector::UpVector); C.Add(CouleurSommet(Col, Eclat)); }
 	// face tournée vers le haut, quel que soit le sens du segment
 	if (FVector::CrossProduct(V[k + 1] - V[k], V[k + 2] - V[k]).Z >= 0) { I.Append({ k, k + 1, k + 2, k, k + 2, k + 3 }); }
 	else { I.Append({ k, k + 2, k + 1, k, k + 3, k + 2 }); }
@@ -204,7 +204,7 @@ void ALzPlateau::Perle(TArray<FVector>& V, TArray<int32>& I, TArray<FVector>& N,
 		FVector a = S[k], b = S[(k + 1) % 4], c = S[z]; const FVector Centre = (a + b + c) / 3 - P;
 		if (FVector::DotProduct(FVector::CrossProduct(b - a, c - a), Centre) < 0) Swap(b, c);
 		const int32 k0 = V.Num(); V.Add(a); V.Add(b); V.Add(c);
-		const FVector nn = Centre.GetSafeNormal(); for (int32 j = 0; j < 3; j++) { N.Add(nn); C.Add(Sommet(Col, Eclat)); }
+		const FVector nn = Centre.GetSafeNormal(); for (int32 j = 0; j < 3; j++) { N.Add(nn); C.Add(CouleurSommet(Col, Eclat)); }
 		I.Append({ k0, k0 + 1, k0 + 2 });
 	}
 }
@@ -281,7 +281,7 @@ void ALzPlateau::Lumieres(const FLzPartie& P)
 					// pointe de flèche
 					const FVector D = (Fin - A).GetSafeNormal2D(), Co(-D.Y, D.X, 0); const int32 k0 = V.Num();
 					V.Add(Fin + D * 40.f); V.Add(Fin + Co * 26.f); V.Add(Fin - Co * 26.f);
-					for (int32 j = 0; j < 3; j++) { N.Add(FVector::UpVector); C.Add(Sommet(Col, .8f)); }
+					for (int32 j = 0; j < 3; j++) { N.Add(FVector::UpVector); C.Add(CouleurSommet(Col, .8f)); }
 					if (FVector::CrossProduct(V[k0 + 1] - V[k0], V[k0 + 2] - V[k0]).Z >= 0) I.Append({ k0, k0 + 1, k0 + 2 }); else I.Append({ k0, k0 + 2, k0 + 1 });
 				}
 			}
