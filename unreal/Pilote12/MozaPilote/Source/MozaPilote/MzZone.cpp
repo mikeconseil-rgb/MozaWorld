@@ -11,6 +11,7 @@
 #include "Misc/PackageName.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "MzCathedrale.h"
 
 static const int32 NIVEAUX[5] = { -7, -4, 0, 4, 7 };
 static const float LARGEUR_BORD = 20.f; // metres : rampe vers la hauteur 0 au bord de chaque zone
@@ -212,8 +213,8 @@ void AMzZone::Reconstruire(bool bPremier)
 	else Sol->UpdateMeshSection(0, Pos, Nor, UV, Col, Tan);
 	for (int32 e = 0; e < Etals.Num(); e++)
 	{
-		Etals[e]->SetWorldLocation(FVector(EtalsXY[e].X * 100.f, EtalsXY[e].Y * 100.f, Hauteur(EtalsXY[e].X, EtalsXY[e].Y) * 100.f));
-		Etals[e]->SetVisibility(Niveau > -3.f, true);
+		Etals[e]->SetWorldLocation(FVector(EtalsXY[e].X * 100.f, EtalsXY[e].Y * 100.f, (Hauteur(EtalsXY[e].X, EtalsXY[e].Y) + EtalsDz[e]) * 100.f));
+		Etals[e]->SetVisibility(EtalsToujours[e] || Niveau > -3.f, true);
 	}
 	NiveauConstruit = Niveau;
 }
@@ -272,43 +273,44 @@ void AMzZone::Habiller()
 		C->SetRelativeLocationAndRotation(PosM * 100.f, Rot); C->SetRelativeScale3D(TailleM);
 	};
 	const FVector2D Ce = Centre();
-	// Cathedrale : posee sur la dalle du parvis telle qu'elle est au niveau +7 (-18 m). Elle ne bouge pas : c'est la glace
-	// qui monte autour d'elle. A -7 seule la fleche depasse du dome, a +7 la nef est degagee dans le cirque.
-	USceneComponent* K = Groupe(FVector(Ce.X, Ce.Y, -19.f), 0.f);
-	Piece(K, Cube, Pierre, FVector(4, 0, 13), FVector(44, 16, 26));                                   // nef
-	Piece(K, Cube, Pierre, FVector(4, 0, 26), FVector(43.9f, 11.3f, 11.3f), FRotator(0, 0, 45));     // toit a deux pans
-	Piece(K, Cube, Pierre, FVector(4, 0, 7), FVector(40, 27, 14));                                    // bas-cotes
-	Piece(K, Cyl, Pierre, FVector(26, 0, 13), FVector(16, 16, 26));                                   // abside
-	Piece(K, Cone, Pierre, FVector(26, 0, 30.5f), FVector(17, 17, 9));
-	for (int32 i = 0; i < 6; i++) for (int32 c = -1; c <= 1; c += 2)
+	// Cathedrale a deux tours, a la maniere de Cologne : posee sur la dalle du parvis telle qu'elle est au niveau +7 (-18 m).
+	// Elle ne bouge pas : c'est la glace qui monte autour d'elle. A -7 seules les deux fleches ajourees depassent du dome,
+	// a 0 on voit les tours a partir du beffroi, a +7 tout l'edifice est degage dans le cirque. La facade regarde l'azimut 175 (le glacier ouvert, dos a la montagne).
+	const float AzFacade = 175.f;
 	{
-		const float X = -12.f + i * 6.6f;
-		Piece(K, Cube, Pierre, FVector(X, c * 14.2f, 11), FVector(1.6f, 2.6f, 22));                   // contreforts
-		Piece(K, Cube, Pierre, FVector(X, c * 11.2f, 20.5f), FVector(1.0f, 6.5f, 1.2f), FRotator(0, 0, c * 32.f)); // arcs-boutants
-		Piece(K, Cone, Pierre, FVector(X, c * 14.2f, 25), FVector(2.2f, 2.2f, 6));                    // pinacles
-		if (i < 5) Piece(K, Cube, Lanterne, FVector(X + 3.3f, c * 8.05f, 19), FVector(2.2f, 0.3f, 9)); // vitraux eclaires
+		UProceduralMeshComponent* K = NewObject<UProceduralMeshComponent>(this); K->SetupAttachment(RootComponent); K->RegisterComponent();
+		K->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		K->SetWorldLocationAndRotation(FVector(Ce.X, Ce.Y, -19.f) * 100.f, FRotator(0, AzFacade + 180.f, 0));
+		MzConstruireCathedrale(K);
+		if (Pierre) K->SetMaterial(0, Pierre);
+		if (UMaterialInterface* V = Matiere(TEXT("M_MzVitrail"))) K->SetMaterial(1, V); else if (Lanterne) K->SetMaterial(1, Lanterne);
+		if (Lanterne) K->SetMaterial(2, Lanterne);
 	}
-	Piece(K, Cube, Pierre, FVector(-24, 0, 31), FVector(13, 13, 62));                                 // clocher
-	Piece(K, Cube, Pierre, FVector(-24, 0, 63), FVector(15, 15, 2));                                  // corniche
-	Piece(K, Cone, Pierre, FVector(-24, 0, 81), FVector(13.5f, 13.5f, 34));                           // fleche
-	for (int32 a = -1; a <= 1; a += 2) for (int32 b = -1; b <= 1; b += 2) Piece(K, Cone, Pierre, FVector(-24 + a * 6.2f, b * 6.2f, 69), FVector(3, 3, 10));
-	for (int32 a = 0; a < 4; a++)                                                                     // abat-sons eclaires, sur les quatre faces
+	// Cloche titanesque tombee au sommet du pic, de guingois, a demi enfoncee : elle suit la hauteur du sommet
 	{
-		const FRotator R(0, a * 90.f, 0); const FVector D = R.RotateVector(FVector(6.55f, 0, 0));
-		Piece(K, Cube, Lanterne, FVector(-24, 0, 52) + D, FVector(0.3f, 3.2f, 10), R);
-	}
-	Piece(K, Cyl, Lanterne, FVector(-30.6f, 0, 36), FVector(7, 7, 0.4f), FRotator(90, 0, 0));         // rosace
-	Piece(K, Cube, Lanterne, FVector(-30.6f, 0, 5), FVector(0.4f, 4.5f, 10));                          // portail
-	// Etals de la foire : en cercle autour du parvis, poses sur la glace du niveau courant
+		int32 pMax = 0; for (int32 p = 1; p < N * N; p++) if (H[4][p] > H[4][pMax]) pMax = p;
+		Sommet = FVector2D(X0 + (pMax % N) * Pas, Z0 + (pMax / N) * Pas);
+		UProceduralMeshComponent* Cl = NewObject<UProceduralMeshComponent>(this); Cl->SetupAttachment(RootComponent); Cl->RegisterComponent();
+		Cl->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		MzConstruireCloche(Cl, 60.f);
+		if (UMaterialInterface* Br = Matiere(TEXT("M_MzBronze"))) Cl->SetMaterial(0, Br); else if (Pierre) Cl->SetMaterial(0, Pierre);
+		if (UMaterialInterface* Gi = Matiere(TEXT("M_MzGivre"))) Cl->SetMaterial(1, Gi);
+		Etals.Add(Cl); EtalsXY.Add(Sommet); EtalsDz.Add(-13.f); EtalsToujours.Add(1);
+	}	// Etals de la foire : en eventail sur le parvis devant la facade, poses sur la glace du niveau courant
 	for (int32 e = 0; e < 12; e++)
 	{
-		const float Ang = e * 30.f + 15.f, Ray = (e % 2) ? 52.f : 44.f; const FVector2D P = Ce + FVector2D(FMath::Cos(FMath::DegreesToRadians(Ang)), FMath::Sin(FMath::DegreesToRadians(Ang))) * Ray;
+		const float Ang = AzFacade + (e / 2 - 2.5f) * 21.f, Ray = (e % 2) ? 76.f : 63.f; const FVector2D P = Ce + FVector2D(FMath::Cos(FMath::DegreesToRadians(Ang)), FMath::Sin(FMath::DegreesToRadians(Ang))) * Ray;
 		USceneComponent* G = Groupe(FVector(P.X, P.Y, 0), Ang + 90.f);
 		Piece(G, Cube, Pierre, FVector(0, 0, 0.5f), FVector(3.2f, 1.4f, 1));
 		Piece(G, Cube, Toile, FVector(0, 0.2f, 2.7f), FVector(3.8f, 2.6f, 0.12f), FRotator(0, 0, 14));
 		for (int32 c = -1; c <= 1; c += 2) Piece(G, Cube, Pierre, FVector(c * 1.7f, 0.9f, 1.5f), FVector(0.12f, 0.12f, 3));
 		Piece(G, Boule, Lanterne, FVector(1.9f, -0.9f, 2.3f), FVector(0.5f));
 		Piece(G, Cube, Pierre, FVector(1.9f, -0.9f, 1.1f), FVector(0.1f, 0.1f, 2.2f));
-		Etals.Add(G); EtalsXY.Add(P);
+		// marchandises : caisses, tonneau, bloc de glace
+		Piece(G, Cube, Pierre, FVector(-2.6f, 0.3f, 0.4f), FVector(0.8f, 0.8f, 0.8f), FRotator(0, 20, 0));
+		Piece(G, Cube, Pierre, FVector(-2.5f, 0.2f, 1.1f), FVector(0.6f, 0.6f, 0.6f), FRotator(0, -15, 0));
+		Piece(G, Cyl, Toile, FVector(2.7f, 0.6f, 0.55f), FVector(0.8f, 0.8f, 1.1f));
+		Piece(G, Cube, Matiere(TEXT("M_MzGivre")), FVector(0.6f, -1.5f, 0.45f), FVector(0.9f, 0.9f, 0.9f), FRotator(0, 30, 0));
+		Etals.Add(G); EtalsXY.Add(P); EtalsDz.Add(0.f); EtalsToujours.Add(0);
 	}
 }

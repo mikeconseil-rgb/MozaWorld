@@ -32,6 +32,7 @@ void AMzMarcheur::Tick(float Dt)
 	{
 		// Options de ligne de commande pour les captures automatiques :
 		//   -MzZone=MAR -MzNiveau=7 -MzVue=haut|sol -MzCap=<degres> -MzCapture=<fichier.png> (capture a 8 s, quitte a 10 s)
+		//   -MzRecul=<m> -MzTangage=<deg> -MzAlt=<m> -MzCible=sommet -MzAltCible=<m> : cadrages particuliers
 		bPret = true;
 		FString IdZ, Vue; int32 Niv = 0; float Cap = 0;
 		FParse::Value(FCommandLine::Get(), TEXT("MzVue="), Vue); FParse::Value(FCommandLine::Get(), TEXT("MzCap="), Cap);
@@ -41,11 +42,14 @@ void AMzMarcheur::Tick(float Dt)
 			{
 				if (FParse::Value(FCommandLine::Get(), TEXT("MzNiveau="), Niv)) Zo->FixerNiveau(Niv);
 				if (!Capture.IsEmpty()) Mode->ZoneAmbiance = Zo;
-				const bool bVueHaute = Vue != TEXT("sol"); const float Recul = bVueHaute ? 330.f : 70.f;
-				const FVector2D Ce = Zo->Centre(); const FVector Dir = FRotator(0, Cap, 0).Vector();
+				const bool bVueHaute = Vue != TEXT("sol"); float Recul = bVueHaute ? 330.f : 70.f; FParse::Value(FCommandLine::Get(), TEXT("MzRecul="), Recul);
+				FString Cible; FParse::Value(FCommandLine::Get(), TEXT("MzCible="), Cible); const FVector2D Ce = Cible == TEXT("sommet") ? Zo->Sommet : Zo->Centre(); const FVector Dir = FRotator(0, Cap, 0).Vector();
 				const float Xm = Ce.X - Dir.X * Recul, Zm = Ce.Y - Dir.Y * Recul;
-				Lacet = Cap; Tangage = bVueHaute ? -22.f : 4.f; bVol = bVueHaute; Altitude = 150;
-				SetActorLocation(FVector(Xm * 100.f, Zm * 100.f, (Mode->Hauteur(Xm, Zm) + (bVueHaute ? Altitude : 1.7f)) * 100.f));
+				Lacet = Cap; Tangage = bVueHaute ? -22.f : 4.f; FParse::Value(FCommandLine::Get(), TEXT("MzTangage="), Tangage); bVol = bVueHaute; Altitude = 150; FParse::Value(FCommandLine::Get(), TEXT("MzAlt="), Altitude);
+				float AltCible = 0; // -MzAltCible : hauteur de la camera par rapport au sol de la cible (vue haute)
+					const float Zc = FParse::Value(FCommandLine::Get(), TEXT("MzAltCible="), AltCible) ? Mode->Hauteur(Ce.X, Ce.Y) + AltCible : Mode->Hauteur(Xm, Zm) + (bVueHaute ? Altitude : 1.7f);
+					if (bVueHaute) Altitude = FMath::Max(2.f, Zc - Mode->Hauteur(Xm, Zm)); // le vol garde cette hauteur au-dessus du sol
+					SetActorLocation(FVector(Xm * 100.f, Zm * 100.f, Zc * 100.f));
 			}
 	}
 	if (!Capture.IsEmpty())

@@ -63,4 +63,9 @@ private:
 	void Habiller();
 	UPROPERTY() TArray<USceneComponent*> Etals;
 	TArray<FVector2D> EtalsXY;
+	TArray<float> EtalsDz;       // decalage vertical par rapport au sol
+	TArray<uint8> EtalsToujours;  // 1 = visible a tous les niveaux (la cloche)
+public:
+	FVector2D Sommet = FVector2D::ZeroVector; // point le plus haut de la zone (m)
+private:
 };
