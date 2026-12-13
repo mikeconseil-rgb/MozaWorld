@@ -64,6 +64,12 @@ const bruit=t=>/orchestre\.bin|URL scheme "file"|net::ERR|Failed to load resourc
   const tl=await L.p.evaluate(()=>document.title);
   ok('le lutrin se charge',/lutrin/i.test(tl),tl);
   ok('aucune erreur JavaScript dans le lutrin',L.err.length===0,L.err.slice(0,3).join(' | '));
+  /* 8. 13 déc. (« j'avais un Donjon qui n'avait pas la bonne tuile, faudrait valider ») : dans chaque monde de la banque,
+        la forme de chaque tuile dit son type (pentagone = Donjon, nœud papillon = Antre...), fleurs de départ comprises */
+  const F=await L.p.evaluate(async()=>{const R=[];for(const id of LUTRIN.mondes())R.push(await LUTRIN.essaiMonde(id));return R});
+  const faux=F.filter(m=>m.faux.length),sans=F.reduce((n,m)=>n+m.sans.length,0);
+  ok('chaque tuile a la forme de son type dans les '+F.length+' mondes du lutrin',F.length>0&&!faux.length,faux.slice(0,3).map(m=>m.id+' : '+m.faux.slice(0,3).join(', ')).join(' | '));
+  ok('presque toutes les fleurs de départ ont un Antre et un Donjon ('+sans+' sans)',sans<=2,String(sans));
   await nav.close();
   console.log(etapes.join('\n'));
   if(echec){console.error('\nTest de fumée : ÉCHEC ('+echec+')');process.exit(1)}
