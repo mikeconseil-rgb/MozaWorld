@@ -111,6 +111,8 @@ void ALzModeLutrin::Bouton(const FString& Id)
 	else if (Id == TEXT("menu")) { bMenu = true; ChargerMonde(ChoixMonde); }
 	else if (Id == TEXT("quitter")) UKismetSystemLibrary::QuitGame(this, UGameplayStatics::GetPlayerController(this, 0), EQuitPreference::Quit, false);
 	else if (Id == TEXT("fin")) { if (!Partie.bFini && !Partie.Joueurs[Partie.Tour].bIA) LzSon::Jouer(this, LzSon::Bois); Partie.FinTour(); }
+	else if (Id == TEXT("niv+")) Partie.ChangerNiveau(Partie.Sel, +1);
+	else if (Id == TEXT("niv-")) Partie.ChangerNiveau(Partie.Sel, -1);
 	else if (Id == TEXT("annuler")) { Partie.FinChoix(); Partie.Version++; }
 	else if (Id.StartsWith(TEXT("act:")))
 	{

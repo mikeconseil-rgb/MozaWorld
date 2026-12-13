@@ -148,7 +148,7 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 	{
 		const FLzTuile& t = P.T[P.Sel]; const int32 o = P.Own[P.Sel]; const int32 Nv = P.Niv[P.Sel];
 		const TArray<FLzAction> A = P.ActionsDe(P.Sel);
-		const float W = 400 * E, X = Canvas->ClipX - W - 18 * E, Y = 64 * E, H = (196 + A.Num() * 64 + (P.Mode.IsEmpty() ? 0 : 70)) * E;
+		const float W = 400 * E, X = Canvas->ClipX - W - 18 * E, Y = 64 * E, H = (244 + A.Num() * 64 + (P.Mode.IsEmpty() ? 0 : 70)) * E;
 		Panneau(X, Y, W, H);
 		float y = Y + 16 * E;
 		Texte(t.Nom, X + 20 * E, y, OR, 1.15f, false, GEngine->GetLargeFont()); y += 44 * E;
@@ -158,6 +158,15 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 			? FString::Printf(TEXT("Zone neutre, niveau 0 (terne)  ·  %s / %s"), *Lz::NomFaction(t.Plus), *Lz::NomFaction(t.Moins))
 			: FString::Printf(TEXT("%s, niveau %+d"), *Lz::NomFaction(Fz), Nv);
 		DrawRect(Lz::Couleur(Fz), X + 20 * E, y + 5 * E, 12 * E, 12 * E); Texte(Zone, X + 40 * E, y, ENCRE, .85f); y += 28 * E;
+		// 13 déc. (« pour la démo, je veux un contrôle pour changer le niveau ») : − et + (ou Page bas / Page haut)
+		if (!t.bMort)
+		{
+			BoutonTexte(TEXT("niv-"), TEXT("−"), X + 20 * E, y, 40 * E, 30 * E, false);
+			Texte(FString::Printf(TEXT("niveau %+d"), Nv), X + 112 * E, y + 4 * E, ENCRE, .9f, true);
+			BoutonTexte(TEXT("niv+"), TEXT("+"), X + 164 * E, y, 40 * E, 30 * E, false);
+			Texte(TEXT("démo · Page bas / Page haut"), X + 216 * E, y + 6 * E, PALE, .7f);
+			y += 40 * E;
+		}
 		const FString Tenue = o >= 0 ? TEXT("Tenue par ") + Lz::NomFaction(P.Joueurs[o].K) : o == -1 ? (P.Accessible(P.Sel, Hu) ? FString(TEXT("Libre, à portée de votre royaume")) : FString(TEXT("Libre, hors de portée"))) : FString(TEXT("Morte"));
 		if (o >= 0) DrawRect(Lz::Couleur(P.Joueurs[o].K), X + 20 * E, y + 5 * E, 12 * E, 12 * E);
 		Texte(Tenue, X + 40 * E, y, ENCRE, .85f); y += 30 * E;
