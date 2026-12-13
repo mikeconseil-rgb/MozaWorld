@@ -146,7 +146,7 @@ function dessiner(){
   G.verres=el('g',{},svg);G.plomb=el('g',{},svg);G.plaques=el('g',{class:'plaques'},svg);G.plat=el('g',{class:'plat'},svg);
   G.icones=el('g',{class:'icones'},svg);G.fleurs=el('g',{},svg);G.sceaux=el('g',{class:'sceaux'},svg);G.details=el('g',{class:'details'},svg);
   // ce qui bouge ou s'anime va sur un calque à part : le vitrail (des centaines de tuiles) n'est plus redessiné à chaque image
-  G.acces=el('g',{class:'acces'},calque);G.liens=el('g',{},calque);G.sout=el('g',{class:'sout'},calque);
+  G.envers=el('g',{class:'envers'},calque);G.acces=el('g',{class:'acces'},calque);G.liens=el('g',{},calque);G.sout=el('g',{class:'sout'},calque);
   // boucle 3 (28 nov.) : ce qui s'anime en continu (curseur, flots, étincelles, figurine) a son propre calque, pour ne plus
   // redessiner les remparts et les effets de groupe à chaque image
   G.flots=el('g',{},vif);G.bat=el('g',{class:'bat'},vif);G.curseur=el('g',{},vif);G.etin=el('g',{},vif);G.figure=el('g',{},vif);G.figs=el('g',{class:'figs'},vif);G.betes=el('g',{class:'betes'},vif);G.monde=el('g',{class:'monde'},vif);DEJA.monde=null;
@@ -379,7 +379,13 @@ vue.addEventListener('dblclick',e=>e.preventDefault());
 /* pour le test (28 nov.) : « toutes les zones niveau 3, + ou − au hasard », puis « une zone sur 6 » au niveau 0 (neutre) */
 const tirerNiv=t=>t.mort?0:Math.random()<1/6?0:(Math.random()<.5?3:-3);
 function facZone(t,o){const n=S.niv?S.niv[t.i]||0:0;if(n>0)return t.choix[0];if(n<0)return t.choix[1];return 'Neutre'}   // prise ou non, la faction de la zone ne change pas
-function majTout(){majMonde();T.forEach(t=>majTuile(t.i));majBatiments();majAcces();majLiens(true);majLiensSoutien();majBetes();majCurseur();majBarre();majFiche();window.LUTRIN_FIGS&&LUTRIN_FIGS()}
+/* 13 déc. (utilisateur : « il faut aussi voir quelle est l'autre faction. Ça permet de jouer à retourner les tuiles ») : chaque tuile
+   qui penche vers une faction porte, en haut à gauche, une pastille à la couleur de l'autre, celle qu'elle prendrait une fois retournée. */
+function majEnvers(){if(!G.envers)return;const D={};
+  for(const t of T){if(t.mort)continue;const n=S.niv?S.niv[t.i]||0:0;if(!n)continue;const f=n>0?t.choix[1]:t.choix[0],r=Math.max(14,t.r*.13),x=t.c[0]-t.r*.5,y=t.c[1]-t.r*.46;
+    D[f]=(D[f]||'')+`M${(x-r).toFixed(0)} ${y.toFixed(0)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2*r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2*r).toFixed(1)} 0Z`}
+  const k=JSON.stringify(D);if(pareil('envers',k)&&G.envers.firstChild)return;G.envers.innerHTML='';for(const f in D)el('path',{d:D[f],fill:FAC[f]?FAC[f].col:'#888',class:'envers-p'},G.envers)}
+function majTout(){majMonde();T.forEach(t=>majTuile(t.i));majEnvers();majBatiments();majAcces();majLiens(true);majLiensSoutien();majBetes();majCurseur();majBarre();majFiche();window.LUTRIN_FIGS&&LUTRIN_FIGS()}
 /* 28 nov. (« les derniers niveaux de zoom, le plus petit et le plus grand, ont un layout différent. Au niveau maximum on garde ça plat
    et on veut voir le statut des royaumes. Au plus petit, voir les mini figurines et plus de détails sur les états des zones ») :
    de loin, chaque tuile prise est un aplat à la couleur du royaume qui la tient ; de près, un pion du royaume et le nom de la zone. */
@@ -584,7 +590,7 @@ function majBarre(){
   const tour=document.getElementById('tour'),sc=document.getElementById('scores');
   if(!S.joueurs.length){tour.innerHTML='';sc.innerHTML='';return}
   const j=S.joueurs[S.tour],dur=S.duree?` · tour ${Math.min(S.tourNum,S.duree)}/${S.duree}`:` · tour ${S.tourNum}`;
-  tour.innerHTML=S.fini?'<span>Partie finie</span>':`<span class="pastille" style="--c:${FAC[j.k].col}"></span><span>${j.ia?'<b>'+FAC[j.k].nom+'</b> <span class="pense">choisit…</span>':'<b>À vous</b>'+dur}</span>`;
+  tour.innerHTML=S.fini?'<span>Partie finie</span>':`<span class="pastille" style="--c:${FAC[j.k].col}"></span><span>${j.ia?'<b>'+FAC[j.k].nom+'</b> <span class="pense">choisit…</span>':'<b>À vous</b>'+dur+(commande(S.tour)?'':' · <span class="rappel">montez votre Citadelle</span>')}</span>`;
   sc.innerHTML=S.joueurs.map((p,n)=>`<span class="score${n===S.tour&&!S.fini?' actif':''}" style="--c:${FAC[p.k].col}" title="${FAC[p.k].nom}">${sigleSVG(p.k)}${compte(n)}</span>`).join('')}
 function majFiche(){
   const f=document.getElementById('fiche');const j=S.joueurs[S.tour],monTour=!S.fini&&j&&!j.ia;let h='';
@@ -594,16 +600,16 @@ function majFiche(){
     const n=S.niv?S.niv[t.i]||0:0,[ca,cb]=t.choix||[];
     const fz=facZone(t,o),pz=n>0?t.poles[0]:n<0?t.poles[1]:'',niv=n?' '+(n>0?'+':'−')+Math.abs(n):'',roy=o>=0?S.joueurs[o].k:null;
     const etat=t.mort?`${sigleSVG('Ombre')}L'Ombre, le monde sauvage : personne ne la prend`
-      :o<0?(n?`${sigleSVG(fz)}${FAC[fz].nom}${niv}${pz?' ('+pz+')':''} · libre`
+      :o<0?(n?`${sigleSVG(fz)}${FAC[fz].nom}${niv}${pz?' ('+pz+')':''} · à l'envers : ${sigleSVG(n>0?cb:ca)}${FAC[n>0?cb:ca].nom} · libre`
         :`Neutre · + ${sigleSVG(ca)}${FAC[ca].nom}${t.poles[0]?' ('+t.poles[0]+')':''} · − ${sigleSVG(cb)}${FAC[cb].nom}${t.poles[1]?' ('+t.poles[1]+')':''}`)
-      :`${fz==='Neutre'?`Neutre · + ${sigleSVG(ca)}${FAC[ca].nom} · − ${sigleSVG(cb)}${FAC[cb].nom}`:sigleSVG(fz)+FAC[fz].nom+niv} · royaume : ${o===0?'à vous':sigleSVG(roy)+FAC[roy].nom}${estDepart(T[S.sel],o)?'':' · tuile ajoutée'}`;
+      :`${fz==='Neutre'?`Neutre · + ${sigleSVG(ca)}${FAC[ca].nom} · − ${sigleSVG(cb)}${FAC[cb].nom}`:sigleSVG(fz)+FAC[fz].nom+niv+' · à l\'envers : '+sigleSVG(n>0?cb:ca)+FAC[n>0?cb:ca].nom} · royaume : ${o===0?'à vous':sigleSVG(roy)+FAC[roy].nom}${estDepart(T[S.sel],o)?'':' · tuile ajoutée'}`;
     const ici=S.sel===S.ici?' · <span class="ici-txt">'+(S.iciVrai?'vous étiez ici':'vous êtes ici')+'</span>':'';
     h=`<div class="nom">${t.mort?'Zone d\'ombre (l\'Ombre)':inf[0]}</div><div class="quoi">${TYPES[inf[1]]||''}${inf[2]&&!t.mort?' · '+inf[2]:''}</div><div class="etat">${etat}${ici}</div>`}
   // règle 3 : ce que la tuile visée fait dans la chaîne des bêtes
   if(S.sel>=0&&S.liens&&S.joueurs.length&&!T[S.sel].mort){const i=S.sel,n=humain(),o=S.own[i],ty=T[i].info[1],L=S.liens[n]||{},nom=k=>T[k].info[0],
       enRoute=(S.betes||[]).filter(b=>b.n===n&&b.vers===i).length,ici=(S.betes||[]).filter(b=>b.pos===i).length;let x='';
     if(o===-1||(o>=0&&o!==n))x=visable(i,n)?`<span class="force-ok">Force demandée ${besoinDe(i,n)}</span>${enRoute?` · ${enRoute} bête${enRoute>1?'s':''} en route`:''}`:'<span class="hors">Ne touche pas votre royaume</span>';
-    else if(o===n){if(ty==='ANT')x=(S.niv[i]?'Antre':'Antre à développer (niveau 0), Hobbits seulement, vers un Donjon')+` : réserve ${S.stock[i]||0} sur ${COUT_BETE} pour une bête`;else if(ty==='RES'&&!S.niv[i])x='Ressource au niveau 0 : ne produit rien';else if(ty==='DON')x=`Donjon : ${S.stock[i]||0} arme${(S.stock[i]||0)>1?'s':''} en réserve`;
+    else if(o===n){if(ty==='ANT')x=(S.niv[i]?'Antre':'Antre à développer (niveau 0), Hobbits seulement, vers un Donjon')+` : réserve ${S.stock[i]||0} sur ${COUT_BETE} pour une bête`;else if(ty==='RES'&&!S.niv[i])x='Ressource au niveau 0 : ne produit rien';else if(ty==='CIT')x=S.niv[i]?`Citadelle : commande ${FAC[facZone(T[i])]?FAC[facZone(T[i])].nom:'sa faction'} (+1 force à ses bêtes, +1 défense à ses tuiles)`:'Citadelle à monter (niveau 0) : sans commandement';else if(ty==='DON')x=`Donjon : ${S.stock[i]||0} arme${(S.stock[i]||0)>1?'s':''} en réserve`;
       if(L[i]!=null)x+=(x?' · ':'')+(relie(i,L[i],humain())?`soutient ${nom(L[i])}`:`ligne coupée vers ${nom(L[i])}`);if(ici)x+=` · ${ici} bête${ici>1?'s':''} ici`}
     if(S.mode==='soutiens'&&S.lienDe!=null){const a=T[S.lienDe].info[1],nb=cibles().length;
       x='<b class="etape">'+(S.refus?S.refus+' ':'')+(!nb?'Aucune tuile possible pour l\'instant.'
@@ -625,7 +631,7 @@ function majFiche(){
      droite ») : la fiche propose les actions de la tuile visée, la plus utile en premier. */
   const pick=S.mode==='soutiens'||S.mode==='sources';let liste='';
   if(!pick&&S.sel>=0&&S.joueurs.length&&!S.fini)liste='<div class="choix">'+actionsDe(S.sel).map((a,k)=>`<button class="choix-b${k?'':' premier'}" data-a="${a.id}" ${(a.id==='envoi'||a.id==='attaque')&&!monTour?'disabled':''}><b>${a.t}</b>${a.s?`<small>${a.s}</small>`:''}</button>`).join('')+'</div>';
-  if(pres&&liste&&S.sel>=0){const i=S.sel,G_=new Map();for(const b of S.betes||[]){if(b.pos!==i)continue;const k=b.n+'|'+b.force+'|'+(b.arme?1:0)+'|'+b.vers+'|'+(b.ch?b.ch.length:0)+'|'+(b.type||'polype');G_.set(k,(G_.get(k)||0)+1)}
+  if(pres&&liste&&S.sel>=0){const i=S.sel,G_=new Map();for(const b of S.betes||[]){if(b.pos!==i)continue;const k=b.n+'|'+forceDe(b)+'|'+(b.arme?1:0)+'|'+b.vers+'|'+(b.ch?b.ch.length:0)+'|'+(b.type||'polype');G_.set(k,(G_.get(k)||0)+1)}
     const li=[...G_].sort((a,c)=>c[0].split('|')[1]-a[0].split('|')[1]).map(([k,nb])=>{const [n,f,ar,v,d,ty]=k.split('|'),j=S.joueurs[+n],quoi=!(+v>=0&&T[+v])?'attend':(+v===i||!+d)?'attend la prochaine cible':S.own[+v]===+n?(+ar?'rejoint ':'va s\'armer à ')+T[+v].info[0]:'attaque '+T[+v].info[0];
       return `<li><i style="background:${FAC[j.k].col}"></i><span><b>${nb>1?nb+' '+(CREA[ty]||CREA.polype).pl:(CREA[ty]||CREA.polype).nom} · force ${f}</b>${+ar?' · armé'+((CREA[ty]||{}).f?'e':'')+(nb>1?'s':''):''}<small>${quoi}${+d?` · arrive dans ${d} tour${+d>1?'s':''}`:''}</small></span></li>`});
     if(li.length)liste=liste.replace(/<\/div>$/,`<ul class="creatures">${li.slice(0,4).join('')}${li.length>4?`<li class="plus">et ${li.length-4} autre${li.length>5?'s':''} groupe${li.length>5?'s':''}</li>`:''}</ul></div>`)}
@@ -656,7 +662,7 @@ function majMonde(){if(!G.monde)return;if(!loin||!S.joueurs.length||!BB){if(G.mo
 
 /* ---------- actions de la tuile visée ---------- */
 // force d'une bête née dans l'Antre a : armée au Donjon d (force des deux tuiles + points pris), ou directe à demi-force
-const forceBete=(a,d)=>!S.niv[a]?(d==null?0:2):d==null?Math.ceil(forceTuile(a)/2):forceTuile(a)+forceTuile(d)+Math.min(BONUS_PRIS,S.stock[d]||0);
+const forceBete=(a,d)=>{const f=!S.niv[a]?(d==null?0:2):d==null?Math.ceil(forceTuile(a)/2):forceTuile(a)+forceTuile(d)+Math.min(BONUS_PRIS,S.stock[d]||0);return f?f+bonusBete(S.own[a],typeBete(a)):f};
 // force attendue des bêtes qui partent du Donjon d : la meilleure de ses Antres
 const forceDon=(d,n)=>{let m=0;const L=S.liens[n]||{};for(const k in L)if(L[k]===d&&T[+k].info[1]==='ANT'&&S.own[+k]===n)m=Math.max(m,forceBete(+k,d));return m};
 // les tuiles à toucher pendant un choix, avec leur étiquette : [tuile, texte, bon ou non]
@@ -678,12 +684,12 @@ function actionsDe(i){const n=humain(),t=T[i],o=S.own[i],ty=t.info[1],L=S.liens[
   else if(o!==n&&visable(i,n))A.push({id:'attaque',t:'Attaquer cette tuile…',s:`force demandée ${besoinDe(i,n)}${enRoute?` · ${enRoute} en route`:''}`});
   A.push({id:'aller',t:'✧ Voyager ici',s:''});
   /* 13 déc. (utilisateur : « Pour la démo. Je veux un contrôle pour changer le niveau ») : deux boutons en bas de la liste, et Page haut / Page bas au clavier */
-  if(!S.fini){const v=S.niv[i]||0;if(v<7)A.push({id:'nivp',t:'▲ Monter le niveau',s:`démo · ${v} → ${v+1}`});if(v>-7)A.push({id:'nivm',t:'▼ Baisser le niveau',s:`démo · ${v} → ${v-1}`})}
+  if(!S.fini){const v=S.niv[i]||0;const pf=f=>`<i class="pf" style="background:${FAC[f]?FAC[f].col:'#888'}"></i>`;if(v<7)A.push({id:'nivp',t:'▲ Niveau',s:`${pf(t.choix[0])}${v} → ${v+1}`});if(v>-7)A.push({id:'nivm',t:'▼ Niveau',s:`${pf(t.choix[1])}${v} → ${v-1}`})}
   return A}
 function finChoix(){S.mode=null;S.lienDe=null;S.vers=null;S.choix1=false;S.refus='';majLiensSoutien();majCurseur();majFiche()}
 function faireAction(id){const i=S.sel;if(i<0)return;const t=T[i],j=S.joueurs[S.tour],moi=!S.fini&&j&&!j.ia;
   if(id==='aller'){aller(i);return}
-  if(id==='nivp'||id==='nivm'){if(t.mort||S.fini)return;const v=Math.max(-7,Math.min(7,(S.niv[i]||0)+(id==='nivp'?1:-1)));if(v===(S.niv[i]||0))return;S.niv[i]=v;const L=S.liens[humain()];if(L&&L[i]!=null&&!lienOk(i,L[i],humain()))delete L[i];son('clic');sauver();majTout();eclat(i);return}
+  if(id==='nivp'||id==='nivm'){if(t.mort||S.fini)return;const v=Math.max(-7,Math.min(7,(S.niv[i]||0)+(id==='nivp'?1:-1)));if(v===(S.niv[i]||0))return;const avant=commande(humain());S.niv[i]=v;CMD=null;if(!avant&&commande(humain()))setTimeout(()=>sacre(i),60);const L=S.liens[humain()];if(L&&L[i]!=null&&!lienOk(i,L[i],humain()))delete L[i];son('clic');sauver();majTout();eclat(i);return}
   if(id==='voir'){viserCam(t.c[0],t.c[1],Math.max(wMin(),1.9*pxW));return}
   if(!moi)return;
   if(id==='envoi'){S.mode='soutiens';S.lienDe=i;S.choix1=true}else if(id==='attaque'){S.mode='sources';S.vers=i}else return;
@@ -698,6 +704,9 @@ function actionB(){if(S.mode){finChoix();return}if(S.sel>=0){const A=actionsDe(S
 function viser(i,doux){if(i===S.sel)return;S.sel=i;majCurseur();majLiensSoutien();majFiche();if(!doux)son('tic');eclat(i)}
 // un éclat de lumière passe sur la tuile qu'on vient de choisir
 let nEclat=0;
+/* la Citadelle prend son commandement : un éclat doré court sur tout le royaume, de la Citadelle vers les bords */
+function sacre(i){const n=humain(),c=T[i].c;son('aller');etincelles(T[i],'#ffd76a');if(loin)return;
+  T.filter(t=>S.own[t.i]===n).map(t=>[Math.hypot(t.c[0]-c[0],t.c[1]-c[1]),t.i]).sort((a,b)=>a[0]-b[0]).slice(0,60).forEach(([d,k],r)=>setTimeout(()=>eclat(k),r*28))}
 function eclat(i){const t=T[i];if(!t||!G.etin||loin)return;const id='cp-eclat-'+(++nEclat),cp=el('clipPath',{id},G.etin);el('polygon',{points:pts(t.p)},cp);
   const g=el('g',{'clip-path':`url(#${id})`},G.etin),r=t.r*1.25,w=t.r*.42,x=t.c[0],y=t.c[1];
   // une bande de lumière inclinée traverse l'émail de gauche à droite, comme un reflet sur du verre
@@ -708,12 +717,12 @@ function eclat(i){const t=T[i];if(!t||!G.etin||loin)return;const id='cp-eclat-'+
    jaillissent et le fer tinte ; une seule fois par Donjon même si dix bêtes y entrent ensemble. */
 const vuArme=new Map();
 let armeT=0,armeN=0;
-function arriveeDonjon(i,n){if(!S.joueurs.length||n!==humain()||loin||!G.etin)return;const m=performance.now();if(m-(vuArme.get(i)||0)<600)return;vuArme.set(i,m);
+function arriveeDonjon(i,n,ty){if(!S.joueurs.length||n!==humain()||loin||!G.etin)return;const m=performance.now();if(m-(vuArme.get(i)||0)<600)return;vuArme.set(i,m);
   /* pas plus de quatre arrivées fêtées à la fois, et seulement à l'écran : un grand royaume en compte des dizaines par tour */
   if(m-armeT>600){armeT=m;armeN=0}if(++armeN>4)return;{const t=T[i];if(rendu.w&&(Math.abs(t.c[0]-rendu.cx)>rendu.w*.6||Math.abs(t.c[1]-rendu.cy)>rendu.w*.6))return}
   const t=T[i],e=el('circle',{cx:t.c[0],cy:t.c[1],r:t.r*.9,class:'anneau-arme'},G.etin);
   e.animate([{transform:'scale(.25)',opacity:1},{transform:'scale(1.15)',opacity:0}],{duration:700,easing:'ease-out'}).onfinish=()=>e.remove();
-  etincelles(t,'#ffd76a');son('arme')}
+  etincelles(t,'#ffd76a');son('arme');cri(ty,.18)}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button')){audio();son('clic')}},true);
 function toucher(i,x,y){if(S.fini)return;const j=S.joueurs[S.tour],t=T[i];
   // vue de loin : un toucher rapproche d'abord la tuile, pour bien la voir
@@ -781,7 +790,7 @@ function majAcces(){if(!G.acces)return;if(S.fini||!S.joueurs.length){G.acces.inn
   if(ok){const c=FAC[S.joueurs[n].k].col;el('path',{d:ok,class:'accessible-halo',stroke:c},G.acces);el('path',{d:ok,class:'accessible',stroke:mix(c,'#ffffff',.3)},G.acces)}}
 function prendreSel(e){if(S.mode){if(!XBOX&&e==='doigt')finChoix();else if(S.sel>=0)toucher(S.sel);return}finTour()}
 function prendre(i,n){capturer(i,n);tourSuivant()}
-function capturer(i,n){
+function capturer(i,n){CMD=null;
   S.own[i]=n;const t=T[i],c=FAC[S.joueurs[n].k].col;
   // la couleur monte du centre de la tuile, comme une lumière qui s'allume
   const cp=el('clipPath',{id:'cp-flot-'+i},G.flots);el('polygon',{points:pts(t.p)},cp);
@@ -822,7 +831,17 @@ const COUT_BETE=2,BONUS_PRIS=2;let idBete=0;
    (?pas=2 pour essayer). */
 const PAS_BETE=Math.max(1,Math.min(4,+new URLSearchParams(location.search).get('pas')||1));
 const forceTuile=i=>1+Math.abs(S.niv?S.niv[i]||0:0);
-const besoinDe=(i,n)=>{let m=0;for(const v of T[i].v)if(S.own[v]===n&&T[v].info[1]==='MAR')m++;return Math.max(1,forceTuile(i)-m)};
+/* 13 déc. (utilisateur, dicté dans le fil Unreal puis « 3 » ici) : la Citadelle « prend un rôle de commandement », « un bonus à la
+   faction de la Citadelle », « première action à faire : monter sa Citadelle ». Les Citadelles des fleurs de départ commencent au
+   niveau 0, sans commandement. Chaque Citadelle tenue et montée (niveau différent de 0) commande la faction de sa zone : +1 de force
+   à nos bêtes de cette faction (comptée à l'arrivée et dans les affichages) et +1 de défense à nos tuiles de cette faction (un rival
+   doit avoir 1 de plus pour les prendre). Cumulable par Citadelle. Valeurs et lecture alignées sur Unreal, provisoires. */
+let CMD=null;const FAC_CREA={};
+function commandement(n){if(!CMD){CMD=S.joueurs.map(()=>({}));for(const t of T){const o=S.own[t.i];if(o>=0&&!t.mort&&t.info[1]==='CIT'&&S.niv[t.i]&&CMD[o]){const f=facZone(t);CMD[o][f]=(CMD[o][f]||0)+1}}}return CMD[n]||{}}
+const bonusBete=(n,ty)=>{if(!FAC_CREA.fee)for(const f in CREA_FAC)FAC_CREA[CREA_FAC[f]]=f;return commandement(n)[FAC_CREA[ty]]||0};
+const forceDe=b=>b.force+bonusBete(b.n,b.type);
+const commande=n=>Object.keys(commandement(n)).length>0;
+const besoinDe=(i,n)=>{let m=0;for(const v of T[i].v)if(S.own[v]===n&&T[v].info[1]==='MAR')m++;const o=S.own[i],def=o>=0&&o!==n?commandement(o)[facZone(T[i])]||0:0;return Math.max(1,forceTuile(i)-m)+def};
 function initBetes(){S.liens=S.joueurs.map(()=>({}));S.betes=[];S.stock={};S.joueurs.forEach((j,n)=>liensAuto(n,true))}
 function lienOk(de,vers,n){if(de===vers||S.own[de]!==n||T[de].mort)return false;const a=T[de].info[1],tv=T[vers].info[1];
   if(a==='RES')return S.own[vers]===n&&(tv==='ANT'||tv==='DON');
@@ -865,14 +884,14 @@ function resoudre(n){const L=S.liens[n],pris=[],perdus=[];
     const nx=b.ch[0];
     if(S.own[nx]!==n&&nx!==b.vers){b.mort=true;return false}  // le chemin est coupé
     b.ch.shift();b.pos=nx;
-    if(!b.ch.length){if(nx===b.vers&&visable(nx,n)){if(b.force>=besoinDe(nx,n)){pris.push(nx);if(S.own[nx]>=0)delete S.stock[nx];capturer(nx,n)}b.mort=true}
+    if(!b.ch.length){if(nx===b.vers&&visable(nx,n)){if(forceDe(b)>=besoinDe(nx,n)){pris.push(nx);if(S.own[nx]>=0)delete S.stock[nx];capturer(nx,n);if(S.joueurs.length&&n===humain())cri(b.type,.3)}b.mort=true}
       else if(S.own[nx]===n&&T[nx].info[1]==='DON')armer(b);else if(S.own[nx]!==n)b.mort=true;return false}
     return true};
   for(const b of S.betes){if(b.n!==n)continue;if(b.ne){b.ne=false;continue}   // une bête née ce tour attend le suivant pour partir
     for(let k=0;k<PAS_BETE;k++)if(!unPas(b))break}
   S.betes=S.betes.filter(b=>!b.mort);return pris}
 function rediriger(b){const c=meilleureCible(b.pos,b.n);if(c<0)return false;const ch=chemin(b.pos,c,b.n);if(!ch||!ch.length)return false;b.ch=ch;b.vers=c;return true}
-function armer(b){const i=b.pos,n=b.n;if(!b.arme){arriveeDonjon(i,n);if(b.type==='hobbit')b.force+=1;else{const p=Math.min(BONUS_PRIS,S.stock[i]||0);S.stock[i]=(S.stock[i]||0)-p;b.force+=forceTuile(i)+p}b.arme=true}
+function armer(b){const i=b.pos,n=b.n;if(!b.arme){arriveeDonjon(i,n,b.type);if(b.type==='hobbit')b.force+=1;else{const p=Math.min(BONUS_PRIS,S.stock[i]||0);S.stock[i]=(S.stock[i]||0)-p;b.force+=forceTuile(i)+p}b.arme=true}
   const v=S.liens[n][i];if(v!=null&&visable(v,n)){const ch=chemin(i,v,n);if(ch){b.ch=ch;b.vers=v}}}
 function finTour(){const j=S.joueurs[S.tour];if(S.fini||!j||j.ia)return;S.mode=null;resoudre(S.tour);tourSuivant()}
 function jouerIA(){if(S.fini)return;const n=S.tour;liensAuto(n,false);resoudre(n);tourSuivant()}
@@ -918,9 +937,11 @@ function majLiensSoutien(){if(!G.sout||!S.liens)return;pxSout=palier((rendu.w||c
      ennemi ou vers un Donjon, on devrait le voir ; un peu comme une ligne de MOBA ») : chaque Antre et chaque Donjon du joueur montre
      en permanence sa route, en chevrons qui pointent vers la cible (bleu vers un Donjon, orange vers une tuile à prendre) ; un Antre
      sans ordre, ou dont la ligne est coupée, porte un point d'exclamation. */
-  const voie={don:'',att:''},vuSeg=new Set();let alerte='',devel='';   // vuSeg : un tronçon partagé par plusieurs routes n'est dessiné qu'une fois
+  const voie={don:'',att:''},vuSeg=new Set();let alerte='',devel='',monter='';   // vuSeg : un tronçon partagé par plusieurs routes n'est dessiné qu'une fois
   if(!actif&&px<9){const pas=27*px,a=7.5*px;
-    for(const t of T){if(S.own[t.i]!==n||t.mort)continue;const ty=t.info[1];if(ty!=='ANT'&&ty!=='DON')continue;const v=L[t.i],ch=v!=null?chemin(t.i,v,n):null;
+    for(const t of T){if(S.own[t.i]!==n||t.mort)continue;const ty=t.info[1];
+      if(ty==='CIT'&&!S.niv[t.i]){const x=t.c[0]+t.r*.5,y=t.c[1]-t.r*.5,r=Math.max(8*px,t.r*.11);for(const dy of [-.35,.25])monter+=`M${(x-r*.7).toFixed(0)} ${(y+r*(dy+.35)).toFixed(0)}L${x.toFixed(0)} ${(y+r*(dy-.35)).toFixed(0)}L${(x+r*.7).toFixed(0)} ${(y+r*(dy+.35)).toFixed(0)}`}
+      if(ty!=='ANT'&&ty!=='DON')continue;const v=L[t.i],ch=v!=null?chemin(t.i,v,n):null;
       if(!ch){if(ty==='ANT'){const H=Math.max(150,t.r*1.05),x=t.c[0]+H*.36,y=t.c[1]+Math.max(t.r*.4,H*.34)-H*.78,r=Math.max(7*px,H*.11);
         if(!S.niv[t.i]){for(const dy of [-.35,.25])devel+=`M${(x-r*.7).toFixed(0)} ${(y+r*(dy+.35)).toFixed(0)}L${x.toFixed(0)} ${(y+r*(dy-.35)).toFixed(0)}L${(x+r*.7).toFixed(0)} ${(y+r*(dy+.35)).toFixed(0)}`}
         else alerte+=`M${(x-r).toFixed(0)} ${y.toFixed(0)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2*r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2*r).toFixed(1)} 0ZM${(x-r*.13).toFixed(1)} ${(y-r*.6).toFixed(1)}h${(r*.26).toFixed(1)}l${(-r*.06).toFixed(1)} ${(r*.75).toFixed(1)}h${(-r*.14).toFixed(1)}ZM${(x-r*.12).toFixed(1)} ${(y+r*.36).toFixed(1)}h${(r*.24).toFixed(1)}v${(r*.24).toFixed(1)}h${(-r*.24).toFixed(1)}Z`}continue}
@@ -931,10 +952,11 @@ function majLiensSoutien(){if(!G.sout||!S.liens)return;pxSout=palier((rendu.w||c
         while(reste<=d&&fait+reste<=finA){const x=A[0]+ux*reste,y=A[1]+uy*reste;
           if(neuf)voie[q]+=`M${(x-ux*a-uy*a).toFixed(0)} ${(y-uy*a+ux*a).toFixed(0)}L${x.toFixed(0)} ${y.toFixed(0)}L${(x-ux*a+uy*a).toFixed(0)} ${(y-uy*a-ux*a).toFixed(0)}`;reste+=pas}
         reste-=d;fait+=d}}}
-  if(pareil('sout',JSON.stringify([gr,w,wf,actif,voie,alerte,devel]))&&G.sout.firstChild)return;G.sout.innerHTML='';
+  if(pareil('sout',JSON.stringify([gr,w,wf,actif,voie,alerte,devel,monter]))&&G.sout.firstChild)return;G.sout.innerHTML='';
   if(voie.don||voie.att||alerte){const gv=el('g',{class:'voies'},G.sout),sw=Math.max(2.6,3.1*px);
     for(const [q,c2] of [['don','#7fd0ff'],['att','#ffb066']])if(voie[q]){el('path',{d:voie[q],class:'voie fond','stroke-width':(sw*2.1).toFixed(1)},gv);el('path',{d:voie[q],class:'voie',stroke:c2,'stroke-width':sw.toFixed(1)},gv)}
     if(alerte)el('path',{d:alerte,class:'antre-alerte','stroke-width':Math.max(1,1.2*px).toFixed(1)},gv);
+    if(monter){el('path',{d:monter,class:'antre-devel fond','stroke-width':Math.max(4,5*px).toFixed(1)},gv);el('path',{d:monter,class:'antre-devel cit','stroke-width':Math.max(2.2,2.8*px).toFixed(1)},gv)}
     if(devel){el('path',{d:devel,class:'antre-devel fond','stroke-width':Math.max(4,5*px).toFixed(1)},gv);el('path',{d:devel,class:'antre-devel','stroke-width':Math.max(2.2,2.8*px).toFixed(1)},gv)}}
   const c=FAC[S.joueurs[n].k].col,col={res:'#bfe9ff',ant:'#ff8a4a',don:'#ffd76a',coupe:'#7d7368'},g=el('g',{class:'liens-soutien'+(S.mode==='soutiens'?' actif':'')},G.sout);
   for(const q of ['coupe','res','ant','don'])if(gr[q][0]){const wq=actif?(q==='res'?w*.6:w):(q==='res'?wf*.7:wf);el('path',{d:gr[q][0],class:'lien-sout fond',stroke:'#140a04','stroke-width':(wq+Math.max(2,px*.9)).toFixed(1)},g);el('path',{d:gr[q][0],class:'lien-sout '+q,stroke:col[q],'stroke-width':wq.toFixed(1)},g);el('path',{d:gr[q][1],class:'lien-pointe',fill:col[q]},g)}}
@@ -1062,20 +1084,31 @@ function placerBetes(){const px=(rendu.w||cam.w)/pxW,gr=new Map(),out=[],nbs=[],
     if(nx>=0){const z=T[nx],dx=z.c[0]-t.c[0],dy=z.c[1]-t.c[1],d=Math.hypot(dx,dy)||1;ux=dx/d;uy=dy/d;x+=ux*t.r*.78;y+=uy*t.r*.78}else{x-=t.r*.45;y+=t.r*.3}
     if(pres){L.sort((a,c)=>c.force-a.force);const n=Math.min(8,L.length),col=Math.min(4,n);
       L.forEach((bb,k)=>{const kk=Math.min(k,n-1),c=kk%4-(col-1)/2,rg=Math.floor(kk/4),bx=x-uy*c*H*.74-ux*rg*H*.8,by=y+ux*c*H*.74-uy*rg*H*.8+H*.45;
-        out.push({id:bb.id,n:bb.n,ty:bb.type||(bb.type=typeBete(bb.pos)),x:bx,y:by,H,vu:k<n});if(k<n)fo.push([bx+H*.3,by-H*.86,H*.25,bb.force,bb.arme])});
+        out.push({id:bb.id,n:bb.n,ty:bb.type||(bb.type=typeBete(bb.pos)),x:bx,y:by,H,vu:k<n,k:Math.min(k,3),t:bb.pos});if(k<n)fo.push([bx+H*.3,by-H*.86,H*.25,forceDe(bb),bb.arme])});
       if(L.length>8)nbs.push([x-uy*H*2-ux*H*.4,y+ux*H*2-uy*H*.4,H*.42,L.length,b.n]);continue}
-    const n=Math.min(3,L.length);L.forEach((bb,k)=>{const r=Math.min(k,n-1)-(n-1)/2;out.push({id:bb.id,n:bb.n,ty:bb.type||(bb.type=typeBete(bb.pos)),x:x-uy*r*H*.62+ux*(k%2)*H*.2,y:y+ux*r*H*.62+H*.45,H,vu:k<n})});
+    const n=Math.min(3,L.length);L.forEach((bb,k)=>{const r=Math.min(k,n-1)-(n-1)/2;out.push({id:bb.id,n:bb.n,ty:bb.type||(bb.type=typeBete(bb.pos)),x:x-uy*r*H*.62+ux*(k%2)*H*.2,y:y+ux*r*H*.62+H*.45,H,vu:k<n,k:Math.min(k,2),t:bb.pos})});
     if(L.length>3)nbs.push([x+H*.75,y-H*.45,H*.42,L.length,b.n])}
   return{out,nbs,fo}}
 function dessinerBetes(L,nbs,p,fo){const g=G.betes;g.innerHTML='';if(!L.length)return;
   const D={ombre:''},CR={},roy=S.joueurs.map(()=>({tranche:'',socle:''})),px=(rendu.w||cam.w)/pxW,
-    f=1+2*MARGE,hw=rendu.w*f/2,hh=hw*pxH/pxW,saut=p<1?Math.abs(Math.sin(p*Math.PI*3)):0;
-  for(const q of L){if(!q.vu)continue;const a=placeBete.get(q.id),x=a&&p<1?a[0]+(q.x-a[0])*p:q.x,y0=a&&p<1?a[1]+(q.y-a[1])*p:q.y;
+    f=1+2*MARGE,hw=rendu.w*f/2,hh=hw*pxH/pxW;
+  /* 13 déc. (utilisateur : « 1 », les bêtes marchent vraiment le long des chevrons, en file, avec un peu de poussière) : une bête qui
+     change de tuile passe par le centre de sa nouvelle tuile, comme sa route ; les suivantes du groupe partent un peu après la
+     première ; chacune laisse deux bouffées de poussière derrière elle. */
+  let pous='';
+  for(const q of L){if(!q.vu)continue;const a=placeBete.get(q.id),bouge=a&&p<1&&(a[0]!==q.x||a[1]!==q.y),pk=bouge?Math.max(0,Math.min(1,p*1.3-q.k*.1)):1;
+    let x=q.x,y0=q.y;
+    if(bouge){const c=a[2]!==q.t?T[q.t].c:null,
+        ou=u=>{if(!c)return[a[0]+(q.x-a[0])*u,a[1]+(q.y-a[1])*u];const cy=c[1]+q.H*.45,d1=Math.hypot(c[0]-a[0],cy-a[1]),d2=Math.hypot(q.x-c[0],q.y-cy),m=d1/((d1+d2)||1);
+          if(u<m){const v=u/(m||1);return[a[0]+(c[0]-a[0])*v,a[1]+(cy-a[1])*v]}const v=(u-m)/((1-m)||1);return[c[0]+(q.x-c[0])*v,cy+(q.y-cy)*v]};
+      [x,y0]=ou(pk);
+      if(pk>.06&&pk<.97)for(const [du,rr] of [[.05,.13],[.11,.09]]){const [ax,ay]=ou(Math.max(0,pk-du)),r=q.H*rr;pous+=`M${(ax-r).toFixed(0)} ${ay.toFixed(0)}a${r.toFixed(1)} ${(r*.6).toFixed(1)} 0 1 0 ${(2*r).toFixed(1)} 0a${r.toFixed(1)} ${(r*.6).toFixed(1)} 0 1 0 ${(-2*r).toFixed(1)} 0Z`}}
     if(rendu.w&&(Math.abs(x-rendu.cx)>hw+q.H||Math.abs(y0-rendu.cy)>hh+q.H))continue;
-    const y=y0-(a&&p<1&&(a[0]!==q.x||a[1]!==q.y)?saut*q.H*.22:0);
+    const y=y0-(bouge&&pk>0&&pk<1?Math.abs(Math.sin(pk*Math.PI*4))*q.H*.2:0);
     D.ombre+=trans(BETE.ombre,q.H,x,y0);const C=CREA[q.ty]||CREA.polype,A=CR[q.ty]||(CR[q.ty]=p<1?{dos_:'',corps:'',extra:''}:{dos_:'',corps:'',clair:'',fonce:'',sombre:'',extra:'',vif:''});for(const k in A)if(C[k])A[k]+=trans(C[k],q.H*1.12,x,y);   // en marche : silhouettes seules, le détail revient à l'arrêt
     roy[q.n].tranche+=trans(BETE.tranche,q.H,x,y);roy[q.n].socle+=trans(BETE.socle,q.H,x,y)}
   const sw=Math.max(1,1.1*px).toFixed(1);
+  if(pous)el('path',{d:pous,fill:'#e9d6b0','fill-opacity':'.42'},g);
   el('path',{d:D.ombre,fill:'#000','fill-opacity':'.38'},g);
   roy.forEach((R,n)=>{if(!R.socle)return;const c=FAC[S.joueurs[n].k].col;el('path',{d:R.tranche,fill:c,stroke:'#101315','stroke-width':sw},g);el('path',{d:R.socle,fill:'#5d656b',stroke:c,'stroke-width':(sw*1.6).toFixed(1)},g)});
   for(const ty in CR){const A=CR[ty],C=CREA[ty];
@@ -1092,9 +1125,9 @@ function dessinerBetes(L,nbs,p,fo){const g=G.betes;g.innerHTML='';if(!L.length)r
     if(dn)el('path',{d:dn,class:'bete-force'},g);if(da)el('path',{d:da,class:'bete-force arme'},g);
     const tx=el('text',{class:'bete-force-txt'},g);for(const [x,y,r,f] of vus){const ts=el('tspan',{x:x.toFixed(0),y:(y+r*.4).toFixed(0),'font-size':(r*1.25).toFixed(1)},tx);ts.textContent=f}}}
 function majBetes(anim){if(!G.betes)return;cancelAnimationFrame(animBetes);if(!S.betes||!S.betes.length||loin){G.betes.innerHTML='';placeBete.clear();return}
-  const {out,nbs,fo}=placerBetes(),fin=()=>{placeBete.clear();for(const q of out)placeBete.set(q.id,[q.x,q.y])};
+  const {out,nbs,fo}=placerBetes(),fin=()=>{placeBete.clear();for(const q of out)placeBete.set(q.id,[q.x,q.y,q.t])};
   if(anim!==true||!placeBete.size){dessinerBetes(out,nbs,1,fo);fin();return}
-  const t0=performance.now(),D=430;animFin=t0+D+30;const pas=()=>{const p=Math.min(1,(performance.now()-t0)/D);dessinerBetes(out,nbs,p<1?p*p*(3-2*p):1,fo);if(p<1)animBetes=requestAnimationFrame(pas);else fin()};pas()}
+  const t0=performance.now(),D=780;animFin=t0+D+30;const pas=()=>{const p=Math.min(1,(performance.now()-t0)/D);dessinerBetes(out,nbs,p,fo);if(p<1)animBetes=requestAnimationFrame(pas);else fin()};pas()}
 const L_FIG=()=>window.LUTRIN&&window.LUTRIN.poserFig;
 /* ---------- menu et fin ---------- */
 const voile=document.getElementById('voile');
@@ -1121,7 +1154,7 @@ function commencer(){const id=choisirMondeId();if(!id){alerte('Aucun monde dans 
     S.joueurs=[{k:S.choixFac,ia:false}].concat(autres.slice(0,S.nbRivaux).map(k=>({k,ia:true})));
     S.own=T.map(t=>t.mort?-2:(t.roy!==undefined&&t.roy<S.joueurs.length?t.roy:-1));
     // 28 nov. (« pour le test, toutes les zones sont niveau 3, + ou − au hasard »)
-    S.niv=T.map(tirerNiv);initBetes();S.mode=null;
+    S.niv=T.map(tirerNiv);T.forEach(t=>{if(t.roy!==undefined&&t.info[1]==='CIT')S.niv[t.i]=0});CMD=null;initBetes();S.mode=null;
     S.tour=0;S.tourNum=1;S.fini=false;
     // la tuile visée au départ : une tuile libre au bord de votre fleur
     const bord=T.filter(t=>S.own[t.i]===-1&&t.v.some(v=>S.own[v]===0));S.sel=bord.length?bord[0].i:-1;
@@ -1151,6 +1184,20 @@ function boutonsZoom(){const z=document.createElement('div');z.id='zoom';
 let AC=null;
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
 const GAMME=[0,2,4,7,9,12,14];
+/* 13 déc. (utilisateur : « 2 », un cri court par créature à l'arrivée au Donjon et à la prise d'une tuile) : chaque créature a sa
+   voix, faite de notes qui glissent. Un seul cri à la fois (pas plus d'un tous les 350 ms), et seulement pour les bêtes du joueur. */
+function glisse(f0,f1,t0,dur,vol,type){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t0+dur);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+Math.min(.03,dur*.3));g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+dur+.05)}
+let criT=0;
+function cri(ty,apres){if(!S.son||!AC)return;const m=performance.now();if(m-criT<350)return;criT=m;const t=AC.currentTime+(apres||0);
+  if(ty==='phenix'){glisse(1300,2300,t,.16,.05,'sawtooth');glisse(2300,900,t+.15,.28,.045,'sawtooth')}          // cri d'oiseau qui monte puis retombe
+  else if(ty==='ours'){glisse(120,70,t,.5,.11,'sawtooth');glisse(180,95,t+.04,.42,.05,'square')}                 // grondement grave
+  else if(ty==='crabe'){for(let k=0;k<3;k++)glisse(950-k*60,700,t+k*.075,.04,.05,'square')}                      // trois claquements de pinces
+  else if(ty==='ent'){glisse(170,95,t,.6,.09,'triangle');glisse(340,180,t+.1,.4,.025,'square')}                  // bois qui craque
+  else if(ty==='ogre'){glisse(170,85,t,.26,.11,'sawtooth');glisse(130,75,t+.2,.2,.08,'sawtooth')}                // grognement en deux temps
+  else if(ty==='fee'){[2100,2800,3500].forEach((f,k)=>glisse(f,f*1.12,t+k*.06,.14,.035,'sine'))}                 // trois grelots
+  else if(ty==='polype'){glisse(280,620,t,.25,.06,'sine');glisse(640,230,t+.24,.35,.06,'sine');glisse(287,633,t,.25,.03,'triangle')}  // plainte ondulante
+  else{glisse(520,740,t,.1,.06,'triangle');glisse(740,620,t+.1,.08,.04,'triangle')}}                             // Hobbit : un petit « hé ! »
 function note(f,t0,dur,vol,type){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+dur+.05)}
 function son(q,n){if(!S.son||!AC)return;const t=AC.currentTime;
