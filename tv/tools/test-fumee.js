@@ -69,7 +69,7 @@ const bruit=t=>/orchestre\.bin|URL scheme "file"|net::ERR|Failed to load resourc
   const F=await L.p.evaluate(async()=>{const R=[];for(const id of LUTRIN.mondes())R.push(await LUTRIN.essaiMonde(id));return R});
   const faux=F.filter(m=>m.faux.length),sans=F.reduce((n,m)=>n+m.sans.length,0);
   ok('chaque tuile a la forme de son type dans les '+F.length+' mondes du lutrin',F.length>0&&!faux.length,faux.slice(0,3).map(m=>m.id+' : '+m.faux.slice(0,3).join(', ')).join(' | '));
-  ok('presque toutes les fleurs de départ ont un Antre et un Donjon ('+sans+' sans)',sans<=2,String(sans));
+  ok('chaque fleur de départ a un Antre et un Donjon ('+sans+' sans)',sans===0,F.filter(m=>m.sans.length).map(m=>m.id+' '+m.sans.join()).join(' | '));
   /* 8. le livre dont vous êtes le héros (13 déc.) : il s'ouvre, un chapitre se lit et un choix fait bouger le niveau */
   const B=await ouvrir('livre.html?z=CIT');await B.p.waitForTimeout(800);
   await B.p.click('[data-a="commencer"]').catch(()=>{});await B.p.waitForTimeout(300);
