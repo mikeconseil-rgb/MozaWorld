@@ -46,5 +46,5 @@ nav=''.join('<a href="#%s">%s</a>'%(z[0].lower(),html.escape(z[1])) for z in zon
 cartes=''.join('<a class="carte" href="#%s"><b>%s</b><span>%s</span>%s</a>'%(z[0].lower(),html.escape(z[1]),inline(z[2]),'<i>approuvée</i>' if z[0]=='RES079' else '') for z in zones)
 corps=''.join('<section id="%s"><h1>%s</h1>%s<p class="haut"><a href="#top">Retour à la liste</a></p></section>'%(z[0].lower(),html.escape(z[1]),z[3]) for z in zones)
 page=open(''+__import__('os').path.dirname(__file__)+'/gabarit.html',encoding='utf-8').read().replace('%NAV%',nav).replace('%CARTES%',cartes).replace('%CORPS%',corps)
-open('/tmp/chroniques.html','w',encoding='utf-8').write(page)
+open('/home/user/pages/chroniques/index.html','w',encoding='utf-8').write(page)
 print(len(page))
