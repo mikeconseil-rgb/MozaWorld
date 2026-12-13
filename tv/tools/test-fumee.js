@@ -70,6 +70,13 @@ const bruit=t=>/orchestre\.bin|URL scheme "file"|net::ERR|Failed to load resourc
   const faux=F.filter(m=>m.faux.length),sans=F.reduce((n,m)=>n+m.sans.length,0);
   ok('chaque tuile a la forme de son type dans les '+F.length+' mondes du lutrin',F.length>0&&!faux.length,faux.slice(0,3).map(m=>m.id+' : '+m.faux.slice(0,3).join(', ')).join(' | '));
   ok('presque toutes les fleurs de départ ont un Antre et un Donjon ('+sans+' sans)',sans<=2,String(sans));
+  /* 8. le livre dont vous êtes le héros (13 déc.) : il s'ouvre, un chapitre se lit et un choix fait bouger le niveau */
+  const B=await ouvrir('livre.html?z=CIT');await B.p.waitForTimeout(800);
+  await B.p.click('[data-a="commencer"]').catch(()=>{});await B.p.waitForTimeout(300);
+  await B.p.evaluate(()=>{const c=LIVRE_BERESTOGRAD.chapitres[0].choix.findIndex(c=>c.d>0);LIVRE.choisir(c)}).catch(()=>{});
+  const lv=await B.p.evaluate(()=>LIVRE.etat()&&LIVRE.etat().niv).catch(()=>null);
+  ok('le livre de Berestograd s\'ouvre et un choix fait monter la Citadelle',lv===1,'niveau '+lv);
+  ok('aucune erreur JavaScript dans le livre',B.err.length===0,B.err.slice(0,3).join(' | '));
   await nav.close();
   console.log(etapes.join('\n'));
   if(echec){console.error('\nTest de fumée : ÉCHEC ('+echec+')');process.exit(1)}

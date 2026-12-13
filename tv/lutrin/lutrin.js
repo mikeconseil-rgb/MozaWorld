@@ -92,6 +92,9 @@ function preparer(){
   T.forEach(t=>{for(let k=0;k<t.p.length;k++){const a=t.p[k],b=t.p[(k+1)%t.p.length],ka=key(a),kb=key(b),e=ka<kb?ka+'|'+kb:kb+'|'+ka;(E[e]=E[e]||[]).push({i:t.i,a,b})}});
   for(const e in E){const l=E[e];if(l.length===2&&l[0].i!==l[1].i){ARETES.push({a:l[0].i,b:l[1].i,p1:l[0].a,p2:l[0].b});T[l[0].i].v.push(l[1].i);T[l[1].i].v.push(l[0].i)}}
   garantirDepart();ecarterOmbre();
+  /* 13 déc. (utilisateur, carte « Ma Citadelle de départ = Berestograd ») : la première Citadelle de votre fleur prend le nom, l'histoire
+     et les pôles de Berestograd (Mémoire + Glace, Oubli − Feu), et ouvre son livre dont vous êtes le héros (tv/livre.html). */
+  {const c=T.find(t=>t.roy===0&&t.info[1]==='CIT'&&!t.mort);if(c&&ZI.CIT){c.info=ZI.CIT.slice();c.info[5]='Mémoire';c.info[6]='Oubli';c.choix=['Glace','Feu'];c.poles=['Mémoire','Oubli'];c.livre='CIT'}}
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;T.forEach(t=>t.p.forEach(q=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}));
   BB={x0,y0,x1,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}}
 /* 13 déc. (utilisateur, relayé par le fil Unreal) : « une zone zéro ne produit rien », puis « Un Hobbit » ; « ce Hobbit est très
@@ -236,6 +239,15 @@ function aller(i){const t=T[i];if(!t||t.mort||!S.joueurs.length)return;
   /* 29 nov. (plantage au chargement sur Xbox) : on vide le vitrail avant de partir, pour rendre sa mémoire graphique au jeu qui démarre */
   setTimeout(()=>{try{for(const s_ of document.querySelectorAll('#vue svg'))s_.textContent='';document.getElementById('scene').style.display='none'}catch(_){}location.href='index.html'},1100)}
 
+/* ---------- le livre dont vous êtes le héros (13 déc.) : on garde la partie, le livre écrit le niveau gagné dans lutrin-partie ---------- */
+function lireLivre(i){const t=T[i];if(!t||!t.livre)return;sauver();son('aller');etincelles(t,'#ffd76a');
+  const p=document.createElement('div');p.id='portail';p.innerHTML=`<div class="portail-nom">${t.info[0]}</div>`;document.body.appendChild(p);
+  setTimeout(()=>{location.href=`livre.html?z=${t.livre}&i=${i}&monde=${encodeURIComponent(S.monde||'')}&niv=${S.niv[i]||0}`},700)}
+function retourLivre(){let R=null;try{R=JSON.parse(lire('mz-livre-retour')||'null');localStorage.removeItem('mz-livre-retour')}catch(e){}
+  if(!R||!T[R.i]||(R.monde&&R.monde!==S.monde))return;const i=R.i,t=T[i];
+  viser(i,true);viserCam(t.c[0],t.c[1],Math.max(1800,t.r*8));
+  setTimeout(()=>{eclat(i);if(!R.avant&&S.niv[i]&&S.own[i]===humain())sacre(i);else son('pose')},500)}
+
 /* ---------- la partie du lutrin reste en mémoire (pour revenir après l'exploration) ---------- */
 function sauver(){if(!S.joueurs.length||S.fini)return;try{localStorage.setItem('lutrin-partie',JSON.stringify({monde:S.monde,own:S.own,niv:S.niv,joueurs:S.joueurs,tour:S.tour,tourNum:S.tourNum,duree:S.duree,sel:S.sel,choixFac:S.choixFac,nbRivaux:S.nbRivaux,rosace:S.rosace,liens:S.liens,betes:S.betes,stock:S.stock}))}catch(e){}}
 function oublier(){try{localStorage.removeItem('lutrin-partie')}catch(e){}}
@@ -247,6 +259,7 @@ function reprendre(){let P=null;try{P=JSON.parse(lire('lutrin-partie')||'null')}
     if(!Array.isArray(S.liens)||S.liens.length!==S.joueurs.length)initBetes();idBete=S.betes.reduce((m,b)=>Math.max(m,b.id||0),0);S.mode=null;
     dessiner();taille();voile.classList.add('cache');
     if(S.iciVrai)vueIci(false);else vueFleur(0,false);
+    CMD=null;retourLivre();
     if(S.joueurs[S.tour]&&S.joueurs[S.tour].ia)setTimeout(jouerIA,700)});
   return true}
 function fissure(t){const c=t.c,r=t.r*.8;let d=`M${(c[0]-r).toFixed(0)} ${(c[1]-r*.2).toFixed(0)}`;
@@ -682,6 +695,7 @@ function actionsDe(i){const n=humain(),t=T[i],o=S.own[i],ty=t.info[1],L=S.liens[
   else if(o===n&&ty==='DON'){A.push({id:'envoi',t:'Attaquer avec les bêtes armées…',s:cur});A.push({id:'voir',t:'Voir les créatures',s:`${S.stock[i]||0} arme${(S.stock[i]||0)>1?'s':''} · ${ici} ici`})}
   else if(o===n&&ty==='RES')A.push({id:'envoi',t:'Nourrir un Antre ou un Donjon…',s:cur});
   else if(o!==n&&visable(i,n))A.push({id:'attaque',t:'Attaquer cette tuile…',s:`force demandée ${besoinDe(i,n)}${enRoute?` · ${enRoute} en route`:''}`});
+  if(t.livre&&o===n)A.unshift({id:'livre',t:'📖 Lire le livre de '+t.info[0],s:'un livre dont vous êtes le héros'});
   A.push({id:'aller',t:'✧ Voyager ici',s:''});
   /* 13 déc. (utilisateur : « Pour la démo. Je veux un contrôle pour changer le niveau ») : deux boutons en bas de la liste, et Page haut / Page bas au clavier */
   if(!S.fini){const v=S.niv[i]||0;const pf=f=>`<i class="pf" style="background:${FAC[f]?FAC[f].col:'#888'}"></i>`;if(v<7)A.push({id:'nivp',t:'▲ Niveau',s:`${pf(t.choix[0])}${v} → ${v+1}`});if(v>-7)A.push({id:'nivm',t:'▼ Niveau',s:`${pf(t.choix[1])}${v} → ${v-1}`})}
@@ -689,6 +703,7 @@ function actionsDe(i){const n=humain(),t=T[i],o=S.own[i],ty=t.info[1],L=S.liens[
 function finChoix(){S.mode=null;S.lienDe=null;S.vers=null;S.choix1=false;S.refus='';majLiensSoutien();majCurseur();majFiche()}
 function faireAction(id){const i=S.sel;if(i<0)return;const t=T[i],j=S.joueurs[S.tour],moi=!S.fini&&j&&!j.ia;
   if(id==='aller'){aller(i);return}
+  if(id==='livre'){lireLivre(i);return}
   if(id==='nivp'||id==='nivm'){if(t.mort||S.fini)return;const v=Math.max(-7,Math.min(7,(S.niv[i]||0)+(id==='nivp'?1:-1)));if(v===(S.niv[i]||0))return;const avant=commande(humain());S.niv[i]=v;CMD=null;if(!avant&&commande(humain()))setTimeout(()=>sacre(i),60);const L=S.liens[humain()];if(L&&L[i]!=null&&!lienOk(i,L[i],humain()))delete L[i];son('clic');sauver();majTout();eclat(i);return}
   if(id==='voir'){viserCam(t.c[0],t.c[1],Math.max(wMin(),1.9*pxW));return}
   if(!moi)return;
