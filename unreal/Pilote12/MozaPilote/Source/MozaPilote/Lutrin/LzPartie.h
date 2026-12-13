@@ -30,7 +30,8 @@ struct FLzArete { int32 A, B; FVector2D P1, P2; };
 struct FLzJoueur { FString K; bool bIA = true; };
 /* 13 déc. (« crée-nous pour l'instant 3 types de créatures », puis « donc créatures : phénix, ours polaire, crabe géant, Ents,
    ogre, fée, un polype volant ») : une créature par faction, visuel seulement. Le type vient de la faction de la zone de l'Antre
-   à la naissance (pôle + ou − selon le signe du niveau) ; une zone au niveau 0 (terne) fait naître le polype volant de l'Ombre. */
+   à la naissance (pôle + ou − selon le signe du niveau). Une zone au niveau 0 ne produit rien (« une zone zéro ne produit rien ») :
+   ni bête, ni ressource. Le polype volant est la créature de l'Ombre. */
 enum class ELzGenre : uint8 { Phenix, Ogre, Fee, Ours, Crabe, Ent, Polype };   // ordre de la roue : Feu, Pierre, Vent, Glace, Eau, Sève, puis l'Ombre
 struct FLzBete { ELzGenre Genre = ELzGenre::Polype; int32 Id = 0, N = 0, Pos = 0, Vers = 0, Force = 1; TArray<int32> Ch; bool bArme = false, bNe = true, bMort = false; };
 struct FLzAction { FString Id, Titre, Sous; };
