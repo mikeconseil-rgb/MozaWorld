@@ -1,0 +1,358 @@
+#include "Lutrin/LzPlateau.h"
+#include "ProceduralMeshComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Engine/StaticMesh.h"
+#include "Misc/PackageName.h"
+
+static UMaterialInterface* LzMateriau(const TCHAR* Nom)
+{
+	const FString C = FString::Printf(TEXT("/Game/Lutrin/%s"), Nom);
+	UMaterialInterface* M = FPackageName::DoesPackageExist(C) ? LoadObject<UMaterialInterface>(nullptr, *(C + TEXT(".") + Nom)) : nullptr;
+	if (!M) M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_ColorOnly.VertexColorViewMode_ColorOnly"));
+	return M;
+}
+// couleur de sommet : le matériau la lit telle quelle (linéaire), l'alpha porte l'éclat
+static FColor Sommet(const FLinearColor& L, float A) { FLinearColor c = L; c.A = FMath::Clamp(A, 0.f, 1.f); return c.ToFColor(false); }
+static float Bruit(uint32 h) { h ^= h >> 16; h *= 0x7feb352d; h ^= h >> 15; h *= 0x846ca68b; h ^= h >> 16; return (h & 0xffff) / 65535.f; }
+
+ALzPlateau::ALzPlateau()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Racine"));
+	Bois = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Bois")); Bois->SetupAttachment(RootComponent);
+	Eclats = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Eclats")); Eclats->SetupAttachment(RootComponent);
+	Lueurs = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Lueurs")); Lueurs->SetupAttachment(RootComponent);
+	for (UProceduralMeshComponent* M : { Bois, Eclats, Lueurs }) { M->SetCollisionEnabled(ECollisionEnabled::NoCollision); M->bUseAsyncCooking = true; }
+	Lueurs->SetCastShadow(false);
+}
+
+/* Le lutrin de bois : une table ronde à vingt-quatre pans, biseautée, et une alvéole creusée sous chaque tuile. */
+void ALzPlateau::Construire(const FLzPartie& P)
+{
+	MatLueur = LzMateriau(TEXT("M_LzLueur")); MatEtain = LzMateriau(TEXT("M_LzEtain"));
+	RayonMonde = 0.f; for (const FLzTuile& t : P.T) for (const FVector2D& q : t.P) RayonMonde = FMath::Max(RayonMonde, (float)q.Size());
+	TArray<FVector> V, N; TArray<int32> I; TArray<FColor> C; TArray<FVector2D> UV;
+	auto Tri = [&](const FVector& a, const FVector& b, const FVector& c, const FColor& Co)
+	{
+		// face avant : (b-a)^(c-a) tourné vers l'extérieur ; on remet l'ordre d'aplomb si besoin
+		FVector n = FVector::CrossProduct(b - a, c - a).GetSafeNormal(); const int32 k = V.Num();
+		V.Add(a); V.Add(b); V.Add(c); for (int32 j = 0; j < 3; j++) { N.Add(n); C.Add(Co); UV.Add(FVector2D(V[k + j].X, V[k + j].Y) * 0.001f); }
+		I.Add(k); I.Add(k + 1); I.Add(k + 2);
+	};
+	auto TriVers = [&](FVector a, FVector b, FVector c, const FVector& Dehors, const FColor& Co)
+	{ if (FVector::DotProduct(FVector::CrossProduct(b - a, c - a), Dehors) < 0) Swap(b, c); Tri(a, b, c, Co); };
+	const int32 NP = 24; const float R0 = RayonMonde + 420.f, R1 = R0 + 90.f, Ep = 160.f;
+	const FColor Dessus = Sommet(FLinearColor(1, 1, 1), 0), Tranche = Sommet(FLinearColor(.55f, .5f, .45f), 0), Sol = Sommet(FLinearColor(.22f, .2f, .19f), 0);
+	for (int32 k = 0; k < NP; k++)
+	{
+		const float a0 = 2 * PI * k / NP, a1 = 2 * PI * (k + 1) / NP;
+		const FVector d0(FMath::Cos(a0), FMath::Sin(a0), 0), d1(FMath::Cos(a1), FMath::Sin(a1), 0), Mil = (d0 + d1).GetSafeNormal();
+		TriVers(FVector::ZeroVector, d0 * R0, d1 * R0, FVector::UpVector, Dessus);                                  // dessus
+		TriVers(d0 * R0, d1 * R0, d1 * R1 + FVector(0, 0, -40), Mil + FVector::UpVector, Tranche);                  // biseau
+		TriVers(d0 * R0, d1 * R1 + FVector(0, 0, -40), d0 * R1 + FVector(0, 0, -40), Mil + FVector::UpVector, Tranche);
+		TriVers(d0 * R1 + FVector(0, 0, -40), d1 * R1 + FVector(0, 0, -40), d1 * R1 + FVector(0, 0, -Ep), Mil, Tranche); // chant
+		TriVers(d0 * R1 + FVector(0, 0, -40), d1 * R1 + FVector(0, 0, -Ep), d0 * R1 + FVector(0, 0, -Ep), Mil, Tranche);
+		TriVers(FVector(0, 0, -Ep - 600), d0 * R1 * 3.5f + FVector(0, 0, -Ep - 600), d1 * R1 * 3.5f + FVector(0, 0, -Ep - 600), FVector::UpVector, Sol); // la table du titan
+	}
+	// alvéoles : un creux sombre sous chaque tuile (le joint entre deux éclats laisse voir le fond)
+	const FColor Creux = Sommet(FLinearColor(.07f, .055f, .045f), 0);
+	for (const FLzTuile& t : P.T)
+		for (int32 k = 0; k < t.P.Num(); k++)
+		{
+			const FVector2D a = t.C + (t.P[k] - t.C) * .985f, b = t.C + (t.P[(k + 1) % t.P.Num()] - t.C) * .985f;
+			TriVers(Monde(t.C, .6f), Monde(a, .6f), Monde(b, .6f), FVector::UpVector, Creux);
+		}
+	Bois->CreateMeshSection(0, V, I, N, UV, C, TArray<FProcMeshTangent>(), false);
+	Bois->SetMaterial(0, LzMateriau(TEXT("M_LzBois")));
+
+	// étain des bâtiments : formes de base du moteur (1 m), une instance par pièce
+	static const TCHAR* Formes[4] = { TEXT("/Engine/BasicShapes/Cube.Cube"), TEXT("/Engine/BasicShapes/Cylinder.Cylinder"), TEXT("/Engine/BasicShapes/Cone.Cone"), TEXT("/Engine/BasicShapes/Sphere.Sphere") };
+	auto Nouvel = [this](const TCHAR* F, UMaterialInterface* M)
+	{
+		UInstancedStaticMeshComponent* C = NewObject<UInstancedStaticMeshComponent>(this);
+		C->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, F)); if (M) C->SetMaterial(0, M);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->SetMobility(EComponentMobility::Movable);
+		C->SetupAttachment(RootComponent); C->RegisterComponent(); return C;
+	};
+	for (UInstancedStaticMeshComponent* E : Etain) if (E) E->DestroyComponent(); Etain.Reset();
+	for (const TCHAR* F : Formes) Etain.Add(Nouvel(F, MatEtain));
+	for (UInstancedStaticMeshComponent* E : Betes) if (E) E->DestroyComponent(); Betes.Reset();
+	for (int32 n = 0; n < P.Joueurs.Num(); n++)
+	{
+		UMaterialInstanceDynamic* MI = UMaterialInstanceDynamic::Create(MatEtain, this);
+		if (MI) MI->SetVectorParameterValue(TEXT("Teinte"), Lz::Couleur(P.Joueurs[n].K));
+		Betes.Add(Nouvel(Formes[3], MI)); Betes.Add(Nouvel(Formes[2], MI));
+	}
+	for (int32 k = 0; k < 6; k++)
+	{
+		if (Eclairs.IsValidIndex(k)) continue;
+		UPointLightComponent* L = NewObject<UPointLightComponent>(this); L->SetupAttachment(RootComponent); L->RegisterComponent();
+		L->SetIntensity(0.f); L->SetAttenuationRadius(1600.f); L->SetCastShadows(false); Eclairs.Add(L); AgeEclair.Add(99.f);
+	}
+	VuesBetes.Reset(); DernierePrise = 0;
+}
+
+/* Les éclats. Chaque tuile est taillée comme une gemme : un biseau, puis une couronne de facettes qui monte vers une pointe
+   légèrement décentrée (chaque tuile a sa propre taille, tirée de son identifiant). Normales par facette : les reflets
+   sautent d'une facette à l'autre quand la caméra tourne. */
+void ALzPlateau::Mettre(const FLzPartie& P)
+{
+	Derniere = &P;
+	TArray<FVector> V, N; TArray<int32> I; TArray<FColor> C; TArray<FVector2D> UV;
+	Sommets.SetNum(P.T.Num());
+	for (int32 i = 0; i < P.T.Num(); i++)
+	{
+		const FLzTuile& t = P.T[i]; const int32 o = P.Own.IsValidIndex(i) ? P.Own[i] : -1; const bool bPrise = o >= 0;
+		const uint32 h = GetTypeHash(t.Id);
+		const int32 Nv = P.Niv.IsValidIndex(i) ? FMath::Abs(P.Niv[i]) : 0;
+		// teinte : la faction de la zone ; éclat : le niveau (0 = terne). Une tuile libre luit à peine, une tuile prise s'allume.
+		const FString Fz = P.FacZone(i);
+		FLinearColor Teinte = Lz::Couleur(Fz); float Eclat = Nv / 7.f;
+		if (t.bMort) { Teinte = FLinearColor(.05f, .03f, .07f); Eclat = 0.f; }
+		else if (!bPrise) Eclat *= .45f;
+		const float r = t.R;
+		const float Z0 = 1.f;
+		const float Z1 = t.bMort ? 6.f : bPrise ? 14.f + r * .1f : 6.f + r * .04f;
+		const float ZA = t.bMort ? 10.f : Z1 + (bPrise ? r * (.16f + .02f * Nv) : r * .07f) * (.85f + .3f * Bruit(h));
+		const float ZM = Z1 + (ZA - Z1) * (.5f + .15f * Bruit(h * 7 + 1));
+		Sommets[i] = ZA;
+		const int32 n = t.P.Num();
+		TArray<FVector2D> Pb, Pt, Pm; Pb.SetNum(n); Pt.SetNum(n); Pm.SetNum(n);
+		const FVector2D Decal = FVector2D(Bruit(h * 3) - .5f, Bruit(h * 5) - .5f) * r * .18f;
+		for (int32 k = 0; k < n; k++) { Pb[k] = t.C + (t.P[k] - t.C) * .935f; Pt[k] = t.C + (t.P[k] - t.C) * .8f; }
+		for (int32 k = 0; k < n; k++) Pm[k] = t.C + Decal * .5f + ((Pt[k] + Pt[(k + 1) % n]) * .5f - t.C) * .5f;
+		const FVector Apex = Monde(t.C + Decal, ZA);
+		const float Phase = Bruit(h * 11);
+		auto Facette = [&](FVector a, FVector b, FVector c, float Var)
+		{
+			if (FVector::CrossProduct(b - a, c - a).Z < 0) Swap(b, c);
+			const FVector nn = FVector::CrossProduct(b - a, c - a).GetSafeNormal(); const int32 k0 = V.Num();
+			const FColor Co = Sommet(Teinte * (.92f + .16f * Var), Eclat);
+			V.Add(a); V.Add(b); V.Add(c); for (int32 j = 0; j < 3; j++) { N.Add(nn); C.Add(Co); UV.Add(FVector2D(Phase, Var)); }
+			I.Add(k0); I.Add(k0 + 1); I.Add(k0 + 2);
+		};
+		for (int32 k = 0; k < n; k++)
+		{
+			const int32 k1 = (k + 1) % n; const float Var = Bruit(h + k * 131);
+			const FVector b0 = Monde(Pb[k], Z0), b1 = Monde(Pb[k1], Z0), t0 = Monde(Pt[k], Z1), t1 = Monde(Pt[k1], Z1);
+			const FVector m0 = Monde(Pm[k], ZM), m1 = Monde(Pm[k1], ZM + (ZA - Z1) * .06f * (Bruit(h + k1 * 17) - .5f));
+			Facette(b0, b1, t1, Var); Facette(b0, t1, t0, Var);             // biseau
+			Facette(t0, t1, m0, Bruit(h + k * 37));                           // couronne
+			Facette(t1, m1, m0, Bruit(h + k * 53));
+			Facette(m0, m1, Apex, Bruit(h + k * 71));                         // pointe
+		}
+	}
+	Eclats->CreateMeshSection(0, V, I, N, UV, C, TArray<FProcMeshTangent>(), false);
+	Eclats->SetMaterial(0, LzMateriau(TEXT("M_LzEclat")));
+	// une prise vient d'avoir lieu : un éclair de la couleur du royaume monte de la tuile
+	for (int32 k = DernierePrise; k < P.Prises.Num(); k++)
+	{
+		const int32 j = k % Eclairs.Num(); const int32 ti = P.Prises[k].Key;
+		Eclairs[j]->SetWorldLocation(GetActorTransform().TransformPosition(Monde(P.T[ti].C, Sommets[ti] + 120.f)));
+		Eclairs[j]->SetLightColor(Lz::Couleur(P.Joueurs[P.Prises[k].Value].K)); AgeEclair[j] = 0.f;
+	}
+	DernierePrise = P.Prises.Num();
+	Lumieres(P); Batiments(P); PlacerBetes(P, false);
+}
+
+void ALzPlateau::Survoler(const FLzPartie& P, int32 i) { if (i == Survol) return; Survol = i; Lumieres(P); }
+
+void ALzPlateau::Ruban(TArray<FVector>& V, TArray<int32>& I, TArray<FVector>& N, TArray<FColor>& C, const FVector& A, const FVector& B, float Larg, const FLinearColor& Col, float Eclat)
+{
+	const FVector D = (B - A).GetSafeNormal2D(); const FVector Cote = FVector(-D.Y, D.X, 0) * Larg * .5f; const int32 k = V.Num();
+	V.Add(A - Cote); V.Add(B - Cote); V.Add(B + Cote); V.Add(A + Cote);
+	for (int32 j = 0; j < 4; j++) { N.Add(FVector::UpVector); C.Add(Sommet(Col, Eclat)); }
+	// face tournée vers le haut, quel que soit le sens du segment
+	if (FVector::CrossProduct(V[k + 1] - V[k], V[k + 2] - V[k]).Z >= 0) { I.Append({ k, k + 1, k + 2, k, k + 2, k + 3 }); }
+	else { I.Append({ k, k + 2, k + 1, k, k + 3, k + 2 }); }
+}
+void ALzPlateau::Contour(TArray<FVector>& V, TArray<int32>& I, TArray<FVector>& N, TArray<FColor>& C, const FLzTuile& t, float Ins, float Z, float Larg, const FLinearColor& Col, float Eclat)
+{
+	for (int32 k = 0; k < t.P.Num(); k++)
+	{
+		const FVector2D a = t.C + (t.P[k] - t.C) * Ins, b = t.C + (t.P[(k + 1) % t.P.Num()] - t.C) * Ins;
+		const FVector2D e = (b - a).GetSafeNormal() * Larg * .5f; // on prolonge un peu chaque côté pour fermer les coins
+		Ruban(V, I, N, C, Monde(a - e, Z), Monde(b + e, Z), Larg, Col, Eclat);
+	}
+}
+void ALzPlateau::Perle(TArray<FVector>& V, TArray<int32>& I, TArray<FVector>& N, TArray<FColor>& C, const FVector& P, float R, const FLinearColor& Col, float Eclat)
+{
+	// petit octaèdre lumineux
+	const FVector S[6] = { P + FVector(R, 0, 0), P + FVector(0, R, 0), P + FVector(-R, 0, 0), P + FVector(0, -R, 0), P + FVector(0, 0, R), P + FVector(0, 0, -R * .6f) };
+	for (int32 k = 0; k < 4; k++) for (int32 z = 4; z <= 5; z++)
+	{
+		FVector a = S[k], b = S[(k + 1) % 4], c = S[z]; const FVector Centre = (a + b + c) / 3 - P;
+		if (FVector::DotProduct(FVector::CrossProduct(b - a, c - a), Centre) < 0) Swap(b, c);
+		const int32 k0 = V.Num(); V.Add(a); V.Add(b); V.Add(c);
+		const FVector nn = Centre.GetSafeNormal(); for (int32 j = 0; j < 3; j++) { N.Add(nn); C.Add(Sommet(Col, Eclat)); }
+		I.Append({ k0, k0 + 1, k0 + 2 });
+	}
+}
+
+/* Les lueurs : liserés des royaumes, tuiles accessibles, synergies (contour et perles sur les joints), liens de soutien du
+   joueur, curseur, et pendant un choix les cadres des cibles (vert : attaque gagnée ; bleu : Donjon ; rouge : trop faible). */
+void ALzPlateau::Lumieres(const FLzPartie& P)
+{
+	TArray<FVector> V, N; TArray<int32> I; TArray<FColor> C;
+	const int32 Hu = P.Humain(); const bool bJeu = !P.bFini && P.Joueurs.Num() > 0;
+	for (int32 i = 0; i < P.T.Num(); i++)
+	{
+		const FLzTuile& t = P.T[i]; const int32 o = P.Own[i];
+		if (o >= 0) Contour(V, I, N, C, t, .955f, 2.5f, FMath::Clamp(t.R * .05f, 6.f, 14.f), Lz::Couleur(P.Joueurs[o].K), .55f);
+		else if (bJeu && P.Accessible(i, Hu) && P.Mode.IsEmpty()) Contour(V, I, N, C, t, .9f, Sommets[i] * .3f + 2.f, 5.f, Lz::Couleur(P.Joueurs[Hu].K), .22f);
+	}
+	// synergies : 3 tuiles et plus d'un même royaume et d'une même faction qui se touchent
+	for (const TArray<int32>& G : P.Synergies())
+	{
+		const FLinearColor Col = Lz::Couleur(P.FacZone(G[0])) * .6f + FLinearColor(.4f, .4f, .4f); TSet<int32> Dans; Dans.Append(G);
+		for (const FLzArete& a : P.Aretes)
+		{
+			const bool bA = Dans.Contains(a.A), bB = Dans.Contains(a.B);
+			if (bA && bB) Perle(V, I, N, C, Monde((a.P1 + a.P2) * .5f, FMath::Min(Sommets[a.A], Sommets[a.B]) * .35f + 8.f), 11.f, Col, .9f);
+			else if (bA || bB)
+			{
+				const int32 Ti = bA ? a.A : a.B; const FVector2D Ce = P.T[Ti].C;
+				Ruban(V, I, N, C, Monde(Ce + (a.P1 - Ce) * .93f, 4.f), Monde(Ce + (a.P2 - Ce) * .93f, 4.f), 7.f, Col, .8f);
+			}
+		}
+	}
+	if (bJeu)
+	{
+		// liens de soutien du joueur : ils suivent le chemin à travers nos tuiles ; coupés, ils rougissent
+		for (const auto& Kv : P.Liens[Hu])
+		{
+			TArray<int32> Ch; const bool bOk = P.Chemin(Kv.Key, Kv.Value, Hu, Ch);
+			const FLinearColor Col = bOk ? Lz::Couleur(P.Joueurs[Hu].K) * .7f + FLinearColor(.3f, .3f, .3f) : FLinearColor(.8f, .1f, .05f);
+			TArray<int32> Pas = { Kv.Key }; if (bOk) Pas.Append(Ch); else Pas.Add(Kv.Value);
+			for (int32 k = 0; k + 1 < Pas.Num(); k++)
+			{
+				const FVector A = Monde(P.T[Pas[k]].C, Sommets[Pas[k]] + 25.f), B = Monde(P.T[Pas[k + 1]].C, Sommets[Pas[k + 1]] + 25.f);
+				const bool bDernier = k + 2 == Pas.Num(); const FVector Fin = bDernier ? B + (A - B).GetSafeNormal() * P.T[Pas[k + 1]].R * .4f : B;
+				Ruban(V, I, N, C, A, Fin, 9.f, Col, bOk ? .75f : .4f);
+				if (bDernier)
+				{
+					// pointe de flèche
+					const FVector D = (Fin - A).GetSafeNormal2D(), Co(-D.Y, D.X, 0); const int32 k0 = V.Num();
+					V.Add(Fin + D * 40.f); V.Add(Fin + Co * 26.f); V.Add(Fin - Co * 26.f);
+					for (int32 j = 0; j < 3; j++) { N.Add(FVector::UpVector); C.Add(Sommet(Col, .8f)); }
+					if (FVector::CrossProduct(V[k0 + 1] - V[k0], V[k0 + 2] - V[k0]).Z >= 0) I.Append({ k0, k0 + 1, k0 + 2 }); else I.Append({ k0, k0 + 2, k0 + 1 });
+				}
+			}
+		}
+		// pendant un choix : cadre à la couleur du résultat
+		for (const FLzCible& Ci : P.Cibles())
+		{
+			const bool bDonjon = P.Own[Ci.I] == Hu; const FLinearColor Col = bDonjon ? FLinearColor(.15f, .45f, 1.f) : Ci.bBon ? FLinearColor(.2f, 1.f, .35f) : FLinearColor(1.f, .12f, .08f);
+			Contour(V, I, N, C, P.T[Ci.I], .9f, Sommets[Ci.I] * .45f + 4.f, 12.f, Col, .9f);
+		}
+	}
+	if (P.T.IsValidIndex(Survol) && Survol != P.Sel) Contour(V, I, N, C, P.T[Survol], .97f, 3.f, 6.f, FLinearColor(1.f, .92f, .75f), .35f);
+	if (P.T.IsValidIndex(P.Sel)) Contour(V, I, N, C, P.T[P.Sel], 1.0f, Sommets[P.Sel] * .5f + 6.f, 14.f, FLinearColor(1.f, .85f, .5f), 1.f);
+	if (V.Num()) { Lueurs->CreateMeshSection(0, V, I, N, TArray<FVector2D>(), C, TArray<FProcMeshTangent>(), false); Lueurs->SetMaterial(0, MatLueur); }
+	else Lueurs->ClearAllMeshSections();
+}
+
+/* Les bâtiments d'étain, par type de tuile, sur les tuiles prises (6 déc. : « voir les Antres, puis les petits monstres en route »). */
+void ALzPlateau::Batiments(const FLzPartie& P)
+{
+	if (Etain.Num() < 4) return;
+	TArray<FTransform> X[4];
+	auto Piece = [&](int32 F, const FVector& Base, float s, const FVector& Pos, const FVector& Taille, const FRotator& R = FRotator::ZeroRotator)
+	{ X[F].Add(FTransform(R, Base + Pos * s, Taille * s / 100.f)); };
+	for (int32 i = 0; i < P.T.Num(); i++)
+	{
+		if (P.Own[i] < 0) continue;
+		const FLzTuile& t = P.T[i]; const float s = FMath::Clamp(t.R * .55f, 60.f, 170.f);
+		const FVector B = Monde(t.C, Sommets[i] * .82f);
+		const FString& Ty = t.Type;
+		if (Ty == TEXT("ANT"))      // l'Antre : un tertre et trois crocs de pierre
+		{
+			Piece(3, B, s, FVector(0, 0, .1f), FVector(.9f, .9f, .35f));
+			for (int32 k = 0; k < 3; k++) { const float a = k * 2.1f + .4f; Piece(2, B, s, FVector(FMath::Cos(a) * .32f, FMath::Sin(a) * .32f, .42f), FVector(.18f, .18f, .7f), FRotator(FMath::Sin(a) * 18.f, 0, FMath::Cos(a) * 18.f)); }
+		}
+		else if (Ty == TEXT("DON")) // le Donjon : une tour coiffée, une porte
+		{
+			Piece(1, B, s, FVector(0, 0, .55f), FVector(.42f, .42f, 1.1f)); Piece(2, B, s, FVector(0, 0, 1.3f), FVector(.56f, .56f, .45f));
+			Piece(0, B, s, FVector(.25f, 0, .2f), FVector(.18f, .3f, .4f));
+		}
+		else if (Ty == TEXT("CIT")) // la Citadelle : un donjon carré et quatre tours
+		{
+			Piece(0, B, s, FVector(0, 0, .35f), FVector(.6f, .6f, .7f));
+			for (int32 a = -1; a <= 1; a += 2) for (int32 b = -1; b <= 1; b += 2) { Piece(1, B, s, FVector(a * .38f, b * .38f, .45f), FVector(.22f, .22f, .9f)); Piece(2, B, s, FVector(a * .38f, b * .38f, 1.02f), FVector(.28f, .28f, .26f)); }
+		}
+		else if (Ty == TEXT("MAR")) // l'Assemblée : un fronton sur quatre colonnes
+		{
+			Piece(0, B, s, FVector(0, 0, .05f), FVector(.8f, .55f, .1f));
+			for (int32 a = -1; a <= 1; a += 2) for (int32 b = -1; b <= 1; b += 2) Piece(1, B, s, FVector(a * .3f, b * .18f, .32f), FVector(.09f, .09f, .5f));
+			Piece(0, B, s, FVector(0, 0, .62f), FVector(.62f, .42f, .42f), FRotator(0, 0, 45));
+		}
+		else                        // la Ressource : une grappe de cristaux
+		{
+			for (int32 k = 0; k < 4; k++) { const float a = k * 1.7f; Piece(2, B, s, FVector(FMath::Cos(a) * .18f * (k > 0), FMath::Sin(a) * .18f * (k > 0), .3f), FVector(.16f, .16f, k ? .45f : .75f), FRotator(k ? 20.f : 0.f, a * 57.f, 0)); }
+		}
+	}
+	for (int32 F = 0; F < 4; F++) { Etain[F]->ClearInstances(); if (X[F].Num()) Etain[F]->AddInstances(X[F], false); }
+}
+
+void ALzPlateau::PlacerBetes(const FLzPartie& P, bool)
+{
+	// les bêtes d'une même tuile se rangent en cercle, du côté de leur prochaine tuile
+	TMap<int32, int32> ParTuile; TArray<FVueBete> Nv;
+	for (const FLzBete& b : P.Betes)
+	{
+		const int32 k = ParTuile.FindOrAdd(b.Pos)++; const FLzTuile& t = P.T[b.Pos];
+		FVector2D Dir = b.Ch.Num() ? (P.T[b.Ch[0]].C - t.C).GetSafeNormal() : FVector2D(1, 0);
+		const float a = FMath::Atan2(Dir.Y, Dir.X) + (k - 1) * .55f; const float d = t.R * (.45f + .08f * (k / 5));
+		const FVector But = Monde(t.C + FVector2D(FMath::Cos(a), FMath::Sin(a)) * d, Sommets[b.Pos] * .5f + 10.f);
+		FVueBete V{ b.Id, b.N, But, But };
+		for (const FVueBete& A : VuesBetes) if (A.Id == b.Id) { V.Pos = A.Pos; break; }
+		Nv.Add(V);
+	}
+	VuesBetes = MoveTemp(Nv);
+}
+
+void ALzPlateau::MontrerDetails(bool bBatiments, bool bLesBetes)
+{
+	for (UInstancedStaticMeshComponent* E : Etain) if (E) E->SetVisibility(bBatiments);
+	bVoirBetes = bLesBetes;
+	for (UInstancedStaticMeshComponent* E : Betes) if (E) E->SetVisibility(bLesBetes);
+}
+
+void ALzPlateau::Tick(float Dt)
+{
+	Super::Tick(Dt); Temps += Dt;
+	for (int32 j = 0; j < Eclairs.Num(); j++) { AgeEclair[j] += Dt; const float a = AgeEclair[j]; Eclairs[j]->SetIntensity(a < 1.4f ? 2500.f * FMath::Exp(-a * 3.f) : 0.f); }
+	if (!bVoirBetes || Betes.Num() == 0) return;
+	// les petites figurines marchent vers leur place (un pas de tuile à chaque fin de tour)
+	TArray<TArray<FTransform>> X; X.SetNum(Betes.Num());
+	for (FVueBete& B : VuesBetes)
+	{
+		B.Pos = FMath::VInterpTo(B.Pos, B.But, Dt, 2.5f);
+		const float Saut = FMath::Abs(FMath::Sin(Temps * 9.f + B.Id)) * FMath::Min(1.f, (B.But - B.Pos).Size() / 40.f) * 18.f;
+		const FVector P = B.Pos + FVector(0, 0, Saut);
+		if (!X.IsValidIndex(B.N * 2 + 1)) continue;
+		X[B.N * 2].Add(FTransform(FRotator::ZeroRotator, P + FVector(0, 0, 14), FVector(.28f, .28f, .32f)));
+		X[B.N * 2 + 1].Add(FTransform(FRotator::ZeroRotator, P + FVector(0, 0, 38), FVector(.16f, .16f, .24f)));
+	}
+	for (int32 k = 0; k < Betes.Num(); k++) { Betes[k]->ClearInstances(); if (X[k].Num()) Betes[k]->AddInstances(X[k], false); }
+}
+
+int32 ALzPlateau::TuileSous(const FLzPartie& P, const FVector& O, const FVector& D) const
+{
+	const FTransform& Tr = GetActorTransform(); const FVector Ol = Tr.InverseTransformPosition(O), Dl = Tr.InverseTransformVector(D);
+	if (FMath::Abs(Dl.Z) < 1e-4f) return -1;
+	const float k = (20.f - Ol.Z) / Dl.Z; if (k < 0) return -1;
+	const FVector H = Ol + Dl * k; const FVector2D W(H.Y, -H.X); // retour aux unités du web
+	for (int32 i = 0; i < P.T.Num(); i++)
+	{
+		const FLzTuile& t = P.T[i]; if (FVector2D::DistSquared(W, t.C) > FMath::Square(t.R * 2.2f)) continue;
+		bool bDans = false;
+		for (int32 a = 0, b = t.P.Num() - 1; a < t.P.Num(); b = a++)
+			if (((t.P[a].Y > W.Y) != (t.P[b].Y > W.Y)) && (W.X < (t.P[b].X - t.P[a].X) * (W.Y - t.P[a].Y) / (t.P[b].Y - t.P[a].Y) + t.P[a].X)) bDans = !bDans;
+		if (bDans) return i;
+	}
+	return -1;
+}
