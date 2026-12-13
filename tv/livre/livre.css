@@ -55,6 +55,8 @@ h2{font-family:var(--titre);font-weight:600;font-size:clamp(28px,4.6vw,36px);col
 .rappel{font-style:italic;color:var(--encre-douce)!important;border-left:3px solid var(--or-sombre);padding-left:12px}
 .note{font-style:italic;color:var(--encre-douce)!important;font-size:17px!important}
 .gain{color:var(--c)!important;font-family:var(--titre);font-size:22px!important;text-shadow:0 0 12px var(--c)}
+.fin-ch{font-family:var(--titre);font-size:20px!important;color:var(--or)!important;text-align:center;margin-top:18px!important;letter-spacing:1px}
+.fin-ch::before,.fin-ch::after{content:"  ❦  ";color:var(--or-sombre)}
 .mort-t{color:#c9615a;margin-top:18px}
 .portrait-heros{float:right;width:96px;height:96px;margin:-48px 0 6px 12px;position:relative;z-index:1;border-radius:50%;
   background:#1a120a url(../img/heros/portrait.jpg) center/cover no-repeat;border:3px solid var(--or-sombre);box-shadow:0 6px 18px #000a}

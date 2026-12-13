@@ -1,7 +1,7 @@
 /* Livre dont vous êtes le héros (13 déc. 2026) : moteur de lecture.
    Ouvert depuis le lutrin (action « Lire le livre » sur votre première Citadelle) : livre.html?z=CIT&i=<tuile>&monde=<id>&niv=<niveau>.
-   Chaque chapitre réussi fait monter (+1, Mémoire) ou descendre (−1, Oubli) la Citadelle, et le niveau est écrit tout de suite dans la
-   partie du lutrin (« on monte le niveau d'une zone en y allant, le lutrin affiche le résultat »). On peut fermer le livre à tout moment
+   v2 (13 déc.) : chaque chapitre est un réseau de scènes ; seule la fin d'un chapitre fait monter (+1, Mémoire) ou descendre
+   (−1, Oubli) la Citadelle, et le niveau est alors écrit tout de suite dans la partie du lutrin (« on monte le niveau d'une zone en y allant, le lutrin affiche le résultat »). On peut fermer le livre à tout moment
    (la lecture reprend où on l'a laissée) et recommencer depuis le début (la Citadelle repart de 0).
    Un piège arrête la lecture : on perd tout, la Citadelle retombe à 0 (règle du projet : « Quand on meurt on perd tout et on recommence »).
    Toucher (Pixel), souris, clavier (flèches, Entrée, Échap, 1 à 3) et manette Xbox (croix ou stick, A, B). */
@@ -16,12 +16,12 @@ const lire=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const ecrire=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const $=s=>document.querySelector(s);
 const page=$('#page'),jauge=$('#jauge');
-let st=null;   // {ch, niv, f, etat:'chapitre'|'resultat'|'fin'|'mort', dernier}
+let st=null;   // {ch, sc (scène), niv, f (marques), etat:'scene'|'finch'|'fin'|'mort'}
 let son=lire('lutrin-son')!=='0';
 
-function charger(){try{const s=JSON.parse(lire(CLE)||'null');if(s&&typeof s.ch==='number')return s}catch(e){}return null}
+function charger(){try{const s=JSON.parse(lire(CLE)||'null');if(s&&s.v===2&&typeof s.ch==='number'&&L.chapitres[s.ch]&&L.chapitres[s.ch].scenes[s.sc])return s}catch(e){}return null}
 function sauver(){ecrire(CLE,JSON.stringify(st))}
-function neuf(){return{ch:0,niv:0,f:{},etat:'chapitre',dernier:null}}
+function neuf(){return{v:2,ch:0,sc:L.chapitres[0].debut,niv:0,f:Object.assign({},L.depart||{}),etat:'scene'}}
 
 /* le niveau va tout de suite au lutrin */
 function versLutrin(niv){
@@ -37,76 +37,86 @@ function dessinerJauge(n,eclat){
     h+=`<i class="${plein?'plein':''}${k===0?' zero':''}${k===n?' ici':''}" style="--c:${c}"></i>`}
   h+=`</span><span class="pole plus" style="--c:${COUL[L.factions.plus]}">${L.poles.plus}</span><b class="nv" style="--c:${n>0?COUL.Glace:n<0?COUL.Feu:'#e8c26a'}">${n>0?'+'+n:n<0?'−'+(-n):'0'}</b>`;
   jauge.innerHTML=h;
-  if(eclat){jauge.classList.remove('eclat');void jauge.offsetWidth;jauge.classList.add('eclat',eclat)}}
+  if(eclat){jauge.classList.remove('eclat','plus','moins','mort');void jauge.offsetWidth;jauge.classList.add('eclat',eclat)}}
 
 const txt=x=>typeof x==='function'?x(st):x;
-const paras=a=>a.map(x=>`<p>${txt(x)}</p>`).join('');
+const paras=a=>a.map(txt).filter(Boolean).map(x=>`<p>${x}</p>`).join('');
+const imgDe=x=>x&&L.img&&L.img[x]?L.img[x]:x;
+const marquer=f=>{if(!f)return;if(typeof f==='function')f(st);else Object.assign(st.f,f)};
+const choixDe=S=>(S.choix||[]).map((c,k)=>({c,k})).filter(o=>!o.c.si||o.c.si(st));
 
 /* ---------- les pages ---------- */
 function montrer(html,img,legende){
-  page.classList.remove('tourne');void page.offsetWidth;page.classList.add('tourne');
+  page.classList.remove('tourne','sombre');void page.offsetWidth;page.classList.add('tourne');
   page.innerHTML=(img?`<figure class="image"><img src="${img}" alt="">${legende?`<figcaption>${legende}</figcaption>`:''}</figure>`:'')+`<div class="texte">${html}</div>`;
   page.scrollTop=0;bruit('page');
   const b=page.querySelectorAll('button');b.forEach(x=>x.addEventListener('click',()=>audio()));
   focus(b[0]||null)}
 
 function garde(){
-  const s=charger(),encours=s&&s.etat!=='fin'&&s.etat!=='mort'&&(s.ch>0||s.etat==='resultat');
+  const s=charger(),encours=s&&s.etat!=='fin'&&s.etat!=='mort';
   dessinerJauge(s&&encours?s.niv:NIV0);
   montrer(`<div class="portrait-heros" aria-hidden="true"></div><h1>${L.titre}<small>${L.sousTitre}</small></h1><p class="genre">Un livre dont vous êtes le héros</p>${paras(L.garde)}
     ${!encours&&NIV0?`<p class="note">Au début du livre, la Citadelle repart de 0 (elle est à ${NIV0>0?'+':'−'}${Math.abs(NIV0)}).</p>`:''}
-    <div class="choix">${encours?`<button class="b principal" data-a="reprendre"><span class="tch">A</span>Reprendre au chapitre ${s.ch+(s.etat==='resultat'?2:1)>7?7:s.ch+(s.etat==='resultat'?2:1)}</button>`:''}
-    <button class="b${encours?'':' principal'}" data-a="commencer">${encours?'Recommencer depuis le début':'<span class="tch">A</span>Ouvrir le livre'}</button>
+    <div class="choix">${encours?`<button class="b principal" data-a="reprendre"><span class="tch">A</span>Reprendre au chapitre ${Math.min(L.chapitres.length,s.ch+(s.etat==='finch'?2:1))}</button>`:''}
+    <button class="b${encours?'':' principal'}" data-a="commencer">${encours?'Recommencer depuis le début (la Citadelle repart de 0)':'<span class="tch">A</span>Ouvrir le livre'}</button>
     <button class="b discret" data-a="fermer"><span class="tch">B</span>Retour au lutrin</button></div>`,L.couverture);
   page.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
-    if(a==='reprendre'){st=s;suite()}else if(a==='commencer'){st=neuf();sauver();versLutrin(0);chapitre()}else fermer()})}
+    if(a==='reprendre'){st=s;suite()}else if(a==='commencer'){recommencer()}else fermer()})}
 
-function suite(){if(st.etat==='resultat')resultat(true);else if(st.etat==='fin')fin();else if(st.etat==='mort')mort();else chapitre()}
+function recommencer(){st=neuf();sauver();versLutrin(0);scene()}
+function suite(){if(st.etat==='fin')fin();else if(st.etat==='mort')mort();else scene()}
 
-function chapitre(){
-  const C=L.chapitres[st.ch];st.etat='chapitre';sauver();dessinerJauge(st.niv);
-  montrer(`<p class="num">Chapitre ${st.ch+1} sur ${L.chapitres.length}</p><h2>${C.titre}</h2>${paras(C.texte)}
-    <div class="choix">${C.choix.map((c,k)=>`<button class="b choix-b" data-k="${k}"><span class="n">${k+1}</span><span>${c.t}</span></button>`).join('')}</div>`,C.img,C.legende);
+/* aller à une scène : les marques, la mort et la fin de chapitre s'appliquent une seule fois, au passage */
+function aller(id){
+  const C=L.chapitres[st.ch],S=C.scenes[id];if(!S){console.error('scène inconnue',id);return}
+  st.sc=id;marquer(S.f);
+  if(S.mort){st.etat='mort';if(MORT_ZERO){st.niv=0;versLutrin(0)}sauver();mort();return}
+  if(S.fin){const d=S.fin==='+'?1:-1;st.niv=Math.max(-MAX,Math.min(MAX,st.niv+d));st.etat='finch';sauver();versLutrin(st.niv);scene(true);return}
+  st.etat='scene';sauver();scene()}
+
+function scene(neuve){
+  const C=L.chapitres[st.ch],S=C.scenes[st.sc],img=imgDe(S.img)||C.img,leg=S.img?(S.img==='daria'?'Daria':S.img==='ilarion'?'Ilarion, le chef des scribes':S.img==='prince'?'Le prince Zoran':''):C.legende;
+  const tete=`<p class="num">Chapitre ${st.ch+1} sur ${L.chapitres.length}</p>${st.sc===C.debut?`<h2>${C.titre}</h2>`:''}`;
+  if(st.etat==='finch'){
+    const plus=S.fin==='+',pole=plus?L.poles.plus:L.poles.moins,fac=plus?L.factions.plus:L.factions.moins,dern=st.ch>=L.chapitres.length-1;
+    dessinerJauge(st.niv,neuve?(plus?'plus':'moins'):null);
+    montrer(`<p class="num">Chapitre ${st.ch+1} · ${C.titre}</p>${paras(S.texte)}
+      <p class="fin-ch">Fin du chapitre</p>
+      <p class="gain" style="--c:${COUL[fac]}">${plus?'▲':'▼'} Vers la ${pole} · ${L.titre} ${st.niv>0?'+':st.niv<0?'−':''}${Math.abs(st.niv)}</p>
+      <div class="choix"><button class="b principal" data-a="suite"><span class="tch">A</span>${dern?'Tourner la dernière page':'Chapitre suivant'}</button>
+      <button class="b discret" data-a="fermer"><span class="tch">B</span>Fermer le livre</button></div>`,img,leg);
+    if(neuve)bruit(plus?'plus':'moins');
+    page.querySelector('[data-a="suite"]').onclick=()=>{if(dern){st.etat='fin';sauver();fin()}else{st.ch++;st.sc=L.chapitres[st.ch].debut;st.etat='scene';sauver();scene()}};
+    page.querySelector('[data-a="fermer"]').onclick=fermer;return}
+  dessinerJauge(st.niv);
+  const O=choixDe(S);
+  montrer(`${tete}${paras(S.texte)}
+    <div class="choix">${O.map((o,n)=>`<button class="b choix-b" data-k="${o.k}"><span class="n">${n+1}</span><span>${o.c.t}</span></button>`).join('')}</div>`,img,leg);
   page.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>choisir(+b.dataset.k))}
 
 function choisir(k){
-  const c=L.chapitres[st.ch].choix[k];if(!c)return;
-  st.dernier={ch:st.ch,k};
-  if(c.fin){st.etat='mort';if(MORT_ZERO){st.niv=0;versLutrin(0)}sauver();mort();return}
-  if(c.f)Object.assign(st.f,c.f);
-  st.niv=Math.max(-MAX,Math.min(MAX,st.niv+(c.d||0)));st.etat='resultat';sauver();versLutrin(st.niv);
-  resultat(false)}
-
-function resultat(repris){
-  const C=L.chapitres[st.dernier.ch],c=C.choix[st.dernier.k],plus=c.d>0,dern=st.dernier.ch>=L.chapitres.length-1;
-  const pole=plus?L.poles.plus:L.poles.moins,fac=plus?L.factions.plus:L.factions.moins;
-  dessinerJauge(st.niv,repris?null:(plus?'plus':'moins'));
-  montrer(`<p class="num">Chapitre ${st.dernier.ch+1} · ${C.titre}</p><p class="rappel">${c.t}</p><p>${c.r}</p>
-    <p class="gain" style="--c:${COUL[fac]}">${plus?'▲':'▼'} Vers la ${pole} · ${L.titre} ${st.niv>0?'+':st.niv<0?'−':''}${Math.abs(st.niv)}</p>
-    <div class="choix"><button class="b principal" data-a="suite"><span class="tch">A</span>${dern?'Tourner la dernière page':'Chapitre suivant'}</button>
-    <button class="b discret" data-a="fermer"><span class="tch">B</span>Fermer le livre</button></div>`,C.img,C.legende);
-  if(!repris)bruit(plus?'plus':'moins');
-  page.querySelector('[data-a="suite"]').onclick=()=>{if(dern){st.etat='fin';sauver();fin()}else{st.ch++;st.etat='chapitre';sauver();chapitre()}};
-  page.querySelector('[data-a="fermer"]').onclick=fermer}
+  if(st.etat!=='scene')return;const S=L.chapitres[st.ch].scenes[st.sc],c=S.choix&&S.choix[k];if(!c||(c.si&&!c.si(st)))return;
+  marquer(c.f);st.dernier=c.t;aller(c.va)}
 
 function fin(){
   const F=L.fins.find(f=>st.niv>=f.min)||L.fins[L.fins.length-1];dessinerJauge(st.niv);
-  montrer(`<p class="num">Fin</p><h2>${F.titre}</h2>${paras(F.t)}
+  montrer(`<p class="num">Fin du livre</p><h2>${F.titre}</h2>${paras(F.t)}
     <p class="gain" style="--c:${st.niv>0?COUL.Glace:COUL.Feu}">${L.titre} finit au niveau ${st.niv>0?'+':'−'}${Math.abs(st.niv)} : ${st.niv>0?L.poles.plus:L.poles.moins}. Le lutrin l'affiche.</p>
     <div class="choix"><button class="b principal" data-a="fermer"><span class="tch">A</span>Retour au lutrin</button>
     <button class="b" data-a="relire">Relire depuis le début (la Citadelle repart de 0)</button></div>`,F.img);
   bruit('fin');
   page.querySelector('[data-a="fermer"]').onclick=fermer;
-  page.querySelector('[data-a="relire"]').onclick=()=>{st=neuf();sauver();versLutrin(0);chapitre()}}
+  page.querySelector('[data-a="relire"]').onclick=recommencer}
 
 function mort(){
-  const C=L.chapitres[st.dernier.ch],c=C.choix[st.dernier.k];dessinerJauge(st.niv,'mort');
-  montrer(`<p class="num">Chapitre ${st.dernier.ch+1} · ${C.titre}</p><p class="rappel">${c.t}</p><p>${c.r}</p>
-    <h2 class="mort-t">Fin</h2><p class="note">On perd tout : ${L.titre} retombe au niveau 0.</p>
+  const C=L.chapitres[st.ch],S=C.scenes[st.sc];dessinerJauge(st.niv,'mort');
+  montrer(`<p class="num">Chapitre ${st.ch+1} · ${C.titre}</p>${st.dernier?`<p class="rappel">${st.dernier}</p>`:''}${paras(S.texte)}
+    <h2 class="mort-t">Vous êtes mort</h2><p class="note">On perd tout : ${L.titre} retombe au niveau 0.</p>
     <div class="choix"><button class="b principal" data-a="relire"><span class="tch">A</span>Recommencer le livre</button>
     <button class="b discret" data-a="fermer"><span class="tch">B</span>Retour au lutrin</button></div>`,L.mort);
   page.classList.add('sombre');bruit('mort');
-  page.querySelector('[data-a="relire"]').onclick=()=>{page.classList.remove('sombre');st=neuf();sauver();versLutrin(0);chapitre()};
+  page.querySelector('[data-a="relire"]').onclick=recommencer;
   page.querySelector('[data-a="fermer"]').onclick=fermer}
 
 function fermer(){bruit('page');document.body.classList.add('part');setTimeout(()=>{location.href='lutrin.html'},350)}
@@ -120,7 +130,7 @@ function retour(){const b=page.querySelector('[data-a="fermer"]');if(b)b.click()
 addEventListener('keydown',e=>{const k=e.key;
   if(k==='ArrowDown'||k==='ArrowRight')bouger(1);else if(k==='ArrowUp'||k==='ArrowLeft')bouger(-1);
   else if(k==='Enter'||k===' '){document.body.classList.add('manette');valider()}else if(k==='Escape'||k==='Backspace')retour();
-  else if(/^[1-3]$/.test(k)){const b=page.querySelector(`[data-k="${+k-1}"]`);if(b){audio();b.click()}else return}else return;
+  else if(/^[1-5]$/.test(k)){const b=page.querySelectorAll('.choix-b')[+k-1];if(b){audio();b.click()}else return}else return;
   e.preventDefault()});
 addEventListener('pointerdown',()=>{document.body.classList.remove('manette');if(foc)foc.classList.remove('focus')},true);
 const prec={};let rep=0;
@@ -154,5 +164,5 @@ $('#b-fermer').onclick=()=>{audio();retour()};
 
 document.title=L.titre+' · Les Royaumes Mosaïque';
 garde();requestAnimationFrame(manette);
-window.LIVRE={etat:()=>st,choisir,garde,chapitre};
+window.LIVRE={etat:()=>st,choisir,garde,recommencer,aller};
 })();
