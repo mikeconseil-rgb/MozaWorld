@@ -355,12 +355,13 @@ void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur)
 			{
 				const FVector X = FMath::Lerp(Pr, Cu, (Sol - Pr.Z) / (Cu.Z - Pr.Z)); const FVector Rd = FVector(X.X - Axe.X, X.Y - Axe.Y, 0).GetSafeNormal();
 				B.Cur = 1; const float r = Rs.FRandRange(4.f, 9.f);
-				B.Tronc(6, FVector(X.X, X.Y, Sol - 3.f) + Rd * Rs.FRandRange(0.f, 5.f), r, Sol + Rs.FRandRange(1.5f, 6.f), r * 0.35f, Rs.FRandRange(0.f, 60.f));
+				B.Tronc(6, FVector(X.X, X.Y, Sol - 6.f) + Rd * Rs.FRandRange(0.f, 6.f), r, Sol + Rs.FRandRange(-0.5f, 3.f), r * 0.5f, Rs.FRandRange(0.f, 60.f)); // bourrelet de neige tassee
 				B.Cur = 2;
-				for (int32 b = 0; b < 2; b++)
+				for (int32 b = 0; b < 3; b++)
 				{
-					const FVector C = FVector(X.X, X.Y, Sol + Rs.FRandRange(-1.f, 1.5f)) + Rd * Rs.FRandRange(4.f, 24.f) + FVector(Rs.FRandRange(-3.f, 3.f), Rs.FRandRange(-3.f, 3.f), 0);
-					const FRotator Ro(Rs.FRandRange(0.f, 90.f), Rs.FRandRange(0.f, 360.f), Rs.FRandRange(0.f, 90.f)); const float t = Rs.FRandRange(1.5f, 5.f);
+					const float t = Rs.FRandRange(0.f, 1.f) < 0.2f ? Rs.FRandRange(4.f, 8.f) : Rs.FRandRange(0.8f, 3.5f);   // quelques gros blocs, beaucoup de petits
+					const FVector C = FVector(X.X, X.Y, Sol - 2.f - t * 0.35f) + Rd * Rs.FRandRange(1.f, 13.f) + FVector(Rs.FRandRange(-4.f, 4.f), Rs.FRandRange(-4.f, 4.f), 0); // a demi enfouis
+					const FRotator Ro(Rs.FRandRange(0.f, 90.f), Rs.FRandRange(0.f, 360.f), Rs.FRandRange(0.f, 90.f));
 					B.BoxV(C, Ro.RotateVector(FVector(t, 0, 0)), Ro.RotateVector(FVector(0, t * 0.7f, 0)), Ro.RotateVector(FVector(0, 0, t * 0.55f)));
 				}
 			}
