@@ -1,0 +1,151 @@
+"""MozaPilote : materiau du sol de la Foire de Givrecloche (neige, glace, roche, crevasse), entierement procedural.
+  UnrealEditor-Cmd.exe MozaPilote.uproject -run=pythonscript -script="<chemin complet>/Scripts/mz_materiau_MAR.py" -AllowCommandletRendering
+La couleur par sommet reste la teinte de base (elle porte l'effet du niveau) ; l'alpha du sommet donne le niveau (0 = -7, 1 = +7)."""
+import unreal
+
+DEST = "/Game/MozaPilote"
+NOM = "M_MzSol_MAR"
+CHEMIN = DEST + "/" + NOM
+
+PRELUDE = r"""
+struct MZ {
+  float3 col; float rough; float spec; float3 nor; float3 emi;
+  float h(float2 p){ float3 q = frac(float3(p.x, p.y, p.x) * 0.1031); q += dot(q, q.yzx + 33.33); return frac((q.x + q.y) * q.z); }
+  float n(float2 p){ float2 i = floor(p); float2 f = frac(p); f = f * f * (3.0 - 2.0 * f);
+    return lerp(lerp(h(i), h(i + float2(1, 0)), f.x), lerp(h(i + float2(0, 1)), h(i + float2(1, 1)), f.x), f.y); }
+  float fbm(float2 p){ float a = 0.5; float s = 0.0; for (int k = 0; k < 4; k++) { s += a * n(p); p = p * 2.03 + 17.0; a *= 0.5; } return s; }
+  void calc(float3 WP, float3 N, float3 VC, float LV){
+    float2 p = WP.xy * 0.01; float z = WP.z * 0.01;
+    float large = fbm(p * 0.12); float moyen = fbm(p * 0.7); float fin = fbm(p * 3.1);
+    float lum = dot(VC, float3(0.33, 0.34, 0.33));
+    float bl = (VC.b - VC.r) / (VC.b + 0.02);
+    float j = (moyen - 0.47) * 0.5;
+    float pente = 1.0 - N.z;
+    float sombre = smoothstep(0.26, 0.10, lum + j * 0.15);
+    float crev = sombre * smoothstep(0.34, 0.52, bl + j * 0.3);
+    float roche = max(sombre * (1.0 - crev), smoothstep(0.42, 0.66, pente + j * 0.25) * smoothstep(0.62, 0.38, lum));
+    roche *= (1.0 - crev);
+    float glace = saturate(max(smoothstep(0.44, 0.6, bl + j * 0.3), smoothstep(0.3, 0.55, pente + j * 0.3))) * (1.0 - roche) * (1.0 - crev);
+    // neige : la teinte du sommet, avec des congeres et un grain fin
+    float3 cNeige = VC * (0.86 + 0.2 * large) + (fin - 0.5) * 0.05;
+    cNeige = lerp(cNeige, float3(0.93, 0.96, 1.0) * max(lum, 0.5), 0.35 * LV);
+    float rNeige = 0.8;
+    // glace : bleutee, veinee, lisse
+    float veines = smoothstep(0.42, 0.6, fbm(float2(p.x * 0.5 + p.y * 0.3, p.y * 1.1 - p.x * 0.7)));
+    float3 cGlace = lerp(VC, VC * float3(0.62, 0.86, 1.0), 0.45) * (0.86 + 0.2 * veines);
+    float rGlace = 0.22 + 0.25 * fin;
+    // roche : sombre, striee par des strates, saupoudree de neige sur les replats
+    float strates = smoothstep(-0.3, 0.7, sin(z * 0.8 + fbm(p * 0.2) * 5.0));
+    float3 cRoche = lerp(float3(0.028, 0.028, 0.036), float3(0.15, 0.14, 0.135), moyen) * (0.75 + 0.35 * strates);
+    cRoche *= 0.8 + 0.5 * fin;
+    float poudre = smoothstep(0.78, 0.93, N.z + (fin - 0.5) * 0.25) * smoothstep(0.3, 0.6, moyen + LV * 0.2);
+    cRoche = lerp(cRoche, float3(0.8, 0.86, 0.94), poudre * 0.85);
+    float rRoche = lerp(0.93, 0.7, poudre);
+    // fond de crevasse : bleu profond, legerement lumineux (fausse translucidite)
+    float3 cCrev = lerp(float3(0.004, 0.014, 0.04), float3(0.02, 0.07, 0.16), fin);
+    col = cNeige; rough = rNeige; spec = 0.35;
+    col = lerp(col, cGlace, glace); rough = lerp(rough, rGlace, glace); spec = lerp(spec, 0.85, glace);
+    col = lerp(col, cRoche, roche); rough = lerp(rough, rRoche, roche); spec = lerp(spec, 0.3, roche);
+    col = lerp(col, cCrev, crev); rough = lerp(rough, 0.18, crev); spec = lerp(spec, 0.9, crev);
+    // effet du niveau : -7 terne et laiteux, +7 dur et net
+    float gris = dot(col, float3(0.33, 0.34, 0.33));
+    col = lerp(lerp(float3(gris, gris * 1.01, gris * 0.97), col, 0.55), col, smoothstep(0.0, 0.5, LV));
+    rough = lerp(max(rough, 0.72), rough, smoothstep(0.15, 0.6, LV));
+    col = saturate(col);
+    emi = float3(0.0, 0.012, 0.035) * crev * (0.25 + LV);
+    // relief fin (normale en espace monde)
+    float e = 0.12;
+    float sc = lerp(lerp(1.3, 0.5, glace), 2.6, roche);
+    float h0 = fbm(p * sc); float hx = fbm((p + float2(e, 0)) * sc); float hy = fbm((p + float2(0, e)) * sc);
+    float amp = lerp(lerp(0.35, 0.18, glace), 1.6, roche) * (0.5 + 0.5 * LV);
+    nor = normalize(N - float3(hx - h0, hy - h0, 0.0) / e * amp * 0.25);
+  }
+};
+MZ m; m.calc(WP, N, VC, LV);
+"""
+
+if unreal.EditorAssetLibrary.does_asset_exist(CHEMIN):
+    unreal.EditorAssetLibrary.delete_asset(CHEMIN)
+mat = unreal.AssetToolsHelpers.get_asset_tools().create_asset(NOM, DEST, unreal.Material, unreal.MaterialFactoryNew())
+lib = unreal.MaterialEditingLibrary
+wp = lib.create_material_expression(mat, unreal.MaterialExpressionWorldPosition, -900, 0)
+nw = lib.create_material_expression(mat, unreal.MaterialExpressionVertexNormalWS, -900, 200)
+vc = lib.create_material_expression(mat, unreal.MaterialExpressionVertexColor, -900, 400)
+
+def sortie(fin, type_sortie, prop, y):
+    c = lib.create_material_expression(mat, unreal.MaterialExpressionCustom, -400, y)
+    entrees = []
+    for nom in ("WP", "N", "VC", "LV"):
+        e = unreal.CustomInput(); e.set_editor_property("input_name", nom); entrees.append(e)
+    c.set_editor_property("inputs", entrees)
+    c.set_editor_property("code", PRELUDE + fin)
+    c.set_editor_property("output_type", type_sortie)
+    c.set_editor_property("description", "MzGlacier " + str(prop))
+    ok = [lib.connect_material_expressions(wp, "", c, "WP"), lib.connect_material_expressions(nw, "", c, "N"),
+          lib.connect_material_expressions(vc, "", c, "VC"), lib.connect_material_expressions(vc, "A", c, "LV"),
+          lib.connect_material_property(c, "", prop)]
+    unreal.log("MozaPilote : branchement %s %s" % (prop, ok))
+
+T = unreal.CustomMaterialOutputType
+P = unreal.MaterialProperty
+sortie("return m.col;", T.CMOT_FLOAT3, P.MP_BASE_COLOR, 0)
+sortie("return m.rough;", T.CMOT_FLOAT1, P.MP_ROUGHNESS, 250)
+sortie("return m.spec;", T.CMOT_FLOAT1, P.MP_SPECULAR, 500)
+sortie("return m.nor;", T.CMOT_FLOAT3, P.MP_NORMAL, 750)
+sortie("return m.emi;", T.CMOT_FLOAT3, P.MP_EMISSIVE_COLOR, 1000)
+mat.set_editor_property("tangent_space_normal", False)
+mat.set_editor_property("two_sided", True)
+lib.recompile_material(mat)
+unreal.EditorAssetLibrary.save_asset(CHEMIN)
+unreal.log("MozaPilote : materiau %s cree" % NOM)
+
+# --- materiaux de l'habillage : pierre de la cathedrale (enneigee sur le dessus), toile des etals, lanternes
+def simple(nom, couleur, rugosite, emissif=None, code=None):
+    chemin = DEST + "/" + nom
+    if unreal.EditorAssetLibrary.does_asset_exist(chemin):
+        unreal.EditorAssetLibrary.delete_asset(chemin)
+    m = unreal.AssetToolsHelpers.get_asset_tools().create_asset(nom, DEST, unreal.Material, unreal.MaterialFactoryNew())
+    if code:
+        w = lib.create_material_expression(m, unreal.MaterialExpressionWorldPosition, -900, 0)
+        n = lib.create_material_expression(m, unreal.MaterialExpressionVertexNormalWS, -900, 200)
+        c = lib.create_material_expression(m, unreal.MaterialExpressionCustom, -400, 0)
+        entrees = []
+        for nm in ("WP", "N"):
+            e = unreal.CustomInput(); e.set_editor_property("input_name", nm); entrees.append(e)
+        c.set_editor_property("inputs", entrees); c.set_editor_property("code", code); c.set_editor_property("output_type", T.CMOT_FLOAT3)
+        lib.connect_material_expressions(w, "", c, "WP"); lib.connect_material_expressions(n, "", c, "N")
+        lib.connect_material_property(c, "", P.MP_BASE_COLOR)
+    else:
+        k = lib.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 0)
+        k.set_editor_property("constant", unreal.LinearColor(couleur[0], couleur[1], couleur[2], 1))
+        lib.connect_material_property(k, "", P.MP_BASE_COLOR)
+    r = lib.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 300)
+    r.set_editor_property("r", rugosite); lib.connect_material_property(r, "", P.MP_ROUGHNESS)
+    if emissif:
+        e = lib.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 500)
+        e.set_editor_property("constant", unreal.LinearColor(emissif[0], emissif[1], emissif[2], 1))
+        lib.connect_material_property(e, "", P.MP_EMISSIVE_COLOR)
+    lib.recompile_material(m)
+    unreal.EditorAssetLibrary.save_asset(chemin)
+    unreal.log("MozaPilote : materiau %s cree" % nom)
+
+PIERRE = r"""
+struct MP {
+  float h(float2 p){ float3 q = frac(float3(p.x, p.y, p.x) * 0.1031); q += dot(q, q.yzx + 33.33); return frac((q.x + q.y) * q.z); }
+  float n(float2 p){ float2 i = floor(p); float2 f = frac(p); f = f * f * (3.0 - 2.0 * f);
+    return lerp(lerp(h(i), h(i + float2(1, 0)), f.x), lerp(h(i + float2(0, 1)), h(i + float2(1, 1)), f.x), f.y); }
+  float3 calc(float3 WP, float3 N){
+    float3 p = WP * 0.01;
+    float2 q = abs(N.z) > 0.7 ? p.xy : (abs(N.x) > abs(N.y) ? p.yz : p.xz);
+    float taches = n(q * 0.35) * 0.6 + n(q * 1.7) * 0.4;
+    float assise = smoothstep(0.0, 0.08, abs(frac(p.z / 1.2) - 0.5) - 0.42);      // joints des assises de pierre
+    float3 c = lerp(float3(0.045, 0.047, 0.06), float3(0.17, 0.165, 0.16), taches) * (1.0 - 0.45 * assise * (1.0 - abs(N.z)));
+    float neige = smoothstep(0.55, 0.8, N.z + (n(p.xy * 0.8) - 0.5) * 0.3);
+    return lerp(c, float3(0.82, 0.87, 0.94), neige);
+  }
+};
+MP m; return m.calc(WP, N);
+"""
+simple("M_MzPierre", None, 0.85, code=PIERRE)
+simple("M_MzToile", (0.42, 0.06, 0.05), 0.9)
+simple("M_MzLanterne", (0.9, 0.6, 0.2), 0.5, emissif=(14.0, 6.5, 1.6))
