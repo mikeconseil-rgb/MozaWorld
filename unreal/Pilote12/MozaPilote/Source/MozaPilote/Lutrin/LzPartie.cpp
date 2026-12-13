@@ -299,6 +299,12 @@ void FLzPartie::LiensAuto(int32 n, bool bTous)
 		else if (ty == TEXT("DON")) { const int32 c = MeilleureCible(i, n); if (c >= 0) L.Add(i, c); else L.Remove(i); }
 	}
 }
+int32 FLzPartie::MeilleureVoisine(int32 De, int32 n) const
+{
+	int32 b = -1, bs = 1 << 30;
+	for (int32 v : T[De].V) if (Visable(v, n) && BesoinDe(v, n) < bs) { bs = BesoinDe(v, n); b = v; }
+	return b;
+}
 int32 FLzPartie::MeilleureCible(int32 De, int32 n) const
 {
 	int32 b = -1; double bs = 1e30;
@@ -329,9 +335,11 @@ void FLzPartie::Resoudre(int32 n)
 		const int32 a = Kv.Key, v = Kv.Value; int32* S = Stock.Find(a);
 		if (T[a].Type != TEXT("ANT") || !S || *S < COUT_BETE) continue;
 		TArray<int32> Ch; if (!Chemin(a, v, n, Ch)) continue;
+		if (Niv[a] == 0 && !(Own[v] == n && T[v].Type == TEXT("DON"))) continue;   // 13 déc. : le Hobbit doit se rendre dans un Donjon
 		*S -= COUT_BETE; const bool bDirect = T[v].Type != TEXT("DON");
 		FLzBete B; B.Id = ++IdBete; B.N = n; B.Pos = a; B.Ch = Ch; B.Vers = v;
-		{ const FString Fz = FacZone(a); B.Genre = Niv[a] == 0 ? ELzGenre::Hobbit : ELzGenre::Polype; // zone 0 : un Hobbit ; le polype reste à l'Ombre for (int32 r = 0; r < 6; r++) if (Fz == Lz::ROUE[r]) B.Genre = (ELzGenre)r; }
+		// zone 0 : un Hobbit ; le polype reste à l'Ombre
+		{ const FString Fz = FacZone(a); B.Genre = Niv[a] == 0 ? ELzGenre::Hobbit : ELzGenre::Polype; for (int32 r = 0; r < 6; r++) if (Fz == Lz::ROUE[r]) B.Genre = (ELzGenre)r; }
 		B.Force = bDirect ? FMath::DivideAndRoundUp(ForceTuile(a), 2) : ForceTuile(a);
 		if (Niv[a] == 0) B.Force = 1;
 		Betes.Add(B);
@@ -364,6 +372,7 @@ void FLzPartie::Resoudre(int32 n)
 }
 bool FLzPartie::Rediriger(FLzBete& B)
 {
+	if (B.Genre == ELzGenre::Hobbit) { const int32 c = MeilleureVoisine(B.Pos, B.N); if (c < 0) return false; B.Ch = { c }; B.Vers = c; return true; }
 	const int32 c = MeilleureCible(B.Pos, B.N); if (c < 0) return false;
 	TArray<int32> Ch; if (!Chemin(B.Pos, c, B.N, Ch) || !Ch.Num()) return false;
 	B.Ch = Ch; B.Vers = c; return true;
@@ -373,6 +382,13 @@ void FLzPartie::Armer(FLzBete& B)
 	const int32 i = B.Pos, n = B.N;
 	if (!B.bArme && B.Genre == ELzGenre::Hobbit) { B.Force = 2; B.bArme = true; Armements.Add(TPair<int32, int32>(i, n)); }
 	if (!B.bArme) { int32& S = Stock.FindOrAdd(i); const int32 p = FMath::Min(BONUS_PRIS, S); S -= p; B.Force += ForceTuile(i) + p; B.bArme = true; Armements.Add(TPair<int32, int32>(i, n)); }
+	if (B.Genre == ELzGenre::Hobbit)
+	{
+		// 13 déc. (« il ne se déplace qu'à une case de sa faction ») : armé, il n'attaque qu'une tuile qui touche son Donjon (lecture provisoire)
+		const int32* v = Liens[n].Find(i); int32 c = (v && Visable(*v, n) && T[i].V.Contains(*v)) ? *v : MeilleureVoisine(i, n);
+		if (c >= 0) { B.Ch = { c }; B.Vers = c; }
+		return;
+	}
 	if (const int32* v = Liens[n].Find(i)) if (Visable(*v, n)) { TArray<int32> Ch; if (Chemin(i, *v, n, Ch)) { B.Ch = Ch; B.Vers = *v; } }
 }
 void FLzPartie::Capturer(int32 i, int32 n) { Own[i] = n; Prises.Add(TPair<int32, int32>(i, n)); Version++; }

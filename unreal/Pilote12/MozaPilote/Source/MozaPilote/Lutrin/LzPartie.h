@@ -96,6 +96,7 @@ public:
 private:
 	void LiensAuto(int32 n, bool bTous);
 	int32 MeilleureCible(int32 De, int32 n) const;
+	int32 MeilleureVoisine(int32 De, int32 n) const;   // la tuile visable la plus facile qui touche De
 	void Resoudre(int32 n);
 	bool Rediriger(FLzBete& B);
 	void Armer(FLzBete& B);
