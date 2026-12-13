@@ -12,6 +12,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "MzCathedrale.h"
+#include "Materials/MaterialInstanceDynamic.h"
 
 static const int32 NIVEAUX[5] = { -7, -4, 0, 4, 7 };
 static const float LARGEUR_BORD = 20.f; // metres : rampe vers la hauteur 0 au bord de chaque zone
@@ -124,6 +125,67 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 	UMaterialInterface* Mat = FPackageName::DoesPackageExist(Propre) ? LoadObject<UMaterialInterface>(nullptr, *(Propre + TEXT(".M_MzSol_") + Id)) : nullptr;
 	if (!Mat) Mat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzSol.M_MzSol"));
 	if (!Mat) Mat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineDebugMaterials/VertexColorViewMode_ColorOnly.VertexColorViewMode_ColorOnly"));
+	Coeur = Centre();
+	if (Id == TEXT("MAR"))
+	{
+		// --- Implantation. Le pic du relief n'est qu'a ~190 m du centre : la cathedrale (agrandie 1,5 fois) est decalee a l'oppose
+		// du pic, autant que la frontiere de la zone le permet, pour laisser au massif la place d'un vrai versant.
+		int32 pMax = 0; for (int32 p = 1; p < N * N; p++) if (H[4][p] > H[4][pMax]) pMax = p;
+		Sommet = FVector2D(X0 + (pMax % N) * Pas, Z0 + (pMax / N) * Pas);
+		float Db = 0; const FVector2D Qb = PlusProche(Sommet, Db); if (Db < 115.f) Sommet += (Sommet - Qb).GetSafeNormal() * (115.f - Db); // le sommet garde 115 m de versant jusqu'a la frontiere
+		const FVector2D Ax0 = (Sommet - Centre()).GetSafeNormal();
+		for (float Dec = 80.f; Dec >= 0.f; Dec -= 10.f) { Coeur = Centre() - Ax0 * Dec; float Dc = 0; PlusProche(Coeur, Dc); if (Dc >= 165.f) break; }
+		const FVector2D Ax = (Sommet - Coeur).GetSafeNormal(), Ur(-Ax.Y, Ax.X); const float DistC = (Sommet - Coeur).Size();
+		const int32 im = FMath::RoundToInt((Sommet.X - X0) / Pas), jm = FMath::RoundToInt((Sommet.Y - Z0) / Pas), Ry = FMath::CeilToInt(270.f / Pas);
+		const int32 ic = FMath::RoundToInt((Coeur.X - X0) / Pas), jc = FMath::RoundToInt((Coeur.Y - Z0) / Pas), Rc = FMath::CeilToInt(210.f / Pas);
+		UE_LOG(LogTemp, Display, TEXT("MozaPilote : Givrecloche, sommet a %.0f m du coeur, coeur decale de %.0f m"), DistC, (Coeur - Centre()).Size());
+		// --- Sommet : l'aiguille du relief est remplacee par une crete alpine massive (arete large, epaulements, faces striees,
+		// couloirs de neige) perpendiculaire a l'axe cathedrale-sommet, avec la cuvette d'impact ou la cloche du titan s'est fichee.
+		const FColor Neige = FLinearColor(0.82f, 0.86f, 0.92f).ToFColor(false), Roche = FLinearColor(0.085f, 0.085f, 0.095f).ToFColor(false);
+		for (int32 k = 0; k < 5; k++)
+		{
+			const float Ht = FMath::Min(H[k][pMax] - 70.f, 1.7f * Db + 9.f), Fond = H[k][jc * N + ic]; // le sommet reste sous le versant qui descend vers la frontiere
+			const float PenteSud = FMath::Clamp((Ht - Fond) / FMath::Max(DistC - 34.f - 112.f, 30.f), 1.35f, 2.6f); // la face sud descend jusqu'au chevet
+			for (int32 j = FMath::Max(0, jm - Ry); j <= FMath::Min(N - 1, jm + Ry); j++) for (int32 i = FMath::Max(0, im - Ry); i <= FMath::Min(N - 1, im + Ry); i++)
+			{
+				const int32 p = j * N + i; const FVector2D Pm(X0 + i * Pas, Z0 + j * Pas); if (Bord[p] <= 0) continue;
+				const FVector2D Dp = Pm - Sommet; const float dd = Dp.Size();
+				const float a = FVector2D::DotProduct(Dp, Ur), b = FVector2D::DotProduct(Dp, Ax), aa = FMath::Abs(a), ab = FMath::Abs(b);
+				const float Bosse = 1.6f * FMath::Sin(i * 0.9f) * FMath::Cos(j * 1.1f) + 0.9f * FMath::Sin(i * 0.53f + j * 0.37f);
+				// ligne de crete : descend en deux epaulements de part et d'autre du sommet, puis plonge
+				const float Hc = Ht - 0.2f * aa - 24.f * FMath::SmoothStep(55.f, 80.f, aa) - 30.f * FMath::SmoothStep(120.f, 150.f, aa) - 1.5f * FMath::Max(0.f, aa - 150.f) + 5.f * FMath::Sin(a * 0.085f + 1.3f) + 2.f * FMath::Sin(a * 0.21f);
+				const float Larg = FMath::Lerp(34.f, 8.f, FMath::SmoothStep(40.f, 95.f, aa));           // arete large au sommet, fine sur les epaulements
+				const float Pente = b > 0 ? 2.2f : PenteSud;                                              // face nord raide, face sud vers la cathedrale
+				const float Strie = 3.f * FMath::Sin(a * 0.2f + 0.8f * FMath::Sin(a * 0.07f)) + 1.5f * FMath::Sin(a * 0.43f + b * 0.05f);
+				float T = ab < Larg ? Hc + Bosse * 0.6f - 9.f * FMath::Square(ab / Larg) : -9.f + Hc - (ab - Larg) * Pente + Strie * FMath::Min(1.f, (ab - Larg) / 12.f) + Bosse * 0.5f;
+				// impact ancien : cuvette sous la cloche, bourrelet de roche souleve autour
+				T += 6.f * FMath::Exp(-FMath::Square((dd - 66.f) / 8.f)) - 4.f * FMath::Square(FMath::Max(0.f, 1.f - dd / 60.f));
+				if (dd < 60.f) T = FMath::Max(T, Ht - 9.f - 4.f * FMath::Square(1.f - dd / 60.f)); // replat d'impact assez large pour le collier d'eboulis
+				// pres de la frontiere de la zone le massif redescend en versant (pas de mur) ; l'ancienne aiguille est rabotee
+				float DistB = 0; PlusProche(Pm, DistB); const float Versant = 1.7f * DistB;
+				if (dd > 70.f) T = FMath::Min(T, Versant); // le replat d'impact reste horizontal
+				const float Plafond = dd > 70.f ? FMath::Min(Ht + 6.f - 0.9f * dd, Versant) : Ht + 6.f - 0.9f * dd;
+				if (dd < 60.f || T > H[k][p] || H[k][p] > Plafond)
+				{
+					H[k][p] = (dd < 60.f) ? T : FMath::Max(T, FMath::Min(H[k][p], Plafond));
+					C[k][p] = (ab < Larg + 3.f || (FMath::Sin(a * 0.13f + 2.f + 1.6f * FMath::Sin(b * 0.035f)) > 0.9f && ab > Larg + 14.f) || (dd > 58.f && dd < 74.f)) ? Neige : Roche; // neves sur l'arete, couloirs, bourrelet givre
+				}
+			}
+		}
+		// --- Cirque de la cathedrale : la glace monte plus haut aux niveaux bas pour ne laisser depasser que les fleches,
+		// et le cirque degage est plus large aux niveaux hauts pour que l'edifice tienne.
+		const float Monte[5] = { 30.f, 20.f, 14.f, 0.f, 0.f };
+		for (int32 k = 0; k < 5; k++)
+		{
+			const float Fond = H[k][jc * N + ic];
+			for (int32 j = FMath::Max(0, jc - Rc); j <= FMath::Min(N - 1, jc + Rc); j++) for (int32 i = FMath::Max(0, ic - Rc); i <= FMath::Min(N - 1, ic + Rc); i++)
+			{
+				const int32 p = j * N + i; const float dd = FVector2D((i - ic) * Pas, (j - jc) * Pas).Size();
+				if (Monte[k] > 0) H[k][p] += Monte[k] * (1.f - FMath::SmoothStep(80.f, 185.f, dd)) * FMath::Min(1.f, Bord[p]);
+				else if (dd < 205.f) H[k][p] = FMath::Min(H[k][p], Fond + FMath::Max(0.f, dd - 112.f) * 2.2f);
+			}
+		}
+	}
 	Reconstruire(true);
 	if (Mat) Sol->SetMaterial(0, Mat);
 	if (Id == TEXT("MAR")) { Habiller(); Reconstruire(false); }
@@ -211,10 +273,12 @@ void AMzZone::Reconstruire(bool bPremier)
 		Sol->CreateMeshSection(0, Pos, Tri, Nor, UV, Col, Tan, false);
 	}
 	else Sol->UpdateMeshSection(0, Pos, Nor, UV, Col, Tan);
+	// vitraux : presque tout est brise et sombre a -7, davantage de panneaux tiennent vers +7 (mais la casse reste)
+	if (VitrailDyn) VitrailDyn->SetScalarParameterValue(TEXT("Casse"), FMath::Lerp(0.85f, 0.35f, FMath::Clamp((Niveau + 7.f) / 14.f, 0.f, 1.f)));
 	for (int32 e = 0; e < Etals.Num(); e++)
 	{
-		Etals[e]->SetWorldLocation(FVector(EtalsXY[e].X * 100.f, EtalsXY[e].Y * 100.f, (Hauteur(EtalsXY[e].X, EtalsXY[e].Y) + EtalsDz[e]) * 100.f));
-		Etals[e]->SetVisibility(EtalsToujours[e] || Niveau > -3.f, true);
+		Etals[e]->SetWorldLocation(FVector(EtalsXY[e].X * 100.f, EtalsXY[e].Y * 100.f, (Hauteur(EtalsXY[e].X, EtalsXY[e].Y) + EtalsDz[e] + (EtalsToujours[e] ? 0.f : -1.4f * FMath::Clamp((-2.f - Niveau) / 2.f, 0.f, 1.f))) * 100.f)); // aux niveaux bas les etals sont a demi pris dans la glace
+		
 	}
 	NiveauConstruit = Niveau;
 }
@@ -272,7 +336,7 @@ void AMzZone::Habiller()
 		C->SetMobility(EComponentMobility::Movable); C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->SetupAttachment(G); C->RegisterComponent();
 		C->SetRelativeLocationAndRotation(PosM * 100.f, Rot); C->SetRelativeScale3D(TailleM);
 	};
-	const FVector2D Ce = Centre();
+	const FVector2D Ce = Coeur; // coeur de la foire : la cathedrale et son parvis
 	// Cathedrale a deux tours, a la maniere de Cologne : posee sur la dalle du parvis telle qu'elle est au niveau +7 (-18 m).
 	// Elle ne bouge pas : c'est la glace qui monte autour d'elle. A -7 seules les deux fleches ajourees depassent du dome,
 	// a 0 on voit les tours a partir du beffroi, a +7 tout l'edifice est degage dans le cirque. La facade regarde l'azimut 175 (le glacier ouvert, dos a la montagne).
@@ -281,25 +345,25 @@ void AMzZone::Habiller()
 		UProceduralMeshComponent* K = NewObject<UProceduralMeshComponent>(this); K->SetupAttachment(RootComponent); K->RegisterComponent();
 		K->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		K->SetWorldLocationAndRotation(FVector(Ce.X, Ce.Y, -19.f) * 100.f, FRotator(0, AzFacade + 180.f, 0));
+		K->SetWorldScale3D(FVector(1.5f)); // fleches a ~163 m, la hauteur de Cologne
 		MzConstruireCathedrale(K);
 		if (Pierre) K->SetMaterial(0, Pierre);
-		if (UMaterialInterface* V = Matiere(TEXT("M_MzVitrail"))) K->SetMaterial(1, V); else if (Lanterne) K->SetMaterial(1, Lanterne);
+		if (UMaterialInterface* V = Matiere(TEXT("M_MzVitrail"))) { K->SetMaterial(1, V); VitrailDyn = K->CreateDynamicMaterialInstance(1, V); } else if (Lanterne) K->SetMaterial(1, Lanterne);
 		if (Lanterne) K->SetMaterial(2, Lanterne);
 	}
 	// Cloche titanesque tombee au sommet du pic, de guingois, a demi enfoncee : elle suit la hauteur du sommet
 	{
-		int32 pMax = 0; for (int32 p = 1; p < N * N; p++) if (H[4][p] > H[4][pMax]) pMax = p;
-		Sommet = FVector2D(X0 + (pMax % N) * Pas, Z0 + (pMax / N) * Pas);
 		UProceduralMeshComponent* Cl = NewObject<UProceduralMeshComponent>(this); Cl->SetupAttachment(RootComponent); Cl->RegisterComponent();
 		Cl->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		MzConstruireCloche(Cl, 60.f);
+		MzConstruireCloche(Cl, 78.f);
 		if (UMaterialInterface* Br = Matiere(TEXT("M_MzBronze"))) Cl->SetMaterial(0, Br); else if (Pierre) Cl->SetMaterial(0, Pierre);
 		if (UMaterialInterface* Gi = Matiere(TEXT("M_MzGivre"))) Cl->SetMaterial(1, Gi);
-		Etals.Add(Cl); EtalsXY.Add(Sommet); EtalsDz.Add(-13.f); EtalsToujours.Add(1);
+		if (Pierre) Cl->SetMaterial(2, Pierre);
+		Etals.Add(Cl); EtalsXY.Add(Sommet); EtalsDz.Add(-0.28f * 78.f - 2.f); EtalsToujours.Add(1); // enterree aux deux tiers (le sol du constructeur est a 0,28 x hauteur ; +4 m pour la cuvette)
 	}	// Etals de la foire : en eventail sur le parvis devant la facade, poses sur la glace du niveau courant
 	for (int32 e = 0; e < 12; e++)
 	{
-		const float Ang = AzFacade + (e / 2 - 2.5f) * 21.f, Ray = (e % 2) ? 76.f : 63.f; const FVector2D P = Ce + FVector2D(FMath::Cos(FMath::DegreesToRadians(Ang)), FMath::Sin(FMath::DegreesToRadians(Ang))) * Ray;
+		const float Ang = AzFacade + (e / 2 - 2.5f) * 21.f, Ray = (e % 2) ? 114.f : 96.f; const FVector2D P = Ce + FVector2D(FMath::Cos(FMath::DegreesToRadians(Ang)), FMath::Sin(FMath::DegreesToRadians(Ang))) * Ray;
 		USceneComponent* G = Groupe(FVector(P.X, P.Y, 0), Ang + 90.f);
 		Piece(G, Cube, Pierre, FVector(0, 0, 0.5f), FVector(3.2f, 1.4f, 1));
 		Piece(G, Cube, Toile, FVector(0, 0.2f, 2.7f), FVector(3.8f, 2.6f, 0.12f), FRotator(0, 0, 14));
@@ -312,5 +376,25 @@ void AMzZone::Habiller()
 		Piece(G, Cyl, Toile, FVector(2.7f, 0.6f, 0.55f), FVector(0.8f, 0.8f, 1.1f));
 		Piece(G, Cube, Matiere(TEXT("M_MzGivre")), FVector(0.6f, -1.5f, 0.45f), FVector(0.9f, 0.9f, 0.9f), FRotator(0, 30, 0));
 		Etals.Add(G); EtalsXY.Add(P); EtalsDz.Add(0.f); EtalsToujours.Add(0);
+	}
+	// Chemin de lanternes de corne vers le parvis, avec des traces de pas : visibles a tous les niveaux, elles percent la brume a -7
+	for (int32 e = 0; e < 12; e++)
+	{
+		const float Ray = 86.f + e * 9.f, Lat = (e % 2) ? 3.5f : -3.5f, a = FMath::DegreesToRadians(AzFacade);
+		const FVector2D P = Ce + FVector2D(FMath::Cos(a), FMath::Sin(a)) * Ray + FVector2D(-FMath::Sin(a), FMath::Cos(a)) * Lat;
+		USceneComponent* G = Groupe(FVector(P.X, P.Y, 0), AzFacade + 90.f);
+		Piece(G, Cube, Pierre, FVector(0, 0, 1.7f), FVector(0.14f, 0.14f, 3.4f));
+		Piece(G, Cube, Pierre, FVector(Lat > 0 ? -0.35f : 0.35f, 0, 3.3f), FVector(0.8f, 0.08f, 0.08f));
+		Piece(G, Boule, Lanterne, FVector(Lat > 0 ? -0.7f : 0.7f, 0, 2.9f), FVector(0.6f));
+		Etals.Add(G); EtalsXY.Add(P); EtalsDz.Add(0.f); EtalsToujours.Add(1);
+	}
+	// traces de pas le long du chemin : chacune suit le sol pour rester posee sur la pente
+	for (int32 t = 0; t < 110; t++)
+	{
+		const float Ray = 84.f + t * 1.0f, a = FMath::DegreesToRadians(AzFacade), Lat = ((t % 2) ? 0.28f : -0.28f) + 0.5f * FMath::Sin(t * 0.21f);
+		const FVector2D P = Ce + FVector2D(FMath::Cos(a), FMath::Sin(a)) * Ray + FVector2D(-FMath::Sin(a), FMath::Cos(a)) * Lat;
+		USceneComponent* G = Groupe(FVector(P.X, P.Y, 0), AzFacade);
+		Piece(G, Cube, Pierre, FVector(0, 0, -0.03f), FVector(0.34f, 0.15f, 0.08f));
+		Etals.Add(G); EtalsXY.Add(P); EtalsDz.Add(0.f); EtalsToujours.Add(1);
 	}
 }

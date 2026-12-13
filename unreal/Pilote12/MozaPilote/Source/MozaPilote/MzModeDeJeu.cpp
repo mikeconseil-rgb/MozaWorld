@@ -72,7 +72,10 @@ void AMzModeDeJeu::Tick(float Dt)
 	Courante = bAmbiancePrete ? FMzAmbiance::Melange(Courante, Cible, FMath::Clamp(Dt * 1.5f, 0.f, 1.f)) : Cible;
 	bAmbiancePrete = true;
 	// premier reglage : valeurs de la version web converties a l'oeil, a ajuster sur le PC
-	Soleil->SetActorRotation(FRotator(-FMath::Clamp(Courante.Elevation, 4.f, 85.f), Courante.Azimut, 0));
+	float Az = Courante.Azimut, El = Courante.Elevation;
+	// Givrecloche : soleil de trois quarts sur la facade (azimut 175) et sur la cloche, bas et rasant quand la zone monte vers +7
+	if (Z->Id == TEXT("MAR") && Z->Niveau > -1.5f) { Az = 315.f; El = FMath::Lerp(El, 22.f, FMath::Clamp(Z->Niveau / 7.f, 0.f, 1.f)); } // en dessous, la brume garde son soleil d'origine
+	Soleil->SetActorRotation(FRotator(-FMath::Clamp(El, 4.f, 85.f), Az, 0));
 	const float Max = FMath::Max3(Courante.Soleil.R, Courante.Soleil.G, Courante.Soleil.B);
 	Soleil->GetLightComponent()->SetLightColor(Max > 0 ? Courante.Soleil * (1.f / Max) : FLinearColor::White);
 	Soleil->GetLightComponent()->SetIntensity(FMath::Clamp(Courante.SoleilI * FMath::Max(Max, 0.2f) * 5.f, 0.3f, 14.f));
