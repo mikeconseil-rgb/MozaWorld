@@ -38,6 +38,7 @@ La revue du dimanche est retirée (12 déc. 2026, « 5a »). Les lignes sur les 
 | Antre à développer | « Et on préfère les laisser là à rien faire. Donc signaler une Antre à développer » : Antres au niveau 0 sans clignotement, chevrons verts fixes, compte au bandeau ; nos Hobbits sans ordre automatique | en vigueur | clignotement pour les Antres au niveau 0 |
 | L'Ombre loin des royaumes | « Les zones d'ombre devraient être à x cases des royaumes au départ » : au départ, l'Ombre à moins de X cases d'une fleur redevient libre ; X = 3, réglable | provisoire (valeur de X et lecture « au moins X » choisies par Claude) | — |
 | Commandement de la Citadelle | « Elle prend un rôle de commandement », « Un bonus à la faction de la citadelle », « Bonus 1 et 2 » : par Citadelle tenue, +1 force à vos bêtes de la faction de sa zone et +1 défense à vos tuiles de cette faction, cumulables | en vigueur | rôle de défense « à préciser » (29 nov.) |
+| Monter sa Citadelle d'abord | « Première action a faire. Monter sa citadelle donc » : Citadelles de départ au niveau 0, chevrons dorés et rappel au bandeau | en vigueur ; on monte un niveau « en y allant » (carte de choix) : en jouant dans la zone, le lutrin affiche le résultat | — |
 
 ## 12 décembre 2026 (ménage du code, 2.58)
 

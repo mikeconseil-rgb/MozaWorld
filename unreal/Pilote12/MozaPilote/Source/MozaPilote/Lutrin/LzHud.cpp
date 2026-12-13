@@ -148,7 +148,7 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 	{
 		const FLzTuile& t = P.T[P.Sel]; const int32 o = P.Own[P.Sel]; const int32 Nv = P.Niv[P.Sel];
 		const TArray<FLzAction> A = P.ActionsDe(P.Sel);
-		const float W = 400 * E, X = Canvas->ClipX - W - 18 * E, Y = 64 * E, H = (196 + A.Num() * 64 + (P.Mode.IsEmpty() ? 0 : 70)) * E;
+		const float W = 400 * E, X = Canvas->ClipX - W - 18 * E, Y = 64 * E, H = (244 + A.Num() * 64 + (P.Mode.IsEmpty() ? 0 : 70)) * E;
 		Panneau(X, Y, W, H);
 		float y = Y + 16 * E;
 		Texte(t.Nom, X + 20 * E, y, OR, 1.15f, false, GEngine->GetLargeFont()); y += 44 * E;
@@ -158,6 +158,15 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 			? FString::Printf(TEXT("Zone neutre, niveau 0 (terne)  ·  %s / %s"), *Lz::NomFaction(t.Plus), *Lz::NomFaction(t.Moins))
 			: FString::Printf(TEXT("%s, niveau %+d"), *Lz::NomFaction(Fz), Nv);
 		DrawRect(Lz::Couleur(Fz), X + 20 * E, y + 5 * E, 12 * E, 12 * E); Texte(Zone, X + 40 * E, y, ENCRE, .85f); y += 28 * E;
+		// 13 déc. (« pour la démo, je veux un contrôle pour changer le niveau ») : − et + (ou Page bas / Page haut)
+		if (!t.bMort)
+		{
+			BoutonTexte(TEXT("niv-"), TEXT("−"), X + 20 * E, y, 40 * E, 30 * E, false);
+			Texte(FString::Printf(TEXT("niveau %+d"), Nv), X + 112 * E, y + 4 * E, ENCRE, .9f, true);
+			BoutonTexte(TEXT("niv+"), TEXT("+"), X + 164 * E, y, 40 * E, 30 * E, false);
+			Texte(TEXT("démo · Page bas / Page haut"), X + 216 * E, y + 6 * E, PALE, .7f);
+			y += 40 * E;
+		}
 		const FString Tenue = o >= 0 ? TEXT("Tenue par ") + Lz::NomFaction(P.Joueurs[o].K) : o == -1 ? (P.Accessible(P.Sel, Hu) ? FString(TEXT("Libre, à portée de votre royaume")) : FString(TEXT("Libre, hors de portée"))) : FString(TEXT("Morte"));
 		if (o >= 0) DrawRect(Lz::Couleur(P.Joueurs[o].K), X + 20 * E, y + 5 * E, 12 * E, 12 * E);
 		Texte(Tenue, X + 40 * E, y, ENCRE, .85f); y += 30 * E;
@@ -182,6 +191,8 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 	if (M->AgeMessage < 2.5f) Texte(M->Message, Canvas->ClipX * .5f, Canvas->ClipY - 110 * E, FLinearColor(OR.R, OR.G, OR.B, FMath::Clamp(2.5f - M->AgeMessage, 0.f, 1.f)), 1.f, true);
 	const int32 Repos = P.AntresAuRepos().Num();
 	if (Repos && FMath::Fmod(GetWorld()->GetTimeSeconds(), 1.1f) < .8f) Texte(FString::Printf(TEXT("%d Antre%s sans ordre d'attaque"), Repos, Repos > 1 ? TEXT("s") : TEXT("")), 20 * E, 84 * E, FLinearColor(1.f, .65f, .2f), .9f);
+	const int32 Cm = P.CitadellesAMonter().Num();
+	if (Cm) Texte(FString::Printf(TEXT("Première action : monter votre Citadelle (%d au niveau 0, sans commandement)"), Cm), 20 * E, 132 * E, OR, .9f);
 	const int32 Dev = P.AntresADevelopper().Num();
 	if (Dev) Texte(FString::Printf(TEXT("%d Antre%s à développer (niveau 0 : Hobbits)"), Dev, Dev > 1 ? TEXT("s") : TEXT("")), 20 * E, 108 * E, FLinearColor(.6f, 1.f, .65f), .9f);
 	const TCHAR* NomCarte[3] = { TEXT("Carte du monde"), TEXT("Carte de gestion"), TEXT("Vue rapprochée") };

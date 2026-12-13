@@ -293,6 +293,17 @@ void ALzPlateau::Lumieres(const FLzPartie& P)
 			Contour(V, I, N, C, P.T[Ci.I], .9f, Sommets[Ci.I] * .45f + 4.f, 12.f, Col, .9f);
 		}
 	}
+	// nos Citadelles au niveau 0 : chevrons dorés (« première action : monter sa Citadelle »)
+	for (int32 a : P.CitadellesAMonter())
+	{
+		const float Z0 = Sommets[a] + FMath::Clamp(P.T[a].R * .55f, 60.f, 170.f) * 1.6f;
+		for (int32 k = 0; k < 3; k++)
+		{
+			const FVector C0 = Monde(P.T[a].C, Z0 + k * 22.f) + FVector(k * 26.f, 0, 0);
+			Ruban(V, I, N, C, C0 + FVector(-18, -30, 0), C0 + FVector(12, 0, 0), 11.f, FLinearColor(1.f, .8f, .35f), 1.f - k * .2f);
+			Ruban(V, I, N, C, C0 + FVector(12, 0, 0), C0 + FVector(-18, 30, 0), 11.f, FLinearColor(1.f, .8f, .35f), 1.f - k * .2f);
+		}
+	}
 	for (int32 a : P.AntresADevelopper())
 	{
 		const float Z0 = Sommets[a] + FMath::Clamp(P.T[a].R * .55f, 60.f, 170.f) * 1.35f * 2.4f;
