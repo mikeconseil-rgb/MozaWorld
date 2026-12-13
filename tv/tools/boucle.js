@@ -2,7 +2,7 @@
    Usage (depuis la racine du dépôt, après « sh tv/build.sh ») :
      node tv/tools/boucle.js <dossier de sortie> [zones séparées par des virgules]
    Produit : planche-<zone>.png (−7 | 0 | +7, sans interface, vue depuis la Pierre vers le centre de la zone),
-   interface.png (exploration avec l'interface), combat.png (un combat en cours), mesures.json
+   interface.png (exploration avec l'interface), mesures.json
    (temps de chargement, triangles et appels de dessin par image — vraiment une seule depuis la boucle 5 —, ombres comprises, dans chacune des zones des planches ;
    boucle 3, 20 nov. 2026 : avant, trois zones fixes CIT, RES227, ASS152).
    Rendu logiciel (SwiftShader) : les chiffres servent à comparer deux versions entre elles, pas à prédire la Xbox. */
@@ -42,10 +42,6 @@ const three=fs.readFileSync(path.join(racine,'android','assets','three.min.js'))
     return{triangles:med(T.slice(-12)),appels:med(A.slice(-12)),par_image:true,images_attendues:n+1,anciens_x2:x2}},id);
   /* interface d'exploration */
   await p.evaluate(()=>MZ.tp('DON045'));await p.waitForTimeout(3000);await p.screenshot({path:path.join(out,'interface.png')});
-  /* combat */
-  await p.evaluate(()=>MZ.combat('ANT','renc'));await p.waitForTimeout(2500);await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');await p.waitForTimeout(3000);
-  await p.screenshot({path:path.join(out,'combat.png')});await p.keyboard.press('Escape');await p.waitForTimeout(300);
-  await p.evaluate(()=>{if(MZ.CB&&typeof fuir==='function')fuir()}).catch(()=>{});
   /* planches −7 | 0 | +7 sans interface */
   await p.addStyleTag({content:'body *{visibility:hidden!important}canvas{visibility:visible!important}#mini{visibility:hidden!important}'});
   for(const id of zones){const ims=[];

@@ -1,12 +1,21 @@
 # MozaWorld, version jouable (page web, Edge sur Xbox Series S)
 
-> **État au 12 décembre 2026 : version 2.57.** Le cœur du jeu est le lutrin (`lutrin.html`) ; le combat de cartes est sorti du jeu le 27 novembre (son code reste ici, sans développement) ; l'ancien gameplay du monde est en sommeil. Les règles en vigueur sont dans `design/REGLES.md`. Les fichiers de l'APK télé sont dans `archives/tele-android/` ; `android/assets/` reste ici parce que la page y prend Three.js et les polices.
+> **État au 12 décembre 2026 : version 2.58.** Le cœur du jeu est le lutrin (`lutrin.html`). L'exploration est une promenade sans combat. Le code du combat de cartes est retiré (historique git) ; l'ancien gameplay du monde est rangé dans `sommeil/`, hors de la page. Les règles en vigueur sont dans `design/REGLES.md`. `android/assets/` reste ici parce que la page y prend Three.js et les polices.
 >
 > **État au 20 novembre 2026 (ancien) : version 2.24.** Depuis le 17 : les 5 cartes communes sont retirées (départ avec 12 zones à vous), le combat se joue sur le Plateau (le Nœud est l'ancien terrain), le monde compte 925 zones chargées par régions. Les règles en vigueur sont dans `design/REGLES.md`.
 >
 > **Rappel du 17 novembre.** La version Google TV / Bravia est arrêtée : on ne livre plus d'APK. Le jeu se joue sur la page web (GitHub Pages, qui suit la branche main), dans Edge sur Xbox Series S, à la manette. Le dossier s'appelle encore `tv/` pour des raisons d'historique.
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
+
+## Version 2.58 (12 décembre) : ménage du code, promenade sans combat
+
+Demande : « ne garder que ce qui est toujours requis » ; choix « Promenade sans combat ».
+- **Retirés** (historique git) : `src/combat.js`, `plateau.js`, `tactique.js`, `cartes*.js`, `paquet.js`, `grimoire.js`, `economie.js`, `routes.js`, `chemins.js`, `duel.js`, `habillage.js`, `anim-combat.js`, `carnet-combat.js`, `portraits-combat.js`, `bestiaire.js`, `arene.js`, `arene-garde.js`, `pixel.js`, `factions-combat.js` ; les pages `arene.html`, `arene-pixel.html`, `artifact.html` ; `img/cartes/`, `img/bestiaire/`, `img/creatures/`, `tools/images-cartes/` ; le CSS et le balisage du combat dans `head.html` et `ecrin.js`. Page : 6,3 Mo → 2,2 Mo.
+- **En sommeil** : `sommeil/src/` (hordes, domaines, rivaux, tours, commerce, donjons, caravanes, lois, pacte, siège, assemblées) et `sommeil/tools/` (leurs tests). Pas dans `build.sh`. Les appels de `main.js` vers eux sont protégés par `typeof` : remettre un fichier dans la liste de `build.sh` le rebranche (il faudra sans doute recoller ce qu'il prenait au combat ou à l'économie).
+- **Nouveau** : `src/tables.js` regroupe ce que la promenade prenait encore aux fichiers retirés (types et couleurs de mana, couleur des zones, voisines, `de_`).
+- **Jeu** : une zone s'active à sa Pierre sans combat ; plus de rencontres ; l'Assemblée passe le Chantier ; les étapes de quête « combat » se racontent (« Faire face ») ; les prix des scènes sont seulement racontés ; menu pause sans Grimoire, Paquet, Blessures prototype ni Rencontres ; Y de la manette ne fait plus rien en exploration ; bandeau sans réserve de mana ni paquet.
+- **Test de fumée** (`tools/test-fumee.js`) refait sans combat ; `test-quetes.js` suit les étapes racontées ; la nuit ne lance plus que ces deux-là ; `jouer.js` (banc du combat) retiré, `test-voyage.js` en sommeil.
 
 ## Version 2.54.1 (28 novembre) : chargement rapide et plantages des mondes générés
 

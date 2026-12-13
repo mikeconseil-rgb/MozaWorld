@@ -1,4 +1,4 @@
-/* MozaWorld TV : héros, Pierres d'éveil, épreuves, cartes, télécommande, musique, boucle. */
+/* MozaWorld : héros, Pierres d'éveil, épreuves, télécommande, musique, boucle. */
 const $=id=>document.getElementById(id);
 const IDS=ZN.map(Z=>Z.id);   /* 2.0 : les cinq zones d'origine et les tuiles de la carte agrandie */
 const MODZ=id=>{const Z=ZN.find(q=>q.id===id);return Z&&Z.mod||id};
@@ -8,15 +8,15 @@ const REPOS_JEU=40;        /* ancien repos d'une zone après un éveil, en secon
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
 
-/* ---------- Partie : niveaux, maîtrise, empreintes, repos, cartes, blessures ---------- */
-const S={lv:{},own:{},emp:{},rest:{},cards:[],hurt:0,found:[],lives:1,act:{},deck:[],renc:1};
+/* ---------- Partie : niveaux, maîtrise, empreintes, repos, blessures ---------- */
+const S={lv:{},own:{},emp:{},rest:{},hurt:0,found:[],lives:1,act:{}};
 /* Territoire de départ et zones scellées (17 nov., règles de l'utilisateur, regles-avancees.md section 1 ter) :
    - territoire de départ (choix C2 du 17 nov.) : 12 tuiles, 6 zones à cartes : 1 Citadelle, 2 Donjons, 2 Antres, 1 Assemblée, et 6 Ressources sans carte ;
      18 nov. (utilisateur) : ces 12 zones sont à vous dès le début, activées, au niveau 1, chacune vers un pôle tiré au hasard (Ressources : niveau 1, sans pôle) ;
      le paquet de départ = leurs 6 cartes de palier 1 (plus de cartes communes) ;
    - les zones qui l'entourent sont à ±6 (18 nov. : départ au niveau 1, l'écart mortel de 5 est gardé) ; au-delà, pôle ET niveau au hasard (tirés à chaque nouvelle partie) ;
-   - elles ne cèdent qu'une fois toutes les zones de départ prises et le royaume assez développé (paquet d'au moins 15 cartes). */
-const DIST_DEP={},PAQUET_ROYAUME=15;
+   - elles ne cèdent qu'une fois toutes les zones de départ prises (12 déc. 2026 : la condition du paquet de 15 cartes part avec le combat). */
+const DIST_DEP={};
 const ZONES_DEP=(()=>{const org=['CIT','DON','RES','ANT','MAR'],V=typeof VOISINES_MONDE!=='undefined'?VOISINES_MONDE:{},W=typeof ZWB!=='undefined'?ZWB:ZB;
   /* 2.49 : dans un monde généré, le départ est votre fleur entière (« 2 oui », 25 nov.) */
   if(typeof MONDE!=='undefined'&&MONDE){const dep=MONDE.dep.filter(id=>W[id]&&!estOmbre(W[id])),d={},file=[];for(const id of dep){d[id]=0;file.push(id)}
@@ -35,7 +35,7 @@ function nivDep(graine){const o={};for(const Z of (typeof ZW!=='undefined'?ZW:ZN
   o[Z.id]=estOmbre(Z)?-7:ESTDEP.has(Z.id)?0:res?Math.floor(h2*4):BORD_DEP.has(Z.id)?6*sg:(2+Math.floor(h2*6))*sg}return o}
 let NIV_DEP=nivDep(0);
 const departPris=()=>ZONES_DEP.filter(id=>S.own[id]).length;
-const royaumeEtabli=()=>departPris()>=ZONES_DEP.length&&S.deck.length>=PAQUET_ROYAUME;
+const royaumeEtabli=()=>departPris()>=ZONES_DEP.length;
 const verrouLoin=Z=>!ESTDEP.has(Z.id)&&!S.own[Z.id]&&!S.emp[Z.id]&&!royaumeEtabli();
 for(const id of IDS){S.lv[id]=NIV_DEP[id]||0;S.own[id]=false;S.emp[id]=false;S.rest[id]=0}
 let hasSave=false;
@@ -45,16 +45,13 @@ NIV_DEP=nivDep(S.graine||0);
 for(const id of IDS){if(S.lv[id]===undefined)S.lv[id]=NIV_DEP[id]||0;if(S.own[id]===undefined)S.own[id]=false;if(S.emp[id]===undefined)S.emp[id]=false;if(S.rest[id]===undefined)S.rest[id]=0}
 /* Parties enregistrées avant le combat : les zones déjà à vous comptent comme activées */
 for(const id of IDS)if(S.act[id]===undefined)S.act[id]=!!S.own[id];
-/* 18 nov. : territoire de départ donné au joueur, niveau 1, pôle au hasard par zone ; paquet = leurs cartes de palier 1 */
+/* 18 nov. : territoire de départ donné au joueur, niveau 1, pôle au hasard par zone */
 const ZWZ=id=>ZB[id]||(typeof ZWB!=='undefined'&&ZWB[id]);   /* 2.15 : une zone du monde, chargée ou non */
-function paquetDe(ids){return ids.filter(id=>ZWZ(id)&&(ZWZ(id).mod||id)!=='RES'&&S.own[id]&&S.act[id]&&S.lv[id]).map(id=>typeof clePalier==='function'?clePalier(ZWZ(id),S.lv[id]):id)}
 function donnerDepart(){for(const id of ZONES_DEP){const Z=ZWZ(id),lv=(Z.mod||id)==='RES'?1:(Math.random()<.5?-1:1);
     S.lv[id]=lv;S.own[id]=true;S.act[id]=true;S.emp[id]=false;S.rest[id]=0;if(ZB[id]&&Z.lv!==lv){Z.lv=Z.lvT=lv;if(typeof rebuild==='function'){rebuild(Z);Z.update(lv);if(typeof placeAlt==='function')placeAlt(Z)}}}
-  if(ZONES_DEP.indexOf('DON')>=0)S.dernierAssaut=S.nc||0;
-  S.deck=paquetDe(ZONES_DEP)}
-if(!Array.isArray(S.deck)||!S.deck.length)S.deck=paquetDe(IDS);
-if(S.renc===undefined)S.renc=1;
-initEco();
+}
+/* 12 déc. 2026 : le paquet, la réserve de mana et les rencontres sont sortis avec le combat de cartes */
+for(const k of['deck','cards','res','renc','sr','pieges'])delete S[k];
 function save(){const ici=new Set(secrets.map(q=>q.k));S.found=(S.found||[]).filter(k=>typeof k==='string'&&!ici.has(k)).concat(secrets.filter(q=>q.found).map(q=>q.k));try{localStorage.setItem('mz-tv-1',JSON.stringify(S))}catch(_){}}
 const now=()=>Date.now()/1000;
 const restLeft=Z=>Math.max(0,(S.rest[Z.id]||0)-now());
@@ -63,19 +60,17 @@ for(const Z of ZN){Z.lv=Z.lvT=S.lv[Z.id]||0;Z.build()}
 if(typeof lieuxSecrets==='function')lieuxSecrets();   /* 2.6 : secrets des lieux, après tous les autres (numéros des sauvegardes inchangés) */
 buildTerrain();buildBorders();for(const Z of ZN)Z.update(Z.lv);
 /* 2.15 : S.found garde des clés stables ; une ancienne sauvegarde (numéros) est traduite avec l'ordre d'avant (région d'origine) */
-if((S.found||[]).some(x=>typeof x==='number')){const tr=x=>typeof x==='number'?(secrets[x]&&secrets[x].k):x;S.found=(S.found||[]).map(tr).filter(Boolean);
-  if(Array.isArray(S.deck))S.deck=S.deck.map(k=>/^S\d+$/.test(k)&&secrets[+k.slice(1)]?secrets[+k.slice(1)].k:k)}
+if((S.found||[]).some(x=>typeof x==='number')){const tr=x=>typeof x==='number'?(secrets[x]&&secrets[x].k):x;S.found=(S.found||[]).map(tr).filter(Boolean)}
 {const f=new Set(S.found||[]);for(const q of secrets)if(f.has(q.k))q.found=true}
 $('h-sect').textContent=secrets.length;
 
-/* ---------- Épreuves et cartes : une épreuve par type de zone, une carte par pôle ---------- */
+/* ---------- Épreuves : une épreuve par type de zone ---------- */
 const TYPE={
   CIT:{ep:'La Garde des portes',kind:'Bastion',txt:'Des pillards montent vers la ville par les quatre portes. Repoussez-les avec la flèche de leur porte au moment où ils passent le cercle d\'or.'},
   DON:{ep:'Le Grand Donjon',kind:'Pouvoir',txt:'Un labyrinthe sous le cratère. Trouvez le Sceau avant que la lave ne monte, sans croiser les gardiens.'},
   RES:{ep:'La Récolte',kind:'Ressource',txt:'Les gerbes lumineuses mûrissent dans les îles autour de la Pierre. Courez les cueillir avant la fin du temps.'},
   ANT:{ep:'La Chasse aux lucioles',kind:'Créature',txt:'La reine-luciole tourne autour de l\'antre. Frappez avec OK quand elle traverse votre affût.'},
-  MAR:{ep:'Le Duel d\'arguments',kind:'Assemblée',txt:'Le Conseil en place défend la loi actuelle. Affrontez-le avec votre paquet politique : vos tuiles voisines votent avant le duel.'}};
-const CHANTIER={ep:'Le Chantier de la Foire',kind:'Ouvrage',txt:'Le maître d\'œuvre montre un plan de flèches. Rejouez-le sans erreur, de plus en plus long.'};
+  MAR:{ep:'Le Chantier de la Foire',kind:'Assemblée',txt:'Le maître d\'œuvre montre un plan de flèches. Rejouez-le sans erreur, de plus en plus long.'}};   /* 12 déc. 2026 : le Duel d'arguments (cartes) part, l'Assemblée passe le Chantier */
 /* Cycle des contre-pouvoirs (2a, 17 nov. : une seule sorte de carte, la « carte de pouvoir » de la 1.0 est retirée).
    Posséder une zone qui en contre une autre facilite l'épreuve de celle-ci : −1, −2 dès le palier 4, −3 dès le palier 6 de la zone qui contre. */
 const CONTRE={DON:'CIT',CIT:'ANT',ANT:'MAR',MAR:'RES',RES:'DON'};
@@ -194,7 +189,7 @@ function act(a,rep){
     if(a==='back'){P.auto=0;openMenu()}return}
   if(mode==='epreuve'){if(a==='back'&&!rep){pauseEpreuve();return}if(E&&E.input)E.input(a,rep);return}
   if(mode==='mue'){if(a==='ok'&&!rep&&mue.t>2.5)mue.t=99}
-  if(mode==='combat'){cbInput(a,rep)}}
+}
 const nearAlt=()=>curZ&&Math.hypot(curZ.alt.x-P.x,curZ.alt.z-P.z)<ALT_R;
 
 /* ---------- Menus à la télécommande ---------- */
@@ -238,15 +233,15 @@ function startGame(neuf){if(neuf&&!regionOrigine()){voyagerRegion(DEP_C(),'neuf'
   if(neuf){for(const id in S.lv)if(!ZB[id])delete S.lv[id];for(const id of ZONES_DEP)if(!ZB[id])S.lv[id]=0;for(const k of['own','emp','rest','act'])for(const id in S[k]||{})if(!ZB[id])delete S[k][id]}
   if(neuf){const g0=S.graine;do S.graine=Math.floor(Math.random()*997)+1;while(S.graine===g0);   /* 20 nov. : une graine neuve, pour que chaque module oublie l'ancien monde */NIV_DEP=nivDep(S.graine);S.traces=[];for(const Z of ZN){const l0=NIV_DEP[Z.id]||0;S.lv[Z.id]=l0;S.own[Z.id]=false;S.emp[Z.id]=false;S.rest[Z.id]=0;Z.lv=Z.lvT=l0;rebuild(Z);Z.update(l0);placeAlt(Z)}CULL.dirty=true;
     terrainAll();
-    S.cards=[];S.hurt=0;S.lives=1;S.res=RESERVE_DEPART();S.pieges=[null,null,null,null];S.nc=0;S.tc=0;S.dernierAssaut=0;S.assauts={ok:0,ko:0};S.memoire={};S.parole={};S.fatigue=0;S.riv=null;for(const id of IDS)S.act[id]=false;for(const s of secrets)s.found=false;S.found=[];S.secT={};
+    S.hurt=0;S.lives=1;S.nc=0;S.tc=0;S.memoire={};S.parole={};S.riv=null;for(const id of IDS)S.act[id]=false;for(const s of secrets)s.found=false;S.found=[];S.secT={};
     donnerDepart();if(typeof riv==='function')riv();CULL.dirty=true;terrainAll();save()}   /* 2.49 : les maisons prennent leur fleur dès le départ */
   $('seuil').classList.add('parti');closeUI();$('seuil').hidden=true;started=true;initAudio();tp(neuf?DEP_ID():(zoneAt(P.x,P.z)||CIT).id);
   if(!neuf&&S.pos){P.x=S.pos[0];P.z=S.pos[1];P.yaw=S.pos[2];P.y=ground(P.x,P.z)}
   mode='monde';recaler(true);hudKey='';etatHud();
-  if(neuf)setTimeout(()=>toast(MONDE?'Votre royaume en fleur':'Berestograd · votre territoire',`Vos ${ZONES_DEP.length} zones de départ sont à vous, au niveau 1`,'Votre paquet : leurs cartes de palier 1. Montez-les à leur Pierre d\'éveil pour gagner des cartes.'),900)}
+  if(neuf)setTimeout(()=>toast(MONDE?'Votre royaume en fleur':'Berestograd · votre territoire',`Vos ${ZONES_DEP.length} zones de départ sont à vous, au niveau 1`,'Montez-les à leur Pierre d\'éveil, puis partez éveiller les zones voisines.'),900)}
 
 function openMenu(f){mode='menu';document.body.classList.add('jeu-ouvert');
-  ui('menu',{sur:'Pause · version '+(typeof MZ_VERSION!=='undefined'?MZ_VERSION:''),t:'Les Royaumes Mosaïque',f:typeof f==='number'?f:0,corps:`<p class="petit">${ZN.filter(z=>S.own[z.id]).length} zone(s) à vous · ${S.deck.length} carte(s) dans le paquet · niveau total ${ZN.reduce((a,z)=>a+Math.abs(S.lv[z.id]||0),0)} · réserve ${resHTML()} · cycle ${S.nc}, prochain dans ${fmt(CYCLE-S.tc)}</p><p class="petit">Entretien des pièges : ${ENTRETIEN[S.ent].txt}</p>`,
+  ui('menu',{sur:'Pause · version '+(typeof MZ_VERSION!=='undefined'?MZ_VERSION:''),t:'Les Royaumes Mosaïque',f:typeof f==='number'?f:0,corps:`<p class="petit">${ZN.filter(z=>S.own[z.id]).length} zone(s) à vous · niveau total ${ZN.reduce((a,z)=>a+Math.abs(S.lv[z.id]||0),0)}</p>`,
     back:toMonde,opts:[
     {l:'Reprendre',ic:'◆',go:toMonde},
     {l:'Carte du monde',ic:'◈',d:'Vue ou C',go:()=>{toMonde();if(typeof ouvrirCarte==='function')ouvrirCarte()}},
@@ -254,10 +249,6 @@ function openMenu(f){mode='menu';document.body.classList.add('jeu-ouvert');
     {l:'Voyager vers une zone',ic:'✧',go:openVoyage},
     {l:'Sauvegarder',ic:'▣',d:'20 emplacements',go:()=>openSauver(0)},
     {l:'Charger une partie',ic:'▤',go:openCharger},
-    {l:'Grimoire des cartes',ic:'✦',d:'toutes les cartes, pôle par pôle',go:()=>openGrimoire(0)},
-    {l:'Paquet de combat',ic:'⚔',d:S.deck.length+' carte(s) · réserve '+resTot()+' mana',go:openCombatPaquet},
-    {l:'Blessures (prototype)',ic:'✚',d:S.sr===false?'Points de vie':'Façon Shadowrun : L, M, S, D',go:()=>{S.sr=S.sr===false;save();openMenu(UI.f)}},
-    {l:'Rencontres en chemin',ic:'✶',d:RENC[S.renc][0],go:()=>{S.renc=(S.renc+1)%RENC.length;CBnext=prochaineRencontre();CBwalk=P.walked;save();openMenu(UI.f)}},
     {l:'Musique',ic:'♪',d:(soundOn?'activée':'coupée')+(typeof musiqueTitre==='function'&&curZ?' · '+musiqueTitre(curZ):''),go:()=>{toggleSound();openMenu()}},
     {l:'Styles par zone',ic:'✎',d:STYLE_ON?'Oui':'Non',go:()=>{toggleStyles();openMenu()}},
     {l:'Qualité d\'image',ic:'◐',d:QUAL().nom,go:()=>{QI=(QI+1)%(XB_Q?2:QUALS.length);try{localStorage.setItem(XB_Q?'mz-xbox-q':'mz-tv-q2',QI)}catch(_){}resize();openMenu()}},
@@ -266,26 +257,23 @@ function openMenu(f){mode='menu';document.body.classList.add('jeu-ouvert');
     ...(typeof optionsPalmares==='function'?optionsPalmares():[]),
     {l:'Comment jouer',ic:'?',go:openAide},
     ...(window.Android?[{l:'Quitter le jeu',ic:'✕',go:()=>{save();window.Android.quitter()}}]:[]),
-    {l:'Nouvelle partie',ic:'↺',d:'les sauvegardes restent',go:()=>ui('menu',{sur:'Nouvelle partie',t:'Relancer une nouvelle partie ?',corps:'<p>Toutes les zones reviennent au niveau 0, vos cartes et vos secrets repartent de zéro. Pensez à sauvegarder la partie en cours dans un emplacement si vous voulez la garder.</p>',back:openMenu,
+    {l:'Nouvelle partie',ic:'↺',d:'les sauvegardes restent',go:()=>ui('menu',{sur:'Nouvelle partie',t:'Relancer une nouvelle partie ?',corps:'<p>Toutes les zones reviennent au niveau 0, vos secrets repartent de zéro. Pensez à sauvegarder la partie en cours dans un emplacement si vous voulez la garder.</p>',back:openMenu,
       opts:[{l:'Non, revenir',ic:'◆',go:openMenu},{l:'Oui, tout recommencer',ic:'↺',go:()=>{if(typeof MONDES_BANQUE!=='undefined'&&MONDES_BANQUE.length)choisirMonde(openMenu);else startGame(true)}}]})}]})}
 function openVoyage(){ui('menu',{sur:'Voyager',t:`Les ${ZN.length} zones`,corps:'<p class="petit">Le héros réapparaît devant la Pierre d\'éveil de la zone. Vous pouvez aussi marcher : les zones se touchent.</p>',back:openMenu,
   opts:ZN.map(Z=>({l:Z.info.nom,ic:sgn(S.lv[Z.id])||'0',cls:S.lv[Z.id]<0?'m':S.lv[Z.id]>0?'p':'',d:TYPE[Z.id].ep+(restLeft(Z)>0?' · repos '+fmt(restLeft(Z)):''),go:()=>{tp(Z.id);toMonde()}}))})}
-function openCombatPaquet(){const n={};for(const k of S.deck)n[k]=(n[k]||0)+1;
-  ui('menu',{sur:'Paquet de combat',t:'Vos cartes de combat',corps:`<p class="petit">Réserve : ${resHTML()}${prodRessource()?' (vos Ressources ajoutent '+prodTexte()+' par cycle)':''} · en combat, on dépense la réserve : 1 mana au tour 1, 2 au tour 2, et ainsi de suite (certaines cartes donnent un boost) · main de ${mainMax()} cartes · ${pvMax()} PV. Les cartes de zone se renforcent quand la zone s'éveille, et leur effet est doublé dans la zone qu'elles contrent.</p><div class="cartes">${Object.keys(n).map(k=>carteHTML(k).replace('<div class="cn">','<div class="cn">'+(n[k]>1?n[k]+' × ':''))).join('')}</div>`,
-  back:openMenu,opts:[{l:'Retour',ic:'◆',go:openMenu}]})}
-function openAide(){ui('menu',{sur:'Comment jouer',t:'Activer, puis éveiller',corps:`<p class="petit">▲ ▼ marcher, tenir ▲ pour courir, ▲ deux fois : marche automatique (▼ ou OK l'arrête) · ◀ ▶ tourner · OK sauter (deux fois : double saut), ou agir devant une Pierre · Retour : menu.</p>
-<p class="petit">Manette : stick gauche marcher (pousser à fond ou gâchette RT pour courir) · stick droit caméra · A sauter (deux fois : double saut) ou agir · X marche automatique · Y paquet de combat · Vue voyager · B ou Menu : menu. En combat : stick ou LB / RB choisir, A jouer, X fin du tour, B annuler ou pause.</p>
-<p class="petit">Votre territoire de départ (12 zones) est à vous dès le début, au niveau 1 ; votre paquet, ce sont leurs cartes de palier 1. Ensuite, activez chaque nouvelle zone : à sa Pierre d'éveil, battez ses gardiens au tour par tour. Il y a six types de mana (Feu, Glace, Eau, Sève, Pierre, Vent), chacun avec sa réserve. Une carte de zone se paie avec le mana de sa zone ; sans assez de ce mana, elle se joue en mana gris, affaiblie. La capacité de dépense monte de 1 par tour (1, puis 2, puis 3…), tous types confondus ; les boosts sont rares. Les vaincus lâchent du mana de leur zone. La zone devient à vous et vous donne son pouvoir : du mana dans la réserve à chaque cycle (Ressource), une bête alliée (Antre), une attaque (Donjon), de la garde (Citadelle), de la pioche (Marché). Le Donjon activé s'aménage : posez des pièges payés en mana, le monde sauvage l'attaque tous les ${ASSAUT_CYCLES} cycles. En combat : ◀ ▶ choisir une carte, OK la jouer, ▼ fin du tour. Les monstres annoncent leur prochaine action au-dessus de leur tête. En marchant, des créatures surgissent parfois.</p>
-<p class="petit">Ensuite, éveillez la zone. Son épreuve fait bondir la zone d'un palier vers le pôle choisi, de −7 à +7, et la transforme. Plus le palier visé est loin de zéro, plus l'épreuve est dure. Chaque palier gagné ajoute à votre paquet la carte de combat de la zone (sauf les Ressources). Posséder la zone qui en contre une autre facilite son épreuve.</p>
-<p class="petit">${REPOS?`Une zone éveillée se repose ${REPOS} secondes avant le prochain bond. `:'Pendant la bêta, une zone peut monter plusieurs paliers de suite, sans repos. '}Un échec coûte une blessure ; à la troisième, le héros meurt : il perd ses cartes, ses zones redeviennent sauvages mais gardent leur niveau, et il les reprend plus facilement (empreinte). Les secrets dorés n'apparaissent qu'à certains niveaux.</p>`,
+function openAide(){ui('menu',{sur:'Comment jouer',t:'Se promener, puis éveiller',corps:`<p class="petit">▲ ▼ marcher, tenir ▲ pour courir, ▲ deux fois : marche automatique (▼ ou OK l'arrête) · ◀ ▶ tourner · OK sauter (deux fois : double saut), ou agir devant une Pierre · Retour : menu.</p>
+<p class="petit">Manette : stick gauche marcher (pousser à fond ou gâchette RT pour courir) · stick droit caméra · A sauter (deux fois : double saut) ou agir · X marche automatique · Vue voyager · B ou Menu : menu.</p>
+<p class="petit">Votre territoire de départ est à vous dès le début, au niveau 1. Les zones voisines s'activent à leur Pierre d'éveil, une fois tout le départ pris. Ensuite, éveillez la zone : son épreuve la fait bondir d'un palier vers le pôle choisi, de −7 à +7, et la transforme. Plus le palier visé est loin de zéro, plus l'épreuve est dure. Posséder la zone qui en contre une autre facilite son épreuve.</p>
+<p class="petit">${REPOS?`Une zone éveillée se repose ${REPOS} secondes avant le prochain bond. `:'Une zone peut monter plusieurs paliers de suite, sans repos. '}Un échec coûte une blessure ; à la troisième, le héros meurt : ses zones redeviennent sauvages mais gardent leur niveau, et il les reprend plus facilement (empreinte). Les secrets dorés n'apparaissent qu'à certains niveaux.</p>
+<p class="petit">Le lutrin (menu → « Le lutrin ») est le plateau des tuiles et des factions.</p>`,
   back:openMenu,opts:[{l:'Retour',ic:'◆',go:openMenu}]})}
 
 /* ---------- Éveil d'une zone ---------- */
 function openEveil(Z,f){if(estOmbre(Z)){toast('Zone d\'ombre détruite','Rien ne s\'éveille ici','Le monde sauvage a tout brûlé : il n\'y a plus de Pierre, plus d\'histoire. On ne fait que la traverser.');return}if(Z.d&&Z.d.pret===false){toast(Z.info.nom,'Zone pas encore écrite','Les conteurs n\'ont pas encore écrit son histoire : sa Pierre dort. Elle s\'éveillera dans une prochaine version.');return}mode='menu';document.body.classList.add('jeu-ouvert');const lv=S.lv[Z.id],I=Z.info,T=TYPE[Z.id],r=restLeft(Z),ct=contrePar(Z),emp=S.emp[Z.id];
   const diff=t=>{const b=Math.abs(t)-(emp?1:0)-ct.pw;return'Épreuve '+['très facile','facile','facile','moyenne','dure','dure','très dure','redoutable'][clamp(b,0,7)]};
   const o=[],res=(Z.mod||Z.id)==='RES',cap=res?3:7;
-  if(!S.act[Z.id]&&verrouLoin(Z)){o.push({l:'Zone scellée : elle ne cède pas encore',ic:'⛓',off:true,d:`départ pris ${departPris()}/${ZONES_DEP.length} · paquet ${S.deck.length}/${PAQUET_ROYAUME}`})}
-  else if(!S.act[Z.id]){o.push({l:'Activer la zone : affronter ses gardiens',ic:'⚔',cls:'p',d:(emp?'empreinte : gardiens affaiblis · ':'')+'combat',go:()=>startCombat(Z,'eveil')});
+  if(!S.act[Z.id]&&verrouLoin(Z)){o.push({l:'Zone scellée : elle ne cède pas encore',ic:'⛓',off:true,d:`départ pris ${departPris()}/${ZONES_DEP.length}`})}
+  else if(!S.act[Z.id]){o.push({l:'Activer la zone',ic:'✦',cls:'p',d:emp?'votre empreinte la reconnaît':'la Pierre vous reconnaît',go:()=>activerZone(Z)});
     o.push({l:'Éveil verrouillé',ic:'▲',off:true,d:'activez d\'abord la zone'})}
   else{
   if(res&&lv<3)o.push({l:`Niveau ${lv+1} sur 3`,ic:'▲',cls:'p',off:r>0,d:diff(lv+1),go:()=>startEpreuve(Z,lv+1)});
@@ -294,7 +282,7 @@ function openEveil(Z,f){if(estOmbre(Z)){toast('Zone d\'ombre détruite','Rien ne
   else{if(!res&&lv<cap)o.push({l:`Palier ${sgn(lv+1)} · ${lv+1>0?I.pp:'vers '+I.pp}`,ic:'▲',cls:'p',off:r>0,d:diff(lv+1),go:()=>startEpreuve(Z,lv+1)});
   if(!res&&lv>-cap)o.push({l:`Palier ${sgn(lv-1)} · ${lv-1<0?I.pm:'vers '+I.pm}`,ic:'▼',cls:'m',off:r>0,d:diff(lv-1),go:()=>startEpreuve(Z,lv-1)})}
   if(res?lv>=3:Math.abs(lv)>=cap)o.push({l:'Niveau maximal atteint',ic:'◆',off:true,d:res?'une Ressource va de 0 à 3, sans pôle':`palier ${sgn(lv)}, le plus haut de ce pôle`})}
-  if(typeof optionsDonjons==='function')o.unshift(...optionsDonjons(Z));else if(Z.id==='DON'&&S.act.DON&&S.own.DON)o.unshift({l:'Aménager le Donjon',ic:'⛬',cls:'p',d:`${nbPieges()} piège(s) · réserve ${resTot()}`,go:()=>openDonjon()});
+  if(typeof optionsDonjons==='function')o.unshift(...optionsDonjons(Z));
   o.push({l:'Repérage : entrevoir les deux paliers',ic:'◎',d:'sans risque',go:()=>reperage(Z)});
   if(ct.pw)o.push({l:`Contre-pouvoir ${typeof de_==='function'?de_(ct.Z.info.nom):'de '+ct.Z.info.nom}`,ic:'⚔',off:true,d:`vous possédez la zone qui la contre : épreuve −${ct.pw}`});
   if(typeof optionsRoutes==='function')o.push(...optionsRoutes(Z));
@@ -308,9 +296,12 @@ function openEveil(Z,f){if(estOmbre(Z)){toast('Zone d\'ombre détruite','Rien ne
   if(typeof optionsSiege==='function'){const s=optionsSiege(Z);o.unshift(...s.filter(x=>x.go));o.push(...s.filter(x=>!x.go))}   /* lot 3 : Citadelle épique et siège final (siege.js) */
   o.push({l:'Partir',ic:'◆',go:toMonde});
   ui('menu',{sur:`Pierre d'éveil · ${T.kind}`,t:I.nom,f,
-    corps:!S.act[Z.id]&&verrouLoin(Z)?`<p><b>Zone scellée.</b> Ses gardiens sont hors de portée tant que votre royaume n'est pas établi : prenez d'abord les ${ZONES_DEP.length} zones de votre territoire de départ (${departPris()} prises) et bâtissez un paquet d'au moins ${PAQUET_ROYAUME} cartes (${S.deck.length} pour l'instant). Récompense future : ${RECO[Z.id]}</p>`:S.act[Z.id]&&typeof queteZone==='function'&&queteZone(Z)?corpsQuete(Z)+`<p class="petit">Pouvoir de la zone : ${RECO[Z.id]}</p>`:S.act[Z.id]&&typeof sceneDe==='function'&&sceneDe(Z)?corpsScene(Z)+`<p class="petit">Pouvoir de la zone : ${RECO[Z.id]}</p>`:S.act[Z.id]?`<p><b>${T.ep}.</b> ${T.txt}</p><p class="petit">Pouvoir de la zone : ${RECO[Z.id]}</p>`:`<p><b>Zone à activer.</b> Battez les gardiens de la Pierre au tour par tour pour prendre la zone. Récompense : ${RECO[Z.id]}</p>`,
+    corps:!S.act[Z.id]&&verrouLoin(Z)?`<p><b>Zone scellée.</b> Sa Pierre ne cède pas tant que votre royaume n'est pas établi : prenez d'abord les ${ZONES_DEP.length} zones de votre territoire de départ (${departPris()} prises).</p>`:S.act[Z.id]&&typeof queteZone==='function'&&queteZone(Z)?corpsQuete(Z):S.act[Z.id]&&typeof sceneDe==='function'&&sceneDe(Z)?corpsScene(Z):S.act[Z.id]?`<p><b>${T.ep}.</b> ${T.txt}</p>`:`<p><b>Zone à activer.</b> Posez la main sur la Pierre : la zone devient à vous, et ses paliers s'ouvrent.</p>`,
     corps2:`<p class="petit">Niveau actuel ${sgn(lv)||'0'} · ${S.own[Z.id]?'zone à vous':emp?'zone sauvage, votre empreinte la rend plus facile à reprendre':'zone sauvage'}${r>0?` · <b style="color:var(--laiton2)">la zone se repose encore ${fmt(r)}</b>`:''}</p>`,
     back:toMonde,opts:o});$('menu-corps').innerHTML+=UI.corps2}
+/* 12 déc. 2026 (« Promenade sans combat ») : une zone s'active sans gardiens à battre */
+function activerZone(Z){S.own[Z.id]=true;S.act[Z.id]=true;S.emp[Z.id]=false;save();etatHud();hudKey='';sfx('hit');
+  toast('Zone activée',Z.info.nom,'Ses paliers sont ouverts : éveillez-la vers l\'un de ses deux pôles.');openEveil(Z)}
 /* Repérage : la zone montre brièvement ses deux paliers voisins, puis revient */
 function reperage(Z){closeUI();mode='mue';const lv=S.lv[Z.id];
   mue={Z,t:0,dur:9,steps:[[.6,lv<7?lv+1:lv,'Repérage · '+Z.info.pp,`Palier ${sgn(Math.min(7,lv+1))}`],[4.6,lv>-7?lv-1:lv,'Repérage · '+Z.info.pm,`Palier ${sgn(Math.max(-7,lv-1))}`],[8.2,lv,'',''],],rep:true,i:0,end:()=>openEveil(Z)};}
@@ -319,8 +310,7 @@ function reperage(Z){closeUI();mode='mue';const lv=S.lv[Z.id];
 let mue=null;
 function startMue(Z,lv){mode='mue';P.recadrer=true;mue={Z,t:0,dur:7,steps:[[.8,lv,'',''],],i:0,rep:false,end:()=>{
   const I=Z.info,rs=(Z.mod||Z.id)==='RES',fin=`<p class="petit" style="margin-top:1em">${I.nom} est maintenant au palier ${sgn(lv)}. ${(r=>r?`Elle se repose ${r} secondes avant le prochain bond.`:'Vous pouvez enchaîner le palier suivant.')(typeof reposZone==='function'?reposZone(Z.id):REPOS)}</p>`;
-  const sc=!rs&&Z._sansCarte;Z._sansCarte=false;
-  ui('menu',{sur:rs?'Mue · Ressource':sc?'Mue · vous vous êtes ravisé':'Mue · nouvelle carte',t:I.nom,corps:sc?`<div class="mue-corps sans"><div class="txt"><div class="palier-mue">${sgn(lv)||'0'}<small>${lv>0?I.pp:lv<0?I.pm:'Équilibre'}</small></div><p>La zone revient d'un palier vers l'autre pôle. Se raviser ne donne pas de carte, mais le monde s'en souviendra.</p>${fin}</div></div>`:rs?`<div class="mue-corps sans"><div class="txt"><div class="palier-mue">${sgn(lv)}<small>${lv>0?I.pp:lv<0?I.pm:'Équilibre'}</small></div><p>La Ressource produit davantage de mana. Elle ne donne pas de carte de combat.</p>${fin}</div></div>`:`<div class="mue-corps"><div class="cartes">${carteHTML(Z.id)}</div><div class="txt"><div class="palier-mue">Palier ${sgn(lv)}<small>${lv>0?I.pp:lv<0?I.pm:'Équilibre'}</small></div><p>« ${CK[Z.id].nom()} » rejoint votre paquet.</p>${fin}</div></div>`,
+  ui('menu',{sur:rs?'Mue · Ressource':'Mue',t:I.nom,corps:`<div class="mue-corps sans"><div class="txt"><div class="palier-mue">${rs?sgn(lv):'Palier '+(sgn(lv)||'0')}<small>${lv>0?I.pp:lv<0?I.pm:'Équilibre'}</small></div><p>${palTxt(Z,lv)}</p>${fin}</div></div>`,
     back:toMonde,opts:[{l:'Continuer',ic:'◆',go:toMonde}]});mode='menu'}};
   toast(`Palier ${sgn(lv)} · ${lv>0?I_(Z).pp:lv<0?I_(Z).pm:'Équilibre'}`,Z.info.nom,palTxt(Z,lv));fanfare(lv)}
 const I_=Z=>Z.info;
@@ -333,7 +323,6 @@ function stepMue(dt){const m=mue;m.t+=dt;
 let E=null;const jc=$('jcv'),jx=jc.getContext('2d');
 function startEpreuve(Z,target){const pw=contrePar(Z).pw;
   const eff=clamp(Math.abs(target)-pw-(S.emp[Z.id]?1:0),1,7);
-  if(typeof estAssemblee==='function'&&estAssemblee(Z))return startDuel(Z,target,eff);   /* 17 nov. : l'épreuve d'une Assemblée est le Duel d'arguments */
   closeUI();mode='epreuve';document.body.classList.add('jeu-ouvert');save();etatHud();
   E=GAMES[Z.id](eff);E.Z=Z;E.target=target;E.eff=eff;E.t=0;
   $('jeu').hidden=false;$('jeu').className='ecran'+(E.monde?' monde':'');
@@ -346,12 +335,12 @@ function endEpreuve(ok){P.recadrer=true;const Z=E.Z,target=E.target;if(E.fin)E.f
     if(S.hurt>=3){mort();return}
     save();ui('menu',{sur:'Échec',t:'La zone résiste',corps:`<p>${Z.info.nom} reste au palier ${sgn(S.lv[Z.id])||'0'}. Vous êtes blessé (${S.hurt} sur 3). Une réussite soigne une blessure.</p>`,back:toMonde,
       opts:[{l:'Réessayer',ic:'▲',go:()=>openEveil(Z)},{l:'Repartir explorer',ic:'◆',go:toMonde}]});mode='menu'}}
-/* 22 nov. : la réussite d'un palier, partagée par l'épreuve et par le combat qui clôt une quête (quetes.js) */
-function palierReussi(Z,target){const de=S.lv[Z.id]||0,carte=typeof sceneDonneCarte!=='function'||sceneDonneCarte(Z,de,target);if(typeof suitesParole==='function')suitesParole(Z);if(typeof tenirParole==='function')tenirParole(Z);S.lv[Z.id]=target;Z._sansCarte=!carte;S.own[Z.id]=true;S.act[Z.id]=true;S.emp[Z.id]=false;S.rest[Z.id]=now()+(typeof reposZone==='function'?reposZone(Z.id):REPOS);S.hurt=Math.max(0,S.hurt-1);if(carte&&S.deck.length<PAQUET_MAX&&(Z.mod||Z.id)!=='RES')S.deck.push(typeof clePalier==='function'?clePalier(Z,target):Z.id);/* 17 nov. : les Ressources ne donnent pas de carte (mana et atouts par les routes) */save();etatHud();hudKey='';startMue(Z,target)}
+/* 22 nov. : la réussite d'un palier, partagée par l'épreuve et par la parole tenue d'une quête (quetes.js) */
+function palierReussi(Z,target){if(typeof suitesParole==='function')suitesParole(Z);if(typeof tenirParole==='function')tenirParole(Z);S.lv[Z.id]=target;S.own[Z.id]=true;S.act[Z.id]=true;S.emp[Z.id]=false;S.rest[Z.id]=now()+(typeof reposZone==='function'?reposZone(Z.id):REPOS);S.hurt=Math.max(0,S.hurt-1);save();etatHud();hudKey='';startMue(Z,target)}
 function mort(){for(const id of Object.keys(S.own)){if(S.own[id]){S.own[id]=false;S.emp[id]=true}S.act[id]=false}
   donnerDepart();CULL.dirty=true;terrainAll();   /* 18 nov. : l'héritier repart comme une nouvelle partie, territoire de départ au niveau 1, pôles retirés au hasard */
-  S.cards=[];S.hurt=0;S.lives=(S.lives||1)+1;save();etatHud();hudKey='';
-  ui('menu',{sur:'Mort du héros',t:'La mosaïque vous oublie',corps:`<p>Troisième blessure. Vous perdez vos cartes et vos zones : elles gardent leur niveau mais redeviennent sauvages. L'héritier reçoit à nouveau le territoire de départ, au niveau 1, et ses cartes de palier 1.</p><p class="petit">Votre empreinte reste : reprendre une ancienne zone à vous sera plus facile. Un héritier se lève à Berestograd.</p>`,
+  S.hurt=0;S.lives=(S.lives||1)+1;save();etatHud();hudKey='';
+  ui('menu',{sur:'Mort du héros',t:'La mosaïque vous oublie',corps:`<p>Troisième blessure. Vous perdez vos zones : elles gardent leur niveau mais redeviennent sauvages. L'héritier reçoit à nouveau le territoire de départ, au niveau 1.</p><p class="petit">Votre empreinte reste : reprendre une ancienne zone à vous sera plus facile. Un héritier se lève à Berestograd.</p>`,
     opts:[{l:'Se relever',ic:'✦',go:()=>{if(!regionOrigine()){S.pos=null;save();voyagerRegion(DEP_C(),'jeu');return}tp(DEP_ID());toMonde()}}]});mode='menu'}
 function pauseEpreuve(){const keep=E;mode='menu';ui('menu',{sur:'Épreuve en pause',t:'Abandonner ?',corps:'<p class="petit">Abandonner ne blesse pas, la zone ne change pas.</p>',
   back:()=>{closeUI();mode='epreuve'},opts:[{l:'Continuer l\'épreuve',ic:'▲',go:()=>{closeUI();mode='epreuve'}},{l:'Abandonner',ic:'◆',go:()=>{if(E&&E.fin)E.fin();E=null;$('jeu').hidden=true;toMonde()}}]});$('jeu').hidden=!keep.monde?false:false}
@@ -527,7 +516,7 @@ function hud(){const Z=curZ;if(!Z)return;const lv=Math.round(Z.lvT),key=Z.id+lv+
   $('h-sur').textContent=I.sur;$('h-nom').textContent=I.nom;$('h-pm').textContent=I.pm;$('h-pp').textContent=I.pp;$('h-niv').textContent=sgn(lv)||'0';
   $('h-pal').textContent=palTxt(Z,lv);$('h-mai').innerHTML=S.own[Z.id]?'<b>◆ Zone à vous</b>':typeof maitreRival==='function'&&maitreRival(Z.id)?maitreRival(Z.id):S.emp[Z.id]?'Zone sauvage · <b>votre empreinte</b>':'Zone sauvage';if(typeof ficheHorde==='function')ficheHorde(Z);if(typeof ficheSiege==='function')ficheSiege(Z);
   [...pips.children].forEach((s,i)=>{const v=i-7;s.className='pip'+(v===0?' z':'')+(v<0&&lv<=v?' on m':'')+(v>0&&lv>=v?' on p':'')+(v===lv?' cur':'');s.style.color=v<0?'var(--moins)':v>0?'var(--plus)':'var(--laiton)'})}
-function etatHud(){$('h-vies').innerHTML=[0,1,2].map(i=>`<span class="vie${i<S.hurt?' on':''}"></span>`).join('');$('h-deck').textContent=S.deck.length;$('h-mana').textContent=resTot();$('h-sec').textContent=secrets.filter(s=>s.found).length;if(typeof bandeau==='function')bandeau()}
+function etatHud(){$('h-vies').innerHTML=[0,1,2].map(i=>`<span class="vie${i<S.hurt?' on':''}"></span>`).join('');$('h-sec').textContent=secrets.filter(s=>s.found).length;if(typeof bandeau==='function')bandeau()}
 let invKey='';
 function invite(){let h='',cls='';const el=$('invite');
   if(mode==='monde'&&curZ){const a=curZ.alt,d=Math.hypot(a.x-P.x,a.z-P.z),r=restLeft(curZ);
@@ -622,7 +611,6 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
       if(!rebuilt&&(Z.acc>=.45||Math.abs(Z.lvT-Z.lv)<=Z.acc*rate+1e-4)){const d=Z.lvT-Z.lv,s=Math.sign(d)*Math.min(Math.abs(d),Z.acc*rate);Z.lv+=s;Z.acc=0;
         if(Math.abs(Z.lvT-Z.lv)<1e-4)Z.lv=Z.lvT;rebuild(Z);Z.update(Z.lv);placeAlt(Z);rebuilt=true;CULL.dirty=true}}else Z.acc=0;Z.tick(T,dt)}
   for(const Z of ZN){const a=Z.alt,r=restLeft(Z)>0;a.st.rotation.z=T*.4;a.gem.rotation.y=T*1.2;a.gem.material=r?altRest:altGlow;a.li.intensity=r?.25:1.1+.3*Math.sin(T*2.2+Z.i)}
-  if(CB)cbTick(dt);verifierRencontre();
   if(mode==='mue'&&mue){stepMue(dt);if(mue)camMue(dt);else camFollow(dt)}
   else{if(mode==='epreuve'&&E){E.t+=dt;E.step(dt,T);if(E&&!E.monde)E.draw(T)}else if(mode==='monde')move(dt);else if(!started){P.yaw+=dt*.05;P.y=stand(P.x,P.z,1e3).g}else move(0);
     if(!(mode==='epreuve'&&E&&!E.monde))camFollow(dt)}
@@ -633,23 +621,22 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
   if(AX&&curZ===DON&&DON.lv<=-4&&P.walked-stepAcc>2.4){stepAcc=P.walked;perc(AX.currentTime,'t',1.2)}
   let hi=0;for(const q of secrets){const ok=!q.found&&q.cond(q.Z.lv);q.m.visible=ok;if(!ok)continue;const p=q.pos();q.m.position.set(p[0],p[1]+Math.sin(T*2+p[0])*.18,p[2]);q.m.rotation.y=T*1.3;
     secHalo.P[hi*3]=p[0];secHalo.P[hi*3+1]=p[1];secHalo.P[hi*3+2]=p[2];const b=.5+.2*Math.sin(T*3);secHalo.C[hi*3]=2.2*b;secHalo.C[hi*3+1]=1.5*b;secHalo.C[hi*3+2]=.5*b;hi++;
-    if(started&&mode==='monde'&&Math.hypot(p[0]-P.x,p[1]-P.y-1,p[2]-P.z)<2.6){q.found=true;{const k=q.k,av=S.deck.indexOf(k)>=0,cn=typeof carteDeSecret==='function'?carteDeSecret(q):'',ap=S.deck.indexOf(k)>=0;toast('Secret · '+q.Z.info.nom,q.titre,q.texte+(!cn?'':!av&&ap?` Carte utilitaire gagnée : « ${cn} ».`:av?` Sa carte « ${cn} » est déjà dans votre paquet.`:` Votre paquet est plein : la carte « ${cn} » attend au Comptoir des Citadelles.`))}etatHud();save();if(AX&&soundOn){const t=AX.currentTime;[0,4,7,12].forEach((s,i)=>note(t+i*.09,523*Math.pow(2,s/12),SIN,.9,.1))}}}
+    if(started&&mode==='monde'&&Math.hypot(p[0]-P.x,p[1]-P.y-1,p[2]-P.z)<2.6){q.found=true;toast('Secret · '+q.Z.info.nom,q.titre,q.texte);etatHud();save();if(AX&&soundOn){const t=AX.currentTime;[0,4,7,12].forEach((s,i)=>note(t+i*.09,523*Math.pow(2,s/12),SIN,.9,.1))}}}
   for(let i=hi;i<32;i++)secHalo.P[i*3+1]=-999;secHalo.up();
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('vu')}
   if(typeof majPoussiere==='function')majPoussiere(dt,T);
-  if(frame%6===0&&!CB)drawMini(T);   /* 2.42.4 : la minicarte est cachée pendant un combat */
+  if(frame%6===0)drawMini(T);
   if(frame%120===0&&started){S.pos=[P.x,P.z,P.yaw];save()}
   /* qualité automatique : si l'image tombe sous 22 images/s pendant 5 s, on baisse la résolution */
-  if(autoQ&&T>3){fpsT+=dt;fpsN++;if(fpsT>5){const fps=fpsN/fpsT;fpsT=0;fpsN=0;if(CB){fpsT=0;fpsN=0}else if(fps<(QI>=2?27:22)&&QI>0){QI--;try{localStorage.setItem(XB_Q?'mz-xbox-q':'mz-tv-q2',QI)}catch(_){}resize()}else autoQ=false}}
-  if(!CB){cullScene();draw(T)}
-  if(SOL_LEGER){const v=CB?'hidden':'';if(canvas.style.visibility!==v){canvas.style.visibility=v;document.documentElement.classList.toggle('en-combat',!!CB)}}}   /* 2.42.3 : sur Xbox, le canevas 3D sort de l'affichage pendant un combat (écran opaque) : une couche plein écran de moins */   /* pendant un combat, l'écran est opaque : on ne dessine plus la 3D (plus léger pour la télé) */
+  if(autoQ&&T>3){fpsT+=dt;fpsN++;if(fpsT>5){const fps=fpsN/fpsT;fpsT=0;fpsN=0;if(fps<(QI>=2?27:22)&&QI>0){QI--;try{localStorage.setItem(XB_Q?'mz-xbox-q':'mz-tv-q2',QI)}catch(_){}resize()}else autoQ=false}}
+  cullScene();draw(T)}
 addEventListener('resize',resize);
 resize();etatHud();tp(hasSave&&S.pos?(zoneAt(S.pos[0],S.pos[1])||CIT).id:'CIT');if(hasSave&&S.pos){P.x=S.pos[0];P.z=S.pos[1];P.yaw=S.pos[2];P.y=stand(P.x,P.z,1e3).g+.1}
 plusTables();if(typeof recoAssemblees==='function')recoAssemblees();titre();requestAnimationFrame(loop);
 /* 2.15 : au réveil d'un voyage entre régions, on reprend directement la partie (ou on en commence une neuve) */
 (()=>{let a=null;try{a=localStorage.getItem('mz-apres');localStorage.removeItem('mz-apres')}catch(_){}
   if(a==='neuf')startGame(true);else if(a==='jeu'&&hasSave)startGame(false)})();
-window.MZ={pause(){save();if(AX)AX.suspend()},P,ZN,S,tp,secrets,act,held,style(on){STYLE_ON=on},border:styleBorder,win:()=>E&&endEpreuve(true),lose:()=>E&&endEpreuve(false),get mode(){return mode},get E(){return E},get CB(){return CB},combat(id,k){startCombat(ZB[id],k||'renc')},start(){startGame(true)},set(id,lv){const Z=ZB[id];Z.lvT=Z.lv=lv;S.lv[id]=lv;rebuild(Z);terrainAll();Z.update(lv);placeAlt(Z);CULL.dirty=true},A};
+window.MZ={pause(){save();if(AX)AX.suspend()},P,ZN,S,tp,secrets,act,held,style(on){STYLE_ON=on},border:styleBorder,win:()=>E&&endEpreuve(true),lose:()=>E&&endEpreuve(false),get mode(){return mode},get E(){return E},start(){startGame(true)},set(id,lv){const Z=ZB[id];Z.lvT=Z.lv=lv;S.lv[id]=lv;rebuild(Z);terrainAll();Z.update(lv);placeAlt(Z);CULL.dirty=true},A};
 Object.assign(window.MZ,{rival:s=>typeof rivalAgit==='function'?rivalAgit(true,s):null,rivalArrive:g=>typeof rivalArrive==='function'?rivalArrive(g):null});
 if(typeof domaines==='function')Object.assign(window.MZ,{domaines,verrouillee,defenseMonde,statutZone,prendre:domPrendre,cycle:()=>cycle()});
 if(typeof hordeTest==='function')Object.assign(window.MZ,{horde:hordeTest,hordeArrive,poleEnvahisseur,hordeDefense:defenseHorde});

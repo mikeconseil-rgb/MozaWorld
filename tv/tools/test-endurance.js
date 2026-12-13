@@ -1,5 +1,5 @@
 /* Test d'endurance (21 nov., fil « Corriger les plantages fréquents du jeu ») : une longue session qui traverse beaucoup de zones,
-   change des niveaux, ouvre et ferme des combats, et voyage entre régions. On relève la mémoire JavaScript, les objets de la carte
+   change des niveaux (12 déc. 2026 : plus de combat), et voyage entre régions. On relève la mémoire JavaScript, les objets de la carte
    graphique (géométries, textures), le nombre d'objets de la scène et les nœuds du DOM : rien ne doit grossir sans fin.
    Usage : node tv/tools/test-endurance.js [tours=120] [voyages=3]   (depuis la racine du dépôt, après « sh tv/build.sh ») */
 const path=require('path'),fs=require('fs');const {chromium}=require('playwright');
@@ -32,13 +32,12 @@ const etapes=[];let echec=null;const ok=(n,c,d)=>{etapes.push((c?'OK    ':'ÉCHE
     const b0=await mesure();ligne('région '+v+' chauffée',b0);base.push(b0);
     for(let t=0;t<TOURS;t++){
       await p.evaluate(t=>{const ids=MZ.ZN.filter(Z=>SPOTS[Z.id]).map(Z=>Z.id),id=ids[(t*7919)%ids.length];
-        try{if(MZ.CB)fermerCombat();if(typeof toMonde==='function'&&MZ.mode!=='monde')toMonde()}catch(_){}
+        try{if(typeof toMonde==='function'&&MZ.mode!=='monde')toMonde()}catch(_){}
         MZ.tp(id);
         if(t%3===0){const lv=((t*13)%15)-7;try{MZ.set(id,lv)}catch(e){console.error(e)}}
-        if(t%5===0){try{MZ.combat(id,'renc')}catch(e){}}
         if(t%11===0&&MZ.cycle)try{MZ.cycle()}catch(_){}},t);
       await p.waitForTimeout(t%5===0?700:350);
-      if(t%5===0)await p.evaluate(()=>{try{if(MZ.CB)finCombat(Math.random()<.5)}catch(_){};try{closeUI&&closeUI()}catch(_){};try{if(typeof toMonde==='function')toMonde()}catch(_){}});
+      if(t%5===0)await p.evaluate(()=>{try{closeUI&&closeUI()}catch(_){};try{if(typeof toMonde==='function')toMonde()}catch(_){}});
       if((t+1)%Math.max(1,Math.floor(TOURS/4))===0){const x=await mesure();ligne('région '+v+' tour '+(t+1),x);serie.push(x)}}
     if(v<VOY){const c=await p.evaluate(v=>{const L=ZW.filter(Z=>Z.d&&Z.d.pret!==false&&Math.hypot(Z.c[0],Z.c[1])>2500);const Z=L[(v*37+11)%L.length];return Z&&Z.c},v);
       if(!c)break;const charge=p.waitForEvent('load',{timeout:90000}).then(()=>true,()=>false);

@@ -8,7 +8,7 @@
    - moitié droite : glisser le doigt tourne la caméra ;
    - sceaux de cire à droite : A agir, B menu / retour, X marche auto / fin du tour, Y paquet / manœuvre, + carte du monde,
      zoom de la minicarte, courir (tenir) ;
-   - toucher directement : un choix de menu (le valide), une carte en combat (1er toucher = la choisir, 2e = la jouer),
+   - toucher directement : un choix de menu (le valide), 
      un ennemi quand on vise (le frappe).
    Style « Carnet sombre » : cire rouge, encre, papier ; aucune image, aucun filtre (poids léger, comme pour la Xbox). */
 (function(){
@@ -27,13 +27,7 @@ body.tactile #voyage:not(.on){pointer-events:none}
 /* l'aide clavier / manette du coin est remplacée par les sceaux */
 body.tactile .hud.aide{display:none!important}
 /* téléphone en paysage (~915 × 412) : l'unité de taille grossit pour que le texte reste lisible */
-@media (max-height:600px){body.tactile{--u:min(1.25vw,2.5vh)}
-  /* combat : cartes un peu plus petites, et une marge à droite pour les sceaux */
-  body.tactile.tact-combat{--u:min(1vw,2.05vh)}body.tactile.tact-combat #combat{padding-right:calc(90px + 2vw)!important}
-  /* 2.47.1 : la main dépassait le bas de l'écran d'environ 45 px (915 × 412). La ligne d'aide (◀ ▶, A, X…) est retirée :
-     les sceaux et le toucher la remplacent ; la main est tenue dans l'écran. */
-  body.tactile.tact-combat #cb-aide{display:none!important}
-  body.tactile.tact-combat #combat{grid-template-rows:auto auto minmax(0,1fr) 0 auto!important;row-gap:calc(var(--u)*.3)!important;padding-bottom:calc(var(--u)*.4)!important}}
+@media (max-height:600px){body.tactile{--u:min(1.25vw,2.5vh)}}
 #tact{position:fixed;inset:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);z-index:60;pointer-events:none;font-family:"Caveat","Segoe Script",cursive}
 #tact .sceau{position:absolute;pointer-events:auto;width:calc(var(--t)*1);height:calc(var(--t)*1);border-radius:50%;display:flex;align-items:center;justify-content:center;
   --t:clamp(42px,11vh,58px);
@@ -84,11 +78,9 @@ function montrer(id,l){const d=lab[id];if(!d)return;if(l==null){d.hidden=true;re
 function libelles(){if(!actif)return;
   const m=typeof mode!=='undefined'?mode:'',C=typeof CB!=='undefined'?CB:null,libre=m==='epreuve'&&typeof E!=='undefined'&&E&&E.monde;
   const L={a:'OK',b:'Retour',x:null,y:null,select:null,lb:null,rb:null,rt:null};
-  if(m==='combat'&&C){const vise=C.sel||C.pl||C.man;Object.assign(L,{a:C.sel?'Frapper':'Jouer',b:vise?'Annuler':'Pause'})}   /* « Fin du tour » et « Manœuvre » se touchent directement dans la main */
-  else if(m==='monde')Object.assign(L,{a:'Agir',b:'Menu',x:P.auto?'Arrêt':'Auto',y:'Paquet',select:'Carte',lb:'Zoom',rt:'Courir'});
+  if(m==='monde')Object.assign(L,{a:'Agir',b:'Menu',x:P.auto?'Arrêt':'Auto',select:'Carte',lb:'Zoom',rt:'Courir'});
   else if(m==='carte')Object.assign(L,{b:'Fermer',x:'Couleurs',y:'Centrer',lb:'Loin',rb:'Près'});
   else if(libre)Object.assign(L,{a:'Agir',b:'Pause',rt:'Courir'});
-  document.body.classList.toggle('tact-combat',m==='combat');
   for(const k in L)montrer(k,L[k])}
 
 /* ---------- Toucher ---------- */
@@ -99,7 +91,7 @@ function idDe(s){for(const k in lab)if(lab[k]===s)return k;return null}
 function appuyer(id,d){
   if(id==='rt'){PAD.rt=d?1:0;PAD.b.rt=d;return}
   MZpad.btn(id,d)}
-function estInteractif(t){return t&&t.closest&&t.closest('.choix .opt, #cb-main .cc, #combat .unite, #combat [class*="u-"], #combat .foe, #loupe, #tac g.tt, #tac .u')}
+function estInteractif(t){return t&&t.closest&&t.closest('.choix .opt, #loupe')}
 function bas(e){if(e.pointerType==='mouse'&&!FORCE)return;
   if(!actif){if((e.pointerType!=='touch'||manetteBranchee())&&!FORCE)return;monter()}
   const s=sceauSous(e.target);
@@ -124,14 +116,7 @@ function toucher(t){if(!t||!t.closest)return;
   /* choix de menu : le toucher le valide */
   const o=t.closest('.choix .opt');
   if(o&&typeof UI!=='undefined'&&UI){const box=o.parentNode,i=[...box.children].indexOf(o);
-    if(box.id===UI.host+'-choix'&&UI.opts[i]&&!UI.opts[i].off){UI.f=i;uiDraw();act('ok',false)}return}
-  const C=typeof CB!=='undefined'?CB:null;if(!C||C.busy)return;
-  /* ennemi visé : le toucher frappe */
-  if(C.sel){const v=vivants(C.foes),j=v.findIndex(u=>u.el&&u.el.contains(t));if(j>=0){C.ti=j;majUnites();cbInput('ok',false)}return}
-  /* carte de la main : 1er toucher = la choisir, 2e = la jouer */
-  const c=t.closest('#cb-main .cc');
-  if(c&&!C.pl&&!C.man){const i=[...c.parentNode.children].indexOf(c);if(i<0)return;
-    if(i===C.f)cbInput('ok',false);else{C.f=i;tick();dessinerMain()}}}
+    if(box.id===UI.host+'-choix'&&UI.opts[i]&&!UI.opts[i].off){UI.f=i;uiDraw();act('ok',false)}return}}
 
 addEventListener('pointerdown',bas,{capture:true,passive:false});
 addEventListener('pointermove',bouge,{capture:true,passive:false});

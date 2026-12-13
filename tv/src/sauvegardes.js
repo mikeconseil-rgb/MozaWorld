@@ -4,7 +4,7 @@ const NSAUV=20,cleSauv=i=>'mz-sauv-'+i;
 const lireSauv=i=>{try{return JSON.parse(localStorage.getItem(cleSauv(i))||'null')}catch(_){return null}};
 const dateSauv=t=>{try{return new Date(t).toLocaleString('fr-CA',{dateStyle:'short',timeStyle:'short'})}catch(_){return''}};
 function resumeSauv(){const own=ZN.filter(Z=>S.own[Z.id]).length,niv=ZN.reduce((a,Z)=>a+Math.abs(S.lv[Z.id]||0),0);
-  const z=zoneAt(P.x,P.z);return`${own} zone(s) · niveaux ${niv} · ${S.deck.length} cartes${z?' · '+z.info.nom.split(',')[0]:''}`}
+  const z=zoneAt(P.x,P.z);return`${own} zone(s) · niveaux ${niv}${z?' · '+z.info.nom.split(',')[0]:''}`}
 function listeSauv(mode_,f){const o=[];for(let i=1;i<=NSAUV;i++){const s=lireSauv(i);
     o.push({l:`Emplacement ${i}`+(s?` · ${dateSauv(s.t)}`:''),ic:s?'▣':'□',d:s?s.r:'vide',off:mode_==='charger'&&!s,go:()=>mode_==='charger'?chargerSauv(i):ecrireSauv(i,!!s)})}
   o.push({l:'Retour',ic:'◆',go:openMenu});return o}
