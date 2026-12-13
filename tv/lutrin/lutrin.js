@@ -105,8 +105,14 @@ function tirerFleurs(){const F=facFleurs(),nb=F.length;let moi=F.indexOf(S.choix
 function placerFleurs(perm){if(Array.isArray(perm))T.forEach(t=>{if(t.roy!==undefined&&perm[t.roy]!==undefined)t.roy=perm[t.roy]});
   /* 13 déc. (utilisateur, carte « Ma Citadelle de départ = Berestograd ») : la première Citadelle de votre fleur prend le nom, l'histoire
      et les pôles de Berestograd (Mémoire + Glace, Oubli − Feu), et ouvre son livre dont vous êtes le héros (tv/livre.html). */
-  const c=T.find(t=>t.roy===0&&t.info[1]==='CIT'&&!t.mort);if(c&&ZI.CIT){c.info=ZI.CIT.slice();c.info[5]='Mémoire';c.info[6]='Oubli';c.choix=['Glace','Feu'];c.poles=['Mémoire','Oubli'];c.livre='CIT'}}
-/* 13 déc. (utilisateur : « la citadelle donne le nom du choix de départ ») : un royaume porte le nom de sa Citadelle de départ. */
+  const c=T.find(t=>t.roy===0&&t.info[1]==='CIT'&&!t.mort),id=citDepart(S.choixFac),z=ZI[id];if(!c||!z)return;
+  if(id==='CIT'){c.info=ZI.CIT.slice();c.info[5]='Mémoire';c.info[6]='Oubli';c.choix=['Glace','Feu'];c.poles=['Mémoire','Oubli'];c.livre='CIT';return}
+  c.info=z.slice();c.choix=[z[3],FAC[z[4]]&&z[4]!==z[3]?z[4]:ROUE[(ROUE.indexOf(z[3])+3)%6]];c.poles=[z[5]||'',z[6]||''];delete c.livre}
+/* 13 déc. (utilisateur, carte « Nom au menu de départ ») : chaque faction a sa Citadelle de départ, nommée au menu ; Glace garde
+   Berestograd et son livre, les autres prennent la première Citadelle de leur faction dans les fiches des zones. */
+function citDepart(k){if(k==='Glace'&&ZI.CIT)return 'CIT';for(const id in ZI)if(ZI[id][1]==='CIT'&&ZI[id][3]===k&&id!=='CIT')return id;return 'CIT'}
+const nomCourt=id=>((ZI[id]||[''])[0]).split(',')[0];
+/* nom de la Citadelle de départ d'un royaume (le 13 déc., « 3... Non » : ne plus l'écrire dans la barre ni la fiche) */
 /* … et une vague de lumière part de votre Citadelle et traverse votre fleur, tuile après tuile. */
 function eveilFleur(){const c=T.find(t=>t.roy===0&&t.info[1]==='CIT'&&!t.mort);if(!c)return;son('eveil');
   const col=S.joueurs[0]?FAC[S.joueurs[0].k].col:'#ffd76a',F=T.filter(t=>S.own[t.i]===0).map(t=>[t,Math.hypot(t.c[0]-c.c[0],t.c[1]-c.c[1])]).sort((a,b)=>a[1]-b[1]),dm=F.length?F[F.length-1][1]||1:1;
@@ -262,7 +268,7 @@ function oublier(){try{localStorage.removeItem('lutrin-partie')}catch(e){}}
 function reprendre(){let P=null;try{P=JSON.parse(lire('lutrin-partie')||'null')}catch(e){}
   if(!P||!P.monde||!Array.isArray(P.own)||!Array.isArray(P.joueurs))return false;
   voile.innerHTML='<div class="carton"><h1>…</h1><p>Le maître verrier remet la rosace en place.</p></div>';voile.classList.remove('cache');
-  chargerMonde(P.monde,()=>{preparer();placerFleurs(P.perm);S.perm=P.perm;if(T.length!==P.own.length){oublier();menu();return}
+  chargerMonde(P.monde,()=>{preparer();S.choixFac=P.choixFac||S.choixFac;placerFleurs(P.perm);S.perm=P.perm;if(T.length!==P.own.length){oublier();menu();return}
     Object.assign(S,{monde:P.monde,own:P.own,niv:Array.isArray(P.niv)&&P.niv.length===T.length?P.niv:T.map(tirerNiv),joueurs:P.joueurs,tour:P.tour||0,tourNum:P.tourNum||1,duree:P.duree,sel:P.sel>=0?P.sel:-1,choixFac:P.choixFac||S.choixFac,nbRivaux:P.nbRivaux||S.nbRivaux,rosace:P.rosace||S.rosace,liens:P.liens,betes:P.betes||[],stock:P.stock||{},fini:false});
     if(!Array.isArray(S.liens)||S.liens.length!==S.joueurs.length)initBetes();idBete=S.betes.reduce((m,b)=>Math.max(m,b.id||0),0);S.mode=null;
     dessiner();taille();voile.classList.add('cache');
@@ -611,7 +617,7 @@ function majBarre(){
   const tour=document.getElementById('tour'),sc=document.getElementById('scores');
   if(!S.joueurs.length){tour.innerHTML='';sc.innerHTML='';return}
   const j=S.joueurs[S.tour],dur=S.duree?` · tour ${Math.min(S.tourNum,S.duree)}/${S.duree}`:` · tour ${S.tourNum}`;
-  tour.innerHTML=S.fini?'<span>Partie finie</span>':`<span class="pastille" style="--c:${FAC[j.k].col}"></span><span>${j.ia?'<b>'+FAC[j.k].nom+'</b> · '+nomRoyaume(S.tour)+' <span class="pense">choisit…</span>':'<b>À vous</b> · '+nomRoyaume(0)+dur+(commande(S.tour)?'':' · <span class="rappel">montez votre Citadelle</span>')}</span>`;
+  tour.innerHTML=S.fini?'<span>Partie finie</span>':`<span class="pastille" style="--c:${FAC[j.k].col}"></span><span>${j.ia?'<b>'+FAC[j.k].nom+'</b> <span class="pense">choisit…</span>':'<b>À vous</b>'+dur+(commande(S.tour)?'':' · <span class="rappel">montez votre Citadelle</span>')}</span>`;
   sc.innerHTML=S.joueurs.map((p,n)=>`<span class="score${n===S.tour&&!S.fini?' actif':''}" style="--c:${FAC[p.k].col}" title="${FAC[p.k].nom}">${sigleSVG(p.k)}${compte(n)}</span>`).join('')}
 function majFiche(){
   const f=document.getElementById('fiche');const j=S.joueurs[S.tour],monTour=!S.fini&&j&&!j.ia;let h='';
@@ -623,7 +629,7 @@ function majFiche(){
     const etat=t.mort?`${sigleSVG('Ombre')}L'Ombre, le monde sauvage : personne ne la prend`
       :o<0?(n?`${sigleSVG(fz)}${FAC[fz].nom}${niv}${pz?' ('+pz+')':''} · à l'envers : ${sigleSVG(n>0?cb:ca)}${FAC[n>0?cb:ca].nom} · libre`
         :`Neutre · + ${sigleSVG(ca)}${FAC[ca].nom}${t.poles[0]?' ('+t.poles[0]+')':''} · − ${sigleSVG(cb)}${FAC[cb].nom}${t.poles[1]?' ('+t.poles[1]+')':''}`)
-      :`${fz==='Neutre'?`Neutre · + ${sigleSVG(ca)}${FAC[ca].nom} · − ${sigleSVG(cb)}${FAC[cb].nom}`:sigleSVG(fz)+FAC[fz].nom+niv+' · à l\'envers : '+sigleSVG(n>0?cb:ca)+FAC[n>0?cb:ca].nom} · royaume : ${o===0?nomRoyaume(0)+', à vous':sigleSVG(roy)+FAC[roy].nom+' · '+nomRoyaume(o)}${estDepart(T[S.sel],o)?'':' · tuile ajoutée'}`;
+      :`${fz==='Neutre'?`Neutre · + ${sigleSVG(ca)}${FAC[ca].nom} · − ${sigleSVG(cb)}${FAC[cb].nom}`:sigleSVG(fz)+FAC[fz].nom+niv+' · à l\'envers : '+sigleSVG(n>0?cb:ca)+FAC[n>0?cb:ca].nom} · royaume : ${o===0?'à vous':sigleSVG(roy)+FAC[roy].nom}${estDepart(T[S.sel],o)?'':' · tuile ajoutée'}`;
     const ici=S.sel===S.ici?' · <span class="ici-txt">'+(S.iciVrai?'vous étiez ici':'vous êtes ici')+'</span>':'';
     h=`<div class="nom">${t.mort?'Zone d\'ombre (l\'Ombre)':inf[0]}</div><div class="quoi">${TYPES[inf[1]]||''}${inf[2]&&!t.mort?' · '+inf[2]:''}</div><div class="etat">${etat}${ici}</div>`}
   // règle 3 : ce que la tuile visée fait dans la chaîne des bêtes
@@ -1172,14 +1178,14 @@ function menu(){S.fini=true;voile.classList.remove('fin');
   const choix=(cle,val,lab,act)=>`<button class="btn${act?' choisi':''}" data-${cle}="${val}">${lab}</button>`;
   voile.innerHTML=`<div class="carton"><h1>Le lutrin</h1><p>Chaque faction part de sa fleur. À tour de rôle, vos Antres font naître des bêtes, vos Donjons les arment et les envoient prendre une tuile qui touche votre royaume. Tracez vos liens de soutien en mode Soutiens. À la fin, la plus grande mosaïque gagne.</p>
   <h2>La rosace</h2><div class="rangee large">${ROSACES.map(r=>choix('r',r[0],r[1],r[0]===S.rosace)).join('')}</div>
-  <h2>Votre faction</h2><div class="medaillons">${ROUE.map(k=>`<button class="medaillon${k===S.choixFac?' choisi':''}" data-f="${k}" style="--c:${FAC[k].col}">${sigleSVG(k,'sigle grand')}<b>${FAC[k].nom}</b><small>${FAC[k].dev}</small></button>`).join('')}</div>
+  <h2>Votre faction</h2><div class="medaillons">${ROUE.map(k=>`<button class="medaillon${k===S.choixFac?' choisi':''}" data-f="${k}" style="--c:${FAC[k].col}">${sigleSVG(k,'sigle grand')}<b>${FAC[k].nom}</b><i class="cit-dep">Citadelle : ${nomCourt(citDepart(k))}</i><small>${FAC[k].dev}</small></button>`).join('')}</div>
   <div class="deux"><div><h2>Rivales</h2><div class="rangee">${[1,2,3,4].map(n=>choix('n',n,n,n===S.nbRivaux)).join('')}</div></div>
   <div><h2>Durée</h2><div class="rangee">${[[10,'10 tours'],[20,'20'],[0,'Sans fin']].map(d=>choix('d',d[0],d[1],d[0]===S.duree)).join('')}</div></div></div>
   <button class="btn principal" id="b-go"><span class="tch">A</span>Commencer</button>
   <div class="aide">Pincez pour zoomer, glissez pour vous déplacer. Touchez une tuile pour la viser, touchez-la encore pour la prendre.</div></div>`;
   voile.classList.remove('cache');
   const groupe=(sel,f)=>voile.querySelectorAll(sel).forEach(b=>b.onclick=()=>{audio();f(b);voile.querySelectorAll(sel).forEach(x=>x.classList.toggle('choisi',x===b));son('tic')});
-  groupe('[data-f]',b=>S.choixFac=b.dataset.f);groupe('[data-n]',b=>S.nbRivaux=+b.dataset.n);groupe('[data-d]',b=>S.duree=+b.dataset.d);groupe('[data-r]',b=>S.rosace=b.dataset.r);
+  groupe('[data-f]',b=>{S.choixFac=b.dataset.f;audio();son('prise',ROUE.indexOf(S.choixFac))});/* touche du 13 déc. : chaque faction sonne sa note quand on la choisit */groupe('[data-n]',b=>S.nbRivaux=+b.dataset.n);groupe('[data-d]',b=>S.duree=+b.dataset.d);groupe('[data-r]',b=>S.rosace=b.dataset.r);
   voile.querySelector('#b-go').onclick=()=>{audio();commencer()};
   focusMenu(voile.querySelector('#b-go'))}
 function commencer(){const id=choisirMondeId();if(!id){alerte('Aucun monde dans la banque.');return}

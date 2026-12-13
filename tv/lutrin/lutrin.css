@@ -137,6 +137,7 @@ body.manette .btn .tch{display:inline-block}
   box-shadow:0 0 14px var(--c)}
 .medaillon b{display:block;font-family:var(--titre);font-weight:600;font-size:17px;line-height:1.1;color:#fff3d8}
 .medaillon small{display:block;font-size:13px;color:var(--encre-douce)}
+.medaillon .cit-dep{display:block;font-style:normal;font-size:13px;color:var(--c);margin:2px 0;text-shadow:0 0 6px color-mix(in srgb,var(--c) 40%,transparent)}
 .medaillon.choisi{border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);box-shadow:0 0 0 2px var(--c),0 0 20px color-mix(in srgb,var(--c) 50%,transparent)}
 .rangee{display:flex;justify-content:center;gap:8px}
 .rangee .btn{min-width:52px}
@@ -156,7 +157,7 @@ body.manette .btn .tch{display:inline-block}
 @media (orientation:landscape) and (max-height:500px){
   .carton{padding:8px 14px 10px;width:min(760px,100%)}.carton h1{font-size:26px}.carton p{display:none}.carton .aide{display:none}
   .carton h2{margin:6px 0 6px;font-size:18px}.medaillons{grid-template-columns:repeat(6,1fr);gap:6px}
-  .medaillon{min-height:0;padding:6px 4px}.medaillon b{font-size:14px}.rangee .btn{min-height:44px}.medaillon .gemme{width:30px;height:30px}.medaillon small{display:none}
+  .medaillon{min-height:0;padding:6px 4px}.medaillon b{font-size:14px}.rangee .btn{min-height:44px}.medaillon .gemme{width:30px;height:30px}.medaillon small{display:none}.medaillon .cit-dep{font-size:11px}
   .carton .btn.principal{margin-top:10px}
 }
 
@@ -455,3 +456,7 @@ svg.loin ~ #calque .envers{display:none}
 .pf{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;border:1px solid #140a04;vertical-align:-1px}
 /* 13 déc. : Donjon en attente de bêtes, pastille grise à trois points */
 .don-attente{fill:#cfd6da;stroke:#140a04;fill-rule:evenodd;pointer-events:none}
+
+/* 13 déc. : le nom de la Citadelle de la faction choisie s'allume d'un reflet qui passe */
+.medaillon.choisi .cit-dep{background:linear-gradient(100deg,var(--c) 30%,#fff8e0 50%,var(--c) 70%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cit-reflet 2.4s ease-in-out infinite}
+@keyframes cit-reflet{from{background-position:100% 0}to{background-position:-150% 0}}
