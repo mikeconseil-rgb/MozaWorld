@@ -337,11 +337,11 @@ const tuileSous=(x,y)=>{const m=ecranVersMonde(x,y),u=cam.w/pxW,n=S.joueurs.leng
   const c=document.elementsFromPoint(x,y).find(q=>q.dataset&&q.dataset.i!==undefined);if(c)return +c.dataset.i;
   bd=1e9;for(const t of T){if(t.mort)continue;const d=Math.hypot(m[0]-t.c[0],m[1]-t.c[1])-t.r;if(d<bd){bd=d;best=t.i}}
   return bd<18*u?best:-1};
-const vibre=ms=>{if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};let tLong=0,dTap={t:0,x:0,y:0};
+const poseOk=()=>{vibre(18);son('pose')};const vibre=ms=>{if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};let tLong=0,dTap={t:0,x:0,y:0};
 const LIANT=i=>i>=0&&S.joueurs.length&&S.own[i]===humain()&&['RES','ANT','DON'].includes(T[i].info[1]);
 function lacher(e){const d=doigts.get(e.pointerId);if(!d)return;doigts.delete(e.pointerId);clearTimeout(tLong);
   if(geste&&geste.lien!=null&&geste.bouge){const i=tuileSous(e.clientX,e.clientY),n=humain();S.lienDe=null;S.choix1=false;if(geste.tempo)S.mode=null;
-    if(i>=0&&i!==geste.lien){if(poserLien(geste.lien,i,n))vibre(18);else son('tic');viser(i,true)}majLiensSoutien();majCurseur();majFiche();geste=null;doigts.clear();return}
+    if(i>=0&&i!==geste.lien){if(poserLien(geste.lien,i,n))poseOk();else son('tic');viser(i,true)}majLiensSoutien();majCurseur();majFiche();geste=null;doigts.clear();return}
   if(geste&&geste.type==='tap'&&!geste.bouge&&performance.now()-geste.t0<500){
     elan.vx=elan.vy=0;const maint=performance.now(),dbl=maint-dTap.t<320&&Math.hypot(e.clientX-dTap.x,e.clientY-dTap.y)<34;dTap={t:dbl?0:maint,x:e.clientX,y:e.clientY};
     // deux touchers rapides au même endroit : on se rapproche de ce point
@@ -672,13 +672,17 @@ function faireAction(id){const i=S.sel;if(i<0)return;const t=T[i],j=S.joueurs[S.
 function actionB(){if(S.mode){finChoix();return}if(S.sel>=0){const A=actionsDe(S.sel);if(A.length)faireAction(A[0].id)}}
 
 /* ---------- jeu ---------- */
-function viser(i,doux){if(i===S.sel)return;S.sel=i;majCurseur();majLiensSoutien();majFiche();if(!doux)son('tic')}
+function viser(i,doux){if(i===S.sel)return;S.sel=i;majCurseur();majLiensSoutien();majFiche();if(!doux)son('tic');eclat(i)}
+// un éclat de lumière passe sur la tuile qu'on vient de choisir
+function eclat(i){const t=T[i];if(!t||!G.etin||loin)return;const e=el('polygon',{points:pts(t.p),class:'eclat'},G.etin);
+  e.animate([{opacity:.5},{opacity:0}],{duration:420,easing:'ease-out'}).onfinish=()=>e.remove()}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button')){audio();son('clic')}},true);
 function toucher(i,x,y){if(S.fini)return;const j=S.joueurs[S.tour],t=T[i];
   // vue de loin : un toucher rapproche d'abord la tuile, pour bien la voir
   if(cam.w/pxW>9&&!S.mode){viser(i);viserCam(t.c[0],t.c[1],Math.min(cam.w,3200));return}
   if(S.mode==='sources'&&j&&!j.ia){const n=humain(),v=S.vers;
-    if(i!==v&&S.own[i]===n&&lienOk(i,v,n)&&relie(i,v,n)){S.liens[n][i]=v;sauver();vibre(18);finChoix();S.sel=-1;viser(i,true)}
-    else if(i===v)finChoix();else{son('tic');S.refus='Pas possible depuis cette tuile.';majFiche();S.refus=''}return}
+    if(i!==v&&S.own[i]===n&&lienOk(i,v,n)&&relie(i,v,n)){S.liens[n][i]=v;sauver();poseOk();finChoix();S.sel=-1;viser(i,true)}
+    else if(i===v)finChoix();else{son('refus');S.refus='Pas possible depuis cette tuile.';majFiche();S.refus=''}return}
   if(S.mode==='soutiens'&&j&&!j.ia){clicSoutien(i);return}
   viser(i)}
 /* mode Soutiens à la manette ou au toucher bref : une première tuile (Ressource, Antre ou Donjon à vous), puis la tuile à soutenir ;
@@ -686,11 +690,11 @@ function toucher(i,x,y){if(S.fini)return;const j=S.joueurs[S.tour],t=T[i];
 function clicSoutien(i){const n=humain();S.refus='';
   // choix lancé depuis la liste d'actions : une seule tuile à toucher, puis on revient à la tuile de départ
   if(S.choix1&&S.lienDe!=null){const de=S.lienDe;
-    if(i!==de&&lienOk(de,i,n)&&relie(de,i,n)){S.liens[n][de]=i;sauver();vibre(18);finChoix();S.sel=-1;viser(de,true)}
-    else if(i===de)finChoix();else{son('tic');S.refus='Pas possible ici.';majFiche();S.refus=''}return}
+    if(i!==de&&lienOk(de,i,n)&&relie(de,i,n)){S.liens[n][de]=i;sauver();poseOk();finChoix();S.sel=-1;viser(de,true)}
+    else if(i===de)finChoix();else{son('refus');S.refus='Pas possible ici.';majFiche();S.refus=''}return}
   viser(i,true);
   if(S.lienDe==null){if(S.own[i]===n&&['RES','ANT','DON'].includes(T[i].info[1])){S.lienDe=i;son('tic')}majCurseur();majFiche();return}
-  const de=S.lienDe;S.lienDe=null;if(de===i){delete S.liens[n][de];majLiensSoutien();sauver()}else if(poserLien(de,i,n))vibre(18);else{son('tic');S.refus='Pas possible ici.';if(LIANT(i))S.lienDe=i;else S.lienDe=de}majCurseur();majFiche();S.refus=''}
+  const de=S.lienDe;S.lienDe=null;if(de===i){delete S.liens[n][de];majLiensSoutien();sauver()}else if(poserLien(de,i,n))poseOk();else{son('refus');S.refus='Pas possible ici.';if(LIANT(i))S.lienDe=i;else S.lienDe=de}majCurseur();majFiche();S.refus=''}
 function basculerSoutiens(){const j=S.joueurs[S.tour];if(S.fini||!j||j.ia)return;S.mode=S.mode==='soutiens'?null:'soutiens';S.lienDe=null;majLiensSoutien();majCurseur();majFiche()}
 /* Règle 1 (28 nov. soir, utilisateur : « on ne prend que les tuiles collées aux nôtres ; je veux bien voir ces tuiles sur la carte ;
    les inaccessibles devraient être grisées ») : une faction ne prend qu'une tuile libre qui touche une tuile de son royaume.
@@ -1023,6 +1027,11 @@ function note(f,t0,dur,vol,type){const o=AC.createOscillator(),g=AC.createGain()
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+dur+.05)}
 function son(q,n){if(!S.son||!AC)return;const t=AC.currentTime;
   if(q==='tic')note(1760,t,.08,.025,'triangle');
+  /* 12 déc. soir (utilisateur : « ajouter à chaque mise à jour une amélioration graphique, comme un reflet, un bruit de clic ») :
+     un clic de bois pour les boutons, deux notes qui montent quand un ordre est donné, une note sourde quand il est refusé. */
+  else if(q==='clic'){note(190,t,.05,.07,'square');note(760,t,.03,.02,'triangle')}
+  else if(q==='pose'){note(660,t,.16,.06,'triangle');note(990,t+.07,.22,.05,'triangle')}
+  else if(q==='refus')note(140,t,.14,.07,'sawtooth');
   else if(q==='prise'){const b=330*Math.pow(2,GAMME[(n||0)%GAMME.length]/12),v=S.joueurs[n]&&S.joueurs[n].ia?.045:.09;
     note(b*2,t,1.2,v);note(b*3,t+.06,1,v*.6);note(b*4.02,t+.12,.8,v*.35)}
   else if(q==='aller'){[0,7,12,19,24].forEach((s,k)=>note(523*Math.pow(2,s/12),t+k*.07,1.1,.06))}

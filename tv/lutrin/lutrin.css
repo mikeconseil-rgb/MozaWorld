@@ -427,3 +427,6 @@ svg.pres ~ #vif .bat-reserve{display:inline}
 .creatures li.plus{display:block;color:var(--encre-douce);font-size:12.5px}
 @media (orientation:landscape) and (max-height:500px){#fiche:has(.creatures) .etat{display:none}}
 .monde-nom.petit{fill:#e6d5b0}
+
+/* 12 déc. soir : éclat sur la tuile choisie */
+.eclat{fill:#fff6d8;pointer-events:none;mix-blend-mode:screen}
