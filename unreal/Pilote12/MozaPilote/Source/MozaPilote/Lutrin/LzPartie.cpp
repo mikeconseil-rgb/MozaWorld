@@ -80,6 +80,17 @@ void FLzPartie::Commencer(const FString& Fac, int32 NbRivaux, int32 DureeTours, 
 	for (int32 i = Autres.Num() - 1; i > 0; i--) Autres.Swap(i, H.RandRange(0, i));
 	Joueurs.Reset(); Joueurs.Add({ Fac, false });
 	for (int32 k = 0; k < FMath::Min(NbRivaux, Autres.Num()); k++) Joueurs.Add({ Autres[k], true });
+	{
+		// distance en cases depuis les fleurs des royaumes en jeu ; l'Ombre trop proche se dissipe
+		TArray<int32> D; D.Init(MAX_int32, T.Num()); TArray<int32> F;
+		for (int32 i = 0; i < T.Num(); i++) if (!T[i].bMort && T[i].Roy >= 0 && T[i].Roy < Joueurs.Num()) { D[i] = 0; F.Add(i); }
+		for (int32 d = 1; d < OmbreDistance && F.Num(); d++)
+		{
+			TArray<int32> Nx; for (int32 u : F) for (int32 w : T[u].V) if (D[w] == MAX_int32) { D[w] = d; Nx.Add(w); }
+			F = MoveTemp(Nx);
+		}
+		for (int32 i = 0; i < T.Num(); i++) if (T[i].bMort && D[i] < OmbreDistance) T[i].bMort = false;
+	}
 	Own.SetNum(T.Num()); Niv.SetNum(T.Num());
 	for (int32 i = 0; i < T.Num(); i++)
 	{

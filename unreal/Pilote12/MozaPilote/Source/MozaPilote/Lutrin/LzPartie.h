@@ -54,6 +54,9 @@ public:
 	// 13 déc. (« j'aime les voir se déplacer d'une case par tour, bien que je veuille pouvoir augmenter ou diminuer ce nombre
 	// avec des règles de gameplay ») : cases parcourues par une bête à chaque fin de tour. 1 pour l'instant ; réglable (-LzPas=).
 	int32 PasParTour = 1;
+	// 13 déc. (« les zones d'ombre devraient être à X cases des royaumes au départ ») : au départ, une zone d'Ombre plus proche
+	// que X cases d'une fleur de départ redevient une zone libre. 3 pour l'instant ; réglable (-LzOmbre=).
+	int32 OmbreDistance = 3;
 	bool bFini = true;
 	// choix en cours (liste d'actions) : "" , "soutiens" (de LienDe vers une tuile) ou "sources" (vers Vers, depuis une de nos tuiles)
 	int32 Sel = -1; FString Mode; int32 LienDe = -1, VersSel = -1; FString Refus;

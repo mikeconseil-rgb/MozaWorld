@@ -62,6 +62,7 @@ void ALzModeLutrin::BeginPlay()
 	FParse::Value(FCommandLine::Get(), TEXT("LzRivaux="), ChoixRivaux); FParse::Value(FCommandLine::Get(), TEXT("LzDuree="), ChoixDuree);
 	FParse::Value(FCommandLine::Get(), TEXT("LzAuto="), AutoManches);
 	FParse::Value(FCommandLine::Get(), TEXT("LzPas="), Partie.PasParTour);
+	FParse::Value(FCommandLine::Get(), TEXT("LzOmbre="), Partie.OmbreDistance);
 	FParse::Value(FCommandLine::Get(), TEXT("LzCapture="), CaptureFichier); FParse::Value(FCommandLine::Get(), TEXT("LzVue="), CaptureVue);
 	bCaptureChoix = FParse::Param(FCommandLine::Get(), TEXT("LzChoix"));
 	Plat = W->SpawnActor<ALzPlateau>();

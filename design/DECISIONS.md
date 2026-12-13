@@ -36,6 +36,7 @@ La revue du dimanche est retirée (12 déc. 2026, « 5a »). Les lignes sur les 
 | Zone 0 : rien, sauf un Hobbit | « Non rien. Une zone zéro ne produit rien », puis « Un Hobbit » : Ressource au niveau 0 sans apport ; Antre au niveau 0 fait naître un Hobbit ; « Mais ce Hobbit est très faible » : force 1, 2 une fois armé au Donjon (valeurs provisoires) | en vigueur (lecture de « Un Hobbit » par Claude, à corriger d'un mot) | niveau 0 → polype (proposé le même soir) |
 | Déplacement du Hobbit | « Il doit se rendre dans un Donjon et ne se déplace qu'à une case de sa faction » : passe obligatoirement par un Donjon ; armé, vise une tuile collée au royaume comme les autres bêtes (carte de choix, « Une tuile collée au royaume ») | en vigueur | — |
 | Antre à développer | « Et on préfère les laisser là à rien faire. Donc signaler une Antre à développer » : Antres au niveau 0 sans clignotement, chevrons verts fixes, compte au bandeau ; nos Hobbits sans ordre automatique | en vigueur | clignotement pour les Antres au niveau 0 |
+| L'Ombre loin des royaumes | « Les zones d'ombre devraient être à x cases des royaumes au départ » : au départ, l'Ombre à moins de X cases d'une fleur redevient libre ; X = 3, réglable | provisoire (valeur de X et lecture « au moins X » choisies par Claude) | — |
 
 ## 12 décembre 2026 (ménage du code, 2.58)
 
