@@ -1,117 +1,115 @@
 # Le Puits des Neuf Édits : histoire de fond
 
-Donjon, volcan d'inspiration chinoise impériale. Pôles : Tyrannie (−7) et Liberté (+7). Un édit est une loi donnée par un empereur.
+Donjon, volcan d'inspiration chinoise impériale. Pôles : Tyrannie (−7) et Liberté (+7). Le Puits, c'est le cratère du volcan, rond et profond comme un puits.
 
-> Un empereur a gravé neuf lois dans un volcan pour que la lave lui obéisse. La lave a obéi. Mais lui n'est jamais remonté du fond du puits, et aujourd'hui plus personne ne veut porter ses lois : la lave revient.
+> Autrefois, chaque enfant du volcan savait lire la fumée. Puis un empereur a enfermé ce savoir dans une école pour les fils de nobles. Aujourd'hui, la lave monte dans le Puits, et celle qui lit le mieux la fumée n'a même pas le droit d'entrer en ville.
 
-**La règle du puits, à retenir :** la lave obéit à une loi gravée tant que celui qui l'a gravée la suit lui-même. Celui qui a gravé une loi s'appelle son porteur.
+**Ce qu'il faut savoir du volcan :** la fumée du volcan annonce où la lave va couler. Ceux qui savent la lire peuvent dire aux gens par où fuir et où creuser les fossés. On les appelle les liseurs.
 
 ## La leçon du Puits
 
-**Un ordre s'applique d'abord à celui qui le donne.**
+**Un savoir qu'on garde pour quelques-uns finit par manquer à tous.**
 
 Toute l'histoire de la zone raconte cette leçon, sans jamais la dire tout haut :
 
-- Suyin ne dit pas « creusez » : elle prend la première pioche, et tout le village creuse derrière elle.
-- L'empereur grave une loi pour ses gardes, et c'est lui qu'elle retient au fond.
-- Kang fait graver une loi par un serviteur pour ne pas avoir à la suivre, et un quartier brûle.
-- Jia grave elle-même la loi du silence et ne chante plus jamais : la lave reste tranquille cinquante ans.
-- Duan grave vingt lois pour être plus sûr, et il n'arrive pas à les suivre toutes.
+- Suyin apprend la fumée à tous les enfants, et le village n'est jamais surpris par la lave.
+- Kang réserve ce savoir aux fils de nobles. Le savoir quitte les yeux des paysans et entre dans des livres.
+- Duan fait murer les fenêtres de la salle d'examen. On apprend la fumée par cœur, sans jamais la regarder.
+- Mei sauve les gens du bas en lisant en cachette, et on la chasse sur la pente du soufre.
+- Aujourd'hui, toute la ville attend l'ordre de quelques robes bleues qui ne voient qu'un côté du volcan.
 
-Les trois héros anciens ont fait eux-mêmes, et en premier, ce qu'ils demandaient aux autres : Suyin creuse, Mei s'attache, Jia se tait. À −7, on donne tant d'ordres qu'il faut forcer des gens à les porter. À +7, plus personne ne veut en porter un seul.
+Les trois héros anciens ont donné ce qu'ils savaient au lieu de le garder : Suyin l'enseigne, Jia l'écrit, Mei le peint sur les murs. Vers −7, le savoir reste à quelques-uns : la cité est en ordre, mais elle ne voit plus qu'avec leurs yeux. Vers +7, le savoir est à tous : la cité voit tout, mais plus personne n'a le dernier mot.
 
 ## Les origines
 
-Avant le puits, il y avait un volcan et, sur ses pentes chaudes, des rizières en escalier. Mais une fois par génération, la lave débordait du cratère et brûlait les rizières.
+Avant la ville, il y avait un volcan et, sur ses pentes chaudes, des rizières en escalier. La terre y est noire et riche. Mais parfois, la lave monte dans le Puits, déborde, et descend brûler les rizières.
 
-Les paysans disaient que le volcan avait des oreilles. Quand on criait au bord du cratère, la lave bougeait. Quand on y montait lentement et en silence, elle se calmait.
+Les paysans disaient que le volcan prévient toujours. Avant chaque coulée, sa fumée s'épaissit et se plie d'un côté du ciel. Mais personne ne savait ce que voulaient dire ces formes.
 
 ## Dix événements marquants
 
 Les années se comptent à rebours à partir d'aujourd'hui.
 
-### 1. La grande coulée (il y a 280 ans)
+### 1. La fumée de Suyin (il y a 320 ans)
 
-La lave déborde et descend vers le village. Une paysanne, Suyin, prend une pioche et commence à creuser un fossé en travers de la pente. Elle ne donne aucun ordre. Les voisins la voient et creusent avec elle toute la nuit. Au matin, la coulée tombe dans le fossé et passe à côté du village. Le jeune empereur jure que la lave lui obéira comme le reste de l'empire.
+La lave monte jusqu'au bord du Puits. Suyin, une jeune cultivatrice de riz, regarde la fumée depuis le haut des rizières. Elle voit qu'elle penche vers l'est. Elle dit : « La lave ira à l'est. Fuyez à l'ouest, et creusez un fossé là-haut. » On la croit. La coulée tombe dans le fossé et passe à côté du village.
 
-### 2. Le chantier (il y a 279 ans)
+### 2. La pierre aux enfants (il y a 315 ans)
 
-L'empereur fait creuser un puits au fond du cratère : un grand trou rond, profond de neuf étages. Le chantier dure des années. La cheffe des cordes, Mei, veut que chacun soit attaché avant de descendre. Les ouvriers refusent. Alors Mei s'attache la première chaque matin. Jusqu'à la fin du chantier, personne ne tombe.
+Suyin ne garde pas ce qu'elle a vu. Chaque soir, elle s'assoit sur une grande pierre plate, au sommet des rizières, et les enfants viennent autour d'elle. Elle leur apprend ce que veut dire chaque forme de la fumée. Les enfants gravent les formes dans la pierre avec un caillou. Bientôt, tout le village lit la fumée, des vieux aux petits.
 
-### 3. Les premières lois (il y a 268 ans)
+### 3. Le village qui lit (il y a 280 ans)
 
-Le puits est fini. À chaque étage, l'empereur grave de sa main une loi sur une tablette de pierre : nul ne courra, nul n'élèvera la voix, et d'autres du même genre. À chaque loi gravée, la lave baisse et durcit un peu. L'empereur marche lentement et parle bas : sans le savoir, il suit ses propres lois.
+Le village devient une ville. À chaque coulée, chacun lève les yeux, sait où aller, et prend une pioche. Les rizières montent de plus en plus haut, car on ne craint plus la lave. Elle brûle parfois un champ, jamais une maison.
 
-### 4. La neuvième loi (il y a 267 ans)
+### 4. Le palais seul (il y a 252 ans)
 
-Il reste le dernier étage, tout au fond. L'empereur veut un garde à chaque étage, pour toujours. Sa neuvième loi dit donc : « Nul ne quittera son poste. » Il la fait tailler dans un sceau de jade, un gros tampon de pierre verte, et il descend seul le poser au fond du puits. Dans tout le cratère, la lave durcit en une croûte brune. On attend l'empereur des mois. Il ne remonte pas.
+Un empereur, Kang, arrive avec sa cour. Il bâtit son palais sur l'épaule est du volcan, et il gouverne la ville. Une nuit, la fumée se plie. Toute la ville la lit et fuit, sans attendre d'ordre. Au palais, les soldats attendent l'ordre de l'empereur, et l'empereur ne sait pas lire la fumée. Une liseuse de la ville, Jia, remonte seule la pente en courant et fait descendre la cour à temps. Kang n'oublie pas cette nuit : sa ville a obéi à la fumée, pas à lui.
 
-### 5. La ville du cratère (il y a 250 ans)
+### 5. Les Neuf Édits (il y a 250 ans)
 
-Sur la croûte durcie, on bâtit une ville de pagodes. Ses habitants ramassent le soufre, une pierre jaune qui se vend cher. Les gouverneurs croient que la lave regarde tout le monde. À l'entrée du puits, une employée tamponne en rouge la main de chaque passant, et des inspecteurs arrêtent ceux qui courent ou qui crient.
+Kang demande à Jia d'écrire tout ce qu'elle sait. Jia accepte, pour que des livres aident tout le monde. Depuis la terrasse du palais, elle observe la fumée tout un été et écrit neuf rouleaux. Kang en fait des édits, c'est-à-dire des lois de l'empereur : on les appelle les Neuf Édits. Ils disent que seul celui qui les sait par cœur a le droit de lire la fumée. On les apprend à l'école du palais, où seuls entrent les fils de nobles.
 
-### 6. Le serviteur de Kang (il y a 200 ans)
+### 6. Le grand examen (il y a 230 ans)
 
-La vapeur du volcan ronge les tablettes. La loi « nul ne courra » ne se lit plus, et la lave remonte. Le gouverneur Kang ne veut pas s'en charger : il la fait graver de nouveau par un serviteur. Le serviteur rentre chez lui et court derrière ses enfants. La croûte se fend, et une coulée traverse un quartier : c'est aujourd'hui une rue de pierre noire. Les habitants ont le temps de fuir. C'est ce jour-là qu'on comprend la règle du puits : la lave obéit tant que le porteur suit sa loi. On comprend aussi pourquoi l'empereur n'est pas remonté. Il a posé lui-même « nul ne quittera son poste », et ce jour-là son poste était le fond.
+Kang crée le grand examen : pour devenir liseur, il faut le réussir. On récite les Neuf Édits devant les maîtres, sans une faute. Ceux qui réussissent portent une robe bleue et vivent au quartier du palais. Les paysans n'ont plus le droit de lire la fumée : à chaque coulée, ils attendent que la cloche du palais sonne, et qu'un liseur leur dise par où fuir. Pendant longtemps, cela marche, car la fumée ressemble encore à ce que Jia a écrit.
 
-### 7. Le silence de Jia (il y a 199 ans)
+### 7. Les flèches de Mei (il y a 180 ans)
 
-Un an plus tard, c'est la loi « nul n'élèvera la voix » qui s'efface. Jia, la meilleure chanteuse de la ville, prend l'outil. Elle grave la loi et ne chante plus jamais. Elle vit encore cinquante ans en parlant tout bas, et tout ce temps la croûte ne bouge pas. Depuis elle, une loi effacée est gravée par un volontaire, qui en devient le porteur pour toute sa vie. À la mort de Jia, un autre volontaire regrave la loi du silence, puis un autre, et ainsi de suite.
+Une nuit, la fumée se plie à l'est et à l'ouest à la fois. Les liseurs lisent les Édits et envoient tout le monde à l'ouest, vers les maisons du bas. Mei, une paysanne qui lit la fumée en cachette, voit qu'un bras de lave descend justement à l'ouest. Elle court toute la nuit et peint des flèches blanches sur les murs, vers le haut des rizières. Les gens du bas les suivent et s'en sortent. Mei est punie pour avoir lu sans robe : on la chasse sur la pente du soufre, à l'ouest, où la pierre jaune pique les yeux. Depuis, on y envoie tous ceux qui lisent en cachette.
 
-### 8. Les vingt lois de Duan (il y a 150 ans)
+### 8. Les fenêtres murées (il y a 120 ans)
 
-Le gouverneur Duan pense que plus il y a de lois, plus la croûte est épaisse. Il grave lui-même vingt lois nouvelles. Nul ne rira, nul ne mangera avant le soir. La croûte monte jusqu'aux fenêtres. Mais un homme ne peut pas suivre vingt lois sans faute. Un soir, Duan rit. Ses vingt lois cèdent d'un coup, et la croûte se soulève en grandes dalles, qu'on voit encore dressées dans la ville. On brise ses tablettes, et on revient aux neuf lois.
+Les maîtres de l'école ont peur qu'on triche à l'examen. Le maître Duan a une idée : il fait murer les fenêtres de la salle d'examen, pour que personne ne regarde le ciel en récitant. On apprend la fumée à la lampe. Les élèves savent chaque mot des Édits et n'ont jamais vu une coulée.
 
-### 9. Les porteurs manquent (il y a 33 ans)
+### 9. La fente de l'ouest (il y a 40 ans)
 
-Le vieux porteur de la loi du silence s'éteint. C'est le dernier d'une longue suite de volontaires qui l'ont reprise après Jia. Pour la première fois, personne ne veut le remplacer. D'autres lois perdent ensuite leur porteur. Alors la lave se réveille au fond du puits. Elle ne sort pas dans la ville : elle monte dans le puits, lentement, et noie l'étage du bas. Seul le sceau ne se laisse pas toucher. La lave durcit dès qu'elle l'approche, et autour de lui se forme une colonne de pierre noire, qui monte avec elle.
+La terre tremble toute une nuit. Au matin, une fente s'est ouverte dans le flanc ouest du Puits. Depuis, la fumée ne penche plus comme avant. Les Édits n'en disent rien, et on n'a pas le droit d'y changer un mot. La même année, la lave commence à monter dans le Puits, lentement, sans jamais redescendre. En bas, la ville a grandi : la ville basse s'étend dans les rizières de l'ouest, sur les vieux fossés remplis de terre.
 
-### 10. La descente de Wei (il y a 9 ans)
+### 10. Lan à la porte (il y a 5 ans)
 
-Le gouverneur Wei aime sa ville. Il grave lui-même l'une des lois abandonnées : « nul ne courra ». Depuis, Wei ne court plus, même devant un danger. Puis il descend l'escalier du puits, à pas lents, jusqu'au bord du rouge. Au milieu, en haut de la colonne noire, un homme est assis, la main sur le sceau. Il porte une robe d'empereur, et il n'a pas vieilli d'un jour. Il tend le sceau à Wei et dit seulement : « Qui le prend reste ici. » Wei recule : il porte déjà une loi, et il connaît l'histoire de Duan. Depuis, il cherche quelqu'un qui accepte de descendre, et il n'en trouve pas.
+Lan, ramasseuse de soufre, a appris la fumée des vieux de la pente, qui la tenaient des gens de Mei. Un matin, elle demande à passer l'examen. Les gardes la renvoient : elle n'est pas fille de noble. Alors elle va au marché et annonce à voix haute une petite coulée, à l'ouest. La coulée arrive le soir même, là où elle l'a dit. Le maître des liseurs, Wei, lui interdit d'entrer en ville.
 
 ## Aujourd'hui
 
-Le soir, au bord du puits, on entend un bruit lourd et lent, comme une marmite de riz épais qui bout sous son couvercle. Penché sur la rambarde, on voit la lave. Elle a noyé plus de la moitié des étages. Les tablettes du bas sont sous le rouge. Chaque semaine, elle avale une marche de l'escalier. Quand elle arrivera au bord, elle sortira d'un seul coup dans la ville.
+Le soir, sur la pente du soufre, on entend un sifflement grave, comme une bouilloire géante. C'est la fente de l'ouest qui souffle. Dans le Puits, la lave a monté presque jusqu'au bord, et la nuit elle rougit le ciel. Une cendre tiède tombe sur les rizières. Une nuit de fumée approche : la nuit où la lave débordera.
 
-Au milieu du puits, la colonne noire monte avec elle. L'empereur est assis tout en haut, la main sur le sceau. Une poutre posée par Wei va de l'escalier jusqu'à la colonne.
+Wei connaît les Neuf Édits par cœur. Sur la terrasse du palais, il a lu la fumée : « La lave ira à l'est, vers le palais. Toute la ville descendra par la route de l'est, et creusera un fossé devant nos murs. »
 
-La ville a débordé du cratère : la ville basse descend la pente, jusqu'au vieux fossé de Suyin.
+Sur la pente du soufre, Lan a lu la même fumée : « Wei a raison pour l'est, mais il ne voit pas l'ouest. Le plus gros bras de lave sortira par la fente et descendra sur la ville basse. »
 
-Sous le portique rouge, Wei dit au héros : « Prends le sceau. Moi, je trouverai des porteurs pour toutes les autres lois, de gré ou de force. »
+Trois dangers pressent. La lave sera au bord avant la fin de la semaine. Les vieux fossés de Suyin sont sous les rizières, et personne n'en a creusé depuis longtemps. Et il n'y aura qu'une nuit : les bras de toute la ville suffiront pour un seul fossé.
 
-De l'autre côté du portique, Lan, une jeune ramasseuse de soufre, a une masse de forgeron sur l'épaule. Tout l'été, avec ses compagnons, elle a vidé le fossé de Suyin, plein de terre depuis deux siècles. Elle dit : « Brise le sceau. La lave sortira, mais le fossé en prendra une partie. »
-
-L'empereur tendra le sceau à celui qui traversera la poutre. Le héros ne porte aucune loi. Que fera-t-il du sceau ?
+Depuis Kang, quand la cloche sonne, la foule suit une grande lanterne rouge qui ouvre la descente. Cette année, Wei l'a confiée au héros. La nuit de fumée, au carrefour où la route de l'est et la route de l'ouest se séparent, le héros devra lever la lanterne d'un côté ou de l'autre.
 
 ## Trois héros des temps anciens
 
 | Héros | Époque | Son exploit | Ce qu'il en reste aujourd'hui |
 | --- | --- | --- | --- |
-| Suyin, paysanne | Il y a 280 ans | Elle creuse la première un fossé devant la coulée, et tout le village la suit. | Le fossé de Suyin : une tranchée de pierre noire qui coupe les rizières. |
-| Mei, cheffe des cordes | Il y a 279 ans | Elle s'attache la première chaque matin, tout le temps du chantier. Aucun ouvrier ne tombe dans le puits. | Les anneaux de fer scellés dans la paroi, tout le long de l'escalier. Le premier, en haut, est usé jusqu'à briller. |
-| Jia, chanteuse | Il y a 199 ans | Elle grave la loi du silence et ne chante plus pendant cinquante ans. | Sa cithare sans cordes, pendue sous le portique rouge. |
+| Suyin, cultivatrice de riz | Il y a 320 ans | Elle lit la première la fumée, sauve le village, puis apprend tout ce qu'elle sait à tous les enfants. | La pierre aux enfants, au sommet des rizières, couverte de formes de fumée gravées au caillou. |
+| Jia, liseuse | Il y a 252 ans | Elle remonte seule vers le palais quand tous fuient, et fait descendre la cour à temps. Puis elle écrit les neuf rouleaux. | Son banc de pierre sur la terrasse du palais, face à l'est. Les rouleaux, sur une table de la bibliothèque. |
+| Mei, paysanne | Il y a 180 ans | Elle peint des flèches dans la nuit et sauve les gens du bas, contre l'ordre des liseurs. | Des flèches blanches à demi effacées sur les murs de la ville basse. Certaines ont été repeintes de frais. |
 
 ## Ce que disent les historiens d'aujourd'hui
 
-Quatre personnes racontent l'histoire du puits. Elles sont d'accord sur tous les faits et sur toutes les dates ci-dessus. Elles ne sont pas d'accord sur la leçon à en tirer, et c'est ce désaccord que le héros devra trancher.
+Quatre personnes racontent l'histoire du Puits. Elles sont d'accord sur tous les faits et sur toutes les dates ci-dessus. Elles ne sont pas d'accord sur la leçon à en tirer, et c'est ce désaccord que le héros devra trancher.
 
-**L'inspecteur.** « Un volcan tenu par des mots finit toujours par brûler. Suyin l'a retenu une nuit, Jia une vie, l'empereur un peu plus. Ce n'est jamais que du retard. »
+**La vieille ramasseuse de soufre.** « Un savoir finit toujours enfermé. Suyin l'a donné, Kang l'a pris. Si Lan gagne, ses élèves auront un jour leur école à eux, avec leur porte et leurs gardes. Seule la couleur des robes change. »
 
-**Wei, le gouverneur.** « Les lois ont tenu la lave tant qu'elles ont eu des porteurs. Elle ne s'est échappée que par la faute de Kang, puis de Duan. Qu'on me trouve des porteurs, et la ville dormira tranquille. S'il faut les désigner, je les désignerai. »
+**Wei, le maître des liseurs.** « L'école a gardé la ville en vie pendant des générations. Les Édits ont seulement vieilli, et un livre se corrige. Mais il se corrige entre maîtres, pas au marché, sinon chaque nuit de fumée devient une dispute. »
 
-**Lan, la ramasseuse de soufre.** « Tout le monde regarde les tablettes. Moi, je regarde le sceau. Celui qui tient la neuvième loi tient le fond du volcan, donc toute la ville. Un sceau, ça se prend. Et ça se casse. »
+**Le marchand de soufre.** « Aujourd'hui, ce que sait Lan vaut plus cher que tout l'or du palais. Demain, si tout le monde lit la fumée, il ne vaudra plus rien. Celui qui veut gagner doit traiter avec elle cette semaine, pas la semaine prochaine. »
 
-**L'employée au tampon.** « Vous oubliez la lave. Avant l'empereur, elle sortait souvent, puis elle se calmait. Depuis lui, presque jamais. Elle n'est pas partie : elle est dessous, toute. Personne ne sait ce que fait un volcan qu'on a fait taire si longtemps. »
+**La gardienne de la pierre aux enfants.** « Vous parlez tous de qui a le droit de lire. Personne ne regarde ce que la lave fait. Elle ne déborde plus : elle monte et elle attend, comme du temps de Suyin. Le volcan a changé de visage, et ni Lan ni les Édits ne l'ont jamais vu en entier. »
 
 ## Les deux mystères et leur réponse
 
-**Pourquoi l'empereur ne brise-t-il pas le sceau lui-même ?** Parce qu'il en est le porteur. S'il brise le sceau, il quitte son poste : il désobéit à sa propre loi, et la lave est libre à l'instant même, alors qu'il est assis au milieu d'elle. Il ne peut pas non plus le poser et partir. Celui qui le prend devient le porteur et reste sur la colonne. Celui qui le brise ne porte rien, donc il ne désobéit à rien : la lave met une nuit à monter jusqu'au bord, et il a le temps de remonter, l'empereur avec lui. L'empereur n'a jamais voulu choisir seul : c'est la ville qui vivra avec le choix.
+**Pourquoi les liseurs de l'école ne voient-ils pas le bras de l'ouest ?** Parce que Jia a écrit les Neuf Édits depuis la terrasse du palais, sur l'épaule est du volcan. De là, le bord du Puits cache tout le flanc ouest. Ses rouleaux ne parlent que de la fumée de l'est. Avant la fente, la lave allait presque toujours à l'est : seule Mei avait vu l'erreur. Depuis la fente, c'est la fumée de l'ouest qui compte le plus.
 
-**Faut-il que toute la ville obéisse pour que la lave se tienne tranquille ?** Non. La lave ne regarde que les porteurs. L'employée au tampon le sait par ses registres, et elle se tait, de peur de perdre sa place : les tampons et les inspecteurs n'ont jamais retenu une goutte de lave. Si le sceau est gardé, Wei fera pourtant surveiller toute la ville, pour rien.
+**Qui repeint les flèches de Mei sur les murs de la ville basse ?** Des enfants de la ville basse. La nuit, ils montent à la pierre aux enfants, et Lan leur apprend la fumée, comme Suyin autrefois. En rentrant, ils repeignent les flèches. Parmi eux, il y a la fille de Wei. Wei le sait. Il ne l'a jamais dit à personne, et il ne l'a jamais empêchée de monter.
 
 ## Le choix du héros
 
-**Vers la Tyrannie (−7).** Le héros traverse la poutre et prend le sceau. L'empereur le lâche, se lève et remonte l'escalier, marche après marche. La neuvième loi a un porteur neuf. Tout l'hiver, la lave redescend, et la colonne l'emporte, avec le héros, jusqu'au fond. Wei trouve des porteurs pour les tablettes vides, de gré ou de force. Pour qu'aucun ne quitte son poste, il les fait attacher par une chaîne aux anneaux de Mei, chacun à son étage. La ville est sûre, et les rizières reverdissent. Mais tout y est figé. On marche en file, on parle bas, et les inspecteurs tamponnent chaque main. Le soir, sur les marches du portique, l'empereur, qui vieillit enfin, regarde sa ville où chacun reste à son poste.
+**Vers la Tyrannie (−7).** Le héros lève la lanterne vers l'est. La foule le suit en silence et creuse toute la nuit devant les murs du palais. Le bras de l'est tombe dans le fossé, et le palais est sauvé. Le bras de l'ouest descend sur la ville basse. Ses habitants ont eu le temps de fuir, mais leurs maisons brûlent. L'école, qui avait raison pour l'est, ferme ses portes encore plus, et chaque liseur a désormais sa garde. On offre une robe bleue à Lan, si elle ne lit plus que pour le palais. La ville basse n'est plus qu'une coulée noire, et ses gens vivent contre les murs du palais, dans des cabanes alignées. À chaque fumée, tout le monde se range dans la cour et attend la cloche. La cité est en ordre, mais plus personne ne regarde le ciel. On regarde le clocher.
 
-**Vers la Liberté (+7).** Le héros traverse la poutre, prend le sceau et le brise contre la colonne. L'empereur se lève, et ils remontent ensemble. En haut, Lan et ses compagnons retournent les tablettes face contre terre : toutes les lois sont brisées, et Wei peut de nouveau courir. Il court réveiller la ville. Dans la nuit, la lave arrive au bord du puits et sort. Les pagodes du haut brûlent. Puis la coulée descend la pente, tombe dans le fossé de Suyin et passe à côté de la ville basse. Au matin, toute la moitié haute est une plaine de pierre noire qui fume. La moitié basse est debout, et chacun a eu le temps de fuir. Il faut rebâtir, sans lois, et vider le fossé chaque été : le volcan peut de nouveau déborder une fois par génération. Parmi ceux qui portent les pierres, il y a un vieil homme qui ne dit pas son nom.
+**Vers la Liberté (+7).** Le héros lève la lanterne vers l'ouest. La foule creuse au-dessus de la ville basse, guidée par Lan. Le bras de l'ouest tombe dans le fossé, et la ville basse est sauvée. Le bras de l'est descend sur le palais. La cour a eu le temps de fuir, mais le palais brûle, avec sa bibliothèque et les Neuf Édits. Il ne reste aucun livre. L'école rouvre en plein air, sur la pierre aux enfants, et tout le monde peut y venir. Bientôt, chaque coin de rue a son liseur, perché sur un toit, avec sa cloche. Mais ils ne sont pas toujours d'accord. Les flèches se croisent sur les murs, en blanc, en rouge, en jaune. Les nuits de fumée, des rues voisines fuient parfois en sens contraire. Le palais est une colline noire, et ce que Jia avait vu de l'est est perdu avec ses rouleaux. La cité est bruyante, et chacun y lève les yeux.
