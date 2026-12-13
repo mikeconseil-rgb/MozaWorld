@@ -609,7 +609,7 @@ function majFiche(){
   if(S.sel>=0&&S.liens&&S.joueurs.length&&!T[S.sel].mort){const i=S.sel,n=humain(),o=S.own[i],ty=T[i].info[1],L=S.liens[n]||{},nom=k=>T[k].info[0],
       enRoute=(S.betes||[]).filter(b=>b.n===n&&b.vers===i).length,ici=(S.betes||[]).filter(b=>b.pos===i).length;let x='';
     if(o===-1||(o>=0&&o!==n))x=visable(i,n)?`<span class="force-ok">Force demandée ${besoinDe(i,n)}</span>${enRoute?` · ${enRoute} bête${enRoute>1?'s':''} en route`:''}`:'<span class="hors">Ne touche pas votre royaume</span>';
-    else if(o===n){if(ty==='ANT')x=(S.niv[i]?'Antre':'Antre à développer (niveau 0), Hobbits seulement, vers un Donjon')+` : réserve ${S.stock[i]||0} sur ${COUT_BETE} pour une bête`;else if(ty==='RES'&&!S.niv[i])x='Ressource au niveau 0 : ne produit rien';else if(ty==='CIT')x=S.niv[i]?`Citadelle : commande ${FAC[facZone(T[i])]?FAC[facZone(T[i])].nom:'sa faction'} (+1 force à ses bêtes, +1 défense à ses tuiles)`:'Citadelle à monter (niveau 0) : sans commandement';else if(ty==='DON')x=`Donjon : ${S.stock[i]||0} arme${(S.stock[i]||0)>1?'s':''} en réserve`;
+    else if(o===n){if(ty==='ANT')x=(S.niv[i]?'Antre':'Antre à développer (niveau 0), Hobbits seulement, vers un Donjon')+` : réserve ${S.stock[i]||0} sur ${COUT_BETE} pour une bête`;else if(ty==='RES'&&!S.niv[i])x='Ressource au niveau 0 : ne produit rien';else if(ty==='CIT')x=S.niv[i]?`Citadelle : commande ${FAC[facZone(T[i])]?FAC[facZone(T[i])].nom:'sa faction'} (+1 force à ses bêtes, +1 défense à ses tuiles)`:'Citadelle à monter (niveau 0) : sans commandement';else if(ty==='DON'){const E=etatDonjon(i,n);x='Donjon '+({sans:'<span class="i-rouge">sans cible</span>',devel:'à développer (niveau 0)',attente:'en attente de bêtes : aucun Antre ne lui en envoie',ok:'au travail'})[E.e]+` : ${S.stock[i]||0} arme${(S.stock[i]||0)>1?'s':''} en réserve${E.antres?` · nourri par ${E.antres} Antre${E.antres>1?'s':''}`:''}${E.route?` · ${E.route} bête${E.route>1?'s':''} en route`:''}${E.armees?` · ${E.armees} armée${E.armees>1?'s':''} ici`:''}`};
       if(L[i]!=null)x+=(x?' · ':'')+(relie(i,L[i],humain())?`soutient ${nom(L[i])}`:`ligne coupée vers ${nom(L[i])}`);if(ici)x+=` · ${ici} bête${ici>1?'s':''} ici`}
     if(S.mode==='soutiens'&&S.lienDe!=null){const a=T[S.lienDe].info[1],nb=cibles().length;
       x='<b class="etape">'+(S.refus?S.refus+' ':'')+(!nb?'Aucune tuile possible pour l\'instant.'
@@ -836,6 +836,13 @@ const forceTuile=i=>1+Math.abs(S.niv?S.niv[i]||0:0);
    niveau 0, sans commandement. Chaque Citadelle tenue et montée (niveau différent de 0) commande la faction de sa zone : +1 de force
    à nos bêtes de cette faction (comptée à l'arrivée et dans les affichages) et +1 de défense à nos tuiles de cette faction (un rival
    doit avoir 1 de plus pour les prendre). Cumulable par Citadelle. Valeurs et lecture alignées sur Unreal, provisoires. */
+/* 13 déc. (utilisateur : « affiche également un état pour les Donjons ») : l'état d'un Donjon du joueur, pour le signal posé sur
+   la tuile et pour la fiche. sans = pas de cible ou ligne coupée (clignote) ; devel = niveau 0, à développer ; attente = une cible,
+   mais aucun Antre ne lui envoie de bête et aucune n'est là ni en route ; ok = il travaille. */
+function etatDonjon(i,n){const L=S.liens[n]||{},v=L[i],ici=(S.betes||[]).filter(b=>b.n===n&&b.pos===i),route=(S.betes||[]).filter(b=>b.n===n&&b.vers===i&&b.pos!==i).length;
+  let antres=0;for(const k in L)if(L[k]===i&&T[+k].info[1]==='ANT'&&S.own[+k]===n)antres++;
+  const armees=ici.filter(b=>b.arme).length,e=v==null||!relie(i,v,n)?'sans':!S.niv[i]?'devel':!antres&&!ici.length&&!route?'attente':'ok';
+  return{e,antres,ici:ici.length,armees,route,v}}
 let CMD=null;const FAC_CREA={};
 function commandement(n){if(!CMD){CMD=S.joueurs.map(()=>({}));for(const t of T){const o=S.own[t.i];if(o>=0&&!t.mort&&t.info[1]==='CIT'&&S.niv[t.i]&&CMD[o]){const f=facZone(t);CMD[o][f]=(CMD[o][f]||0)+1}}}return CMD[n]||{}}
 const bonusBete=(n,ty)=>{if(!FAC_CREA.fee)for(const f in CREA_FAC)FAC_CREA[CREA_FAC[f]]=f;return commandement(n)[FAC_CREA[ty]]||0};
@@ -937,14 +944,19 @@ function majLiensSoutien(){if(!G.sout||!S.liens)return;pxSout=palier((rendu.w||c
      ennemi ou vers un Donjon, on devrait le voir ; un peu comme une ligne de MOBA ») : chaque Antre et chaque Donjon du joueur montre
      en permanence sa route, en chevrons qui pointent vers la cible (bleu vers un Donjon, orange vers une tuile à prendre) ; un Antre
      sans ordre, ou dont la ligne est coupée, porte un point d'exclamation. */
-  const voie={don:'',att:''},vuSeg=new Set();let alerte='',devel='',monter='';   // vuSeg : un tronçon partagé par plusieurs routes n'est dessiné qu'une fois
+  const voie={don:'',att:''},vuSeg=new Set();let alerte='',devel='',monter='',attente='';   // vuSeg : un tronçon partagé par plusieurs routes n'est dessiné qu'une fois
   if(!actif&&px<9){const pas=27*px,a=7.5*px;
     for(const t of T){if(S.own[t.i]!==n||t.mort)continue;const ty=t.info[1];
       if(ty==='CIT'&&!S.niv[t.i]){const x=t.c[0]+t.r*.5,y=t.c[1]-t.r*.5,r=Math.max(8*px,t.r*.11);for(const dy of [-.35,.25])monter+=`M${(x-r*.7).toFixed(0)} ${(y+r*(dy+.35)).toFixed(0)}L${x.toFixed(0)} ${(y+r*(dy-.35)).toFixed(0)}L${(x+r*.7).toFixed(0)} ${(y+r*(dy+.35)).toFixed(0)}`}
       if(ty!=='ANT'&&ty!=='DON')continue;const v=L[t.i],ch=v!=null?chemin(t.i,v,n):null;
-      if(!ch){if(ty==='ANT'){const H=Math.max(150,t.r*1.05),x=t.c[0]+H*.36,y=t.c[1]+Math.max(t.r*.4,H*.34)-H*.78,r=Math.max(7*px,H*.11);
-        if(!S.niv[t.i]){for(const dy of [-.35,.25])devel+=`M${(x-r*.7).toFixed(0)} ${(y+r*(dy+.35)).toFixed(0)}L${x.toFixed(0)} ${(y+r*(dy-.35)).toFixed(0)}L${(x+r*.7).toFixed(0)} ${(y+r*(dy+.35)).toFixed(0)}`}
-        else alerte+=`M${(x-r).toFixed(0)} ${y.toFixed(0)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2*r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2*r).toFixed(1)} 0ZM${(x-r*.13).toFixed(1)} ${(y-r*.6).toFixed(1)}h${(r*.26).toFixed(1)}l${(-r*.06).toFixed(1)} ${(r*.75).toFixed(1)}h${(-r*.14).toFixed(1)}ZM${(x-r*.12).toFixed(1)} ${(y+r*.36).toFixed(1)}h${(r*.24).toFixed(1)}v${(r*.24).toFixed(1)}h${(-r*.24).toFixed(1)}Z`}continue}
+      {const H=Math.max(150,t.r*1.05),x=t.c[0]+H*.36,y=t.c[1]+Math.max(t.r*.4,H*.34)-H*.78,r=Math.max(7*px,H*.11),
+          chev=()=>{let d='';for(const dy of [-.35,.25])d+=`M${(x-r*.7).toFixed(0)} ${(y+r*(dy+.35)).toFixed(0)}L${x.toFixed(0)} ${(y+r*(dy-.35)).toFixed(0)}L${(x+r*.7).toFixed(0)} ${(y+r*(dy+.35)).toFixed(0)}`;return d},
+          rond=(q)=>`M${(x-r*q).toFixed(0)} ${y.toFixed(0)}a${(r*q).toFixed(1)} ${(r*q).toFixed(1)} 0 1 0 ${(2*r*q).toFixed(1)} 0a${(r*q).toFixed(1)} ${(r*q).toFixed(1)} 0 1 0 ${(-2*r*q).toFixed(1)} 0Z`,
+          bang=()=>rond(1)+`M${(x-r*.13).toFixed(1)} ${(y-r*.6).toFixed(1)}h${(r*.26).toFixed(1)}l${(-r*.06).toFixed(1)} ${(r*.75).toFixed(1)}h${(-r*.14).toFixed(1)}ZM${(x-r*.12).toFixed(1)} ${(y+r*.36).toFixed(1)}h${(r*.24).toFixed(1)}v${(r*.24).toFixed(1)}h${(-r*.24).toFixed(1)}Z`;
+        if(ty==='ANT'){if(!ch){if(!S.niv[t.i])devel+=chev();else alerte+=bang()}}
+        else{const e=etatDonjon(t.i,n).e;if(e==='sans')alerte+=bang();else if(e==='devel')devel+=chev();
+          else if(e==='attente'){attente+=rond(1);for(const dx of [-.45,0,.45])attente+=`M${(x+r*(dx-.13)).toFixed(1)} ${y.toFixed(1)}a${(r*.13).toFixed(1)} ${(r*.13).toFixed(1)} 0 1 0 ${(r*.26).toFixed(1)} 0a${(r*.13).toFixed(1)} ${(r*.13).toFixed(1)} 0 1 0 ${(-r*.26).toFixed(1)} 0Z`}}
+        if(!ch)continue}
       const ids=[t.i,...ch],P=[t.c];for(let m=0;m<ids.length-1;m++)P.push(milieu(ids[m],ids[m+1]),T[ids[m+1]].c);   // par le centre de chaque tuile : les routes qui se rejoignent partagent leurs tronçons
       const q=S.own[v]===n?'don':'att';let reste=Math.max(pas,t.r*.55),tot=0;for(let m=1;m<P.length;m++)tot+=Math.hypot(P[m][0]-P[m-1][0],P[m][1]-P[m-1][1]);
       const finA=tot-Math.max(T[v].r*.45,pas);let fait=0;
@@ -952,10 +964,11 @@ function majLiensSoutien(){if(!G.sout||!S.liens)return;pxSout=palier((rendu.w||c
         while(reste<=d&&fait+reste<=finA){const x=A[0]+ux*reste,y=A[1]+uy*reste;
           if(neuf)voie[q]+=`M${(x-ux*a-uy*a).toFixed(0)} ${(y-uy*a+ux*a).toFixed(0)}L${x.toFixed(0)} ${y.toFixed(0)}L${(x-ux*a+uy*a).toFixed(0)} ${(y-uy*a-ux*a).toFixed(0)}`;reste+=pas}
         reste-=d;fait+=d}}}
-  if(pareil('sout',JSON.stringify([gr,w,wf,actif,voie,alerte,devel,monter]))&&G.sout.firstChild)return;G.sout.innerHTML='';
+  if(pareil('sout',JSON.stringify([gr,w,wf,actif,voie,alerte,devel,monter,attente]))&&G.sout.firstChild)return;G.sout.innerHTML='';
   if(voie.don||voie.att||alerte){const gv=el('g',{class:'voies'},G.sout),sw=Math.max(2.6,3.1*px);
     for(const [q,c2] of [['don','#7fd0ff'],['att','#ffb066']])if(voie[q]){el('path',{d:voie[q],class:'voie fond','stroke-width':(sw*2.1).toFixed(1)},gv);el('path',{d:voie[q],class:'voie',stroke:c2,'stroke-width':sw.toFixed(1)},gv)}
     if(alerte)el('path',{d:alerte,class:'antre-alerte','stroke-width':Math.max(1,1.2*px).toFixed(1)},gv);
+    if(attente)el('path',{d:attente,class:'don-attente','stroke-width':Math.max(1,1.2*px).toFixed(1)},gv);
     if(monter){el('path',{d:monter,class:'antre-devel fond','stroke-width':Math.max(4,5*px).toFixed(1)},gv);el('path',{d:monter,class:'antre-devel cit','stroke-width':Math.max(2.2,2.8*px).toFixed(1)},gv)}
     if(devel){el('path',{d:devel,class:'antre-devel fond','stroke-width':Math.max(4,5*px).toFixed(1)},gv);el('path',{d:devel,class:'antre-devel','stroke-width':Math.max(2.2,2.8*px).toFixed(1)},gv)}}
   const c=FAC[S.joueurs[n].k].col,col={res:'#bfe9ff',ant:'#ff8a4a',don:'#ffd76a',coupe:'#7d7368'},g=el('g',{class:'liens-soutien'+(S.mode==='soutiens'?' actif':'')},G.sout);

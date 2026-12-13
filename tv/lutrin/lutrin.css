@@ -453,3 +453,5 @@ svg.loin ~ #calque .voies{display:none}
 .envers-p{stroke:#140a04;stroke-width:3;pointer-events:none}
 svg.loin ~ #calque .envers{display:none}
 .pf{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;border:1px solid #140a04;vertical-align:-1px}
+/* 13 déc. : Donjon en attente de bêtes, pastille grise à trois points */
+.don-attente{fill:#cfd6da;stroke:#140a04;fill-rule:evenodd;pointer-events:none}
