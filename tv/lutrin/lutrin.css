@@ -442,3 +442,7 @@ svg.loin ~ #calque .voies{display:none}
 @keyframes alerte{0%,55%{opacity:1}56%,100%{opacity:.2}}
 .antre-alerte{animation:alerte 1s linear infinite}
 .anneau-arme{fill:none;stroke:#ffd76a;stroke-width:14;pointer-events:none;transform-box:fill-box;transform-origin:center}
+
+/* 13 déc. : Antre au niveau 0, « à développer » : deux chevrons verts fixes */
+.antre-devel{fill:none;stroke:#8be06a;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.antre-devel.fond{stroke:#140a04}

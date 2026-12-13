@@ -88,22 +88,40 @@ function preparer(){
        pôle + = la faction de son mana ; pôle − = une faction non alliée choisie d'après le fond de la zone (tv/tools/lutrin-zones.js). */
     const mana=FAC[inf[3]]&&inf[3]!=='Ombre'?inf[3]:ROUE[h(d.id)%6],im=ROUE.indexOf(mana),moins=FAC[inf[4]]&&inf[4]!==mana?inf[4]:ROUE[(im+3)%6];
     T.push({i,id:d.id,p,c,r,v:[],roy:d.r,mort:!!d.m,info:inf,choix:[mana,moins],poles:[inf[5]||'',inf[6]||'']})});
-  garantirDepart();
   const key=q=>Math.round(q[0])+','+Math.round(q[1]),E={};
   T.forEach(t=>{for(let k=0;k<t.p.length;k++){const a=t.p[k],b=t.p[(k+1)%t.p.length],ka=key(a),kb=key(b),e=ka<kb?ka+'|'+kb:kb+'|'+ka;(E[e]=E[e]||[]).push({i:t.i,a,b})}});
   for(const e in E){const l=E[e];if(l.length===2&&l[0].i!==l[1].i){ARETES.push({a:l[0].i,b:l[1].i,p1:l[0].a,p2:l[0].b});T[l[0].i].v.push(l[1].i);T[l[1].i].v.push(l[0].i)}}
+  garantirDepart();ecarterOmbre();
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;T.forEach(t=>t.p.forEach(q=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}));
   BB={x0,y0,x1,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}}
-/* 30 nov. (utilisateur, « 1 ») : certains mondes donnaient des fleurs de départ sans Antre (aucune bête, partie figée).
-   Chaque fleur de départ reçoit au moins un Antre et un Donjon : une Ressource (sinon une Assemblée) de la fleur change de type,
-   la plus proche du centre de la fleur, puis la suivante. Toujours les mêmes tuiles pour un monde donné (la reprise d'une partie
-   retrouve les mêmes types). */
+/* 13 déc. (utilisateur, relayé par le fil Unreal) : « une zone zéro ne produit rien », puis « Un Hobbit » ; « ce Hobbit est très
+   faible » ; « il doit se rendre dans un Donjon » ; « on préfère les laisser là à rien faire. Donc signaler une Antre à développer ».
+   Une Ressource au niveau 0 ne verse rien. Un Antre au niveau 0 fait naître un Hobbit : force 1, 2 une fois armé au Donjon, sans
+   autre bonus (valeurs provisoires) ; il ne part que vers un Donjon, puis vise comme les autres une tuile collée au royaume.
+   Un tel Antre n'a pas de lien automatique et porte un signal fixe « à développer » au lieu de clignoter. */
+/* 30 nov. (utilisateur, « 1 ») : certains mondes donnaient des fleurs de départ sans Antre (aucune bête, partie figée) : chaque fleur
+   de départ reçoit au moins un Antre et un Donjon.
+   13 déc. (utilisateur : « j'avais un Donjon qui n'avait pas la bonne tuile, faudrait valider ») : on changeait le type d'une Ressource,
+   et le Donjon se retrouvait sur un hexagone. Désormais la forme fait le type, sans exception : la fleur s'étend jusqu'au vrai
+   Donjon (pentagone) ou au vrai Antre (nœud papillon) libre le plus proche, avec les tuiles du chemin (quatre cases au plus).
+   Plus loin que cela, la fleur commence sans ce type (une fleur sur 110). Toujours les mêmes tuiles pour un monde donné.
+   Le scrapcode de l'ancien rite est purgé. */
+const COTES={RES:6,ANT:6,MAR:4,DON:5,CIT:10},PORTEE_DEPART=4;
 function garantirDepart(){const fleurs={};T.forEach(t=>{if(t.roy!==undefined&&!t.mort)(fleurs[t.roy]=fleurs[t.roy]||[]).push(t)});
-  for(const r in fleurs){const F=fleurs[r];let cx=0,cy=0;F.forEach(t=>{cx+=t.c[0];cy+=t.c[1]});cx/=F.length;cy/=F.length;
-    const d=t=>(t.c[0]-cx)**2+(t.c[1]-cy)**2;
+  for(const r in fleurs){const F=fleurs[r];
     for(const ty of ['ANT','DON']){if(F.some(t=>t.info[1]===ty))continue;
-      const pris=F.filter(t=>t.info[1]==='RES').sort((a,b)=>d(a)-d(b))[1]||F.filter(t=>t.info[1]==='MAR').sort((a,b)=>d(a)-d(b))[0]||F.filter(t=>t.info[1]==='RES').sort((a,b)=>d(a)-d(b))[0];
-      if(pris){pris.info=pris.info.slice();pris.info[1]=ty;pris.typeChange=true}}}}
+      const de=new Map();let q=T.filter(t=>t.roy===F[0].roy&&!t.mort).map(t=>t.i),but=-1;q.forEach(i=>de.set(i,-1));
+      for(let d=1;d<=PORTEE_DEPART&&but<0&&q.length;d++){const n=[];for(const i of q){for(const j of T[i].v){if(de.has(j)||T[j].mort||T[j].roy!==undefined)continue;de.set(j,i);if(T[j].info[1]===ty){but=j;break}n.push(j)}if(but>=0)break}q=n}
+      if(but<0){F[0].sansType=(F[0].sansType||'')+ty;continue}
+      for(let j=but;j>=0&&T[j].roy===undefined;j=de.get(j)){T[j].roy=F[0].roy;T[j].annexe=true;F.push(T[j])}}}}
+/* 13 déc. (utilisateur : « les zones d'ombre devraient être à X cases des royaumes au départ ») : au début, toute zone d'Ombre à
+   moins de X cases d'une fleur de départ redevient une zone libre. X = 3 (lecture « au moins X » et valeur provisoires, les mêmes
+   que sous Unreal) ; ?ombre=N pour essayer. */
+const OMBRE_DISTANCE=Math.max(0,Math.min(9,+(new URLSearchParams(location.search).get('ombre')||3)));
+function ecarterOmbre(){let q=T.filter(t=>t.roy!==undefined).map(t=>t.i);const vu=new Set(q);
+  for(let d=1;d<OMBRE_DISTANCE&&q.length;d++){const n=[];for(const i of q)for(const j of T[i].v){if(vu.has(j))continue;vu.add(j);if(T[j].mort){T[j].mort=false;T[j].reveil=true}n.push(j)}q=n}}
+/* la forme d'une tuile dit son type : liste des tuiles du monde chargé qui trichent (doit rester vide) */
+function formesFausses(){return T.filter(t=>!t.mort&&COTES[t.info[1]]&&t.p.length!==COTES[t.info[1]]).map(t=>t.id+' '+t.info[1]+' '+t.p.length)}
 function h(s){let x=0;for(const ch of s)x=(x*31+ch.charCodeAt(0))>>>0;return x}
 function distSeg(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1;let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L;t=Math.max(0,Math.min(1,t));
   return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
@@ -585,7 +603,7 @@ function majFiche(){
   if(S.sel>=0&&S.liens&&S.joueurs.length&&!T[S.sel].mort){const i=S.sel,n=humain(),o=S.own[i],ty=T[i].info[1],L=S.liens[n]||{},nom=k=>T[k].info[0],
       enRoute=(S.betes||[]).filter(b=>b.n===n&&b.vers===i).length,ici=(S.betes||[]).filter(b=>b.pos===i).length;let x='';
     if(o===-1||(o>=0&&o!==n))x=visable(i,n)?`<span class="force-ok">Force demandée ${besoinDe(i,n)}</span>${enRoute?` · ${enRoute} bête${enRoute>1?'s':''} en route`:''}`:'<span class="hors">Ne touche pas votre royaume</span>';
-    else if(o===n){if(ty==='ANT')x=`Antre : réserve ${S.stock[i]||0} sur ${COUT_BETE} pour une bête`;else if(ty==='DON')x=`Donjon : ${S.stock[i]||0} arme${(S.stock[i]||0)>1?'s':''} en réserve`;
+    else if(o===n){if(ty==='ANT')x=(S.niv[i]?'Antre':'Antre à développer (niveau 0), Hobbits seulement, vers un Donjon')+` : réserve ${S.stock[i]||0} sur ${COUT_BETE} pour une bête`;else if(ty==='RES'&&!S.niv[i])x='Ressource au niveau 0 : ne produit rien';else if(ty==='DON')x=`Donjon : ${S.stock[i]||0} arme${(S.stock[i]||0)>1?'s':''} en réserve`;
       if(L[i]!=null)x+=(x?' · ':'')+(relie(i,L[i],humain())?`soutient ${nom(L[i])}`:`ligne coupée vers ${nom(L[i])}`);if(ici)x+=` · ${ici} bête${ici>1?'s':''} ici`}
     if(S.mode==='soutiens'&&S.lienDe!=null){const a=T[S.lienDe].info[1],nb=cibles().length;
       x='<b class="etape">'+(S.refus?S.refus+' ':'')+(!nb?'Aucune tuile possible pour l\'instant.'
@@ -638,7 +656,7 @@ function majMonde(){if(!G.monde)return;if(!loin||!S.joueurs.length||!BB){if(G.mo
 
 /* ---------- actions de la tuile visée ---------- */
 // force d'une bête née dans l'Antre a : armée au Donjon d (force des deux tuiles + points pris), ou directe à demi-force
-const forceBete=(a,d)=>d==null?Math.ceil(forceTuile(a)/2):forceTuile(a)+forceTuile(d)+Math.min(BONUS_PRIS,S.stock[d]||0);
+const forceBete=(a,d)=>!S.niv[a]?(d==null?0:2):d==null?Math.ceil(forceTuile(a)/2):forceTuile(a)+forceTuile(d)+Math.min(BONUS_PRIS,S.stock[d]||0);
 // force attendue des bêtes qui partent du Donjon d : la meilleure de ses Antres
 const forceDon=(d,n)=>{let m=0;const L=S.liens[n]||{};for(const k in L)if(L[k]===d&&T[+k].info[1]==='ANT'&&S.own[+k]===n)m=Math.max(m,forceBete(+k,d));return m};
 // les tuiles à toucher pendant un choix, avec leur étiquette : [tuile, texte, bon ou non]
@@ -658,10 +676,14 @@ function actionsDe(i){const n=humain(),t=T[i],o=S.own[i],ty=t.info[1],L=S.liens[
   else if(o===n&&ty==='DON'){A.push({id:'envoi',t:'Attaquer avec les bêtes armées…',s:cur});A.push({id:'voir',t:'Voir les créatures',s:`${S.stock[i]||0} arme${(S.stock[i]||0)>1?'s':''} · ${ici} ici`})}
   else if(o===n&&ty==='RES')A.push({id:'envoi',t:'Nourrir un Antre ou un Donjon…',s:cur});
   else if(o!==n&&visable(i,n))A.push({id:'attaque',t:'Attaquer cette tuile…',s:`force demandée ${besoinDe(i,n)}${enRoute?` · ${enRoute} en route`:''}`});
-  A.push({id:'aller',t:'✧ Voyager ici',s:''});return A}
+  A.push({id:'aller',t:'✧ Voyager ici',s:''});
+  /* 13 déc. (utilisateur : « Pour la démo. Je veux un contrôle pour changer le niveau ») : deux boutons en bas de la liste, et Page haut / Page bas au clavier */
+  if(!S.fini){const v=S.niv[i]||0;if(v<7)A.push({id:'nivp',t:'▲ Monter le niveau',s:`démo · ${v} → ${v+1}`});if(v>-7)A.push({id:'nivm',t:'▼ Baisser le niveau',s:`démo · ${v} → ${v-1}`})}
+  return A}
 function finChoix(){S.mode=null;S.lienDe=null;S.vers=null;S.choix1=false;S.refus='';majLiensSoutien();majCurseur();majFiche()}
 function faireAction(id){const i=S.sel;if(i<0)return;const t=T[i],j=S.joueurs[S.tour],moi=!S.fini&&j&&!j.ia;
   if(id==='aller'){aller(i);return}
+  if(id==='nivp'||id==='nivm'){if(t.mort||S.fini)return;const v=Math.max(-7,Math.min(7,(S.niv[i]||0)+(id==='nivp'?1:-1)));if(v===(S.niv[i]||0))return;S.niv[i]=v;const L=S.liens[humain()];if(L&&L[i]!=null&&!lienOk(i,L[i],humain()))delete L[i];son('clic');sauver();majTout();eclat(i);return}
   if(id==='voir'){viserCam(t.c[0],t.c[1],Math.max(wMin(),1.9*pxW));return}
   if(!moi)return;
   if(id==='envoi'){S.mode='soutiens';S.lienDe=i;S.choix1=true}else if(id==='attaque'){S.mode='sources';S.vers=i}else return;
@@ -804,7 +826,7 @@ const besoinDe=(i,n)=>{let m=0;for(const v of T[i].v)if(S.own[v]===n&&T[v].info[
 function initBetes(){S.liens=S.joueurs.map(()=>({}));S.betes=[];S.stock={};S.joueurs.forEach((j,n)=>liensAuto(n,true))}
 function lienOk(de,vers,n){if(de===vers||S.own[de]!==n||T[de].mort)return false;const a=T[de].info[1],tv=T[vers].info[1];
   if(a==='RES')return S.own[vers]===n&&(tv==='ANT'||tv==='DON');
-  if(a==='ANT')return (S.own[vers]===n&&tv==='DON')||visable(vers,n);
+  if(a==='ANT')return (S.own[vers]===n&&tv==='DON')||(!!S.niv[de]&&visable(vers,n));   // 13 déc. : le Hobbit d'un Antre au niveau 0 ne part que vers un Donjon
   if(a==='DON')return visable(vers,n);
   return false}
 function poserLien(de,vers,n){const L=S.liens[n];if(vers==null||L[de]===vers)delete L[de];else if(lienOk(de,vers,n)&&relie(de,vers,n))L[de]=vers;else return false;
@@ -823,16 +845,17 @@ function liensAuto(n,tous){const L=S.liens[n],mes=T.filter(t=>S.own[t.i]===n),d2
     proche=(i,f)=>{let b=-1,bd=1e18;for(const t of mes)if(f(t)){const d=d2(i,t.i);if(d<bd&&relie(i,t.i,n)){bd=d;b=t.i}}return b};
   for(const t of mes){const ty=t.info[1];if(!tous&&L[t.i]!=null&&lienOk(t.i,L[t.i],n)&&relie(t.i,L[t.i],n))continue;
     if(ty==='RES'){const v=proche(t.i,u=>u.info[1]==='ANT'||u.info[1]==='DON');if(v>=0)L[t.i]=v}
+    else if(ty==='ANT'&&!S.niv[t.i]){if(L[t.i]!=null)delete L[t.i]}   // 13 déc. (« on préfère les laisser là à rien faire ») : pas de lien automatique pour un Antre à développer
     else if(ty==='ANT'){const v=proche(t.i,u=>u.info[1]==='DON');if(v>=0)L[t.i]=v;else{const c=meilleureCible(t.i,n);if(c>=0)L[t.i]=c;else delete L[t.i]}}
     else if(ty==='DON'){const c=meilleureCible(t.i,n);if(c>=0)L[t.i]=c;else delete L[t.i]}}}
 function meilleureCible(de,n){let b=-1,bs=1e18;for(const t of T){if(!visable(t.i,n))continue;const s=besoinDe(t.i,n)*1e6+(T[de].c[0]-t.c[0])**2+(T[de].c[1]-t.c[1])**2;if(s<bs){bs=s;b=t.i}}return b}
 function resoudre(n){const L=S.liens[n],pris=[],perdus=[];
   for(const k in L){const de=+k,v=L[k];if(S.own[de]!==n||!lienOk(de,v,n)){delete L[k];perdus.push(de);continue}
-    if(T[de].info[1]==='RES'&&relie(de,v,n))S.stock[v]=(S.stock[v]||0)+1}
+    if(T[de].info[1]==='RES'&&S.niv[de]&&relie(de,v,n))S.stock[v]=(S.stock[v]||0)+1}
   // une cible prise (par vous ou un rival) : l'Antre ou le Donjon vise de lui-même la tuile la plus facile à côté (provisoire)
   for(const de of perdus)if(S.own[de]===n&&(T[de].info[1]==='DON'||T[de].info[1]==='ANT')){const c=T[de].info[1]==='ANT'&&T.some(t=>S.own[t.i]===n&&t.info[1]==='DON')?-1:meilleureCible(de,n);if(c>=0)L[de]=c}
   for(const k in L){const a=+k,v=L[k];if(T[a].info[1]!=='ANT'||(S.stock[a]||0)<COUT_BETE)continue;const ch=chemin(a,v,n);if(!ch)continue;
-    S.stock[a]-=COUT_BETE;const direct=T[v].info[1]!=='DON';
+    const direct=T[v].info[1]!=='DON';if(direct&&!S.niv[a])continue;S.stock[a]-=COUT_BETE;
     S.betes.push({id:++idBete,n,pos:a,ch,vers:v,force:direct?Math.ceil(forceTuile(a)/2):forceTuile(a),arme:false,ne:true,type:typeBete(a)})}
   // un pas d'une bête ; renvoie vrai si elle peut encore avancer ce tour
   const unPas=b=>{
@@ -849,7 +872,7 @@ function resoudre(n){const L=S.liens[n],pris=[],perdus=[];
     for(let k=0;k<PAS_BETE;k++)if(!unPas(b))break}
   S.betes=S.betes.filter(b=>!b.mort);return pris}
 function rediriger(b){const c=meilleureCible(b.pos,b.n);if(c<0)return false;const ch=chemin(b.pos,c,b.n);if(!ch||!ch.length)return false;b.ch=ch;b.vers=c;return true}
-function armer(b){const i=b.pos,n=b.n;if(!b.arme){arriveeDonjon(i,n);const p=Math.min(BONUS_PRIS,S.stock[i]||0);S.stock[i]=(S.stock[i]||0)-p;b.force+=forceTuile(i)+p;b.arme=true}
+function armer(b){const i=b.pos,n=b.n;if(!b.arme){arriveeDonjon(i,n);if(b.type==='hobbit')b.force+=1;else{const p=Math.min(BONUS_PRIS,S.stock[i]||0);S.stock[i]=(S.stock[i]||0)-p;b.force+=forceTuile(i)+p}b.arme=true}
   const v=S.liens[n][i];if(v!=null&&visable(v,n)){const ch=chemin(i,v,n);if(ch){b.ch=ch;b.vers=v}}}
 function finTour(){const j=S.joueurs[S.tour];if(S.fini||!j||j.ia)return;S.mode=null;resoudre(S.tour);tourSuivant()}
 function jouerIA(){if(S.fini)return;const n=S.tour;liensAuto(n,false);resoudre(n);tourSuivant()}
@@ -895,10 +918,12 @@ function majLiensSoutien(){if(!G.sout||!S.liens)return;pxSout=palier((rendu.w||c
      ennemi ou vers un Donjon, on devrait le voir ; un peu comme une ligne de MOBA ») : chaque Antre et chaque Donjon du joueur montre
      en permanence sa route, en chevrons qui pointent vers la cible (bleu vers un Donjon, orange vers une tuile à prendre) ; un Antre
      sans ordre, ou dont la ligne est coupée, porte un point d'exclamation. */
-  const voie={don:'',att:''},vuSeg=new Set();let alerte='';   // vuSeg : un tronçon partagé par plusieurs routes n'est dessiné qu'une fois
+  const voie={don:'',att:''},vuSeg=new Set();let alerte='',devel='';   // vuSeg : un tronçon partagé par plusieurs routes n'est dessiné qu'une fois
   if(!actif&&px<9){const pas=27*px,a=7.5*px;
     for(const t of T){if(S.own[t.i]!==n||t.mort)continue;const ty=t.info[1];if(ty!=='ANT'&&ty!=='DON')continue;const v=L[t.i],ch=v!=null?chemin(t.i,v,n):null;
-      if(!ch){if(ty==='ANT'){const H=Math.max(150,t.r*1.05),x=t.c[0]+H*.36,y=t.c[1]+Math.max(t.r*.4,H*.34)-H*.78,r=Math.max(7*px,H*.11);alerte+=`M${(x-r).toFixed(0)} ${y.toFixed(0)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2*r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2*r).toFixed(1)} 0ZM${(x-r*.13).toFixed(1)} ${(y-r*.6).toFixed(1)}h${(r*.26).toFixed(1)}l${(-r*.06).toFixed(1)} ${(r*.75).toFixed(1)}h${(-r*.14).toFixed(1)}ZM${(x-r*.12).toFixed(1)} ${(y+r*.36).toFixed(1)}h${(r*.24).toFixed(1)}v${(r*.24).toFixed(1)}h${(-r*.24).toFixed(1)}Z`}continue}
+      if(!ch){if(ty==='ANT'){const H=Math.max(150,t.r*1.05),x=t.c[0]+H*.36,y=t.c[1]+Math.max(t.r*.4,H*.34)-H*.78,r=Math.max(7*px,H*.11);
+        if(!S.niv[t.i]){for(const dy of [-.35,.25])devel+=`M${(x-r*.7).toFixed(0)} ${(y+r*(dy+.35)).toFixed(0)}L${x.toFixed(0)} ${(y+r*(dy-.35)).toFixed(0)}L${(x+r*.7).toFixed(0)} ${(y+r*(dy+.35)).toFixed(0)}`}
+        else alerte+=`M${(x-r).toFixed(0)} ${y.toFixed(0)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2*r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2*r).toFixed(1)} 0ZM${(x-r*.13).toFixed(1)} ${(y-r*.6).toFixed(1)}h${(r*.26).toFixed(1)}l${(-r*.06).toFixed(1)} ${(r*.75).toFixed(1)}h${(-r*.14).toFixed(1)}ZM${(x-r*.12).toFixed(1)} ${(y+r*.36).toFixed(1)}h${(r*.24).toFixed(1)}v${(r*.24).toFixed(1)}h${(-r*.24).toFixed(1)}Z`}continue}
       const ids=[t.i,...ch],P=[t.c];for(let m=0;m<ids.length-1;m++)P.push(milieu(ids[m],ids[m+1]),T[ids[m+1]].c);   // par le centre de chaque tuile : les routes qui se rejoignent partagent leurs tronçons
       const q=S.own[v]===n?'don':'att';let reste=Math.max(pas,t.r*.55),tot=0;for(let m=1;m<P.length;m++)tot+=Math.hypot(P[m][0]-P[m-1][0],P[m][1]-P[m-1][1]);
       const finA=tot-Math.max(T[v].r*.45,pas);let fait=0;
@@ -906,10 +931,11 @@ function majLiensSoutien(){if(!G.sout||!S.liens)return;pxSout=palier((rendu.w||c
         while(reste<=d&&fait+reste<=finA){const x=A[0]+ux*reste,y=A[1]+uy*reste;
           if(neuf)voie[q]+=`M${(x-ux*a-uy*a).toFixed(0)} ${(y-uy*a+ux*a).toFixed(0)}L${x.toFixed(0)} ${y.toFixed(0)}L${(x-ux*a+uy*a).toFixed(0)} ${(y-uy*a-ux*a).toFixed(0)}`;reste+=pas}
         reste-=d;fait+=d}}}
-  if(pareil('sout',JSON.stringify([gr,w,wf,actif,voie,alerte]))&&G.sout.firstChild)return;G.sout.innerHTML='';
+  if(pareil('sout',JSON.stringify([gr,w,wf,actif,voie,alerte,devel]))&&G.sout.firstChild)return;G.sout.innerHTML='';
   if(voie.don||voie.att||alerte){const gv=el('g',{class:'voies'},G.sout),sw=Math.max(2.6,3.1*px);
     for(const [q,c2] of [['don','#7fd0ff'],['att','#ffb066']])if(voie[q]){el('path',{d:voie[q],class:'voie fond','stroke-width':(sw*2.1).toFixed(1)},gv);el('path',{d:voie[q],class:'voie',stroke:c2,'stroke-width':sw.toFixed(1)},gv)}
-    if(alerte)el('path',{d:alerte,class:'antre-alerte','stroke-width':Math.max(1,1.2*px).toFixed(1)},gv)}
+    if(alerte)el('path',{d:alerte,class:'antre-alerte','stroke-width':Math.max(1,1.2*px).toFixed(1)},gv);
+    if(devel){el('path',{d:devel,class:'antre-devel fond','stroke-width':Math.max(4,5*px).toFixed(1)},gv);el('path',{d:devel,class:'antre-devel','stroke-width':Math.max(2.2,2.8*px).toFixed(1)},gv)}}
   const c=FAC[S.joueurs[n].k].col,col={res:'#bfe9ff',ant:'#ff8a4a',don:'#ffd76a',coupe:'#7d7368'},g=el('g',{class:'liens-soutien'+(S.mode==='soutiens'?' actif':'')},G.sout);
   for(const q of ['coupe','res','ant','don'])if(gr[q][0]){const wq=actif?(q==='res'?w*.6:w):(q==='res'?wf*.7:wf);el('path',{d:gr[q][0],class:'lien-sout fond',stroke:'#140a04','stroke-width':(wq+Math.max(2,px*.9)).toFixed(1)},g);el('path',{d:gr[q][0],class:'lien-sout '+q,stroke:col[q],'stroke-width':wq.toFixed(1)},g);el('path',{d:gr[q][1],class:'lien-pointe',fill:col[q]},g)}}
 /* 6 déc. (« le moteur du lutrin n'est pas encore satisfaisant » : fluidité) : en milieu de partie, des centaines de bêtes
@@ -1155,7 +1181,7 @@ function menuBouger(dx,dy){if(voile.classList.contains('cache'))return;const L=[
 function valider(){audio();if(!voile.classList.contains('cache')){if(focus)focus.click();return}prendreSel()}
 addEventListener('keydown',e=>{const k=e.key;
   if(k==='ArrowLeft')bouger(-1,0);else if(k==='ArrowRight')bouger(1,0);else if(k==='ArrowUp')bouger(0,-1);else if(k==='ArrowDown')bouger(0,1);
-  else if(k==='Enter'||k===' ')valider();else if(k==='Escape')menu();else if(k==='+'||k==='=')zoomEn(.6,null,null,true);else if(k==='-')zoomEn(1.7,null,null,true);else return;
+  else if(k==='Enter'||k===' ')valider();else if(k==='Escape')menu();else if(k==='+'||k==='=')zoomEn(.6,null,null,true);else if(k==='-')zoomEn(1.7,null,null,true);else if(k==='PageUp')faireAction('nivp');else if(k==='PageDown')faireAction('nivm');else return;
   document.body.classList.add('manette');if(focus)focus.classList.add('focus');e.preventDefault()});
 const prec={};let rep=0;
 function manette(){const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(g=>g);if(!gp)return;
@@ -1177,5 +1203,5 @@ try{S.son=localStorage.getItem('lutrin-son')!=='0'}catch(e){}
 let att;addEventListener('resize',()=>{clearTimeout(att);att=setTimeout(()=>{if(!BB)return;const p=innerHeight>innerWidth;
   if(p!==S.portrait){const o=S.own.slice();preparer();S.own=o;dessiner();taille();vueFleur(0,false)}else taille()},120)});
 boutonsZoom();if(!reprendre())menu();requestAnimationFrame(boucle);
-window.LUTRIN={S,T,G,tp,viser,majBetes,majAcces,majLiensSoutien,majTuile,majLiens,majCurseur,majFiche,majBarre,pxW:()=>pxW,prenable,force,finTour,liensAuto,resoudre,poserLien,basculerSoutiens,faireAction,actionsDe,cibles,finChoix,toucher,besoinDe,couleurRoyaume:n=>FAC[S.joueurs[n].k].col,cam,majTout,prendre,jouerIA,commencer,zoomEn,vueTout,vueFleur,aller,vueIci,JEU};
+window.LUTRIN={formesFausses,mondes:()=>BANQUE.map(m=>m.id),essaiMonde:id=>new Promise(r=>chargerMonde(id,()=>{preparer();r({id,faux:formesFausses(),sans:T.filter(t=>t.sansType).map(t=>t.sansType),annexes:T.filter(t=>t.annexe).length,fleurs:new Set(T.filter(t=>t.roy!==undefined).map(t=>t.roy)).size})})),S,T,G,tp,viser,majBetes,majAcces,majLiensSoutien,majTuile,majLiens,majCurseur,majFiche,majBarre,pxW:()=>pxW,prenable,force,finTour,liensAuto,resoudre,poserLien,basculerSoutiens,faireAction,actionsDe,cibles,finChoix,toucher,besoinDe,couleurRoyaume:n=>FAC[S.joueurs[n].k].col,cam,majTout,prendre,jouerIA,commencer,zoomEn,vueTout,vueFleur,aller,vueIci,JEU};
 })();
