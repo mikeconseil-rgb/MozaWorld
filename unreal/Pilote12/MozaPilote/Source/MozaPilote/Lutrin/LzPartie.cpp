@@ -194,7 +194,7 @@ TArray<int32> FLzPartie::AntresAuRepos() const
 	TArray<int32> L; if (!Joueurs.Num() || bFini) return L; const int32 n = Humain();
 	for (int32 i = 0; i < T.Num(); i++)
 	{
-		if (Own[i] != n || T[i].Type != TEXT("ANT") || Niv[i] == 0) continue;   // une Antre au niveau 0 ne produit rien : rien à signaler
+		if (Own[i] != n || T[i].Type != TEXT("ANT")) continue;
 		const int32* v = Liens[n].Find(i);
 		if (!v || !LienOk(i, *v, n) || !Relie(i, *v, n)) L.Add(i);
 	}
@@ -325,11 +325,11 @@ void FLzPartie::Resoudre(int32 n)
 	for (const auto& Kv : L)
 	{
 		const int32 a = Kv.Key, v = Kv.Value; int32* S = Stock.Find(a);
-		if (T[a].Type != TEXT("ANT") || Niv[a] == 0 || !S || *S < COUT_BETE) continue;   // une Antre au niveau 0 ne fait naître aucune bête
+		if (T[a].Type != TEXT("ANT") || !S || *S < COUT_BETE) continue;
 		TArray<int32> Ch; if (!Chemin(a, v, n, Ch)) continue;
 		*S -= COUT_BETE; const bool bDirect = T[v].Type != TEXT("DON");
 		FLzBete B; B.Id = ++IdBete; B.N = n; B.Pos = a; B.Ch = Ch; B.Vers = v;
-		{ const FString Fz = FacZone(a); B.Genre = ELzGenre::Polype; // l'Ombre : aucune Antre ne l'engendre encore for (int32 r = 0; r < 6; r++) if (Fz == Lz::ROUE[r]) B.Genre = (ELzGenre)r; }
+		{ const FString Fz = FacZone(a); B.Genre = Niv[a] == 0 ? ELzGenre::Hobbit : ELzGenre::Polype; // zone 0 : un Hobbit ; le polype reste à l'Ombre for (int32 r = 0; r < 6; r++) if (Fz == Lz::ROUE[r]) B.Genre = (ELzGenre)r; }
 		B.Force = bDirect ? FMath::DivideAndRoundUp(ForceTuile(a), 2) : ForceTuile(a);
 		Betes.Add(B);
 	}

@@ -474,6 +474,15 @@ void ALzPlateau::Tick(float Dt)
 			Piece(3, FVector(0, 0, 98), FVector(42, 42, 30)); Piece(3, FVector(4, 18, 88), FVector(24, 24, 20)); Piece(3, FVector(-4, -18, 90), FVector(24, 24, 20));
 			break;
 		}
+		case ELzGenre::Hobbit: // hobbit (zones au niveau 0) : petit, cheveux bouclés, grands pieds, cape
+		{
+			const float Pas = FMath::Abs(FMath::Sin(ph * 1.3f)) * 6.f * Marche;
+			for (int32 c = -1; c <= 1; c += 2) { Piece(1, FVector(0, c * 5, 7 + (c > 0 ? Pas : 0)), FVector(6, 6, 12)); Piece(0, FVector(4, c * 5, 1.5f + (c > 0 ? Pas : 0)), FVector(14, 8, 4)); }
+			Piece(2, FVector(-2, 0, 22), FVector(22, 22, 22));
+			Piece(3, FVector(1, 0, 38), FVector(14, 14, 14));
+			for (int32 k2 = 0; k2 < 5; k2++) { const float a = k2 * 1.26f; Piece(3, FVector(-1 + FMath::Cos(a) * 5, FMath::Sin(a) * 5, 44), FVector(7, 7, 7)); }
+			break;
+		}
 		default:               // polype volant (l'Ombre, zones ternes) : une cloche qui flotte et des tentacules qui ondulent
 		{
 			const float Pul = 1.f + .1f * FMath::Sin(Temps * 3.f + B.Id);
