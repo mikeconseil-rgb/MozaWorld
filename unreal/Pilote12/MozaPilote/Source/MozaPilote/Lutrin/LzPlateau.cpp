@@ -333,6 +333,16 @@ void ALzPlateau::Lumieres(const FLzPartie& P)
 			Ruban(V, I, N, C, C0 + FVector(12, 0, 0), C0 + FVector(-18, 30, 0), 10.f, FLinearColor(.55f, 1.f, .6f), .9f - k * .2f);
 		}
 	}
+	// nos Donjons qu'aucune Antre n'envoie : trois tirets bleu pâle, fixes, autour de la tour (« en attente de bêtes »)
+	for (int32 d : P.DonjonsSansBete())
+	{
+		const FLzTuile& t = P.T[d]; const float Z = Sommets[d] + 12.f, R = FMath::Clamp(t.R * .55f, 60.f, 170.f) * .9f;
+		for (int32 k = 0; k < 6; k++)
+		{
+			const float a0 = k * PI / 3.f, a1 = a0 + PI / 6.f;
+			Ruban(V, I, N, C, Monde(t.C, Z) + FVector(FMath::Cos(a0), FMath::Sin(a0), 0) * R, Monde(t.C, Z) + FVector(FMath::Cos(a1), FMath::Sin(a1), 0) * R, 7.f, FLinearColor(.55f, .75f, 1.f), .55f);
+		}
+	}
 	if (P.T.IsValidIndex(Survol) && Survol != P.Sel) Contour(V, I, N, C, P.T[Survol], .97f, 3.f, 6.f, FLinearColor(1.f, .92f, .75f), .35f);
 	if (P.T.IsValidIndex(P.Sel)) Contour(V, I, N, C, P.T[P.Sel], 1.0f, Sommets[P.Sel] * .5f + 6.f, 14.f, FLinearColor(1.f, .85f, .5f), 1.f);
 	// nos Antres sans ordre : un double anneau ambré qui clignote (Tick) au-dessus de la tuile ;
@@ -343,6 +353,12 @@ void ALzPlateau::Lumieres(const FLzPartie& P)
 		{
 			Contour(V2, I2, N2, C2, P.T[a], 1.02f, Sommets[a] + 30.f, 16.f, FLinearColor(1.f, .62f, .1f), 1.f);
 			Contour(V2, I2, N2, C2, P.T[a], .78f, Sommets[a] + 30.f, 8.f, FLinearColor(1.f, .85f, .4f), .8f);
+		}
+		// 13 déc. (« affiche également un état pour les Donjons ») : nos Donjons sans ordre clignotent d'un double anneau bleu acier
+		for (int32 d : P.DonjonsSansOrdre())
+		{
+			Contour(V2, I2, N2, C2, P.T[d], 1.02f, Sommets[d] + 30.f, 16.f, FLinearColor(.25f, .55f, 1.f), 1.f);
+			Contour(V2, I2, N2, C2, P.T[d], .78f, Sommets[d] + 30.f, 8.f, FLinearColor(.6f, .8f, 1.f), .8f);
 		}
 		if (V2.Num()) { Alertes->CreateMeshSection(0, V2, I2, N2, TArray<FVector2D>(), C2, TArray<FProcMeshTangent>(), false); Alertes->SetMaterial(0, MatLueur); }
 		else Alertes->ClearAllMeshSections();

@@ -40,6 +40,7 @@ La revue du dimanche est retirée (12 déc. 2026, « 5a »). Les lignes sur les 
 | Commandement de la Citadelle | « Elle prend un rôle de commandement », « Un bonus à la faction de la citadelle », « Bonus 1 et 2 » : par Citadelle tenue, +1 force à vos bêtes de la faction de sa zone et +1 défense à vos tuiles de cette faction, cumulables | en vigueur | rôle de défense « à préciser » (29 nov.) |
 | Monter sa Citadelle d'abord | « Première action a faire. Monter sa citadelle donc » : Citadelles de départ au niveau 0, chevrons dorés et rappel au bandeau | en vigueur ; on monte un niveau « en y allant » (carte de choix) : en jouant dans la zone, le lutrin affiche le résultat | — |
 | Voir l'autre face | « Il faut aussi voir quel est l'autre faction. Ça permet de jouer a retourner les tuiles » : chaque tuile montre aussi la faction de son pôle opposé (sous Unreal : filet de cette couleur sur le biseau de l'éclat, moitié + et moitié − pour une zone neutre ; ligne « Autre face » dans la fiche) | en vigueur ; retourner une tuile = faire passer son niveau de l'autre côté de 0, pas de règle à part (« 1 oui, 2. non », 13 déc.) | — |
+| État des Donjons | « affiche egalement un état pour les donjon » : sans ordre (anneau bleu qui clignote), sans bête (tirets bleu pâle fixes), en marche (ligne de perles) ; ligne « État » dans la fiche, compte au bandeau | en vigueur (signes choisis par Claude, provisoires) | — |
 
 ## 12 décembre 2026 (ménage du code, 2.58)
 
