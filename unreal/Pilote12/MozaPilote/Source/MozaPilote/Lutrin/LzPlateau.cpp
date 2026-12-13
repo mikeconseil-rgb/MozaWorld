@@ -25,7 +25,9 @@ ALzPlateau::ALzPlateau()
 	Bois = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Bois")); Bois->SetupAttachment(RootComponent);
 	Eclats = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Eclats")); Eclats->SetupAttachment(RootComponent);
 	Lueurs = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Lueurs")); Lueurs->SetupAttachment(RootComponent);
-	for (UProceduralMeshComponent* M : { Bois, Eclats, Lueurs }) { M->SetCollisionEnabled(ECollisionEnabled::NoCollision); M->bUseAsyncCooking = true; }
+	Alertes = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Alertes")); Alertes->SetupAttachment(RootComponent); Alertes->SetCastShadow(false);
+	Ondes = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Ondes")); Ondes->SetupAttachment(RootComponent); Ondes->SetCastShadow(false);
+	for (UProceduralMeshComponent* M : { Bois, Eclats, Lueurs, Alertes, Ondes }) { M->SetCollisionEnabled(ECollisionEnabled::NoCollision); M->bUseAsyncCooking = true; }
 	Lueurs->SetCastShadow(false);
 }
 
@@ -92,7 +94,7 @@ void ALzPlateau::Construire(const FLzPartie& P)
 		UPointLightComponent* L = NewObject<UPointLightComponent>(this); L->SetupAttachment(RootComponent); L->RegisterComponent();
 		L->SetIntensity(0.f); L->SetAttenuationRadius(1600.f); L->SetCastShadows(false); Eclairs.Add(L); AgeEclair.Add(99.f);
 	}
-	VuesBetes.Reset(); DernierePrise = 0;
+	VuesBetes.Reset(); DernierePrise = P.Prises.Num(); DernierArmement = P.Armements.Num(); LesOndes.Reset();
 }
 
 /* Les éclats. Chaque tuile est taillée comme une gemme : un biseau, puis une couronne de facettes qui monte vers une pointe
@@ -103,6 +105,9 @@ void ALzPlateau::Mettre(const FLzPartie& P)
 	Derniere = &P;
 	TArray<FVector> V, N; TArray<int32> I; TArray<FColor> C; TArray<FVector2D> UV;
 	Sommets.SetNum(P.T.Num());
+	// 13 déc. (« augmente légèrement un effet plus ou moins fort pour le groupe de tuiles de même faction ») : les éclats d'une
+	// synergie brillent davantage, d'autant plus que le groupe est grand (de +20 % à 3 tuiles jusqu'à +80 % à 8 et plus)
+	TMap<int32, int32> Groupe; for (const TArray<int32>& G : P.Synergies()) for (int32 k : G) Groupe.Add(k, G.Num());
 	for (int32 i = 0; i < P.T.Num(); i++)
 	{
 		const FLzTuile& t = P.T[i]; const int32 o = P.Own.IsValidIndex(i) ? P.Own[i] : -1; const bool bPrise = o >= 0;
@@ -113,6 +118,7 @@ void ALzPlateau::Mettre(const FLzPartie& P)
 		FLinearColor Teinte = Lz::Couleur(Fz); float Eclat = Nv / 7.f;
 		if (t.bMort) { Teinte = FLinearColor(.05f, .03f, .07f); Eclat = 0.f; }
 		else if (!bPrise) Eclat *= .45f;
+		if (const int32* Ng = Groupe.Find(i)) Eclat = FMath::Min(1.f, Eclat * (1.f + .2f + .12f * FMath::Min(*Ng - 3, 5)));
 		const float r = t.R;
 		const float Z0 = 1.f;
 		const float Z1 = t.bMort ? 6.f : bPrise ? 14.f + r * .1f : 6.f + r * .04f;
@@ -155,6 +161,17 @@ void ALzPlateau::Mettre(const FLzPartie& P)
 		Eclairs[j]->SetLightColor(Lz::Couleur(P.Joueurs[P.Prises[k].Value].K)); AgeEclair[j] = 0.f;
 	}
 	DernierePrise = P.Prises.Num();
+	// 13 déc. (« je voudrais un effet quand une bête arrive dans un Donjon ») : le Donjon s'embrase d'or bleuté, trois anneaux
+	// de lumière s'élargissent depuis sa tour, comme une forge qui frappe
+	for (int32 k = DernierArmement; k < P.Armements.Num(); k++)
+	{
+		const int32 d = P.Armements[k].Key; const FLinearColor Col = Lz::Couleur(P.Joueurs[P.Armements[k].Value].K) * .4f + FLinearColor(.75f, .7f, .45f);
+		for (int32 a = 0; a < 3; a++) LesOndes.Add({ Monde(P.T[d].C, Sommets[d] + 20.f + a * 25.f), P.T[d].R, -a * .18f, Col });
+		const int32 j = (k + 3) % Eclairs.Num();
+		Eclairs[j]->SetWorldLocation(GetActorTransform().TransformPosition(Monde(P.T[d].C, Sommets[d] + 160.f)));
+		Eclairs[j]->SetLightColor(FLinearColor(1.f, .82f, .5f)); AgeEclair[j] = .25f;
+	}
+	DernierArmement = P.Armements.Num();
 	Lumieres(P); Batiments(P); PlacerBetes(P, false);
 }
 
@@ -211,11 +228,11 @@ void ALzPlateau::Lumieres(const FLzPartie& P)
 		for (const FLzArete& a : P.Aretes)
 		{
 			const bool bA = Dans.Contains(a.A), bB = Dans.Contains(a.B);
-			if (bA && bB) Perle(V, I, N, C, Monde((a.P1 + a.P2) * .5f, FMath::Min(Sommets[a.A], Sommets[a.B]) * .35f + 8.f), 11.f, Col, .9f);
-			else if (bA || bB)
+			// 13 déc. (« les petits points lumineux pour identifier les zones de même faction : enlève-les ») : plus de perles sur les joints
+			if (bA != bB)
 			{
 				const int32 Ti = bA ? a.A : a.B; const FVector2D Ce = P.T[Ti].C;
-				Ruban(V, I, N, C, Monde(Ce + (a.P1 - Ce) * .93f, 4.f), Monde(Ce + (a.P2 - Ce) * .93f, 4.f), 7.f, Col, .8f);
+				Ruban(V, I, N, C, Monde(Ce + (a.P1 - Ce) * .93f, 4.f), Monde(Ce + (a.P2 - Ce) * .93f, 4.f), 9.f, Col, .9f);
 			}
 		}
 	}
@@ -278,6 +295,17 @@ void ALzPlateau::Lumieres(const FLzPartie& P)
 	}
 	if (P.T.IsValidIndex(Survol) && Survol != P.Sel) Contour(V, I, N, C, P.T[Survol], .97f, 3.f, 6.f, FLinearColor(1.f, .92f, .75f), .35f);
 	if (P.T.IsValidIndex(P.Sel)) Contour(V, I, N, C, P.T[P.Sel], 1.0f, Sommets[P.Sel] * .5f + 6.f, 14.f, FLinearColor(1.f, .85f, .5f), 1.f);
+	// nos Antres sans ordre : un double anneau ambré qui clignote (Tick) au-dessus de la tuile
+	{
+		TArray<FVector> V2, N2; TArray<int32> I2; TArray<FColor> C2;
+		for (int32 a : P.AntresAuRepos())
+		{
+			Contour(V2, I2, N2, C2, P.T[a], 1.02f, Sommets[a] + 30.f, 16.f, FLinearColor(1.f, .62f, .1f), 1.f);
+			Contour(V2, I2, N2, C2, P.T[a], .78f, Sommets[a] + 30.f, 8.f, FLinearColor(1.f, .85f, .4f), .8f);
+		}
+		if (V2.Num()) { Alertes->CreateMeshSection(0, V2, I2, N2, TArray<FVector2D>(), C2, TArray<FProcMeshTangent>(), false); Alertes->SetMaterial(0, MatLueur); }
+		else Alertes->ClearAllMeshSections();
+	}
 	if (V.Num()) { Lueurs->CreateMeshSection(0, V, I, N, TArray<FVector2D>(), C, TArray<FProcMeshTangent>(), false); Lueurs->SetMaterial(0, MatLueur); }
 	else Lueurs->ClearAllMeshSections();
 }
@@ -351,6 +379,24 @@ void ALzPlateau::MontrerDetails(bool bBatiments, bool bLesBetes)
 void ALzPlateau::Tick(float Dt)
 {
 	Super::Tick(Dt); Temps += Dt;
+	Alertes->SetVisibility(FMath::Fmod(Temps, 1.1f) < .65f);
+	if (LesOndes.Num())
+	{
+		TArray<FVector> V, N; TArray<int32> I; TArray<FColor> C;
+		for (FOnde& O : LesOndes)
+		{
+			O.Age += Dt; if (O.Age < 0) continue;
+			const float t = O.Age / 1.1f, R = O.R * (.3f + 1.6f * t), Larg = 18.f * (1.f - t) + 4.f;
+			for (int32 k = 0; k < 28; k++)
+			{
+				const float a0 = 2 * PI * k / 28, a1 = 2 * PI * (k + 1) / 28;
+				Ruban(V, I, N, C, O.Pos + FVector(FMath::Cos(a0), FMath::Sin(a0), 0) * R, O.Pos + FVector(FMath::Cos(a1), FMath::Sin(a1), 0) * R, Larg, O.Col, FMath::Clamp(1.f - t, 0.f, 1.f));
+			}
+		}
+		LesOndes.RemoveAll([](const FOnde& O) { return O.Age > 1.1f; });
+		if (V.Num()) { Ondes->CreateMeshSection(0, V, I, N, TArray<FVector2D>(), C, TArray<FProcMeshTangent>(), false); Ondes->SetMaterial(0, MatLueur); }
+		else Ondes->ClearAllMeshSections();
+	}
 	for (int32 j = 0; j < Eclairs.Num(); j++) { AgeEclair[j] += Dt; const float a = AgeEclair[j]; Eclairs[j]->SetIntensity(a < 1.4f ? 2500.f * FMath::Exp(-a * 3.f) : 0.f); }
 	if (!bVoirBetes || Betes.Num() == 0) return;
 	// les petites figurines marchent vers leur place (un pas de tuile à chaque fin de tour)

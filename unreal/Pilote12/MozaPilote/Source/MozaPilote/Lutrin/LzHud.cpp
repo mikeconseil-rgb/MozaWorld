@@ -178,6 +178,8 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 	if (!P.bFini && !P.Joueurs[P.Tour].bIA) BoutonTexte(TEXT("fin"), TEXT("Fin du tour   (Espace)"), Canvas->ClipX - 300 * E, Canvas->ClipY - 70 * E, 280 * E, 50 * E, true);
 	Texte(TEXT("Clic : viser   ·   ZQSD : glisser   ·   Molette : approcher   ·   Clic droit glissé : tourner   ·   Tab : carte suivante   ·   1 à 4 : actions"), 20 * E, Canvas->ClipY - 34 * E, PALE, .75f);
 	if (M->AgeMessage < 2.5f) Texte(M->Message, Canvas->ClipX * .5f, Canvas->ClipY - 110 * E, FLinearColor(OR.R, OR.G, OR.B, FMath::Clamp(2.5f - M->AgeMessage, 0.f, 1.f)), 1.f, true);
+	const int32 Repos = P.AntresAuRepos().Num();
+	if (Repos && FMath::Fmod(GetWorld()->GetTimeSeconds(), 1.1f) < .8f) Texte(FString::Printf(TEXT("%d Antre%s sans ordre d'attaque"), Repos, Repos > 1 ? TEXT("s") : TEXT("")), 20 * E, 84 * E, FLinearColor(1.f, .65f, .2f), .9f);
 	const TCHAR* NomCarte[3] = { TEXT("Carte du monde"), TEXT("Carte de gestion"), TEXT("Vue rapprochée") };
 	Texte(NomCarte[FMath::Clamp(Carte, 0, 2)], 20 * E, 58 * E, PALE, .8f);
 }

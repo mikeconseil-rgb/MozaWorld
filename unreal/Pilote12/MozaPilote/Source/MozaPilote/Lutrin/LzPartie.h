@@ -54,6 +54,7 @@ public:
 	int32 Sel = -1; FString Mode; int32 LienDe = -1, VersSel = -1; FString Refus;
 	// ce qui vient de se passer, pour les effets
 	TArray<TPair<int32, int32>> Prises;             // (tuile, joueur)
+	TArray<TPair<int32, int32>> Armements;          // (Donjon, joueur) : une bête vient d'y arriver et d'y être armée
 	int32 Version = 0;                              // augmente à chaque changement du plateau
 
 	bool Charger(const FString& Fichier);
@@ -75,7 +76,8 @@ public:
 	int32 PlusGrand(int32 n) const;
 	TArray<FLzAction> ActionsDe(int32 i) const;
 	TArray<FLzCible> Cibles() const;
-	TArray<TArray<int32>> Synergies() const;       // groupes de 3 tuiles et plus : même royaume, même faction de zone, qui se touchent
+	TArray<TArray<int32>> Synergies() const;
+	TArray<int32> AntresAuRepos() const;          // nos Antres sans ordre d'attaque (aucun lien, ou ligne coupée)       // groupes de 3 tuiles et plus : même royaume, même faction de zone, qui se touchent
 
 	// actions
 	void Viser(int32 i) { Sel = i; }

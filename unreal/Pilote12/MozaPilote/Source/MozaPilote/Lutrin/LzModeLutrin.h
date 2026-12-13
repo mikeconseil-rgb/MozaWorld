@@ -36,7 +36,7 @@ private:
 	void VueDepart();
 	UPROPERTY() class ALzPlateau* Plat = nullptr;
 	UPROPERTY() class ADirectionalLight* Soleil = nullptr;
-	int32 VuVersion = -1, VuSel = -2, VuPrises = 0; FString VuMode;
+	int32 VuVersion = -1, VuSel = -2, VuPrises = 0, VuArmements = 0; FString VuMode;
 	float Attente = 0.f, Temps = 0.f;
 	FString DossierMondes;
 	// captures automatiques
