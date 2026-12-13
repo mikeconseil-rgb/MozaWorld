@@ -104,6 +104,9 @@ void ALzPlateau::Mettre(const FLzPartie& P)
 	Derniere = &P;
 	TArray<FVector> V, N; TArray<int32> I; TArray<FColor> C; TArray<FVector2D> UV;
 	Sommets.SetNum(P.T.Num());
+	// 13 déc. (« augmente légèrement un effet plus ou moins fort pour le groupe de tuiles de même faction ») : les éclats d'une
+	// synergie brillent davantage, d'autant plus que le groupe est grand (de +20 % à 3 tuiles jusqu'à +80 % à 8 et plus)
+	TMap<int32, int32> Groupe; for (const TArray<int32>& G : P.Synergies()) for (int32 k : G) Groupe.Add(k, G.Num());
 	for (int32 i = 0; i < P.T.Num(); i++)
 	{
 		const FLzTuile& t = P.T[i]; const int32 o = P.Own.IsValidIndex(i) ? P.Own[i] : -1; const bool bPrise = o >= 0;
@@ -114,6 +117,7 @@ void ALzPlateau::Mettre(const FLzPartie& P)
 		FLinearColor Teinte = Lz::Couleur(Fz); float Eclat = Nv / 7.f;
 		if (t.bMort) { Teinte = FLinearColor(.05f, .03f, .07f); Eclat = 0.f; }
 		else if (!bPrise) Eclat *= .45f;
+		if (const int32* Ng = Groupe.Find(i)) Eclat = FMath::Min(1.f, Eclat * (1.f + .2f + .12f * FMath::Min(*Ng - 3, 5)));
 		const float r = t.R;
 		const float Z0 = 1.f;
 		const float Z1 = t.bMort ? 6.f : bPrise ? 14.f + r * .1f : 6.f + r * .04f;
@@ -212,11 +216,11 @@ void ALzPlateau::Lumieres(const FLzPartie& P)
 		for (const FLzArete& a : P.Aretes)
 		{
 			const bool bA = Dans.Contains(a.A), bB = Dans.Contains(a.B);
-			if (bA && bB) Perle(V, I, N, C, Monde((a.P1 + a.P2) * .5f, FMath::Min(Sommets[a.A], Sommets[a.B]) * .35f + 8.f), 11.f, Col, .9f);
-			else if (bA || bB)
+			// 13 déc. (« les petits points lumineux pour identifier les zones de même faction : enlève-les ») : plus de perles sur les joints
+			if (bA != bB)
 			{
 				const int32 Ti = bA ? a.A : a.B; const FVector2D Ce = P.T[Ti].C;
-				Ruban(V, I, N, C, Monde(Ce + (a.P1 - Ce) * .93f, 4.f), Monde(Ce + (a.P2 - Ce) * .93f, 4.f), 7.f, Col, .8f);
+				Ruban(V, I, N, C, Monde(Ce + (a.P1 - Ce) * .93f, 4.f), Monde(Ce + (a.P2 - Ce) * .93f, 4.f), 9.f, Col, .9f);
 			}
 		}
 	}
