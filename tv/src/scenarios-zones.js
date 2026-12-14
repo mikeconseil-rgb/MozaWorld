@@ -1,9 +1,9 @@
-/* MozaWorld 2.14 : scénarios de choix moraux, lot du 19 nov. (Berestograd, l'Oasis de Maulu, le Fjord de Rames).
+/* MozaWorld 2.14 : scénarios de choix moraux, lot du 19 nov. (Saint-David-de-Falardeau, l'Oasis de Maulu, le Fjord de Rames).
    Même modèle que la Taïga de Kobor (src/scenarios.js) : une scène par palier, deux réponses (s'enfoncer / se raviser),
    paliers 3 et 6 sans choix, prix raconté, traces gardées par le monde.
    12 déc. 2026 : les prix en mana, en PV et en cartes sont retirés avec le combat de cartes ; il reste ce que le choix coûte aux gens de la zone. */
 Object.assign(SCENARIOS,{
-/* ================= Berestograd, la Ville-Écorce (Citadelle) · Oubli (−) / Mémoire (+) · Conteur A ================= */
+/* ================= Saint-David-de-Falardeau, la Ville-Écorce (Citadelle) · Oubli (−) / Mémoire (+) · Conteur A ================= */
 CIT:{
   perso:'Ouliana la racleuse, le kniaz Vsevolod, le scribe Ilarion',
   scenes:{
@@ -32,12 +32,12 @@ CIT:{
     txt:'La neige couvre les créneaux comme l\'enduit couvre les icônes. Dans les rues, ceux qu\'on a effacés marchent sans nom et ne savent plus où ils vont.',
     rep:[{vers:-6,l:'Affronter les Sans-Nom',prixTxt:'aucun',ep:'Combat de boss : les Sans-Nom'}]},
   '-6':{t:'Le Visage raboté',
-    txt:'Il reste une statue de bois à la porte : Gleb enfant. Le kniaz vous tend le rabot. Celui qui rabote un visage, dit-on à Berestograd, oublie le sien.',
+    txt:'Il reste une statue de bois à la porte : Gleb enfant. Le kniaz vous tend le rabot. Celui qui rabote un visage, dit-on à Saint-David-de-Falardeau, oublie le sien.',
     txtTrace:{ecorceJetee:'Dans la boue, sous la statue, une écorce pliée en huit commence à se déplier.'},
     rep:[{vers:-7,l:'Raboter le visage',prixTxt:'aucun',cache:true,trace:'visageRabote',ep:'Combat de boss : la Mémoire de la ville'},
          {vers:-5,l:'Rendre le rabot',prixTxt:'chassé de la cour',ep:'Quitter la cour'}]},
   '-7':{t:'La ville sans visages',
-    txt:'Berestograd est propre et blanche. Personne ne se souvient d\'avoir eu un frère, ni un nom avant celui-ci.',
+    txt:'Saint-David-de-Falardeau est propre et blanche. Personne ne se souvient d\'avoir eu un frère, ni un nom avant celui-ci.',
     rep:[{vers:-6,l:'Déplier l\'écorce d\'Ouliana',prixTxt:'la mémoire revient comme une fièvre',ep:'L\'écorce'}]},
   /* ---------- Mémoire ---------- */
   '1':{t:'Les lettres',
@@ -64,7 +64,7 @@ CIT:{
     rep:[{vers:7,l:'Le faire juger devant tous',prixTxt:'la guerre de succession embrasera les voisines',trace:'guerreSuccession',ep:'Combat de boss : le kniaz Vsevolod'},
          {vers:5,l:'Négocier son abdication en secret',prixTxt:'un accord dont vous serez le garant',trace:'accordSecret',ep:'Duel d\'arguments : le kniaz'}]},
   '7':{t:'La ville qui se souvient',
-    txt:'Chaque rondin de Berestograd porte un nom gravé. On n\'y oublie plus rien, pas même les dettes.',
+    txt:'Chaque rondin de Saint-David-de-Falardeau porte un nom gravé. On n\'y oublie plus rien, pas même les dettes.',
     rep:[{vers:6,l:'Laisser la ville oublier un peu',prixTxt:'on rachète une rancune',ep:'Le pardon'}]}
   }},
 /* ================= L'Oasis de Maulu (Antre) · Glace (−) / Feu (+) · Conteur C ================= */

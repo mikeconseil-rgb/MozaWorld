@@ -32,7 +32,7 @@ Réponses du 16 novembre : 1 non, les axes restent tels quels (« deux axes, cho
 | Mana en combat | 2 + Ressource, rempli à chaque tour (combat.js) | Réserve unique avec entretien, mise de départ | Réserve au HUD, mise au début du combat |
 | Types de mana | Un seul mana sans couleur | Six types, un par famille de biomes | Couleur sur chaque carte et Ressource |
 | Ressource | Monte jusqu'à ±3, pôles Folie/Raison (main.js, zones2.js) | 0 à 3 sans pôle, bonus au niveau 3 | Ressource 0–3, choix de 3 bonus |
-| Paquet | 8 au départ, 24 au plus | 15 à 40, forgé dans les Citadelles | 15 au départ, forge à Berestograd |
+| Paquet | 8 au départ, 24 au plus | 15 à 40, forgé dans les Citadelles | 15 au départ, forge à Saint-David-de-Falardeau |
 | Citadelle | Épreuve d'adresse | Siège au tour par tour, commerce, tesselles | Plus tard |
 | Antre | Chasse aux lucioles (réflexe) | Combat contre l'alpha, abattre ou soumettre | Combat contre l'alpha |
 | Choix moraux | Aucun | 7 épreuves sur 10 | Un choix moral avant chaque éveil |

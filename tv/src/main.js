@@ -218,7 +218,7 @@ function titre(){mode='titre';const o=[];if($('seuil-ver'))$('seuil-ver').textCo
   if(window.Android)o.push({l:'Quitter',ic:'✕',go:()=>window.Android.quitter()});
   ui('seuil',{opts:o})}
 /* 2.15 : régions. Voyager = enregistrer, recentrer la région sur une tuile, recharger la page ; « apres » dit quoi faire au réveil. */
-const regionOrigine=()=>dReg(DEP_C())<1;   /* 2.49 : la région de départ (Berestograd, ou le cœur de votre fleur dans un monde généré) */
+const regionOrigine=()=>dReg(DEP_C())<1;   /* 2.49 : la région de départ (Saint-David-de-Falardeau, ou le cœur de votre fleur dans un monde généré) */
 function voyagerRegion(c,apres){if(started&&apres!=='neuf')S.pos=[P.x,P.z,P.yaw];if(apres!=='neuf')save();
   if(typeof rechargeAutorisee==='function'&&!rechargeAutorisee()){if(typeof libererGPU==='function')libererGPU();arretBoucle('voyage');return}   /* 22 nov. : pas de boucle de voyages */
   try{localStorage.setItem('mz-region',JSON.stringify([Math.round(c[0]),Math.round(c[1])]));localStorage.setItem('mz-apres',apres||'jeu')}catch(_){}
@@ -238,7 +238,7 @@ function startGame(neuf){if(neuf&&!regionOrigine()){voyagerRegion(DEP_C(),'neuf'
   $('seuil').classList.add('parti');closeUI();$('seuil').hidden=true;started=true;initAudio();tp(neuf?DEP_ID():(zoneAt(P.x,P.z)||CIT).id);
   if(!neuf&&S.pos){P.x=S.pos[0];P.z=S.pos[1];P.yaw=S.pos[2];P.y=ground(P.x,P.z)}
   mode='monde';recaler(true);hudKey='';etatHud();
-  if(neuf)setTimeout(()=>toast(MONDE?'Votre royaume en fleur':'Berestograd · votre territoire',`Vos ${ZONES_DEP.length} zones de départ sont à vous, au niveau 1`,'Montez-les à leur Pierre d\'éveil, puis partez éveiller les zones voisines.'),900)}
+  if(neuf)setTimeout(()=>toast(MONDE?'Votre royaume en fleur':'Saint-David-de-Falardeau · votre territoire',`Vos ${ZONES_DEP.length} zones de départ sont à vous, au niveau 1`,'Montez-les à leur Pierre d\'éveil, puis partez éveiller les zones voisines.'),900)}
 
 function openMenu(f){mode='menu';document.body.classList.add('jeu-ouvert');
   ui('menu',{sur:'Pause · version '+(typeof MZ_VERSION!=='undefined'?MZ_VERSION:''),t:'Les Royaumes Mosaïque',f:typeof f==='number'?f:0,corps:`<p class="petit">${ZN.filter(z=>S.own[z.id]).length} zone(s) à vous · niveau total ${ZN.reduce((a,z)=>a+Math.abs(S.lv[z.id]||0),0)}</p>`,
@@ -340,7 +340,7 @@ function palierReussi(Z,target){if(typeof suitesParole==='function')suitesParole
 function mort(){for(const id of Object.keys(S.own)){if(S.own[id]){S.own[id]=false;S.emp[id]=true}S.act[id]=false}
   donnerDepart();CULL.dirty=true;terrainAll();   /* 18 nov. : l'héritier repart comme une nouvelle partie, territoire de départ au niveau 1, pôles retirés au hasard */
   S.hurt=0;S.lives=(S.lives||1)+1;save();etatHud();hudKey='';
-  ui('menu',{sur:'Mort du héros',t:'La mosaïque vous oublie',corps:`<p>Troisième blessure. Vous perdez vos zones : elles gardent leur niveau mais redeviennent sauvages. L'héritier reçoit à nouveau le territoire de départ, au niveau 1.</p><p class="petit">Votre empreinte reste : reprendre une ancienne zone à vous sera plus facile. Un héritier se lève à Berestograd.</p>`,
+  ui('menu',{sur:'Mort du héros',t:'La mosaïque vous oublie',corps:`<p>Troisième blessure. Vous perdez vos zones : elles gardent leur niveau mais redeviennent sauvages. L'héritier reçoit à nouveau le territoire de départ, au niveau 1.</p><p class="petit">Votre empreinte reste : reprendre une ancienne zone à vous sera plus facile. Un héritier se lève à Saint-David-de-Falardeau.</p>`,
     opts:[{l:'Se relever',ic:'✦',go:()=>{if(!regionOrigine()){S.pos=null;save();voyagerRegion(DEP_C(),'jeu');return}tp(DEP_ID());toMonde()}}]});mode='menu'}
 function pauseEpreuve(){const keep=E;mode='menu';ui('menu',{sur:'Épreuve en pause',t:'Abandonner ?',corps:'<p class="petit">Abandonner ne blesse pas, la zone ne change pas.</p>',
   back:()=>{closeUI();mode='epreuve'},opts:[{l:'Continuer l\'épreuve',ic:'▲',go:()=>{closeUI();mode='epreuve'}},{l:'Abandonner',ic:'◆',go:()=>{if(E&&E.fin)E.fin();E=null;$('jeu').hidden=true;toMonde()}}]});$('jeu').hidden=!keep.monde?false:false}

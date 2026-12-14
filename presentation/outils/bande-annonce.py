@@ -74,7 +74,7 @@ def bascule(z,nom,d=7.5,ims=('m7','0','p7'),labs=('−7','0','+7')):
   P(d,f)
 bascule('DON045','Donjon',6.3)
 bascule('DON','Donjon des braises',4.6,('m7','p7'),('−7','+7'))
-bascule('CIT','Citadelle de Berestograd',4.6,('m7','p7'),('−7','+7'))
+bascule('CIT','Citadelle de Saint-David-de-Falardeau',4.6,('m7','p7'),('−7','+7'))
 bascule('ANT','Antre des lucioles',4.6,('m7','p7'),('−7','+7'))
 # 5 montage rapide
 rapides=[('ASS152_p7','Assemblée · +7'),('MAR_p7','Assemblée · +7'),('ANT120_m7','Antre · −7'),('RES374_p7','Ressource · +7')]

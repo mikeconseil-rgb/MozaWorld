@@ -1,5 +1,5 @@
 /* MozaWorld 2.49 (25 nov., « intégrer le moteur de génération de mondes ») : un monde en rosace.
-   Cœur fixe (Berestograd et les 20 zones de la carte 2.0, décision « 1. Oui pour l'instant »), couronne de cinq fleurs-royaumes
+   Cœur fixe (Saint-David-de-Falardeau et les 20 zones de la carte 2.0, décision « 1. Oui pour l'instant »), couronne de cinq fleurs-royaumes
    (une même fleur cinq fois, ou cinq fleurs différentes), puis remplissage sans trou jusqu'au rayon R, avec réparation.
    Usage : node generer.js <rosace 0|1|2|4|5|mix> <graine> <sortie.json> [rayon]   (centre.json : python3 paver.py, CENTRE_SEUL=centre.json) */
 const fs=require('fs'),path=require('path');const M=require('./moteur.js');const C=require('./couronne.js');
@@ -23,7 +23,7 @@ for(let k=0;k<5;k++){let ok=false;
     const off=M.vecConj(x,y),pts=dec.pts.map(p=>add(p,off));if(P.valide('decagone',pts,dec.r)){P.poser('decagone',pts,dec.r,false);nd++}}}
 const ok=M.remplirRepare(P,c=>Math.hypot(c[0],c[1])<R,poids,Date.now()+(+process.env.TMAX||90000),{debug:!!process.env.DEBUG});
 if(!ok){console.log(JSON.stringify({ok:false,raison:'remplissage',tuiles:P.T.size,s:(Date.now()-t0)/1000}));process.exit(3)}
-/* coordonnées de la carte (arête 200) : la similitude qui pose le décagone d'origine sur Berestograd */
+/* coordonnées de la carte (arête 200) : la similitude qui pose le décagone d'origine sur Saint-David-de-Falardeau */
 const S=CEN.sim,f=p=>{const [x,y]=M.xy(p),dx=x-S.a0[0],dy=y-S.a0[1];return[+(S.b0[0]+S.k[0]*dx-S.k[1]*dy).toFixed(3),+(S.b0[1]+S.k[1]*dx+S.k[0]*dy).toFixed(3)]};
 const roiDe=new Map();roys.forEach((L,k)=>L.forEach(id=>roiDe.set(id,k)));const cen=CEN.tiles.map((t,i)=>i);
 const out=[];let i=0;for(const[id,t]of P.T){out.push({c:i<CEN.tiles.length?(CEN.tiles[i].id||'C'+i):null,roy:roiDe.has(id)?roiDe.get(id):-1,forme:t.shape,poly:t.pts.map(f)});i++}

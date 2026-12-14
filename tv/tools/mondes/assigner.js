@@ -1,5 +1,5 @@
 /* MozaWorld 2.49 : pose les fiches de zones sur un monde généré, et le note.
-   - Cœur fixe : Berestograd, les quatre zones d'origine et les 16 zones de la 2.0 gardent leur fiche.
+   - Cœur fixe : Saint-David-de-Falardeau, les quatre zones d'origine et les 16 zones de la 2.0 gardent leur fiche.
    - Ailleurs, chaque tuile reçoit une fiche de son type (décagone = Citadelle, pentagone = Donjon, hexagone = Ressource,
      papillon = Antre, losange = Assemblée), écrite d'abord ; les tuiles d'une même faction (le mana de la zone) se regroupent,
      les factions opposées sur la roue (Feu-Glace, Pierre-Eau, Vent-Sève) ne se touchent jamais.

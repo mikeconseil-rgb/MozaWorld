@@ -73,10 +73,23 @@ const bruit=t=>/orchestre\.bin|URL scheme "file"|net::ERR|Failed to load resourc
   /* 8. le livre dont vous êtes le héros (13 déc.) : il s'ouvre, un chapitre se lit et un choix fait bouger le niveau */
   const B=await ouvrir('livre.html?z=CIT');await B.p.waitForTimeout(800);
   await B.p.click('[data-a="commencer"]').catch(()=>{});await B.p.waitForTimeout(300);
-  /* un chemin du chapitre 1 : le gué à pied, l'écorce gardée, cachée dans le collier, aider Daria : fin de chapitre vers la Mémoire */
-  await B.p.evaluate(()=>{for(const k of [0,0,1,0])LIVRE.choisir(k)}).catch(()=>{});
+  /* le prologue (parler à Audrey, demander Mia), puis le chapitre 1 : répondre tout de suite, attendre la réponse : fin de chapitre vers la Mémoire */
+  await B.p.evaluate(()=>{for(const k of [1,0])LIVRE.choisir(k);LIVRE.suivant();for(const k of [0,0])LIVRE.choisir(k)}).catch(()=>{});
   const lv=await B.p.evaluate(()=>LIVRE.etat()&&LIVRE.etat().niv).catch(()=>null);
-  ok('le livre de Berestograd s\'ouvre et la fin d\'un chapitre fait monter la Citadelle',lv===1,'niveau '+lv);
+  ok('le livre de Saint-David-de-Falardeau s\'ouvre et la fin d\'un chapitre fait monter la Citadelle',lv===1,'niveau '+lv);
+  /* v4 (14 déc.) : feuille d'aventure tirée aux dés, et un combat qui se joue jusqu'au bout sans erreur */
+  const fe=await B.p.evaluate(()=>{const f=LIVRE.etat().f;return f.hab>=7&&f.hab<=12&&f.endMax>=14&&f.endMax<=24&&f.cha>=7&&f.cha<=12}).catch(()=>false);
+  ok('le livre tire une feuille d\'aventure (Habileté, Endurance, Chance)',fe);
+  const cb=await B.p.evaluate(()=>{LIVRE.recommencer();LIVRE.choisir(1);LIVRE.choisir(0);LIVRE.suivant();LIVRE.choisir(0);LIVRE.aller('carcajou');let n=0;while(LIVRE.etat().cb&&LIVRE.etat().etat==='scene'&&n++<60)LIVRE.assaut(false);const e=LIVRE.etat();return e.etat+' '+e.sc}).catch(e=>String(e));
+  ok('un combat du livre se joue jusqu\'au bout',/^(scene ruinesNuit|mort )/.test(cb),cb);
+  /* 14 déc. : le fond sonore. Chaque scène a son ambiance, chaque ambiance un air de l'orchestre, et la musique joue vraiment */
+  const mu=await B.p.evaluate(()=>{const T=LIVRE_MUSIQUE,L=window.LIVRE_FALARDEAU,sans=[];L.chapitres.forEach((c,i)=>{for(const k in c.scenes){const a=(T.scenes[i]||{})[k];if(!a||!T.amb[a]||!MUS_AIRS[T.amb[a].air])sans.push(i+':'+k)}});
+    for(const i in T.scenes)for(const k in T.scenes[i])if(!L.chapitres[i].scenes[k])sans.push('en trop '+i+':'+k);for(const f of T.fins)if(!T.amb[f.amb])sans.push('fin '+f.amb);return sans}).catch(e=>[String(e)]);
+  ok('chaque scène du livre a son fond sonore ('+mu.length+' sans)',mu.length===0,mu.slice(0,6).join(' '));
+  await B.p.click('#page button').catch(()=>{});await B.p.waitForTimeout(900);
+  const mj=await B.p.evaluate(()=>{LIVRE.recommencer();LIVRE.choisir(1);LIVRE.choisir(0);LIVRE.suivant();LIVRE.choisir(0);const a=LIVRE.musique();LIVRE.aller('carcajou');const b=LIVRE.musique();return a.amb+' '+b.amb}).catch(e=>String(e));
+  await B.p.waitForTimeout(500);const mk=await B.p.evaluate(()=>LIVRE.musique().joue).catch(()=>false);
+  ok('la musique du livre suit la scène (route, puis combat) et joue',mj==='route combat'&&mk,mj+' joue '+mk);
   ok('aucune erreur JavaScript dans le livre',B.err.length===0,B.err.slice(0,3).join(' | '));
   await nav.close();
   console.log(etapes.join('\n'));

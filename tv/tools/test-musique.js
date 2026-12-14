@@ -1,7 +1,7 @@
 /* Test de la musique symphonique (musique-sym.js) : pour chaque air de MUS_SYM, à tous les niveaux et sur plusieurs tours,
    aucune note de la mélodie ne manque, la mélodie reste la voix du dessus, et la charge (oscillateurs simultanés) est affichée.
    Usage : node tv/tools/test-musique.js */
-const fs=require('fs');eval(fs.readFileSync(__dirname+'/../src/musique.js','utf8')+fs.readFileSync(__dirname+'/../src/musique-sym.js','utf8')+';global.M={MUS_AIRS,musLire,musArranger,musArrangerSym,MUS_ZONE,MUS_VOIX,MUS_SYM}');
+const fs=require('fs');eval(fs.readFileSync(__dirname+'/../src/musique.js','utf8')+fs.readFileSync(__dirname+'/../src/musique-sym.js','utf8')+fs.readFileSync(__dirname+'/../livre/musique-livre.js','utf8')+/* 14 déc. : les cinq airs du livre passent le même contrôle */';global.M={MUS_AIRS,musLire,musArranger,musArrangerSym,MUS_ZONE,MUS_VOIX,MUS_SYM}');
 const pc=x=>((x%12)+12)%12,osc=v=>{const V=M.MUS_VOIX[v]||{};return (V.det||[0]).length*(1+(V.fm?1:0)+(V.vib?1:0))};
 let bad=0;
 for(const [id,type,mana,air0] of [['CIT','CIT','Glace'],['ANT','ANT','Eau'],['DON045','DON','Glace'],['CIT031','CIT','Feu']].concat(Object.keys(M.MUS_AIRS).map((k,i)=>['T'+k,['CIT','ANT','DON','RES','MAR'][i%5],'Feu',k]))){const air=air0||M.MUS_ZONE[id]||'nachtmusik',A=M.MUS_AIRS[air],P=M.musLire(A),F={id,type,mana,culture:'',air};

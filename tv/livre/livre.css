@@ -76,3 +76,31 @@ body.manette .tch{display:inline-block}
 
 @media (max-width:560px){#jauge .pole{display:none}#jauge .alv i{width:9px}.portrait-heros{width:76px;height:76px;margin-top:-38px}}
 @media (prefers-reduced-motion:reduce){#page.tourne{animation:none}#jauge.eclat::after{animation:none}}
+/* 14 déc. : l'introduction de l'auteur, en italique, comme une page manuscrite */
+.intro p{font-style:italic;font-size:clamp(19px,2.5vw,23px)!important;line-height:1.6;border-left:2px solid var(--or-sombre);padding-left:14px}
+.intro p:last-child{color:var(--or)!important}
+.epilogue{font-style:italic;color:var(--encre-douce)!important}
+/* 14 déc. (v3, la Sorcière) : le titre de la page de garde respire en or, comme le nom de la Citadelle au lutrin */
+h1{animation:titreOr 5s ease-in-out infinite}
+@keyframes titreOr{0%,100%{color:var(--or)}50%{color:#fff1c9}}
+@media (prefers-reduced-motion:reduce){h1{animation:none}}
+/* 14 déc. (v4) : feuille d'aventure, jets de dés et combats, à la manière des vieux livres-jeux */
+.feuille{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--encre-douce);margin:2px 0 8px;letter-spacing:.02em}
+.feuille b{color:var(--or);font-weight:600}.feuille .bas b{color:#e0643a}.feuille .sac{flex-basis:100%;font-style:italic}
+.de{font-size:15px;color:var(--or);margin:0 0 8px;opacity:.9}
+.combat{border:1px solid #e0643a66;background:#2a0f0866;border-radius:10px;padding:10px 14px;margin:12px 0}
+.combat .ennemi{margin:0 0 6px;color:#f3d2b8}.combat .ennemi b{color:#ff9a6a}
+.combat .assaut{margin:2px 0;font-size:15px}.combat .vieux{opacity:.55}
+.choix small{opacity:.7;font-size:.85em}
+/* touche des cinq passes : la ligne des dés apparaît en roulant doucement */
+.de{animation:deRoule .5s ease-out}
+@keyframes deRoule{from{opacity:0;transform:translateX(-14px) rotate(-2deg)}to{opacity:.9;transform:none}}
+@media (prefers-reduced-motion:reduce){.de{animation:none}}
+
+/* 14 déc. : le fond sonore. Le nom de l'air passe quelques secondes sous le bouton ♪ quand l'ambiance change (opacité seule : sûr sur Xbox). */
+#air{position:fixed;right:14px;top:calc(var(--haut) + env(safe-area-inset-top) + 6px);font-style:italic;font-size:13px;color:#e8c26a;opacity:0;pointer-events:none;z-index:6;text-shadow:0 1px 4px #000}
+#air.passe{animation:airPasse 5s ease-out}
+@keyframes airPasse{0%{opacity:0}10%{opacity:.9}70%{opacity:.9}100%{opacity:0}}
+/* 14 déc. (repasse du livre) : un trait d'or se tire sous le titre de chaque chapitre (une seule fois, 1,2 s) */
+h2::after{content:"";display:block;height:2px;margin-top:8px;background:linear-gradient(90deg,#e8c26a,#e8c26a00);transform-origin:left;animation:traitOr 1.2s ease-out both}
+@keyframes traitOr{from{transform:scaleX(0)}to{transform:scaleX(1)}}
