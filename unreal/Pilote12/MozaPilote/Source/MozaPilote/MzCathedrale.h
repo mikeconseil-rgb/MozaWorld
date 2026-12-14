@@ -31,3 +31,12 @@ void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur);
  *  Sections : 0 = roche, cristaux et sol (materiau a couleur de sommet), 1 = glace. Col recoit la collision.
  *  Lumieres : points de lumiere froide (cristaux), Chaudes : lumieres faibles de la salle de la cloche. */
 void MzConstruireGrotte(UProceduralMeshComponent* PM, UProceduralMeshComponent* Col, const TArray<FMzNoeudGrotte>& Noeuds, TArray<FVector>& Lumieres, TArray<FVector>& Chaudes);
+
+/** Le sommet (ajouts du livre) : l'abri tiede sous la levre de la cloche (souffle de vapeur) et le col derriere la cloche,
+ *  entre deux epaules de roc, avec un banc de pierre. Positions en metres dans le repere du monde ; Sol(x, y) donne le relief.
+ *  Sections : 0 roche et pierre (couleurs), 1 vapeur, 2 braises. */
+void MzConstruireSommet(UProceduralMeshComponent* PM, UProceduralMeshComponent* Col, int32 Quoi, const FVector2D& Dir, TFunctionRef<float(float, float)> Sol); // Quoi 1 : abri (Dir vers la cloche) ; 2 : col (Dir le long de la crete) ; repere local centre sur le lieu
+
+/** Recuit la collision d'un maillage procedural : son identifiant de cuisson suit la geometrie (sinon le cache derive
+ *  peut resservir une ancienne collision, qui ne correspond plus aux murs ni aux eboulis). */
+void MzCollisionFraiche(UProceduralMeshComponent* C);

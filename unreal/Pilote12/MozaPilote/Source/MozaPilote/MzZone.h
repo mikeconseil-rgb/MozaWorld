@@ -70,6 +70,7 @@ private:
 	TArray<uint8> EtalsToujours;  // 1 = visible a tous les niveaux (la cloche)
 public:
 	FVector2D Coeur = FVector2D::ZeroVector;  // point d'interet principal de la zone (m) : le centre, sauf decalage (cathedrale de Givrecloche)
+	FVector2D AbriMAR = FVector2D::ZeroVector, ColMAR = FVector2D::ZeroVector; float AbriAxe = -30.f, AbriLat = 0.f; // ajouts du livre au sommet
 	FVector2D Sommet = FVector2D::ZeroVector; // point le plus haut de la zone (m)
 	/** Vrai si le sol du relief ne porte pas le marcheur ici : sous la ruine (cryptes) ou au-dessus d'une grotte ou il se trouve. */
 	bool SolIgnore(float Xm, float Zm, float PiedM) const;
@@ -98,11 +99,21 @@ private:
 	TArray<FTourCIT> ToursCIT; TArray<FVector2D> SommetsCIT; TArray<TArray<FVector2D>> CheminsCIT;
 	FVector2D VillageCIT = FVector2D::ZeroVector; float PorteCIT = 0, RayonCIT = 84.f, SolCIT = 0;
 	TArray<int32> MonteesCIT;
-	UPROPERTY() class UMaterialInstanceDynamic* BoisDyn = nullptr; // cendre a -7, givre a +7
+	// ajouts du livre (Saint-David) : pont du troll, chemin creux des bucherons et son feu follet, marais, cote aux loups
+	FVector PontCIT[2] = { FVector::ZeroVector, FVector::ZeroVector }; FVector2D TrollCIT = FVector2D::ZeroVector;
+	TArray<FVector2D> CreuxCIT; FVector2D MaraisCIT = FVector2D::ZeroVector; float MaraisR = 0; FVector2D LoupsCIT = FVector2D::ZeroVector;
+	UPROPERTY() class UPointLightComponent* FeuFollet = nullptr;
+	float TempsFeu = 0;
+	void AnimerFeuFollet(float Dt);
+	UPROPERTY() class UMaterialInstanceDynamic* BoisDyn = nullptr;
+	UPROPERTY() class UMaterialInstanceDynamic* AuroreDyn = nullptr;
+	UPROPERTY() class UProceduralMeshComponent* AuroreComp = nullptr; // cendre a -7, givre a +7
 	float SolCath = -19.f;
 	struct FBouche { FVector2D P, O; float Sol = 0, Demi = 4, Haut = 5; };
 	TArray<FBouche> Bouches;
+public:
 	TArray<struct FMzNoeudGrotte> Grotte;
+private:
 	int32 iGlace = -1, iCloche = -1;
 	TArray<uint8> Creux; // par sommet du maillage : sous la ruine
 	UPROPERTY() TArray<class UPointLightComponent*> Lumieres;
