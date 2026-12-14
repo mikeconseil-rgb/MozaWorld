@@ -22,23 +22,104 @@ window.LIVRE_BERESTOGRAD={
   couverture:'img/zones/CIT.webp',
   depart:{or:3},
   garde:[
-    `Vous, c'est vous : votre veste rouge, vos lunettes, et votre chienne qui trotte devant.`,
+    `Vous, c'est vous : votre veste rouge, vos lunettes, et Mia, votre chienne, qui trotte devant.`,
     `Sept chapitres. Dans chacun, des chemins qui se séparent, des gens à croire ou pas, des choix qui coûtent. Au bout de chaque chapitre, selon le chemin pris, Berestograd monte d'un cran vers la Mémoire, ou descend d'un cran vers l'Oubli. Le lutrin affiche le résultat.`,
     `On peut mourir. Alors on perd tout, et on recommence.`
   ],
+  /* 14 déc. 2026 : introduction écrite par l'utilisateur lui-même, gardée telle quelle (orthographe et ponctuation seulement) ;
+     sa chienne s'appelle Mia. */
+  intro:{img:'img/zones/DON045.webp',auteur:'Introduction de l\'auteur',texte:[
+    `Il pénétrait en cette sombre contrée qu'on appelait le Bérestograd. Sombre site, proche d'une ancienne ruine, d'une vieille cathédrale. Cette cloche lugubre, enfoncée dans cette montagne encore plus lugubre.`,
+    `Oh mon Dieu. Ma chienne, Mia, sent quelque chose. Il y a quelque chose en ces lieux. Une puissance.`,
+    `Je m'en vais la trouver. Je dois retrouver Mia.`]},
   img:{ilarion:'img/zones/portraits/CIT-le-scribe-ilarion.webp',daria:'img/zones/portraits/CIT-ouliana-la-racleuse.webp',prince:'img/zones/portraits/CIT-le-kniaz-vsevolod.webp'},
   chapitres:[
+
+  /* ======================= PROLOGUE : AUDREY (14 déc. 2026, scène et choix écrits par l'utilisateur) =======================
+     « Ensuite, je tombe sur la belle et souriante Audrey. En lieu improbable au pied des ruines. Dans une tente de prospecteur.
+     Elle y faisait des fouilles. Choix : l'attaquer, lui parler, la séduire. » Les suites de chaque choix sont développées ici.
+     Le prologue ne fait pas bouger le niveau : il mène au chapitre 1 (fin:'suite'). */
+  {prologue:true,titre:'Audrey',img:'img/zones/CIT.webp',debut:'tente',scenes:{
+    tente:{texte:[
+      `Ensuite, je tombe sur la belle et souriante Audrey. En lieu improbable, au pied des ruines : dans une tente de prospecteur. Elle y faisait des fouilles.`,
+      `Une lanterne, des pelles, des caisses pleines de pierres taillées et de vieilles écorces. Elle essuie ses mains sur son pantalon et vous regarde, sans peur, avec un sourire en coin.`],
+     choix:[
+      {t:`L'attaquer.`,va:'attaque'},
+      {t:`Lui parler.`,va:'parler'},
+      {t:`La séduire.`,va:'seduire'}]},
+    attaque:{texte:[
+      `Vous vous jetez sur elle. Audrey ne crie pas. Elle recule d'un pas, et quand vous relevez la tête, une arbalète de prospecteur vous vise entre les deux yeux.`,
+      `« Mauvaise idée », dit-elle doucement, sans perdre son sourire. « Les gens qui viennent seuls dans ces ruines cherchent toujours quelque chose. Vous, vous cherchez quoi ? »`],
+     choix:[
+      {t:`Lui arracher l'arbalète.`,va:'carreau'},
+      {t:`Lever les mains et dire la vérité : vous cherchez votre chienne.`,va:'f_attaque_pardon'},
+      {t:`Mentir : vous êtes un garde du prince, en inspection.`,va:'mensonge'}]},
+    carreau:{mort:true,texte:[`Le carreau part avant que vos doigts touchent le bois. Audrey soupire, range l'arbalète et reprend ses fouilles. Le lendemain, elle notera dans son carnet : « Un homme en rouge. Pressé. »`]},
+    mensonge:{texte:[
+      `Audrey éclate de rire. « Un garde du prince, en veste rouge, sans cheval et sans lance ? » Elle baisse quand même l'arbalète.`,
+      `« Les gardes du prince, je les connais. Ils viennent me prendre une écorce sur deux. Si vous en êtes un, vous allez repartir les mains vides. Si vous n'en êtes pas un, vous êtes un menteur. Dans les deux cas, la porte est là. »`],
+     choix:[
+      {t:`Partir sans rien dire.`,va:'f_partir'},
+      {t:`Avouer le mensonge et vous excuser.`,va:'f_attaque_pardon'}]},
+    f_partir:{fin:'suite',texte:[`Vous sortez dans le vent froid. Derrière vous, la lanterne s'éteint. Plus bas, au loin, vous entendez un aboiement, du côté de la rivière. C'est Mia. Vous descendez vers l'eau, seul, sans rien savoir de ce qui vous attend.`]},
+    f_attaque_pardon:{fin:'suite',texte:[
+      `Audrey vous regarde longtemps. Puis elle baisse l'arbalète. « Une chienne noire et blanche ? Elle est passée ce matin. Elle a volé un os dans ma marmite et filé vers la rivière, vers la ville de bois. »`,
+      `Elle ne vous propose ni thé ni aide. Vous l'avez attaquée : elle ne l'oubliera pas. Vous descendez vers la rivière.`],f:{audrey:-1}},
+    parler:{texte:[
+      `Audrey vous fait asseoir sur une caisse. Elle fouille les ruines de la vieille cathédrale. « Les gens d'en bas, à Berestograd, écrivent tout sur de l'écorce et ne jettent rien. Mais il y a trente ans, ils ont commencé à gratter un nom. Moi, je cherche ce qu'ils ont oublié. »`,
+      `Elle vous montre une écorce noircie. « Celle-ci vient de la cloche, là-haut. On dit qu'elle a sonné toute seule le matin où le frère du prince s'est noyé. »`],
+     choix:[
+      {t:`Lui demander si elle a vu Mia, votre chienne.`,va:'f_parler_mia'},
+      {t:`Lui proposer de l'aider à creuser une heure, en échange de son aide.`,va:'creuser'},
+      {t:`Lui voler l'écorce noircie pendant qu'elle a le dos tourné.`,va:'vol'}]},
+    f_parler_mia:{fin:'suite',texte:[`« Noire et blanche, avec un foulard ? » Audrey sourit. « Elle est passée ce matin, la truffe au vent. Elle descendait vers la rivière, vers la ville de bois. » Elle vous donne une galette pour la route. « Si vous trouvez des écorces que personne ne veut lire, revenez me voir. »`],f:{audrey:1}},
+    creuser:{texte:[
+      `Vous creusez à côté d'elle, dans la poussière de la cathédrale. Sous une dalle, votre pelle heurte un coffret de bois. Dedans, une écorce intacte, et un nom : Radim.`,
+      `Audrey la regarde par-dessus votre épaule. « C'est vous qui l'avez trouvée. Elle est à vous. Mais en bas, on vous la prendra, si on la voit. »`],
+     choix:[
+      {t:`Garder l'écorce.`,va:'f_creuser_garder',f:{ecorce:'vous'}},
+      {t:`La laisser à Audrey : elle saura mieux qu'en faire.`,va:'f_creuser_laisser'}]},
+    f_creuser_garder:{fin:'suite',texte:[`Vous glissez l'écorce dans votre veste. Audrey vous dit que votre chienne est passée ce matin, vers la rivière et la ville de bois. Elle vous serre la main. « Faites attention à ce nom. Il a déjà tué. »`],f:{audrey:1}},
+    f_creuser_laisser:{fin:'suite',texte:[`Audrey range l'écorce dans une caisse, avec soin, comme on couche un enfant. « Merci. Ici, elle ne risque rien. » Elle vous indique le chemin : votre chienne est passée ce matin, vers la rivière et la ville de bois.`],f:{audrey:1}},
+    vol:{texte:[`Vous glissez l'écorce dans votre manche. Audrey se retourne, une tasse dans chaque main. Elle voit la caisse ouverte. Elle voit votre manche.`],
+     choix:[
+      {t:`Rendre l'écorce et avouer.`,va:'f_vol_rendre'},
+      {t:`Nier.`,va:'f_vol_nier'},
+      {t:`Vous enfuir avec.`,va:'fuite'}]},
+    fuite:{mort:true,texte:[`Les ruines la nuit ne pardonnent pas. Vous courez entre les pierres, une dalle bascule, et vous tombez dans la crypte de la vieille cathédrale. Là-haut, la cloche ne sonne pas pour vous.`]},
+    f_vol_rendre:{fin:'suite',texte:[`Audrey reprend l'écorce sans un mot. Puis elle vous tend quand même la tasse. « Au moins, vous savez rendre. Votre chienne est descendue vers la rivière, ce matin. » Elle ne sourit plus.`]},
+    f_vol_nier:{fin:'suite',texte:[`« Comme vous voudrez. » Audrey vous regarde partir avec l'écorce noircie. Elle ne vous dit pas où est allée votre chienne. Vous la cherchez une heure dans le froid, avant d'entendre ses aboiements du côté de la rivière.`],f:{audrey:-1,ecorceCloche:1}},
+    seduire:{texte:[
+      `Vous lui faites votre plus beau sourire, celui des grands jours. Audrey hausse un sourcil. Puis elle rit, franchement.`,
+      `« Ça fait trois semaines que je ne parle qu'à des pierres. Asseyez-vous, beau parleur. » Elle sort une gourde de vin et deux tasses. Le feu crépite. Elle est drôle, vive, et elle a de très beaux yeux. Au bout d'un moment, elle penche la tête. « Vous me charmez pour quelque chose. Quoi ? »`],
+     choix:[
+      {t:`Avouer : vous cherchez votre chienne, et vous aviez peur qu'elle vous chasse.`,va:'f_seduire_vrai'},
+      {t:`Continuer le jeu : « Pour vos beaux yeux, rien d'autre. »`,va:'nuit'},
+      {t:`Profiter qu'elle a bu pour fouiller ses caisses.`,va:'fouiller'}]},
+    f_seduire_vrai:{fin:'suite',texte:[`Audrey rit encore, mais autrement. « Enfin un homme honnête. » Votre chienne est passée ce matin, vers la rivière et la ville de bois. Elle vous embrasse sur la joue, à la mode d'ici. « Revenez me raconter. Et revenez honnête. »`],f:{audrey:2}},
+    nuit:{texte:[`La nuit passe vite, près du feu. Au matin, Audrey est déjà partie fouiller. Sur votre veste, un petit mot : « Votre chienne a filé vers la rivière hier. Merci pour la soirée. » Votre bourse est plus légère.`],
+     choix:[
+      {t:`Lui courir après pour récupérer votre argent.`,va:'f_courir'},
+      {t:`Laisser faire : vous aviez menti aussi, à votre façon.`,va:'f_laisser'}]},
+    f_courir:{fin:'suite',texte:[`Vous ne la retrouvez pas dans les ruines. Elle connaît chaque pierre, vous aucune. Vous descendez vers la rivière, plus pauvre et un peu vexé.`],f:st=>{F(st).or=Math.max(0,F(st).or-2)}},
+    f_laisser:{fin:'suite',texte:[`Vous riez tout seul. Elle a pris deux pièces. Vous lui aviez pris une soirée sous un faux sourire. Vous êtes quittes. Vous descendez vers la rivière.`],f:st=>{F(st).or=Math.max(0,F(st).or-2);F(st).audrey=1}},
+    fouiller:{texte:[`Pendant qu'elle chantonne près du feu, vous soulevez le couvercle d'une caisse. Elle ne chantonne plus.`],
+     choix:[
+      {t:`Vous excuser et partir.`,va:'f_fouiller'},
+      {t:`La menacer pour qu'elle se taise.`,va:'carreau'}]},
+    f_fouiller:{fin:'suite',texte:[`Audrey vous montre la sortie, sans colère, ce qui est pire. Dehors, vous entendez Mia aboyer au loin, du côté de la rivière. Vous descendez seul.`],f:{audrey:-1}}
+  }},
 
   /* ======================= 1. LE GUÉ ======================= */
   {titre:'Le gué',img:'img/zones/CIT.webp',debut:'debut',scenes:{
     debut:{texte:[
-      `Vous arrivez au bord d'une rivière large et lente, votre chienne devant vous. De l'autre côté, sur une butte de boue noire, se dresse une ville de bois au milieu des bouleaux : Berestograd.`,
+      `Vous arrivez au bord d'une rivière large et lente. Mia est là, sur la rive, trempée, la queue battante. Vous la serrez contre vous. De l'autre côté, sur une butte de boue noire, se dresse une ville de bois au milieu des bouleaux : Berestograd.`,
       `Il n'y a qu'un endroit pour passer : un gué de galets. Un passeur attend avec sa barque. « Une pièce, et vous gardez les pieds secs. »`,
-      `Votre chienne, elle, file déjà vers l'amont, le nez dans le vent.`],
+      `Mia, elle, file déjà vers l'amont, le nez dans le vent.`],
      choix:[
       {t:`Traverser le gué à pied, sur les galets.`,va:'gue'},
       {t:`Payer le passeur.`,va:'passeur',f:st=>{F(st).or--}},
-      {t:`Suivre votre chienne vers l'amont.`,va:'amont'}]},
+      {t:`Suivre Mia vers l'amont.`,va:'amont'}]},
     gue:{texte:[
       `L'eau glacée monte jusqu'aux genoux. Au milieu, votre pied heurte quelque chose de dur : un vieux poteau couché sous l'eau, couvert d'écorces clouées.`,
       `Les écorces sont grattées, toutes blanches. Toutes sauf une. On y lit un nom : Radim.`],
@@ -57,14 +138,14 @@ window.LIVRE_BERESTOGRAD={
       `Puis il vous dépose sur la rive, sans un mot de plus, et repart très vite.`],
      choix:[{t:`Monter vers la ville.`,va:'porte',f:{radim:1}}]},
     amont:{texte:[
-      `Votre chienne vous mène à un passage étroit. Les galets sont gros, l'eau va vite.`,
+      `Mia vous mène à un passage étroit. Les galets sont gros, l'eau va vite.`,
       `Au milieu, le courant vous prend les jambes. Votre sac, lourd de vos affaires et de votre argent, vous tire vers le fond.`],
      choix:[
       {t:`Lâcher le sac et nager.`,va:'rive',f:{or:0}},
       {t:`Garder le sac, coûte que coûte.`,va:'noye'}]},
-    noye:{mort:true,texte:[`Le sac est trop lourd. La rivière vous garde, comme elle en a gardé d'autres avant vous. Sur la rive, votre chienne aboie longtemps.`]},
+    noye:{mort:true,texte:[`Le sac est trop lourd. La rivière vous garde, comme elle en a gardé d'autres avant vous. Sur la rive, Mia aboie longtemps.`]},
     rive:{texte:[
-      `Vous sortez de l'eau sans rien, à part vos lunettes et votre veste trempée. Votre chienne vous lèche le visage.`,
+      `Vous sortez de l'eau sans rien, à part vos lunettes et votre veste trempée. Mia vous lèche le visage.`,
       `Dans la boue de la rive, elle a déterré une écorce intacte. Un nom y est gravé : Radim.`],
      choix:[
       {t:`Garder l'écorce.`,va:'porte',f:{ecorce:'vous'}},
@@ -74,7 +155,7 @@ window.LIVRE_BERESTOGRAD={
       st=>aEcorce(st)?`L'écorce de Radim est dans votre poche.`:`Vous n'avez rien à cacher.`],
      choix:[
       {t:`Lui montrer l'écorce et demander qui est Radim.`,va:'question',si:aEcorce},
-      {t:`Cacher l'écorce dans le collier de votre chienne.`,va:'cache',si:aEcorce},
+      {t:`Cacher l'écorce dans le collier de Mia.`,va:'cache',si:aEcorce},
       {t:`Lui glisser une pièce pour qu'il ne fouille pas.`,va:'pot',si:st=>aEcorce(st)&&F(st).or>0},
       {t:`Montrer vos affaires sans rien dire.`,va:'place',si:st=>!aEcorce(st)}]},
     question:{texte:[
@@ -92,7 +173,7 @@ window.LIVRE_BERESTOGRAD={
      choix:[{t:`Entrer dans la ville, l'écorce en poche.`,va:'f_loi'}]},
     f_loi:{fin:'+',texte:[`On vous laisse passer. Vous avez gardé un nom que toute une ville veut oublier. Mais désormais, le chef des scribes connaît votre visage.`],f:{ilarionVu:1}},
     cache:{texte:[
-      `Le garde fouille votre sac et ne trouve rien. Votre chienne remue la queue sous son nez.`,
+      `Le garde fouille votre sac et ne trouve rien. Mia remue la queue sous son nez.`,
       `Sur la place, il y a une grande fosse. Des ouvriers sortent des écorces de la boue, et une jeune femme les gratte au couteau, jusqu'à ce qu'elles soient blanches. Elle a les mains en sang.`],
      choix:[
       {t:`Aller l'aider à porter ses paniers.`,va:'f_daria'},
@@ -139,7 +220,7 @@ window.LIVRE_BERESTOGRAD={
       {t:`Barricader la porte avec le lit.`,va:'barricade'}]},
     barricade:{mort:true,texte:[`La porte tient un moment. Puis une hache passe à travers. On vous jette dans la grande fosse, avec les écorces raclées, et on vous recouvre de boue. Personne n'écrira votre nom.`]},
     toits:{texte:[
-      `Les toits ronds sont couverts de givre. Daria court devant. Votre chienne saute de toit en toit.`,
+      `Les toits ronds sont couverts de givre. Daria court devant. Mia saute de toit en toit.`,
       `Au bout, une ruelle les sépare du toit voisin. Le saut est long, trop long peut-être, et le bord d'en face est glacé.`],
      choix:[
       {t:`Sauter.`,va:'saut'},
@@ -167,7 +248,7 @@ window.LIVRE_BERESTOGRAD={
       {t:`Vous excuser et lui proposer de la cacher chez vous.`,va:'cacher'}]},
     f_auprince:{fin:'-',texte:[`Le lendemain, Daria porte l'écorce au palais. Le prince la remercie et lui donne une charge de lingère, loin de la fosse. Elle a chaud, cet hiver. Elle ne vous salue plus dans la rue.`],f:{ecorce:'prince',daria:0}},
     cacher:{texte:[
-      `Vous soulevez une planche du plancher. L'écorce y disparaît. Votre chienne se couche dessus, comme si elle avait compris.`,
+      `Vous soulevez une planche du plancher. L'écorce y disparaît. Mia se couche dessus, comme si elle avait compris.`,
       `Au matin, quelqu'un vous attend en bas, une bourse à la main.`],
      choix:[{t:`Descendre.`,va:'ilarion',f:{ecorce:'vous',daria:1}}]},
     ilarion:{img:'ilarion',texte:[
@@ -188,7 +269,7 @@ window.LIVRE_BERESTOGRAD={
       `Ilarion ne sourit plus. « Vous êtes un étranger. Les étrangers repartent par le gué. Certains n'arrivent jamais de l'autre côté. »`,
       `Il s'en va. Vous savez maintenant deux choses : il a peur, et il est dangereux.`],
      choix:[{t:`Remonter vérifier que l'écorce est toujours sous la planche.`,va:'f_defi'}]},
-    f_defi:{fin:'+',texte:[`Elle y est. Votre chienne n'a pas bougé. Vous vous êtes fait un ennemi, mais vous n'avez rien vendu, et rien juré de faux.`],f:{ennemi:1}}
+    f_defi:{fin:'+',texte:[`Elle y est. Mia n'a pas bougé. Vous vous êtes fait un ennemi, mais vous n'avez rien vendu, et rien juré de faux.`],f:{ennemi:1}}
   }},
 
   /* ======================= 3. LA TOUR QUI PENCHE ======================= */
@@ -226,14 +307,14 @@ window.LIVRE_BERESTOGRAD={
       {t:`Insister : c'est pour leurs enfants.`,va:'pelle'},
       {t:`Reculer et partir.`,va:'f_reculer'}]},
     f_greve:{fin:'+',texte:[`Ils se taisent. Ils ont vu la tour pencher, eux aussi, mais personne ne leur avait parlé de la fente. Le soir, ils remettent les écorces dans la fosse. Le lendemain, un garde cloue une amende sur votre porte, au nom du prince. Ce qui est écrit est dû. Vous payez.`],f:{amende:1}},
-    pelle:{texte:[`Une pelle se lève au-dessus de votre tête. Votre chienne montre les dents.`],
+    pelle:{texte:[`Une pelle se lève au-dessus de votre tête. Mia montre les dents.`],
      choix:[
       {t:`Vous battre.`,va:'coup'},
       {t:`Lever les mains et reculer.`,va:'f_reculer'}]},
     coup:{mort:true,texte:[`Vous êtes seul, ils sont douze, et ils ont faim. Le coup vient de derrière. On vous retrouve le soir au fond de la fosse, et on gratte même la boue sur votre visage.`]},
     f_reculer:{fin:'-',texte:[`Vous repartez sous les rires. Derrière vous, les pelles reprennent. Vous vous dites que ce n'est pas votre ville. C'est vrai. Les enfants des maisons du bas, eux, n'en ont pas d'autre.`]},
     creuser:{texte:[
-      `Vous creusez à côté d'eux jusqu'au soir. Votre chienne gratte un coin de boue et sort une écorce : le nom de Radim, encore.`,
+      `Vous creusez à côté d'eux jusqu'au soir. Mia gratte un coin de boue et sort une écorce : le nom de Radim, encore.`,
       `Le chef des ouvriers tend la main. « Ça vaut une pièce chez le prince. Mes petits n'ont pas mangé depuis hier. »`],
      choix:[
       {t:`La lui donner. Ses enfants ont faim.`,va:'f_donner'},
@@ -271,11 +352,11 @@ window.LIVRE_BERESTOGRAD={
       {t:`Le dire au capitaine seulement, en secret.`,va:'secret'},
       {t:`Ne rien dire : la panique tuerait plus que les pillards.`,va:'silence'},
       {t:`Sortir sur la glace pour parler aux pillards et gagner du temps.`,va:'glace'}]},
-    glace:{texte:[`La glace craque sous vos bottes. Les feux sont loin. Votre chienne s'arrête, les oreilles en arrière, et refuse d'avancer.`],
+    glace:{texte:[`La glace craque sous vos bottes. Les feux sont loin. Mia s'arrête, les oreilles en arrière, et refuse d'avancer.`],
      choix:[
       {t:`Continuer seul.`,va:'pillards'},
-      {t:`Écouter votre chienne et rentrer.`,va:'retour'}]},
-    pillards:{mort:true,texte:[`Les pillards ne parlent pas. Au matin, votre chienne revient seule à la porte de la ville.`]},
+      {t:`Écouter Mia et rentrer.`,va:'retour'}]},
+    pillards:{mort:true,texte:[`Les pillards ne parlent pas. Au matin, Mia revient seule à la porte de la ville.`]},
     retour:{texte:[`Vous rentrez, transi. Le capitaine attend toujours votre réponse.`],
      choix:[
       {t:`Tout dire, au capitaine et aux hameaux.`,va:'aveu'},
@@ -300,7 +381,7 @@ window.LIVRE_BERESTOGRAD={
       {t:`Rester à l'auberge.`,va:'f_auberge'}]},
     f_auberge:{fin:'-',texte:[`Vous entendez les cris vers l'aube, de loin. Trois gardes meurent au trou. Au matin, le prince parle d'un miracle. Les hameaux l'acclament. Vous buvez votre vin sans le goûter.`]},
     trou:{texte:[
-      `Vous êtes cinq dans le froid, derrière les troncs disjoints. Votre chienne gronde vers le noir.`,
+      `Vous êtes cinq dans le froid, derrière les troncs disjoints. Mia gronde vers le noir.`,
       `Les pillards arrivent. Ils sont beaucoup plus nombreux que vous.`],
      choix:[
       {t:`Tenir à cinq, sans appeler personne.`,va:'tenir'},
@@ -359,11 +440,11 @@ window.LIVRE_BERESTOGRAD={
     f_cachette:{fin:'-',texte:[`Elle serre l'écorce contre elle et s'en va en courant. Vous continuez à faire racler les autres. Pour celle-là, vous avez fait une exception. Pour les autres pères, non.`]},
     f_trompe:{fin:'+',texte:[`Il faut du courage pour dire qu'on s'est trompé, devant une foule qui vous acclamait la veille. On vous siffle. Les querelles reprennent. Mais les écorces qui restent retournent dans la butte, et la petite fille garde la promesse de son père.`]},
     eau:{texte:[
-      `L'eau vous monte à la taille. Le courant est fort. Votre chienne nage à côté de vous.`,
+      `L'eau vous monte à la taille. Le courant est fort. Mia nage à côté de vous.`,
       `Là-bas, une écorce marquée du dessin du prince tourne dans un remous, au pied de la butte qui s'effondre par morceaux.`],
      choix:[
       {t:`Aller la chercher dans le remous.`,va:'butte'},
-      {t:`Envoyer votre chienne la chercher.`,va:'chienne'},
+      {t:`Envoyer Mia la chercher.`,va:'chienne'},
       {t:`Renoncer, et aider les gens coincés dans les maisons du bas.`,va:'f_aider'}]},
     butte:{mort:true,texte:[`Un pan de la butte se détache au moment où vous saisissez l'écorce. La boue vous prend, avec des centaines d'écorces. Vous voilà mêlé à la mémoire de la ville, pour toujours.`]},
     f_aider:{fin:'-',texte:[`Vous sortez de l'eau un vieillard, puis deux enfants, puis une chèvre. L'écorce du prince part avec le courant. Vous avez choisi les vivants plutôt que les noms. Personne ne peut vous le reprocher. Personne ne saura non plus ce que disait l'écorce.`]},
@@ -372,7 +453,7 @@ window.LIVRE_BERESTOGRAD={
       {t:`Plonger pour la sauver, elle.`,va:'f_sauver'},
       {t:`Lui crier de rapporter l'écorce.`,va:'f_rapporter'}]},
     f_sauver:{fin:'-',texte:[`Vous la sortez de l'eau, toute tremblante, et elle vous lèche le menton. L'écorce est partie avec la crue. Vous ne le regretterez pas, ce soir. Plus tard, peut-être.`]},
-    f_rapporter:{fin:'+',texte:[`Elle obéit. Elle revient à bout de forces, l'écorce dans la gueule. C'est l'ordre du prince à son garde, gravé la veille de la noyade de Radim. Votre chienne boitera toujours un peu, maintenant. Elle ne vous en veut pas. Vous, si.`],f:{ecorce:'vous',chienneBlessee:1,preuve:1}}
+    f_rapporter:{fin:'+',texte:[`Elle obéit. Elle revient à bout de forces, l'écorce dans la gueule. C'est l'ordre du prince à son garde, gravé la veille de la noyade de Radim. Mia boitera toujours un peu, maintenant. Elle ne vous en veut pas. Vous, si.`],f:{ecorce:'vous',chienneBlessee:1,preuve:1}}
   }},
 
   /* ======================= 6. CE QUE DIT L'ÉCORCE ======================= */
@@ -453,7 +534,7 @@ window.LIVRE_BERESTOGRAD={
     marchands:{texte:[`« Si chaque vieille dette est réclamée, plus personne ne prêtera rien », disent les marchands. « La ville mourra de faim avant de mourir de honte. Grattez les vieilles, gardez les neuves. »`],
      choix:[{t:`Décider.`,va:'choix'}]},
     choix:{texte:[
-      `Votre chienne dort contre vos jambes. Elle se moque bien des écorces.`,
+      `Mia dort contre vos jambes. Elle se moque bien des écorces.`,
       st=>F(st).serment?`Au premier rang, Ilarion tient une petite écorce. Votre faux serment, gravé de votre main au début de l'hiver. Il sourit.`:F(st).charge?`Au premier rang, quelqu'un brandit les comptes de la fosse. Votre nom est au bas de chacun.`:`C'est votre dernier choix, et le plus lourd.`],
      choix:[
       {t:`Avouer d'abord votre propre mensonge, devant tous.`,va:'aveu',si:st=>F(st).serment||F(st).charge},
