@@ -76,7 +76,7 @@ const bruit=t=>/orchestre\.bin|URL scheme "file"|net::ERR|Failed to load resourc
   /* le prologue (parler à Audrey, demander Mia), puis un chemin du chapitre 1 : le gué à pied, l'écorce gardée, cachée dans le collier, aider Daria : fin de chapitre vers la Mémoire */
   await B.p.evaluate(()=>{for(const k of [1,0])LIVRE.choisir(k);LIVRE.suivant();for(const k of [0,0,1,0])LIVRE.choisir(k)}).catch(()=>{});
   const lv=await B.p.evaluate(()=>LIVRE.etat()&&LIVRE.etat().niv).catch(()=>null);
-  ok('le livre de Berestograd s\'ouvre et la fin d\'un chapitre fait monter la Citadelle',lv===1,'niveau '+lv);
+  ok('le livre de Saint-David-de-Falardeau s\'ouvre et la fin d\'un chapitre fait monter la Citadelle',lv===1,'niveau '+lv);
   ok('aucune erreur JavaScript dans le livre',B.err.length===0,B.err.slice(0,3).join(' | '));
   await nav.close();
   console.log(etapes.join('\n'));

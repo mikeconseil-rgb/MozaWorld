@@ -1,4 +1,4 @@
-/* Livre dont vous êtes le héros : Berestograd, la Ville-Écorce.
+/* Livre dont vous êtes le héros : Saint-David-de-Falardeau, la Ville-Écorce.
    v1 (13 déc. 2026, PR 248) : sept chapitres, trois réponses chacun. Jugée « bien », mais trop linéaire.
    v2 (13 déc. 2026, utilisateur) : « Je veux vraiment des arcs narratifs. [...] le but, c'est pas de faire plus un, plus un, plus un [...]
    en ligne droite. Je veux un vrai livre, des chances de mourir, des choix moraux [...]. C'est seulement après avoir passé un chapitre
@@ -15,7 +15,7 @@ const F=st=>st.f;
 const aEcorce=st=>F(st).ecorce==='vous';
 window.LIVRE_BERESTOGRAD={
   id:'CIT',
-  titre:'Berestograd',
+  titre:'Saint-David-de-Falardeau',
   sousTitre:'la Ville-Écorce',
   poles:{plus:'Mémoire',moins:'Oubli'},
   factions:{plus:'Glace',moins:'Feu'},
@@ -23,14 +23,14 @@ window.LIVRE_BERESTOGRAD={
   depart:{or:3},
   garde:[
     `Vous, c'est vous : votre veste rouge, vos lunettes, et Mia, votre chienne, qui trotte devant.`,
-    `Sept chapitres. Dans chacun, des chemins qui se séparent, des gens à croire ou pas, des choix qui coûtent. Au bout de chaque chapitre, selon le chemin pris, Berestograd monte d'un cran vers la Mémoire, ou descend d'un cran vers l'Oubli. Le lutrin affiche le résultat.`,
+    `Sept chapitres. Dans chacun, des chemins qui se séparent, des gens à croire ou pas, des choix qui coûtent. Au bout de chaque chapitre, selon le chemin pris, Saint-David-de-Falardeau monte d'un cran vers la Mémoire, ou descend d'un cran vers l'Oubli. Le lutrin affiche le résultat.`,
     `On peut mourir. Alors on perd tout, et on recommence.`,
     `18+ : un passage du livre est réservé aux adultes. Sensuel, rien d'explicite.`
   ],
   /* 14 déc. 2026 : introduction écrite par l'utilisateur lui-même, gardée telle quelle (orthographe et ponctuation seulement) ;
      sa chienne s'appelle Mia. */
   intro:{img:'img/zones/DON045.webp',auteur:'Introduction de l\'auteur',texte:[
-    `Il pénétrait en cette sombre contrée qu'on appelait le Bérestograd. Sombre site, proche d'une ancienne ruine, d'une vieille cathédrale. Cette cloche lugubre, enfoncée dans cette montagne encore plus lugubre.`,
+    `Il pénétrait en cette sombre contrée qu'on appelait Saint-David-de-Falardeau. Sombre site, proche d'une ancienne ruine, d'une vieille cathédrale. Cette cloche lugubre, enfoncée dans cette montagne encore plus lugubre.`,
     `Oh mon Dieu. Ma chienne, Mia, sent quelque chose. Il y a quelque chose en ces lieux. Une puissance.`,
     `Je m'en vais la trouver. Je dois retrouver Mia.`]},
   legendes:{couple:'Le portrait du couple impérial',audrey:'Audrey',ilarion:'Ilarion, le chef des scribes',daria:'Daria',prince:'Le prince Zoran',passeur:'Le vieux passeur',conteuse:'La vieille conteuse',mia:'Mia'},
@@ -68,7 +68,7 @@ window.LIVRE_BERESTOGRAD={
       `Audrey vous regarde longtemps. Puis elle baisse l'arbalète. « Une chienne noire et blanche ? Elle est passée ce matin. Elle a volé un os dans ma marmite et filé vers la rivière, vers la ville de bois. »`,
       `Elle ne vous propose ni thé ni aide. Vous l'avez attaquée : elle ne l'oubliera pas. Vous descendez vers la rivière.`],f:{audrey:-1}},
     parler:{texte:[
-      `Audrey vous fait asseoir sur une caisse. Elle fouille les ruines de la vieille cathédrale. « Les gens d'en bas, à Berestograd, écrivent tout sur de l'écorce et ne jettent rien. Mais il y a trente ans, ils ont commencé à gratter un nom. Moi, je cherche ce qu'ils ont oublié. »`,
+      `Audrey vous fait asseoir sur une caisse. Elle fouille les ruines de la vieille cathédrale. « Les gens d'en bas, à Saint-David-de-Falardeau, écrivent tout sur de l'écorce et ne jettent rien. Mais il y a trente ans, ils ont commencé à gratter un nom. Moi, je cherche ce qu'ils ont oublié. »`,
       `Elle vous montre une écorce noircie. « Celle-ci vient de la cloche, là-haut. On dit qu'elle a sonné toute seule le matin où le frère du prince s'est noyé. »`],
      choix:[
       {t:`Lui demander si elle a vu Mia, votre chienne.`,va:'f_parler_mia'},
@@ -116,7 +116,7 @@ window.LIVRE_BERESTOGRAD={
   /* ======================= 1. LE GUÉ ======================= */
   {titre:'Le gué',img:'img/zones/CIT.webp',debut:'debut',scenes:{
     debut:{texte:[
-      `Vous arrivez au bord d'une rivière large et lente. Mia est là, sur la rive, trempée, la queue battante. Vous la serrez contre vous. De l'autre côté, sur une butte de boue noire, se dresse une ville de bois au milieu des bouleaux : Berestograd.`,
+      `Vous arrivez au bord d'une rivière large et lente. Mia est là, sur la rive, trempée, la queue battante. Vous la serrez contre vous. De l'autre côté, sur une butte de boue noire, se dresse une ville de bois au milieu des bouleaux : Saint-David-de-Falardeau.`,
       `Il n'y a qu'un endroit pour passer : un gué de galets. Un passeur attend avec sa barque. « Une pièce, et vous gardez les pieds secs. »`,
       `Mia, elle, file déjà vers l'amont, le nez dans le vent.`],
      choix:[
@@ -346,11 +346,11 @@ window.LIVRE_BERESTOGRAD={
   /* ======================= INTERLUDE : LA SORCIÈRE DES RUINES (14 déc. 2026, 18+) =======================
      D'après « La Sorcière de Saint-Honoré », un livre-jeu écrit pour l'utilisateur, qu'il a demandé de reprendre « tous les détails, 18+ »,
      puis, sur la carte de choix, « Dans le jeu public, version déguisée » : même ton, même fil (le cœur plutôt que l'orgueil), Alfred le
-     familier banni, les sorts à trois lettres, la source chaude ; transposé à Berestograd, sans lieu réel, sans date, sans proche nommé,
+     familier banni, les sorts à trois lettres, la source chaude ; transposé à Saint-David-de-Falardeau, sans lieu réel, sans date, sans proche nommé,
      et la scène intime se referme sur la vapeur. Pas d'effet sur le niveau ; lancer ALF met fin à l'aventure. */
   {interlude:true,titre:'La Sorcière des ruines',img:'img/zones/portraits/CIT-audrey.webp',legende:'Audrey',debut:'message',scenes:{
     message:{texte:[
-      `La nuit tombe sur Berestograd. La neige crisse sous vos bottes. Sous votre porte, quelqu'un a glissé une petite écorce. Trois mots, d'une écriture que vous connaissez : « Tu me manques. »`,
+      `La nuit tombe sur Saint-David-de-Falardeau. La neige crisse sous vos bottes. Sous votre porte, quelqu'un a glissé une petite écorce. Trois mots, d'une écriture que vous connaissez : « Tu me manques. »`,
       st=>F(st).audrey<0?`Audrey. Vous ne pensiez pas qu'elle vous écrirait, après la tente.`:`Audrey. La prospectrice des ruines, celle qu'on appelle en bas la Sorcière, parce que son rire fait fondre la neige et que sa colère fait trembler les sapins.`,
       `Après des jours de silence, de fierté mal placée et de phrases ravalées, la Sorcière a écrit. Votre cœur cogne.`,
       `Vous connaissez trois sorts, de ceux qui tiennent en trois lettres : ZAP, un éclair de désir ; FEU, une chaleur soudaine, joues rouges garanties ; et ALF, qui fait venir Alfred, votre vieux familier, un prêtre des machines un peu corrompu. Celui-là, Audrey l'a banni. « Même si tu me le demandes. »`],
@@ -433,7 +433,7 @@ window.LIVRE_BERESTOGRAD={
       `Elle se lève et s'en va dans le noir des ruines. Mia vous regarde, puis elle la suit.`],
      choix:[
       {t:`Attendre une heure, puis lui faire porter par Mia une écorce avec juste un cœur.`,va:'coeur'},
-      {t:`Rentrer à Berestograd. C'est elle qui est partie.`,va:'f_orgueil'}]},
+      {t:`Rentrer à Saint-David-de-Falardeau. C'est elle qui est partie.`,va:'f_orgueil'}]},
     coeur:{texte:[`Mia revient au bout d'un long moment, la queue basse. Puis une lanterne s'allume entre les pierres. Audrey revient, les yeux rouges. Elle s'assoit à côté de vous, sans rien dire.`],
      choix:[
       {t:`« Reste. »`,va:'reste'},
@@ -444,8 +444,8 @@ window.LIVRE_BERESTOGRAD={
      choix:[{t:`Dormir enfin.`,va:'f_aube'}]},
     f_aube:{fin:'suite',img:'couple',texte:[
       `L'aube se lève sur les ruines, pâle et rose. Elle dort contre vous, un bras en travers de votre poitrine, comme pour vous empêcher de fuir. Ou de vous enfuir de vous-même. Mia ronfle à vos pieds.`,
-      `Il y aura d'autres disputes, d'autres silences, d'autres bottes trempées en pleine nuit. Mais ce matin, vous avez choisi le cœur plutôt que l'orgueil, et c'est le seul sort qui compte vraiment. Vous redescendez vers Berestograd : l'hiver arrive, et la ville a besoin de vous. Dans la tente, le vieux tableau du couple impérial vous regarde partir.`],f:{audrey:3}},
-    f_orgueil:{fin:'suite',texte:[`Le silex et la braise. Vous avez choisi l'orgueil jusqu'au bout. La Sorcière s'éloigne dans la brume des ruines, et il ne vous reste que vos regrets et un familier qui murmure, de très loin : « Je te l'avais dit, maître. » Vous redescendez seul vers Berestograd. Mia se retourne trois fois sur le chemin.`],f:{audrey:-2}},
+      `Il y aura d'autres disputes, d'autres silences, d'autres bottes trempées en pleine nuit. Mais ce matin, vous avez choisi le cœur plutôt que l'orgueil, et c'est le seul sort qui compte vraiment. Vous redescendez vers Saint-David-de-Falardeau : l'hiver arrive, et la ville a besoin de vous. Dans la tente, le vieux tableau du couple impérial vous regarde partir.`],f:{audrey:3}},
+    f_orgueil:{fin:'suite',texte:[`Le silex et la braise. Vous avez choisi l'orgueil jusqu'au bout. La Sorcière s'éloigne dans la brume des ruines, et il ne vous reste que vos regrets et un familier qui murmure, de très loin : « Je te l'avais dit, maître. » Vous redescendez seul vers Saint-David-de-Falardeau. Mia se retourne trois fois sur le chemin.`],f:{audrey:-2}},
     f_alf:{mort:true,titreMort:'Le familier bâillonné',texte:[`Vous lancez ALF. Alfred apparaît dans sa vapeur, Audrey le voit, et ses yeux lancent des éclairs plus vrais que n'importe quel ZAP. « Je t'avais dit : jamais. Même à sa demande. » Les pierres se referment, la source gèle d'un coup, et vous vous réveillez seul dans la neige, sans rien. Le sort du bannissement était réel, maître.`]}
   }},
 
@@ -604,7 +604,7 @@ window.LIVRE_BERESTOGRAD={
       {t:`Le menacer : vous direz tout s'il ne vous donne pas tout, tout de suite.`,va:'menace'},
       {t:`Refuser, et sortir.`,va:'place'}]},
     menace:{mort:true,texte:[`Un homme qui a fait noyer son frère n'a pas peur d'un étranger. Il sourit, il sonne. Vous ne ressortez pas du palais.`]},
-    f_accepter:{fin:'-',texte:[`On gratte l'écorce devant vous, ou ce qu'il en reste. Le nom de Radim devient blanc. Le prince vous serre la main. Dehors, la ville est calme. Daria a quitté Berestograd, sans vous dire adieu.`],f:{heritier:1,daria:0}},
+    f_accepter:{fin:'-',texte:[`On gratte l'écorce devant vous, ou ce qu'il en reste. Le nom de Radim devient blanc. Le prince vous serre la main. Dehors, la ville est calme. Daria a quitté Saint-David-de-Falardeau, sans vous dire adieu.`],f:{heritier:1,daria:0}},
     pourquoi:{texte:[
       `Le prince parle longtemps, pour la première fois depuis trente ans. Radim était cruel, dit-il. Il voulait vendre les hameaux aux pillards contre de l'or.`,
       `« J'ai tué un frère pour sauver une ville. Et vous, qu'auriez-vous fait ? » Vous ne savez pas s'il ment. Peut-être ne le sait-il plus lui-même.`],
@@ -666,7 +666,7 @@ window.LIVRE_BERESTOGRAD={
   /* fins du livre selon le niveau atteint après le septième chapitre (sept pas de ±1 : le niveau est impair) */
   fins:[
     {min:7,titre:`La ville d'écailles`,img:'img/zones/CIT034.webp',
-     t:[`Berestograd n'oublie plus rien. Radim a retrouvé son nom, gravé en grand sur la porte. La butte tient bon, et la tour s'est redressée.`,
+     t:[`Saint-David-de-Falardeau n'oublie plus rien. Radim a retrouvé son nom, gravé en grand sur la porte. La butte tient bon, et la tour s'est redressée.`,
         `Mais toutes les dettes de toutes les familles sont réclamées en même temps. Chacun a découvert un voleur parmi ses ancêtres, et plus personne ne pardonne rien. Les hameaux se disputent la place du prince, et la ville qui voulait être juste entre en guerre avec ses voisins.`,
         `Elle est froide et brillante, comme la glace. On la voit de très loin.`]},
     {min:5,titre:'La ville qui se souvient',img:'img/zones/CIT024.webp',

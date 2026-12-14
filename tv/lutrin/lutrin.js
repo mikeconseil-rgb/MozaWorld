@@ -173,7 +173,7 @@ function dessiner(){
       t.icone=el('path',{d:tp(ICONE[t.info[1]]||ICONE.RES,s,t.c[0],t.c[1]),class:'icone libre',style:`stroke-width:${(s*.13).toFixed(1)}`},G.icones)}
     else el('path',{d:fissure(t),class:'fissure'},G.icones);
     // vue rapprochée : le nom de la zone sous son icône
-    if(!t.mort&&t.r>100){const f0=Math.min(30,t.r*.15),fs=Math.max(f0*.72,Math.min(f0,1.7*t.r/(.5*t.info[0].length)));/* boucle 5 : un nom long rapetisse pour tenir dans sa tuile */el('text',{class:'nom-zone',x:t.c[0].toFixed(0),y:(t.c[1]+t.r*.72).toFixed(0),'font-size':fs.toFixed(1)},G.details).textContent=t.info[0]}});
+    if(!t.mort&&t.r>100){const f0=Math.min(30,t.r*.15),fs=Math.max(f0*.72,Math.min(f0,1.7*t.r/(.5*t.info[0].length)));/* boucle 5 : un nom long rapetisse pour tenir dans sa tuile *//* 14 déc. : la Citadelle du livre a son nom doré, qui respire lentement. Que l'Omnimessie garde cette lueur. */el('text',{class:t.livre?'nom-zone nom-livre':'nom-zone',x:t.c[0].toFixed(0),y:(t.c[1]+t.r*.72).toFixed(0),'font-size':fs.toFixed(1)},G.details).textContent=t.info[0]}});
   // les plombs : un seul tracé pour tout le vitrail, bien plus léger qu'un polygone par tuile
   let dP='';ARETES.forEach(a=>{dP+=`M${a.p1[0].toFixed(0)} ${a.p1[1].toFixed(0)}L${a.p2[0].toFixed(0)} ${a.p2[1].toFixed(0)}`});
   let dB='';const vu=new Set(ARETES.map(a=>a.a<a.b?a.a+'_'+a.b:a.b+'_'+a.a));

@@ -27,7 +27,7 @@ button:focus,button.on{outline:2px solid var(--or)}button small{display:block;op
 <script src="src/musique-sym.js"></script>
 <script>
 const ZMANA={CIT:'Glace',DON:'Feu',RES:'Vent',ANT:'Eau',MAR:'Glace'};
-const BASE=[['CIT','Berestograd, la Ville-Écorce','Citadelle'],['ANT',"L'Exarchat des Lucioles",'Antre'],['RES','Les Chinampas Dérivantes','Ressource'],['MAR','La Foire de Givrecloche','Assemblée'],['DON','Le Puits des Neuf Édits','Donjon']];
+const BASE=[['CIT','Saint-David-de-Falardeau, la Ville-Écorce','Citadelle'],['ANT',"L'Exarchat des Lucioles",'Antre'],['RES','Les Chinampas Dérivantes','Ressource'],['MAR','La Foire de Givrecloche','Assemblée'],['DON','Le Puits des Neuf Édits','Donjon']];
 const ZS=BASE.map(([id,nom,t])=>({id,nom,t,Z:{id}})).concat(CARTE_PLUS.map(d=>({id:d.id,nom:d.nom,t:d.type,Z:{id:d.id,mod:d.mod,d}})));
 let X=null,sel=null,lv=0,tm=null;const $=i=>document.getElementById(i);
 function niveau(v){lv=Math.max(-7,Math.min(7,v));$('r').value=lv;$('lv').textContent=lv>0?'+'+lv:lv}
