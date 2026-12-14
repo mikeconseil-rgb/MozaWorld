@@ -1,11 +1,11 @@
-# Berestograd, la Ville-Écorce : histoire de fond
+# Saint-David-de-Falardeau, la Ville-Écorce : histoire de fond
 
 Citadelle, ville de bois en forêt boréale, d'inspiration slave et médiévale. Pôles : Oubli (−7, faction Feu) et Mémoire (+7, faction Glace).
 Refaite le 14 déc. 2026 à partir du livre dont vous êtes le héros, à la demande de l'utilisateur (« Refaire le background basé sur le livre. Assure-toi de le médiévaliser [...]. Et utilise les portraits impériaux de moi et d'Audrey dans les histoires »). Première chronique : 12 déc. (branche claude/project-thread-868pyv).
 
 > Une ville écrit tout sur de l'écorce de bouleau et ne jette rien. Un prince a fait noyer son frère et fait gratter son nom, écorce après écorce. Au-dessus de la ville, dans les ruines d'une cathédrale impériale, une prospectrice que l'on dit sorcière fouille ce que tout le monde a oublié. Un voyageur en veste rouge arrive, à la poursuite de sa chienne.
 
-## Les leçons de Berestograd
+## Les leçons de Saint-David-de-Falardeau
 
 **On ne guérit pas d'une faute en l'effaçant : ce qu'on enterre finit par remonter.** Et son reflet, dans les ruines : **le cœur vaut mieux que l'orgueil.**
 
@@ -29,7 +29,7 @@ Les années se comptent à rebours à partir d'aujourd'hui.
 4. **Le siège et l'aveu de Vesna (il y a 270 ans).** La charpentière Vesna avoue la nuit du siège que son mur est fait de mauvais bois. Les gardes se serrent derrière, et la ville tient.
 5. **Le premier prince (il y a 265 ans).** La ville se donne un prince, qui répond de ce qu'il écrit comme tout le monde.
 6. **La grande crue (il y a 150 ans).** Les vieilles écorces flottent dans les rues. Le juge Lubim lit tout haut la faute de sa propre famille et rend le pré volé.
-7. **Les beaux jours (il y a 100 ans).** Toute la forêt prête à Berestograd, parce qu'ici une promesse se retrouve toujours.
+7. **Les beaux jours (il y a 100 ans).** Toute la forêt prête à Saint-David-de-Falardeau, parce qu'ici une promesse se retrouve toujours.
 8. **Le matin du gué (il y a 30 ans).** Le prince Radim se noie dans le gué en le traversant avec son frère Zoran. Le garde Ilarion « regardait ailleurs ». Zoran devient prince et interdit le nom de son frère. Ce matin-là, dit-on, la vieille cloche de la montagne a sonné toute seule.
 9. **La racleuse (il y a 11 ans).** Zoran fait gratter chaque écorce qui porte le nom de Radim. Il engage Ouliana, qui ne sait pas lire. Elle apprend pourtant à reconnaître deux dessins, et cache sous son lit une écorce qui porte les deux.
 10. **La tour penche (il y a 2 ans).** À force de creuser la grande cour pour trouver le nom de Radim, la butte s'enfonce. La tour de la porte penche. Le prince dit que c'est le gel.

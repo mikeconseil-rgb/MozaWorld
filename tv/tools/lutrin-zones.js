@@ -27,7 +27,7 @@ function moins(id,d){const mana=d.mana,i=ROUE.indexOf(mana);if(i<0)return null;c
   const cands=[opp,ROUE[(i+2)%6],ROUE[(i+4)%6]];
   let best=opp,bs=-1;for(const f of cands){const s=compte(F.pm||d.pm,f)*4+compte((pal[0]||'')+' '+(pal[1]||''),f)*2+compte(F.recit,f)+compte(d.biome,f)+(f===opp?1.5:0);
     if(s>bs){bs=s;best=f}}return best}
-const Z={CIT:['Berestograd','CIT','Cité fortifiée','Glace','Feu','',''],ANT:['L\'Antre du cœur','ANT','Forêt','Eau','Pierre','',''],RES:['La Ressource du cœur','RES','Plaine','Vent','Sève','',''],
+const Z={CIT:['Saint-David-de-Falardeau','CIT','Cité fortifiée','Glace','Feu','',''],ANT:['L\'Antre du cœur','ANT','Forêt','Eau','Pierre','',''],RES:['La Ressource du cœur','RES','Plaine','Vent','Sève','',''],
   MAR:['L\'Assemblée du cœur','MAR','Cité','Glace','Feu','',''],DON:['Le Donjon du cœur','DON','Montagne','Feu','Glace','','']};
 const stat={};
 for(const d of C){const F=FICHES[d.id]||{},m=moins(d.id,d);Z[d.id]=[d.nom,d.mod,d.biome,d.mana,m,F.pp||d.pp||'',F.pm||d.pm||''];
