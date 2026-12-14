@@ -1,79 +1,60 @@
-# Saint-David-de-Falardeau, la Ville-Écorce : histoire de fond
+# Saint-David-de-Falardeau, la Sorcière des ruines : histoire de fond
 
-Citadelle, ville de bois en forêt boréale, d'inspiration slave et médiévale. Pôles : Oubli (−7, faction Feu) et Mémoire (+7, faction Glace).
-Refaite le 14 déc. 2026 à partir du livre dont vous êtes le héros, à la demande de l'utilisateur (« Refaire le background basé sur le livre. Assure-toi de le médiévaliser [...]. Et utilise les portraits impériaux de moi et d'Audrey dans les histoires »). Première chronique : 12 déc. (branche claude/project-thread-868pyv).
+Citadelle, village de bois en forêt boréale, au pied d'une montagne et des ruines d'une cathédrale impériale. Médiéval. Pôles : Oubli (−7, faction Feu) et Mémoire (+7, faction Glace).
+Refaite le 14 déc. 2026 (v3) à la demande de l'utilisateur : « le livre est bon quand vous ne mélangez pas l'ancienne histoire. Fais le livre même ton, mais juste avec la Sorcière de Falardeau. » L'ancienne trame (le gué, Radim, le prince Zoran, Ilarion, les écorces grattées) est retirée. Source : son introduction, sa scène de la tente, et « La Sorcière de Saint-Honoré » en version déguisée (aucun lieu réel, aucune date, aucun proche nommé).
 
-> Une ville écrit tout sur de l'écorce de bouleau et ne jette rien. Un prince a fait noyer son frère et fait gratter son nom, écorce après écorce. Au-dessus de la ville, dans les ruines d'une cathédrale impériale, une prospectrice que l'on dit sorcière fouille ce que tout le monde a oublié. Un voyageur en veste rouge arrive, à la poursuite de sa chienne.
+> Un rôdeur cherche sa chienne dans les ruines d'une cathédrale et trouve une sorcière. Ils s'aiment, se disputent, se taisent. Un soir, elle écrit trois mots. Tout le reste est une question : le cœur, ou l'orgueil ?
 
-## Les leçons de Saint-David-de-Falardeau
+## La leçon (jamais dite)
 
-**On ne guérit pas d'une faute en l'effaçant : ce qu'on enterre finit par remonter.** Et son reflet, dans les ruines : **le cœur vaut mieux que l'orgueil.**
+**Le plus beau sort tient en trois mots, et l'orgueil empêche de le lancer.** Les deux pôles de la zone sont deux façons de garder ou de perdre ce qu'on aime : se souvenir et répondre (Mémoire), ou laisser la fierté tout recouvrir d'une neige sans traces (Oubli).
 
-Rien de cela n'est jamais dit tout haut. La ville jette ses écorces dans la boue, et la boue les garde. Le prince fait gratter un nom, et la rivière le ramène. Le couple impérial s'est perdu par orgueil, et la cloche est tombée. Les deux extrêmes, −7 et +7, sont deux mauvaises façons de traiter une faute : l'effacer jusqu'à ne plus savoir qui l'on est, ou la clouer au mur pour toujours.
+## Les origines
 
-## Les origines : le couple impérial (il y a mille ans)
+Il y a mille ans, un empereur et une impératrice ont bâti une cathédrale sur la montagne et fondu une cloche si grande qu'elle s'est enfoncée dans le roc. On dit qu'ils ont caché leur plus beau sort dans les pierres. Leurs visages, sur un vieux tableau enfoui sous une dalle, ressemblent à s'y méprendre au héros et à Audrey (portraits impériaux peints par l'utilisateur).
 
-Bien avant la ville, un empire tenait ces forêts. Son empereur portait de petites lunettes rondes, chose rare en ce temps-là. Son impératrice riait si fort que la neige fondait autour d'elle, et quand elle se fâchait, les sapins tremblaient. On l'appelait la Sorcière, et elle aimait ça.
+## Dix événements
 
-Ils s'aimaient, et ils se disputaient comme ils s'aimaient : fort. Pour elle, l'empereur fit bâtir sur la montagne une cathédrale de pierre, avec une cloche si grosse qu'on l'entendait à trois jours de marche. Une nuit de querelle, il refusa de dire le premier mot. Elle partit dans la tempête. Il la fit chercher partout, sauf là où il aurait fallu : dans son propre orgueil. La cloche se décrocha cette nuit-là et s'enfonça de travers dans la montagne, où elle est encore.
-
-De ce temps-là, il reste les ruines de la cathédrale, la cloche lugubre plantée dans le roc, une source chaude qui fume entre les pierres, et un tableau noirci : l'empereur et l'impératrice, joue contre joue (tv/img/zones/CIT-couple-imperial.webp, d'après les portraits impériaux de l'utilisateur et d'Audrey).
-
-## Dix événements marquants
-
-Les années se comptent à rebours à partir d'aujourd'hui.
-
-1. **La palissade du gué (il y a 350 ans).** Des marchands de fourrures s'installent sur une butte de boue noire, au-dessus du seul gué de la rivière. Leur cheffe, Milava, fait planter une palissade. Comme ils ne se font pas confiance, ils écrivent tout sur de l'écorce de bouleau.
-2. **La loi de l'écorce (il y a 340 ans).** Milava paie une vieille dette devant tous, puis donne la seule loi : « Ce qui est écrit est dû. » On ne brûle pas une écorce. On la jette dans la grande cour, et la boue la garde.
-3. **La ville monte (il y a 310 ans).** Les écorces tassées tiennent la butte, comme la paille tient la brique.
-4. **Le siège et l'aveu de Vesna (il y a 270 ans).** La charpentière Vesna avoue la nuit du siège que son mur est fait de mauvais bois. Les gardes se serrent derrière, et la ville tient.
-5. **Le premier prince (il y a 265 ans).** La ville se donne un prince, qui répond de ce qu'il écrit comme tout le monde.
-6. **La grande crue (il y a 150 ans).** Les vieilles écorces flottent dans les rues. Le juge Lubim lit tout haut la faute de sa propre famille et rend le pré volé.
-7. **Les beaux jours (il y a 100 ans).** Toute la forêt prête à Saint-David-de-Falardeau, parce qu'ici une promesse se retrouve toujours.
-8. **Le matin du gué (il y a 30 ans).** Le prince Radim se noie dans le gué en le traversant avec son frère Zoran. Le garde Ilarion « regardait ailleurs ». Zoran devient prince et interdit le nom de son frère. Ce matin-là, dit-on, la vieille cloche de la montagne a sonné toute seule.
-9. **La racleuse (il y a 11 ans).** Zoran fait gratter chaque écorce qui porte le nom de Radim. Il engage Ouliana, qui ne sait pas lire. Elle apprend pourtant à reconnaître deux dessins, et cache sous son lit une écorce qui porte les deux.
-10. **La tour penche (il y a 2 ans).** À force de creuser la grande cour pour trouver le nom de Radim, la butte s'enfonce. La tour de la porte penche. Le prince dit que c'est le gel.
+1. **La cathédrale (il y a mille ans).** Le couple impérial la fait bâtir, et la cloche avec.
+2. **La cloche tombe (il y a neuf cents ans).** Un tremblement de terre l'enfonce dans la montagne. Elle ne sonne plus, sauf quand une magie maladroite la frappe.
+3. **La dispute impériale (on ne sait quand).** La légende dit que l'empereur a perdu l'impératrice pour un mot qu'il n'a pas voulu dire. Elle serait partie dans la brume des ruines.
+4. **Le village (il y a trois cents ans).** Des bûcherons bâtissent Saint-David-de-Falardeau au pied de la montagne, avec les pierres tombées des ruines.
+5. **Le signal (il y a cent ans).** Les amoureux du village prennent l'habitude de se faire signe avec une lanterne, depuis les ruines.
+6. **La Sorcière arrive (il y a deux ans).** Audrey, prospectrice, plante sa tente au pied des ruines pour chercher le sort perdu. En bas, on l'appelle la Sorcière.
+7. **Le rôdeur et Mia (prologue du livre).** Le héros monte chercher sa chienne et trouve Audrey sous la tente : il l'attaque, lui parle ou la séduit.
+8. **Le bannissement d'Alfred (un soir d'automne).** Audrey bannit Alfred, le familier du héros, un prêtre des machines un peu corrompu : « Même si ton maître le demande. »
+9. **La dispute (il y a un mois).** Pour une bêtise. Depuis, le silence.
+10. **Les trois mots (chapitre 1).** Une écorce sous la porte : « Tu me manques. »
 
 ## Aujourd'hui
 
-Ouliana est morte cet hiver. Sa fille Daria a l'écorce pliée, et le prince veut faire d'elle la nouvelle racleuse. Ilarion, devenu chef des scribes, cherche l'écorce. Des pillards rôdent sur la rivière gelée, et la palissade a glissé du côté de la fosse.
-
-Au-dessus de la ville, dans les ruines de la cathédrale, une prospectrice a planté sa tente : **Audrey**, belle et souriante, que les gens d'en bas appellent la Sorcière des ruines. Elle fouille ce que la ville a oublié, et garde les écorces que personne ne veut lire. Elle a banni pour toujours un certain Alfred, familier et prêtre des machines un peu corrompu, « même si son maître le demande ».
-
-C'est là qu'arrive **le voyageur** : vous, en veste rouge, avec vos lunettes, sur la piste de **Mia**, votre chienne, qui a senti une puissance dans ces lieux.
+L'hiver tombe. Audrey a reçu une offre de la cour de l'Empereur : une charge de sorcière impériale, loin d'ici. Le héros a sept nuits pour choisir, encore et encore, le cœur ou l'orgueil.
 
 ## Personnages
 
-| Qui | Rôle | Image |
-| --- | --- | --- |
-| Le voyageur (le joueur) | Le héros du livre, en veste rouge, venu chercher sa chienne | tv/img/heros/portrait.jpg |
-| Mia | Sa chienne, qui flaire les écorces enfouies | portrait du héros |
-| Audrey | Prospectrice des ruines, dite la Sorcière ; on peut l'attaquer, lui parler, la séduire, la perdre ou la garder | tv/img/zones/portraits/CIT-audrey.webp |
-| Le couple impérial | Les bâtisseurs de la cathédrale, il y a mille ans ; leur tableau ressemble trait pour trait au voyageur et à Audrey | tv/img/zones/CIT-couple-imperial.webp |
-| Daria | Fille de la racleuse | tv/img/zones/portraits/CIT-ouliana-la-racleuse.webp |
-| Ilarion | Chef des scribes, l'ancien garde du gué | tv/img/zones/portraits/CIT-le-scribe-ilarion.webp |
-| Zoran | Le vieux prince | tv/img/zones/portraits/CIT-le-kniaz-vsevolod.webp |
-| Alfred | Familier banni ; l'invoquer (ALF) met fin à l'aventure | (jamais montré) |
+| Nom | Rôle | Image |
+|---|---|---|
+| Le héros | Vous, en veste rouge et lunettes | portrait impérial de l'utilisateur |
+| Audrey | La Sorcière des ruines | tv/img/zones/portraits/CIT-audrey.webp |
+| Mia | Votre chienne, noire et blanche, avec un foulard | tv/img/zones/portraits/CIT-mia.webp |
+| Alfred | Votre familier banni (on ne le voit qu'en vapeur) | aucune |
+| Daria | L'aubergiste du village | tv/img/zones/portraits/CIT-daria.webp |
+| Le vieux forgeron | Ferre la jument Brindille en pleine nuit | tv/img/zones/portraits/CIT-passeur.webp |
+| Agathe | La vieille colporteuse et son vin d'épices | tv/img/zones/portraits/CIT-conteuse.webp |
 
-## Ce que disent les gens d'aujourd'hui
+## Ce que disent les gens du village
 
-Ils sont d'accord sur les faits, pas sur la leçon.
+- **Daria** : « Le plus beau sort du monde, c'est trois mots, et vous avez peur de le lancer. »
+- **Le forgeron** : « On s'est chicanés trente ans. Je donnerais ma forge pour une chicane de plus. »
+- **Agathe** : « Mon vin réchauffe les cœurs gelés. Pas les têtes dures. »
+- **Alfred** : « Je te l'avais dit, maître. »
 
-- **La vieille conteuse** : « Une ville qui garde tout finit par avoir peur de ce qu'elle garde. »
-- **Daria** : « Chaque fois qu'un des nôtres a avoué, la ville en est sortie plus forte. »
-- **Ilarion** : « Sur une écorce grattée, on écrit ce qu'on veut. »
-- **Audrey** : « L'empereur a perdu sa Sorcière pour un mot qu'il n'a pas voulu dire. Ici, tout le monde fait pareil, avec des écorces. »
+## Mystères, avec leur réponse
 
-## Les mystères et leur réponse
-
-- **Que dit l'écorce pliée ?** Un ordre de Zoran au garde du gué, la veille : « Demain matin, je passe le gué avec mon frère. Quoi qu'il arrive, regarde ailleurs. » Le garde, c'était Ilarion.
-- **Pourquoi la cloche a-t-elle sonné le matin du gué ?** On ne sait pas. Audrey dit qu'elle sonne chaque fois que quelqu'un choisit l'orgueil plutôt que le cœur.
-- **Qui sont le voyageur et Audrey ?** Le tableau du couple impérial leur ressemble trait pour trait. Le livre ne tranche pas.
+- **Pourquoi la cloche sonne-t-elle ?** Quand quelqu'un, près des ruines, choisit le cœur ou fait l'imbécile avec un ZAP. Les deux arrivent souvent ensemble.
+- **Quel est le sort perdu du couple impérial ?** Il n'y en a pas d'autre que les trois mots. Audrey le comprend à la fin, si le héros les dit.
 
 ## Le choix du héros
 
-- **Vers l'Oubli (−7)** : on gratte tout. Les vieilles querelles s'éteignent, puis les noms partent avec le reste, la butte s'affaisse, la palissade ne garde plus rien.
-- **Vers la Mémoire (+7)** : on déplie tout et on coud chaque écorce aux murs. Plus rien ne se cache, mais plus personne ne pardonne rien.
-- **Audrey** : à part du niveau, ce que le héros choisit avec elle (le cœur ou l'orgueil) décide si sa lanterne brille encore au pied des ruines à la fin du livre.
-
-Tout est joué dans le livre : tv/livre/berestograd.js (prologue, sept chapitres, interlude « La Sorcière des ruines », 18+).
+- **Vers la Mémoire (+7)** : il répond, il s'excuse d'un mot, il dit « Reste ». La cloche retrouve sa voix, la source fume toute l'année, le givre brille.
+- **Vers l'Oubli (−7)** : il a raison sur tout, tout le temps. La source gèle, la cloche se fend, et une neige sans traces recouvre la ville.
