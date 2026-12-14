@@ -43,7 +43,8 @@ const txt=x=>typeof x==='function'?x(st):x;
 const paras=a=>a.map(txt).filter(Boolean).map(x=>`<p>${x}</p>`).join('');
 const imgDe=x=>x&&L.img&&L.img[x]?L.img[x]:x;
 const marquer=f=>{if(!f)return;if(typeof f==='function')f(st);else Object.assign(st.f,f)};
-const PRO=L.chapitres[0]&&L.chapitres[0].prologue?1:0,NB=L.chapitres.length-PRO,numCh=ch=>ch-PRO+1,nomCh=ch=>L.chapitres[ch].prologue?'Prologue':'Chapitre '+numCh(ch);
+const special=C=>C.prologue||C.interlude,NB=L.chapitres.filter(C=>!special(C)).length,numCh=ch=>L.chapitres.slice(0,ch+1).filter(C=>!special(C)).length,
+  nomCh=ch=>{const C=L.chapitres[ch];return C.prologue?'Prologue':C.interlude?'Interlude':'Chapitre '+numCh(ch)};
 const choixDe=S=>(S.choix||[]).map((c,k)=>({c,k})).filter(o=>!o.c.si||o.c.si(st));
 
 /* ---------- les pages ---------- */
@@ -82,8 +83,8 @@ function aller(id){
   st.etat='scene';sauver();scene()}
 
 function scene(neuve){
-  const C=L.chapitres[st.ch],S=C.scenes[st.sc],img=imgDe(S.img)||C.img,leg=S.img?(S.img==='daria'?'Daria':S.img==='ilarion'?'Ilarion, le chef des scribes':S.img==='prince'?'Le prince Zoran':''):C.legende;
-  const tete=`<p class="num">${C.prologue?'Prologue':`Chapitre ${numCh(st.ch)} sur ${NB}`}</p>${st.sc===C.debut?`<h2>${C.titre}</h2>`:''}`;
+  const C=L.chapitres[st.ch],S=C.scenes[st.sc],img=imgDe(S.img)||C.img,leg=S.img?((L.legendes&&L.legendes[S.img])||''):C.legende;
+  const tete=`<p class="num">${special(C)?nomCh(st.ch):`Chapitre ${numCh(st.ch)} sur ${NB}`}</p>${st.sc===C.debut?`<h2>${C.titre}</h2>`:''}`;
   if(st.etat==='finch'){
     if(S.fin==='suite'){dessinerJauge(st.niv);
       montrer(`<p class="num">${nomCh(st.ch)} · ${C.titre}</p>${paras(S.texte)}
@@ -117,7 +118,7 @@ function choisir(k){
 function fin(){
   const F=L.fins.find(f=>st.niv>=f.min)||L.fins[L.fins.length-1];dessinerJauge(st.niv);
   montrer(`<p class="num">Fin du livre</p><h2>${F.titre}</h2>${paras(F.t)}
-    <p class="gain" style="--c:${st.niv>0?COUL.Glace:COUL.Feu}">${L.titre} finit au niveau ${st.niv>0?'+':'−'}${Math.abs(st.niv)} : ${st.niv>0?L.poles.plus:L.poles.moins}. Le lutrin l'affiche.</p>
+    ${L.epilogue&&L.epilogue(st)?`<p class="epilogue">${L.epilogue(st)}</p>`:''}<p class="gain" style="--c:${st.niv>0?COUL.Glace:COUL.Feu}">${L.titre} finit au niveau ${st.niv>0?'+':'−'}${Math.abs(st.niv)} : ${st.niv>0?L.poles.plus:L.poles.moins}. Le lutrin l'affiche.</p>
     <div class="choix"><button class="b principal" data-a="fermer"><span class="tch">A</span>Retour au lutrin</button>
     <button class="b" data-a="relire">Relire depuis le début (la Citadelle repart de 0)</button></div>`,F.img);
   bruit('fin');
@@ -127,7 +128,7 @@ function fin(){
 function mort(){
   const C=L.chapitres[st.ch],S=C.scenes[st.sc];dessinerJauge(st.niv,'mort');
   montrer(`<p class="num">${nomCh(st.ch)} · ${C.titre}</p>${st.dernier?`<p class="rappel">${st.dernier}</p>`:''}${paras(S.texte)}
-    <h2 class="mort-t">Vous êtes mort</h2><p class="note">On perd tout : ${L.titre} retombe au niveau 0.</p>
+    <h2 class="mort-t">${S.titreMort||'Vous êtes mort'}</h2><p class="note">On perd tout : ${L.titre} retombe au niveau 0.</p>
     <div class="choix"><button class="b principal" data-a="relire"><span class="tch">A</span>Recommencer le livre</button>
     <button class="b discret" data-a="fermer"><span class="tch">B</span>Retour au lutrin</button></div>`,L.mort);
   page.classList.add('sombre');bruit('mort');
