@@ -15,6 +15,9 @@
    combats, sorts qui coûtent de l'Endurance, objets dans le sac. Que l'Omnimessie bénisse ces dés. */
 (function(){
 const F=st=>st.f;
+const sac=(k,n)=>st=>{const S=F(st).sac||(F(st).sac={});S[k]=(S[k]||0)+(n||1)};
+const a=k=>st=>(F(st).sac||{})[k]>0;
+const blesse=n=>st=>{F(st).end=(F(st).end||0)-n};
 const plus=n=>st=>{F(st).audrey=(F(st).audrey||0)+n};
 window.LIVRE_FALARDEAU={
   id:'CIT',
@@ -24,10 +27,14 @@ window.LIVRE_FALARDEAU={
   factions:{plus:'Glace',moins:'Feu'},
   couverture:'img/zones/CIT.webp',
   depart:{audrey:0},
+  /* v4 : feuille d'aventure tirée aux dés au début du livre (Habileté 1 dé + 6, Endurance 2 dés + 12, Chance 1 dé + 6) */
+  feuille:{sac:{lanterne:1,galette:1}},
+  objets:{lanterne:{nom:'lanterne'},galette:{nom:'galette',soin:3,verbe:'Manger'},vin:{nom:'vin d\'épices',soin:5,verbe:'Boire'},fer:{nom:'fer à cheval porte-bonheur'},plume:{nom:'plume de corbeau'},bague:{nom:'bague de l\'impératrice'},corde:{nom:'corde'}},
   garde:[
     `Vous, c'est vous : votre veste rouge, vos lunettes, un cœur tendre sous une armure de regrets. Et Mia, votre chienne, qui trotte devant.`,
     `Votre quête : retrouver Audrey, la Sorcière des ruines, dont le rire fait fondre la neige et dont la colère fait trembler les sapins.`,
-    `Vous connaissez quatre sorts de trois lettres : ZAP, un éclair de désir. FEU, une chaleur soudaine, joues rouges garanties. LUM, une lueur au bout des doigts. Et BAS, qui fait venir Basile, votre corbeau familier, qui répète tout ce qu'il entend. Celui-là est interdit : Audrey l'a banni le jour où il a répété au village ce qu'elle vous avait murmuré à l'oreille. « Même si ton maître le demande. »`,
+    `Vous connaissez quatre sorts de trois lettres. ZAP, un éclair de désir (en combat : 4 de dégâts, pour 2 d'Endurance). FEU, une chaleur soudaine, joues rouges garanties. LUM, une lueur au bout des doigts. Et BAS, qui fait venir Basile, votre corbeau familier, qui répète tout ce qu'il entend. Celui-là est interdit : Audrey l'a banni le jour où il a répété au village ce qu'elle vous avait murmuré à l'oreille. « Même si ton maître le demande. »`,
+    `Votre feuille d'aventure se tire aux dés : Habileté (votre adresse et votre charme), Endurance (votre cœur et votre corps : à zéro, vous êtes mort), Chance (on la teste avec deux dés ; chaque test l'use un peu). Les sorts coûtent de l'Endurance. Ce que vous trouvez va dans votre sac.`,
     `Sept chapitres. Au bout de chacun, selon que vous avez choisi le cœur ou l'orgueil, Saint-David-de-Falardeau monte d'un cran vers la Mémoire ou descend d'un cran vers l'Oubli. On peut mourir. Alors on perd tout, et on recommence.`,
     `18+ : ce livre est réservé aux adultes. Sensuel, rien d'explicite.`
   ],
@@ -76,7 +83,7 @@ window.LIVRE_FALARDEAU={
       {t:`Lui demander si elle a vu Mia, votre chienne.`,va:'f_mia'},
       {t:`Lui proposer de l'aider à creuser une heure.`,va:'creuser'},
       {t:`Glisser dans votre poche une petite pierre dorée, pendant qu'elle a le dos tourné.`,va:'vol'}]},
-    f_mia:{fin:'suite',img:'mia',texte:[`« Noire et blanche, avec un foulard ? » Audrey rit. « Elle dort dans ma source chaude depuis ce matin. Elle a meilleur goût que la plupart des hommes. » Elle vous y conduit. Mia vous saute dessus. Audrey vous donne une galette pour la route. « Revenez quand vous voulez. Pas trop vite, quand même. »`],f:plus(1)},
+    f_mia:{fin:'suite',img:'mia',texte:[`« Noire et blanche, avec un foulard ? » Audrey rit. « Elle dort dans ma source chaude depuis ce matin. Elle a meilleur goût que la plupart des hommes. » Elle vous y conduit. Mia vous saute dessus. Audrey vous donne une galette pour la route. « Revenez quand vous voulez. Pas trop vite, quand même. »`],f:st=>{plus(1)(st);sac('galette')(st)}},
     creuser:{img:'couple',texte:[
       `Vous creusez à côté d'elle, dans la poussière de la cathédrale. Sous une dalle, votre pelle dégage un vieux tableau, noirci par les siècles : un empereur et une impératrice, joue contre joue.`,
       `Audrey l'essuie de sa manche et s'arrête net. L'empereur porte vos lunettes. L'impératrice a son visage à elle. Elle rit, un peu trop fort. « Le hasard. »`,
@@ -89,8 +96,9 @@ window.LIVRE_FALARDEAU={
      choix:[
       {t:`Rendre la pierre et avouer.`,va:'f_rendre'},
       {t:`Nier.`,va:'f_nier'},
-      {t:`Vous enfuir avec.`,va:'fuite'}]},
+      {t:`Vous enfuir avec.`,va:'f_fuite',test:'cha',rate:'fuite'}]},
     fuite:{mort:true,texte:[`Les ruines la nuit ne pardonnent pas. Vous courez entre les pierres, une dalle bascule, et vous tombez dans la crypte de la vieille cathédrale. Là-haut, la cloche ne sonne pas pour vous.`]},
+    f_fuite:{fin:'suite',img:'mia',texte:[`Une dalle bascule sous votre pied, vous sautez, vous roulez, vous vous relevez. Vous avez réussi. Vous trouvez Mia près d'une source chaude, et vous redescendez en courant, la pierre dorée dans la poche et le cœur pas fier.`],f:st=>{plus(-2)(st);sac('fer')(st)}},
     f_rendre:{fin:'suite',img:'mia',texte:[`Audrey reprend la pierre sans un mot. Puis elle vous tend quand même la tasse. « Au moins, vous savez rendre. Votre chienne dort dans la source chaude, derrière. » Elle ne sourit plus, mais elle vous regarde partir.`]},
     f_nier:{fin:'suite',img:'mia',texte:[`« Comme vous voudrez. » Audrey ne vous dit pas où est Mia. Vous la cherchez une heure dans le froid, avant de l'entendre aboyer près d'une source chaude. La pierre dorée pèse lourd dans votre poche.`],f:plus(-2)},
     seduire:{texte:[
@@ -151,7 +159,7 @@ window.LIVRE_FALARDEAU={
       `Un vin, puis deux, puis cinq. Le spleen est un pays, et vous y avez une maison. Vers minuit, vous décidez que vous allez monter aux ruines tout de suite, à pied, dans la tempête, pour lui dire en face qu'elle a tort.`,
       `Daria vous retient par la manche. « T'iras pas là-haut à soir. Tu vas geler dans le bois. »`],
      choix:[
-      {t:`Vous dégager et sortir dans la tempête.`,va:'gel'},
+      {t:`Vous dégager et sortir dans la tempête.`,va:'lantern',test:'cha',rate:'gel',f:blesse(3)},
       {t:`L'écouter, dormir sur un banc de l'auberge.`,va:'lantern'}]},
     gel:{mort:true,texte:[`La tempête vous avale à la sortie du village. Vous marchez longtemps, sûr d'avoir raison. On vous retrouve au printemps, assis contre un sapin, avec un sourire têtu. Mia, elle, était restée à l'auberge. Elle avait plus de jugement que vous.`]},
     lantern:{texte:[
@@ -166,7 +174,15 @@ window.LIVRE_FALARDEAU={
       `Mia prend l'écorce dans sa gueule et file vers les ruines, comme si elle avait toujours fait ça.`],
      choix:[
       {t:`Attendre la réponse en tournant en rond.`,va:'f_coeur'},
-      {t:`Ajouter un post-scriptum : « Mais c'est toi qui avais tort. »`,va:'f_ps'}]},
+      {t:`Ajouter un post-scriptum : « Mais c'est toi qui avais tort. »`,va:'f_ps'},
+      {t:`Porter l'écorce vous-même aux ruines, cette nuit, avec Mia.`,va:'bois'}]},
+    bois:{texte:[`La forêt est noire. Mia trotte devant, puis s'arrête, le poil hérissé. Sur une branche basse, deux yeux jaunes. Un carcajou, la bête la plus méchante des bois, qui n'a peur de rien et surtout pas de vous. Il saute.`],
+     choix:[
+      {t:`Le combattre.`,va:'carcajou'},
+      {t:`Lancer FEU pour l'effrayer.`,va:'f_porte',cout:1},
+      {t:`Lui lancer votre galette et filer.`,va:'f_porte',si:a('galette'),f:sac('galette',-1)}]},
+    carcajou:{combat:{nom:'Le carcajou',hab:6,end:6,gagne:'f_porte',fuite:'f_coeur',fuirTxt:'Rentrer en courant et laisser Mia porter l\'écorce'},texte:[`Il est petit, tout en griffes et en dents. Mia aboie autour de vous.`]},
+    f_porte:{fin:'+',texte:[`Vous arrivez aux ruines griffé, essoufflé, avec de la neige jusque dans le col. Vous glissez l'écorce sous la toile de la tente et vous redescendez sans un bruit. À l'aube, Mia rapporte la réponse : un cœur gravé, et dessous : « T'es monté en pleine nuit ? T'es fou. Vas-tu venir me chercher ? »`],f:plus(1)},
     f_coeur:{fin:'+',texte:[`Mia revient à l'aube avec une autre écorce. Un cœur gravé, maladroit. Et dessous : « Vas-tu venir me chercher ? »`]},
     f_ps:{fin:'-',texte:[`Mia revient à l'aube avec une écorce. « Toi aussi tu me manques. Pis non, c'était toi. » Puis, plus bas : « Vas-tu venir me chercher quand même ? »`]}
   }},
@@ -186,9 +202,17 @@ window.LIVRE_FALARDEAU={
       {t:`Payer le double sans discuter.`,va:'forge2'},
       {t:`Marchander.`,va:'marchander'}]},
     marchander:{img:'forgeron',texte:[`Vous marchandez. Il marchande mieux. Vous perdez vingt minutes et vous payez le double quand même. « La prochaine fois, dit-il, vérifie tes fers avant de tomber en amour. »`],
-     choix:[{t:`Repartir au galop.`,va:'colporteuse'}]},
-    forge2:{img:'forgeron',texte:[`Pendant qu'il frappe, il vous parle de sa femme, morte depuis dix ans. « On s'est chicanés trente ans. Je donnerais ma forge pour une chicane de plus. » Il vous rend Brindille, ferrée de neuf. « Va. Pis sois pas trop fier. »`],
-     choix:[{t:`Repartir au galop.`,va:'colporteuse'}]},
+     choix:[{t:`Repartir au galop.`,va:'loups'}]},
+    forge2:{img:'forgeron',texte:[`Pendant qu'il frappe, il vous parle de sa femme, morte depuis dix ans. « On s'est chicanés trente ans. Je donnerais ma forge pour une chicane de plus. » Il vous rend Brindille, ferrée de neuf, et vous glisse le vieux fer dans la main. « Porte-bonheur. Va. Pis sois pas trop fier. »`],
+     choix:[{t:`Repartir au galop.`,va:'loups',f:sac('fer')}]},
+    loups:{texte:[`Dans la côte, des ombres glissent entre les sapins, de chaque côté du chemin. Des loups. Cinq, six, sept. Brindille hennit et se cabre. Le plus gros sort au milieu du chemin, la babine retroussée.`],
+     choix:[
+      {t:`Mettre pied à terre et affronter le chef de la meute.`,va:'meute'},
+      {t:`Lancer FEU : les loups ont peur du feu.`,va:'colporteuse',cout:1,f:{loups:1}},
+      {t:`Éperonner Brindille et passer au galop.`,va:'colporteuse',test:'hab',rate:'mordu'}]},
+    mordu:{texte:[`Le chef de la meute vous saute à la jambe au passage. Ses crocs traversent la botte. Brindille l'envoie rouler d'un coup de sabot, et vous passez, la jambe en sang.`],
+     choix:[{t:`Serrer les dents et continuer.`,va:'colporteuse',f:blesse(4)}]},
+    meute:{combat:{nom:'Le chef de la meute',hab:7,end:8,gagne:'colporteuse'},texte:[`Il tourne autour de vous, les autres derrière lui. Si vous le battez, la meute s'en ira.`]},
     boiter:{texte:[
       `Brindille avance en boitant, de plus en plus mal. Au détour du chemin, elle s'arrête net et refuse d'aller plus loin. Elle vous regarde, l'œil triste.`],
      choix:[
@@ -212,7 +236,7 @@ window.LIVRE_FALARDEAU={
      choix:[
       {t:`Écouter Mia et faire demi-tour.`,va:'forge'},
       {t:`Lancer FEU pour vous réchauffer et foncer.`,va:'noye'},
-      {t:`Descendre et marcher à côté de la jument, doucement.`,va:'glace'}]},
+      {t:`Descendre et marcher à côté de la jument, doucement.`,va:'glace',test:'cha',rate:'noye'}]},
     noye:{mort:true,texte:[`La chaleur de votre sort fait fondre la glace sous vos pieds. C'est même assez logique, quand on y pense. Vous n'avez pas le temps d'y penser.`]},
     glace:{texte:[`Pas à pas, la glace tient. Elle craque, elle gémit, mais elle tient. Vous arrivez sur l'autre rive trempé de sueur, avec une demi-heure d'avance. Mia vous regarde comme on regarde un imbécile chanceux.`],
      choix:[{t:`Monter vers les ruines.`,va:'arrivee'}]},
@@ -231,7 +255,17 @@ window.LIVRE_FALARDEAU={
   }},
 
   /* ======================= 3. LA SOURCE CHAUDE (18+, déguisé) ======================= */
-  {titre:'La source chaude',img:'img/zones/portraits/CIT-audrey.webp',legende:'Audrey',debut:'debut',scenes:{
+  {titre:'La source chaude',img:'img/zones/portraits/CIT-audrey.webp',legende:'Audrey',debut:'gargouille',scenes:{
+    gargouille:{img:'img/zones/CIT.webp',texte:[`Audrey vous mène vers la source par la nef de la cathédrale. Au passage, une gargouille de pierre tourne la tête vers vous. Puis elle descend de son pilier, lourdement, et la poussière tombe de ses ailes. « Ah non, pas à soir », soupire Audrey. « Elle se réveille quand un homme monte ici avec des intentions. »`],
+     choix:[
+      {t:`Vous battre contre elle.`,va:'statue'},
+      {t:`Demander à Audrey comment la rendormir.`,va:'rendormir'},
+      {t:`Lancer LUM pour l'éblouir et passer.`,va:'debut',cout:1,test:'cha',rate:'statue'}]},
+    rendormir:{texte:[`« Faut lui dire pourquoi t'es venu. La vraie raison. Elle sent les menteurs. » Audrey croise les bras. Elle attend, elle aussi.`],
+     choix:[
+      {t:`« Je suis venu pour toi. Parce que tu me manques. »`,va:'debut',f:plus(1)},
+      {t:`« Je suis venu pour la source chaude, évidemment. »`,va:'statue'}]},
+    statue:{combat:{nom:'La gargouille',hab:8,end:8,gagne:'debut',mort:`Une aile de pierre vous écrase contre un pilier. Audrey crie votre nom. La gargouille remonte sur son socle, satisfaite.`},texte:[`La pierre est dure, et elle frappe fort. ZAP l'entamerait mieux que vos poings.`]},
     debut:{texte:[
       `La source chaude fume dans la nuit froide, au milieu des pierres de la vieille cathédrale. Audrey sort de la vapeur, les cheveux mouillés collés aux épaules, avec ce sourire en coin qui a fait tomber des royaumes plus solides que le vôtre.`,
       `L'eau est chaude, la nuit est claire, et vos regrets fondent comme neige au soleil de juillet. « Tu m'as manqué », dit-elle simplement.`],
@@ -257,7 +291,9 @@ window.LIVRE_FALARDEAU={
     zap:{texte:[`L'éclair part un peu trop fort. Il fait sauter la lanterne, roussit un sapin et frappe, très loin, la vieille cloche de la montagne, qui sonne un coup. En bas, toutes les lumières de Saint-David-de-Falardeau s'allument une à une.`],
      choix:[
       {t:`Rire avec elle.`,va:'zap2'},
-      {t:`Recommencer, pour l'impressionner.`,va:'zap3'}]},
+      {t:`Recommencer, pour l'impressionner.`,va:'zap2b',test:'cha',rate:'zap3',cout:2}]},
+    zap2b:{texte:[`La cloche sonne trois coups et toute la montagne tremble. Une plaque de neige glisse des ruines, vous frôle et s'écrase dans la vallée. Audrey vous regarde, blanche de peur, puis de rage, puis elle rit nerveusement. « Plus jamais. Promets. »`],
+     choix:[{t:`Promettre, la main sur le cœur.`,va:'vapeur'}]},
     zap2:{texte:[`Audrey vous regarde, les sourcils levés. « Un peu d'enthousiasme, hein ? » Puis elle rit à en pleurer, la tête contre votre épaule. « Tout le village va savoir que t'es monté me voir. » Elle n'a pas l'air de s'en plaindre.`],
      choix:[{t:`…`,va:'vapeur'}]},
     zap3:{mort:true,texte:[`Le deuxième ZAP réveille la cloche pour de bon. Elle sonne, sonne, et la montagne tremble. Une avalanche de neige descend des ruines et vous emporte, vous et votre envie d'impressionner. Audrey, elle, avait plongé. Elle s'en sort. Elle vous en voudra longtemps de cette mort stupide.`]},
@@ -292,7 +328,16 @@ window.LIVRE_FALARDEAU={
     serrer:{texte:[`Vous serrez sa main plus fort. C'est votre réponse, et elle la comprend. Vous arrivez au pied de la cloche. La lèvre de bronze dépasse du roc, couverte de givre. Au-dessus, une corniche d'où l'on voit toute la vallée.`],
      choix:[
       {t:`Grimper sur la corniche pour lui montrer la vue.`,va:'grimper'},
-      {t:`Vous asseoir contre la cloche, avec elle.`,va:'cloche'}]},
+      {t:`Vous asseoir contre la cloche, avec elle.`,va:'cloche'},
+      {t:`Entrer dans la nef, où brille une lueur pâle.`,va:'spectre'}]},
+    spectre:{img:'couple',texte:[`Au milieu de la nef, une femme de brume flotte au-dessus des dalles, une couronne sur la tête. L'impératrice du tableau. Elle vous regarde, puis Audrey. Sa voix est un vent froid. « Il ne l'a jamais dit. Le dis-tu, toi ? » Le froid vous mord jusqu'aux os.`],
+     choix:[
+      {t:`Le dire, tout haut, à Audrey : « Je t'aime. »`,va:'bague'},
+      {t:`Lancer ZAP sur le fantôme.`,va:'fantome',cout:2},
+      {t:`Reculer et emmener Audrey loin d'ici.`,va:'cloche',f:blesse(2)}]},
+    fantome:{combat:{nom:'Le spectre de l\'impératrice',hab:9,end:6,gagne:'cloche',zap:false,mort:`Le froid du spectre entre dans votre poitrine et n'en ressort plus. Vous mourez avec, sur les lèvres, les trois mots que vous n'avez pas dits.`},texte:[`Votre éclair la traverse sans rien lui faire. Elle hurle. Il faudra la repousser à mains nues, dans le froid.`]},
+    bague:{texte:[`Audrey vous regarde, saisie. Le spectre sourit, pour la première fois depuis mille ans, et se défait comme de la vapeur. Sur la dalle où elle flottait, il reste une bague d'or, fine, glacée. Audrey la ramasse et vous la met dans la main. « Garde-la. Elle est à toi, je pense. »`],
+     choix:[{t:`Sortir avec elle vers la cloche.`,va:'cloche',f:st=>{sac('bague')(st);plus(1)(st)}}]},
     dire:{texte:[`Elle cherche ses mots. « Des fois, t'es à côté de moi, pis t'es ailleurs. Dans ta tête, dans tes regrets, dans ton orgueil. Pis moi je te parle, pis tu m'entends pas. »`],
      choix:[
       {t:`« Tu as raison. »`,va:'cloche'},
@@ -309,7 +354,9 @@ window.LIVRE_FALARDEAU={
     grimper:{texte:[`La corniche est couverte de glace. Audrey vous regarde monter. « T'es pas obligé de me prouver quoi que ce soit, tu sais. »`],
      choix:[
       {t:`Redescendre. Elle a raison.`,va:'cloche'},
-      {t:`Monter jusqu'au bord, pour lui montrer.`,va:'falaise'}]},
+      {t:`Monter jusqu'au bord, pour lui montrer.`,va:'vue',test:'hab',rate:'falaise'}]},
+    vue:{texte:[`Vous arrivez au bord. Toute la vallée est là, blanche sous la lune, et les lumières du village comme des braises. Vous redescendez en tremblant. Audrey vous attrape par le col. « Si tu refais ça, je te tue moi-même. » Elle vous embrasse quand même.`],
+     choix:[{t:`Vous asseoir contre la cloche, avec elle.`,va:'cloche'}]},
     falaise:{mort:true,texte:[`La vue est magnifique, une demi-seconde. Puis la glace cède sous votre botte. La dernière chose que vous entendez, c'est la cloche, qui résonne de votre chute, un long coup grave dans la nuit.`]},
     cloche:{texte:[
       `Vous vous asseyez contre le bronze froid. Elle pose la tête sur votre épaule. Après un long moment, elle dit : « J'ai reçu une lettre. De la cour de l'Empereur. Ils ont entendu parler de mes fouilles. Ils m'offrent une charge de sorcière impériale. À la capitale. Loin. »`,
@@ -348,9 +395,15 @@ window.LIVRE_FALARDEAU={
       {t:`Rentrer à Saint-David-de-Falardeau. C'est elle qui est partie.`,va:'f_partir'}]},
     noir:{texte:[`Vous courez entre les pierres, sans lanterne. Vous entendez Mia aboyer quelque part devant. Le sol sonne creux sous vos pieds : vous êtes au-dessus de la crypte.`],
      choix:[
-      {t:`Continuer à courir, plus vite.`,va:'crypte'},
+      {t:`Continuer à courir, plus vite.`,va:'chute',test:'cha',rate:'crypte'},
       {t:`Vous arrêter et l'appeler par son nom.`,va:'appeler'}]},
     crypte:{mort:true,texte:[`Une dalle bascule, comme la première fois que vous êtes venu ici. Cette fois, personne n'est là pour vous tendre la main. Audrey vous cherche jusqu'au matin. Elle vous trouve, et elle ne pardonnera jamais à la montagne.`]},
+    chute:{texte:[`Une dalle bascule, comme la première fois. Vous tombez dans la crypte, sur le dos. Dans le noir, quelque chose bouge entre les tombeaux. Des os qui claquent. Un gardien de la crypte, une épée rouillée à la main.`],
+     choix:[
+      {t:`Le combattre dans le noir.`,va:'gardien'},
+      {t:`Lancer LUM pour voir la sortie et vous enfuir.`,va:'appeler',cout:1},
+      {t:`Crier le nom d'Audrey.`,va:'gardien',f:blesse(1)}]},
+    gardien:{combat:{nom:'Le gardien de la crypte',hab:7,end:6,gagne:'appeler',mort:`L'épée rouillée trouve votre cœur dans le noir. Audrey vous cherche jusqu'au matin. Elle vous trouve, et elle ne pardonnera jamais à la montagne.`},texte:[`Il frappe au bruit. Vous frappez à l'instinct.`]},
     appeler:{texte:[`Vous criez son nom. Une fois. Deux fois. Une lanterne s'allume entre les pierres, tout près. Elle était assise là, à trois pas, à pleurer en silence.`],
      choix:[{t:`Vous asseoir à côté d'elle.`,va:'coeur2'}]},
     coeur:{texte:[`Mia revient au bout d'un long moment, la queue basse. Puis une lanterne s'allume entre les pierres. Audrey revient, les yeux rouges.`],
@@ -405,7 +458,13 @@ window.LIVRE_FALARDEAU={
      choix:[{t:`Courir vers la cloche.`,va:'ruisseau',f:{laissee:1}}]},
     crier:{texte:[`Vous avancez lentement, Audrey sur le dos, en criant le nom de Mia dans le vent. Elle crie avec vous. Vos deux voix ensemble portent plus loin qu'une seule. Et puis, très loin, un aboiement.`],
      choix:[{t:`Suivre l'aboiement.`,va:'trouvee',f:{ensemble:1}}]},
-    ruisseau:{texte:[`Vous suivez le ruisseau gelé jusqu'au pied de la cloche. Sous la lèvre de bronze, là où la neige ne tombe pas, une petite boule noire et blanche tremble. Mia. Elle a une patte prise dans une fente de la glace.`],
+    ruisseau:{texte:[`Vous suivez le ruisseau gelé jusqu'au pied de la cloche. Sous la lèvre de bronze, là où la neige ne tombe pas, une petite boule noire et blanche tremble. Mia. Mais entre elle et vous, quelque chose de très gros se lève de sa sieste d'hiver : un ours blanc des montagnes, réveillé par la tempête, et de très mauvaise humeur.`],
+     choix:[
+      {t:`L'affronter pour arriver jusqu'à Mia.`,va:'ours'},
+      {t:`Lancer FEU pour le faire reculer.`,va:'glaceMia',cout:1,test:'cha',rate:'ours'},
+      {t:`Lui jeter votre galette, loin, dans la neige.`,va:'glaceMia',si:a('galette'),f:sac('galette',-1)}]},
+    ours:{combat:{nom:'L\'ours des neiges',hab:9,end:10,gagne:'glaceMia',mort:`L'ours vous couche dans la neige d'un seul coup de patte. Mia aboie jusqu'à ce que la tempête couvre sa voix.`},texte:[`Il est énorme. ZAP ne sera pas de trop.`]},
+    glaceMia:{texte:[`L'ours s'éloigne dans la tempête. Mia a une patte prise dans une fente de la glace.`],
      choix:[
       {t:`Casser la glace à mains nues, doucement.`,va:'trouvee'},
       {t:`Lancer FEU sur la glace pour aller plus vite.`,va:'feuglace'}]},
@@ -438,19 +497,19 @@ window.LIVRE_FALARDEAU={
     f_alf:{mort:true,titreMort:'Le familier bâillonné',texte:[`Basile fond sur le traîneau en criant comme cent corbeaux. Les chevaux s'emballent, en effet. Audrey s'en va quand même : à pied, dans la neige, sans se retourner. « Même à sa demande », croasse Basile, l'air sincèrement désolé. Le sort du bannissement était réel, maître.`]},
     reste:{texte:[`Elle pose sa malle. Elle vous regarde comme le premier soir, sous la tente, quand elle vous visait avec son arbalète. « Pourquoi ? »`],
      choix:[
-      {t:`« Parce que je t'aime. Pis que j'ai fini de faire le fier. »`,va:'f_coeur'},
+      {t:`« Parce que je t'aime. Pis que j'ai fini de faire le fier. »`,va:'chasseur'},
       {t:`« Parce que j'ai besoin de toi ici. »`,va:'besoin'},
       {t:`« Parce que la cour, c'est pas pour toi. »`,va:'f_tete'}]},
     besoin:{texte:[`« T'as besoin de moi. » Elle répète vos mots, lentement. « Pis moi, de quoi j'ai besoin ? »`],
      choix:[
-      {t:`« D'un homme qui te demande ça. Alors : de quoi t'as besoin ? »`,va:'f_coeur'},
+      {t:`« D'un homme qui te demande ça. Alors : de quoi t'as besoin ? »`,va:'chasseur'},
       {t:`« De moi, évidemment. »`,va:'f_tete'}]},
     porter:{texte:[
       `Vous portez sa malle jusqu'au traîneau. Elle marche à côté de vous, sans rien dire. Le cocher attend. Vous posez la malle.`,
       `Elle vous prend les deux mains. « Tu me retiens pas ? »`],
      choix:[
       {t:`« Non. Mais je t'attends. Aussi longtemps qu'il faudra. »`,va:'f_attendre'},
-      {t:`« Reste. »`,va:'f_coeur'}]},
+      {t:`« Reste. »`,va:'chasseur'}]},
     monter:{texte:[`Vous lancez votre sac dans la malle vide. Mia saute dans le traîneau la première, ravie. Audrey vous regarde, incrédule, puis elle éclate de rire. « T'es complètement fou. »`],
      choix:[{t:`« Ben oui. »`,va:'f_route'}]},
     bras:{texte:[`Vous restez là, les bras croisés. Elle attend un mot. Il ne vient pas. Elle soulève sa malle elle-même.`],
@@ -459,8 +518,14 @@ window.LIVRE_FALARDEAU={
       {t:`La laisser partir.`,va:'f_orgueil'}]},
     courir:{texte:[`Vous courez dans la neige. Elle est déjà assise dans le traîneau. Elle vous regarde arriver, essoufflé, ridicule.`],
      choix:[
-      {t:`« Reste. »`,va:'f_coeur'},
+      {t:`« Reste. »`,va:'chasseur'},
       {t:`Faire un long discours sur vos sentiments.`,va:'f_tard'}]},
+    chasseur:{texte:[`Audrey pose sa malle. Mais le cocher descend du traîneau et jette son manteau dans la neige. Dessous, une cotte de mailles et le sceau de la cour. « La cour n'invite pas, sorcière. Elle ordonne. » C'est un chasseur de sorcières, et il tire son épée.`],
+     choix:[
+      {t:`Vous mettre entre lui et Audrey.`,va:'duel'},
+      {t:`Lancer ZAP sur son épée.`,va:'duel',cout:2,f:{zapChasseur:1}},
+      {t:`Montrer la bague de l'impératrice : elle porte le sceau impérial.`,va:'f_coeur',si:a('bague')}]},
+    duel:{combat:{nom:'Le chasseur de sorcières',hab:9,end:8,gagne:'f_coeur',mort:`Le chasseur essuie son épée dans la neige. Audrey hurle. On l'emmène à la cour, et Mia court derrière le traîneau jusqu'au bout de la route.`},texte:[st=>F(st).zapChasseur?`Votre éclair lui arrache l'épée des mains, mais il sort une dague. Audrey vous crie de faire attention.`:`Il connaît son métier. Audrey ramasse une pelle, au cas où.`]},
     f_coeur:{fin:'+',img:'couple',texte:[
       `Elle reste. Elle renvoie le traîneau avec une lettre polie pour l'Empereur, et un post-scriptum qu'elle refuse de vous montrer.`,
       `L'aube se lève sur les ruines. Il y aura d'autres disputes, d'autres silences, d'autres fers perdus en pleine nuit. Mais ce matin, vous avez choisi le cœur plutôt que l'orgueil, et c'est le seul sort qui compte vraiment.`],f:plus(1)},
