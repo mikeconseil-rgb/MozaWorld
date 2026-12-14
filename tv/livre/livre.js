@@ -17,7 +17,7 @@ const ecrire=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const $=s=>document.querySelector(s);
 const page=$('#page'),jauge=$('#jauge');
 let st=null;   // {ch, sc (scène), niv, f (marques), etat:'scene'|'finch'|'fin'|'mort'}
-let son=lire('lutrin-son')!=='0';
+let son=lire('lutrin-son')!=='0',ecran='garde';
 
 function charger(){try{const s=JSON.parse(lire(CLE)||'null');if(s&&s.v===2&&typeof s.ch==='number'&&L.chapitres[s.ch]&&L.chapitres[s.ch].scenes[s.sc]&&(!L.feuille||s.f.end))return s}catch(e){}return null}
 function sauver(){ecrire(CLE,JSON.stringify(st))}
@@ -63,14 +63,14 @@ const choixDe=S=>(S.choix||[]).map((c,k)=>({c,k})).filter(o=>!o.c.si||o.c.si(st)
 function montrer(html,img,legende){
   page.classList.remove('tourne','sombre');void page.offsetWidth;page.classList.add('tourne');
   page.innerHTML=(img?`<figure class="image"><img src="${img}" alt="">${legende?`<figcaption>${legende}</figcaption>`:''}</figure>`:'')+`<div class="texte">${html}</div>`;
-  page.scrollTop=0;bruit('page');
+  page.scrollTop=0;bruit('page');ambiance();
   const b=page.querySelectorAll('button');b.forEach(x=>x.addEventListener('click',()=>audio()));
   focus(b[0]||null)}
 
 function garde(){
   const s=charger(),encours=s&&s.etat!=='fin'&&s.etat!=='mort';
   dessinerJauge(s&&encours?s.niv:NIV0);
-  montrer(`<div class="portrait-heros" aria-hidden="true"></div><h1>${L.titre}<small>${L.sousTitre}</small></h1><p class="genre">Un livre dont vous êtes le héros</p>${paras(L.garde)}
+  ecran='garde';montrer(`<div class="portrait-heros" aria-hidden="true"></div><h1>${L.titre}<small>${L.sousTitre}</small></h1><p class="genre">Un livre dont vous êtes le héros</p>${paras(L.garde)}
     ${!encours&&NIV0?`<p class="note">Au début du livre, la Citadelle repart de 0 (elle est à ${NIV0>0?'+':'−'}${Math.abs(NIV0)}).</p>`:''}
     <div class="choix">${encours?`<button class="b principal" data-a="reprendre"><span class="tch">A</span>Reprendre : ${nomCh(Math.min(L.chapitres.length-1,s.ch+(s.etat==='finch'?1:0)))}</button>`:''}
     <button class="b${encours?'':' principal'}" data-a="commencer">${encours?'Recommencer depuis le début (la Citadelle repart de 0)':'<span class="tch">A</span>Ouvrir le livre'}</button>
@@ -80,7 +80,7 @@ function garde(){
 
 function recommencer(){st=neuf();sauver();versLutrin(0);if(L.intro)intro();else scene()}
 /* 14 déc. : l'introduction écrite par l'utilisateur ouvre le livre, avant le chapitre 1, avec la cloche lugubre de la montagne */
-function intro(){const I=L.intro;dessinerJauge(st.niv);
+function intro(){const I=L.intro;dessinerJauge(st.niv);ecran='intro';
   montrer(`<p class="num">${I.auteur||'Introduction'}</p><div class="intro">${paras(I.texte)}</div>
     <div class="choix"><button class="b principal" data-a="ch1"><span class="tch">A</span>${nomCh(0)} · ${L.chapitres[0].titre}</button></div>`,I.img);
   bruit('cloche');page.querySelector('[data-a="ch1"]').onclick=()=>scene()}
@@ -109,7 +109,7 @@ function assaut(zap){const S=L.chapitres[st.ch].scenes[st.sc],E=S.combat,cb=st.c
   if(cb.e<=0){st.de=`${E.nom} est vaincu.`;st.cb=null;aller(E.gagne);return}
   sauver();scene()}
 function fuir(){const S=L.chapitres[st.ch].scenes[st.sc],E=S.combat;st.f.end-=2;st.cb=null;st.de=`Vous fuyez. Un dernier coup dans le dos : −2 Endurance.`;aller(E.fuite)}
-function scene(neuve){
+function scene(neuve){ecran='scene';
   const C=L.chapitres[st.ch],S=C.scenes[st.sc],img=imgDe(S.img)||C.img,leg=S.img?((L.legendes&&L.legendes[S.img])||''):C.legende;
   const tete=`<p class="num">${special(C)?nomCh(st.ch):`Chapitre ${numCh(st.ch)} sur ${NB}`}</p>${feuille()}${st.de?`<p class="de">🎲 ${st.de}</p>`:''}${st.sc===C.debut?`<h2>${C.titre}</h2>`:''}`;st.de=null;
   if(st.etat==='finch'){
@@ -160,7 +160,7 @@ function choisir(k){
   aller(c.va)}
 
 function fin(){
-  const F=L.fins.find(f=>st.niv>=f.min)||L.fins[L.fins.length-1];dessinerJauge(st.niv);
+  const F=L.fins.find(f=>st.niv>=f.min)||L.fins[L.fins.length-1];dessinerJauge(st.niv);ecran='fin';
   montrer(`<p class="num">Fin du livre</p><h2>${F.titre}</h2>${paras(F.t)}
     ${L.epilogue&&L.epilogue(st)?`<p class="epilogue">${L.epilogue(st)}</p>`:''}<p class="gain" style="--c:${st.niv>0?COUL.Glace:COUL.Feu}">${L.titre} finit au niveau ${st.niv>0?'+':'−'}${Math.abs(st.niv)} : ${st.niv>0?L.poles.plus:L.poles.moins}. Le lutrin l'affiche.</p>
     <div class="choix"><button class="b principal" data-a="fermer"><span class="tch">A</span>Retour au lutrin</button>
@@ -170,7 +170,7 @@ function fin(){
   page.querySelector('[data-a="relire"]').onclick=recommencer}
 
 function mort(){
-  const C=L.chapitres[st.ch],S=C.scenes[st.sc];dessinerJauge(st.niv,'mort');
+  const C=L.chapitres[st.ch],S=C.scenes[st.sc];dessinerJauge(st.niv,'mort');ecran='mort';
   montrer(`<p class="num">${nomCh(st.ch)} · ${C.titre}</p>${st.dernier?`<p class="rappel">${st.dernier}</p>`:''}${st.mortTxt?`<p>${st.mortTxt}</p>`:paras(S.texte)}
     <h2 class="mort-t">${st.mortTxt?'Vous êtes mort':(S.titreMort||'Vous êtes mort')}</h2><p class="note">On perd tout : ${L.titre} retombe au niveau 0.</p>
     <div class="choix"><button class="b principal" data-a="relire"><span class="tch">A</span>Recommencer le livre</button>
@@ -222,11 +222,29 @@ function bruit(q){if(!son||!AC)return;const t=AC.currentTime;
   else if(q==='zap'){for(let k=0;k<6;k++)note(2600-k*350,t+k*.025,.12,.03,'sawtooth');souffle(t,.25,.3,4000,800,2)}
   else if(q==='mort'){note(73,t,2.4,.08,'sawtooth');note(55,t+.2,2.6,.07,'sine')}
   else if(q==='fin'){[0,4,7,12].forEach((s,k)=>note(392*Math.pow(2,s/12),t+k*.18,2.2,.04,'triangle'))}}
-$('#b-son').onclick=()=>{audio();son=!son;ecrire('lutrin-son',son?'1':'0');$('#b-son').textContent=son?'♪':'♪̸';$('#b-son').classList.toggle('coupe',!son)};
+/* ---------- fond sonore (14 déc., « Analyse chaque scène et crée un fond sonore approprié. Toujours en instrumental symphonique ») :
+   chaque scène a son ambiance (livre/musique-livre.js), jouée par l'orchestre du jeu (src/musique.js, src/musique-sym.js).
+   Quand l'ambiance change, l'air d'avant s'éteint en une demi-seconde et le suivant entre. En combat, l'orchestre grossit
+   quand l'Endurance du héros est basse. Le bouton ♪ coupe tout, musique comprise. ---------- */
+const MUSL=typeof LIVRE_MUSIQUE!=='undefined'&&typeof musLecture==='function'?LIVRE_MUSIQUE:null,MUS_VOL=.6;
+let mus=null,musSortie=null,musFiches={};
+function ambiance(){if(!MUSL)return;let k=MUSL.ecrans[ecran],lv=null;
+  if(ecran==='fin'&&st){const f=MUSL.fins.find(f=>st.niv>=f.min)||MUSL.fins[MUSL.fins.length-1];k=f.amb;lv=f.lv}
+  else if(ecran==='scene'&&st)k=(MUSL.scenes[st.ch]||{})[st.sc]||'ruines';
+  const A=MUSL.amb[k];if(!A)return;if(lv===null)lv=A.lv;
+  if(ecran==='scene'&&st.cb&&st.f.end<=6)lv=Math.max(-7,lv-2);/* le combat tourne mal : tout l'orchestre s'y met */
+  const neuf=!mus||mus.k!==k;mus={k,lv,F:musFiches[k]||(musFiches[k]={id:'livre-'+k,type:A.type,mana:'Glace',culture:'',air:A.air})};
+  if(neuf){const a=MUS_AIRS[A.air],e=$('#air');if(e&&a&&son){e.textContent='♪ '+a.nom;e.classList.remove('passe');void e.offsetWidth;e.classList.add('passe')}}}
+function musTic(){if(!MUSL||!son||!mus||!AC||AC.state!=='running'||document.hidden)return;
+  try{if(!musSortie){const c=AC.createDynamicsCompressor();musSortie=AC.createGain();musSortie.gain.value=MUS_VOL;musSortie.connect(c);c.connect(AC.destination);musBrancher(AC,musSortie,null)}
+    musLecture(mus.F,mus.lv,AC.currentTime)}catch(e){console.warn('musique du livre',e);mus=null}}
+function musCouper(){if(musSortie&&AC)musSortie.gain.setTargetAtTime(son?MUS_VOL:0,AC.currentTime,.12)}
+setInterval(musTic,60);
+$('#b-son').onclick=()=>{audio();son=!son;musCouper();ecrire('lutrin-son',son?'1':'0');$('#b-son').textContent=son?'♪':'♪̸';$('#b-son').classList.toggle('coupe',!son)};
 $('#b-son').textContent=son?'♪':'♪̸';$('#b-son').classList.toggle('coupe',!son);
 $('#b-fermer').onclick=()=>{audio();retour()};
 
 document.title=L.titre+' · Les Royaumes Mosaïque';
 garde();requestAnimationFrame(manette);
-window.LIVRE={etat:()=>st,choisir,suivant,garde,recommencer,aller,assaut,fuir,utiliser};
+window.LIVRE={musique:()=>mus&&{amb:mus.k,lv:mus.lv,air:mus.F.air,joue:!!(MUS.cur&&MUS.cur.id===mus.F.id)},etat:()=>st,choisir,suivant,garde,recommencer,aller,assaut,fuir,utiliser};
 })();

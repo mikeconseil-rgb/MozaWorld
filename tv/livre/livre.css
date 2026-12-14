@@ -96,3 +96,8 @@ h1{animation:titreOr 5s ease-in-out infinite}
 .de{animation:deRoule .5s ease-out}
 @keyframes deRoule{from{opacity:0;transform:translateX(-14px) rotate(-2deg)}to{opacity:.9;transform:none}}
 @media (prefers-reduced-motion:reduce){.de{animation:none}}
+
+/* 14 déc. : le fond sonore. Le nom de l'air passe quelques secondes sous le bouton ♪ quand l'ambiance change (opacité seule : sûr sur Xbox). */
+#air{position:fixed;right:14px;top:calc(var(--haut) + env(safe-area-inset-top) + 6px);font-style:italic;font-size:13px;color:#e8c26a;opacity:0;pointer-events:none;z-index:6;text-shadow:0 1px 4px #000}
+#air.passe{animation:airPasse 5s ease-out}
+@keyframes airPasse{0%{opacity:0}10%{opacity:.9}70%{opacity:.9}100%{opacity:0}}
