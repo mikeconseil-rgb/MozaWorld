@@ -5,7 +5,13 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Engine/World.h"
 #include "UnrealClient.h"
+
+static const float OEIL = 170.f;      // cm au-dessus des pieds
+static const float MARCHE = 45.f;     // plus haute marche franchie sans sauter (cm)
 
 AMzMarcheur::AMzMarcheur()
 {
@@ -21,35 +27,104 @@ void AMzMarcheur::BeginPlay()
 	if (APlayerController* PC = Cast<APlayerController>(GetController())) { PC->SetInputMode(FInputModeGameOnly()); PC->bShowMouseCursor = false; }
 }
 
+void AMzMarcheur::Noter(const FString& Ligne)
+{
+	UE_LOG(LogTemp, Display, TEXT("MozaPilote trajet : %s"), *Ligne);
+	Journal += Ligne + TEXT("\n");
+	FFileHelper::SaveStringToFile(Journal, *(FPaths::ProjectSavedDir() / TEXT("MzTrajet.txt")));
+}
+
+// Marche a pied : deplacement horizontal par balayage d'une capsule (glisse le long des murs), puis sol = le plus haut
+// entre le maillage de collision sous les pieds et le relief (sauf la ou le relief est ignore : sous la ruine, dans les grottes).
+void AMzMarcheur::Marcher(float Dt, float Av, float Co, float Vitesse, AMzModeDeJeu* Mode)
+{
+	UWorld* W = GetWorld(); const FVector Cam = GetActorLocation(); float Pied = Cam.Z - OEIL;
+	FVector Dep = FRotator(0, Lacet, 0).RotateVector(FVector(Av, Co, 0)).GetSafeNormal() * Vitesse * 100.f * Dt;
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(MzMarche), false, this);
+	const FCollisionShape Caps = FCollisionShape::MakeCapsule(35.f, 60.f); const float Dz = MARCHE + 60.f + 1.f; // bas de la capsule au-dessus de la marche
+	FVector2D P(Cam.X, Cam.Y);
+	for (int32 it = 0; it < 3 && !Dep.IsNearlyZero(0.01f); it++)
+	{
+		FHitResult H; const FVector A(P.X, P.Y, Pied + Dz);
+		if (!W->SweepSingleByChannel(H, A, A + Dep, FQuat::Identity, ECC_Visibility, Caps, Q)) { P += FVector2D(Dep.X, Dep.Y); break; }
+		FVector N2(H.Normal.X, H.Normal.Y, 0); DernierChoc = H.ImpactPoint; DernierN = H.ImpactNormal; DernierComp = H.GetComponent() ? H.GetComponent()->GetName() : FString();
+		if (H.ImpactNormal.Z > 0.55f || H.Normal.Z > 0.55f) { P += FVector2D(Dep.X, Dep.Y); break; } // rampe, eboulis, congere : c'est un sol, pas un mur
+		if (H.bStartPenetrating) { if (N2.Normalize()) P += FVector2D(N2.X, N2.Y) * (H.PenetrationDepth + 1.f); else P += FVector2D(Dep.X, Dep.Y); break; }
+		if (!N2.Normalize()) { P += FVector2D(Dep.X, Dep.Y); break; }
+		P = FVector2D(H.Location.X, H.Location.Y) + FVector2D(N2.X, N2.Y) * 0.5f;
+		const FVector Reste = Dep * (1.f - H.Time); Dep = Reste - N2 * FVector::DotProduct(Reste, N2);
+	}
+	// sol sous les pieds
+	float Sol = -1e9f; FHitResult Hs;
+	if (W->LineTraceSingleByChannel(Hs, FVector(P.X, P.Y, Pied + MARCHE + 5.f), FVector(P.X, P.Y, Pied - 200000.f), ECC_Visibility, Q)) Sol = Hs.Location.Z;
+	bool bForce = false;
+	if (!Mode->SolIgnore(P.X / 100.f, P.Y / 100.f, Pied / 100.f))
+	{
+		const float T = Mode->Hauteur(P.X / 100.f, P.Y / 100.f) * 100.f;
+		// sous terre (grotte, crypte) le relief est au-dessus : on l'ignore. Aussi des qu'une voute (collision) nous couvre et que le relief passe au-dessus d'elle.
+		FHitResult Hp; const bool bVoute = W->LineTraceSingleByChannel(Hp, FVector(P.X, P.Y, Pied + 100.f), FVector(P.X, P.Y, Pied + 6000.f), ECC_Visibility, Q) && T > Hp.Location.Z - 50.f;
+		if (!bVoute && !Mode->SousTerre(P.X / 100.f, P.Y / 100.f, Pied / 100.f))
+		{
+			if (T > Pied + MARCHE + 5.f) bForce = true; // pente du relief : on la gravit comme avant
+			Sol = FMath::Max(Sol, T);
+		}
+	}
+	if (Sol >= Pied - 2.f) { Pied = bForce ? FMath::Max(FMath::FInterpTo(Pied, Sol, Dt, 10.f), Sol - 40.f) : FMath::Max(FMath::FInterpTo(Pied, Sol, Dt, 22.f), Sol - 15.f); VitZ = 0; bAuSol = true; }
+	else if (bAuSol && Pied - Sol < MARCHE) { Pied = Sol; VitZ = 0; }   // on descend la marche sans rebond
+	else { VitZ -= 980.f * Dt; Pied += VitZ * Dt; bAuSol = false; if (Pied <= Sol) { Pied = Sol; VitZ = 0; bAuSol = true; } }
+	if (Pied - (Cam.Z - OEIL) > 150.f && Etape > 0) Noter(FString::Printf(TEXT("  saut de %.1f m : relief %.1f, sol touche %.1f (%s), force %d"), (Pied - (Cam.Z - OEIL)) / 100.f, Mode->Hauteur(P.X / 100.f, P.Y / 100.f), Sol / 100.f, Hs.GetComponent() ? *Hs.GetComponent()->GetName() : TEXT("-"), bForce ? 1 : 0));
+	SetActorLocationAndRotation(FVector(P.X, P.Y, Pied + OEIL), FRotator(Tangage, Lacet, 0));
+}
+
 void AMzMarcheur::Tick(float Dt)
 {
 	Super::Tick(Dt);
 	APlayerController* PC = Cast<APlayerController>(GetController());
 	AMzModeDeJeu* Mode = GetWorld()->GetAuthGameMode<AMzModeDeJeu>();
 	if (!PC || !Mode) return;
-	Temps += Dt;
+	Temps += Dt; Dt = FMath::Min(Dt, 0.05f);
 	if (!bPret && Mode->Zones.Num() > 0)
 	{
 		// Options de ligne de commande pour les captures automatiques :
 		//   -MzZone=MAR -MzNiveau=7 -MzVue=haut|sol -MzCap=<degres> -MzCapture=<fichier.png> (capture a 8 s, quitte a 10 s)
 		//   -MzRecul=<m> -MzTangage=<deg> -MzAlt=<m> -MzCible=sommet -MzAltCible=<m> : cadrages particuliers
+		//   -MzLieu=<nom> : lieu nomme de la zone (nef, galerie, crypte, grotte_glace...), camera fixe
+		//   -MzTrajet=<nom> -MzVitesse=<x> : parcours d'essai a pied, journal dans Saved/MzTrajet.txt
 		bPret = true;
-		FString IdZ, Vue; int32 Niv = 0; float Cap = 0;
+		FString IdZ, Vue, NomLieu, NomTrajet; int32 Niv = 0; float Cap = 0;
 		FParse::Value(FCommandLine::Get(), TEXT("MzVue="), Vue); FParse::Value(FCommandLine::Get(), TEXT("MzCap="), Cap);
-		FParse::Value(FCommandLine::Get(), TEXT("MzCapture="), Capture);
+		FParse::Value(FCommandLine::Get(), TEXT("MzCapture="), Capture); FParse::Value(FCommandLine::Get(), TEXT("MzLieu="), NomLieu);
+		FParse::Value(FCommandLine::Get(), TEXT("MzTrajet="), NomTrajet); FParse::Value(FCommandLine::Get(), TEXT("MzVitesse="), VitesseEssai);
 		if (FParse::Value(FCommandLine::Get(), TEXT("MzZone="), IdZ))
 			for (AMzZone* Zo : Mode->Zones) if (Zo->Id == IdZ)
 			{
 				if (FParse::Value(FCommandLine::Get(), TEXT("MzNiveau="), Niv)) Zo->FixerNiveau(Niv);
-				if (!Capture.IsEmpty()) Mode->ZoneAmbiance = Zo;
+				if (!Capture.IsEmpty() || !NomTrajet.IsEmpty()) Mode->ZoneAmbiance = Zo;
+				FVector PL; float CapL = 0, TgL = 0;
+				if (!NomLieu.IsEmpty() && Zo->Lieu(NomLieu, PL, CapL, TgL))
+				{
+					Lacet = CapL; Tangage = TgL; FParse::Value(FCommandLine::Get(), TEXT("MzTangage="), Tangage); bFixe = true; bVol = false;
+					SetActorLocationAndRotation(PL * 100.f, FRotator(Tangage, Lacet, 0));
+					continue;
+				}
+				if (!NomTrajet.IsEmpty())
+				{
+					Trajet = Zo->Trajet(NomTrajet);
+					if (Trajet.Num() > 1)
+					{
+						const FVector& D = Trajet[0]; SetActorLocation(FVector(D.X, D.Y, FMath::Max(D.Z, Mode->Hauteur(D.X, D.Y)) + 2.f) * 100.f + FVector(0, 0, OEIL));
+						Noter(FString::Printf(TEXT("debut du parcours %s, niveau %d, %d etapes"), *NomTrajet, Niv, Trajet.Num())); Etape = 1;
+					}
+					continue;
+				}
 				const bool bVueHaute = Vue != TEXT("sol"); float Recul = bVueHaute ? 330.f : 70.f; FParse::Value(FCommandLine::Get(), TEXT("MzRecul="), Recul);
 				FString Cible; FParse::Value(FCommandLine::Get(), TEXT("MzCible="), Cible); const FVector2D Ce = Cible == TEXT("sommet") ? Zo->Sommet : Zo->Coeur; const FVector Dir = FRotator(0, Cap, 0).Vector();
 				const float Xm = Ce.X - Dir.X * Recul, Zm = Ce.Y - Dir.Y * Recul;
 				Lacet = Cap; Tangage = bVueHaute ? -22.f : 4.f; FParse::Value(FCommandLine::Get(), TEXT("MzTangage="), Tangage); bVol = bVueHaute; Altitude = 150; FParse::Value(FCommandLine::Get(), TEXT("MzAlt="), Altitude);
 				float AltCible = 0; // -MzAltCible : hauteur de la camera par rapport au sol de la cible (vue haute)
-					const float Zc = FParse::Value(FCommandLine::Get(), TEXT("MzAltCible="), AltCible) ? Mode->Hauteur(Ce.X, Ce.Y) + AltCible : Mode->Hauteur(Xm, Zm) + (bVueHaute ? Altitude : 1.7f);
-					if (bVueHaute) Altitude = FMath::Max(2.f, Zc - Mode->Hauteur(Xm, Zm)); // le vol garde cette hauteur au-dessus du sol
-					SetActorLocation(FVector(Xm * 100.f, Zm * 100.f, Zc * 100.f));
+				const float Zc = FParse::Value(FCommandLine::Get(), TEXT("MzAltCible="), AltCible) ? Mode->Hauteur(Ce.X, Ce.Y) + AltCible : Mode->Hauteur(Xm, Zm) + (bVueHaute ? Altitude : 1.7f);
+				if (bVueHaute) Altitude = FMath::Max(2.f, Zc - Mode->Hauteur(Xm, Zm)); // le vol garde cette hauteur au-dessus du sol
+				SetActorLocation(FVector(Xm * 100.f, Zm * 100.f, Zc * 100.f));
 			}
 	}
 	if (!Capture.IsEmpty())
@@ -57,20 +132,68 @@ void AMzMarcheur::Tick(float Dt)
 		if (!bPris && Temps > 8.f) { bPris = true; FScreenshotRequest::RequestScreenshot(Capture, false, false); }
 		if (Temps > 10.f) { UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false); return; }
 	}
+	// sous terre (cryptes, grottes) : la lumiere du ciel fuit a travers les maillages proceduraux (pas de champ de distance) ;
+	// on coupe l'eclairage indirect et on borne l'exposition : sombre, mais les braseros, les lueurs et la glace restent lisibles
+	{
+		const FVector Oe = GetActorLocation() / 100.f; const float Cible = Mode->SousTerre(Oe.X, Oe.Y, Oe.Z - OEIL / 100.f) ? 1.f : 0.f;
+		Sous = (bFixe || Temps < 1.f) ? Cible : FMath::FInterpTo(Sous, Cible, Dt, 3.f);
+		FPostProcessSettings& PP = Camera->PostProcessSettings;
+		PP.bOverride_IndirectLightingIntensity = true; PP.IndirectLightingIntensity = FMath::Lerp(1.f, 0.06f, Sous);
+		PP.bOverride_AutoExposureMaxBrightness = Sous > 0.01f; PP.AutoExposureMaxBrightness = FMath::Lerp(20.f, 1.2f, Sous);
+		PP.bOverride_AutoExposureMinBrightness = Sous > 0.01f; PP.AutoExposureMinBrightness = FMath::Lerp(0.03f, 0.6f, Sous);
+		Camera->PostProcessBlendWeight = 1.f;
+	}
+	if (bFixe) return;
+	auto T = [PC](const FKey& K) { return PC->IsInputKeyDown(K); };
+	float Av = 0, Co = 0; bool bVite = T(EKeys::LeftShift);
+	if (Etape > 0 && Etape < Trajet.Num())
+	{
+		// parcours d'essai : on marche droit vers l'etape, avec les memes regles que le joueur
+		if (Temps < 3.f) { Marcher(Dt, 0, 0, 0, Mode); return; } // le monde finit de se poser
+		const FVector Ici = GetActorLocation() / 100.f; const FVector& But = Trajet[Etape];
+		const FVector2D D(But.X - Ici.X, But.Y - Ici.Y); TempsEtape += Dt;
+		if (D.Size() < 1.3f)
+		{
+			Noter(FString::Printf(TEXT("etape %d atteinte en %.1f s : pieds a %.2f m (attendu %.2f)"), Etape, TempsEtape, Ici.Z - OEIL / 100.f, But.Z));
+			Etape++; TempsEtape = 0; DistMin = 1e9f; TempsProgres = 0; Detour = 0;
+		}
+		else if (TempsEtape > 90.f)
+		{
+			FVector2D Lo = FVector2D::ZeroVector; for (AMzZone* Zo : Mode->Zones) if (Zo->Id == TEXT("MAR")) { Lo = Zo->MondeVersLocal(FVector2D(Ici.X, Ici.Y)); const FVector2D Lc = Zo->MondeVersLocal(FVector2D(DernierChoc.X / 100.f, DernierChoc.Y / 100.f)); Noter(FString::Printf(TEXT("  dernier choc %s local (%.2f, %.2f) z %.2f m, normale (%.2f %.2f %.2f)"), *DernierComp, Lc.X, Lc.Y, DernierChoc.Z / 100.f, DernierN.X, DernierN.Y, DernierN.Z)); }
+			Noter(FString::Printf(TEXT("ECHEC etape %d : bloque a %.1f m du but, pieds a %.2f m (attendu %.2f), local ruine (%.1f, %.1f)"), Etape, D.Size(), Ici.Z - OEIL / 100.f, But.Z, Lo.X, Lo.Y));
+			Echecs++; Etape++; TempsEtape = 0; DistMin = 1e9f; TempsProgres = 0; Detour = 0;
+			if (Etape < Trajet.Num()) { const FVector& N = Trajet[Etape - 1]; SetActorLocation(FVector(N.X, N.Y, N.Z + 1.f) * 100.f + FVector(0, 0, OEIL)); VitZ = 0; } // on repart de l'etape manquee
+		}
+		if (Etape >= Trajet.Num())
+		{
+			Noter(FString::Printf(TEXT("FIN du parcours en %.0f s, %d echec(s)"), Temps, Echecs));
+			UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false); return;
+		}
+		// comme un joueur : s'il n'avance plus, il contourne l'obstacle (un pas de cote, a gauche puis a droite)
+		if (TempsEtape - TempsProgres > 1.2f && Detour <= 0.f) { Detour = 1.3f; CoteDetour = -CoteDetour; }
+		if (D.Size() < DistMin - 0.25f) { DistMin = D.Size(); TempsProgres = TempsEtape; }
+		Lacet = FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X)); Tangage = 0; Av = 1.f;
+		if (Detour > 0.f) { Detour -= Dt; Lacet += CoteDetour * 75.f; if (Detour <= 0.f) TempsProgres = TempsEtape; }
+		Marcher(Dt, Av, 0, 5.f * VitesseEssai, Mode);
+		return;
+	}
 	float dx = 0, dy = 0; PC->GetInputMouseDelta(dx, dy);
 	Lacet += dx * 2.2f; Tangage = FMath::Clamp(Tangage + dy * 2.2f, -85.f, 85.f);
-	auto T = [PC](const FKey& K) { return PC->IsInputKeyDown(K); };
-	const float Av = (T(EKeys::W) || T(EKeys::Z) || T(EKeys::Up) ? 1.f : 0.f) - (T(EKeys::S) || T(EKeys::Down) ? 1.f : 0.f);
-	const float Co = (T(EKeys::D) || T(EKeys::Right) ? 1.f : 0.f) - (T(EKeys::A) || T(EKeys::Q) || T(EKeys::Left) ? 1.f : 0.f);
-	const bool f = T(EKeys::F); if (f && !bF) { bVol = !bVol; if (bVol) Altitude = 60; } bF = f;
-	const float Vitesse = (bVol ? 60.f : 5.f) * (T(EKeys::LeftShift) ? 3.f : 1.f); // metres par seconde
-	const FRotator Cap(0, Lacet, 0);
-	FVector L = GetActorLocation() + (Cap.RotateVector(FVector(Av, Co, 0)).GetSafeNormal() * Vitesse * 100.f * Dt);
-	if (bVol) Altitude = FMath::Clamp(Altitude + ((T(EKeys::SpaceBar) ? 1.f : 0.f) - (T(EKeys::LeftControl) ? 1.f : 0.f)) * 40.f * Dt, 2.f, 600.f);
-	const float Sol = Mode->Hauteur(L.X / 100.f, L.Y / 100.f);
-	const float Cible = (Sol + (bVol ? Altitude : 1.7f)) * 100.f;
-	L.Z = FMath::FInterpTo(L.Z, Cible, Dt, 10.f);
-	SetActorLocationAndRotation(L, FRotator(Tangage, Lacet, 0));
+	Av = (T(EKeys::W) || T(EKeys::Z) || T(EKeys::Up) ? 1.f : 0.f) - (T(EKeys::S) || T(EKeys::Down) ? 1.f : 0.f);
+	Co = (T(EKeys::D) || T(EKeys::Right) ? 1.f : 0.f) - (T(EKeys::A) || T(EKeys::Q) || T(EKeys::Left) ? 1.f : 0.f);
+	const bool f = T(EKeys::F); if (f && !bF) { bVol = !bVol; if (bVol) Altitude = 60; else VitZ = 0; } bF = f;
+	const float Vitesse = (bVol ? 60.f : 5.f) * (bVite ? 3.f : 1.f); // metres par seconde
+	FVector L = GetActorLocation();
+	if (bVol)
+	{
+		L += FRotator(0, Lacet, 0).RotateVector(FVector(Av, Co, 0)).GetSafeNormal() * Vitesse * 100.f * Dt;
+		Altitude = FMath::Clamp(Altitude + ((T(EKeys::SpaceBar) ? 1.f : 0.f) - (T(EKeys::LeftControl) ? 1.f : 0.f)) * 40.f * Dt, 2.f, 600.f);
+		const float Sol = Mode->Hauteur(L.X / 100.f, L.Y / 100.f);
+		L.Z = FMath::FInterpTo(L.Z, (Sol + Altitude) * 100.f, Dt, 10.f);
+		SetActorLocationAndRotation(L, FRotator(Tangage, Lacet, 0));
+	}
+	else Marcher(Dt, Av, Co, Vitesse, Mode);
+	L = GetActorLocation();
 	// niveau de la zone ou l'on se trouve
 	const bool h = T(EKeys::PageUp), b = T(EKeys::PageDown);
 	if (AMzZone* Z = Mode->ZoneEn(L.X / 100.f, L.Y / 100.f)) { if (h && !bHaut) Z->ChangerNiveau(+1); if (b && !bBas) Z->ChangerNiveau(-1); }

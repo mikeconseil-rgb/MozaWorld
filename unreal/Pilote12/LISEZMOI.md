@@ -54,3 +54,47 @@ L'utilisateur : « je vais vouloir travailler la création des zones sous Unreal
 - Les reliefs exportés de la version web sont trop plats (souvent 10 à 20 m d'écart sur un kilomètre) : ils ne servent que de point de départ et de plan des lieux.
 - Chaque zone reçoit un relief propre, fait pour Unreal, selon son biome : falaises et gorge pour le Canyon de Zima, dunes hautes pour Balo, tombants pour le Récif, etc., avec des dénivelés de l'ordre de 50 à 200 m, et un relief qui change vraiment entre -7 et +7, pas seulement la couleur.
 - La création des zones se fait dans Unreal : les fichiers de `Donnees/` restent le format d'échange (un dossier par zone, cinq reliefs), mais ils sont produits et retouchés pour Unreal, et jugés dans Unreal (ressemblance de 5 % au plus entre deux zones depuis le 12 déc., au lieu de 15 % ; écart frappant entre -7 et +7).
+
+## Givrecloche : ruine, cryptes, grottes (14 déc.)
+
+- `MzCathedrale.cpp` : la cathédrale (silhouette de Cologne) est une ruine qu'on visite à pied, du parvis dégagé au chœur.
+  - Elle a perdu son toit. Sa flèche sud est brisée, ses murs se sont écroulés par pans et une brèche ouvre le bas-côté sud.
+  - Un éboulis mène à la galerie nord, qui donne sur la nef par le triforium.
+- Sous le chœur, deux niveaux de cryptes :
+  - en haut, une salle voûtée avec ses piles, ses tombeaux, ses niches et ses braseros ;
+  - en bas, un ossuaire étroit qui finit dans une salle au sarcophage, éclairée par un puits de jour.
+- Deux grottes s'ouvrent dans le pic. On entre au sud par une galerie de glace avec stalactites et cristaux. On passe ensuite par la salle sous la cloche, où l'on voit le bronze et les éboulis. On ressort au nord.
+- La ruine est visitable aux niveaux +4 et +7. Plus bas, la glace remplit la nef, comme avant.
+- Collisions : un maillage invisible doublé (`KC` pour la ruine, un autre pour les grottes). Le marcheur (`MzMarcheur.cpp`) glisse le long des murs, monte les marches de 45 cm et tombe.
+- Sous terre, la lumière du ciel fuit à travers les maillages procéduraux. Le marcheur coupe donc l'éclairage indirect et borne l'exposition.
+- Essais :
+  - `-MzZone=MAR -MzNiveau=7 -MzTrajet=cathedrale|grottes` fait un parcours à pied et écrit son journal dans `Saved/MzTrajet.txt` ;
+  - `-MzLieu=nef|galerie|breche|crypte_entree|crypte|ossuaire|salle|grotte_glace_entree|grotte_glace|grotte_cloche_entree|grotte_cloche` donne des vues fixes.
+
+## Saint-David-de-Falardeau (CIT) : enceinte, forêt, collines, village (14 déc.)
+
+- `outils/relief_CIT.py` construit le relief, qui a désormais le même volume à tous les niveaux :
+  - une butte à plateau plat (30 m) ;
+  - trois collines (78, 60 et 92 m), chacune avec un sommet plat qui sert de point de vue ;
+  - un ravin gelé en arc ;
+  - le replat du village ;
+  - des chemins de neige et un chemin de glace.
+- Le même script écrit `Donnees/CIT/plan.json` (rayon de l'enceinte, porte, village, collines, chemins) et `Donnees/CIT/foret.png` (le masque de forêt).
+- `MzCitadelle.cpp` construit à partir de ce plan :
+  - une enceinte de pierre en décagone de 84 m de rayon. Son chemin de ronde de 4 m, crénelé côté extérieur, fait tout le tour et traverse les dix tours.
+  - deux pans écroulés, franchis par des passerelles de bois à garde-corps.
+  - trois tours où l'on monte jusqu'au sommet par un escalier droit depuis la cour (tours 2, 5 et 8, à partir de la porte), et deux escaliers qui montent au chemin de ronde.
+  - une porte fortifiée dont les battants sont ouverts.
+  - des hourds de bois.
+  - un village de trois bâtiments autour d'un puits : une isba, une auberge à étage avec balcon et une forge ouverte avec foyer.
+  - environ 13 000 conifères enneigés avec du sous-bois, et des troncs en collision.
+  - des cairns aux sommets des collines.
+- Terrains libres pour les bâtiments à venir : quatre emplacements de 18 × 18 m, bornés de pierres, dans la cour, du côté opposé à la porte (à 42 m du centre).
+- Ambiance :
+  - à -7, cendre (paramètre `Cendre` de `M_MzCouleur`), feux rouges au sommet des tours, à la porte et aux maisons ;
+  - à +7, givre sur le bois et les arbres (`Givre`) et lanternes bleues ;
+  - à 0, l'ambre de la fiche.
+- `Scripts/mz_materiau_CIT.py` crée `M_MzCouleur`.
+- Essais :
+  - `-MzZone=CIT -MzTrajet=citadelle|collines` pour les parcours à pied ;
+  - `-MzLieu=haut|porte|cour|ronde|tour|village|foret|ravin|colline` pour les vues fixes.
