@@ -1,11 +1,14 @@
 #include "MzCathedrale.h"
 #include "ProceduralMeshComponent.h"
+#include "PhysicsEngine/BodySetup.h"
+#include "Misc/Crc.h"
 
 namespace
 {
 	const FVector HAUT(0, 0, 1);
 
-	struct FSec { TArray<FVector> P, N; TArray<int32> T; TArray<FColor> C; };
+	struct FSec { TArray<FVector> P, N; TArray<int32> T; TArray<FColor> C; TArray<FVector2D> UV; };
+	FVector2D Pol2(float r, float AzDeg) { return FVector2D(r * FMath::Cos(FMath::DegreesToRadians(AzDeg)), r * FMath::Sin(FMath::DegreesToRadians(AzDeg))); }
 
 	// petit bruit deterministe dans [0, 1] : hauteur des murs brises, pans ecroules
 	float Brise(float x, float Graine) { return 0.5f + 0.5f * FMath::Sin(x * 1.37f + Graine) * FMath::Sin(x * 0.61f + Graine * 2.3f + 1.1f); }
@@ -15,7 +18,7 @@ namespace
 
 	struct FBat
 	{
-		FSec S[4]; FSec SC; int32 Cur = 0; FTransform Tr = FTransform::Identity; FColor Coul = FColor::White; bool bCol = false;
+		FSec S[4]; FSec SC; int32 Cur = 0; FTransform Tr = FTransform::Identity; FColor Coul = FColor::White; bool bCol = false, bVis = true;
 
 		static void Ajout(FSec& s, const FVector& a, const FVector& b, const FVector& c, const FColor& Co)
 		{
@@ -28,7 +31,7 @@ namespace
 		void Tri(const FVector& A, const FVector& B, const FVector& C)
 		{
 			const FVector a = Tr.TransformPosition(A), b = Tr.TransformPosition(B), c = Tr.TransformPosition(C);
-			Ajout(S[Cur], a, b, c, Coul); if (bCol) Ajout(SC, a, b, c, Coul);
+			if (bVis) Ajout(S[Cur], a, b, c, Coul); if (bCol) Ajout(SC, a, b, c, Coul);
 		}
 		// triangle tourne vers le point Dedans (parois des grottes)
 		void TriVers(const FVector& A, const FVector& B, const FVector& C, const FVector& Dedans)
@@ -336,9 +339,9 @@ namespace
 			Cur = Av; bCol = bc;
 		}
 		// congere : butte de neige en deux gradins, assez douce pour qu'on la franchisse
-		void Congere(const FVector& C, float r, float h)
+		void Congere(const FVector& C, float r, float h, bool bC = true)
 		{
-			const int32 Av = Cur; const FColor Ac = Coul; const bool bc = bCol; Cur = 3; Coul = C_NEIGE; bCol = true;
+			const int32 Av = Cur; const FColor Ac = Coul; const bool bc = bCol; Cur = 3; Coul = C_NEIGE; bCol = bC;
 			Tronc(10, C + FVector(0, 0, -0.05f), r, C.Z + h * 0.6f, r * 0.55f, 9.f); Tronc(10, C + FVector(0, 0, h * 0.6f), r * 0.55f, C.Z + h, r * 0.15f, 27.f);
 			Cur = Av; Coul = Ac; bCol = bc;
 		}
@@ -407,8 +410,20 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 		const float Br0 = s > 0 ? 1.f : -20.5f, Br1 = s > 0 ? 0.f : -12.5f; // breche du bas-cote sud
 		B.Cur = 0; B.bCol = true;
 		// piles des grandes arcades et piles de la croisee
-		for (float x : PilesO) if (x > -33.f) B.Box(FVector(x, s * 5.f, 6.25f), x == 5.f ? FVector(1.3f, 1.3f, 7.f) : FVector(0.9f, 0.9f, 6.25f));
-		for (float x : PilesE) B.Box(FVector(x, s * 5.f, 6.25f), x == 25.f ? FVector(1.3f, 1.3f, 7.f) : FVector(0.9f, 0.9f, 6.25f));
+		// piles fasciculees : noyau octogonal, quatre colonnettes engagees, base moulurée, chapiteau evase (plus de blocs carres)
+		auto Pile = [&](float x, float y, float r, float h)
+		{
+			const bool bc = B.bCol; B.bCol = false; const FVector O(x, y, 0.f);
+			B.Tronc(8, O, r + 0.32f, 0.28f, r + 0.28f, 22.5f); B.Tronc(8, O + FVector(0, 0, 0.28f), r + 0.2f, 0.62f, r + 0.08f, 22.5f); // socle, tore
+			B.Tronc(8, O + FVector(0, 0, 0.62f), r, 9.f, r, 22.5f);                                                                    // noyau
+			for (int32 k = 0; k < 4; k++) { const float a = HALF_PI * k; const FVector C = O + FVector(r * FMath::Cos(a), r * FMath::Sin(a), 0.62f); B.Tronc(8, C, 0.19f, 9.f, 0.19f, 0.f); B.Tronc(8, C + FVector(0, 0, 8.38f), 0.2f, 9.35f, 0.32f, 0.f); } // colonnettes, chapiteaux
+			for (int32 k = 0; k < 4; k++) { const float a = HALF_PI * k + PI / 4; const FVector C = O + FVector(r * 0.8f * FMath::Cos(a), r * 0.8f * FMath::Sin(a), 0.62f); B.Tronc(6, C, 0.1f, 9.f, 0.1f, 0.f); } // fines colonnettes dans les angles
+			B.Tronc(8, O + FVector(0, 0, 9.f), r + 0.05f, 9.5f, r + 0.42f, 22.5f); B.Box(O + FVector(0, 0, 9.58f), FVector(r + 0.42f, r + 0.42f, 0.08f)); // corbeille, tailloir
+			B.Tronc(8, O + FVector(0, 0, 9.66f), r * 0.85f, h, r * 0.85f, 22.5f);                                                       // dosseret jusqu'au mur haut
+			B.bCol = true; B.bVis = false; B.Box(FVector(x, y, h * 0.5f), FVector(r + 0.1f, r + 0.1f, h * 0.5f)); B.bVis = true; B.bCol = bc;
+		};
+		for (float x : PilesO) if (x > -33.f) { if (x == 5.f) B.Box(FVector(x, s * 5.f, 7.f), FVector(1.3f, 1.3f, 7.f)); else Pile(x, s * 5.f, 0.5f, 12.5f); }
+		for (float x : PilesE) { if (x == 25.f) B.Box(FVector(x, s * 5.f, 7.f), FVector(1.3f, 1.3f, 7.f)); else Pile(x, s * 5.f, 0.5f, 12.5f); }
 		B.Box(FVector(5.f, s * 16.f, 7.f), FVector(1.f, 1.f, 7.f)); B.Box(FVector(25.f, s * 16.f, 7.f), FVector(1.f, 1.f, 7.f));
 		// murs hauts (claire-voie) sur les arcades, et murs des bas-cotes
 		if (s > 0) { B.MurX(-33.f, -8.5f, s * 5.f, 17.5f, 31.f, 0.8f, CasseH, GH); B.MurX(-8.5f, 5.f, s * 5.f, 12.5f, 31.f, 0.8f, CasseH, GH + 3.f); for (float x : { -27.5f, -22.f, -16.5f, -11.f }) B.Box(FVector(x, s * 5.f, 15.f), FVector(0.9f, 0.5f, 2.5f)); } // triforium ouvert sur la nef au-dessus de la galerie
@@ -418,8 +433,8 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 		B.MurX(-8.5f, 5.f, s * 15.4f, 0.f, 14.f, 1.2f, CasseB, GB + 2.f, Br0, Br1); B.MurX(25.f, 38.f, s * 15.4f, 0.f, 14.f, 1.2f, CasseB * 0.6f, GB + 3.f);
 		B.bCol = false;
 		// arcs des grandes arcades
-		for (int32 i = 0; i + 1 < UE_ARRAY_COUNT(PilesO); i++) B.Arc(FVector(PilesO[i] + 0.9f, s * 5.f, 9.5f), FVector(PilesO[i + 1] - 0.9f, s * 5.f, 9.5f), 3.2f, 0.8f, 0.7f);
-		for (int32 i = 0; i + 1 < UE_ARRAY_COUNT(PilesE); i++) B.Arc(FVector(PilesE[i] + 0.9f, s * 5.f, 9.5f), FVector(PilesE[i + 1] - 0.9f, s * 5.f, 9.5f), 3.2f, 0.8f, 0.7f);
+		for (int32 i = 0; i + 1 < UE_ARRAY_COUNT(PilesO); i++) B.Arc(FVector(PilesO[i] + 0.7f, s * 5.f, 9.66f), FVector(PilesO[i + 1] - 0.7f, s * 5.f, 9.66f), 3.2f, 0.55f, 0.45f);
+		for (int32 i = 0; i + 1 < UE_ARRAY_COUNT(PilesE); i++) B.Arc(FVector(PilesE[i] + 0.7f, s * 5.f, 9.66f), FVector(PilesE[i + 1] - 0.7f, s * 5.f, 9.66f), 3.2f, 0.55f, 0.45f);
 		// vitraux : dehors sur la face exterieure, dedans sur la face interieure, seulement la ou le mur tient
 		for (int32 i = 0; i <= 12; i++)
 		{
@@ -475,9 +490,9 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 	B.Poutre(FVector(19.f, 4.f, 0.4f), FVector(22.f, -2.f, 0.9f), 0.5f, 0.6f);
 	B.Gravats(FVector(-12.f, 2.6f, 0.f), 2.2f, 22, 0.1f, 0.28f, Rs); B.Gravats(FVector(30.f, -3.f, 0.f), 3.f, 18, 0.1f, 0.28f, Rs);
 	B.Gravats(FVector(-16.5f, -14.f, 0.f), 3.5f, 26, 0.08f, 0.26f, Rs); B.Gravats(FVector(-16.5f, -20.f, 0.f), 3.5f, 18, 0.08f, 0.26f, Rs); // la breche : gros blocs sur les cotes, passage libre au milieu
-	for (int32 c = -1; c <= 1; c += 2) { B.Gravats(FVector(-16.5f + c * 4.6f, -14.5f, 0.f), 1.6f, 6, 0.6f, 1.3f, Rs); B.Gravats(FVector(-16.5f + c * 5.5f, -20.5f, 0.f), 1.5f, 5, 0.3f, 0.55f, Rs); }
+	for (int32 c = -1; c <= 1; c += 2) { B.Gravats(FVector(-16.5f + c * 4.6f, -14.5f, 0.f), 1.6f, 6, 0.6f, 1.3f, Rs); B.Gravats(FVector(-16.5f + c * 6.5f, -21.5f, 0.f), 1.2f, 5, 0.3f, 0.55f, Rs); }
 	B.Gravats(FVector(-2.f, -12.f, 0.f), 3.f, 14, 0.3f, 1.f, Rs); B.Gravats(FVector(33.f, -12.f, 0.f), 3.f, 12, 0.3f, 0.9f, Rs);
-	B.Congere(FVector(-16.5f, -16.f, 0.f), 4.2f, 0.3f); B.Congere(FVector(-27.f, -12.5f, 0.f), 2.5f, 0.6f); B.Congere(FVector(-3.f, -12.f, 0.f), 3.f, 0.7f);
+	B.Congere(FVector(-16.5f, -16.f, 0.f), 4.2f, 0.3f, false); B.Congere(FVector(-27.f, -12.5f, 0.f), 2.5f, 0.6f); B.Congere(FVector(-3.f, -12.f, 0.f), 3.f, 0.7f);
 	B.Congere(FVector(-6.f, 2.5f, 0.f), 3.2f, 0.45f); B.Congere(FVector(9.f, -6.f, 0.f), 3.5f, 0.5f); B.Congere(FVector(33.f, -11.f, 0.f), 2.4f, 0.5f);
 	B.Congere(FVector(-40.f, 0.f, 0.f), 2.2f, 0.25f);
 
@@ -615,12 +630,19 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 		B.Cur = 0; B.Pave(x - 0.62f, x + 0.62f, FMath::Min(y, y + dy * 3.f), FMath::Max(y, y + dy * 3.f), -11.0f, -10.92f);
 		B.Pave(x - 0.62f, x + 0.62f, FMath::Min(y, y + dy * 3.f), FMath::Max(y, y + dy * 3.f), -10.05f, -9.97f);
 		B.Cur = 3; B.Coul = C_OS;
+		// tas d'os en vrac (longs os croises, epiphyses) et cranes poses de travers : plus de rangees de briques
+		auto Os = [&](const FVector& C, float L, float Az, float Pente) { const FVector D = FRotator(Pente, Az, 0).RotateVector(FVector(L * 0.5f, 0, 0)); B.Poutre(C - D, C + D, 0.045f, 0.045f); B.Box(C - D, FVector(0.05f, 0.06f, 0.045f), Az + 30.f); B.Box(C + D, FVector(0.05f, 0.06f, 0.045f), Az - 20.f); };
+		auto Crane = [&](const FVector& C, float Az, float Pench) { const FVector Av = FRotator(0, Az, 0).RotateVector(FVector(1, 0, 0)); B.Tronc(7, C, 0.1f, C.Z + 0.1f, 0.115f, Az); B.Tronc(7, C + FVector(0, 0, 0.1f), 0.115f, C.Z + 0.17f + Pench, 0.04f, Az); B.Box(C + Av * 0.07f - FVector(0, 0, 0.02f), FVector(0.05f, 0.07f, 0.03f), Az);
+			const int32 Cc = B.Cur; const FColor Co = B.Coul; B.Cur = 3; B.Coul = FColor(5, 5, 6); for (int32 e = -1; e <= 1; e += 2) B.Box(C + Av * 0.095f + FRotator(0, Az, 0).RotateVector(FVector(0, e * 0.045f, 0.07f)), FVector(0.02f, 0.028f, 0.025f), Az); B.Cur = Cc; B.Coul = Co; };
 		for (int32 r = 0; r < 3; r++)
 		{
-			const float z = -11.75f + r * 0.95f;
-			if (r < 2) for (int32 o = 0; o < 4; o++) B.Poutre(FVector(x - 0.55f, y + dy * (1.0f + (o % 2) * 0.6f), z + 0.06f + o * 0.09f), FVector(x + 0.55f, y + dy * (1.0f + (o % 2) * 0.6f), z + 0.06f + o * 0.09f), 0.08f, 0.08f);
-			for (int32 c = -1; c <= 1; c++) if (Rs.FRand() < 0.85f) B.Tronc(6, FVector(x + c * 0.36f, y + dy * 1.4f, z + (r < 2 ? 0.4f : 0.f)), 0.15f, z + (r < 2 ? 0.4f : 0.f) + 0.24f, 0.09f, Rs.FRandRange(0.f, 60.f));
+			const float z = -11.75f + r * 0.95f + (r < 2 ? 0.f : 0.f);
+			const int32 nOs = r < 2 ? Rs.RandRange(4, 9) : Rs.RandRange(0, 3);
+			for (int32 o = 0; o < nOs; o++) Os(FVector(x + Rs.FRandRange(-0.45f, 0.45f), y + dy * Rs.FRandRange(0.8f, 2.2f), z + 0.06f + Rs.FRandRange(0.f, 0.28f)), Rs.FRandRange(0.32f, 0.55f), Rs.FRandRange(-35.f, 35.f) + (Rs.FRand() < 0.3f ? 90.f : 0.f), Rs.FRandRange(-12.f, 12.f));
+			const int32 nCr = Rs.RandRange(0, 3);
+			for (int32 c = 0; c < nCr; c++) Crane(FVector(x + Rs.FRandRange(-0.45f, 0.45f), y + dy * Rs.FRandRange(1.f, 1.9f), z + (r < 2 ? Rs.FRandRange(0.15f, 0.35f) : 0.f)), (s ? -90.f : 90.f) + Rs.FRandRange(-50.f, 50.f), Rs.FRandRange(-0.03f, 0.03f));
 		}
+		if (Rs.FRand() < 0.3f) { const float yy = s ? 12.3f : 11.2f; Crane(FVector(x + Rs.FRandRange(-0.5f, 0.5f), yy, -12.f), Rs.FRandRange(0.f, 360.f), 0.f); Os(FVector(x + Rs.FRandRange(-0.5f, 0.5f), yy, -11.96f), 0.45f, Rs.FRandRange(0.f, 180.f), 0.f); } // tombes au sol
 		B.Cur = 0; B.Coul = FColor::White;
 		if (Rs.FRand() < 0.12f) { B.Cur = 2; B.Box(FVector(x, y + dy * 2.f, -9.88f), FVector(0.04f, 0.04f, 0.09f)); B.Cur = 0; } // chandelle
 	}
@@ -641,6 +663,64 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 	B.Gravats(FVector(-14.f, 0.f, -12.f), 1.8f, 12, 0.2f, 0.6f, Rs); B.Congere(FVector(-14.f, 0.f, -12.f), 1.6f, 0.6f);
 	B.Brasero(FVector(-18.4f, 13.4f, -12.f), true, &Info.Braseros); B.Brasero(FVector(-18.4f, 0.f, -12.f), false, nullptr);
 
+	// ======================= AJOUTS DU LIVRE : pilier de la gargouille, dalle marquee de la nef, pierre blanche du parvis,
+	// gardien d'os et coffret au sceau imperial dans la crypte
+	{
+		B.Tr = FTransform::Identity;
+		// la gargouille descend le long d'une pile nord de la nef, tete en bas, ailes repliees, griffes dans la pierre
+		B.Cur = 0; B.Coul = FColor::White; B.bCol = false;
+		const float gx = -11.f, gy = 4.35f;
+		B.Poutre(FVector(gx, gy - 0.35f, 8.6f), FVector(gx, gy - 0.45f, 5.9f), 0.9f, 0.75f);                 // corps
+		B.Poutre(FVector(gx, gy - 0.5f, 6.f), FVector(gx, gy - 0.95f, 5.1f), 0.55f, 0.6f);                    // cou tendu vers la nef
+		B.Box(FVector(gx, gy - 1.05f, 4.9f), FVector(0.38f, 0.32f, 0.3f), 0.f);                               // tete
+		B.Poutre(FVector(gx, gy - 1.3f, 4.85f), FVector(gx, gy - 1.55f, 4.55f), 0.3f, 0.25f);                 // gueule
+		for (int32 c = -1; c <= 1; c += 2)
+		{
+			B.Poutre(FVector(gx + c * 0.1f, gy - 1.f, 5.15f), FVector(gx + c * 0.35f, gy - 0.85f, 5.55f), 0.1f, 0.12f); // cornes
+			B.Poutre(FVector(gx + c * 0.4f, gy - 0.4f, 6.4f), FVector(gx + c * 0.95f, gy + 0.05f, 5.6f), 0.22f, 0.22f); // pattes avant agrippees
+			B.Poutre(FVector(gx + c * 0.4f, gy - 0.3f, 8.1f), FVector(gx + c * 0.95f, gy + 0.05f, 8.8f), 0.25f, 0.25f); // pattes arriere
+			B.Poutre(FVector(gx + c * 0.35f, gy - 0.65f, 8.3f), FVector(gx + c * 0.75f, gy - 0.6f, 6.4f), 0.1f, 1.f);   // ailes repliees
+		}
+		for (int32 k = 0; k < 5; k++) B.Poutre(FVector(gx + 0.25f * FMath::Sin(k * 1.3f), gy - 0.3f, 8.6f + k * 0.5f), FVector(gx + 0.25f * FMath::Sin((k + 1) * 1.3f), gy - 0.2f, 9.1f + k * 0.5f), 0.22f - k * 0.03f, 0.22f - k * 0.03f); // queue enroulee
+		// la dalle centrale marquee : un anneau et une croix incrustes ; un bord souleve laisse voir le noir de la crypte
+		const FVector Dc(-2.f, 1.5f, 0.f);
+		B.Cur = 3; B.Coul = FColor(6, 6, 7); B.Box(Dc + FVector(0, 0, 0.02f), FVector(1.35f, 0.95f, 0.02f));    // le vide sous la dalle
+		B.Cur = 0; B.Coul = FColor::White;
+		B.BoxV(Dc + FVector(0.05f, 0, 0.12f), FVector(1.25f, 0, 0.11f), FVector(0, 0.85f, 0), FVector(-0.1f, 0, 0.995f) * 0.08f); // dalle basculee (bord est souleve)
+		B.Cur = 3; B.Coul = FColor(40, 34, 30);
+		for (int32 k = 0; k < 16; k++) { const float a0 = 2 * PI * k / 16, a1 = 2 * PI * (k + 1) / 16; B.Poutre(Dc + FVector(0.6f * FMath::Cos(a0), 0.6f * FMath::Sin(a0), 0.2f + 0.08f * FMath::Cos(a0)), Dc + FVector(0.6f * FMath::Cos(a1), 0.6f * FMath::Sin(a1), 0.2f + 0.08f * FMath::Cos(a1)), 0.07f, 0.03f); }
+		B.Poutre(Dc + FVector(-0.9f, 0, 0.16f), Dc + FVector(0.9f, 0, 0.28f), 0.08f, 0.03f); B.Poutre(Dc + FVector(0, -0.6f, 0.22f), Dc + FVector(0, 0.6f, 0.22f), 0.08f, 0.03f);
+		B.Cur = 0; B.Coul = FColor::White; B.bCol = true; B.Box(Dc + FVector(0, 0, 0.08f), FVector(1.25f, 0.85f, 0.08f)); B.bCol = false;
+		// dehors, sur le parvis : la pierre blanche, penchee, qui montre la dalle
+		B.Cur = 3; B.Coul = FColor(225, 224, 216); B.bCol = true;
+		const FVector Pb(-60.f, 5.f, -0.3f); const FVector Vd = (Dc - Pb).GetSafeNormal2D();
+		B.BoxV(Pb + FVector(0, 0, 1.f) + Vd * 0.35f, Vd * 0.35f + FVector(0, 0, 0.1f), FVector(-Vd.Y, Vd.X, 0) * 0.3f, (FVector(0, 0, 1.f) + Vd * 0.35f).GetSafeNormal() * 1.1f);
+		B.bCol = false; B.Cur = 0; B.Coul = FColor::White;
+		// crypte : le gardien d'os, squelette geant assis contre le mur est, et a ses pieds le coffret de fer au sceau imperial
+		B.bCol = true; B.Box(FVector(52.2f, 0.f, -5.4f), FVector(0.75f, 1.6f, 0.6f)); B.Box(FVector(52.8f, 0.f, -3.9f), FVector(0.2f, 1.5f, 1.5f)); B.bCol = false; // trone de pierre
+		B.Cur = 3; B.Coul = C_OS;
+		const float zb = -4.75f;
+		B.Tronc(8, FVector(52.1f, 0.f, zb), 0.55f, zb + 0.45f, 0.45f, 0.f);                                   // bassin
+		for (int32 v = 0; v < 7; v++) B.Box(FVector(52.25f + v * 0.02f, 0.f, zb + 0.55f + v * 0.27f), FVector(0.14f, 0.16f, 0.1f), 0.f); // colonne
+		for (int32 c = 0; c < 6; c++) { const float z = zb + 1.05f + c * 0.24f, rr = 0.55f - 0.04f * FMath::Abs(c - 2.5f); for (int32 sd = -1; sd <= 1; sd += 2) { B.Poutre(FVector(52.3f, sd * 0.12f, z), FVector(51.95f, sd * rr, z - 0.08f), 0.06f, 0.06f); B.Poutre(FVector(51.95f, sd * rr, z - 0.08f), FVector(51.6f, sd * 0.15f, z - 0.12f), 0.06f, 0.06f); } } // cotes
+		B.Tronc(8, FVector(52.05f, 0.f, zb + 2.6f), 0.36f, zb + 3.05f, 0.33f, 0.f); B.Box(FVector(51.8f, 0.f, zb + 2.55f), FVector(0.2f, 0.24f, 0.1f), 0.f); // crane, machoire
+		B.Cur = 3; B.Coul = FColor(4, 4, 5); for (int32 sd = -1; sd <= 1; sd += 2) B.Box(FVector(51.72f, sd * 0.13f, zb + 2.82f), FVector(0.04f, 0.08f, 0.07f), 0.f); B.Coul = C_OS; // orbites
+		for (int32 sd = -1; sd <= 1; sd += 2)
+		{
+			B.Poutre(FVector(52.1f, sd * 0.3f, zb + 0.2f), FVector(50.9f, sd * 0.45f, zb + 0.3f), 0.16f, 0.16f);     // femurs
+			B.Poutre(FVector(50.9f, sd * 0.45f, zb + 0.3f), FVector(50.75f, sd * 0.5f, -6.f), 0.13f, 0.13f);         // tibias
+			B.Box(FVector(50.55f, sd * 0.5f, -5.95f), FVector(0.28f, 0.12f, 0.05f), 0.f);                           // pieds
+			B.Poutre(FVector(52.2f, sd * 0.6f, zb + 2.25f), FVector(51.6f, sd * 0.62f, zb + 1.05f), 0.11f, 0.11f);  // bras
+			B.Poutre(FVector(51.6f, sd * 0.62f, zb + 1.05f), FVector(50.95f, sd * 0.5f, zb + 0.45f), 0.1f, 0.1f);   // avant-bras, mains sur les genoux
+		}
+		B.Cur = 0; B.Coul = FColor::White;
+		// coffret de fer, ferrures, sceau imperial dore sur le couvercle
+		const FVector Cf(49.4f, 1.9f, -6.f);
+		B.Cur = 3; B.Coul = FColor(14, 14, 16); B.bCol = true; B.Box(Cf + FVector(0, 0, 0.32f), FVector(0.6f, 0.38f, 0.32f), 12.f); B.bCol = false;
+		B.Coul = FColor(30, 28, 26); for (float x : { -0.42f, 0.f, 0.42f }) B.Box(Cf + FRotator(0, 12.f, 0).RotateVector(FVector(x, 0, 0.33f)), FVector(0.05f, 0.4f, 0.34f), 12.f);
+		B.Coul = FColor(150, 108, 30); B.Tronc(12, Cf + FVector(0, 0, 0.64f), 0.17f, -6.f + 0.68f, 0.17f, 0.f); B.Coul = FColor(90, 60, 15); B.Box(Cf + FVector(0, 0, 0.69f), FVector(0.1f, 0.02f, 0.012f), 12.f); B.Box(Cf + FVector(0, 0, 0.69f), FVector(0.02f, 0.1f, 0.012f), 12.f); // sceau a l'aigle stylise
+		B.Cur = 0; B.Coul = FColor::White;
+	}
 	// ======================= eclats de vitrail tombes devant la facade et le long des bas-cotes ; lueur au pied des fleches
 	{
 		B.Tr = FTransform::Identity; B.Cur = 1; B.bCol = false; FRandomStream Rv(11);
@@ -653,7 +733,7 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 	}
 	B.Cur = 2; for (int32 c = -1; c <= 1; c += 2) B.Tronc(8, FVector(-41.5f, c * 13.5f, 70.f), 0.9f, 73.5f, 0.3f, 0.f);
 	for (int32 s = 0; s < 4; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), B.S[s].C, TArray<FProcMeshTangent>(), false);
-	if (Col) Col->CreateMeshSection(0, B.SC.P, B.SC.T, B.SC.N, TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), true);
+	if (Col) { Col->CreateMeshSection(0, B.SC.P, B.SC.T, B.SC.N, TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), true); MzCollisionFraiche(Col); }
 	UE_LOG(LogTemp, Display, TEXT("MozaPilote : ruine de la cathedrale, %d triangles visibles, %d de collision"), (B.S[0].T.Num() + B.S[1].T.Num() + B.S[2].T.Num() + B.S[3].T.Num()) / 3, B.SC.T.Num() / 3);
 }
 
@@ -762,7 +842,7 @@ void MzConstruireGrotte(UProceduralMeshComponent* PM, UProceduralMeshComponent* 
 		{
 			const float t = PI * a / (NA - 1); const bool bBout = a == 0 || a == NA - 1;
 			const float j = bBout ? 0.f : 0.12f * FMath::Sin(i * 1.7f + a * 2.3f) + 0.07f * FMath::Sin(i * 0.43f + a * 0.9f) + 0.05f * FMath::Sin(i * 3.1f + a * 4.7f);
-			const float u = n.Demi * FMath::Cos(t) * (1 + j), z = n.Haut * FMath::Pow(FMath::Sin(t), 0.7f) * (1 + j);
+			const float u = n.Demi * FMath::Cos(t) * (1 + j), z = n.Haut * FMath::Pow(FMath::Max(0.f, FMath::Sin(t)), 0.3f) * (1 + 0.3f * j); // profil plus droit : on tient debout jusqu'aux parois
 			R.Add(FVector(n.P.X + L.X * u, n.P.Y + L.Y * u, n.Sol + z));
 		}
 		for (float f : { -0.5f, 0.f, 0.5f }) R.Add(FVector(n.P.X + L.X * n.Demi * f, n.P.Y + L.Y * n.Demi * f, n.Sol));
@@ -785,12 +865,13 @@ void MzConstruireGrotte(UProceduralMeshComponent* PM, UProceduralMeshComponent* 
 	{
 		const int32 i = e == 0 ? 0 : NN - 1, j = e == 0 ? 1 : NN - 2; const FMzNoeudGrotte& n = Nd[i];
 		const FVector2D O = (Nd[i].P - Nd[j].P).GetSafeNormal(), L(-O.Y, O.X);
-		B.Cur = 0; B.Coul = C_ROCHE; B.bCol = true;
+		B.Cur = 0; B.Coul = C_ROCHE; B.bCol = false; // blocs autour des bouches : decor (la paroi de la galerie arrete deja le marcheur)
 		for (int32 c = -1; c <= 1; c += 2) for (int32 k = 0; k < 4; k++)
 		{
 			const float t = Rs.FRandRange(1.3f, 2.4f); const FVector2D P = n.P + L * (c * (n.Demi + 0.9f + k * 0.35f + Rs.FRandRange(0.f, 0.8f))) + O * Rs.FRandRange(-3.f, 1.f);
 			B.Bloc(FVector(P.X, P.Y, n.Sol - 0.4f + k * 1.5f + t * 0.4f), t, Rs);
 		}
+		B.bCol = false; // linteau de blocs au-dessus de la bouche : decor (il pendait sous le plafond de la galerie)
 		for (int32 k = 0; k < 3; k++) { const float t = Rs.FRandRange(1.6f, 2.6f); const FVector2D P = n.P + L * ((k - 1) * n.Demi * 0.75f) + O * Rs.FRandRange(-2.5f, 0.3f); B.Bloc(FVector(P.X, P.Y, n.Sol + n.Haut + 0.4f + t * 0.3f), t, Rs); }
 	}
 	// decor des salles : stalactites et colonnes de glace, cristaux lumineux ; sous la cloche, eclats de bronze et eboulis
@@ -833,8 +914,85 @@ void MzConstruireGrotte(UProceduralMeshComponent* PM, UProceduralMeshComponent* 
 			for (int32 k = 0; k < 2; k++) { const FVector2D P = n.P + L * (Rs.FRand() < 0.5f ? -1.f : 1.f) * n.Demi * Rs.FRandRange(0.72f, 0.9f); B.bCol = false; B.Bloc(FVector(P.X, P.Y, n.Sol + 0.3f), Rs.FRandRange(0.8f, 1.5f), Rs); B.bCol = false; }
 		}
 	}
+	if (iCl >= 0) // la levre de la cloche enfouie traverse la voute de la salle : un anneau de bronze qui pend au-dessus des tetes
+	{
+		const FMzNoeudGrotte& n = Nd[iCl]; const float r = FMath::Min(n.Demi * 0.5f, 6.5f), zb = n.Sol + n.Haut * 0.62f, zh = n.Sol + n.Haut + 1.5f;
+		B.Cur = 0; B.Coul = C_BRONZE; B.bCol = false;
+		B.Tronc(28, FVector(n.P.X, n.P.Y, zb), r, zh, r * 0.86f, 0.f, false);
+		B.Tronc(28, FVector(n.P.X, n.P.Y, zb - 0.5f), r + 0.35f, zb + 0.6f, r + 0.35f, 0.f, false); // bourrelet de la levre
+		B.Tronc(28, FVector(n.P.X, n.P.Y, zb - 0.5f), r - 0.25f, zb + 0.6f, r - 0.25f, 0.f, false);
+		B.Coul = C_ROCHE; B.bCol = false; FRandomStream Rf(77); // blocs coinces autour de la levre : decor, on passe dessous
+		for (int32 k = 0; k < 10; k++) { const float a = Rf.FRandRange(0.f, 6.283f), rr = r + Rf.FRandRange(0.4f, 2.f); B.Bloc(FVector(n.P.X + rr * FMath::Cos(a), n.P.Y + rr * FMath::Sin(a), zb + Rf.FRandRange(0.8f, 2.5f)), Rf.FRandRange(0.8f, 1.8f), Rf); } // roche fendue autour
+	}
 	if (iCl >= 0) { const FMzNoeudGrotte& n = Nd[iCl]; FVector2D T, L; Cadre(iCl, T, L); Chaudes.Add(FVector(n.P.X + L.X * n.Demi * 0.5f, n.P.Y + L.Y * n.Demi * 0.5f, n.Sol + 2.5f)); Chaudes.Add(FVector(n.P.X - L.X * n.Demi * 0.5f, n.P.Y - L.Y * n.Demi * 0.5f, n.Sol + 2.5f)); }
 	for (int32 s = 0; s < 2; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), B.S[s].C, TArray<FProcMeshTangent>(), false);
-	if (Col) Col->CreateMeshSection(0, B.SC.P, B.SC.T, B.SC.N, TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), true);
+	if (Col) { Col->CreateMeshSection(0, B.SC.P, B.SC.T, B.SC.N, TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), true); MzCollisionFraiche(Col); }
 	UE_LOG(LogTemp, Display, TEXT("MozaPilote : grottes, %d noeuds, %d triangles, %d lumieres froides"), NN, (B.S[0].T.Num() + B.S[1].T.Num()) / 3, Lumieres.Num());
+}
+
+void MzConstruireSommet(UProceduralMeshComponent* PM, UProceduralMeshComponent* Col, int32 Quoi, const FVector2D& Dir, TFunctionRef<float(float, float)> Sol)
+{
+	FBat B; FRandomStream Rs(2026); const FVector Abri(0, 0, Sol(0, 0)), ColP(0, 0, Sol(0, 0));
+	const FVector2D F = Dir.GetSafeNormal(), Lt(-F.Y, F.X), Crete = Dir;
+	if (Quoi == 1) {
+	// --- l'abri tiede : dallage, muret de pierres seches en arc (ouvert vers la cloche), pierres du foyer, fissure qui fume
+	B.Cur = 0; B.bCol = true; B.Coul = C_SOLROC;
+	for (int32 k = 0; k < 14; k++) { const FVector2D Q = FVector2D(Abri) + Pol2(Rs.FRandRange(0.f, 3.2f), Rs.FRandRange(0.f, 360.f)); const float h = Sol(Q.X, Q.Y); B.Box(FVector(Q, h - 0.05f), FVector(Rs.FRandRange(0.5f, 0.9f), Rs.FRandRange(0.4f, 0.7f), 0.12f), Rs.FRandRange(0.f, 90.f)); }
+	B.Coul = FColor(40, 38, 36);
+	for (int32 k = 0; k < 11; k++)
+	{
+		const float a = FMath::DegreesToRadians(110.f + 140.f * k / 10.f); const FVector2D D = F * FMath::Cos(a) + Lt * FMath::Sin(a);
+		const FVector2D Q = FVector2D(Abri) + D * 4.2f; const float h = Sol(Q.X, Q.Y);
+		for (int32 r = 0; r < 3; r++) B.Bloc(FVector(Q.X, Q.Y, h + 0.25f + r * 0.42f), Rs.FRandRange(0.45f, 0.6f), Rs);
+	}
+	B.bCol = false; B.Coul = FColor(20, 19, 18);
+	for (int32 k = 0; k < 7; k++) { const float a = 2 * PI * k / 7; B.Bloc(FVector(Abri.X + 0.8f * FMath::Cos(a), Abri.Y + 0.8f * FMath::Sin(a), Abri.Z + 0.12f), 0.22f, Rs); }
+	B.Cur = 2; for (int32 k = 0; k < 5; k++) B.Bloc(FVector(Abri.X + Rs.FRandRange(-0.4f, 0.4f), Abri.Y + Rs.FRandRange(-0.4f, 0.4f), Abri.Z + 0.1f), 0.16f, Rs); // braises
+	// souffle de vapeur : une fissure au pied de la cloche, des voiles croises qui montent
+	B.Cur = 1; const FVector2D Fi = FVector2D(Abri) + F * 2.2f + Lt * 1.2f; const float hf = Sol(Fi.X, Fi.Y);
+	for (int32 k = 0; k < 4; k++)
+	{
+		const float a = FMath::DegreesToRadians(45.f * k); const FVector Dv(FMath::Cos(a) * 1.1f, FMath::Sin(a) * 1.1f, 0.f); const FVector Ba(Fi.X, Fi.Y, hf), Ha = Ba + FVector(0.3f, 0.2f, 4.5f);
+		const FVector P0 = Ba - Dv, P1 = Ba + Dv, P2 = Ha + Dv * 1.8f, P3 = Ha - Dv * 1.8f;
+		const int32 i0 = B.S[1].P.Num();
+		for (const FVector& V : { P0, P1, P2, P3 }) { B.S[1].P.Add(V * 100.0); B.S[1].N.Add(FVector(-Dv.Y, Dv.X, 0).GetSafeNormal()); B.S[1].C.Add(FColor::White); }
+		B.S[1].UV.Add(FVector2D(0, 0)); B.S[1].UV.Add(FVector2D(1, 0)); B.S[1].UV.Add(FVector2D(1, 1)); B.S[1].UV.Add(FVector2D(0, 1));
+		B.S[1].T.Append({ i0, i0 + 2, i0 + 1, i0, i0 + 3, i0 + 2 });
+	}
+	}
+	if (Quoi == 2) {
+	// --- le col : deux epaules de roc de part et d'autre du passage, un banc de pierre tourne vers le versant de la cathedrale
+	const FVector2D Cr = Crete.GetSafeNormal(), Tr(-Cr.Y, Cr.X);
+	B.Cur = 0; B.Coul = C_ROCHE; B.bCol = true;
+	for (int32 c = -1; c <= 1; c += 2)
+	{
+		const FVector2D E = FVector2D(ColP) + Cr * (c * 7.5f);
+		for (int32 k = 0; k < 9; k++)
+		{
+			const FVector2D Q = E + Cr * (c * Rs.FRandRange(0.f, 5.f)) + Tr * Rs.FRandRange(-5.f, 5.f); const float h = Sol(Q.X, Q.Y);
+			B.Bloc(FVector(Q.X, Q.Y, h + Rs.FRandRange(0.5f, 5.f)), Rs.FRandRange(2.2f, 3.6f), Rs);
+		}
+	}
+	B.Coul = FColor(58, 56, 54);
+	const FVector2D Bc = FVector2D(ColP) + Tr * 1.5f; const float hb = Sol(Bc.X, Bc.Y); const float AzB = FMath::RadiansToDegrees(FMath::Atan2(Cr.Y, Cr.X));
+	B.Box(FVector(Bc, hb + 0.5f), FVector(1.3f, 0.32f, 0.08f), AzB);
+	for (int32 c = -1; c <= 1; c += 2) { const FVector2D Q = Bc + Cr * (c * 1.f); B.Box(FVector(Q, Sol(Q.X, Q.Y) + 0.1f), FVector(0.2f, 0.28f, 0.35f), AzB); }
+	}
+	for (int32 s = 0; s < 3; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, B.S[s].UV, B.S[s].C, TArray<FProcMeshTangent>(), false);
+	if (Col) { Col->CreateMeshSection(0, B.SC.P, B.SC.T, B.SC.N, TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), true); MzCollisionFraiche(Col); }
+}
+
+void MzCollisionFraiche(UProceduralMeshComponent* C)
+{
+	UBodySetup* Bs = C ? C->GetBodySetup() : nullptr; if (!Bs) return;
+	uint32 h1 = 0, h2 = 0; int32 nV = 0, nT = 0;
+	for (int32 s = 0; s < C->GetNumSections(); s++) if (const FProcMeshSection* Se = C->GetProcMeshSection(s))
+	{
+		for (const FProcMeshVertex& V : Se->ProcVertexBuffer) h1 = FCrc::MemCrc32(&V.Position, sizeof(FVector), h1);
+		h2 = FCrc::MemCrc32(Se->ProcIndexBuffer.GetData(), Se->ProcIndexBuffer.Num() * sizeof(uint32), h2); nV += Se->ProcVertexBuffer.Num(); nT += Se->ProcIndexBuffer.Num();
+	}
+	const FGuid G(h1, h2, uint32(nV), uint32(nT) ^ 0x4D7A4331u);
+	// InvalidatePhysicsData() recalcule l'identifiant a partir des seules formes simples (pas des triangles) : on le remplace apres
+	Bs->InvalidatePhysicsData(); Bs->BodySetupGuid = G; Bs->CreatePhysicsMeshes(); C->RecreatePhysicsState();
+	UE_LOG(LogTemp, Display, TEXT("MozaPilote : collision recuite pour %s (%d sommets)"), *C->GetName(), nV);
 }
