@@ -76,3 +76,6 @@ body.manette .tch{display:inline-block}
 
 @media (max-width:560px){#jauge .pole{display:none}#jauge .alv i{width:9px}.portrait-heros{width:76px;height:76px;margin-top:-38px}}
 @media (prefers-reduced-motion:reduce){#page.tourne{animation:none}#jauge.eclat::after{animation:none}}
+/* 14 déc. : l'introduction de l'auteur, en italique, comme une page manuscrite */
+.intro p{font-style:italic;font-size:clamp(19px,2.5vw,23px)!important;line-height:1.6;border-left:2px solid var(--or-sombre);padding-left:14px}
+.intro p:last-child{color:var(--or)!important}

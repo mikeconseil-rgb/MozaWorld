@@ -43,6 +43,7 @@ const txt=x=>typeof x==='function'?x(st):x;
 const paras=a=>a.map(txt).filter(Boolean).map(x=>`<p>${x}</p>`).join('');
 const imgDe=x=>x&&L.img&&L.img[x]?L.img[x]:x;
 const marquer=f=>{if(!f)return;if(typeof f==='function')f(st);else Object.assign(st.f,f)};
+const PRO=L.chapitres[0]&&L.chapitres[0].prologue?1:0,NB=L.chapitres.length-PRO,numCh=ch=>ch-PRO+1,nomCh=ch=>L.chapitres[ch].prologue?'Prologue':'Chapitre '+numCh(ch);
 const choixDe=S=>(S.choix||[]).map((c,k)=>({c,k})).filter(o=>!o.c.si||o.c.si(st));
 
 /* ---------- les pages ---------- */
@@ -58,13 +59,18 @@ function garde(){
   dessinerJauge(s&&encours?s.niv:NIV0);
   montrer(`<div class="portrait-heros" aria-hidden="true"></div><h1>${L.titre}<small>${L.sousTitre}</small></h1><p class="genre">Un livre dont vous êtes le héros</p>${paras(L.garde)}
     ${!encours&&NIV0?`<p class="note">Au début du livre, la Citadelle repart de 0 (elle est à ${NIV0>0?'+':'−'}${Math.abs(NIV0)}).</p>`:''}
-    <div class="choix">${encours?`<button class="b principal" data-a="reprendre"><span class="tch">A</span>Reprendre au chapitre ${Math.min(L.chapitres.length,s.ch+(s.etat==='finch'?2:1))}</button>`:''}
+    <div class="choix">${encours?`<button class="b principal" data-a="reprendre"><span class="tch">A</span>Reprendre : ${nomCh(Math.min(L.chapitres.length-1,s.ch+(s.etat==='finch'?1:0)))}</button>`:''}
     <button class="b${encours?'':' principal'}" data-a="commencer">${encours?'Recommencer depuis le début (la Citadelle repart de 0)':'<span class="tch">A</span>Ouvrir le livre'}</button>
     <button class="b discret" data-a="fermer"><span class="tch">B</span>Retour au lutrin</button></div>`,L.couverture);
   page.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
     if(a==='reprendre'){st=s;suite()}else if(a==='commencer'){recommencer()}else fermer()})}
 
-function recommencer(){st=neuf();sauver();versLutrin(0);scene()}
+function recommencer(){st=neuf();sauver();versLutrin(0);if(L.intro)intro();else scene()}
+/* 14 déc. : l'introduction écrite par l'utilisateur ouvre le livre, avant le chapitre 1, avec la cloche lugubre de la montagne */
+function intro(){const I=L.intro;dessinerJauge(st.niv);
+  montrer(`<p class="num">${I.auteur||'Introduction'}</p><div class="intro">${paras(I.texte)}</div>
+    <div class="choix"><button class="b principal" data-a="ch1"><span class="tch">A</span>${nomCh(0)} · ${L.chapitres[0].titre}</button></div>`,I.img);
+  bruit('cloche');page.querySelector('[data-a="ch1"]').onclick=()=>scene()}
 function suite(){if(st.etat==='fin')fin();else if(st.etat==='mort')mort();else scene()}
 
 /* aller à une scène : les marques, la mort et la fin de chapitre s'appliquent une seule fois, au passage */
@@ -72,22 +78,28 @@ function aller(id){
   const C=L.chapitres[st.ch],S=C.scenes[id];if(!S){console.error('scène inconnue',id);return}
   st.sc=id;marquer(S.f);
   if(S.mort){st.etat='mort';if(MORT_ZERO){st.niv=0;versLutrin(0)}sauver();mort();return}
-  if(S.fin){const d=S.fin==='+'?1:-1;st.niv=Math.max(-MAX,Math.min(MAX,st.niv+d));st.etat='finch';sauver();versLutrin(st.niv);scene(true);return}
+  if(S.fin){const d=S.fin==='+'?1:S.fin==='-'?-1:0;st.niv=Math.max(-MAX,Math.min(MAX,st.niv+d));st.etat='finch';sauver();versLutrin(st.niv);scene(true);return}
   st.etat='scene';sauver();scene()}
 
 function scene(neuve){
   const C=L.chapitres[st.ch],S=C.scenes[st.sc],img=imgDe(S.img)||C.img,leg=S.img?(S.img==='daria'?'Daria':S.img==='ilarion'?'Ilarion, le chef des scribes':S.img==='prince'?'Le prince Zoran':''):C.legende;
-  const tete=`<p class="num">Chapitre ${st.ch+1} sur ${L.chapitres.length}</p>${st.sc===C.debut?`<h2>${C.titre}</h2>`:''}`;
+  const tete=`<p class="num">${C.prologue?'Prologue':`Chapitre ${numCh(st.ch)} sur ${NB}`}</p>${st.sc===C.debut?`<h2>${C.titre}</h2>`:''}`;
   if(st.etat==='finch'){
+    if(S.fin==='suite'){dessinerJauge(st.niv);
+      montrer(`<p class="num">${nomCh(st.ch)} · ${C.titre}</p>${paras(S.texte)}
+        <div class="choix"><button class="b principal" data-a="suite"><span class="tch">A</span>${nomCh(st.ch+1)} · ${L.chapitres[st.ch+1].titre}</button>
+        <button class="b discret" data-a="fermer"><span class="tch">B</span>Fermer le livre</button></div>`,img,leg);
+      page.querySelector('[data-a="suite"]').onclick=suivant;
+      page.querySelector('[data-a="fermer"]').onclick=fermer;return}
     const plus=S.fin==='+',pole=plus?L.poles.plus:L.poles.moins,fac=plus?L.factions.plus:L.factions.moins,dern=st.ch>=L.chapitres.length-1;
     dessinerJauge(st.niv,neuve?(plus?'plus':'moins'):null);
-    montrer(`<p class="num">Chapitre ${st.ch+1} · ${C.titre}</p>${paras(S.texte)}
+    montrer(`<p class="num">${nomCh(st.ch)} · ${C.titre}</p>${paras(S.texte)}
       <p class="fin-ch">Fin du chapitre</p>
       <p class="gain" style="--c:${COUL[fac]}">${plus?'▲':'▼'} Vers la ${pole} · ${L.titre} ${st.niv>0?'+':st.niv<0?'−':''}${Math.abs(st.niv)}</p>
       <div class="choix"><button class="b principal" data-a="suite"><span class="tch">A</span>${dern?'Tourner la dernière page':'Chapitre suivant'}</button>
       <button class="b discret" data-a="fermer"><span class="tch">B</span>Fermer le livre</button></div>`,img,leg);
     if(neuve)bruit(plus?'plus':'moins');
-    page.querySelector('[data-a="suite"]').onclick=()=>{if(dern){st.etat='fin';sauver();fin()}else{st.ch++;st.sc=L.chapitres[st.ch].debut;st.etat='scene';sauver();scene()}};
+    page.querySelector('[data-a="suite"]').onclick=suivant;
     page.querySelector('[data-a="fermer"]').onclick=fermer;return}
   dessinerJauge(st.niv);
   const O=choixDe(S);
@@ -95,6 +107,9 @@ function scene(neuve){
     <div class="choix">${O.map((o,n)=>`<button class="b choix-b" data-k="${o.k}"><span class="n">${n+1}</span><span>${o.c.t}</span></button>`).join('')}</div>`,img,leg);
   page.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>choisir(+b.dataset.k))}
 
+/* passer au chapitre suivant (ou à la fin du livre) après une fin de chapitre */
+function suivant(){if(st.etat!=='finch')return;if(st.ch>=L.chapitres.length-1){st.etat='fin';sauver();fin();return}
+  st.ch++;st.sc=L.chapitres[st.ch].debut;st.etat='scene';sauver();scene()}
 function choisir(k){
   if(st.etat!=='scene')return;const S=L.chapitres[st.ch].scenes[st.sc],c=S.choix&&S.choix[k];if(!c||(c.si&&!c.si(st)))return;
   marquer(c.f);st.dernier=c.t;aller(c.va)}
@@ -111,7 +126,7 @@ function fin(){
 
 function mort(){
   const C=L.chapitres[st.ch],S=C.scenes[st.sc];dessinerJauge(st.niv,'mort');
-  montrer(`<p class="num">Chapitre ${st.ch+1} · ${C.titre}</p>${st.dernier?`<p class="rappel">${st.dernier}</p>`:''}${paras(S.texte)}
+  montrer(`<p class="num">${nomCh(st.ch)} · ${C.titre}</p>${st.dernier?`<p class="rappel">${st.dernier}</p>`:''}${paras(S.texte)}
     <h2 class="mort-t">Vous êtes mort</h2><p class="note">On perd tout : ${L.titre} retombe au niveau 0.</p>
     <div class="choix"><button class="b principal" data-a="relire"><span class="tch">A</span>Recommencer le livre</button>
     <button class="b discret" data-a="fermer"><span class="tch">B</span>Retour au lutrin</button></div>`,L.mort);
@@ -156,6 +171,7 @@ function bruit(q){if(!son||!AC)return;const t=AC.currentTime;
   else if(q==='tic')note(1760,t,.06,.02,'triangle');
   else if(q==='plus'){[0,7,12,19].forEach((s,k)=>note(1047*Math.pow(2,s/12),t+k*.09,1.4,.045));note(2093,t+.36,1.8,.02)}
   else if(q==='moins'){for(let k=0;k<9;k++)souffle(t+k*.05+Math.random()*.04,.06,.25,600+Math.random()*900,300,3);note(98,t,1.1,.06,'triangle');note(147,t+.1,1,.04,'triangle')}
+  else if(q==='cloche'){[[0,6],[1.9,4.5]].forEach(([d,v])=>{const t0=t+.5+d;note(98,t0,4.5,.05*v/6,'sine');note(98*2.76,t0,3,.018*v/6,'sine');note(98*5.4,t0,1.8,.01*v/6,'sine');note(97,t0,4.5,.03*v/6,'triangle')})}
   else if(q==='mort'){note(73,t,2.4,.08,'sawtooth');note(55,t+.2,2.6,.07,'sine')}
   else if(q==='fin'){[0,4,7,12].forEach((s,k)=>note(392*Math.pow(2,s/12),t+k*.18,2.2,.04,'triangle'))}}
 $('#b-son').onclick=()=>{audio();son=!son;ecrire('lutrin-son',son?'1':'0');$('#b-son').textContent=son?'♪':'♪̸';$('#b-son').classList.toggle('coupe',!son)};
@@ -164,5 +180,5 @@ $('#b-fermer').onclick=()=>{audio();retour()};
 
 document.title=L.titre+' · Les Royaumes Mosaïque';
 garde();requestAnimationFrame(manette);
-window.LIVRE={etat:()=>st,choisir,garde,recommencer,aller};
+window.LIVRE={etat:()=>st,choisir,suivant,garde,recommencer,aller};
 })();
