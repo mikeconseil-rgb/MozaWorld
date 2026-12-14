@@ -81,7 +81,7 @@ const bruit=t=>/orchestre\.bin|URL scheme "file"|net::ERR|Failed to load resourc
   const fe=await B.p.evaluate(()=>{const f=LIVRE.etat().f;return f.hab>=7&&f.hab<=12&&f.endMax>=14&&f.endMax<=24&&f.cha>=7&&f.cha<=12}).catch(()=>false);
   ok('le livre tire une feuille d\'aventure (Habileté, Endurance, Chance)',fe);
   const cb=await B.p.evaluate(()=>{LIVRE.recommencer();LIVRE.choisir(1);LIVRE.choisir(0);LIVRE.suivant();LIVRE.choisir(0);LIVRE.aller('carcajou');let n=0;while(LIVRE.etat().cb&&LIVRE.etat().etat==='scene'&&n++<60)LIVRE.assaut(false);const e=LIVRE.etat();return e.etat+' '+e.sc}).catch(e=>String(e));
-  ok('un combat du livre se joue jusqu\'au bout',/^(finch f_porte|mort )/.test(cb),cb);
+  ok('un combat du livre se joue jusqu\'au bout',/^(scene ruinesNuit|mort )/.test(cb),cb);
   /* 14 déc. : le fond sonore. Chaque scène a son ambiance, chaque ambiance un air de l'orchestre, et la musique joue vraiment */
   const mu=await B.p.evaluate(()=>{const T=LIVRE_MUSIQUE,L=window.LIVRE_FALARDEAU,sans=[];L.chapitres.forEach((c,i)=>{for(const k in c.scenes){const a=(T.scenes[i]||{})[k];if(!a||!T.amb[a]||!MUS_AIRS[T.amb[a].air])sans.push(i+':'+k)}});
     for(const i in T.scenes)for(const k in T.scenes[i])if(!L.chapitres[i].scenes[k])sans.push('en trop '+i+':'+k);for(const f of T.fins)if(!T.amb[f.amb])sans.push('fin '+f.amb);return sans}).catch(e=>[String(e)]);

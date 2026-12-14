@@ -101,3 +101,6 @@ h1{animation:titreOr 5s ease-in-out infinite}
 #air{position:fixed;right:14px;top:calc(var(--haut) + env(safe-area-inset-top) + 6px);font-style:italic;font-size:13px;color:#e8c26a;opacity:0;pointer-events:none;z-index:6;text-shadow:0 1px 4px #000}
 #air.passe{animation:airPasse 5s ease-out}
 @keyframes airPasse{0%{opacity:0}10%{opacity:.9}70%{opacity:.9}100%{opacity:0}}
+/* 14 déc. (repasse du livre) : un trait d'or se tire sous le titre de chaque chapitre (une seule fois, 1,2 s) */
+h2::after{content:"";display:block;height:2px;margin-top:8px;background:linear-gradient(90deg,#e8c26a,#e8c26a00);transform-origin:left;animation:traitOr 1.2s ease-out both}
+@keyframes traitOr{from{transform:scaleX(0)}to{transform:scaleX(1)}}
