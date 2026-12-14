@@ -24,7 +24,8 @@ window.LIVRE_BERESTOGRAD={
   garde:[
     `Vous, c'est vous : votre veste rouge, vos lunettes, et Mia, votre chienne, qui trotte devant.`,
     `Sept chapitres. Dans chacun, des chemins qui se séparent, des gens à croire ou pas, des choix qui coûtent. Au bout de chaque chapitre, selon le chemin pris, Berestograd monte d'un cran vers la Mémoire, ou descend d'un cran vers l'Oubli. Le lutrin affiche le résultat.`,
-    `On peut mourir. Alors on perd tout, et on recommence.`
+    `On peut mourir. Alors on perd tout, et on recommence.`,
+    `18+ : un passage du livre est réservé aux adultes. Sensuel, rien d'explicite.`
   ],
   /* 14 déc. 2026 : introduction écrite par l'utilisateur lui-même, gardée telle quelle (orthographe et ponctuation seulement) ;
      sa chienne s'appelle Mia. */
@@ -32,14 +33,15 @@ window.LIVRE_BERESTOGRAD={
     `Il pénétrait en cette sombre contrée qu'on appelait le Bérestograd. Sombre site, proche d'une ancienne ruine, d'une vieille cathédrale. Cette cloche lugubre, enfoncée dans cette montagne encore plus lugubre.`,
     `Oh mon Dieu. Ma chienne, Mia, sent quelque chose. Il y a quelque chose en ces lieux. Une puissance.`,
     `Je m'en vais la trouver. Je dois retrouver Mia.`]},
-  img:{ilarion:'img/zones/portraits/CIT-le-scribe-ilarion.webp',daria:'img/zones/portraits/CIT-ouliana-la-racleuse.webp',prince:'img/zones/portraits/CIT-le-kniaz-vsevolod.webp'},
+  legendes:{couple:'Le portrait du couple impérial',audrey:'Audrey',ilarion:'Ilarion, le chef des scribes',daria:'Daria',prince:'Le prince Zoran',passeur:'Le vieux passeur',conteuse:'La vieille conteuse',mia:'Mia'},
+  img:{mia:'img/zones/portraits/CIT-mia.webp',passeur:'img/zones/portraits/CIT-passeur.webp',conteuse:'img/zones/portraits/CIT-conteuse.webp',couple:'img/zones/CIT-couple-imperial.webp',audrey:'img/zones/portraits/CIT-audrey.webp',ilarion:'img/zones/portraits/CIT-le-scribe-ilarion.webp',daria:'img/zones/portraits/CIT-daria.webp',prince:'img/zones/portraits/CIT-le-kniaz-vsevolod.webp'},
   chapitres:[
 
   /* ======================= PROLOGUE : AUDREY (14 déc. 2026, scène et choix écrits par l'utilisateur) =======================
      « Ensuite, je tombe sur la belle et souriante Audrey. En lieu improbable au pied des ruines. Dans une tente de prospecteur.
      Elle y faisait des fouilles. Choix : l'attaquer, lui parler, la séduire. » Les suites de chaque choix sont développées ici.
      Le prologue ne fait pas bouger le niveau : il mène au chapitre 1 (fin:'suite'). */
-  {prologue:true,titre:'Audrey',img:'img/zones/CIT.webp',debut:'tente',scenes:{
+  {prologue:true,titre:'Audrey',img:'img/zones/portraits/CIT-audrey.webp',legende:'Audrey',debut:'tente',scenes:{
     tente:{texte:[
       `Ensuite, je tombe sur la belle et souriante Audrey. En lieu improbable, au pied des ruines : dans une tente de prospecteur. Elle y faisait des fouilles.`,
       `Une lanterne, des pelles, des caisses pleines de pierres taillées et de vieilles écorces. Elle essuie ses mains sur son pantalon et vous regarde, sans peur, avec un sourire en coin.`],
@@ -73,8 +75,9 @@ window.LIVRE_BERESTOGRAD={
       {t:`Lui proposer de l'aider à creuser une heure, en échange de son aide.`,va:'creuser'},
       {t:`Lui voler l'écorce noircie pendant qu'elle a le dos tourné.`,va:'vol'}]},
     f_parler_mia:{fin:'suite',texte:[`« Noire et blanche, avec un foulard ? » Audrey sourit. « Elle est passée ce matin, la truffe au vent. Elle descendait vers la rivière, vers la ville de bois. » Elle vous donne une galette pour la route. « Si vous trouvez des écorces que personne ne veut lire, revenez me voir. »`],f:{audrey:1}},
-    creuser:{texte:[
-      `Vous creusez à côté d'elle, dans la poussière de la cathédrale. Sous une dalle, votre pelle heurte un coffret de bois. Dedans, une écorce intacte, et un nom : Radim.`,
+    creuser:{img:'couple',texte:[
+      `Vous creusez à côté d'elle, dans la poussière de la cathédrale. Sous une dalle, votre pelle dégage d'abord un vieux tableau, noirci par les siècles : un empereur et une impératrice, joue contre joue. Audrey l'essuie de sa manche et s'arrête net. L'empereur porte vos lunettes. L'impératrice a son visage à elle. Elle rit, un peu trop fort. « Le hasard. »`,
+      `Plus bas, un coffret de bois. Dedans, une écorce intacte, et un nom : Radim.`,
       `Audrey la regarde par-dessus votre épaule. « C'est vous qui l'avez trouvée. Elle est à vous. Mais en bas, on vous la prendra, si on la voit. »`],
      choix:[
       {t:`Garder l'écorce.`,va:'f_creuser_garder',f:{ecorce:'vous'}},
@@ -126,14 +129,14 @@ window.LIVRE_BERESTOGRAD={
      choix:[
       {t:`Arracher l'écorce et l'emporter.`,va:'porte',f:{ecorce:'vous'}},
       {t:`La laisser où elle est. Ce n'est pas à vous.`,va:'porte'}]},
-    passeur:{texte:[
+    passeur:{img:'passeur',texte:[
       `Le passeur rame lentement. Il parle beaucoup, comme les gens seuls. « Ici, on écrit tout sur l'écorce de bouleau : les dettes, les promesses. Et on ne jette rien. C'est notre loi. »`,
       `Il baisse la voix. « Sauf un nom. Celui du frère du prince. Il s'est noyé dans ce gué, il y a trente ans. Depuis, son nom, on le gratte. » Il vous regarde. « Je ne vous ai rien dit. »`],
      choix:[
       {t:`Lui donner une pièce de plus, pour son silence et pour ses mots.`,va:'porte',f:st=>{F(st).or--;F(st).passeur=1},si:st=>F(st).or>0},
       {t:`Lui demander comment s'appelait ce frère.`,va:'passeur2'},
       {t:`Ne rien répondre.`,va:'porte'}]},
-    passeur2:{texte:[
+    passeur2:{img:'passeur',texte:[
       `Le passeur cesse de ramer. La barque tourne lentement sur l'eau noire. « Radim », souffle-t-il enfin. « Il était l'aîné. Il devait être prince. »`,
       `Puis il vous dépose sur la rive, sans un mot de plus, et repart très vite.`],
      choix:[{t:`Monter vers la ville.`,va:'porte',f:{radim:1}}]},
@@ -144,7 +147,7 @@ window.LIVRE_BERESTOGRAD={
       {t:`Lâcher le sac et nager.`,va:'rive',f:{or:0}},
       {t:`Garder le sac, coûte que coûte.`,va:'noye'}]},
     noye:{mort:true,texte:[`Le sac est trop lourd. La rivière vous garde, comme elle en a gardé d'autres avant vous. Sur la rive, Mia aboie longtemps.`]},
-    rive:{texte:[
+    rive:{img:'mia',texte:[
       `Vous sortez de l'eau sans rien, à part vos lunettes et votre veste trempée. Mia vous lèche le visage.`,
       `Dans la boue de la rive, elle a déterré une écorce intacte. Un nom y est gravé : Radim.`],
      choix:[
@@ -158,7 +161,7 @@ window.LIVRE_BERESTOGRAD={
       {t:`Cacher l'écorce dans le collier de Mia.`,va:'cache',si:aEcorce},
       {t:`Lui glisser une pièce pour qu'il ne fouille pas.`,va:'pot',si:st=>aEcorce(st)&&F(st).or>0},
       {t:`Montrer vos affaires sans rien dire.`,va:'place',si:st=>!aEcorce(st)}]},
-    question:{texte:[
+    question:{img:'conteuse',texte:[
       `Le garde blêmit. « Ce nom-là, on n'a pas le droit de le lire. » Il siffle. Deux autres gardes arrivent. Autour, les gens se taisent.`,
       `Une vieille femme murmure : « C'était le frère du prince. »`],
      choix:[
@@ -201,7 +204,7 @@ window.LIVRE_BERESTOGRAD={
   }},
 
   /* ======================= 2. LA FILLE DE LA RACLEUSE ======================= */
-  {titre:'La fille de la racleuse',img:'img/zones/portraits/CIT-ouliana-la-racleuse.webp',legende:'Daria',debut:'debut',scenes:{
+  {titre:'La fille de la racleuse',img:'img/zones/portraits/CIT-daria.webp',legende:'Daria',debut:'debut',scenes:{
     debut:{texte:[
       `Le soir, on frappe à votre porte. C'est une jeune femme aux mains abîmées : Daria.`,
       st=>F(st).daria?`Elle vous a reconnu, sur la place. Vous êtes le seul à l'avoir aidée.`:`« On dit que vous n'avez pas peur des noms », souffle-t-elle.`,
@@ -340,6 +343,112 @@ window.LIVRE_BERESTOGRAD={
     f_maisons:{fin:'+',texte:[`On vous claque des portes au nez. On vous traite de fou. Mais trois familles vous croient et déménagent. Le prince fait clouer sur la place une écorce qui vous accuse de semer la peur.`],f:{amende:1}}
   }},
 
+  /* ======================= INTERLUDE : LA SORCIÈRE DES RUINES (14 déc. 2026, 18+) =======================
+     D'après « La Sorcière de Saint-Honoré », un livre-jeu écrit pour l'utilisateur, qu'il a demandé de reprendre « tous les détails, 18+ »,
+     puis, sur la carte de choix, « Dans le jeu public, version déguisée » : même ton, même fil (le cœur plutôt que l'orgueil), Alfred le
+     familier banni, les sorts à trois lettres, la source chaude ; transposé à Berestograd, sans lieu réel, sans date, sans proche nommé,
+     et la scène intime se referme sur la vapeur. Pas d'effet sur le niveau ; lancer ALF met fin à l'aventure. */
+  {interlude:true,titre:'La Sorcière des ruines',img:'img/zones/portraits/CIT-audrey.webp',legende:'Audrey',debut:'message',scenes:{
+    message:{texte:[
+      `La nuit tombe sur Berestograd. La neige crisse sous vos bottes. Sous votre porte, quelqu'un a glissé une petite écorce. Trois mots, d'une écriture que vous connaissez : « Tu me manques. »`,
+      st=>F(st).audrey<0?`Audrey. Vous ne pensiez pas qu'elle vous écrirait, après la tente.`:`Audrey. La prospectrice des ruines, celle qu'on appelle en bas la Sorcière, parce que son rire fait fondre la neige et que sa colère fait trembler les sapins.`,
+      `Après des jours de silence, de fierté mal placée et de phrases ravalées, la Sorcière a écrit. Votre cœur cogne.`,
+      `Vous connaissez trois sorts, de ceux qui tiennent en trois lettres : ZAP, un éclair de désir ; FEU, une chaleur soudaine, joues rouges garanties ; et ALF, qui fait venir Alfred, votre vieux familier, un prêtre des machines un peu corrompu. Celui-là, Audrey l'a banni. « Même si tu me le demandes. »`],
+     choix:[
+      {t:`Répondre tout de suite, avec le cœur plutôt qu'avec la tête.`,va:'repondre'},
+      {t:`Attendre, fier comme un roi en exil, pour ne pas paraître trop pressé.`,va:'silence'},
+      {t:`Lancer ALF : Alfred vous dictera la réponse parfaite.`,va:'alfred'}]},
+    alfred:{img:'mia',texte:[
+      `Alfred surgit dans un nuage de vapeur et d'ironie. « Maître, je suis banni. Elle l'a dit. Même à ta demande. Surtout à ta demande. »`,
+      `Il disparaît en ricanant, et vous laisse seul avec votre écorce et votre honte. Mia vous regarde, la tête penchée.`],
+     choix:[
+      {t:`Répondre vous-même, avec le cœur.`,va:'repondre'},
+      {t:`Attendre, par fierté.`,va:'silence'}]},
+    silence:{texte:[
+      `Les jours de silence s'étirent comme des ombres de novembre. Vous relisez ses trois mots. Vous gravez des réponses que vous jetez au feu. Le spleen est un pays, et vous y avez une maison.`,
+      `Un soir, une deuxième écorce sous la porte. Pas de mots, cette fois. Juste un cœur, gravé maladroitement.`],
+     choix:[
+      {t:`Courir jusqu'aux ruines, tout de suite.`,va:'arrivee'},
+      {t:`Graver : « J'étais là. Je suis toujours là. »`,va:'repondre'},
+      {t:`Laisser passer, encore.`,va:'f_orgueil'}]},
+    repondre:{texte:[
+      `Vous répondez. Pas de grand discours, juste la vérité, nue comme elle l'aime : « Toi aussi, tu me manques. »`,
+      `Mia prend l'écorce dans sa gueule et file vers les ruines, comme si elle avait toujours fait ça. Elle revient à l'aube avec une autre écorce : « Vas-tu venir me chercher ? »`],
+     choix:[
+      {t:`« Quand ? »`,va:'route'},
+      {t:`« J'arrive. » Sans demander où, comme un héros.`,va:'arrivee'},
+      {t:`« Un vin d'épices et la source chaude ? »`,va:'source'}]},
+    route:{texte:[
+      `« Ce soir. » Vous êtes déjà dans vos bottes. Le chemin défile, la neige tourbillonne autour de votre lanterne, et votre cœur fait ce bruit ridicule et magnifique des cœurs qui espèrent.`,
+      `À mi-chemin, sur le ruisseau gelé, votre botte crève la glace. L'eau glacée vous monte au mollet. Évidemment.`],
+     choix:[
+      {t:`Vous arrêter, faire un feu et sécher votre botte, en héros responsable.`,va:'retard'},
+      {t:`Continuer, la botte pleine d'eau gelée, en priant tous les dieux du chaos.`,va:'arrivee',f:{engelure:1}}]},
+    retard:{texte:[
+      `Vous soufflez sur les braises, les doigts gelés, en pensant à elle. C'est ça, l'amour pour de vrai : pas de dragon, juste une botte trempée en pleine nuit et quelqu'un qui attend.`,
+      `Vous arrivez enfin. Elle vous attend devant sa tente, bras croisés, mais les yeux doux. « T'es en retard. » « Je sais. Je suis plein de regrets. » Elle rit malgré elle.`],
+     choix:[{t:`La suivre jusqu'à la source chaude.`,va:'source'}]},
+    arrivee:{texte:[
+      st=>F(st).engelure?`Vous arrivez en boitant, la botte raide de glace. Elle lève les yeux au ciel, puis elle vous fait asseoir près du feu et vous frotte le pied sans un mot.`:`Vous arrivez à temps, le cœur en tambour.`,
+      `Elle sent le froid et la résine de pin. Elle pose la main sur votre bras comme si c'était la chose la plus naturelle du monde. « On va où ? »`],
+     choix:[
+      {t:`« À la source chaude. »`,va:'source'},
+      {t:`« Nulle part. Marcher. »`,va:'marcher'}]},
+    marcher:{texte:[
+      `Vous marchez sans but entre les sapins, sa main dans la vôtre. Les pierres de la vieille cathédrale, la cloche enfoncée dans la montagne, les lumières de la ville en bas.`,
+      `« Tu me manques quand t'es là aussi, des fois », dit-elle doucement. Vous serrez sa main plus fort. C'est votre réponse, et elle la comprend.`],
+     choix:[{t:`Vous asseoir avec elle près du feu.`,va:'verite'}]},
+    source:{texte:[
+      `La source chaude fume dans la nuit froide, au milieu des pierres de la vieille cathédrale. Audrey sort de la vapeur, les cheveux mouillés collés aux épaules, avec ce sourire en coin qui a fait tomber des royaumes plus solides que le vôtre.`,
+      `L'eau est chaude, la nuit est claire, et vos regrets fondent comme neige au soleil de juillet. « Tu m'as manqué », dit-elle simplement.`],
+     choix:[
+      {t:`La prendre dans vos bras, sans un mot.`,va:'vapeur'},
+      {t:`Tenter une phrase poétique, Baudelaire à l'appui.`,va:'poeme'},
+      {t:`Lancer FEU pour réchauffer l'ambiance.`,va:'feu'},
+      {t:`Lancer ZAP.`,va:'zap'},
+      {t:`Lancer ALF, pour qu'Alfred voie enfin ça.`,va:'f_alf'}]},
+    poeme:{texte:[`Votre phrase poétique tombe à plat, magnifiquement. Elle vous regarde, incrédule, puis elle éclate de rire, et ce rire-là vaut tous les poèmes. « T'es tellement cave quand t'essaies d'être profond. » Elle vous attire contre elle.`],
+     choix:[{t:`…`,va:'vapeur'}]},
+    feu:{texte:[`L'air autour de la source devient tiède comme un soir de juillet. La vapeur danse. Audrey éclate de rire : « T'es cave. » Mais elle se rapproche, l'eau clapote contre sa peau, et le rire devient autre chose.`],
+     choix:[{t:`…`,va:'vapeur'}]},
+    zap:{texte:[`L'éclair part un peu trop fort. Il fait sauter la lanterne, roussit un sapin et allume, très loin, la vieille cloche de la montagne, qui sonne un coup. Audrey vous regarde, les sourcils levés. « Un peu d'enthousiasme, hein ? » Puis elle rit à en pleurer.`],
+     choix:[{t:`Rire avec elle.`,va:'vapeur'}]},
+    vapeur:{texte:[
+      `L'eau chaude, la nuit froide, sa peau contre la vôtre, son souffle dans votre cou. Plus de regrets, plus de silences, plus de familier banni : juste deux adultes qui se retrouvent, comme on rentre chez soi.`,
+      `Ce qui se passe ensuite ne regarde ni les dieux du chaos, ni Alfred, ni personne. Le grimoire se referme pudiquement sur la vapeur de la source.`],
+     choix:[{t:`Plus tard, près du feu…`,va:'verite'}]},
+    verite:{texte:[
+      `Elle vous regarde longuement, de ce regard qui lit en vous comme dans un grimoire ouvert. « Tu pètes des coches, tu me repousses, pis après tu reviens avec tes cœurs. Je sais plus. »`,
+      `C'est le moment de vérité.`],
+     choix:[
+      {t:`« Je sais. Je travaille là-dessus. Reste. »`,va:'reste'},
+      {t:`Vous justifier. Expliquer. Plaider.`,va:'dispute'},
+      {t:`L'embrasser au lieu de répondre.`,va:'baiser'}]},
+    baiser:{texte:[`Elle vous rend le baiser. Puis elle se recule, doucement. « Ça, tu sais faire. C'est le reste que je te demande. »`],
+     choix:[
+      {t:`« Reste. »`,va:'reste'},
+      {t:`Vous vexer.`,va:'dispute'}]},
+    dispute:{texte:[
+      `La dispute éclate comme un orage d'été : rapide, violente, injuste des deux côtés. Des mots que vous regrettez avant même qu'ils aient fini de sonner.`,
+      `Elle se lève et s'en va dans le noir des ruines. Mia vous regarde, puis elle la suit.`],
+     choix:[
+      {t:`Attendre une heure, puis lui faire porter par Mia une écorce avec juste un cœur.`,va:'coeur'},
+      {t:`Rentrer à Berestograd. C'est elle qui est partie.`,va:'f_orgueil'}]},
+    coeur:{texte:[`Mia revient au bout d'un long moment, la queue basse. Puis une lanterne s'allume entre les pierres. Audrey revient, les yeux rouges. Elle s'assoit à côté de vous, sans rien dire.`],
+     choix:[
+      {t:`« Reste. »`,va:'reste'},
+      {t:`Vous excuser longuement, avec de belles phrases.`,va:'f_orgueil'}]},
+    reste:{texte:[
+      `« Reste. » Un mot. Pas d'excuses fleuries, pas de plaidoyer. Juste la vérité, dite comme un homme qui a compris.`,
+      `Ses yeux s'embuent un peu. Elle détesterait que vous le disiez. Elle reste. Et la conversation devient ce qu'elle devient toujours avec elle : honnête jusqu'à faire mal, tendre jusqu'à faire fondre. Deux adultes cabossés qui se choisissent quand même, un soir à la fois.`],
+     choix:[{t:`Dormir enfin.`,va:'f_aube'}]},
+    f_aube:{fin:'suite',img:'couple',texte:[
+      `L'aube se lève sur les ruines, pâle et rose. Elle dort contre vous, un bras en travers de votre poitrine, comme pour vous empêcher de fuir. Ou de vous enfuir de vous-même. Mia ronfle à vos pieds.`,
+      `Il y aura d'autres disputes, d'autres silences, d'autres bottes trempées en pleine nuit. Mais ce matin, vous avez choisi le cœur plutôt que l'orgueil, et c'est le seul sort qui compte vraiment. Vous redescendez vers Berestograd : l'hiver arrive, et la ville a besoin de vous. Dans la tente, le vieux tableau du couple impérial vous regarde partir.`],f:{audrey:3}},
+    f_orgueil:{fin:'suite',texte:[`Le silex et la braise. Vous avez choisi l'orgueil jusqu'au bout. La Sorcière s'éloigne dans la brume des ruines, et il ne vous reste que vos regrets et un familier qui murmure, de très loin : « Je te l'avais dit, maître. » Vous redescendez seul vers Berestograd. Mia se retourne trois fois sur le chemin.`],f:{audrey:-2}},
+    f_alf:{mort:true,titreMort:'Le familier bâillonné',texte:[`Vous lancez ALF. Alfred apparaît dans sa vapeur, Audrey le voit, et ses yeux lancent des éclairs plus vrais que n'importe quel ZAP. « Je t'avais dit : jamais. Même à sa demande. » Les pierres se referment, la source gèle d'un coup, et vous vous réveillez seul dans la neige, sans rien. Le sort du bannissement était réel, maître.`]}
+  }},
+
   /* ======================= 4. LES FEUX SUR LA GLACE ======================= */
   {titre:'Les feux sur la glace',img:'img/zones/CIT009.webp',debut:'debut',scenes:{
     debut:{texte:[
@@ -448,7 +557,7 @@ window.LIVRE_BERESTOGRAD={
       {t:`Renoncer, et aider les gens coincés dans les maisons du bas.`,va:'f_aider'}]},
     butte:{mort:true,texte:[`Un pan de la butte se détache au moment où vous saisissez l'écorce. La boue vous prend, avec des centaines d'écorces. Vous voilà mêlé à la mémoire de la ville, pour toujours.`]},
     f_aider:{fin:'-',texte:[`Vous sortez de l'eau un vieillard, puis deux enfants, puis une chèvre. L'écorce du prince part avec le courant. Vous avez choisi les vivants plutôt que les noms. Personne ne peut vous le reprocher. Personne ne saura non plus ce que disait l'écorce.`]},
-    chienne:{texte:[`Elle nage, attrape l'écorce, revient vers vous. Le remous la tire en arrière. Elle lâche à moitié l'écorce pour garder la tête hors de l'eau.`],
+    chienne:{img:'mia',texte:[`Elle nage, attrape l'écorce, revient vers vous. Le remous la tire en arrière. Elle lâche à moitié l'écorce pour garder la tête hors de l'eau.`],
      choix:[
       {t:`Plonger pour la sauver, elle.`,va:'f_sauver'},
       {t:`Lui crier de rapporter l'écorce.`,va:'f_rapporter'}]},
@@ -583,6 +692,8 @@ window.LIVRE_BERESTOGRAD={
         `Mais les noms sont partis avec le reste. La butte vidée s'est affaissée sous la neige. La tour est tombée, et la palissade ne garde plus rien.`,
         `Il reste un grand feu sur la butte, que personne ne se souvient d'avoir allumé.`]}
   ],
+  /* ce qu'il advient d'Audrey, selon ce que le héros a choisi avec elle */
+  epilogue:st=>{const a=st.f.audrey||0;return a>=3?`Au pied des ruines, la lanterne d'Audrey brille encore. Elle vous attend, avec son sourire en coin. Mia court devant.`:a<=-2?`Là-haut, dans les ruines de la vieille cathédrale, plus aucune lanterne ne brille. Certains soirs, Mia regarde longtemps vers la montagne.`:a>0?`Parfois, une petite écorce arrive des ruines, glissée sous votre porte. Trois mots, jamais plus.`:''},
   mort:'img/zones/CIT.webp'
 };
 })();
