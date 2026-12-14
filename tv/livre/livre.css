@@ -92,10 +92,7 @@ h1{animation:titreOr 5s ease-in-out infinite}
 .combat .ennemi{margin:0 0 6px;color:#f3d2b8}.combat .ennemi b{color:#ff9a6a}
 .combat .assaut{margin:2px 0;font-size:15px}.combat .vieux{opacity:.55}
 .choix small{opacity:.7;font-size:.85em}
-<<<<<<< HEAD
 /* touche des cinq passes : la ligne des dés apparaît en roulant doucement */
 .de{animation:deRoule .5s ease-out}
 @keyframes deRoule{from{opacity:0;transform:translateX(-14px) rotate(-2deg)}to{opacity:.9;transform:none}}
 @media (prefers-reduced-motion:reduce){.de{animation:none}}
-=======
->>>>>>> origin/main
