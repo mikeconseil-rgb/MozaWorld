@@ -47,13 +47,13 @@ Il faut descendre au cénote et affronter Uo-Tzolk'in, ou l'apprivoiser en lui o
 
 ---
 
-## CIT-001 — Berestograd, la Ville-Écorce
+## CIT-001 — Saint-David-de-Falardeau, la Ville-Écorce
 
 *Citadelle · Décagone · Forêt boréale · Inspiration slave · Oubli (-7) / Mémoire (+7)*
 
 ### Background
 
-Berestograd écrivait tout sur l'écorce de bouleau : dettes, mariages, insultes, prières, comme le faisaient jadis les marchands de Novgorod. Les lettres s'entassaient dans la boue de la citadelle, et la boue, fidèle, les conservait. C'était insupportable pour le kniaz Iaropolk le Lisse, monté sur le trône par un fratricide que tout le monde avait noté quelque part. Il fit racler les écorces, brûler les chroniques et payer des bardes pour chanter une généalogie neuve. Les Sèvelins de la forêt, qui gardent les souvenirs dans leur ambre, refusèrent de vendre les leurs ; il fit abattre leurs bois sacrés. Une génération plus tard, plus personne ne savait qui était le traître, ni même qu'il y en avait eu un. C'est ainsi que naissent les dynasties respectables. Mais les Échos de la citadelle, nés de ce qu'on raconte, attendent encore qu'on prononce les vrais noms.
+Saint-David-de-Falardeau écrivait tout sur l'écorce de bouleau : dettes, mariages, insultes, prières, comme le faisaient jadis les marchands de Novgorod. Les lettres s'entassaient dans la boue de la citadelle, et la boue, fidèle, les conservait. C'était insupportable pour le kniaz Iaropolk le Lisse, monté sur le trône par un fratricide que tout le monde avait noté quelque part. Il fit racler les écorces, brûler les chroniques et payer des bardes pour chanter une généalogie neuve. Les Sèvelins de la forêt, qui gardent les souvenirs dans leur ambre, refusèrent de vendre les leurs ; il fit abattre leurs bois sacrés. Une génération plus tard, plus personne ne savait qui était le traître, ni même qu'il y en avait eu un. C'est ainsi que naissent les dynasties respectables. Mais les Échos de la citadelle, nés de ce qu'on raconte, attendent encore qu'on prononce les vrais noms.
 
 ### Paliers
 

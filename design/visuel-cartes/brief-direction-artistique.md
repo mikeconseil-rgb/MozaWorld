@@ -17,7 +17,7 @@ On garde ce qui marche aujourd'hui : fond en dégradé vertical, halo, lueur (`m
 
 Format : **Lieu** (forme de base) / **−** / **+**. Les accents [−, +] servent au marqueur de pôle et au liseré.
 
-**CIT · Berestograd, la Ville-Écorce** (Glace, slave). Base : 3 tours en troncs de bouleau, rectangles `#ece6d6` rayés de tirets horizontaux `#2b2724`, coiffés de bulbes en oignon `#3d6f8f`, et un rempart de rondins au premier plan. [− `#b9b4e0`, + `#c2412f`]
+**CIT · Saint-David-de-Falardeau, la Ville-Écorce** (Glace, slave). Base : 3 tours en troncs de bouleau, rectangles `#ece6d6` rayés de tirets horizontaux `#2b2724`, coiffés de bulbes en oignon `#3d6f8f`, et un rempart de rondins au premier plan. [− `#b9b4e0`, + `#c2412f`]
 − *Neige de l'oubli* : une grande congère lisse en courbe cache le pied des tours. Le ciel est blanc lilas `#dcd8ee`, avec 12 gros flocons ronds. Le haut des tours s'efface par paliers d'opacité (1, .7, .4). Grandeur : le silence et la page blanche.
 + *Rempart de mémoire* : la neige a fondu. Les écorces sont gravées de petits glyphes rouges `#c2412f` (chevrons et croix), le ciel est indigo `#1f2b52`, et une seule lanterne rouge brique est allumée. Grandeur : la densité du récit.
 

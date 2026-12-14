@@ -14,7 +14,7 @@ Conventions de points reprises de `conteur_A.md` (« tous » ×2,2 ; hésite tou
 
 ---
 
-## 1. Berestograd, la Ville-Écorce (CIT) — Glace
+## 1. Saint-David-de-Falardeau, la Ville-Écorce (CIT) — Glace
 
 **Oubli (−)** : la boue reçoit les écorces → Ouliana racle → la généalogie neuve → les Sèvelins saignés → les icônes repeintes → la neige de l'oubli → le Visage raboté. Fil mécanique : brise-garde, hésitation et défausse (le héros oublie aussi).
 **Mémoire (+)** : une lettre ramassée → l'écorce cousue au mur → le témoin venu de loin → l'ambre rouvert → la vieille conteuse → les témoins aux créneaux → le Tribunal. Fil mécanique : récupération, riposte, marque et pioche.
@@ -364,8 +364,8 @@ Trois Gerbes tirées du revers : l'anneau usé, la proclamation clouée, puis l'
 
 | Tuile · pôle | P1 | P2 | P3 | P4 | P5 | P6 | P7 (pose → réveille) |
 |---|---|---|---|---|---|---|---|
-| Berestograd − Oubli | Écorces à la boue (1) | Le Tesson d'Ouliana (0) | Généalogie neuve (1) | Le Vernis des Sèvelins (2) | Icône repeinte (1) | Neige de l'oubli (1) | Le Visage raboté (Abîme → Givre) |
-| Berestograd + Mémoire | Lettre ramassée (0) | Écorce cousue au mur (1) | Le Témoin venu de loin (1) | L'Ambre rouvert (1) | La Vieille Conteuse (2) | Témoins aux créneaux (1) | Le Tribunal des Bouleaux (Sceau → Sang) |
+| Saint-David-de-Falardeau − Oubli | Écorces à la boue (1) | Le Tesson d'Ouliana (0) | Généalogie neuve (1) | Le Vernis des Sèvelins (2) | Icône repeinte (1) | Neige de l'oubli (1) | Le Visage raboté (Abîme → Givre) |
+| Saint-David-de-Falardeau + Mémoire | Lettre ramassée (0) | Écorce cousue au mur (1) | Le Témoin venu de loin (1) | L'Ambre rouvert (1) | La Vieille Conteuse (2) | Témoins aux créneaux (1) | Le Tribunal des Bouleaux (Sceau → Sang) |
 | Kobor − Mensonge | Promesse au trésor (1) | Suie de lampe (1) | Peau teinte (2) | Les Années manquantes (1) | Trappeurs en peaux (2) | Quatre cents, toutes noires (2) | Le Coffre scellé (Givre → Racine) |
 | Kobor + Vérité | Le Doute de l'inspecteur (1) | Le Pouce mouillé (1) | La Teinture qui coule (1) | Les Chiens recomptés (2) | Le Coffre ouvert (2) | Le Registre de l'An 23 (2) | Le Compte juste (Sang → Abîme) |
 | Cezo − Corruption | Fève creusée (0) | Plomb dans la fève (1) | Fève lestée (1) | Le Paravent goudronné (1) | Le Banc vendu aux sauniers (2) | Premier incendie (2) | La Lande brûlée trois fois (Braise → Sceau) |
@@ -373,5 +373,5 @@ Trois Gerbes tirées du revers : l'anneau usé, la proclamation clouée, puis l'
 | Teoco (Gerbes) | La Marche retournée | La Meule en cuvette | Éclat du mur tourné | | | | |
 | Gramir (Gerbes) | L'Anneau usé | La Proclamation clouée | Orge du tribut | | | | |
 
-(coût entre parenthèses). Prix : paliers 1-6, 4 cartes sur 6 dans chacun des six pôles. Les secrets de Berestograd restent ceux de `conteur_A.md`.
+(coût entre parenthèses). Prix : paliers 1-6, 4 cartes sur 6 dans chacun des six pôles. Les secrets de Saint-David-de-Falardeau restent ceux de `conteur_A.md`.
 

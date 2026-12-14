@@ -27,7 +27,7 @@ const MOTIF_BIO={'Désert de sable':1,'Récif':1,'Oasis':6,'Forêt boréale':2,'
   'Steppe':3,'Lande':3,'Delta fluvial':3,'Cité en ruines':4,'Canyon':5,'Falaise côtière':5,
   'Volcan':9,'Mangrove':3,'Jungle':3,'Archipel':1,'Haute montagne':0,'Glacier':10,'Forêt de champignons géants':3,'Marais':3,
   'Désert de sel':7,'Iles flottantes':3,'Savane':3,'Toundra':8};
-/* les cinq zones d'origine : Berestograd (forêt boréale, givre), Puits des Neuf Édits (volcan, roche), Lucioles (mangrove, touffes) ;
+/* les cinq zones d'origine : Saint-David-de-Falardeau (forêt boréale, givre), Puits des Neuf Édits (volcan, roche), Lucioles (mangrove, touffes) ;
    Givrecloche et Chinampas ont leur propre style de rendu */
 const MOTIF_ORIG={CIT:2,DON:0,ANT:3,MAR:2,RES:3};
 const MANA=['Feu','Glace','Eau','Sève','Pierre','Vent'],MANA_ORIG={CIT:5,DON:0,ANT:2,MAR:1,RES:3};

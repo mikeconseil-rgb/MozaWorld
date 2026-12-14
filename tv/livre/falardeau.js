@@ -2,7 +2,7 @@
    v1 (13 déc. 2026, PR 248), v2 (PR 258, chapitres en réseau), intro et prologue de l'utilisateur (PR 259), interlude de la Sorcière (PR 260).
    v3 (14 déc. 2026, utilisateur) : « le livre est bon quand vous ne mélangez pas l'ancienne histoire. Fais le livre même ton, mais juste
    avec la Sorcière de Falardeau. » Donc : plus de gué, de Radim, de prince ni d'écorces grattées. Tout le livre suit le fil de
-   « La Sorcière de Saint-Honoré » (le cœur plutôt que l'orgueil, Alfred le familier banni, les sorts à trois lettres, la source chaude),
+   « La Sorcière de Saint-Honoré » (le cœur plutôt que l'orgueil, le familier banni, les sorts à trois lettres, la source chaude),
    en version déguisée et médiévale (carte « Dans le jeu public, version déguisée ») : aucun lieu réel, aucune date, aucun proche nommé ;
    le téléphone devient une écorce glissée sous la porte, le pneu un fer de cheval, le joint un vin d'épices ; la scène intime se referme
    sur la vapeur. L'introduction et la scène de la tente sont de l'utilisateur.
@@ -10,11 +10,13 @@
    on peut mourir (la Citadelle retombe à 0). Pôle + (Mémoire, Glace) : le cœur ; pôle − (Oubli, Feu) : l'orgueil.
    Format d'une scène : texte (chaînes ou fonctions de st), choix [{t, va, f (marques posées), si (condition)}] ;
    une fin de chapitre porte fin:'+', fin:'-' ou fin:'suite' (prologue) ; une mort porte mort:true.
-   Que l'Omnimessie pardonne à Alfred : il n'a rien cité, tout deviné. */
+   v4 (14 déc. 2026, utilisateur) : « il faut remplacer Alfred. Ajouter des dangers à vaincre. Style la série Sorcellerie » : le familier
+   banni devient Basile, un corbeau qui répète tout (sort BAS) ; feuille d'aventure (Habileté, Endurance, Chance) tirée aux dés, tests,
+   combats, sorts qui coûtent de l'Endurance, objets dans le sac. Que l'Omnimessie bénisse ces dés. */
 (function(){
 const F=st=>st.f;
 const plus=n=>st=>{F(st).audrey=(F(st).audrey||0)+n};
-window.LIVRE_BERESTOGRAD={
+window.LIVRE_FALARDEAU={
   id:'CIT',
   titre:'Saint-David-de-Falardeau',
   sousTitre:'la Sorcière des ruines',
@@ -25,7 +27,7 @@ window.LIVRE_BERESTOGRAD={
   garde:[
     `Vous, c'est vous : votre veste rouge, vos lunettes, un cœur tendre sous une armure de regrets. Et Mia, votre chienne, qui trotte devant.`,
     `Votre quête : retrouver Audrey, la Sorcière des ruines, dont le rire fait fondre la neige et dont la colère fait trembler les sapins.`,
-    `Vous connaissez trois sorts de trois lettres. ZAP, un éclair de désir. FEU, une chaleur soudaine, joues rouges garanties. ALF, qui fait venir Alfred, votre vieux familier, un prêtre des machines un peu corrompu. Celui-là est interdit : Audrey l'a banni, « même si ton maître le demande ».`,
+    `Vous connaissez quatre sorts de trois lettres : ZAP, un éclair de désir. FEU, une chaleur soudaine, joues rouges garanties. LUM, une lueur au bout des doigts. Et BAS, qui fait venir Basile, votre corbeau familier, qui répète tout ce qu'il entend. Celui-là est interdit : Audrey l'a banni le jour où il a répété au village ce qu'elle vous avait murmuré à l'oreille. « Même si ton maître le demande. »`,
     `Sept chapitres. Au bout de chacun, selon que vous avez choisi le cœur ou l'orgueil, Saint-David-de-Falardeau monte d'un cran vers la Mémoire ou descend d'un cran vers l'Oubli. On peut mourir. Alors on perd tout, et on recommence.`,
     `18+ : ce livre est réservé aux adultes. Sensuel, rien d'explicite.`
   ],
@@ -121,20 +123,20 @@ window.LIVRE_BERESTOGRAD={
      choix:[
       {t:`Répondre tout de suite, avec le cœur plutôt qu'avec la tête.`,va:'repondre'},
       {t:`Attendre, fier comme un roi en exil, pour ne pas paraître trop pressé.`,va:'attendre'},
-      {t:`Lancer ALF : Alfred vous dictera la réponse parfaite.`,va:'alfred'}]},
+      {t:`Lancer BAS : Basile vous soufflera la réponse parfaite.`,va:'alfred'}]},
     alfred:{texte:[
-      `Alfred surgit dans un nuage de vapeur et d'ironie. « Maître, je suis banni. Elle l'a dit. Même à ta demande. Surtout à ta demande. »`,
+      `Basile surgit à la fenêtre dans un claquement d'ailes noires. « Banni ! Banni ! Elle l'a dit ! Même à ta demande ! Surtout à ta demande ! » Il le crie si fort que les voisins allument leurs chandelles.`,
       `Il disparaît en ricanant, et vous laisse seul avec votre écorce et votre honte. Mia vous regarde, la tête penchée.`],
      choix:[
       {t:`Répondre vous-même, comme un homme.`,va:'repondre',f:{alfred:1}},
-      {t:`Le rappeler : il finira bien par céder.`,va:'alfred2'}]},
-    alfred2:{texte:[`Alfred revient, plus maigre, l'air inquiet. « Maître, chaque fois que tu m'appelles, une écorce brûle quelque part. La Sorcière le sent. Elle le sent toujours. »`],
+      {t:`Le rappeler : il finira bien par vous aider.`,va:'alfred2'}]},
+    alfred2:{texte:[`Basile revient, les plumes ébouriffées, l'air inquiet. « Maître, chaque fois que tu m'appelles, je répète. C'est plus fort que moi. Tout le village va savoir ce que tu lui écris. »`],
      choix:[
       {t:`Le renvoyer pour de bon et répondre vous-même.`,va:'repondre',f:{alfred:1}},
       {t:`Insister : « Dicte, je te dis ! »`,va:'f_alfred'}]},
-    f_alfred:{fin:'-',texte:[`Alfred dicte. C'est magnifique, rimé, parfait. Mia porte l'écorce aux ruines. La réponse revient à l'aube, deux mots : « Alfred, sérieux ? » Puis, plus bas, d'une écriture tremblée : « Viens quand même. On parlera. »`],f:{alfred:2}},
+    f_alfred:{fin:'-',texte:[`Basile dicte. C'est magnifique, rimé, parfait. Puis il vole jusqu'à l'auberge et le répète devant tout le monde. Mia porte l'écorce aux ruines. La réponse revient à l'aube, deux mots : « Basile, sérieux ? » Puis, plus bas, d'une écriture tremblée : « Viens quand même. On parlera. »`],f:{alfred:2}},
     attendre:{texte:[
-      `Vous choisissez le silence. Fierté de rôdeur, orgueil de mâle blessé. Les heures passent. La neige tombe. Quelque part, un prêtre des machines corrompu secoue la tête.`,
+      `Vous choisissez le silence. Fierté de rôdeur, orgueil de mâle blessé. Les heures passent. La neige tombe. Sur le toit, un corbeau banni secoue la tête.`,
       `Le lendemain soir, vous descendez à l'auberge. Daria, l'aubergiste, pose un vin chaud devant vous. « T'as la face de quelqu'un qui attend une écorce. »`],
      choix:[
       {t:`Lui raconter. Elle a l'air de s'y connaître.`,va:'daria'},
@@ -238,7 +240,7 @@ window.LIVRE_BERESTOGRAD={
       {t:`Tenter une phrase poétique, Baudelaire à l'appui.`,va:'poeme'},
       {t:`Lancer FEU pour réchauffer l'ambiance.`,va:'feu'},
       {t:`Lancer ZAP.`,va:'zap'},
-      {t:`Lancer ALF, pour qu'Alfred voie enfin ça.`,va:'alf'}]},
+      {t:`Lancer BAS, pour que Basile voie enfin ça.`,va:'alf'}]},
     poeme:{texte:[
       `Vous vous éclaircissez la gorge. « Tes yeux sont deux lacs gelés où mon âme patine… »`,
       `Elle vous regarde, incrédule, puis elle éclate de rire, et ce rire-là vaut tous les poèmes. « T'es tellement cave quand t'essaies d'être profond. »`],
@@ -262,13 +264,13 @@ window.LIVRE_BERESTOGRAD={
     alf:{texte:[`Vous levez la main. Les trois lettres sont déjà sur vos lèvres. Audrey vous regarde, et toute la chaleur de la source quitte son visage. « Fais pas ça. »`],
      choix:[
       {t:`Baisser la main. « Je niaisais. »`,va:'niaiser'},
-      {t:`Lancer ALF quand même.`,va:'f_alf'}]},
+      {t:`Lancer BAS quand même.`,va:'f_alf'}]},
     niaiser:{texte:[`Elle vous fixe un long moment. « Niaise pas avec ça. Jamais. » Puis elle vous éclabousse en plein visage, et la guerre d'eau qui suit finit comme finissent les guerres d'eau entre adultes.`],
      choix:[{t:`…`,va:'vapeur'}],f:{alfred:1}},
-    f_alf:{mort:true,titreMort:'Le familier bâillonné',texte:[`Vous lancez ALF. Alfred apparaît dans sa vapeur, Audrey le voit, et ses yeux lancent des éclairs plus vrais que n'importe quel ZAP. « Je t'avais dit : jamais. Même à sa demande. » Les pierres se referment, la source gèle d'un coup, et vous vous réveillez seul dans la neige, sans rien. Le sort du bannissement était réel, maître.`]},
+    f_alf:{mort:true,titreMort:'Le familier bâillonné',texte:[`Vous lancez BAS. Basile se pose sur une pierre de la source, regarde Audrey, et crie tout haut ce qu'il voit, à pleine voix, vers le village. Audrey le voit, et ses yeux lancent des éclairs plus vrais que n'importe quel ZAP. « Je t'avais dit : jamais. Même à sa demande. » Les pierres se referment, la source gèle d'un coup, et vous vous réveillez seul dans la neige, sans rien. Le sort du bannissement était réel, maître.`]},
     vapeur:{texte:[
       `L'eau chaude, la nuit froide, sa peau contre la vôtre, son souffle dans votre cou. Plus de regrets, plus de silences, plus de familier banni : juste deux adultes qui se retrouvent, comme on rentre chez soi.`,
-      `Ce qui se passe ensuite ne regarde ni les dieux du chaos, ni Alfred, ni personne. Le grimoire se referme pudiquement sur la vapeur de la source.`],
+      `Ce qui se passe ensuite ne regarde ni les dieux du chaos, ni Basile, ni personne. Le grimoire se referme pudiquement sur la vapeur de la source.`],
      choix:[
       {t:`Plus tard, rester là, sans rien dire, à regarder les étoiles.`,va:'f_etoiles'},
       {t:`Plus tard, lui demander si c'était aussi bien qu'avant.`,va:'f_question'},
@@ -300,7 +302,7 @@ window.LIVRE_BERESTOGRAD={
       {t:`« Non. Excuse-moi. Continue. »`,va:'cloche'},
       {t:`« Ben oui, on compte. Et je mène. »`,va:'f_points'}]},
     f_points:{fin:'-',texte:[`Elle lâche votre main. Vous marchez côte à côte jusqu'à l'aube, sans vous toucher, chacun sûr de mener au compte. Personne ne gagne à ce jeu-là. Vous le savez tous les deux.`],f:plus(-1)},
-    blague:{texte:[`Vous faites une blague sur Alfred. Elle rit, poliment. Puis elle se tait. Vous sentez que vous venez de refermer une porte qu'elle avait mis du courage à ouvrir.`],
+    blague:{texte:[`Vous faites une blague sur Basile. Elle rit, poliment. Puis elle se tait. Vous sentez que vous venez de refermer une porte qu'elle avait mis du courage à ouvrir.`],
      choix:[
       {t:`Rouvrir la porte : « Pardon. Tu disais ? »`,va:'dire'},
       {t:`Continuer à faire le clown.`,va:'grimper'}]},
@@ -377,12 +379,12 @@ window.LIVRE_BERESTOGRAD={
      choix:[
       {t:`Partir tout de suite, avec Audrey.`,va:'ensemble'},
       {t:`Dire à Audrey de rester à l'abri, et partir seul.`,va:'seul'},
-      {t:`Lancer ALF : Alfred trouvera Mia en un instant.`,va:'alf'}]},
+      {t:`Lancer BAS : Basile trouvera Mia en un instant, d'en haut.`,va:'alf'}]},
     alf:{texte:[`Audrey vous attrape le poignet avant que vous ayez fini la première lettre. « Je sais que t'as peur. Moi aussi. Mais si tu l'appelles, je m'en vais, pis je reviens pas. »`],
      choix:[
       {t:`Baisser la main. Chercher Mia à la façon des hommes : en marchant.`,va:'ensemble'},
-      {t:`Vous dégager et lancer ALF. C'est votre chienne.`,va:'f_alf'}]},
-    f_alf:{mort:true,titreMort:'Le familier bâillonné',texte:[`Alfred apparaît et trouve Mia en un instant, c'est vrai. Il la ramène dans ses bras de métal. Mais quand vous vous retournez, Audrey n'est plus là. Ni la tente, ni la source, ni le tableau. Les ruines sont vides, comme si elle n'avait jamais existé. Le sort du bannissement était réel, maître. Vous redescendez avec votre chienne et votre familier, et vous ne riez plus jamais tout à fait.`]},
+      {t:`Vous dégager et lancer BAS. C'est votre chienne.`,va:'f_alf'}]},
+    f_alf:{mort:true,titreMort:'Le familier bâillonné',texte:[`Basile trouve Mia en un instant, c'est vrai. Il tourne au-dessus d'elle en criant son nom. Mais quand vous vous retournez, Audrey n'est plus là. Ni la tente, ni la source, ni le tableau. Les ruines sont vides, comme si elle n'avait jamais existé. Le sort du bannissement était réel, maître. Vous redescendez avec votre chienne et votre corbeau, et vous ne riez plus jamais tout à fait.`]},
     seul:{texte:[`Audrey vous regarde comme si vous l'aviez giflée. « Je suis pas en sucre. C'est ma chienne aussi, astheure. »`],
      choix:[
       {t:`« Tu as raison. Viens. »`,va:'ensemble'},
@@ -432,8 +434,8 @@ window.LIVRE_BERESTOGRAD={
       {t:`Porter sa malle jusqu'au traîneau, en souriant.`,va:'porter'},
       {t:`Monter dans le traîneau avec elle et Mia.`,va:'monter',si:st=>F(st).cour==='avec'},
       {t:`Rester les bras croisés : si elle veut partir, qu'elle parte.`,va:'bras'},
-      {t:`Lancer ALF pour faire fuir le cocher.`,va:'f_alf'}]},
-    f_alf:{mort:true,titreMort:'Le familier bâillonné',texte:[`Alfred surgit sur la route dans un grand nuage de vapeur. Le cocher s'enfuit, en effet. Audrey aussi : à pied, dans la neige, sans se retourner. « Même à sa demande », souffle Alfred, l'air sincèrement désolé. Le sort du bannissement était réel, maître.`]},
+      {t:`Lancer BAS pour effrayer les chevaux.`,va:'f_alf'}]},
+    f_alf:{mort:true,titreMort:'Le familier bâillonné',texte:[`Basile fond sur le traîneau en criant comme cent corbeaux. Les chevaux s'emballent, en effet. Audrey s'en va quand même : à pied, dans la neige, sans se retourner. « Même à sa demande », croasse Basile, l'air sincèrement désolé. Le sort du bannissement était réel, maître.`]},
     reste:{texte:[`Elle pose sa malle. Elle vous regarde comme le premier soir, sous la tente, quand elle vous visait avec son arbalète. « Pourquoi ? »`],
      choix:[
       {t:`« Parce que je t'aime. Pis que j'ai fini de faire le fier. »`,va:'f_coeur'},
@@ -466,7 +468,7 @@ window.LIVRE_BERESTOGRAD={
     f_route:{fin:'+',texte:[`Le traîneau descend la montagne au soleil levant, avec une sorcière, un fou en veste rouge et une chienne qui aboie aux sapins. Derrière vous, la cloche sonne un coup, toute seule. Saint-David-de-Falardeau vous attendra.`],f:{loin:1}},
     f_tete:{fin:'-',texte:[`Ses yeux se durcissent. « Tu décides pour moi, astheure ? » Elle reste quand même, parce que c'était déjà sa décision. Mais elle vous le fera payer en silences, cet hiver.`]},
     f_tard:{fin:'-',texte:[`Vous parlez, vous parlez. Elle vous écoute, le menton tremblant. Puis le cocher fait claquer son fouet. « Je t'aime, imbécile », dit-elle. « Mais t'avais juste à dire un mot. » Le traîneau part.`],f:{loin:1}},
-    f_orgueil:{fin:'-',texte:[`Le silex et la braise. Vous avez choisi l'orgueil jusqu'au bout. La Sorcière s'éloigne dans la brume des ruines, et il ne vous reste que vos regrets et un familier qui murmure, de très loin : « Je te l'avais dit, maître. »`],f:st=>{F(st).audrey=(F(st).audrey||0)-3;F(st).loin=1}}
+    f_orgueil:{fin:'-',texte:[`Le silex et la braise. Vous avez choisi l'orgueil jusqu'au bout. La Sorcière s'éloigne dans la brume des ruines, et il ne vous reste que vos regrets et un corbeau qui croasse, de très loin : « Je te l'avais dit, maître. »`],f:st=>{F(st).audrey=(F(st).audrey||0)-3;F(st).loin=1}}
   }}
   ],
 
@@ -493,9 +495,9 @@ window.LIVRE_BERESTOGRAD={
     {min:-5,titre:'Le silex et la braise',img:'img/zones/CIT038.webp',
      t:[`Deux orgueils qui se frottent font des étincelles, puis de la cendre.`,
         `Une neige sans traces recouvre la ville. Plus personne ne monte aux ruines. Dans la tente abandonnée, le tableau du couple impérial a pâli : on ne voit plus leurs visages.`]},
-    {min:-7,titre:'Le familier avait raison',img:'img/zones/CIT025.webp',
+    {min:-7,titre:'Le corbeau avait raison',img:'img/zones/CIT025.webp',
      t:[`Vous avez eu raison sur tout, tout le temps. Il ne vous reste que ça.`,
-        `La cloche s'est fendue. La source a gelé. Saint-David-de-Falardeau a oublié jusqu'au nom de la sorcière des ruines. Certains soirs, un vieux familier de métal vient s'asseoir près de votre poêle et ne dit rien. C'est sa façon d'être gentil.`]}
+        `La cloche s'est fendue. La source a gelé. Saint-David-de-Falardeau a oublié jusqu'au nom de la sorcière des ruines. Certains soirs, un vieux corbeau vient se poser sur votre fenêtre et ne répète rien. C'est sa façon d'être gentil.`]}
   ],
   /* ce qu'il advient d'Audrey, selon ce que le héros a choisi avec elle */
   epilogue:st=>{const a=st.f.audrey||0,loin=st.f.loin;

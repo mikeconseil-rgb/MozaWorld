@@ -1,4 +1,4 @@
-/* Test du siège final : une partie démarre, Berestograd est Citadelle épique, la Pierre propose le siège à ±7,
+/* Test du siège final : une partie démarre, Saint-David-de-Falardeau est Citadelle épique, la Pierre propose le siège à ±7,
    un siège échoue (la Citadelle recule d'un palier, repos), puis un siège est gagné (une vague tenue, une brisée par le héros
    au combat, une tenue) : écran de victoire, palmarès, nouveau monde ; sans erreur JavaScript.
    Usage : node tv/tools/test-siege.js   (depuis la racine du dépôt, après « sh tv/build.sh » ; Playwright et Chromium installés) */
@@ -21,8 +21,8 @@ const ok=(nom,cond,detail)=>{etapes.push((cond?'OK    ':'ÉCHEC ')+nom+(detail?'
     await p.evaluate(()=>{try{localStorage.removeItem('mz-palmares-1')}catch(_){}window.MZ.start()});await p.waitForTimeout(1500);
     /* 1. Citadelles épiques */
     const ep=await p.evaluate(()=>MZ.citadellesEpiques());
-    ok('cinq Citadelles épiques tirées sur la carte, Berestograd jamais (22 nov.)',ep.length===5&&ep.indexOf('CIT')<0&&new Set(ep).size===5,JSON.stringify(ep));
-    /* la suite du test joue le siège à Berestograd, chargée : on l'impose comme épique pour le test seulement */
+    ok('cinq Citadelles épiques tirées sur la carte, Saint-David-de-Falardeau jamais (22 nov.)',ep.length===5&&ep.indexOf('CIT')<0&&new Set(ep).size===5,JSON.stringify(ep));
+    /* la suite du test joue le siège à Saint-David-de-Falardeau, chargée : on l'impose comme épique pour le test seulement */
     await p.evaluate(()=>MZ.epiquesForcer(['CIT']));
     const fiche=await p.evaluate(()=>{MZ.tp('CIT');hudKey='';hud();return document.getElementById('h-mai').textContent});
     ok('fiche : « Citadelle épique »',/Citadelle épique/.test(fiche),fiche);

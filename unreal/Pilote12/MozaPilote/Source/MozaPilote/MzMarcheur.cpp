@@ -17,7 +17,7 @@ AMzMarcheur::AMzMarcheur()
 void AMzMarcheur::BeginPlay()
 {
 	Super::BeginPlay();
-	SetActorLocation(FVector(0, 9000, 3000)); // pres du centre de Berestograd
+	SetActorLocation(FVector(0, 9000, 3000)); // pres du centre de Saint-David-de-Falardeau
 	if (APlayerController* PC = Cast<APlayerController>(GetController())) { PC->SetInputMode(FInputModeGameOnly()); PC->bShowMouseCursor = false; }
 }
 
