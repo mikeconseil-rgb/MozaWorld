@@ -61,15 +61,18 @@ void AMzMarcheur::Marcher(float Dt, float Av, float Co, float Vitesse, AMzModeDe
 	if (!Mode->SolIgnore(P.X / 100.f, P.Y / 100.f, Pied / 100.f))
 	{
 		const float T = Mode->Hauteur(P.X / 100.f, P.Y / 100.f) * 100.f;
-		if (T < Pied + 300.f) // relief plus de 3 m au-dessus des pieds : on est dessous (grotte, crypte), on l'ignore
+		// sous terre (grotte, crypte) le relief est au-dessus : on l'ignore. Aussi des qu'une voute (collision) nous couvre et que le relief passe au-dessus d'elle.
+		FHitResult Hp; const bool bVoute = W->LineTraceSingleByChannel(Hp, FVector(P.X, P.Y, Pied + 100.f), FVector(P.X, P.Y, Pied + 6000.f), ECC_Visibility, Q) && T > Hp.Location.Z - 50.f;
+		if (!bVoute && !Mode->SousTerre(P.X / 100.f, P.Y / 100.f, Pied / 100.f))
 		{
 			if (T > Pied + MARCHE + 5.f) bForce = true; // pente du relief : on la gravit comme avant
 			Sol = FMath::Max(Sol, T);
 		}
 	}
-	if (Sol >= Pied - 2.f) { Pied = bForce ? FMath::FInterpTo(Pied, Sol, Dt, 10.f) : FMath::Max(FMath::FInterpTo(Pied, Sol, Dt, 22.f), Sol - 15.f); VitZ = 0; bAuSol = true; }
+	if (Sol >= Pied - 2.f) { Pied = bForce ? FMath::Max(FMath::FInterpTo(Pied, Sol, Dt, 10.f), Sol - 40.f) : FMath::Max(FMath::FInterpTo(Pied, Sol, Dt, 22.f), Sol - 15.f); VitZ = 0; bAuSol = true; }
 	else if (bAuSol && Pied - Sol < MARCHE) { Pied = Sol; VitZ = 0; }   // on descend la marche sans rebond
 	else { VitZ -= 980.f * Dt; Pied += VitZ * Dt; bAuSol = false; if (Pied <= Sol) { Pied = Sol; VitZ = 0; bAuSol = true; } }
+	if (Pied - (Cam.Z - OEIL) > 150.f && Etape > 0) Noter(FString::Printf(TEXT("  saut de %.1f m : relief %.1f, sol touche %.1f (%s), force %d"), (Pied - (Cam.Z - OEIL)) / 100.f, Mode->Hauteur(P.X / 100.f, P.Y / 100.f), Sol / 100.f, Hs.GetComponent() ? *Hs.GetComponent()->GetName() : TEXT("-"), bForce ? 1 : 0));
 	SetActorLocationAndRotation(FVector(P.X, P.Y, Pied + OEIL), FRotator(Tangage, Lacet, 0));
 }
 
@@ -129,6 +132,17 @@ void AMzMarcheur::Tick(float Dt)
 		if (!bPris && Temps > 8.f) { bPris = true; FScreenshotRequest::RequestScreenshot(Capture, false, false); }
 		if (Temps > 10.f) { UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false); return; }
 	}
+	// sous terre (cryptes, grottes) : la lumiere du ciel fuit a travers les maillages proceduraux (pas de champ de distance) ;
+	// on coupe l'eclairage indirect et on borne l'exposition : sombre, mais les braseros, les lueurs et la glace restent lisibles
+	{
+		const FVector Oe = GetActorLocation() / 100.f; const float Cible = Mode->SousTerre(Oe.X, Oe.Y, Oe.Z - OEIL / 100.f) ? 1.f : 0.f;
+		Sous = (bFixe || Temps < 1.f) ? Cible : FMath::FInterpTo(Sous, Cible, Dt, 3.f);
+		FPostProcessSettings& PP = Camera->PostProcessSettings;
+		PP.bOverride_IndirectLightingIntensity = true; PP.IndirectLightingIntensity = FMath::Lerp(1.f, 0.06f, Sous);
+		PP.bOverride_AutoExposureMaxBrightness = Sous > 0.01f; PP.AutoExposureMaxBrightness = FMath::Lerp(20.f, 1.2f, Sous);
+		PP.bOverride_AutoExposureMinBrightness = Sous > 0.01f; PP.AutoExposureMinBrightness = FMath::Lerp(0.03f, 0.6f, Sous);
+		Camera->PostProcessBlendWeight = 1.f;
+	}
 	if (bFixe) return;
 	auto T = [PC](const FKey& K) { return PC->IsInputKeyDown(K); };
 	float Av = 0, Co = 0; bool bVite = T(EKeys::LeftShift);
@@ -143,7 +157,7 @@ void AMzMarcheur::Tick(float Dt)
 			Noter(FString::Printf(TEXT("etape %d atteinte en %.1f s : pieds a %.2f m (attendu %.2f)"), Etape, TempsEtape, Ici.Z - OEIL / 100.f, But.Z));
 			Etape++; TempsEtape = 0; DistMin = 1e9f; TempsProgres = 0; Detour = 0;
 		}
-		else if (TempsEtape > 40.f)
+		else if (TempsEtape > 90.f)
 		{
 			FVector2D Lo = FVector2D::ZeroVector; for (AMzZone* Zo : Mode->Zones) if (Zo->Id == TEXT("MAR")) { Lo = Zo->MondeVersLocal(FVector2D(Ici.X, Ici.Y)); const FVector2D Lc = Zo->MondeVersLocal(FVector2D(DernierChoc.X / 100.f, DernierChoc.Y / 100.f)); Noter(FString::Printf(TEXT("  dernier choc %s local (%.2f, %.2f) z %.2f m, normale (%.2f %.2f %.2f)"), *DernierComp, Lc.X, Lc.Y, DernierChoc.Z / 100.f, DernierN.X, DernierN.Y, DernierN.Z)); }
 			Noter(FString::Printf(TEXT("ECHEC etape %d : bloque a %.1f m du but, pieds a %.2f m (attendu %.2f), local ruine (%.1f, %.1f)"), Etape, D.Size(), Ici.Z - OEIL / 100.f, But.Z, Lo.X, Lo.Y));

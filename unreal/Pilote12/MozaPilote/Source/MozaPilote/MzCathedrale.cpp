@@ -436,7 +436,7 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 		{
 			const float xp = -30.25f + 5.5f * i + 2.75f; if (!((xp < 3 || xp > 27) && xp < 37)) continue;
 			const bool bRampe = s > 0 && xp > -9.f && xp < 3.f; // la ou la tribune s'est effondree en eboulis
-			if (s < 0 && FMath::Abs(xp + 16.5f) < 0.1f) { B.Gravats(FVector(xp, -19.5f, 0.f), 2.5f, 14, 0.3f, 1.2f, Rs); continue; } // l'arc-boutant de la breche est tombe avec le mur
+			if (s < 0 && FMath::Abs(xp + 16.5f) < 0.1f) { B.Gravats(FVector(xp - 6.f, -20.5f, 0.f), 1.8f, 12, 0.3f, 1.2f, Rs); continue; } // l'arc-boutant de la breche est tombe avec le mur
 			const int32 Etat = (s < 0 && (i % 2 == 1 || Brise(xp, 9.f) > 0.7f)) || bRampe ? 1 : 0;
 			B.Travee(FVector(xp, 0, 0), FVector(0, s, 0), Etat, !bRampe);
 		}
@@ -475,7 +475,7 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 	B.Poutre(FVector(19.f, 4.f, 0.4f), FVector(22.f, -2.f, 0.9f), 0.5f, 0.6f);
 	B.Gravats(FVector(-12.f, 2.6f, 0.f), 2.2f, 22, 0.1f, 0.28f, Rs); B.Gravats(FVector(30.f, -3.f, 0.f), 3.f, 18, 0.1f, 0.28f, Rs);
 	B.Gravats(FVector(-16.5f, -14.f, 0.f), 3.5f, 26, 0.08f, 0.26f, Rs); B.Gravats(FVector(-16.5f, -20.f, 0.f), 3.5f, 18, 0.08f, 0.26f, Rs); // la breche : gros blocs sur les cotes, passage libre au milieu
-	for (int32 c = -1; c <= 1; c += 2) { B.Gravats(FVector(-16.5f + c * 4.6f, -14.5f, 0.f), 1.6f, 6, 0.6f, 1.3f, Rs); B.Gravats(FVector(-16.5f + c * 5.f, -20.f, 0.f), 1.8f, 5, 0.6f, 1.2f, Rs); }
+	for (int32 c = -1; c <= 1; c += 2) { B.Gravats(FVector(-16.5f + c * 4.6f, -14.5f, 0.f), 1.6f, 6, 0.6f, 1.3f, Rs); B.Gravats(FVector(-16.5f + c * 5.5f, -20.5f, 0.f), 1.5f, 5, 0.3f, 0.55f, Rs); }
 	B.Gravats(FVector(-2.f, -12.f, 0.f), 3.f, 14, 0.3f, 1.f, Rs); B.Gravats(FVector(33.f, -12.f, 0.f), 3.f, 12, 0.3f, 0.9f, Rs);
 	B.Congere(FVector(-16.5f, -16.f, 0.f), 4.2f, 0.3f); B.Congere(FVector(-27.f, -12.5f, 0.f), 2.5f, 0.6f); B.Congere(FVector(-3.f, -12.f, 0.f), 3.f, 0.7f);
 	B.Congere(FVector(-6.f, 2.5f, 0.f), 3.2f, 0.45f); B.Congere(FVector(9.f, -6.f, 0.f), 3.5f, 0.5f); B.Congere(FVector(33.f, -11.f, 0.f), 2.4f, 0.5f);
@@ -830,7 +830,7 @@ void MzConstruireGrotte(UProceduralMeshComponent* PM, UProceduralMeshComponent* 
 			B.Cur = 0; B.Coul = C_BRONZE; B.bCol = false;
 			for (int32 k = 0; k < 2; k++) { const FVector2D P = n.P + L * Rs.FRandRange(-0.6f, 0.6f) * n.Demi + T * Rs.FRandRange(-2.f, 2.f); B.Bloc(FVector(P.X, P.Y, n.Sol + 0.2f), Rs.FRandRange(0.4f, 1.2f), Rs); }
 			B.Coul = C_ROCHE;
-			for (int32 k = 0; k < 2; k++) { const FVector2D P = n.P + L * (Rs.FRand() < 0.5f ? -1.f : 1.f) * n.Demi * Rs.FRandRange(0.72f, 0.9f); B.bCol = true; B.Bloc(FVector(P.X, P.Y, n.Sol + 0.3f), Rs.FRandRange(0.8f, 1.5f), Rs); B.bCol = false; }
+			for (int32 k = 0; k < 2; k++) { const FVector2D P = n.P + L * (Rs.FRand() < 0.5f ? -1.f : 1.f) * n.Demi * Rs.FRandRange(0.72f, 0.9f); B.bCol = false; B.Bloc(FVector(P.X, P.Y, n.Sol + 0.3f), Rs.FRandRange(0.8f, 1.5f), Rs); B.bCol = false; }
 		}
 	}
 	if (iCl >= 0) { const FMzNoeudGrotte& n = Nd[iCl]; FVector2D T, L; Cadre(iCl, T, L); Chaudes.Add(FVector(n.P.X + L.X * n.Demi * 0.5f, n.P.Y + L.Y * n.Demi * 0.5f, n.Sol + 2.5f)); Chaudes.Add(FVector(n.P.X - L.X * n.Demi * 0.5f, n.P.Y - L.Y * n.Demi * 0.5f, n.Sol + 2.5f)); }

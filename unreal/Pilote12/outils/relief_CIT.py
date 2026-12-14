@@ -1,41 +1,79 @@
-"""Relief de Saint-David-de-Falardeau, la Ville-Écorce (CIT, Oubli / Mémoire) : colline fortifiée décagonale au milieu de la taïga,
-anneaux de remparts en terrasses, fossé, collines boisées autour.
-Oubli (-7) : la neige et l'oubli arrondissent tout, les anneaux s'effacent, le fossé se comble, rondins délavés beige.
-Mémoire (+7) : chaque anneau est taillé net, haut rempart à chaque gradin, fossé profond, anneaux repeints en minium,
-ocre et malachite, taïga d'un vert franc."""
-import sys
+"""Relief de Saint-David-de-Falardeau, la Ville-Écorce (CIT, Oubli / Mémoire) : une butte au plateau plat où se dresse
+l'enceinte (construite en C++ d'après Donnees/CIT/plan.json), trois collines qu'on gravit jusqu'à un point de vue, un ravin
+gelé en arc, le replat du village (isba, auberge, forge), la forêt de conifères tout autour, des chemins de neige et de glace.
+Le volume est le même à tous les niveaux (l'enceinte, les arbres et le village restent posés) : le niveau change la lumière
+et les couleurs.
+Oubli (-7) : cendre, écorce brûlée, neige grise sans traces, chemins de boue gelée, lumière rouge et basse.
+Mémoire (+7) : givre brillant, chemins de glace bleue, neige neuve, lumière bleue.
+0 : fin d'après-midi ambrée, neige tassée sur les chemins."""
+import sys, json, os
 from relief_commun import *
+from PIL import Image
 ID = 'CIT'
 d, z = fiche(ID); pas = d['pas_m']; X, Z = grille(z, pas); D = dist_bord(z, X, Z)
-cx, cz = z['centre']; R = np.hypot(X - cx, Z - cz); A = np.arctan2(Z - cz, X - cx)
-sec = 2 * np.pi / 10
-Rd = R * np.cos(((A + 10 * np.pi) % sec) - sec / 2) / np.cos(sec / 2)     # distance « décagonale » au centre
+R = np.hypot(X, Z)
+pol = lambda r, a: (round(float(r * np.cos(np.radians(a))), 1), round(float(r * np.sin(np.radians(a))), 1))
+
+# ---------------------------------------------------------------- plan (lu aussi par le C++)
+PLATEAU, H_BUTTE = 88.0, 30.0
+PORTE = -60.0                                     # azimut de la porte (vers le village)
+VILLAGE = pol(290, PORTE); H_VILLAGE = 3.0
+COLLINES = [dict(p=pol(400, 40), h=78.0), dict(p=pol(380, 165), h=60.0), dict(p=pol(420, 255), h=92.0)]
+for c in COLLINES: c['r'] = round(c['h'] * 2.4, 1)
+RAVIN = [pol(250, a) for a in range(55, 206, 10)]  # arc gelé : le chemin de glace en suit le fond
+porte = pol(PLATEAU + 6, PORTE)
+CHEMINS = [
+    dict(type='neige', pts=[VILLAGE, pol(225, -62), pol(160, -61), porte]),
+    dict(type='neige', pts=[VILLAGE, (90.0, -300.0), (20.0, -345.0), (-50.0, -385.0), COLLINES[2]['p']]),
+    dict(type='neige', pts=[VILLAGE, (250.0, -170.0), (320.0, -40.0), (340.0, 100.0), COLLINES[0]['p']]),
+    dict(type='neige', pts=[COLLINES[0]['p'], (220.0, 240.0), RAVIN[0]]),
+    dict(type='glace', pts=RAVIN),
+    dict(type='neige', pts=[pol(250, 165), (-300.0, 80.0), COLLINES[1]['p']]),
+]
+plan = dict(plateau=PLATEAU, porte=PORTE, enceinte=PLATEAU - 4.0, village=VILLAGE, collines=COLLINES, chemins=CHEMINS)
+
+def dist_ligne(pts):
+    dm = np.full(X.shape, 1e9)
+    for a, b in zip(pts[:-1], pts[1:]):
+        a, b = np.array(a), np.array(b); e = b - a; t = np.clip(((X - a[0]) * e[0] + (Z - a[1]) * e[1]) / (e @ e), 0, 1)
+        dm = np.minimum(dm, np.hypot(X - a[0] - t * e[0], Z - a[1] - t * e[1]))
+    return dm
+
+# ---------------------------------------------------------------- volume (identique a tous les niveaux)
+H = H_BUTTE * (1 - lisse(PLATEAU, 215, R))
+H = H + 5 * (fractal(X, Z, 260, 4, 3) - .45) * lisse(230, 330, R)                 # taiga ondulee
+for c in COLLINES:
+    dc = np.hypot(X - c['p'][0], Z - c['p'][1])
+    H = np.maximum(H, c['h'] * (.5 + .5 * np.cos(np.pi * np.clip(np.maximum(dc - 8, 0) / c['r'], 0, 1))))  # sommet plat de 8 m : le point de vue
+dR = dist_ligne(RAVIN)
+H = H - 9 * np.exp(-(dR / 15) ** 2) * lisse(150, 200, R)                          # ravin gele
+dv = np.hypot(X - VILLAGE[0], Z - VILLAGE[1])
+H = melange(H, H_VILLAGE, 1 - lisse(55, 85, dv))                                  # replat du village
+H = np.where(R < PLATEAU, H_BUTTE, H)                                             # plateau parfaitement plat pour l'enceinte
+dch = {t: np.minimum.reduce([dist_ligne(c['pts']) for c in CHEMINS if c['type'] == t]) for t in ('neige', 'glace')}
+
+# masque de foret (lu par le C++ pour planter les arbres) : pas sur les chemins, le village, les sommets, le fond du ravin
+foret = lisse(.40, .52, fractal(X, Z, 140, 4, 21)) * lisse(205, 240, R) * lisse(15, 40, D)
+foret *= lisse(5, 11, np.minimum(dch['neige'], dch['glace'])) * lisse(75, 100, dv) * lisse(9, 14, dR)
+for c in COLLINES: foret *= lisse(22, 40, np.hypot(X - c['p'][0], Z - c['p'][1]))
+plan['n'] = int(z['n'])
+os.makedirs(os.path.join(DONNEES, ID), exist_ok=True)
+Image.fromarray(np.round(foret * 255).astype(np.uint8)).save(os.path.join(DONNEES, ID, 'foret.png'), optimize=True)
+json.dump(plan, open(os.path.join(DONNEES, ID, 'plan.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
 apercus = []
 for lv in NIVEAUX:
-    k = lv / 7; pos, neg = max(k, 0), max(-k, 0)
-    taiga = 14 + 34 * (fractal(X, Z, 300, 5, 4) - .4) * lisse(250, 420, R)
-    Hm = 72 + 34 * pos - 22 * neg; Rm = 300
-    colline = Hm * (.5 + .5 * np.cos(np.pi * np.clip(Rd / Rm, 0, 1)))
-    nb = 4; anneau = np.clip(1 - Rd / Rm, 0, 1) * nb
-    gradin = (np.floor(anneau) + lisse(.82, 1, anneau % 1)) / nb * Hm
-    cime = np.clip(1 - Rd / Rm, 0, 1) * nb % 1                               # position dans l'anneau
-    rempart = (3 + 6 * pos) * np.exp(-((cime - .93) / .04) ** 2) * (Rd < Rm)
-    H = melange(colline, gradin + rempart, .9 * (1 - neg) ** 1.5)
-    fosse = (12 + 10 * pos) * np.exp(-((Rd - 338) / (16 + 6 * pos)) ** 2) * (1 - .85 * neg)
-    H = np.maximum(H, taiga * lisse(Rm - 20, Rm + 60, Rd)) - fosse
-    H += neg * 6 * (fractal(X, Z, 60, 3, 9) - .5)                            # congères
-    # couleurs
+    k = lv / 7; pos, neg = max(k, 0), max(-k, 0); mid = 1 - abs(k)
     pt = pente(H, pas)
-    foret = lisse(.45, .62, bruit(X, Z, 13, 2) * .6 + fractal(X, Z, 120, 3, 5) * .4) * lisse(Rm, Rm + 70, Rd)
-    C = uni(X, coul(.40, .37, .28))                                          # terre battue des rues
-    C = peindre(C, coul(.34, .38, .20), foret)                                # sapins
-    C = peindre(C, coul(.45, .32, .22), (Rd < Rm) * lisse(.6, .9, cime))      # palissades de mélèze
-    C = peindre(C, coul(.86, .87, .88), lisse(.3, .1, pt) * lisse(.62, .75, fractal(X, Z, 50, 3, 7)) * (1 - pos))  # neige
-    idx = np.floor(np.clip(1 - Rd / Rm, 0, 1) * nb).astype(int) % 3
-    peint = np.stack([coul(.68, .30, .20), coul(.76, .58, .30), coul(.22, .50, .38)])[idx]
-    C = peindre(C, peint * .85, .8 * pos * (Rd < Rm) * lisse(.7, .9, cime))           # minium, ocre, malachite
-    C = peindre(C, coul(.42, .46, .20), pos * foret)                          # taïga vert franc
-    C = peindre(C, coul(.72, .67, .58), neg * .75)                            # écorce morte, beige
-    C = peindre(C, coul(.88, .88, .86), .55 * neg * lisse(.5, .2, pt) * lisse(.4, .6, fractal(X, Z, 80, 3, 12)))              # la neige efface
+    neige = coul(.86, .84, .80) * mid + coul(.90, .93, .97) * pos + coul(.52, .50, .49) * neg        # ambre / givre / cendre
+    C = uni(X, neige)
+    C = peindre(C, neige * .9 + .1 * coul(.9, .95, 1.0), .5 * fractal(X, Z, 40, 3, 4))           # neige soufflee
+    C = peindre(C, coul(.40, .42, .38) * (1 - neg) + coul(.20, .19, .19) * neg, .55 * foret)      # sous-bois (cendre noire a -7)
+    C = peindre(C, coul(.46, .44, .42) * (1 - .4 * neg), lisse(.55, .9, pt))                      # roche des talus
+    C = peindre(C, coul(.47, .41, .33) * (1 - pos) + coul(.62, .60, .58) * pos, (R < PLATEAU) * .55)  # terre battue de la cour
+    C = peindre(C, coul(.68, .64, .58) * mid + coul(.80, .84, .90) * pos + coul(.33, .29, .27) * neg, 1 - lisse(2.5, 4.5, dch['neige']))  # chemins de neige tassee
+    C = peindre(C, coul(.62, .70, .76) * mid + coul(.62, .80, .96) * pos + coul(.38, .37, .37) * neg, 1 - lisse(3.5, 7, dch['glace']))   # glace du ravin
+    C = peindre(C, coul(.45, .42, .40), (1 - lisse(55, 70, dv)) * .5)                              # place du village pietinee
+    C = peindre(C, coul(.16, .15, .15), neg * .5 * lisse(.62, .78, fractal(X, Z, 55, 3, 17)))     # plaques brulees
     apercus.append(finir(ID, d, z, lv, H, C, D, pas))
 apercu(ID, apercus, sys.argv[1] if len(sys.argv) > 1 else None)

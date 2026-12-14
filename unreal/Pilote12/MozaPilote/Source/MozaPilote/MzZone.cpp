@@ -67,7 +67,7 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 	if (Fiche->TryGetArrayField(TEXT("paliers"), Pal)) for (const auto& V : *Pal) Paliers.Add(V->AsString());
 	const TSharedPtr<FJsonObject>* Atm = nullptr; Fiche->TryGetObjectField(TEXT("atm"), Atm);
 
-	const FString Base = Dossier / Id;
+	const FString Base = Dossier / Id; DossierZone = Base;
 	TArray64<uint8> Brut; int32 L = 0;
 	if (!LirePng(Base / TEXT("masque.png"), ERGBFormat::Gray, 8, Brut, L) || L != N) return false;
 	// Maillage : grille fine (Sub points par pixel), interieur = test du polygone, plus un anneau de sommets
@@ -229,6 +229,7 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 	Reconstruire(true);
 	if (Mat) Sol->SetMaterial(0, Mat);
 	if (Id == TEXT("MAR")) { Habiller(); Reconstruire(false); }
+	if (Id == TEXT("CIT")) { HabillerCIT(); Reconstruire(false); }
 	return true;
 }
 
@@ -320,11 +321,16 @@ void AMzZone::Reconstruire(bool bPremier)
 	}
 	else Sol->UpdateMeshSection(0, Pos, Nor, UV, Col, Tan);
 	// vitraux : presque tout est brise et sombre a -7, davantage de panneaux tiennent vers +7 (mais la casse reste)
+	if (BoisDyn) { BoisDyn->SetScalarParameterValue(TEXT("Cendre"), FMath::Clamp((-Niveau - 0.5f) / 6.f, 0.f, 1.f)); BoisDyn->SetScalarParameterValue(TEXT("Givre"), FMath::Clamp((Niveau - 0.5f) / 6.f, 0.f, 1.f)); }
 	if (VitrailDyn) VitrailDyn->SetScalarParameterValue(TEXT("Casse"), FMath::Lerp(0.85f, 0.35f, FMath::Clamp((Niveau + 7.f) / 14.f, 0.f, 1.f)));
 	// lumieres des cryptes et des grottes : les grottes sont noires a -7, lumineuses a +7
 	{
 		const float kl = FMath::Clamp((Niveau + 7.f) / 14.f, 0.f, 1.f);
-		for (int32 i = 0; i < Lumieres.Num(); i++) if (Lumieres[i]) Lumieres[i]->SetIntensity(LumBase[i] * (LumGrotte[i] ? FMath::Lerp(0.12f, 1.6f, kl) : FMath::Lerp(0.6f, 1.2f, kl)));
+		for (int32 i = 0; i < Lumieres.Num(); i++) if (Lumieres[i])
+		{
+			const uint8 G = LumGrotte[i]; const float f = G == 1 ? FMath::Lerp(0.12f, 1.6f, kl) : G == 2 ? FMath::Lerp(1.7f, 0.12f, kl) : G == 3 ? 1.6f * kl * kl : FMath::Lerp(0.6f, 1.2f, kl);
+			Lumieres[i]->SetIntensity(LumBase[i] * f); Lumieres[i]->SetVisibility(f > 0.02f);
+		}
 	}
 	for (int32 e = 0; e < Etals.Num(); e++)
 	{
@@ -513,7 +519,7 @@ bool AMzZone::DansGrotte(float X, float Z, float Pied) const
 	{
 		const FVector2D A = Grotte[i].P, AB = Grotte[i + 1].P - A; const float t = FMath::Clamp(FVector2D::DotProduct(P - A, AB) / FMath::Max(AB.SizeSquared(), 1e-4), 0.0, 1.0);
 		const float d = FVector2D::Distance(P, A + AB * t); const FMzNoeudGrotte& n = Grotte[t < 0.5f ? i : i + 1];
-		if (d < n.Demi + 1.5f && Pied > n.Sol - 3.f && Pied < n.Sol + n.Haut + 2.f) return true;
+		if (d < n.Demi + 5.f && Pied > n.Sol - 3.f && Pied < n.Sol + n.Haut + 2.f) return true;
 	}
 	return false;
 }
@@ -527,12 +533,18 @@ bool AMzZone::SolIgnore(float X, float Z, float Pied) const
 	return false;
 }
 
-void AMzZone::AjouterLumiere(const FVector& PosM, const FLinearColor& Co, float Cd, float RayonM, bool bGrotte)
+bool AMzZone::SousTerre(float X, float Z, float Pied) const
+{
+	if (Id != TEXT("MAR")) return false;
+	return (DansCreux(X, Z) && Pied < SolCath - 1.5f) || (Hauteur(X, Z) > Pied + 2.f && DansGrotte(X, Z, Pied));
+}
+
+void AMzZone::AjouterLumiere(const FVector& PosM, const FLinearColor& Co, float Cd, float RayonM, uint8 Genre)
 {
 	UPointLightComponent* L = NewObject<UPointLightComponent>(this); L->SetupAttachment(RootComponent); L->SetMobility(EComponentMobility::Movable);
 	L->SetIntensityUnits(ELightUnits::Candelas); L->SetIntensity(Cd); L->SetLightColor(Co); L->SetAttenuationRadius(RayonM * 100.f);
 	L->SetCastShadows(false); L->SetSourceRadius(15.f); L->RegisterComponent(); L->SetWorldLocation(PosM * 100.f);
-	Lumieres.Add(L); LumBase.Add(Cd); LumGrotte.Add(bGrotte ? 1 : 0);
+	Lumieres.Add(L); LumBase.Add(Cd); LumGrotte.Add(Genre);
 }
 
 void AMzZone::PreparerGrottes(const TArray<float>& Bord)
@@ -629,12 +641,13 @@ void AMzZone::PreparerGrottes(const TArray<float>& Bord)
 
 bool AMzZone::Lieu(const FString& NomL, FVector& PosM, float& Cap, float& Tangage) const
 {
+	if (Id == TEXT("CIT")) return LieuCIT(NomL, PosM, Cap, Tangage);
 	if (Id != TEXT("MAR")) return false;
 	struct FL { const TCHAR* N; FVector L; float Cap, Tg; };
 	static const FL Locaux[] = {
 		{ TEXT("nef"), FVector(-31.f, -2.f, 1.15f), 4.f, 14.f },
 		{ TEXT("nef_choeur"), FVector(2.f, -3.f, 1.15f), 2.f, 14.f },
-		{ TEXT("galerie"), FVector(-31.f, 7.4f, 15.3f), -30.f, -16.f },
+		{ TEXT("galerie"), FVector(-24.75f, 6.3f, 15.2f), -90.f, -24.f },
 		{ TEXT("breche"), FVector(-16.5f, -30.f, 1.15f), 90.f, 6.f },
 		{ TEXT("crypte_entree"), FVector(19.f, 0.f, 2.f), 0.f, -26.f },
 		{ TEXT("crypte"), FVector(34.6f, -5.5f, -4.85f), 14.f, 6.f },
@@ -659,13 +672,14 @@ bool AMzZone::Lieu(const FString& NomL, FVector& PosM, float& Cap, float& Tangag
 
 TArray<FVector> AMzZone::Trajet(const FString& NomL) const
 {
+	if (Id == TEXT("CIT")) return TrajetCIT(NomL);
 	TArray<FVector> R; if (Id != TEXT("MAR")) return R;
 	if (NomL == TEXT("cathedrale"))
 	{
 		// parvis, portail, nef, croisee, cryptes (deux niveaux, salle du fond), retour, eboulis, galerie, breche, sortie
 		const float Pt[][3] = { {-76,0,-0.3f}, {-53,0,-0.3f}, {-40,0,0}, {-20,-3,0}, {-6,-2.5f,0}, {15,-3,0}, {23,0,0}, {34.5f,0,-6}, {42,0,-6}, {35.5f,6,-6}, {35.5f,11.6f,-6}, {32,11.75f,-6.2f},
 			{23,11.75f,-12}, {-6,11.75f,-12}, {-10,11.75f,-12}, {-14,4,-12}, {-10,11.75f,-12}, {23,11.75f,-12}, {32.5f,11.75f,-6.1f}, {35.5f,11.6f,-6}, {35.5f,5,-6}, {37,0,-6}, {34,0,-5.8f}, {24.5f,0,0},
-			{20,4,0}, {12.5f,10,0.2f}, {-9,10,14}, {-12,7.6f,14}, {-25,7.6f,14}, {-12,7.6f,14}, {-9,10,14}, {12.5f,10,0.2f}, {6,-2,0}, {-16.5f,-6,0}, {-16.5f,-12.5f,0}, {-16.5f,-17,0}, {-16.5f,-24,0}, {-16.5f,-31,0} };
+			{20,4,0}, {17.5f,10,0}, {-9,10,14}, {-12,7.6f,14}, {-25,7.6f,14}, {-12,7.6f,14}, {-9,10,14}, {17.5f,10,0}, {6,-2,0}, {-16.5f,-6,0}, {-16.5f,-12.5f,0}, {-14.f,-17,0}, {-14.f,-24,0}, {-16.5f,-31,0} };
 		for (const auto& p : Pt) R.Add(LocalVersMonde(FVector(p[0], p[1], p[2])));
 	}
 	else if (NomL == TEXT("grottes") && Grotte.Num() > 1 && Bouches.Num() > 1)

@@ -73,6 +73,8 @@ public:
 	FVector2D Sommet = FVector2D::ZeroVector; // point le plus haut de la zone (m)
 	/** Vrai si le sol du relief ne porte pas le marcheur ici : sous la ruine (cryptes) ou au-dessus d'une grotte ou il se trouve. */
 	bool SolIgnore(float Xm, float Zm, float PiedM) const;
+	/** Vrai sous terre (cryptes, grottes) : le marcheur y coupe la lumiere du ciel qui fuit a travers les maillages proceduraux. */
+	bool SousTerre(float Xm, float Zm, float PiedM) const;
 	/** Lieux nommes pour les captures (position de l'oeil en metres, cap et tangage en degres). */
 	bool Lieu(const FString& Nom, FVector& PosM, float& Cap, float& Tangage) const;
 	/** Parcours d'essai a pied (points en metres, z = hauteur attendue du sol). */
@@ -86,7 +88,17 @@ private:
 	bool EstTrou(const FVector2D& P) const;
 	float HBil(int32 k, const FVector2D& P) const;
 	void PreparerGrottes(const TArray<float>& Bord);
-	void AjouterLumiere(const FVector& PosM, const FLinearColor& Co, float Cd, float RayonM, bool bGrotte);
+	void AjouterLumiere(const FVector& PosM, const FLinearColor& Co, float Cd, float RayonM, uint8 Genre); // 0 commune, 1 grotte, 2 feu (fort a -7), 3 givre (fort a +7)
+	// Saint-David-de-Falardeau : enceinte, tours, porte, village, foret, cairns (MzCitadelle.cpp, d'apres Donnees/CIT/plan.json)
+	void HabillerCIT();
+	bool LieuCIT(const FString& NomL, FVector& PosM, float& Cap, float& Tangage) const;
+	TArray<FVector> TrajetCIT(const FString& NomL) const;
+	FString DossierZone;
+	struct FTourCIT { FVector2D P; float Az = 0; bool bEscalier = false; };
+	TArray<FTourCIT> ToursCIT; TArray<FVector2D> SommetsCIT; TArray<TArray<FVector2D>> CheminsCIT;
+	FVector2D VillageCIT = FVector2D::ZeroVector; float PorteCIT = 0, RayonCIT = 84.f, SolCIT = 0;
+	TArray<int32> MonteesCIT;
+	UPROPERTY() class UMaterialInstanceDynamic* BoisDyn = nullptr; // cendre a -7, givre a +7
 	float SolCath = -19.f;
 	struct FBouche { FVector2D P, O; float Sol = 0, Demi = 4, Haut = 5; };
 	TArray<FBouche> Bouches;
