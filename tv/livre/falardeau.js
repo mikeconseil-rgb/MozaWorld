@@ -28,8 +28,8 @@ window.LIVRE_FALARDEAU={
   couverture:'img/zones/CIT.webp',
   depart:{audrey:0},
   /* v4 : feuille d'aventure tirée aux dés au début du livre (Habileté 1 dé + 6, Endurance 2 dés + 12, Chance 1 dé + 6) */
-  feuille:{sac:{lanterne:1,galette:1}},
-  objets:{lanterne:{nom:'lanterne'},galette:{nom:'galette',soin:3,verbe:'Manger'},vin:{nom:'vin d\'épices',soin:5,verbe:'Boire'},fer:{nom:'fer à cheval porte-bonheur'},plume:{nom:'plume de corbeau'},bague:{nom:'bague de l\'impératrice'},corde:{nom:'corde'}},
+  feuille:{sac:{lanterne:1,galette:1},repos:3},
+  objets:{lanterne:{nom:'lanterne'},galette:{nom:'galette',soin:3,verbe:'Manger'},vin:{nom:'vin d\'épices',soin:5,verbe:'Boire'},fer:{nom:'fer à cheval porte-bonheur'},caillou:{nom:'caillou tiède du troll'},lettre:{nom:'lettre de l\'empereur'},plume:{nom:'plume de corbeau'},bague:{nom:'bague de l\'impératrice'},corde:{nom:'corde'}},
   garde:[
     `Vous, c'est vous : votre veste rouge, vos lunettes, un cœur tendre sous une armure de regrets. Et Mia, votre chienne, qui trotte devant.`,
     `Votre quête : retrouver Audrey, la Sorcière des ruines, dont le rire fait fondre la neige et dont la colère fait trembler les sapins.`,
@@ -154,7 +154,14 @@ window.LIVRE_FALARDEAU={
       `Daria essuie un verre en vous écoutant. « Donc elle t'écrit "tu me manques", et toi tu fais le mort pour avoir l'air fort. » Elle repose le verre. « Les hommes. Le plus beau sort du monde, c'est trois mots, et vous avez peur de le lancer. »`],
      choix:[
       {t:`Rentrer en courant et répondre.`,va:'repondre',f:{tard:1}},
+      {t:`Lui demander pourquoi la cloche est tombée, là-haut.`,va:'histoire'},
       {t:`« C'est elle qui a commencé la dispute. »`,va:'boire'}]},
+    histoire:{img:'couple',texte:[
+      `Daria s'accoude au comptoir. « Mon grand-père la racontait de même. L'empereur a bâti la cathédrale pour l'impératrice. La plus haute du monde, pour lui montrer qu'il l'aimait. Mais il ne le lui a jamais dit. Trop fier. Un empereur, ça ne quémande pas. »`,
+      `« Un matin, elle est partie. Il a fait sonner la cloche pendant quarante jours pour qu'elle revienne. Elle n'est pas revenue. Le quarante et unième jour, la terre a tremblé, et la cloche est tombée dans la montagne. Il a fini sa vie à écrire des lettres qu'il n'envoyait pas. » Elle hausse les épaules. « Mille ans que les hommes d'ici font pareil, en plus petit. »`],
+     choix:[
+      {t:`Rentrer en courant et répondre.`,va:'repondre',f:{tard:1,histoire:1}},
+      {t:`« C'est une belle histoire. Mais moi, c'est pas pareil. »`,va:'boire'}]},
     boire:{texte:[
       `Un vin, puis deux, puis cinq. Le spleen est un pays, et vous y avez une maison. Vers minuit, vous décidez que vous allez monter aux ruines tout de suite, à pied, dans la tempête, pour lui dire en face qu'elle a tort.`,
       `Daria vous retient par la manche. « T'iras pas là-haut à soir. Tu vas geler dans le bois. »`],
@@ -203,8 +210,8 @@ window.LIVRE_FALARDEAU={
       {t:`Marchander.`,va:'marchander'}]},
     marchander:{img:'forgeron',texte:[`Vous marchandez. Il marchande mieux. Vous perdez vingt minutes et vous payez le double quand même. « La prochaine fois, dit-il, vérifie tes fers avant de tomber en amour. »`],
      choix:[{t:`Repartir au galop.`,va:'loups'}]},
-    forge2:{img:'forgeron',texte:[`Pendant qu'il frappe, il vous parle de sa femme, morte depuis dix ans. « On s'est chicanés trente ans. Je donnerais ma forge pour une chicane de plus. » Il vous rend Brindille, ferrée de neuf, et vous glisse le vieux fer dans la main. « Porte-bonheur. Va. Pis sois pas trop fier. »`],
-     choix:[{t:`Repartir au galop.`,va:'loups',f:sac('fer')}]},
+    forge2:{img:'forgeron',texte:[`Pendant qu'il frappe, il vous parle de sa femme, morte depuis dix ans. « On s'est chicanés trente ans. Je donnerais ma forge pour une chicane de plus. » Il vous rend Brindille, ferrée de neuf, et vous glisse le vieux fer dans la main. « Porte-bonheur. Va. Pis sois pas trop fier. » (Vous gagnez 1 point de Chance.)`],
+     choix:[{t:`Repartir au galop.`,va:'loups',f:st=>{sac('fer')(st);F(st).cha=(F(st).cha||0)+1}}]},
     loups:{texte:[`Dans la côte, des ombres glissent entre les sapins, de chaque côté du chemin. Des loups. Cinq, six, sept. Brindille hennit et se cabre. Le plus gros sort au milieu du chemin, la babine retroussée.`],
      choix:[
       {t:`Mettre pied à terre et affronter le chef de la meute.`,va:'meute'},
@@ -216,10 +223,23 @@ window.LIVRE_FALARDEAU={
     boiter:{texte:[
       `Brindille avance en boitant, de plus en plus mal. Au détour du chemin, elle s'arrête net et refuse d'aller plus loin. Elle vous regarde, l'œil triste.`],
      choix:[
-      {t:`La laisser à l'abri sous un sapin et continuer à pied.`,va:'pied'},
+      {t:`La laisser à l'abri sous un sapin et continuer à pied.`,va:'pont'},
       {t:`La forcer à avancer, à coups de talon.`,va:'chute'},
       {t:`Faire demi-tour vers la forge.`,va:'forge'}]},
     chute:{mort:true,texte:[`Brindille fait trois pas, glisse sur la glace et tombe sur le côté, dans le ravin, avec vous dessous. Mia aboie toute la nuit. Là-haut, Audrey attend devant sa tente, puis elle rentre, et elle se dit que vous avez encore choisi l'orgueil.`]},
+    pont:{texte:[`À pied, le plus court passe par un vieux pont de pierre au-dessus du torrent gelé. Au milieu du pont, assis sur le parapet comme un gros tas de neige sale, quelque chose ouvre un œil jaune. Un troll. Il tend une main grande comme une pelle. « Péage. »`],
+     choix:[
+      {t:`« Combien ? »`,va:'peage'},
+      {t:`Le combattre.`,va:'troll'},
+      {t:`Faire demi-tour et prendre le grand chemin.`,va:'pied',f:blesse(1)}]},
+    peage:{texte:[`Le troll se gratte la tête. Compter n'est pas son fort. « Quelque chose de bon. Ou quelque chose de vrai. » Il sourit, et c'est pire.`],
+     choix:[
+      {t:`Lui donner votre galette.`,va:'pied',si:a('galette'),f:sac('galette',-1)},
+      {t:`Quelque chose de vrai : « Je monte voir une femme, et j'ai peur qu'elle me dise non. »`,va:'trollvrai'},
+      {t:`Lui dire que le péage est déjà payé par l'Empereur.`,va:'pied',test:'hab',rate:'troll'}]},
+    trollvrai:{texte:[`Le troll vous regarde longtemps. Une grosse larme gèle sur sa joue. « Moi aussi, une fois. Elle a dit non. J'ai gardé le pont. » Il se pousse, et il vous glisse dans la main un caillou rond, tiède, qui brille un peu. « Pour elle. »`],
+     choix:[{t:`Le remercier et passer.`,va:'pied',f:st=>{sac('caillou')(st);F(st).cha=(F(st).cha||0)+1}}]},
+    troll:{combat:{nom:'Le troll du pont',hab:8,end:9,gagne:'pied',fuite:'pied',fuirTxt:'Plonger entre ses jambes et courir',mort:`Le troll vous range sous son pont, avec les autres voyageurs qui n'avaient ni galette ni vérité.`},texte:[`Il se lève. Il n'en finit plus de se lever. Le pont craque.`]},
     pied:{texte:[`Vous marchez dans la neige jusqu'aux genoux. Au milieu de la côte, une charrette est renversée en travers du chemin. Une vieille femme essaie de la redresser, seule, dans le froid.`],
      choix:[
       {t:`L'aider, même si ça vous met en retard.`,va:'aider'},
@@ -230,7 +250,11 @@ window.LIVRE_FALARDEAU={
       {t:`Faire sauter Brindille par-dessus la charrette et continuer.`,va:'arrivee',f:{passe:1}}]},
     aider:{img:'colporteuse',texte:[
       `Vous redressez la charrette, vous ramassez les casseroles, une par une. La vieille vous regarde faire. « T'es pressé, toi. Une femme ? » Vous dites oui. Elle fouille dans son sac et vous tend un petit flacon. « Du vin d'épices. Le meilleur de la vallée. Ça réchauffe les cœurs gelés. »`],
-     choix:[{t:`La remercier et repartir.`,va:'arrivee',f:{vin:1,aide:1}}]},
+     choix:[
+      {t:`Prendre le vin d'épices et la remercier.`,va:'arrivee',f:st=>{F(st).vin=1;F(st).aide=1;sac('vin')(st)}},
+      {t:`« Gardez votre vin. Vous n'auriez pas plutôt une corde ? »`,va:'corde'}]},
+    corde:{img:'colporteuse',texte:[`La vieille rit, la bouche pleine de trous. « Un homme qui monte voir une femme avec une corde. J'ai tout vu, dans ma vie. » Elle vous donne une bonne corde de chanvre, et vous tape la joue. « Les explorateurs de mon temps disaient : qui monte sans corde redescend sans gloire. »`],
+     choix:[{t:`La remercier et repartir.`,va:'arrivee',f:st=>{F(st).aide=1;sac('corde')(st)}}]},
     lac:{texte:[
       `Le lac est blanc et lisse comme une nappe. Au milieu, la glace chante sous les sabots de Brindille. Un son long, grave, qui ne vous plaît pas. Mia s'arrête et refuse d'avancer.`],
      choix:[
@@ -246,10 +270,12 @@ window.LIVRE_FALARDEAU={
      choix:[
       {t:`« Je sais. Je suis plein de regrets. »`,va:'f_regrets'},
       {t:`Raconter la colporteuse et la charrette, tout simplement.`,va:'f_charrette',si:st=>F(st).aide},
+      {t:`Lui tendre le caillou tiède du troll : « C'est pour toi. C'est une longue histoire. »`,va:'f_caillou',si:a('caillou')},
       {t:`Accuser le forgeron, la jument, la neige et les dieux.`,va:'f_excuses'},
       {t:`« Moi, en retard ? C'est toi qui m'as fait attendre un mois. »`,va:'f_pique'}]},
     f_regrets:{fin:'+',texte:[`Elle rit malgré elle. « T'es cave. » Elle vous prend par la main. Ses doigts sont gelés, les vôtres aussi. Ça n'a aucune importance.`]},
     f_charrette:{fin:'+',texte:[`Elle vous écoute, puis elle vous prend le visage entre ses mains froides. « T'as aidé une vieille dans la neige, en retard pour me voir. » Elle secoue la tête. « C'est pour ça que je t'ai écrit, imbécile. » Le flacon de vin d'épices vous chauffe la poche.`]},
+    f_caillou:{fin:'+',texte:[`Elle prend le caillou, le tourne dans ses doigts. Il brille un peu plus fort. « Une pierre de troll ? Ils en donnent une par siècle. À ceux qui leur disent la vérité. » Elle vous regarde autrement. « Qu'est-ce que tu lui as dit ? » Vous rougissez. Elle sourit. « Tu me le diras plus tard. »`],f:st=>{plus(1)(st);sac('caillou',-1)(st)}},
     f_excuses:{fin:'-',texte:[`Elle vous écoute énumérer vos malheurs, les bras toujours croisés. « Le forgeron, la jument, la neige. » Elle soupire. « Jamais toi, hein ? » Elle vous fait entrer quand même. Mais le froid est entré avec vous.`]},
     f_pique:{fin:'-',texte:[`Ses yeux lancent des éclairs. Elle ouvre la bouche, puis la referme. « On va pas recommencer ça à soir. » Elle vous fait entrer, mais elle ne vous prend pas la main.`],f:plus(-1)}
   }},
@@ -270,7 +296,7 @@ window.LIVRE_FALARDEAU={
       `La source chaude fume dans la nuit froide, au milieu des pierres de la vieille cathédrale. Audrey sort de la vapeur, les cheveux mouillés collés aux épaules, avec ce sourire en coin qui a fait tomber des royaumes plus solides que le vôtre.`,
       `L'eau est chaude, la nuit est claire, et vos regrets fondent comme neige au soleil de juillet. « Tu m'as manqué », dit-elle simplement.`],
      choix:[
-      {t:`La prendre dans vos bras, sans un mot.`,va:'vapeur'},
+      {t:`La prendre dans vos bras, sans un mot.`,va:'bain'},
       {t:`Tenter une phrase poétique, Baudelaire à l'appui.`,va:'poeme'},
       {t:`Lancer FEU pour réchauffer l'ambiance.`,va:'feu'},
       {t:`Lancer ZAP.`,va:'zap'},
@@ -279,33 +305,42 @@ window.LIVRE_FALARDEAU={
       `Vous vous éclaircissez la gorge. « Tes yeux sont deux lacs gelés où mon âme patine… »`,
       `Elle vous regarde, incrédule, puis elle éclate de rire, et ce rire-là vaut tous les poèmes. « T'es tellement cave quand t'essaies d'être profond. »`],
      choix:[
-      {t:`Rire avec elle et la rejoindre dans l'eau.`,va:'vapeur'},
+      {t:`Rire avec elle et la rejoindre dans l'eau.`,va:'bain'},
       {t:`Vous vexer : c'était un beau vers.`,va:'vexe'}]},
     vexe:{texte:[`« Ben voyons. » Elle replonge jusqu'au menton et vous tourne le dos. La vapeur monte entre vous comme un mur. Mia, sur la rive, soupire très fort.`],
      choix:[
-      {t:`Rire de vous-même, enfin, et la rejoindre.`,va:'vapeur'},
+      {t:`Rire de vous-même, enfin, et la rejoindre.`,va:'bain'},
       {t:`Bouder sur une pierre, tout habillé.`,va:'f_bouder'}]},
     f_bouder:{fin:'-',texte:[`Vous boudez une heure, assis sur une pierre glacée. Elle finit par sortir de l'eau, s'enrouler dans sa cape et vous tendre la main. « Viens-t'en, grand bébé. » La soirée est sauvée. Votre fierté, un peu moins.`]},
     feu:{texte:[`L'air autour de la source devient tiède comme un soir de juillet. La vapeur danse. Audrey éclate de rire : « T'es cave. » Mais elle se rapproche, l'eau clapote contre sa peau, et le rire devient autre chose.`],
-     choix:[{t:`Vous laisser faire.`,va:'vapeur'}]},
+     choix:[{t:`Vous laisser faire.`,va:'bain'}]},
     zap:{texte:[`L'éclair part un peu trop fort. Il fait sauter la lanterne, roussit un sapin et frappe, très loin, la vieille cloche de la montagne, qui sonne un coup. En bas, toutes les lumières de Saint-David-de-Falardeau s'allument une à une.`],
      choix:[
       {t:`Rire avec elle.`,va:'zap2'},
       {t:`Recommencer, pour l'impressionner.`,va:'zap2b',test:'cha',rate:'zap3',cout:2}]},
     zap2b:{texte:[`La cloche sonne trois coups et toute la montagne tremble. Une plaque de neige glisse des ruines, vous frôle et s'écrase dans la vallée. Audrey vous regarde, blanche de peur, puis de rage, puis elle rit nerveusement. « Plus jamais. Promets. »`],
-     choix:[{t:`Promettre, la main sur le cœur.`,va:'vapeur'}]},
+     choix:[{t:`Promettre, la main sur le cœur.`,va:'bain'}]},
     zap2:{texte:[`Audrey vous regarde, les sourcils levés. « Un peu d'enthousiasme, hein ? » Puis elle rit à en pleurer, la tête contre votre épaule. « Tout le village va savoir que t'es monté me voir. » Elle n'a pas l'air de s'en plaindre.`],
-     choix:[{t:`…`,va:'vapeur'}]},
+     choix:[{t:`…`,va:'bain'}]},
     zap3:{mort:true,texte:[`Le deuxième ZAP réveille la cloche pour de bon. Elle sonne, sonne, et la montagne tremble. Une avalanche de neige descend des ruines et vous emporte, vous et votre envie d'impressionner. Audrey, elle, avait plongé. Elle s'en sort. Elle vous en voudra longtemps de cette mort stupide.`]},
     alf:{texte:[`Vous levez la main. Les trois lettres sont déjà sur vos lèvres. Audrey vous regarde, et toute la chaleur de la source quitte son visage. « Fais pas ça. »`],
      choix:[
       {t:`Baisser la main. « Je niaisais. »`,va:'niaiser'},
       {t:`Lancer BAS quand même.`,va:'f_alf'}]},
     niaiser:{texte:[`Elle vous fixe un long moment. « Niaise pas avec ça. Jamais. » Puis elle vous éclabousse en plein visage, et la guerre d'eau qui suit finit comme finissent les guerres d'eau entre adultes.`],
-     choix:[{t:`…`,va:'vapeur'}],f:{alfred:1}},
+     choix:[{t:`…`,va:'bain'}],f:{alfred:1}},
     f_alf:{mort:true,titreMort:'Le familier bâillonné',texte:[`Vous lancez BAS. Basile se pose sur une pierre de la source, regarde Audrey, et crie tout haut ce qu'il voit, à pleine voix, vers le village. Audrey le voit, et ses yeux lancent des éclairs plus vrais que n'importe quel ZAP. « Je t'avais dit : jamais. Même à sa demande. » Les pierres se referment, la source gèle d'un coup, et vous vous réveillez seul dans la neige, sans rien. Le sort du bannissement était réel, maître.`]},
+    bain:{texte:[
+      `Elle sort de l'eau jusqu'à la taille, sans se presser, et la lanterne fait briller les gouttes sur ses épaules. Elle vous regarde la regarder. Elle ne détourne pas les yeux. Vous non plus.`,
+      `« T'as encore tes bottes », dit-elle. Sa voix a baissé d'un ton. « Pis ta veste. Pis tout le reste. » Elle tend la main vers le premier bouton, puis s'arrête, les doigts à un pouce de vous. « Dis-le, si tu veux que j'arrête. »`],
+     choix:[
+      {t:`« Arrête pas. »`,va:'vapeur',f:plus(1)},
+      {t:`Lui prendre la main et la poser vous-même sur votre cœur, qui cogne.`,va:'vapeur',f:plus(1)},
+      {t:`Faire une blague, parce que vous avez le vertige.`,va:'bainblague'}]},
+    bainblague:{texte:[`« J'ai peur que mes lunettes s'embuent. » Elle éclate de rire, vous les enlève elle-même et les pose sur une pierre. « Là. Tu vois plus rien. T'as plus d'excuse. » Ses mains sont chaudes de l'eau de la source. Les boutons cèdent un à un.`],
+     choix:[{t:`Vous laisser faire.`,va:'vapeur'}]},
     vapeur:{texte:[
-      `L'eau chaude, la nuit froide, sa peau contre la vôtre, son souffle dans votre cou. Plus de regrets, plus de silences, plus de familier banni : juste deux adultes qui se retrouvent, comme on rentre chez soi.`,
+      `Vos vêtements font un tas sur la neige. L'eau chaude, la nuit froide, sa peau contre la vôtre, son souffle dans votre cou, ses ongles dans votre dos. Elle vous mord l'épaule, pas très doucement, et elle rit contre votre bouche. Plus de regrets, plus de silences, plus de familier banni : juste deux adultes qui se retrouvent, comme on rentre chez soi.`,
       `Ce qui se passe ensuite ne regarde ni les dieux du chaos, ni Basile, ni personne. Le grimoire se referme pudiquement sur la vapeur de la source.`],
      choix:[
       {t:`Plus tard, rester là, sans rien dire, à regarder les étoiles.`,va:'f_etoiles'},
@@ -329,7 +364,19 @@ window.LIVRE_FALARDEAU={
      choix:[
       {t:`Grimper sur la corniche pour lui montrer la vue.`,va:'grimper'},
       {t:`Vous asseoir contre la cloche, avec elle.`,va:'cloche'},
+      {t:`Poser l'oreille contre le bronze de la cloche.`,va:'dessous'},
       {t:`Entrer dans la nef, où brille une lueur pâle.`,va:'spectre'}]},
+    dessous:{texte:[`Le bronze est glacé contre votre joue. D'abord, rien. Puis, très loin sous la montagne, quelque chose respire. Lentement. Une respiration si vaste que la cloche vibre à chaque souffle. Ce n'est pas la cloche qui est tombée dans la montagne. C'est la montagne qu'on a fermée avec la cloche.`,
+      `Audrey est toute pâle. « T'entends, toi aussi ? L'empereur et l'impératrice l'ont enfermée là. Je sais pas ce que c'est. Je sais juste qu'elle se retourne dans son sommeil chaque fois que quelqu'un ment à quelqu'un qu'il aime. »`],
+     choix:[
+      {t:`Écouter encore, pour comprendre.`,va:'abime',test:'cha',rate:'vertige'},
+      {t:`Reculer, et prendre la main d'Audrey.`,va:'cloche',f:plus(1)},
+      {t:`Frapper la cloche du poing, pour voir.`,va:'vertige'}]},
+    vertige:{texte:[`La chose sous la montagne s'arrête de respirer. Elle vous a entendu. Pendant un instant, vous savez exactement combien vous êtes petit, et combien de temps elle a devant elle. Vous tombez à genoux, le nez en sang. Audrey vous tire en arrière par le col.`],
+     choix:[{t:`Reprendre votre souffle contre elle.`,va:'cloche',f:blesse(3)}]},
+    abime:{texte:[`Vous écoutez. Sous le souffle, il y a des mots, très vieux, répétés depuis mille ans par deux voix : un homme et une femme. Le sort perdu du couple impérial. Ce n'est pas une formule. Ce sont trois mots, dits chaque nuit, et c'est ça qui tient la chose endormie.`,
+      `Depuis que l'impératrice est partie, plus personne ne les dit. La cloche se fend un peu plus chaque hiver.`],
+     choix:[{t:`Le dire à Audrey, à voix basse.`,va:'cloche',f:st=>{F(st).secret=1;plus(1)(st)}}]},
     spectre:{img:'couple',texte:[`Au milieu de la nef, une femme de brume flotte au-dessus des dalles, une couronne sur la tête. L'impératrice du tableau. Elle vous regarde, puis Audrey. Sa voix est un vent froid. « Il ne l'a jamais dit. Le dis-tu, toi ? » Le froid vous mord jusqu'aux os.`],
      choix:[
       {t:`Le dire, tout haut, à Audrey : « Je t'aime. »`,va:'bague'},
@@ -354,6 +401,7 @@ window.LIVRE_FALARDEAU={
     grimper:{texte:[`La corniche est couverte de glace. Audrey vous regarde monter. « T'es pas obligé de me prouver quoi que ce soit, tu sais. »`],
      choix:[
       {t:`Redescendre. Elle a raison.`,va:'cloche'},
+      {t:`Vous encorder au pilier et monter jusqu'au bord.`,va:'vue',si:a('corde')},
       {t:`Monter jusqu'au bord, pour lui montrer.`,va:'vue',test:'hab',rate:'falaise'}]},
     vue:{texte:[`Vous arrivez au bord. Toute la vallée est là, blanche sous la lune, et les lumières du village comme des braises. Vous redescendez en tremblant. Audrey vous attrape par le col. « Si tu refais ça, je te tue moi-même. » Elle vous embrasse quand même.`],
      choix:[{t:`Vous asseoir contre la cloche, avec elle.`,va:'cloche'}]},
@@ -403,7 +451,16 @@ window.LIVRE_FALARDEAU={
       {t:`Le combattre dans le noir.`,va:'gardien'},
       {t:`Lancer LUM pour voir la sortie et vous enfuir.`,va:'appeler',cout:1},
       {t:`Crier le nom d'Audrey.`,va:'gardien',f:blesse(1)}]},
-    gardien:{combat:{nom:'Le gardien de la crypte',hab:7,end:6,gagne:'appeler',mort:`L'épée rouillée trouve votre cœur dans le noir. Audrey vous cherche jusqu'au matin. Elle vous trouve, et elle ne pardonnera jamais à la montagne.`},texte:[`Il frappe au bruit. Vous frappez à l'instinct.`]},
+    gardien:{combat:{nom:'Le gardien de la crypte',hab:7,end:6,gagne:'coffre',mort:`L'épée rouillée trouve votre cœur dans le noir. Audrey vous cherche jusqu'au matin. Elle vous trouve, et elle ne pardonnera jamais à la montagne.`},texte:[`Il frappe au bruit. Vous frappez à l'instinct.`]},
+    coffre:{texte:[`Le gardien retombe en tas d'os. Derrière lui, sur un tombeau, un coffret de fer que personne n'a ouvert depuis mille ans. Le sceau impérial brille dans le noir. Les sceaux impériaux sont rarement là pour faire joli.`],
+     choix:[
+      {t:`L'ouvrir doucement, du bout des doigts.`,va:'lettre',test:'hab',rate:'dard'},
+      {t:`Lancer LUM pour regarder la serrure d'abord.`,va:'lettre',cout:1},
+      {t:`Le laisser : Audrey vous attend.`,va:'appeler'}]},
+    dard:{texte:[`Un dard jaillit de la serrure et se plante dans votre main. Elle enfle, elle brûle. Le coffret s'ouvre quand même.`],
+     choix:[{t:`Regarder dedans, en suçant votre main.`,va:'lettre',f:blesse(3)}]},
+    lettre:{img:'couple',texte:[`Dedans, une seule feuille de parchemin, pliée en quatre. L'écriture de l'empereur. « Je t'écris cette lettre pour la trois centième fois. Je ne te l'enverrai pas plus que les autres. Reviens. » Il n'y a pas de date. Vous la glissez dans votre veste.`],
+     choix:[{t:`Remonter et appeler Audrey.`,va:'appeler',f:sac('lettre')}]},
     appeler:{texte:[`Vous criez son nom. Une fois. Deux fois. Une lanterne s'allume entre les pierres, tout près. Elle était assise là, à trois pas, à pleurer en silence.`],
      choix:[{t:`Vous asseoir à côté d'elle.`,va:'coeur2'}]},
     coeur:{texte:[`Mia revient au bout d'un long moment, la queue basse. Puis une lanterne s'allume entre les pierres. Audrey revient, les yeux rouges.`],
@@ -418,8 +475,14 @@ window.LIVRE_FALARDEAU={
       `« Reste. » Un mot. Pas d'excuses fleuries, pas de plaidoyer. Juste la vérité, dite comme un homme qui a compris.`,
       `Ses yeux s'embuent un peu. Elle détesterait que vous le disiez.`],
      choix:[
-      {t:`Ne pas le dire.`,va:'f_reste'},
+      {t:`Ne pas le dire.`,va:'nuit'},
       {t:`Le dire quand même, doucement : « T'as les yeux mouillés. »`,va:'f_yeux'}]},
+    nuit:{texte:[
+      `Elle reste. Elle souffle la lanterne. Dans le noir de la tente, il n'y a plus que les braises, sa respiration, et le froissement d'une couverture qu'on écarte. « Viens ici », dit-elle. Ce n'est pas une question.`,
+      `Cette fois, personne n'est pressé. Elle prend son temps, et elle vous apprend à prendre le vôtre. Dehors, la neige tombe sur la toile. Le vieux tableau du couple impérial, accroché au mât, regarde poliment ailleurs.`],
+     choix:[
+      {t:`Plus tard, lui dire merci. Juste merci.`,va:'f_reste'},
+      {t:`Plus tard, vous endormir le premier, la tête sur son ventre.`,va:'f_reste',f:plus(1)}]},
     f_reste:{fin:'+',texte:[`Elle reste. Et la conversation devient ce qu'elle devient toujours avec elle : honnête jusqu'à faire mal, tendre jusqu'à faire fondre. Elle parle de ses peurs, vous des vôtres. Deux adultes cabossés qui se choisissent quand même, un soir à la fois.`],f:plus(1)},
     f_yeux:{fin:'+',texte:[`« Ta gueule », dit-elle en riant à travers ses larmes. Elle vous frappe l'épaule, puis elle se blottit contre vous. Elle reste. Vous parlez jusqu'à ce que le feu ne soit plus que des braises.`]}
   }},
@@ -445,19 +508,28 @@ window.LIVRE_FALARDEAU={
     solo:{texte:[`Vous partez seul dans la tempête. Le vent vous gifle, la neige vous aveugle. Au pied de la cloche, deux chemins : la corniche glacée, qui monte, ou le ruisseau gelé, qui contourne.`],
      choix:[
       {t:`La corniche : c'est plus court.`,va:'corniche'},
+      {t:`La corniche, encordé à la lèvre de la cloche.`,va:'cordee',si:a('corde')},
       {t:`Le ruisseau : c'est plus sûr.`,va:'ruisseau',f:{solo:1}}]},
+    cordee:{texte:[`Le vent vous arrache deux fois de la paroi, et deux fois la corde vous retient. Vous arrivez au-dessus de la cloche, juste au-dessus d'une petite boule noire et blanche qui tremble sous la lèvre de bronze. Et juste au-dessus d'un ours blanc qui dort entre elle et le ruisseau. Vous descendez derrière lui, sans un bruit.`],
+     choix:[{t:`Prendre Mia dans vos bras et remonter par la corde.`,va:'trouvee'}]},
     corniche:{mort:true,texte:[`La corniche est plus courte, en effet. Surtout pour descendre. Le vent vous décroche au troisième pas. Audrey vous retrouve au printemps, Mia à côté de vous : elle ne vous avait jamais quitté.`]},
     ensemble:{texte:[`Vous partez tous les deux dans la tempête, encordés, sa lanterne et la vôtre. Le vent hurle. À mi-chemin, Audrey glisse et tombe. Elle se relève en grimaçant : sa cheville a tourné.`],
      choix:[
       {t:`La porter jusqu'à l'abri des ruines, puis repartir chercher Mia.`,va:'porter'},
       {t:`La laisser là, sous un rocher, et courir chercher Mia.`,va:'laisser'},
       {t:`La porter, et chercher Mia en même temps, en criant son nom.`,va:'crier'}]},
+    voix:{texte:[`Dans le vent, une voix vous appelle par votre nom. C'est la voix d'Audrey. Elle vient de la gauche, du côté du ravin. Mais Audrey est contre vous, sur votre dos, et elle ne dit rien. Elle a entendu, elle aussi. « C'est pas moi », souffle-t-elle. « Réponds pas. Les choses qui vivent dans les tempêtes apprennent les voix de ceux qu'on aime. »`],
+     choix:[
+      {t:`Ne pas répondre, et marcher droit devant.`,va:'trouvee',f:{ensemble:1}},
+      {t:`Répondre, pour voir ce que c'est.`,va:'trouvee',test:'cha',rate:'mimique',f:{ensemble:1}},
+      {t:`Lancer LUM vers la voix.`,va:'mimique',cout:1}]},
+    mimique:{combat:{nom:'La voix du vent',hab:8,end:7,gagne:'trouvee',mort:`La chose vous emmène dans le ravin, en vous parlant tout le long avec la voix d'Audrey. La vraie crie votre nom derrière vous. Vous ne savez plus laquelle écouter.`},texte:[`Dans la lueur, une forme longue et blanche, sans visage, avec une bouche où il faudrait des yeux. Elle dit « Reste » avec la voix d'Audrey. Audrey, la vraie, descend de votre dos et ramasse une pierre.`],f:{ensemble:1}},
     porter:{texte:[`Vous la portez sur votre dos jusqu'à la tente. Elle ne dit rien, le visage dans votre cou. Vous allumez le feu, vous lui bandez la cheville. Elle vous attrape la main. « Ramène-la. Pis reviens. »`],
      choix:[{t:`Repartir dans la tempête.`,va:'ruisseau'}]},
     laisser:{texte:[`Vous la laissez sous un rocher, avec votre cape. « J'en ai pour une minute. » Elle hoche la tête, les dents serrées. Une minute, dans une tempête, c'est long.`],
      choix:[{t:`Courir vers la cloche.`,va:'ruisseau',f:{laissee:1}}]},
     crier:{texte:[`Vous avancez lentement, Audrey sur le dos, en criant le nom de Mia dans le vent. Elle crie avec vous. Vos deux voix ensemble portent plus loin qu'une seule. Et puis, très loin, un aboiement.`],
-     choix:[{t:`Suivre l'aboiement.`,va:'trouvee',f:{ensemble:1}}]},
+     choix:[{t:`Suivre l'aboiement.`,va:'voix',f:{ensemble:1}}]},
     ruisseau:{texte:[`Vous suivez le ruisseau gelé jusqu'au pied de la cloche. Sous la lèvre de bronze, là où la neige ne tombe pas, une petite boule noire et blanche tremble. Mia. Mais entre elle et vous, quelque chose de très gros se lève de sa sieste d'hiver : un ours blanc des montagnes, réveillé par la tempête, et de très mauvaise humeur.`],
      choix:[
       {t:`L'affronter pour arriver jusqu'à Mia.`,va:'ours'},
@@ -499,7 +571,9 @@ window.LIVRE_FALARDEAU={
      choix:[
       {t:`« Parce que je t'aime. Pis que j'ai fini de faire le fier. »`,va:'chasseur'},
       {t:`« Parce que j'ai besoin de toi ici. »`,va:'besoin'},
-      {t:`« Parce que la cour, c'est pas pour toi. »`,va:'f_tete'}]},
+      {t:`« Parce que la cour, c'est pas pour toi. »`,va:'f_tete'},
+      {t:`Lui tendre la lettre de l'empereur. « Il a attendu mille ans de trop. Pas moi. »`,va:'chasseur',si:a('lettre'),f:plus(2)},
+      {t:`Lui dire les trois mots. Ceux qui tiennent la montagne endormie.`,va:'chasseur',si:st=>F(st).secret,f:plus(2)}]},
     besoin:{texte:[`« T'as besoin de moi. » Elle répète vos mots, lentement. « Pis moi, de quoi j'ai besoin ? »`],
      choix:[
       {t:`« D'un homme qui te demande ça. Alors : de quoi t'as besoin ? »`,va:'chasseur'},
@@ -523,8 +597,13 @@ window.LIVRE_FALARDEAU={
     chasseur:{texte:[`Audrey pose sa malle. Mais le cocher descend du traîneau et jette son manteau dans la neige. Dessous, une cotte de mailles et le sceau de la cour. « La cour n'invite pas, sorcière. Elle ordonne. » C'est un chasseur de sorcières, et il tire son épée.`],
      choix:[
       {t:`Vous mettre entre lui et Audrey.`,va:'duel'},
+      {t:`Vous écarter : « C'est une sorcière, bonhomme. Bonne chance. »`,va:'sorciere'},
       {t:`Lancer ZAP sur son épée.`,va:'duel',cout:2,f:{zapChasseur:1}},
       {t:`Montrer la bague de l'impératrice : elle porte le sceau impérial.`,va:'f_coeur',si:a('bague')}]},
+    sorciere:{img:'audrey',texte:[
+      `Audrey vous jette un regard surpris, puis ravi. Elle retrousse ses manches. « Enfin un homme qui me laisse travailler. »`,
+      `Ce qui suit est court. Il y a un éclair, un cri, une épée qui fond comme une chandelle, et un chasseur de sorcières qui court vers la vallée en caleçon, poursuivi par Mia. Audrey souffle sur ses doigts. « La cour ordonne, hein ? » Elle se tourne vers vous, les yeux encore pleins d'éclairs, et vous embrasse à vous couper le souffle.`],
+     choix:[{t:`Reprendre votre souffle.`,va:'f_coeur',f:plus(2)}]},
     duel:{combat:{nom:'Le chasseur de sorcières',hab:9,end:8,gagne:'f_coeur',mort:`Le chasseur essuie son épée dans la neige. Audrey hurle. On l'emmène à la cour, et Mia court derrière le traîneau jusqu'au bout de la route.`},texte:[st=>F(st).zapChasseur?`Votre éclair lui arrache l'épée des mains, mais il sort une dague. Audrey vous crie de faire attention.`:`Il connaît son métier. Audrey ramasse une pelle, au cas où.`]},
     f_coeur:{fin:'+',img:'couple',texte:[
       `Elle reste. Elle renvoie le traîneau avec une lettre polie pour l'Empereur, et un post-scriptum qu'elle refuse de vous montrer.`,

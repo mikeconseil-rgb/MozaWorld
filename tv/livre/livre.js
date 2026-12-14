@@ -146,7 +146,10 @@ function scene(neuve){
 
 /* passer au chapitre suivant (ou à la fin du livre) après une fin de chapitre */
 function suivant(){if(st.etat!=='finch')return;if(st.ch>=L.chapitres.length-1){st.etat='fin';sauver();fin();return}
-  st.ch++;st.sc=L.chapitres[st.ch].debut;st.etat='scene';sauver();scene()}
+  st.ch++;st.sc=L.chapitres[st.ch].debut;st.etat='scene';
+  /* une nuit de repos entre deux chapitres rend un peu d'Endurance (passe 4, le maître de jeu) */
+  if(L.feuille&&L.feuille.repos&&st.f.end<st.f.endMax&&!special(L.chapitres[st.ch-1])){const g=Math.min(L.feuille.repos,st.f.endMax-st.f.end);st.f.end+=g;st.de=`Une nuit de repos : +${g} Endurance.`}
+  sauver();scene()}
 function choisir(k){
   if(st.etat!=='scene')return;const S=L.chapitres[st.ch].scenes[st.sc],c=S.choix&&S.choix[k];if(!c||(c.si&&!c.si(st)))return;
   marquer(c.f);st.dernier=c.t;
