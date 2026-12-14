@@ -84,3 +84,11 @@ body.manette .tch{display:inline-block}
 h1{animation:titreOr 5s ease-in-out infinite}
 @keyframes titreOr{0%,100%{color:var(--or)}50%{color:#fff1c9}}
 @media (prefers-reduced-motion:reduce){h1{animation:none}}
+/* 14 déc. (v4) : feuille d'aventure, jets de dés et combats, à la manière des vieux livres-jeux */
+.feuille{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--encre-douce);margin:2px 0 8px;letter-spacing:.02em}
+.feuille b{color:var(--or);font-weight:600}.feuille .bas b{color:#e0643a}.feuille .sac{flex-basis:100%;font-style:italic}
+.de{font-size:15px;color:var(--or);margin:0 0 8px;opacity:.9}
+.combat{border:1px solid #e0643a66;background:#2a0f0866;border-radius:10px;padding:10px 14px;margin:12px 0}
+.combat .ennemi{margin:0 0 6px;color:#f3d2b8}.combat .ennemi b{color:#ff9a6a}
+.combat .assaut{margin:2px 0;font-size:15px}.combat .vieux{opacity:.55}
+.choix small{opacity:.7;font-size:.85em}

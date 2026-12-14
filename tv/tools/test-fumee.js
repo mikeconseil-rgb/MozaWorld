@@ -77,6 +77,11 @@ const bruit=t=>/orchestre\.bin|URL scheme "file"|net::ERR|Failed to load resourc
   await B.p.evaluate(()=>{for(const k of [1,0])LIVRE.choisir(k);LIVRE.suivant();for(const k of [0,0])LIVRE.choisir(k)}).catch(()=>{});
   const lv=await B.p.evaluate(()=>LIVRE.etat()&&LIVRE.etat().niv).catch(()=>null);
   ok('le livre de Saint-David-de-Falardeau s\'ouvre et la fin d\'un chapitre fait monter la Citadelle',lv===1,'niveau '+lv);
+  /* v4 (14 déc.) : feuille d'aventure tirée aux dés, et un combat qui se joue jusqu'au bout sans erreur */
+  const fe=await B.p.evaluate(()=>{const f=LIVRE.etat().f;return f.hab>=7&&f.hab<=12&&f.endMax>=14&&f.endMax<=24&&f.cha>=7&&f.cha<=12}).catch(()=>false);
+  ok('le livre tire une feuille d\'aventure (Habileté, Endurance, Chance)',fe);
+  const cb=await B.p.evaluate(()=>{LIVRE.recommencer();LIVRE.choisir(1);LIVRE.choisir(0);LIVRE.suivant();LIVRE.choisir(0);LIVRE.aller('carcajou');let n=0;while(LIVRE.etat().cb&&LIVRE.etat().etat==='scene'&&n++<60)LIVRE.assaut(false);const e=LIVRE.etat();return e.etat+' '+e.sc}).catch(e=>String(e));
+  ok('un combat du livre se joue jusqu\'au bout',/^(finch f_porte|mort )/.test(cb),cb);
   ok('aucune erreur JavaScript dans le livre',B.err.length===0,B.err.slice(0,3).join(' | '));
   await nav.close();
   console.log(etapes.join('\n'));

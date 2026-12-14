@@ -19,9 +19,21 @@ const page=$('#page'),jauge=$('#jauge');
 let st=null;   // {ch, sc (scène), niv, f (marques), etat:'scene'|'finch'|'fin'|'mort'}
 let son=lire('lutrin-son')!=='0';
 
-function charger(){try{const s=JSON.parse(lire(CLE)||'null');if(s&&s.v===2&&typeof s.ch==='number'&&L.chapitres[s.ch]&&L.chapitres[s.ch].scenes[s.sc])return s}catch(e){}return null}
+function charger(){try{const s=JSON.parse(lire(CLE)||'null');if(s&&s.v===2&&typeof s.ch==='number'&&L.chapitres[s.ch]&&L.chapitres[s.ch].scenes[s.sc]&&(!L.feuille||s.f.end))return s}catch(e){}return null}
 function sauver(){ecrire(CLE,JSON.stringify(st))}
-function neuf(){return{v:2,ch:0,sc:L.chapitres[0].debut,niv:0,f:Object.assign({},L.depart||{}),etat:'scene'}}
+function neuf(){const f=JSON.parse(JSON.stringify(L.depart||{}));
+  /* 14 déc. (v4, « style la série Sorcellerie ») : la feuille d'aventure se tire aux dés, comme dans les vieux livres-jeux */
+  if(L.feuille){f.hab=de()+6;f.end=f.endMax=de()+de()+12;f.cha=f.chaMax=de()+6;f.sac=Object.assign({},L.feuille.sac||{})}
+  return{v:2,ch:0,sc:L.chapitres[0].debut,niv:0,f,etat:'scene'}}
+const de=()=>1+Math.floor(Math.random()*6);
+const NOMS={hab:'Habileté',end:'Endurance',cha:'Chance'};
+/* la feuille d'aventure, en une ligne sous le titre de chaque page */
+function feuille(){if(!L.feuille||!st||!st.f.end)return'';const f=st.f,sac=Object.entries(f.sac||{}).filter(([,n])=>n>0).map(([k,n])=>(L.objets[k]?L.objets[k].nom:k)+(n>1?' ×'+n:'')).join(', ');
+  return `<p class="feuille"><span>Habileté <b>${f.hab}</b></span><span class="${f.end<=4?'bas':''}">Endurance <b>${f.end}</b>/${f.endMax}</span><span>Chance <b>${f.cha}</b></span>${sac?`<span class="sac">Sac : ${sac}</span>`:''}</p>`}
+/* les objets qui soignent, utilisables à tout moment hors combat */
+function soins(){if(!L.objets||!st.f.sac||st.f.end>=st.f.endMax)return'';
+  return Object.entries(st.f.sac).filter(([k,n])=>n>0&&L.objets[k]&&L.objets[k].soin).map(([k])=>`<button class="b discret" data-o="${k}">${L.objets[k].verbe||'Utiliser'} : ${L.objets[k].nom} (+${L.objets[k].soin} Endurance)</button>`).join('')}
+function utiliser(k){const o=L.objets[k];if(!o||!(st.f.sac[k]>0))return;st.f.sac[k]--;st.f.end=Math.min(st.f.endMax,st.f.end+o.soin);st.de=`${o.nom} : +${o.soin} Endurance.`;bruit('plus');sauver();scene()}
 
 /* le niveau va tout de suite au lutrin */
 function versLutrin(niv){
@@ -77,14 +89,29 @@ function suite(){if(st.etat==='fin')fin();else if(st.etat==='mort')mort();else s
 /* aller à une scène : les marques, la mort et la fin de chapitre s'appliquent une seule fois, au passage */
 function aller(id){
   const C=L.chapitres[st.ch],S=C.scenes[id];if(!S){console.error('scène inconnue',id);return}
-  st.sc=id;marquer(S.f);
+  st.sc=id;marquer(S.f);st.mortTxt=null;
+  if(L.feuille&&st.f.end<=0&&!S.mort){epuise();return}
+  if(S.combat){st.cb={e:S.combat.end,log:[]}}
   if(S.mort){st.etat='mort';if(MORT_ZERO){st.niv=0;versLutrin(0)}sauver();mort();return}
   if(S.fin){const d=S.fin==='+'?1:S.fin==='-'?-1:0;st.niv=Math.max(-MAX,Math.min(MAX,st.niv+d));st.etat='finch';sauver();versLutrin(st.niv);scene(true);return}
   st.etat='scene';sauver();scene()}
 
+/* mourir d'épuisement : l'Endurance tombe à 0 (un sort trop cher, une blessure, un combat perdu) */
+function epuise(txt){st.etat='mort';st.mortTxt=txt||`Votre Endurance tombe à zéro. Vous vous couchez dans la neige, juste un moment, et vous ne vous relevez pas.`;if(MORT_ZERO){st.niv=0;versLutrin(0)}sauver();mort()}
+/* un assaut : 2 dés + Habileté de chaque côté ; le perdant perd 2 points d'Endurance (style des vieux livres-jeux) */
+function assaut(zap){const S=L.chapitres[st.ch].scenes[st.sc],E=S.combat,cb=st.cb;if(!cb)return;
+  if(zap){st.f.end-=2;cb.e-=4;cb.log.unshift(`ZAP ! L'éclair frappe : ${E.nom} perd 4. Il vous en coûte 2 d'Endurance.`);bruit('zap')}
+  else{const a=de()+de()+st.f.hab,b=de()+de()+E.hab;
+    if(a>b){cb.e-=2;cb.log.unshift(`Vous ${a}, ${E.nom} ${b} : vous touchez.`);bruit('coup')}
+    else if(b>a){st.f.end-=2;cb.log.unshift(`Vous ${a}, ${E.nom} ${b} : vous êtes touché, −2 Endurance.`);bruit('aie')}
+    else cb.log.unshift(`Vous ${a}, ${E.nom} ${b} : les coups se croisent.`)}
+  if(st.f.end<=0){epuise(E.mort||`${E.nom} a eu raison de vous.`);return}
+  if(cb.e<=0){st.de=`${E.nom} est vaincu.`;st.cb=null;aller(E.gagne);return}
+  sauver();scene()}
+function fuir(){const S=L.chapitres[st.ch].scenes[st.sc],E=S.combat;st.f.end-=2;st.cb=null;st.de=`Vous fuyez. Un dernier coup dans le dos : −2 Endurance.`;aller(E.fuite)}
 function scene(neuve){
   const C=L.chapitres[st.ch],S=C.scenes[st.sc],img=imgDe(S.img)||C.img,leg=S.img?((L.legendes&&L.legendes[S.img])||''):C.legende;
-  const tete=`<p class="num">${special(C)?nomCh(st.ch):`Chapitre ${numCh(st.ch)} sur ${NB}`}</p>${st.sc===C.debut?`<h2>${C.titre}</h2>`:''}`;
+  const tete=`<p class="num">${special(C)?nomCh(st.ch):`Chapitre ${numCh(st.ch)} sur ${NB}`}</p>${feuille()}${st.de?`<p class="de">🎲 ${st.de}</p>`:''}${st.sc===C.debut?`<h2>${C.titre}</h2>`:''}`;st.de=null;
   if(st.etat==='finch'){
     if(S.fin==='suite'){dessinerJauge(st.niv);
       montrer(`<p class="num">${nomCh(st.ch)} · ${C.titre}</p>${paras(S.texte)}
@@ -103,17 +130,31 @@ function scene(neuve){
     page.querySelector('[data-a="suite"]').onclick=suivant;
     page.querySelector('[data-a="fermer"]').onclick=fermer;return}
   dessinerJauge(st.niv);
+  if(S.combat){const E=S.combat,cb=st.cb||(st.cb={e:E.end,log:[]});
+    montrer(`${tete}${paras(S.texte)}
+      <div class="combat"><p class="ennemi"><b>${E.nom}</b> · Habileté ${E.hab} · Endurance <b>${Math.max(0,cb.e)}</b>/${E.end}</p>${cb.log.slice(0,3).map((x,k)=>`<p class="assaut${k?' vieux':''}">${x}</p>`).join('')}</div>
+      <div class="choix"><button class="b choix-b" data-c="frapper"><span class="n">1</span><span>Frapper</span></button>
+      ${E.zap!==false?`<button class="b choix-b" data-c="zap"><span class="n">2</span><span>Lancer ZAP (−2 Endurance, 4 de dégâts)</span></button>`:''}
+      ${E.fuite?`<button class="b choix-b" data-c="fuir"><span class="n">${E.zap!==false?3:2}</span><span>${E.fuirTxt||'Fuir'} (−2 Endurance)</span></button>`:''}</div>`,img,leg);
+    page.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(c==='fuir')fuir();else assaut(c==='zap')});return}
   const O=choixDe(S);
+  const lab=c=>c.t+(c.cout?` <small>(−${c.cout} Endurance)</small>`:'')+(c.test?` <small>(testez votre ${NOMS[c.test]})</small>`:'');
   montrer(`${tete}${paras(S.texte)}
-    <div class="choix">${O.map((o,n)=>`<button class="b choix-b" data-k="${o.k}"><span class="n">${n+1}</span><span>${o.c.t}</span></button>`).join('')}</div>`,img,leg);
-  page.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>choisir(+b.dataset.k))}
+    <div class="choix">${O.map((o,n)=>`<button class="b choix-b" data-k="${o.k}"><span class="n">${n+1}</span><span>${lab(o.c)}</span></button>`).join('')}${soins()}</div>`,img,leg);
+  page.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>choisir(+b.dataset.k));
+  page.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>utiliser(b.dataset.o))}
 
 /* passer au chapitre suivant (ou à la fin du livre) après une fin de chapitre */
 function suivant(){if(st.etat!=='finch')return;if(st.ch>=L.chapitres.length-1){st.etat='fin';sauver();fin();return}
   st.ch++;st.sc=L.chapitres[st.ch].debut;st.etat='scene';sauver();scene()}
 function choisir(k){
   if(st.etat!=='scene')return;const S=L.chapitres[st.ch].scenes[st.sc],c=S.choix&&S.choix[k];if(!c||(c.si&&!c.si(st)))return;
-  marquer(c.f);st.dernier=c.t;aller(c.va)}
+  marquer(c.f);st.dernier=c.t;
+  if(c.cout&&L.feuille){st.f.end-=c.cout;if(st.f.end<=0){epuise(`Ce sort vous coûte vos dernières forces.`);return}}
+  if(c.test&&L.feuille){const t=de()+de(),v=st.f[c.test],ok=t<=v;
+    st.de=`${t} contre ${NOMS[c.test]} ${v} : ${ok?'réussi':'raté'}.`+(c.test==='cha'?' Votre Chance baisse de 1.':'');if(c.test==='cha')st.f.cha=Math.max(0,st.f.cha-1);
+    bruit(ok?'plus':'aie');aller(ok?c.va:c.rate);return}
+  aller(c.va)}
 
 function fin(){
   const F=L.fins.find(f=>st.niv>=f.min)||L.fins[L.fins.length-1];dessinerJauge(st.niv);
@@ -127,8 +168,8 @@ function fin(){
 
 function mort(){
   const C=L.chapitres[st.ch],S=C.scenes[st.sc];dessinerJauge(st.niv,'mort');
-  montrer(`<p class="num">${nomCh(st.ch)} · ${C.titre}</p>${st.dernier?`<p class="rappel">${st.dernier}</p>`:''}${paras(S.texte)}
-    <h2 class="mort-t">${S.titreMort||'Vous êtes mort'}</h2><p class="note">On perd tout : ${L.titre} retombe au niveau 0.</p>
+  montrer(`<p class="num">${nomCh(st.ch)} · ${C.titre}</p>${st.dernier?`<p class="rappel">${st.dernier}</p>`:''}${st.mortTxt?`<p>${st.mortTxt}</p>`:paras(S.texte)}
+    <h2 class="mort-t">${st.mortTxt?'Vous êtes mort':(S.titreMort||'Vous êtes mort')}</h2><p class="note">On perd tout : ${L.titre} retombe au niveau 0.</p>
     <div class="choix"><button class="b principal" data-a="relire"><span class="tch">A</span>Recommencer le livre</button>
     <button class="b discret" data-a="fermer"><span class="tch">B</span>Retour au lutrin</button></div>`,L.mort);
   page.classList.add('sombre');bruit('mort');
@@ -173,6 +214,9 @@ function bruit(q){if(!son||!AC)return;const t=AC.currentTime;
   else if(q==='plus'){[0,7,12,19].forEach((s,k)=>note(1047*Math.pow(2,s/12),t+k*.09,1.4,.045));note(2093,t+.36,1.8,.02)}
   else if(q==='moins'){for(let k=0;k<9;k++)souffle(t+k*.05+Math.random()*.04,.06,.25,600+Math.random()*900,300,3);note(98,t,1.1,.06,'triangle');note(147,t+.1,1,.04,'triangle')}
   else if(q==='cloche'){[[0,6],[1.9,4.5]].forEach(([d,v])=>{const t0=t+.5+d;note(98,t0,4.5,.05*v/6,'sine');note(98*2.76,t0,3,.018*v/6,'sine');note(98*5.4,t0,1.8,.01*v/6,'sine');note(97,t0,4.5,.03*v/6,'triangle')})}
+  else if(q==='coup'){souffle(t,.12,.4,1800,300,2);note(165,t,.25,.06,'square')}
+  else if(q==='aie'){souffle(t,.18,.35,500,120,1.5);note(110,t,.4,.07,'sawtooth')}
+  else if(q==='zap'){for(let k=0;k<6;k++)note(2600-k*350,t+k*.025,.12,.03,'sawtooth');souffle(t,.25,.3,4000,800,2)}
   else if(q==='mort'){note(73,t,2.4,.08,'sawtooth');note(55,t+.2,2.6,.07,'sine')}
   else if(q==='fin'){[0,4,7,12].forEach((s,k)=>note(392*Math.pow(2,s/12),t+k*.18,2.2,.04,'triangle'))}}
 $('#b-son').onclick=()=>{audio();son=!son;ecrire('lutrin-son',son?'1':'0');$('#b-son').textContent=son?'♪':'♪̸';$('#b-son').classList.toggle('coupe',!son)};
@@ -181,5 +225,5 @@ $('#b-fermer').onclick=()=>{audio();retour()};
 
 document.title=L.titre+' · Les Royaumes Mosaïque';
 garde();requestAnimationFrame(manette);
-window.LIVRE={etat:()=>st,choisir,suivant,garde,recommencer,aller};
+window.LIVRE={etat:()=>st,choisir,suivant,garde,recommencer,aller,assaut,fuir,utiliser};
 })();
