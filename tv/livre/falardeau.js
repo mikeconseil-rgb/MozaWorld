@@ -16,7 +16,11 @@
    v5 (14 déc. 2026, utilisateur) : « repasser l'histoire et vérifier sa cohérence interne. Enlever Basile sauf comme un sort.
    Ajouter encore d'autres scènes. Plus d'embranchements. Les scènes doivent être mieux liées entre elles. » Donc : plus de corbeau ;
    BAS est le sort de Basile (une voix qui sait tout et répète tout). Chaque fin de chapitre laisse une marque (c1 à c6) que le
-   chapitre suivant rappelle ; les objets et les rencontres reviennent plus loin (pierre dorée, colporteuse, dalle de la crypte, lettre). */
+   chapitre suivant rappelle ; les objets et les rencontres reviennent plus loin (pierre dorée, colporteuse, dalle de la crypte, lettre).
+   v6 (14 déc. 2026, utilisateur, après lecture) : « certaines scènes sont un peu pauvres ou simplistes. Exemple : Agathe échappe une
+   poêle sur la tête du chasseur », « améliorer les scènes simplistes ou qui manquent de cohérence. Monde 18+. Un monde dur. » Donc :
+   plus de danger réglé par un gag ; chaque danger coûte quelque chose ou demande un vrai choix ; le monde est rude (froid, faim, la
+   cour marque au fer les sorcières qui disent non). Scrapcode purgé, que l'Omnimessie veille sur ces pages. */
 (function(){
 const F=st=>st.f;
 const sac=(k,n)=>st=>{const S=F(st).sac||(F(st).sac={});S[k]=(S[k]||0)+(n||1)};
@@ -110,7 +114,9 @@ window.LIVRE_FALARDEAU={
       {t:`Ne rien dire, prendre Mia et partir : ce tableau vous fait peur.`,va:'f_tableau'}]},
     f_tableau:{fin:'suite',img:'mia',f:plus(-1),texte:[`Vous prenez Mia sous le bras et vous partez sans vous retourner. Un empereur avec vos lunettes, une impératrice avec son visage : ce n'est pas le genre de hasard qu'on aime croiser la nuit, dans des ruines. Audrey vous regarde descendre, le tableau serré contre elle. Vous y pensez tout le long du chemin. Vous y pensez encore le lendemain.`]},
     f_creuser:{fin:'suite',img:'couple',texte:[`Audrey vous regarde par-dessus le tableau. « T'es pas mal effronté, toi. » Elle le tutoie, le tableau, ou vous, vous ne savez pas. Elle l'accroche dans sa tente. Vous redescendez avec Mia, et vous remontez le lendemain. Et le surlendemain.`],f:plus(2)},
-    vol:{texte:[`Vous glissez la pierre dans votre manche. Audrey se retourne, une tasse dans chaque main. Elle voit la caisse ouverte. Elle voit votre manche.`],
+    vol:{texte:[
+      `Vous glissez la pierre dans votre manche. Elle est froide, lourde pour sa taille, gravée d'un petit soleil. En bas, une pierre pareille nourrit un homme tout un mois.`,
+      `Audrey se retourne, une tasse dans chaque main. Elle voit la caisse ouverte. Elle voit votre manche. Elle ne crie pas. Elle a l'habitude : les hommes qui montent jusqu'ici redescendent rarement les mains vides.`],
      choix:[
       {t:`Rendre la pierre et avouer.`,va:'f_rendre'},
       {t:`Nier.`,va:'f_nier'},
@@ -133,10 +139,16 @@ window.LIVRE_FALARDEAU={
       {t:`Laisser faire : vous aviez menti aussi, à votre façon.`,va:'f_laisser'}]},
     f_courir:{fin:'suite',img:'mia',texte:[`Vous ne la retrouvez pas dans les ruines. Elle connaît chaque pierre, vous aucune. Vous récupérez Mia et vous redescendez, plus pauvre et un peu vexé.`],f:plus(-1)},
     f_laisser:{fin:'suite',img:'mia',texte:[`Vous riez tout seul. Elle a pris deux pièces. Vous lui aviez pris une soirée sous un faux sourire. Vous êtes quittes. Vous récupérez Mia. Le lendemain, vous remontez quand même lui rendre sa gourde.`],f:plus(1)},
-    fouiller:{texte:[`Pendant qu'elle chantonne près du feu, vous soulevez le couvercle d'une caisse. Elle ne chantonne plus.`],
+    fouiller:{texte:[
+      `Pendant qu'elle chantonne près du feu, vous soulevez le couvercle d'une caisse. Pas d'or. Des pierres sculptées, emmaillotées dans de la toile comme des enfants, chacune avec une écorce attachée, de son écriture : où, quand, à quelle profondeur. Trois semaines de travail, seule, les mains gercées.`,
+      `Derrière vous, elle ne chantonne plus.`],
      choix:[
       {t:`Vous excuser et partir.`,va:'f_fouiller'},
+      {t:`Dire la vérité : vous cherchiez de l'or, et il n'y en a pas.`,va:'f_or'},
       {t:`La menacer pour qu'elle se taise.`,va:'menace'}]},
+    f_or:{fin:'suite',img:'mia',texte:[
+      `« De l'or. » Elle a un petit rire sec. « Ils cherchent tous de l'or. Le dernier m'a cassé deux doigts pour savoir où je le cachais. » Elle vous montre sa main gauche : l'annulaire est resté croche. « Y en a pas. Y a mille ans de pierres, pis moi. »`,
+      `Elle vous regarde refermer la caisse, doucement, comme on borde quelqu'un. « Au moins, toi, tu le dis. Ta chienne est à la source chaude, derrière. Va-t'en. » Vous vous en allez. Vous pensez à ses doigts tout le long du chemin.`]},
     menace:{mort:true,texte:[`Vous faites un pas vers elle, la voix dure. Audrey ne recule pas. Sa main sort de sous la couverture avec une arbalète de prospecteur. « J'ai fouillé des tombeaux d'empereurs, mon beau. Tu me fais pas peur. » Le carreau part. Le soir, elle note dans son carnet : « Un beau parleur. Voleur, en plus. Dommage. »`]},
     f_fouiller:{fin:'suite',img:'mia',texte:[`Audrey vous montre la sortie, sans colère, ce qui est pire. Dehors, vous entendez Mia aboyer du côté de la source chaude. Vous la récupérez et vous redescendez seul.`],f:plus(-1)}
   }},
@@ -166,7 +178,7 @@ window.LIVRE_FALARDEAU={
     f_bas:{fin:'-',texte:[`La voix dicte. C'est magnifique, rimé, parfait. Puis elle le répète au-dessus des toits, mot pour mot, jusqu'à l'auberge. Mia porte l'écorce aux ruines. La réponse revient à l'aube, deux mots : « BAS, sérieux ? » Puis, plus bas, d'une écriture tremblée : « Viens quand même. On parlera. »`],f:{bas:2,c1:'bas'}},
     attendre:{texte:[
       `Vous choisissez le silence. Fierté de rôdeur, orgueil de mâle blessé. Les heures passent. La neige tombe. Devant la porte, Mia soupire très fort.`,
-      `Le lendemain soir, vous descendez à l'auberge. Daria, l'aubergiste, pose un vin chaud devant vous. « T'as la face de quelqu'un qui attend une écorce. »`],
+      `Le lendemain soir, vous descendez à l'auberge. L'hiver est dur, cette année : on a enterré deux vieux la semaine passée, et les loups viennent jusqu'aux enclos. Daria, l'aubergiste, pose un vin chaud devant vous. « T'as la face de quelqu'un qui attend une écorce. »`],
      choix:[
       {t:`Lui raconter. Elle a l'air de s'y connaître.`,va:'daria'},
       {t:`Boire pour oublier.`,va:'boire'},
@@ -220,7 +232,7 @@ window.LIVRE_FALARDEAU={
       {t:`Le combattre.`,va:'carcajou',f:{griffe:1}},
       {t:`Lancer FEU pour l'effrayer.`,va:'ruinesNuit',cout:1},
       {t:`Lui lancer votre galette et filer.`,va:'ruinesNuit',si:a('galette'),f:sac('galette',-1)}]},
-    carcajou:{combat:{nom:'Le carcajou',hab:6,end:6,gagne:'ruinesNuit',fuite:'f_coeur',fuirTxt:'Rentrer en courant et laisser Mia porter l\'écorce'},texte:[`Il est petit, tout en griffes et en dents. Mia aboie autour de vous.`]},
+    carcajou:{combat:{nom:'Le carcajou',hab:6,end:6,gagne:'ruinesNuit',fuite:'f_coeur',fuirTxt:'Rentrer en courant et laisser Mia porter l\'écorce'},texte:[`Il est petit, tout en griffes et en dents, et il vise la gorge. Une bête pareille vide un chevreuil en une nuit et s'attaque à un ours pour lui voler sa carcasse. Mia tourne autour, le poil droit, sans oser mordre.`]},
     ruinesNuit:{texte:[st=>`Vous arrivez aux ruines ${F(st).griffe?`griffé, `:``}essoufflé, avec de la neige jusque dans le col. La tente est là, entre les pierres. La toile est éclairée de l'intérieur : elle ne dort pas. Vous voyez son ombre, assise, la tête dans les mains.`],
      choix:[
       {t:`Glisser l'écorce sous la toile et redescendre sans un bruit.`,va:'f_porte'},
@@ -229,8 +241,12 @@ window.LIVRE_FALARDEAU={
     f_porte:{fin:'+',texte:[`Vous glissez l'écorce sous la toile de la tente et vous redescendez sans un bruit. À l'aube, Mia rapporte la réponse : un cœur gravé, et dessous : « T'es monté en pleine nuit ? T'es fou. Vas-tu venir me chercher ? »`],f:et(plus(1),{c1:'porte'})},
     f_frapper:{fin:'+',texte:[`La toile s'ouvre. Audrey vous regarde, les yeux rouges, une couverture sur les épaules. Elle lit l'écorce debout dans le froid. Elle la relit. « T'es monté à pied. La nuit. Pour trois mots. » Elle ne vous fait pas entrer. Elle pose juste son front contre le vôtre, une seconde. « Pas à soir. Je suis laide quand je pleure. Demain. Viens me chercher demain. »`],f:et(plus(2),{c1:'frapper'})},
     f_epier:{fin:'-',texte:[`Vous restez là, l'œil à la fente. Elle relit de vieilles écorces : les vôtres. C'est beau à voir, et ce n'est pas à vous de le voir. Mia aboie. Audrey sort, la lanterne haute, et vous trouve accroupi dans la neige comme un voleur de poules. « Tu m'espionnes, astheure ? » Elle prend l'écorce, la lit, soupire. « Viens demain. Par la porte. »`],f:et(plus(-1),{c1:'epier'})},
-    f_coeur:{fin:'+',texte:[`Mia revient à l'aube avec une autre écorce. Un cœur gravé, maladroit. Et dessous : « Vas-tu venir me chercher ? »`],f:{c1:'coeur'}},
-    f_ps:{fin:'-',texte:[`Mia revient à l'aube avec une écorce. « Toi aussi tu me manques. Pis non, c'était toi. » Puis, plus bas : « Vas-tu venir me chercher quand même ? »`],f:{c1:'ps'}}
+    f_coeur:{fin:'+',texte:[
+      `Vous ne dormez pas. Vous comptez les craquements du toit sous la neige. Vous vous dites qu'elle ne répondra pas. Puis qu'elle répondra. Puis que les loups ont pris Mia dans la côte, et que c'est votre faute.`,
+      `À l'aube, on gratte à la porte. Mia, du givre plein les moustaches, une autre écorce dans la gueule. Un cœur gravé, maladroit. Et dessous : « Vas-tu venir me chercher ? »`],f:{c1:'coeur'}},
+    f_ps:{fin:'-',texte:[
+      `Vous regardez Mia partir avec votre post-scriptum, et vous savez déjà que c'était une phrase de trop. La nuit est longue.`,
+      `À l'aube, Mia revient avec une écorce. « Toi aussi tu me manques. Pis non, c'était toi. » Le couteau a appuyé fort sur le « non ». Puis, plus bas, d'une main plus douce : « Vas-tu venir me chercher quand même ? »`],f:{c1:'ps'}}
   }},
 
   /* ======================= 2. LA ROUTE ======================= */
@@ -282,7 +298,7 @@ window.LIVRE_FALARDEAU={
       {t:`Éperonner Brindille et passer au galop.`,va:'colporteuse',test:'hab',rate:'mordu'}]},
     mordu:{texte:[`Le chef de la meute vous saute à la jambe au passage. Ses crocs traversent la botte. Brindille l'envoie rouler d'un coup de sabot, et vous passez, la jambe en sang.`],
      choix:[{t:`Serrer les dents et continuer.`,va:'colporteuse',f:et(blesse(4),{mordu:1})}]},
-    meute:{combat:{nom:'Le chef de la meute',hab:7,end:8,gagne:'colporteuse'},texte:[`Il tourne autour de vous, les autres derrière lui. Si vous le battez, la meute s'en ira.`]},
+    meute:{combat:{nom:'Le chef de la meute',hab:7,end:8,gagne:'colporteuse'},texte:[`Il tourne autour de vous, la tête basse, les autres derrière lui. Ils sont maigres : l'hiver est dur pour eux aussi, et ils ont déjà goûté aux enclos du village. Si vous le battez, la meute s'en ira. Sinon, elle mangera cette nuit.`]},
     boiter:{texte:[
       `Brindille avance en boitant, de plus en plus mal. Au détour du chemin, elle s'arrête net et refuse d'aller plus loin. Elle vous regarde, l'œil triste.`],
      choix:[
@@ -303,21 +319,35 @@ window.LIVRE_FALARDEAU={
     trollvrai:{texte:[`Le troll vous regarde longtemps. Une grosse larme gèle sur sa joue. « Moi aussi, une fois. Elle a dit non. J'ai gardé le pont. » Il se pousse, et il vous glisse dans la main un caillou rond, tiède, qui brille un peu. « Pour elle. »`],
      choix:[{t:`Le remercier et passer.`,va:'pied',f:st=>{sac('caillou')(st);F(st).cha=(F(st).cha||0)+1}}]},
     troll:{combat:{nom:'Le troll du pont',hab:8,end:9,gagne:'pied',fuite:'pied',fuirTxt:'Plonger entre ses jambes et courir',mort:`Le troll vous range sous son pont, avec les autres voyageurs qui n'avaient ni galette ni vérité.`},texte:[`Il se lève. Il n'en finit plus de se lever. Le pont craque.`]},
-    pied:{texte:[`Vous marchez dans la neige jusqu'aux genoux. Au milieu de la côte, une charrette est renversée en travers du chemin. Une vieille femme essaie de la redresser, seule, dans le froid.`],
+    pied:{texte:[`Vous marchez dans la neige jusqu'aux genoux. Au milieu de la côte, une charrette est renversée en travers du chemin, une roue en l'air. La mule a cassé ses traits et s'est sauvée. Une vieille femme essaie de redresser la charrette, seule, à mains nues. Par ce froid, elle ne passera pas la nuit dehors. Elle le sait. Elle ne vous demande rien.`],
      choix:[
       {t:`L'aider, même si ça vous met en retard.`,va:'aider'},
       {t:`Lui promettre d'envoyer quelqu'un, et continuer.`,va:'arrivee',f:{passe:1}}]},
-    colporteuse:{img:'colporteuse',texte:[st=>`Au milieu de la côte, une charrette est renversée en travers du chemin. Une vieille colporteuse essaie de la redresser, seule, dans le froid. Ses casseroles sont éparpillées dans la neige.${F(st).loups?` « C'est tes loups, ça ! » crie-t-elle en vous voyant. « Ils ont déboulé la côte le feu au derrière, pis ma mule a pris le bord ! »`:``}`],
+    colporteuse:{img:'colporteuse',texte:[st=>`Au milieu de la côte, une charrette est renversée en travers du chemin. Une vieille colporteuse essaie de la redresser, seule, dans le froid. Ses casseroles sont éparpillées dans la neige. Par ce froid, une vieille seule ne passe pas la nuit dehors. Elle le sait. Elle ne vous demande rien.${F(st).loups?` « C'est tes loups, ça ! » crie-t-elle en vous voyant. « Ils ont déboulé la côte le feu au derrière, pis ma mule a pris le bord ! »`:``}`],
      choix:[
       {t:`L'aider, même si ça vous met encore plus en retard.`,va:'aider'},
       {t:`Faire sauter Brindille par-dessus la charrette et continuer.`,va:'arrivee',f:{passe:1}}]},
     aider:{img:'colporteuse',texte:[
-      `Vous redressez la charrette, vous ramassez les casseroles, une par une. La vieille vous regarde faire. « T'es pressé, toi. Une femme ? » Vous dites oui. Elle fouille dans son sac et vous tend un petit flacon. « Du vin d'épices. Le meilleur de la vallée. Ça réchauffe les cœurs gelés. »`],
+      `Vous essayez de soulever le plateau. Il ne bouge pas : la charrette pèse le poids d'un bœuf mort. La vieille vous regarde par en dessous. « T'es pas obligé. Les trois derniers sont passés tout droit. Y en a un qui m'a pris une casserole en passant. »`],
      choix:[
-      {t:`Prendre le vin d'épices et la remercier.`,va:'arrivee',f:st=>{F(st).vin=1;F(st).aide=1;sac('vin')(st)}},
+      {t:`Mettre l'épaule sous le plateau et pousser, de toutes vos forces.`,va:'merci',f:et(blesse(2),{aide:1})},
+      {t:`Atteler Brindille à la charrette avec ce qui reste des traits.`,va:'merci',si:st=>!F(st).sapin,f:{aide:1}},
+      {t:`Finalement, non. Vous n'avez pas le temps.`,va:'arrivee',f:{passe:1}}]},
+    merci:{img:'colporteuse',texte:[
+      `La charrette retombe sur ses roues dans un fracas de ferraille. Vous ramassez les casseroles une par une, les doigts gourds. La vieille vous regarde faire. « T'es pressé, toi. Une femme ? » Vous dites oui.`,
+      `Elle fouille dans son sac et vous tend un petit flacon. « Du vin d'épices. J'en donne à personne. Ça réchauffe les cœurs gelés, pis le reste avec. » Quand elle tend le bras, son châle glisse. Sur son épaule, une vieille brûlure, ronde, bien nette. Elle remonte le châle, vite.`],
+     choix:[
+      {t:`Prendre le vin d'épices et la remercier.`,va:'arrivee',f:st=>{F(st).vin=1;sac('vin')(st)}},
+      {t:`« Gardez votre vin. Vous n'auriez pas plutôt une corde ? »`,va:'corde'},
+      {t:`Lui demander ce qu'elle a à l'épaule.`,va:'epaule'}]},
+    epaule:{img:'colporteuse',f:{marqueVue:1},texte:[
+      `Elle vous regarde un moment, la bouche serrée. « Une niaiserie de jeunesse. J'ai dit non à du monde à qui on dit pas non. » Elle crache dans la neige.`,
+      `« Ta blonde, c'est celle qui fouille dans les ruines ? » Vous ne répondez pas. Elle hoche la tête quand même. « Dis-lui de se méfier des traîneaux. Elle comprendra. »`],
+     choix:[
+      {t:`Prendre le vin d'épices, et repartir avec ça en tête.`,va:'arrivee',f:st=>{F(st).vin=1;sac('vin')(st)}},
       {t:`« Gardez votre vin. Vous n'auriez pas plutôt une corde ? »`,va:'corde'}]},
     corde:{img:'colporteuse',texte:[`La vieille rit, la bouche pleine de trous. « Un homme qui monte voir une femme avec une corde. J'ai tout vu, dans ma vie. » Elle vous donne une bonne corde de chanvre, et vous tape la joue. « Les explorateurs de mon temps disaient : qui monte sans corde redescend sans gloire. »`],
-     choix:[{t:`La remercier et repartir.`,va:'arrivee',f:st=>{F(st).aide=1;sac('corde')(st)}}]},
+     choix:[{t:`La remercier et repartir.`,va:'arrivee',f:sac('corde')}]},
     lac:{texte:[
       `Le lac est blanc et lisse comme une nappe. Au milieu, la glace chante sous les sabots de Brindille. Un son long, grave, qui ne vous plaît pas. Mia s'arrête et refuse d'avancer.`],
      choix:[
@@ -348,7 +378,7 @@ window.LIVRE_FALARDEAU={
       {t:`Lui tendre le caillou tiède du troll : « C'est pour toi. C'est une longue histoire. »`,va:'f_caillou',si:a('caillou')},
       {t:`Accuser le forgeron, la jument, la neige et les dieux.`,va:'f_excuses'},
       {t:`« Moi, en retard ? C'est toi qui m'as fait attendre un mois. »`,va:'f_pique'}]},
-    f_regrets:{fin:'+',texte:[`Elle rit malgré elle. « T'es cave. » Elle vous prend par la main. Ses doigts sont gelés, les vôtres aussi. Ça n'a aucune importance.`],f:{c2:'regrets'}},
+    f_regrets:{fin:'+',texte:[`Elle rit malgré elle. « T'es cave. » Elle vous prend par la main. Ses doigts sont gelés, gercés par la pelle et le froid. Les vôtres aussi. Elle regarde votre main dans la sienne comme une chose qu'elle avait rangée pour l'hiver et qu'elle retrouve. « Un mois, torrieu. » Elle vous tire vers la tente.`],f:{c2:'regrets'}},
     f_charrette:{fin:'+',texte:[st=>`Elle vous écoute, puis elle vous prend le visage entre ses mains froides. « T'as aidé une vieille dans la neige, en retard pour me voir. » Elle secoue la tête. « C'est pour ça que je t'ai écrit, imbécile. »${a('vin')(st)?` Le flacon de vin d'épices vous chauffe la poche.`:a('corde')(st)?` La corde de la vieille pèse sur votre épaule. Audrey la regarde, puis vous regarde. Elle ne pose pas de question.`:``}`],f:{c2:'charrette'}},
     f_caillou:{fin:'+',texte:[`Elle prend le caillou, le tourne dans ses doigts. Il brille un peu plus fort. « Une pierre de troll ? Ils en donnent une par siècle. À ceux qui leur disent la vérité. » Elle vous regarde autrement. « Qu'est-ce que tu lui as dit ? » Vous rougissez. Elle sourit. « Tu me le diras plus tard. »`],f:et(plus(1),sac('caillou',-1),{c2:'caillou'})},
     f_excuses:{fin:'-',texte:[`Elle vous écoute énumérer vos malheurs, les bras toujours croisés. « Le forgeron, la jument, la neige. » Elle soupire. « Jamais toi, hein ? » Elle vous fait entrer quand même. Mais le froid est entré avec vous.`],f:{c2:'excuses'}},
@@ -372,7 +402,7 @@ window.LIVRE_FALARDEAU={
     soin:{f:soigne(2),texte:[`La gargouille se fend du front au socle et ne bouge plus. Vous avez les jointures en sang. Audrey prend vos mains, souffle dessus, et la douleur s'en va comme une buée. « Elle repoussera. Elle repousse toujours. » Elle garde vos mains un peu plus longtemps qu'il ne faut. (Vous regagnez 2 points d'Endurance.)`],
      choix:[{t:`La suivre jusqu'à la source.`,va:'debut'}]},
     debut:{texte:[
-      `La source chaude fume dans la nuit froide, au milieu des pierres de la vieille cathédrale. Audrey sort de la vapeur, les cheveux mouillés collés aux épaules, avec ce sourire en coin qui a fait tomber des royaumes plus solides que le vôtre.`,
+      `La source chaude fume dans la nuit froide, au milieu des pierres de la vieille cathédrale. Audrey laisse tomber sa cape sur une pierre et entre dans l'eau sans vous attendre. Quand elle se retourne, la vapeur jusqu'aux épaules, les cheveux déjà mouillés, elle a ce sourire en coin qui a fait tomber des royaumes plus solides que le vôtre.`,
       `L'eau est chaude, la nuit est claire, et vos regrets fondent comme neige au soleil de juillet. « Tu m'as manqué », dit-elle simplement.`],
      choix:[
       {t:`La prendre dans vos bras, sans un mot.`,va:'bain'},
@@ -410,15 +440,19 @@ window.LIVRE_FALARDEAU={
       {t:`Recommencer, pour l'impressionner.`,va:'zap2b',test:'cha',rate:'zap3',cout:2}]},
     zap2b:{texte:[`La cloche sonne trois coups et toute la montagne tremble. Une plaque de neige glisse des ruines, vous frôle et s'écrase dans la vallée. Audrey vous regarde, blanche de peur, puis de rage, puis elle rit nerveusement. « Plus jamais. Promets. »`],
      choix:[{t:`Promettre, la main sur le cœur.`,va:'bain',f:{promesse:1}}]},
-    zap2:{texte:[`Audrey vous regarde, les sourcils levés. « Un peu d'enthousiasme, hein ? » Puis elle rit à en pleurer, la tête contre votre épaule. « Tout le village va savoir que t'es monté me voir. » Elle n'a pas l'air de s'en plaindre.`],
-     choix:[{t:`…`,va:'bain'}]},
+    zap2:{texte:[
+      `Audrey vous regarde, les sourcils levés. « Un peu d'enthousiasme, hein ? » Puis elle rit à en pleurer, la tête contre votre épaule. « Tout le village va savoir que t'es monté me voir. »`,
+      `Elle redevient sérieuse, une seconde. « Ils vont jaser. Ils jasent déjà. La sorcière pis son rôdeur. Y en a qui changent de bord de rue quand je descends chercher mon pain. » Elle hausse une épaule mouillée. « Qu'ils jasent. »`],
+     choix:[
+      {t:`« Qu'ils jasent. » Et la rejoindre dans l'eau.`,va:'bain'},
+      {t:`Lui demander qui change de bord de rue. Des noms.`,va:'bain',f:plus(1)}]},
     zap3:{mort:true,texte:[`Le deuxième ZAP réveille la cloche pour de bon. Elle sonne, sonne, et la montagne tremble. Une avalanche de neige descend des ruines et vous emporte, vous et votre envie d'impressionner. Audrey, elle, avait plongé. Elle s'en sort. Elle vous en voudra longtemps de cette mort stupide.`]},
     alf:{texte:[`Vous levez la main. Les trois lettres sont déjà sur vos lèvres. Audrey vous regarde, et toute la chaleur de la source quitte son visage. « Fais pas ça. »`],
      choix:[
       {t:`Baisser la main. « Je niaisais. »`,va:'niaiser'},
       {t:`Lancer BAS quand même.`,va:'f_alf'}]},
     niaiser:{texte:[`Elle vous fixe un long moment. « Niaise pas avec ça. Jamais. » Puis elle vous éclabousse en plein visage, et la guerre d'eau qui suit finit comme finissent les guerres d'eau entre adultes.`],
-     choix:[{t:`…`,va:'bain'}],f:basPlus},
+     choix:[{t:`Perdre la guerre.`,va:'bain'}],f:basPlus},
     f_alf:{mort:true,titreMort:'Le sort interdit',texte:[`Vous lancez BAS. La voix s'éveille au-dessus de la source, ravie. Elle décrit tout ce qu'elle voit, à pleins poumons, vers le village : la vapeur, la lanterne, Audrey. Les yeux d'Audrey lancent des éclairs plus vrais que n'importe quel ZAP. « Je t'avais dit : jamais. » Les pierres se referment, la source gèle d'un coup, et vous vous réveillez seul dans la neige, sans rien. Une sorcière qui défend quelque chose ne le défend pas pour rire.`]},
     bain:{texte:[
       `Elle sort de l'eau jusqu'à la taille, sans se presser, et la lanterne fait briller les gouttes sur ses épaules. Elle vous regarde la regarder. Elle ne détourne pas les yeux. Vous non plus.`,
@@ -500,7 +534,9 @@ window.LIVRE_FALARDEAU={
       {t:`Lui passer la bague au doigt, pour voir.`,va:'bague2',f:et(sac('bague'),{dit:1})}]},
     bague2:{texte:[`Elle retire sa main, très vite, en riant trop fort. « Wô. Une affaire à la fois. » Mais elle ne vous rend pas la bague. Elle défait le lacet de son col, y enfile l'anneau, et le laisse retomber sous sa chemise, contre sa peau. « Je la garde. En attendant. C'est pas un oui. » Ce n'est pas un non.`],
      choix:[{t:`Sortir avec elle vers la cloche.`,va:'cloche',f:et(plus(2),{auCou:1})}]},
-    dire:{texte:[`Elle cherche ses mots. « Des fois, t'es à côté de moi, pis t'es ailleurs. Dans ta tête, dans tes regrets, dans ton orgueil. Pis moi je te parle, pis tu m'entends pas. »`],
+    dire:{texte:[
+      `Elle cherche ses mots. « L'autre soir, je te contais comment ma mère est morte. Tu regardais le feu. T'as dit "hum". »`,
+      `Elle ne vous lâche pas la main, mais elle regarde ailleurs. « Des fois, t'es à côté de moi, pis t'es ailleurs. Dans ta tête, dans tes regrets, dans ton orgueil. Pis moi je te parle, pis tu m'entends pas. »`],
      choix:[
       {t:`« Tu as raison. »`,va:'cloche'},
       {t:`« Toi aussi, tu fais ça. »`,va:'aussi'}]},
@@ -512,7 +548,7 @@ window.LIVRE_FALARDEAU={
     blague:{texte:[`Vous faites une blague sur vos lunettes, qui gèlent. Elle rit, poliment. Puis elle se tait. Vous sentez que vous venez de refermer une porte qu'elle avait mis du courage à ouvrir.`],
      choix:[
       {t:`Rouvrir la porte : « Pardon. Tu disais ? »`,va:'dire'},
-      {t:`Continuer à faire le clown.`,va:'grimper'}]},
+      {t:`Continuer à faire le clown : grimper sur la corniche, au-dessus de la cloche, pour lui montrer la vue.`,va:'grimper'}]},
     grimper:{texte:[`La corniche est couverte de glace. Audrey vous regarde monter. « T'es pas obligé de me prouver quoi que ce soit, tu sais. »`],
      choix:[
       {t:`Redescendre. Elle a raison.`,va:'cloche'},
@@ -522,17 +558,26 @@ window.LIVRE_FALARDEAU={
      choix:[{t:`Vous asseoir contre la cloche, avec elle.`,va:'cloche'}]},
     falaise:{mort:true,texte:[`La vue est magnifique, une demi-seconde. Puis la glace cède sous votre botte. La dernière chose que vous entendez, c'est la cloche, qui résonne de votre chute, un long coup grave dans la nuit.`]},
     cloche:{texte:[
-      `Vous vous asseyez contre le bronze froid. Elle pose la tête sur votre épaule. Après un long moment, elle dit : « J'ai reçu une lettre. De la cour de l'Empereur. Ils ont entendu parler de mes fouilles. Ils m'offrent une charge de sorcière impériale. À la capitale. Loin. Ils envoient un traîneau me chercher. Après-demain, à l'aube. »`,
-      `Elle ne vous regarde pas. « Je sais pas quoi faire. »`],
+      `Au pied de la cloche, vous vous asseyez contre le bronze froid. Elle pose la tête sur votre épaule. Après un long moment, elle dit : « J'ai reçu une lettre. De la cour de l'Empereur. Ils ont entendu parler de mes fouilles. Ils m'offrent une charge de sorcière impériale. À la capitale. Loin. Un toit de pierre, du bois tout l'hiver, des livres. Ils envoient un traîneau me chercher. Après-demain, à l'aube. »`,
+      `Elle ne vous regarde pas. « Ça fait six hivers que je dors sous une toile. Je sais pas quoi faire. »`],
+     choix:[
+      {t:`« Si c'est ton rêve, vas-y. Je t'aime assez pour ça. »`,va:'f_va',f:{cour:'va'}},
+      {t:`« Tu peux pas me faire ça, pas maintenant. »`,va:'f_pas',f:{cour:'pas'}},
+      {t:`« Et si je venais avec toi ? »`,va:'f_avec',f:{cour:'avec'}},
+      {t:`Ne rien dire. Attendre qu'elle décide.`,va:'f_rien',f:{cour:'rien'}},
+      {t:`« La vieille à la charrette m'a dit de te méfier des traîneaux. »`,va:'mefie',si:st=>F(st).marqueVue}]},
+    mefie:{img:'colporteuse',texte:[
+      `« La vieille Agathe t'a dit ça ? » Audrey se redresse. « Elle le sait mieux que personne. Elle avait vingt ans, pis des sorts plein les mains. La cour lui a offert une charge. Elle a dit non. Ils sont montés la chercher pareil. » Elle se tait un moment. « Il lui reste son vin d'épices. C'est tout ce qu'ils lui ont laissé. »`,
+      `Elle replie la lettre, lentement. « Je sais ce que c'est, la cour. Mais j'ai plus vingt ans, je gèle six mois par année, pis personne m'a jamais rien offert d'autre. Dis-moi pas quoi faire. Dis-moi ce que t'en penses. »`],
      choix:[
       {t:`« Si c'est ton rêve, vas-y. Je t'aime assez pour ça. »`,va:'f_va',f:{cour:'va'}},
       {t:`« Tu peux pas me faire ça, pas maintenant. »`,va:'f_pas',f:{cour:'pas'}},
       {t:`« Et si je venais avec toi ? »`,va:'f_avec',f:{cour:'avec'}},
       {t:`Ne rien dire. Attendre qu'elle décide.`,va:'f_rien',f:{cour:'rien'}}]},
-    f_va:{fin:'+',texte:[`Elle se tourne vers vous, surprise. « T'es sérieux ? » Vous l'êtes, et ça vous fend le cœur. Elle vous embrasse, longtemps. « T'es pas facile à quitter, tu sais. »`]},
-    f_pas:{fin:'-',texte:[`Elle se raidit contre vous. « Je te demande pas la permission. Je te demande ce que t'en penses. » Vous ne répondez rien de mieux. La cloche est froide dans votre dos.`]},
-    f_avec:{fin:'+',texte:[`Elle éclate de rire, puis elle se tait. « Toi, à la cour ? Avec ta veste rouge pis ta chienne ? » Mia remue la queue, comme si c'était oui. Audrey vous regarde longtemps. « On verra. »`]},
-    f_rien:{fin:'-',texte:[`Vous ne dites rien. Elle attend. Le silence dure trop longtemps. « C'est ça que je veux dire, quand je dis que tu me manques quand t'es là », souffle-t-elle.`]}
+    f_va:{fin:'+',texte:[`Elle se tourne vers vous, surprise. « T'es sérieux ? » Vous l'êtes, et ça vous fend le cœur en deux, proprement, comme une bûche. Elle le voit. Elle vous embrasse, longtemps, ses mains froides dans votre col. « T'es pas facile à quitter, tu sais. » Elle ne dit pas qu'elle part. Elle ne dit pas qu'elle reste.`]},
+    f_pas:{fin:'-',texte:[`Elle se raidit contre vous. « Je te demande pas la permission. Je te demande ce que t'en penses. » Elle se décolle de votre épaule. « Six hivers sous une toile. T'étais où, les cinq premiers ? » Vous ne répondez rien de mieux. La cloche est froide dans votre dos. Audrey, à un pied de vous, l'est encore plus.`]},
+    f_avec:{fin:'+',texte:[`Elle éclate de rire, puis elle se tait. « Toi, à la cour ? Avec ta veste rouge pis ta chienne ? Ils mangent des gars comme toi au déjeuner, là-bas. » Mia remue la queue, comme si c'était oui. Audrey vous regarde longtemps, et vous voyez qu'elle fait le compte de ce que vous laisseriez ici : la cabane, la jument, tout. « On verra. »`]},
+    f_rien:{fin:'-',texte:[`Vous ne dites rien. Elle attend. Le silence dure trop longtemps. « C'est ça que je veux dire, quand je dis que tu me manques quand t'es là », souffle-t-elle. Elle se lève, secoue la neige de sa jupe et rentre vers la tente. Vous la suivez à dix pas, comme un chien qui a fait un mauvais coup.`]}
   }},
 
   /* ======================= 5. LE MOMENT DE VÉRITÉ ======================= */
@@ -551,7 +596,7 @@ window.LIVRE_FALARDEAU={
       {t:`« Reste. »`,va:'reste'},
       {t:`Vous vexer.`,va:'dispute'}]},
     dispute:{texte:[
-      `La dispute éclate comme un orage d'été : rapide, violente, injuste des deux côtés. Des mots que vous regrettez avant même qu'ils aient fini de sonner.`,
+      `La dispute éclate comme un orage d'été : rapide, violente, injuste des deux côtés. Vous lui dites qu'elle aime mieux ses pierres que les vivants. Elle vous dit que vous aimez mieux vos regrets qu'elle. Des mots que vous regrettez avant même qu'ils aient fini de sonner.`,
       st=>`Elle se lève, prend sa lanterne et s'en va dans le noir des ruines.${a('pierre')(st)?` Sur le seuil, elle lance sans se retourner : « Pis ma pierre dorée, tu penses que je le sais pas ? »`:``} Mia vous regarde, regarde le noir, et se couche à mi-chemin, entre les deux.`],
      choix:[
       {t:`La suivre tout de suite, dans le noir.`,va:'noir'},
@@ -573,7 +618,7 @@ window.LIVRE_FALARDEAU={
       {t:`Lancer LUM pour voir la sortie et vous enfuir.`,va:'appeler',cout:1},
       {t:`Retenir votre souffle, comme Audrey l'a fait, et chercher l'escalier à tâtons.`,va:'appeler',si:st=>F(st).gardienSu,test:'hab',rate:'gardien'},
       {t:`Crier le nom d'Audrey.`,va:'gardien',f:blesse(1)}]},
-    gardien:{combat:{nom:'Le gardien de la crypte',hab:7,end:6,gagne:'coffre',mort:`L'épée rouillée trouve votre cœur dans le noir. Audrey vous cherche jusqu'au matin. Elle vous trouve, et elle ne pardonnera jamais à la montagne.`},texte:[`Il frappe au bruit. Vous frappez à l'instinct.`]},
+    gardien:{combat:{nom:'Le gardien de la crypte',hab:7,end:6,gagne:'coffre',mort:`L'épée rouillée trouve votre cœur dans le noir. Audrey vous cherche jusqu'au matin. Elle vous trouve, et elle ne pardonnera jamais à la montagne.`},texte:[`Il frappe au bruit. Vous frappez à l'instinct. Autour de vous, dans les niches, d'autres os, avec des bottes encore aux pieds : ceux qui sont tombés ici avant vous, et que personne n'est venu chercher.`]},
     coffre:{texte:[`Le gardien retombe en tas d'os. Derrière lui, sur un tombeau, un coffret de fer que personne n'a ouvert depuis mille ans. Le sceau impérial brille dans le noir. Les sceaux impériaux sont rarement là pour faire joli.`],
      choix:[
       {t:`L'ouvrir doucement, du bout des doigts.`,va:'lettre',test:'hab',rate:'dard'},
@@ -581,8 +626,10 @@ window.LIVRE_FALARDEAU={
       {t:`Le laisser : Audrey vous attend.`,va:'appeler'}]},
     dard:{texte:[`Un dard jaillit de la serrure et se plante dans votre main. Elle enfle, elle brûle. Le coffret s'ouvre quand même.`],
      choix:[{t:`Regarder dedans, en suçant votre main.`,va:'lettre',f:blesse(3)}]},
-    lettre:{img:'couple',texte:[`Dedans, une seule feuille de parchemin, pliée en quatre. L'écriture de l'empereur. « Je t'écris cette lettre pour la trois centième fois. Je ne te l'enverrai pas plus que les autres. Reviens. » Il n'y a pas de date. Vous la glissez dans votre veste.`],
-     choix:[{t:`Remonter et appeler Audrey.`,va:'appeler',f:sac('lettre')}]},
+    lettre:{img:'couple',texte:[`Dedans, une seule feuille de parchemin, pliée en quatre. L'écriture de l'empereur. « Je t'écris cette lettre pour la trois centième fois. Je ne te l'enverrai pas plus que les autres. Reviens. » Il n'y a pas de date. L'encre a bu des larmes, ou de la pluie.`],
+     choix:[
+      {t:`La glisser dans votre veste, remonter et appeler Audrey.`,va:'appeler',f:sac('lettre')},
+      {t:`La remettre à sa place : elle ne vous était pas adressée. Remonter les mains vides.`,va:'appeler'}]},
     appeler:{texte:[`Vous criez son nom. Une fois. Deux fois. Une lanterne s'allume entre les pierres, tout près. Elle était assise là, à trois pas, à pleurer en silence.`],
      choix:[
       {t:`Vous asseoir à côté d'elle.`,va:'coeur2'},
@@ -591,7 +638,9 @@ window.LIVRE_FALARDEAU={
      choix:[
       {t:`« Je suis venu. » Puis, tout bas : « Reste. »`,va:'reste',f:plus(1)},
       {t:`Lui faire remarquer que c'est un piège, de partir pour voir si on vous suit.`,va:'f_phrases'}]},
-    coeur:{texte:[`Vous sifflez. Mia vient, prend l'écorce, et part dans le noir. Elle revient au bout d'un long moment, la queue basse, la gueule vide. Puis une lanterne s'allume entre les pierres. Audrey revient, les yeux rouges, l'écorce à la main.`],
+    coeur:{texte:[
+      `Vous attendez une heure, seul devant le feu, à écouter le vent. Puis vous gravez un cœur sur une écorce. Rien d'autre : des mots, ce soir, vous en avez assez dit.`,
+      `Vous sifflez. Mia vient, prend l'écorce, et part dans le noir. Elle revient au bout d'un long moment, la queue basse, la gueule vide. Vous pensez que c'est fini. Puis une lanterne s'allume entre les pierres. Audrey revient, les yeux rouges, l'écorce à la main.`],
      choix:[{t:`La regarder venir.`,va:'coeur2'}]},
     coeur2:{texte:[`Elle s'assoit à côté de vous, sans rien dire. Vous sentez que ce que vous direz maintenant comptera plus que tout le reste.`],
      choix:[
@@ -626,6 +675,7 @@ window.LIVRE_FALARDEAU={
   {titre:'La tempête',img:'img/zones/CIT038.webp',debut:'debut',scenes:{
     debut:{texte:[
       st=>F(st).miaHaut?`Le lendemain, une tempête tombe sur la montagne. Vers midi, Audrey frappe à votre porte, couverte de neige, affolée. « Mia s'est sauvée. Je l'ai cherchée partout. Je pense qu'elle est montée vers la cloche. »`:`Au matin, une tempête tombe sur la montagne. Le vent hurle entre les pierres. Vous vous réveillez dans la tente : Mia n'est plus là. Ses traces partent vers la cloche, et la neige les efface déjà.`,
+      st=>F(st).miaHaut?`« Elle dormait. Elle a levé la tête d'un coup, comme si tu l'appelais. Y avait personne. Elle est partie pareil. »`:`Cette nuit, à travers votre sommeil, vous avez entendu quelqu'un l'appeler. C'était votre voix. Ce n'était pas vous.`,
       `Je dois retrouver Mia. Comme le premier jour.`],
      choix:[
       {t:`Partir tout de suite, avec Audrey.`,va:'ensemble'},
@@ -645,8 +695,11 @@ window.LIVRE_FALARDEAU={
       {t:`La corniche : c'est plus court.`,va:'corniche'},
       {t:`La corniche, encordé à la lèvre de la cloche.`,va:'cordee',si:a('corde')},
       {t:`Le ruisseau : c'est plus sûr.`,va:'ruisseau',f:{solo:1}}]},
-    cordee:{texte:[`Le vent vous arrache deux fois de la paroi, et deux fois la corde vous retient. Vous arrivez au-dessus de la cloche, juste au-dessus d'une petite boule noire et blanche qui tremble sous la lèvre de bronze. Et juste au-dessus d'un ours blanc qui dort entre elle et le ruisseau. Vous descendez derrière lui, sans un bruit.`],
-     choix:[{t:`Prendre Mia dans vos bras et remonter par la corde.`,va:'trouvee'}]},
+    cordee:{texte:[`Le vent vous arrache deux fois de la paroi, et deux fois la corde vous retient. Vous arrivez au-dessus de la cloche. En bas, sous la lèvre de bronze, une petite boule noire et blanche tremble : Mia. Entre elle et le ruisseau, une masse blanche, grosse comme une charrette, monte et descend lentement. Un ours des neiges. Il dort. Pour l'instant.`],
+     choix:[
+      {t:`Descendre derrière lui, sans un bruit.`,va:'glaceMia',test:'hab',rate:'ours',f:{dort:1}},
+      {t:`Faire tomber un paquet de neige, plus loin, pour l'attirer ailleurs.`,va:'glaceMia',test:'cha',rate:'ours',f:{ours:1}},
+      {t:`Lui tomber dessus pendant qu'il dort.`,va:'ours'}]},
     corniche:{mort:true,texte:[`La corniche est plus courte, en effet. Surtout pour descendre. Le vent vous décroche au troisième pas. Audrey vous retrouve au printemps, Mia à côté de vous : elle ne vous avait jamais quitté.`]},
     ensemble:{texte:[`Vous partez tous les deux dans la tempête, encordés, sa lanterne et la vôtre. Le vent hurle. À mi-chemin, Audrey glisse et tombe. Elle se relève en grimaçant : sa cheville a tourné.`],
      choix:[
@@ -661,8 +714,10 @@ window.LIVRE_FALARDEAU={
     mimique:{combat:{nom:'La voix du vent',hab:8,end:7,gagne:'glaceMia',mort:`La chose vous emmène dans le ravin, en vous parlant tout le long avec la voix d'Audrey. La vraie crie votre nom derrière vous. Vous ne savez plus laquelle écouter.`},texte:[`Dans la lueur, une forme longue et blanche, sans visage, avec une bouche où il faudrait des yeux. Elle dit « Reste » avec la voix d'Audrey. Audrey, la vraie, descend de votre dos et ramasse une pierre.`],f:{ensemble:1}},
     porter:{texte:[`Vous la portez sur votre dos jusqu'à la tente. Elle ne dit rien, le visage dans votre cou. Vous allumez le feu, vous lui bandez la cheville. Elle vous attrape la main. « Ramène-la. Pis reviens. »`],
      choix:[{t:`Repartir dans la tempête.`,va:'ruisseau',f:{portee:1}}]},
-    laisser:{texte:[`Vous la laissez sous un rocher, avec votre cape. « J'en ai pour une minute. » Elle hoche la tête, les dents serrées. Une minute, dans une tempête, c'est long.`],
-     choix:[{t:`Courir vers la cloche.`,va:'ruisseau',f:{laissee:1}}]},
+    laisser:{texte:[`Vous la laissez sous un rocher, avec votre cape. « J'en ai pour une minute. » Elle hoche la tête, les dents serrées, la cheville déjà enflée dans sa botte. Une minute, dans une tempête, c'est long. Par des temps pareils, des gens du village sont morts à cent pas de leur porte.`],
+     choix:[
+      {t:`Courir vers la cloche.`,va:'ruisseau',f:{laissee:1}},
+      {t:`Non. Revenir sur vos pas et la porter jusqu'à la tente d'abord.`,va:'porter'}]},
     crier:{texte:[`Vous avancez lentement, Audrey sur le dos, en criant le nom de Mia dans le vent. Elle crie avec vous. Vos deux voix ensemble portent plus loin qu'une seule. Et puis, très loin, un aboiement.`],
      choix:[{t:`Suivre l'aboiement.`,va:'voix',f:{ensemble:1}}]},
     ruisseau:{texte:[`Vous suivez le ruisseau gelé jusqu'au pied de la cloche. Sous la lèvre de bronze, là où la neige ne tombe pas, une petite boule noire et blanche tremble. Mia. Mais entre elle et vous, quelque chose de très gros se lève de sa sieste d'hiver : un ours blanc des montagnes, réveillé par la tempête, et de très mauvaise humeur.`],
@@ -670,14 +725,15 @@ window.LIVRE_FALARDEAU={
       {t:`L'affronter pour arriver jusqu'à Mia.`,va:'ours'},
       {t:`Lancer FEU pour le faire reculer.`,va:'glaceMia',cout:1,test:'cha',rate:'ours',f:{ours:1}},
       {t:`Lui jeter votre galette, loin, dans la neige.`,va:'glaceMia',si:a('galette'),f:et(sac('galette',-1),{ours:1})}]},
-    ours:{combat:{nom:'L\'ours des neiges',hab:9,end:10,gagne:'glaceMia',mort:`L'ours vous couche dans la neige d'un seul coup de patte. Mia aboie jusqu'à ce que la tempête couvre sa voix.`},texte:[`Il est énorme. ZAP ne sera pas de trop.`],f:{ours:1}},
-    glaceMia:{texte:[st=>F(st).ours?`L'ours s'éloigne dans la tempête. Mia a une patte prise dans une fente de la glace.`:`L'aboiement vous mène au pied de la cloche. Sous la lèvre de bronze, là où la neige ne tombe pas, une petite boule noire et blanche tremble : Mia. Elle a une patte prise dans une fente de la glace. Audrey glisse de votre dos et rampe jusqu'à elle.`],
+    ours:{combat:{nom:'L\'ours des neiges',hab:9,end:10,gagne:'glaceMia',mort:`L'ours vous couche dans la neige d'un seul coup de patte. Mia aboie jusqu'à ce que la tempête couvre sa voix.`},texte:[`Il se dresse. Debout, il fait deux fois votre taille, et sa gueule fume. Un coup de patte pareil ouvre un homme comme un sac de grain. ZAP ne sera pas de trop.`],f:{ours:1}},
+    glaceMia:{texte:[st=>F(st).ours?`L'ours s'éloigne dans la tempête. Mia a une patte prise dans une fente de la glace.`:F(st).dort?`Vous posez le pied dans la neige à dix pas de l'ours. Il ronfle. Mia vous a vu. Elle ne jappe pas : elle a compris. Elle a une patte prise dans une fente de la glace, et du sang gelé autour.`:`L'aboiement vous mène au pied de la cloche. Sous la lèvre de bronze, là où la neige ne tombe pas, une petite boule noire et blanche tremble : Mia. Elle a une patte prise dans une fente de la glace. Audrey glisse de votre dos et rampe jusqu'à elle.`],
      choix:[
       {t:`Casser la glace à mains nues, doucement.`,va:'abri'},
       {t:`Poser sur la glace le caillou tiède du troll.`,va:'abri',si:a('caillou'),f:{caillouGlace:1}},
       {t:`Lancer FEU sur la glace pour aller plus vite.`,va:'feuglace'}]},
     abri:{texte:[
       st=>`${F(st).caillouGlace?`Le caillou chauffe doucement, la glace s'ouvre comme une main, et Mia est libre. `:``}La tempête redouble. On ne voit plus le ruisseau, ni les ruines, ni rien. Il n'y a qu'un abri : la lèvre de la cloche, au-dessus de vous, large comme un toit.`,
+      st=>F(st).dort&&!F(st).ours?`L'ours dort toujours, à dix pas. Vous partagez son toit, le plus loin possible de lui.`:``,
       st=>F(st).secret?`Sous le bronze, il fait presque doux. Vous savez pourquoi : la chose endormie respire, juste en dessous, et son souffle est tiède. La vieille voix de l'empereur répète ses trois mots, pour personne.`:`Sous le bronze, il fait presque doux. Un souffle tiède monte du roc, lent, régulier. Vous préférez ne pas savoir d'où il vient.`],
      choix:[
       {t:`Attendre là que le vent tombe, Mia dans votre veste.`,va:'trouvee'},
@@ -718,7 +774,7 @@ window.LIVRE_FALARDEAU={
       {t:`Rester les bras croisés : si elle veut partir, qu'elle parte.`,va:'bras'},
       {t:`Descendre d'abord parler au cocher, d'homme à homme.`,va:'cocher'},
       {t:`Lancer BAS : la grosse voix fera fuir les chevaux.`,va:'f_alf'}]},
-    cocher:{texte:[`Vous descendez seul jusqu'au traîneau. Le cocher est un grand gars poli. Trop poli. Quand il se penche pour flatter ses chevaux, son manteau bâille : dessous, une cotte de mailles, et un fer à marquer, comme ceux qu'on pose sur l'épaule des sorcières.`],
+    cocher:{f:{su:1},texte:[st=>`Vous descendez seul jusqu'au traîneau. Le cocher est un grand gars poli. Trop poli. Quand il se penche pour flatter ses chevaux, son manteau bâille : dessous, une cotte de mailles, et un fer à marquer, comme ceux qu'on pose sur l'épaule des sorcières qui disent non à la cour.${F(st).marqueVue?` Vous avez déjà vu la marque que ça laisse : sur l'épaule d'une vieille, dans la côte.`:``}`],
      choix:[
       {t:`Remonter prévenir Audrey.`,va:'prevenir'},
       {t:`L'attaquer tout de suite, par surprise.`,va:'duel',f:{surprise:1}},
@@ -726,11 +782,11 @@ window.LIVRE_FALARDEAU={
     bourse:{texte:[`Il soupèse la bourse, la glisse dans sa botte, et sourit. « Merci bien. Je repars avec elle quand même. » Vous venez de payer un chasseur de sorcières pour rien. Il a déjà la main sur l'épée.`],
      choix:[
       {t:`Vous battre.`,va:'duel',f:{surprise:1}},
-      {t:`Crier vers les ruines : « Audrey ! C'est pour toi ! »`,va:'sorciere'}]},
+      {t:`Crier vers les ruines : « Audrey ! C'est pour toi ! »`,va:'sorciere',f:{appel:1}}]},
     prevenir:{texte:[`« Un fer à marquer. » Audrey ne pâlit pas. Elle noue ses cheveux. « Je m'en doutais. La cour offre jamais rien sans tenir la laisse. » Elle vous regarde. « Bon. Astheure qu'on sait ça. Toi, qu'est-ce que tu veux ? »`],
      choix:[
       {t:`« Toi. Ici. Reste. »`,va:'chasseur',f:plus(1)},
-      {t:`« Je veux te voir lui régler son compte. »`,va:'sorciere'},
+      {t:`« Je veux te voir lui régler son compte. »`,va:'sorciere',f:{monteDeja:1}},
       {t:`« Qu'on parte tous les trois par le col, avant qu'il monte. »`,va:'f_col'}]},
     f_col:{fin:'+',texte:[`Vous roulez la tente, le tableau dedans. Vous passez par le col, derrière la cloche, là où l'impératrice a attendu quarante jours que quelqu'un vienne. Vous, vous y passez ensemble, avec une chienne qui court devant. En bas, le chasseur monte vers des ruines vides. Saint-David-de-Falardeau gardera votre cabane. Vous reviendrez quand la cour aura oublié, ou quand Audrey aura envie de se battre.`],f:et(plus(1),{partis:1})},
     f_alf:{mort:true,titreMort:'Le sort interdit',texte:[`La voix tonne au-dessus du traîneau, et les chevaux s'emballent, en effet. Mais elle ne sait pas se taire : elle raconte aussi, à tue-tête, pourquoi vous l'avez lancée, et tout ce que vous n'avez pas osé dire vous-même. Audrey vous regarde une dernière fois. « T'avais une bouche, pourtant. » Elle s'en va à pied, dans la neige, sans se retourner. Une sorcière qui défend quelque chose ne le défend pas pour rire.`]},
@@ -752,8 +808,11 @@ window.LIVRE_FALARDEAU={
      choix:[
       {t:`« Non. Mais je t'attends. Aussi longtemps qu'il faudra. »`,va:'f_attendre'},
       {t:`« Reste. »`,va:'chasseur'}]},
-    monter:{texte:[`Vous lancez votre sac dans la malle vide. Mia saute dans le traîneau la première, ravie. Audrey vous regarde, incrédule, puis elle éclate de rire. « T'es complètement fou. »`],
-     choix:[{t:`« Ben oui. »`,va:'f_route'}]},
+    monter:{texte:[`Vous lancez votre sac dans la malle vide. Mia saute dans le traîneau la première, ravie. Audrey vous regarde, incrédule, puis elle éclate de rire. « T'es complètement fou. »`,
+      `Le cocher vous toise : la veste rouge, la chienne, le sac. « On m'a dit une sorcière. On m'a pas parlé de bagages. » Audrey lui sourit avec toutes ses dents. « Astheure, on vous en parle. » Il ne sourit pas. Il regarde votre gorge, une seconde de trop, comme un boucher regarde une bête.`],
+     choix:[
+      {t:`« Ben oui. »`,va:'f_route'},
+      {t:`Redescendre du traîneau, lui tendre la main. « Non. Pas là-bas. Reste, toi. »`,va:'reste'}]},
     bras:{texte:[`Vous restez là, les bras croisés. Elle attend un mot. Il ne vient pas. Elle soulève sa malle elle-même.`],
      choix:[
       {t:`Craquer et courir derrière elle.`,va:'courir'},
@@ -762,29 +821,78 @@ window.LIVRE_FALARDEAU={
      choix:[
       {t:`« Reste. »`,va:'chasseur'},
       {t:`Faire un long discours sur vos sentiments.`,va:'f_tard'}]},
-    chasseur:{texte:[st=>`Audrey pose sa malle. Mais le cocher descend du traîneau et jette son manteau dans la neige. Dessous, une cotte de mailles et le sceau de la cour. « La cour n'invite pas, sorcière. Elle ordonne. » C'est un chasseur de sorcières, et il tire son épée.${F(st).passe?` Sur la route, une vieille colporteuse a arrêté sa charrette pour regarder. Elle vous reconnaît : vous êtes celui qui n'avait pas le temps. Elle ne lève pas le petit doigt.`:``}`],
+    chasseur:{texte:[
+      st=>`${F(st).su?`Vous n'avez pas le temps d'en dire plus. Le cocher n'a pas attendu qu'on descende lui dire non : il est monté jusqu'à la tente, et il jette son manteau dans la neige.`:`Audrey ne partira pas. Le cocher le comprend avant qu'elle ouvre la bouche. Il descend du traîneau et jette son manteau dans la neige.`} Dessous, une cotte de mailles, le sceau de la cour, et deux choses à la ceinture : un fer à marquer, et un éteignoir d'argent gros comme le poing.`,
+      st=>`« La cour n'invite pas, sorcière. Elle ordonne. Elle veut ce que t'as trouvé dans ces pierres, et celle qui sait le lire. Tu viens marquée ou pas marquée : ça, c'est toi qui choisis. » C'est un chasseur de sorcières. Il tire son épée sans se presser, comme un homme qui a fait ça souvent.${F(st).passe?` Sur la route, une vieille colporteuse a arrêté sa charrette pour regarder. Elle vous reconnaît : vous êtes celui qui n'avait pas le temps. Elle remonte son châle sur son épaule, et elle ne lève pas le petit doigt.`:``}`],
      choix:[
-      {t:`Siffler : une charrette pleine de casseroles monte justement la côte.`,va:'agathe',si:st=>F(st).aide},
+      {t:`Siffler vers la route : une charrette pleine de casseroles monte justement la côte.`,va:'agathe',si:st=>F(st).aide},
       {t:`Vous mettre entre lui et Audrey.`,va:'duel'},
       {t:`Vous écarter : « C'est une sorcière, bonhomme. Bonne chance. »`,va:'sorciere'},
-      {t:`Lancer ZAP sur son épée.`,va:'duel',cout:2,f:{zapChasseur:1}},
+      {t:`Lancer ZAP sur son épée, pendant qu'il ne regarde qu'elle.`,va:'duel',cout:2,f:{zapChasseur:1}},
       {t:`Montrer la bague de l'impératrice : elle porte le sceau impérial.`,va:'sceau',si:a('bague')}]},
-    sceau:{texte:[st=>`${F(st).auCou?`Audrey tire sur le lacet de son col. La bague de l'impératrice sort de sous sa chemise et brille dans l'aube.`:`Vous levez la main. La bague de l'impératrice brille dans l'aube.`} Le chasseur s'arrête net. Il connaît ce sceau : c'est celui de la maison impériale, le vieux, celui d'avant les chasseurs. Il met un genou dans la neige, à contrecœur. « Qui porte cet anneau parle pour l'impératrice. »`],
+    sceau:{texte:[st=>`${F(st).auCou?`Audrey tire sur le lacet de son col. La bague de l'impératrice sort de sous sa chemise et brille dans l'aube.`:`Vous levez la main. La bague de l'impératrice brille dans l'aube.`} Le chasseur s'arrête net. Il connaît ce sceau : c'est celui de la maison impériale, le vieux, celui d'avant les chasseurs. Il met un genou dans la neige, à contrecœur. Sa main n'a pas lâché l'épée. « Qui porte cet anneau parle pour l'impératrice. »`],
      choix:[
       {t:`« Alors l'impératrice dit : cette femme reste où elle veut. »`,va:'f_coeur'},
       {t:`Vous tourner vers Audrey : « C'est toi qu'il écoute. Dis-lui ce que tu veux, toi. »`,va:'f_coeur',f:plus(1)}]},
-    agathe:{img:'colporteuse',texte:[
-      `La charrette d'Agathe arrive dans un vacarme de ferraille. La vieille colporteuse regarde le chasseur, l'épée, Audrey, vous. « Encore pressé pour une femme, toi ? » Elle choisit sa plus grosse poêle, sans se presser, et la laisse tomber de haut sur le casque du chasseur. Ça sonne presque aussi bien que la cloche.`,
-      `Le chasseur s'assoit dans la neige, les yeux en croix. Agathe remonte sur sa charrette. « Qui aide une vieille dans la neige trouve une poêle au bon moment. C'est un proverbe. Je viens de le faire. »`],
-     choix:[{t:`Rire avec Audrey, et attacher le chasseur sur son propre traîneau.`,va:'f_coeur',f:plus(1)}]},
+    agathe:{img:'colporteuse',f:{poele:1},texte:[
+      `La charrette d'Agathe monte la côte dans un vacarme de ferraille et s'arrête en travers de la route, devant les chevaux du traîneau. Il ne repartira pas par là. La vieille colporteuse descend, sans se presser. Elle regarde l'épée, le fer à marquer, Audrey, vous. « Encore pressé pour une femme, toi ? »`,
+      st=>`Le chasseur plisse les yeux. « Je te connais, la vieille. » « Ça me surprendrait pas. » Agathe écarte son châle. Sur son épaule maigre, une brûlure ronde, vieille de cinquante ans, avec le sceau de la cour au milieu.${F(st).marqueVue?` Celle que vous avez vue dans la côte.`:``} « J'avais vingt ans. J'ai dit non, moi aussi. Ils étaient trois. Il m'est resté un sort, un seul : mon vin d'épices. » Elle se tourne vers Audrey. « Regarde ben, ma belle. C'est ça, leur invitation. »`,
+      `Le chasseur lève son épée sur elle. Agathe ne recule pas. Elle décroche sa plus grosse poêle et vous la lance. « Tiens. C'est du bon fer. Ça arrête une lame, pis ça casse une mâchoire. »`],
+     choix:[
+      {t:`Attraper la poêle et vous battre devant les deux femmes.`,va:'duelPoele'},
+      {t:`« C'est quoi, la chose en argent à sa ceinture ? »`,va:'marque'},
+      {t:`Reculer : une sorcière en colère, c'est assez pour un homme.`,va:'sorciere'}]},
+    marque:{img:'colporteuse',texte:[
+      `« Un éteignoir. Ça mouche les sorts comme des chandelles. » Agathe ne quitte pas le chasseur des yeux. « Tant qu'il l'a au poing, ta blonde vaut pas plus qu'une lavandière. Sans, c'est juste un gars avec une épée devant une sorcière en maudit. » Sa voix baisse. « Pour moi, deux me tenaient. Le troisième avait l'éteignoir. »`,
+      `Le chasseur avance. Il a décroché l'éteignoir, et il le tient levé vers Audrey comme une lanterne.`],
+     choix:[
+      {t:`Vous jeter sur le bras qui tient l'éteignoir.`,va:'tombe',test:'hab',rate:'duelPoele'},
+      {t:`Renverser la charrette de casseroles dans la pente, sous ses bottes.`,va:'tombe',test:'cha',rate:'duelPoele'},
+      {t:`Vous battre, la poêle au poing.`,va:'duelPoele'}]},
+    duelPoele:{combat:{nom:'Le chasseur de sorcières',hab:8,end:8,gagne:'vaincu',mort:`Le chasseur vous passe son épée au travers du corps, puis il se tourne vers la vieille. Agathe a encore le temps de lui cracher au visage. Audrey, on l'emmène à la cour, marquée.`},texte:[`La poêle pèse au bout de votre bras. Le premier coup d'épée sonne dessus comme sur une enclume, et vous le sentez jusque dans les dents. Agathe a lâché ses casseroles dans la pente : elles roulent sous les bottes du chasseur, et il jure. Ce n'est pas un duel de chevaliers. Personne, ici, n'est chevalier.`]},
     sorciere:{img:'audrey',texte:[
-      `Audrey vous jette un regard surpris, puis ravi. Elle retrousse ses manches. « Enfin un homme qui me laisse travailler. »`,
-      `Ce qui suit est court. Il y a un éclair, un cri, une épée qui fond comme une chandelle, et un chasseur de sorcières qui court vers la vallée en caleçon, poursuivi par Mia. Audrey souffle sur ses doigts. « La cour ordonne, hein ? » Elle se tourne vers vous, les yeux encore pleins d'éclairs, et vous embrasse à vous couper le souffle.`],
-     choix:[{t:`Reprendre votre souffle.`,va:'f_coeur',f:plus(2)}]},
-    duel:{combat:{nom:'Le chasseur de sorcières',hab:9,end:8,gagne:'f_coeur',mort:`Le chasseur essuie son épée dans la neige. Audrey hurle. On l'emmène à la cour, et Mia court derrière le traîneau jusqu'au bout de la route.`},texte:[st=>F(st).surprise?`Il se retourne plus vite que prévu : c'est son métier. Là-haut, Audrey vous voit et dévale la pente en criant votre nom.`:F(st).zapChasseur?`Votre éclair lui arrache l'épée des mains, mais il sort une dague.${F(st).promesse?` « T'avais promis, plus de ZAP ! » crie Audrey. Pas sur les chasseurs.`:` Audrey vous crie de faire attention.`}`:`Il connaît son métier. Audrey ramasse une pelle, au cas où.`]},
+      st=>F(st).appel?`Audrey dévale la pente, les cheveux défaits, les manches déjà retroussées. Elle a vu le fer à marquer. « Tasse-toi. »`:`${F(st).monteDeja?`Elle n'a pas à descendre : le chasseur monte déjà vers la tente, l'épée tirée, un éteignoir d'argent au poing. `:``}Audrey vous jette un regard surpris, puis ravi. Elle retrousse ses manches. « Enfin un homme qui me laisse travailler. »`,
+      `Son premier éclair part, superbe, et meurt à un pas du chasseur, avec un petit bruit de chandelle qu'on mouche. Il lève le poing : l'éteignoir d'argent fume un peu. « Tu penses que la cour envoie ses gens les mains vides ? » Le deuxième éclair s'éteint pareil.`,
+      `Il avance, le fer à marquer dans l'autre main. Audrey recule d'un pas. C'est la première fois que vous la voyez reculer.`],
+     choix:[
+      {t:`Vous jeter sur le bras qui tient l'éteignoir.`,va:'tombe',test:'hab',rate:'duel'},
+      {t:`Siffler Mia.`,va:'tombe',f:{mia7:1}},
+      {t:`Lancer ZAP en même temps qu'elle, par le côté : il ne peut pas tout moucher.`,va:'vaincu',cout:2,f:{foudre:1,deux:1}},
+      {t:`Ramasser une pierre et vous battre.`,va:'duel'}]},
+    tombe:{texte:[
+      st=>`${F(st).mia7?`Mia lui saute au poignet et serre. Il la frappe du pommeau, deux fois. Elle ne lâche pas.`:`Le chasseur perd pied, et sa main s'ouvre.`} L'éteignoir d'argent roule dans la neige, jusqu'à vos bottes.`,
+      `Vous le ramassez. Il est tiède. Il bourdonne contre votre paume, comme une guêpe sous un verre. Avec ça dans la poche, un homme n'aurait plus jamais peur de la colère d'une sorcière. D'aucune sorcière.`],
+     choix:[
+      {t:`Le lancer dans le ravin, le plus loin possible.`,va:'vaincu',f:et(plus(1),{foudre:1})},
+      {t:`Le lancer à Audrey : c'est à elle de savoir quoi en faire.`,va:'vaincu',f:et(plus(1),{foudre:1,aElle:1})},
+      {t:`Le glisser dans votre poche.`,va:'garder'}]},
+    garder:{texte:[`Vous le glissez dans votre poche. Audrey lève la main sur le chasseur. Son éclair meurt encore, à un pas de vous, cette fois. Elle regarde sa main. Elle regarde votre poche. Le chasseur aussi a compris, et il sourit. « Donne », dit Audrey.`],
+     choix:[
+      {t:`Le lui donner.`,va:'vaincu',f:et(plus(-1),{foudre:1,rendu:1})},
+      {t:`« Non. Je m'en occupe, moi. »`,va:'duelEteint'}]},
+    duelEteint:{combat:{nom:'Le chasseur de sorcières',hab:9,end:8,gagne:'f_eteignoir',mort:`Le chasseur essuie son épée dans la neige, puis il fouille votre poche et reprend son éteignoir. Audrey n'a plus un sort pour se défendre. On l'emmène à la cour, marquée, et Mia court derrière le traîneau jusqu'au bout de la route.`},texte:[`Vous vous battez pour elle, avec dans la poche de quoi l'éteindre. Elle ne ramasse pas de pelle. Elle vous regarde faire.`]},
+    f_eteignoir:{fin:'-',f:plus(-2),texte:[
+      `Le chasseur recule, une main sur le ventre, remonte sur son traîneau et fouette ses chevaux. Vous avez gagné. Audrey reste. Elle recoud votre arcade sans un mot, avec du fil à voile.`,
+      `L'éteignoir est toujours dans votre poche, et elle le sait. « Tu vas le garder ? » Vous dites que c'est plus prudent, si la cour revient. Elle hoche la tête. À partir de ce soir-là, elle n'allume plus jamais une flamme au bout de son doigt quand vous êtes dans la tente. Elle dit que ça marche pas. Elle n'a pas essayé.`]},
+    vaincu:{texte:[
+      st=>F(st).foudre?`${F(st).deux?`L'éteignoir boit votre éclair. Pas celui d'Audrey, qui arrive en même temps.${F(st).promesse?` « T'avais promis, plus de ZAP ! » crie-t-elle. Pas sur les chasseurs.`:``}`:F(st).rendu?`Elle prend l'éteignoir sans vous regarder, et le laisse tomber dans la neige, derrière elle.`:`Sans son éteignoir, ce n'est plus qu'un homme avec une épée devant une sorcière en colère.`} Ce qui suit est court. Un éclair, un cri, une épée qui fond comme une chandelle, et la main qui la tenait avec. Ça sent la forge. Le chasseur tombe à genoux.`:`Le chasseur tombe à genoux dans la neige rougie. Son épée est à dix pas. Vous saignez aussi, et vous ne savez pas trop d'où.`,
+      st=>`Il se tient ${F(st).foudre?`le poignet`:`le ventre`}, et il vous regarde tous les deux sans baisser les yeux. « Si vous me laissez partir, la cour en enverra un autre. Si vous me tuez aussi. » Il a raison. C'est bien ça, le pire.${F(st).poele?` Agathe, assise sur le bord de sa charrette, bourre sa pipe. « Moi, j'ai mon idée. Mais c'est pas mon épaule, cette fois-ci. »`:``}`],
+     choix:[
+      {t:`Le renvoyer à la cour sur son traîneau, vivant, avec un message.`,va:'f_coeur',f:{epargne:1}},
+      {t:`« C'est toi qu'il venait marquer. C'est à toi de décider. »`,va:'jugement',f:plus(1)},
+      {t:`L'achever. Un chasseur mort ne revient pas.`,va:'f_sang'}]},
+    jugement:{img:'audrey',texte:[`Audrey ramasse le fer à marquer dans la neige. Elle souffle dessus. Il rougit, sans feu. Le chasseur comprend, et pour la première fois il a peur. « Combien t'en as marqué ? » demande-t-elle. Il ne répond pas. « Combien ? » Il dit un chiffre. C'est un gros chiffre. Elle approche le fer de son épaule.`],
+     choix:[
+      {t:`La laisser faire.`,va:'f_coeur',f:{signe:1}},
+      {t:`Retenir son poignet. « Pas ça. Tu vaux mieux que leur fer. »`,va:'f_coeur',f:et(plus(1),{retenu:1,epargne:1})}]},
+    f_sang:{fin:'-',f:plus(-1),texte:[
+      `Vous le faites. C'est vite fait, et ça ne ressemble à rien de ce qu'on raconte dans les auberges. Audrey ne dit rien. Elle vous aide à le coucher dans son traîneau, elle claque la croupe des chevaux, et le traîneau redescend vers la cour avec son mort.`,
+      `« Il était à genoux », dit-elle enfin. Elle reste. Mais ce soir-là, elle se lave les mains longtemps dans la source, et elle ne vous demande pas de venir.`]},
+    duel:{combat:{nom:'Le chasseur de sorcières',hab:9,end:8,gagne:'vaincu',mort:`Le chasseur essuie son épée dans la neige. Audrey hurle. On l'emmène à la cour, et Mia court derrière le traîneau jusqu'au bout de la route.`},texte:[st=>F(st).surprise?`Il se retourne plus vite que prévu : c'est son métier. Là-haut, Audrey vous voit et dévale la pente en criant votre nom.`:F(st).zapChasseur?`Votre éclair lui arrache l'épée des mains, mais il sort une dague.${F(st).promesse?` « T'avais promis, plus de ZAP ! » crie Audrey. Pas sur les chasseurs.`:` Audrey vous crie de faire attention.`}`:`Il connaît son métier. Audrey ramasse une pelle, au cas où.`]},
     f_coeur:{fin:'+',img:'couple',texte:[
-      `Elle reste. Elle renvoie le traîneau avec une lettre polie pour l'Empereur, et un post-scriptum qu'elle refuse de vous montrer.`,
-      `L'aube se lève sur les ruines. Il y aura d'autres disputes, d'autres silences, d'autres fers perdus en pleine nuit. Mais ce matin, vous avez choisi le cœur plutôt que l'orgueil, et c'est le seul sort qui compte vraiment.`],f:plus(1)},
+      st=>F(st).signe?`Vous la laissez faire. Le chasseur hurle. Ça sent le cuir et la chair. « Dis à la cour que c'est une sorcière qui t'a signé », dit Audrey. Sa voix ne tremble pas. Ses mains, après, un peu.`:F(st).retenu?`Elle vous regarde, furieuse. Puis sa main tremble. Elle jette le fer dans la source, où il siffle longtemps. « Maudit. Je déteste ça, quand t'as raison. »`:``,
+      st=>`Elle reste. ${F(st).signe?`Le chasseur repart couché dans son traîneau, l'épaule brûlée, avec`:F(st).epargne?`Le chasseur repart sur son traîneau, blanc comme la neige, avec`:`Elle renvoie le traîneau avec`} une lettre polie pour l'Empereur, et un post-scriptum qu'elle refuse de vous montrer.${F(st).poele?` La poêle d'Agathe reste accrochée au mât de la tente, sous le tableau. Elle sonne quand le vent se lève.`:``}${F(st).aElle?` L'éteignoir d'argent, elle l'a fondu pour en faire une cuillère. Elle brasse sa soupe avec.`:``}`,
+      `L'aube se lève sur les ruines. La cour enverra quelqu'un d'autre, un jour : vous serez deux pour le recevoir. Il y aura d'autres disputes, d'autres silences, d'autres fers perdus en pleine nuit. Mais ce matin, vous avez choisi le cœur plutôt que l'orgueil, et c'est le seul sort qui compte vraiment.`],f:plus(1)},
     f_attendre:{fin:'+',texte:[`Elle vous embrasse, longtemps, devant le cocher qui regarde ailleurs. Le traîneau part. Le soir même, une écorce arrive sous votre porte, portée par un courrier de la cour : « Tu me manques déjà. Garde la tente au chaud. »`],f:{loin:1}},
     f_route:{fin:'+',texte:[`Le traîneau descend la montagne au soleil levant, avec une sorcière, un fou en veste rouge et une chienne qui aboie aux sapins. Derrière vous, la cloche sonne un coup, toute seule. Saint-David-de-Falardeau vous attendra.`],f:{partis:1}},
     f_tete:{fin:'-',texte:[`Ses yeux se durcissent. « Tu décides pour moi, astheure ? » Elle reste quand même, parce que c'était déjà sa décision. Mais elle vous le fera payer en silences, cet hiver.`]},

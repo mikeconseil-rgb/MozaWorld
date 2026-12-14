@@ -1,58 +1,93 @@
 # Saint-David-de-Falardeau, la Sorcière des ruines : histoire de fond
 
-Citadelle, village de bois en forêt boréale, au pied d'une montagne et des ruines d'une cathédrale impériale. Médiéval. Pôles : Oubli (−7, faction Feu) et Mémoire (+7, faction Glace).
-Refaite le 14 déc. 2026 (v3) à la demande de l'utilisateur : « le livre est bon quand vous ne mélangez pas l'ancienne histoire. Fais le livre même ton, mais juste avec la Sorcière de Falardeau. » L'ancienne trame (le gué, Radim, le prince Zoran, Ilarion, les écorces grattées) est retirée. Source : son introduction, sa scène de la tente, et « La Sorcière de Saint-Honoré » en version déguisée (aucun lieu réel, aucune date, aucun proche nommé).
+Citadelle, village de bois en forêt boréale, au pied d'une montagne et des ruines d'une cathédrale impériale. Médiéval. Pôles : Oubli (−7, faction Feu) et Mémoire (+7, faction Glace). Chronique tenue à jour avec le livre dont vous êtes le héros (version du 14 déc. 2026). L'ancienne histoire de la zone (la ville d'écorce, le gué, le prince) est retirée.
 
 > Un rôdeur cherche sa chienne dans les ruines d'une cathédrale et trouve une sorcière. Ils s'aiment, se disputent, se taisent. Un soir, elle écrit trois mots. Tout le reste est une question : le cœur, ou l'orgueil ?
 
-## La leçon (jamais dite)
+## La leçon de Saint-David-de-Falardeau
 
-**Le plus beau sort tient en trois mots, et l'orgueil empêche de le lancer.** Les deux pôles de la zone sont deux façons de garder ou de perdre ce qu'on aime : se souvenir et répondre (Mémoire), ou laisser la fierté tout recouvrir d'une neige sans traces (Oubli).
+**Le plus beau sort tient en trois mots, et l'orgueil empêche de le lancer.**
+
+Toute l'histoire de la zone raconte cette leçon, sans jamais la dire tout haut :
+
+- L'empereur bâtit la plus haute cathédrale du monde pour l'impératrice, mais il ne lui dit jamais qu'il l'aime. Elle part.
+- Il fait sonner la cloche quarante jours pour qu'elle revienne. Une cloche, ce n'est pas un mot. Elle ne revient pas.
+- Il écrit trois cents lettres et n'en envoie aucune.
+- Le forgeron s'est chicané trente ans avec sa femme. Il donnerait sa forge pour une chicane de plus.
+- Le troll du pont a demandé une fois. On lui a dit non. Il garde le pont depuis.
+- Le héros et Audrey se sont tus un mois pour une bêtise.
 
 ## Les origines
 
-Il y a mille ans, un empereur et une impératrice ont bâti une cathédrale sur la montagne et fondu une cloche si grande qu'elle s'est enfoncée dans le roc. On dit qu'ils ont caché leur plus beau sort dans les pierres. Leurs visages, sur un vieux tableau enfoui sous une dalle, ressemblent à s'y méprendre au héros et à Audrey (portraits impériaux peints par l'utilisateur).
+Avant la cathédrale, avant l'empereur, quelque chose dormait déjà sous la montagne. Personne ne sait ce que c'est. On sait seulement qu'elle respire, très lentement, et qu'elle se retourne dans son sommeil chaque fois que quelqu'un ment à quelqu'un qu'il aime.
 
-## Dix événements
+Il y a mille ans, un empereur et une impératrice ont bâti une cathédrale sur cette montagne et fondu une cloche immense. Sur un vieux tableau enfoui sous une dalle, on les voit joue contre joue. L'empereur porte des lunettes. Ils ressemblent, à s'y méprendre, au héros et à Audrey.
 
-1. **La cathédrale (il y a mille ans).** Le couple impérial la fait bâtir, et la cloche avec.
-2. **La cloche tombe (il y a neuf cents ans).** Un tremblement de terre l'enfonce dans la montagne. Elle ne sonne plus, sauf quand une magie maladroite la frappe.
-3. **La dispute impériale (on ne sait quand).** La légende dit que l'empereur a perdu l'impératrice pour un mot qu'il n'a pas voulu dire. Elle serait partie dans la brume des ruines.
-4. **Le village (il y a trois cents ans).** Des bûcherons bâtissent Saint-David-de-Falardeau au pied de la montagne, avec les pierres tombées des ruines.
-5. **Le signal (il y a cent ans).** Les amoureux du village prennent l'habitude de se faire signe avec une lanterne, depuis les ruines.
-6. **La Sorcière arrive (il y a deux ans).** Audrey, prospectrice, plante sa tente au pied des ruines pour chercher le sort perdu. En bas, on l'appelle la Sorcière.
-7. **Le rôdeur et Mia (prologue du livre).** Le héros monte chercher sa chienne et trouve Audrey sous la tente : il l'attaque, lui parle ou la séduit.
-8. **Le bannissement d'Alfred (un soir d'automne).** Audrey bannit Alfred, le familier du héros, un prêtre des machines un peu corrompu : « Même si ton maître le demande. »
-9. **La dispute (il y a un mois).** Pour une bêtise. Depuis, le silence.
-10. **Les trois mots (chapitre 1).** Une écorce sous la porte : « Tu me manques. »
+## Dix événements marquants
+
+Les années se comptent à rebours à partir d'aujourd'hui.
+
+### 1. La cathédrale (il y a mille ans)
+L'empereur la fait bâtir pour l'impératrice : la plus haute du monde, pour lui montrer qu'il l'aime. Il ne le lui dit pas. Un empereur, ça ne quémande pas.
+
+### 2. Les quarante jours (il y a mille ans)
+L'impératrice lui demandait trois mots. Elle part pour qu'il vienne la chercher, et elle attend quarante jours au col, derrière la montagne. Il fait sonner la cloche tous les jours. Il ne vient pas.
+
+### 3. La cloche tombe (le quarante et unième jour)
+La terre tremble. La cloche s'enfonce dans la montagne, juste au-dessus de la chose qui dort, comme un couvercle sur une marmite. L'impératrice ne redescend jamais. Son spectre hante la nef.
+
+### 4. Les lettres (les années suivantes)
+L'empereur finit sa vie à écrire des lettres qu'il n'envoie pas. La trois centième est restée dans un coffret de fer, dans la crypte, gardée par des os qui frappent au bruit. Sa voix, sous la montagne, répète encore les trois mots, pour personne.
+
+### 5. Le village (il y a trois cents ans)
+Des bûcherons bâtissent Saint-David-de-Falardeau au pied de la montagne, avec les pierres tombées des ruines. Les hivers sont durs : on enterre des vieux chaque année, et les loups viennent jusqu'aux enclos.
+
+### 6. Le signal (il y a cent ans)
+Les amoureux du village prennent l'habitude de se faire signe avec une lanterne, depuis les ruines.
+
+### 7. La marque d'Agathe (il y a cinquante ans)
+La cour offre une charge à une jeune sorcière de la vallée, Agathe. Elle dit non. Trois chasseurs montent la chercher quand même : deux la tiennent, le troisième éteint ses sorts avec un éteignoir d'argent et la marque au fer, à l'épaule. Il lui reste un seul sort, son vin d'épices. Depuis, elle vend des casseroles sur les routes.
+
+### 8. La Sorcière arrive (il y a six hivers)
+Audrey plante sa tente de prospecteur au pied des ruines, pour chercher le plus beau sort du couple impérial. Elle vit seule, elle lit, elle dit ce qu'elle pense. En bas, on l'appelle la Sorcière, et certains changent de bord de rue.
+
+### 9. Le rôdeur, Mia et le sort interdit (il y a une saison)
+Le héros monte chercher sa chienne et trouve Audrey sous la tente. Ils s'aiment. Un jour, il lance BAS, le sort de Basile : une voix qui sait tout et qui répète tout, très fort, à toute la vallée. Tout le village entend ce qu'Audrey lui avait murmuré à l'oreille. Elle le lui défend pour toujours. Puis, il y a un mois, une dispute pour une bêtise, et le silence.
+
+### 10. Les trois mots (aujourd'hui)
+Une écorce glissée sous la porte : « Tu me manques. » Le livre commence là.
 
 ## Aujourd'hui
 
-L'hiver tombe. Audrey a reçu une offre de la cour de l'Empereur : une charge de sorcière impériale, loin d'ici. Le héros a sept nuits pour choisir, encore et encore, le cœur ou l'orgueil.
+L'hiver est tombé. Audrey a reçu une lettre de la cour : une charge de sorcière impériale, à la capitale, avec un toit de pierre, du bois et des livres. Un traîneau vient la chercher. Le cocher est poli. Sous son manteau, il porte une cotte de mailles, un fer à marquer et un éteignoir d'argent : la cour n'invite pas, elle ordonne. Le héros a sept nuits pour choisir, encore et encore, le cœur ou l'orgueil.
 
 ## Personnages
 
-| Nom | Rôle | Image |
-|---|---|---|
-| Le héros | Vous, en veste rouge et lunettes | portrait impérial de l'utilisateur |
-| Audrey | La Sorcière des ruines | tv/img/zones/portraits/CIT-audrey.webp |
-| Mia | Votre chienne, noire et blanche, avec un foulard | tv/img/zones/portraits/CIT-mia.webp |
-| Alfred | Votre familier banni (on ne le voit qu'en vapeur) | aucune |
-| Daria | L'aubergiste du village | tv/img/zones/portraits/CIT-daria.webp |
-| Le vieux forgeron | Ferre la jument Brindille en pleine nuit | tv/img/zones/portraits/CIT-passeur.webp |
-| Agathe | La vieille colporteuse et son vin d'épices | tv/img/zones/portraits/CIT-conteuse.webp |
+| Nom | Rôle |
+|---|---|
+| Le héros | Vous, en veste rouge et lunettes, quatre sorts de trois lettres en poche |
+| Audrey | La Sorcière des ruines : elle fouille la cathédrale depuis six hivers |
+| Mia | Votre chienne, noire et blanche, avec un foulard |
+| Daria | L'aubergiste du village, qui voit tout |
+| Le vieux forgeron | Il ferre la jument Brindille en pleine nuit, et il regrette ses chicanes |
+| Agathe | La vieille colporteuse, marquée par la cour à vingt ans |
+| Le troll du pont | Il demande quelque chose de bon, ou quelque chose de vrai |
+| Le spectre de l'impératrice | Elle demande à chaque homme qui passe : « Le dis-tu, toi ? » |
+| Le chasseur de sorcières | Le cocher du traîneau de la cour |
 
 ## Ce que disent les gens du village
 
 - **Daria** : « Le plus beau sort du monde, c'est trois mots, et vous avez peur de le lancer. »
 - **Le forgeron** : « On s'est chicanés trente ans. Je donnerais ma forge pour une chicane de plus. »
-- **Agathe** : « Mon vin réchauffe les cœurs gelés. Pas les têtes dures. »
-- **Alfred** : « Je te l'avais dit, maître. »
+- **Agathe** : « J'ai dit non à du monde à qui on dit pas non. Dis à ta blonde de se méfier des traîneaux. »
+- **Audrey** : « C'est plate en maudit, avoir raison toute seule. »
 
 ## Mystères, avec leur réponse
 
-- **Pourquoi la cloche sonne-t-elle ?** Quand quelqu'un, près des ruines, choisit le cœur ou fait l'imbécile avec un ZAP. Les deux arrivent souvent ensemble.
-- **Quel est le sort perdu du couple impérial ?** Il n'y en a pas d'autre que les trois mots. Audrey le comprend à la fin, si le héros les dit.
+- **Quel est le plus beau sort du couple impérial ?** Ce n'est pas une formule. Ce sont les trois mots que l'empereur n'a jamais dits à temps.
+- **Pourquoi la cloche se fend-elle un peu plus chaque hiver ?** Les trois mots tiennent endormie la chose sous la montagne. Dits tout seul, trop tard, ils tiennent mal. Il faut les dire à quelqu'un qui les entend.
+- **Qui appelle dans la tempête ?** Une chose longue et blanche, sans visage, qui apprend la voix de ceux qu'on aime. C'est elle qui a attiré Mia vers la cloche.
+- **Que veut la cour ?** Ce qu'Audrey a trouvé dans les pierres, et celle qui sait le lire. Marquée ou pas.
 
 ## Le choix du héros
 

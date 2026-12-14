@@ -56,7 +56,7 @@ const LIVRE_MUSIQUE={
     {tente:'tente',attaque:'danger',carreau:'mort',mensonge:'tente',f_partir:'ruines',f_pardon:'tente',parler:'tente',f_mia:'source',
      creuser:'ruines',f_creuser:'audrey',vol:'danger',fuite:'mort',f_fuite:'ruines',f_rendre:'tente',f_nier:'spleen',seduire:'tente',
      f_vrai:'source',nuit:'audrey',f_courir:'ruines',f_laisser:'tente',fouiller:'danger',f_fouiller:'spleen',
-     sorc:'tente',f_sorc:'tente',f_vantard:'tente',f_tableau:'ruines',menace:'mort'},
+     sorc:'tente',f_sorc:'tente',f_vantard:'tente',f_tableau:'ruines',menace:'mort',f_or:'spleen'},
     /* 1. Le message */
     {debut:'spleen',bas:'sort',bas2:'sort',f_bas:'sort',dariaAudrey:'village',sortir:'tempete',ruinesNuit:'ruines',f_frapper:'audrey',f_epier:'spleen',
      attendre:'spleen',daria:'village',histoire:'village',boire:'village',
@@ -65,7 +65,7 @@ const LIVRE_MUSIQUE={
     {debut:'route',forge:'village',marchander:'village',forge2:'spleen',loups:'danger',mordu:'danger',meute:'combat',boiter:'route',chute:'mort',
      pont:'danger',peage:'danger',trollvrai:'spleen',troll:'combat',pied:'route',colporteuse:'colporteuse',aider:'colporteuse',corde:'colporteuse',
      lac:'danger',noye:'mort',glace:'danger',arrivee:'tente',f_regrets:'audrey',f_charrette:'audrey',f_caillou:'audrey',f_excuses:'spleen',f_pique:'spleen',
-     bucherons:'danger',follet:'nuit',marais:'danger',marais2:'danger',tot:'tente',f_avance:'audrey',f_fanfaron:'spleen',f_pierre:'audrey'},
+     bucherons:'danger',follet:'nuit',marais:'danger',marais2:'danger',tot:'tente',f_avance:'audrey',f_fanfaron:'spleen',f_pierre:'audrey',merci:'colporteuse',epaule:'spleen'},
     /* 3. La source chaude */
     {gargouille:'danger',rendormir:'danger',statue:'combat',debut:'source',poeme:'source',vexe:'spleen',f_bouder:'spleen',feu:'source',zap:'danger',
      zap2b:'danger',zap2:'source',zap3:'mort',alf:'danger',niaiser:'source',f_alf:'mort',bain:'audrey',bainblague:'source',vapeur:'audrey',
@@ -73,7 +73,7 @@ const LIVRE_MUSIQUE={
     /* 4. La nuit à marcher */
     {debut:'nuit',serrer:'nuit',dessous:'crypte',vertige:'crypte',abime:'crypte',spectre:'crypte',fantome:'combat',bague:'audrey',dire:'nuit',
      aussi:'spleen',f_points:'spleen',blague:'nuit',grimper:'danger',vue:'nuit',falaise:'mort',cloche:'nuit',f_va:'audrey',f_pas:'spleen',
-     f_avec:'audrey',f_rien:'spleen',dalle:'danger',dalle2:'nuit',imperatrice:'crypte',bague2:'audrey'},
+     f_avec:'audrey',f_rien:'spleen',dalle:'danger',dalle2:'nuit',imperatrice:'crypte',bague2:'audrey',mefie:'spleen'},
     /* 5. Le moment de vérité */
     {debut:'tente',baiser:'audrey',dispute:'dispute',noir:'danger',crypte:'mort',chute:'crypte',gardien:'combat',coffre:'crypte',dard:'crypte',
      lettre:'nuit',appeler:'ruines',coeur:'ruines',coeur2:'nuit',f_phrases:'spleen',f_partir:'spleen',reste:'audrey',nuit:'audrey',
@@ -85,4 +85,5 @@ const LIVRE_MUSIQUE={
     /* 7. L'aube */
     {debut:'aube',f_alf:'mort',reste:'audrey',besoin:'spleen',porter:'aube',monter:'route',bras:'spleen',courir:'route',chasseur:'danger',
      sorciere:'danger',duel:'combat',f_coeur:'audrey',f_attendre:'audrey',f_route:'route',f_tete:'spleen',f_tard:'spleen',f_orgueil:'spleen',
-     cocher:'danger',bourse:'danger',prevenir:'tente',f_col:'route',sceau:'aube',agathe:'colporteuse'}]};
+     cocher:'danger',bourse:'danger',prevenir:'tente',f_col:'route',sceau:'aube',agathe:'danger',
+     marque:'danger',duelPoele:'combat',tombe:'danger',garder:'danger',duelEteint:'combat',f_eteignoir:'spleen',vaincu:'danger',jugement:'crypte',f_sang:'crypte'}]};
