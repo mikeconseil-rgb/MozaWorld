@@ -200,7 +200,7 @@ draw=function(t){const now=performance.now(),dt=Math.min(.1,(now-styT)/1000);sty
     styU['lv'+n].value=Z.lv;styU['cd'+n].value=inPoly(Z.poly,cx,cz)?0:dPoly(Z.poly,cx,cz);styU['sk'+n].value=s.w}
   styU.on.value=STYLE_ON?1:0;styU.tt.value=(styU.tt.value+dt)%1000;_drawSty(t)};
 function toggleStyles(){STYLE_ON=!STYLE_ON;try{localStorage.setItem('mz-tv-style',STYLE_ON?"1":"0")}catch(_){}}
-/* Pour les captures : activer le style et se placer côté Berestograd face à une zone */
+/* Pour les captures : activer le style et se placer côté Saint-David-de-Falardeau face à une zone */
 function styleBorder(id){const Z=ZB[id],Q=CIT;let best=null;
   for(let i=0;i<Z.poly.length;i++){const a=Z.poly[i],b=Z.poly[(i+1)%Z.poly.length],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
     if(dPoly(Q.poly,m[0],m[1])<1)best=m}
@@ -213,7 +213,7 @@ function styleBorder(id){const Z=ZB[id],Q=CIT;let best=null;
    et la vignette. Mise à jour une fois par image, depuis la zone de la caméra (aucun test de zone par pixel). */
 const SIG={
   /* zones d'origine */
-  CIT:{n:['#14203a','#4a5672','#d8964a'],p:['#5a78a8','#c4b49c','#ffd68a'],z:['#2a2030','#8a6a4c','#ffc27a']}, /* Berestograd : ardoise / ambre ; 0 : ambre de fin d'après-midi, ombres indigo */
+  CIT:{n:['#14203a','#4a5672','#d8964a'],p:['#5a78a8','#c4b49c','#ffd68a'],z:['#2a2030','#8a6a4c','#ffc27a']}, /* Saint-David-de-Falardeau : ardoise / ambre ; 0 : ambre de fin d'après-midi, ombres indigo */
   DON:{n:['#2c0a16','#6a2a30','#e8c8a0'],p:['#9a5a6a','#e8c4ac','#fff4dc']}, /* Donjon : bordeaux / crème */
   ANT:{n:['#03201c','#24584c','#a8e6c8'],p:['#3a7a8c','#a4d6cc','#f0fff4']}, /* Antre : vert abysse / écume */
   MAR:{n:['#12141c','#6a6c76','#e6e8f0'],p:['#949aaa','#d8dade','#fafbff']}, /* Givrecloche : neutre froid (noir et blanc) */

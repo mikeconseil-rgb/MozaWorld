@@ -43,7 +43,7 @@ function terrainCarreaux(){const g=terrain.geometry,A=g.attributes,src=g.index.a
   g.dispose();g.setIndex(null)}
 
 /* ---------- Boucle 2 (19 nov. 2026) : budget repris (ombres limitées à leur boîte, coupe selon le brouillard) ----------
-   Mesuré au banc (Belle, rendu logiciel) : à Berestograd, la passe d'ombre envoyait ~229 000 triangles et ~100 appels
+   Mesuré au banc (Belle, rendu logiciel) : à Saint-David-de-Falardeau, la passe d'ombre envoyait ~229 000 triangles et ~100 appels
    par image, alors que la boîte d'ombre ne fait que 240 m de côté autour du héros. Ici :
    (a) la passe d'ombre ne voit plus que ce qui touche sa boîte (marge 30 m), terrain compris ;
        la boîte est calée sur la grille de ses texels (les bords d'ombre ne scintillent plus quand on marche) ;
@@ -124,7 +124,7 @@ function densiteVisee(){const fh=AT.fh,y=camera.position.y,h=fh>.5?(y<-1.5?.1:le
 const _cullOmb=cullScene;
 cullScene=function(){const d=densiteVisee();CULL.far=d>0?clamp(2.3/d+40,180,620):620;calerOmbre();
   if(CULL.dirty||MIET.nb!==scene.children.length)prepMiettes();_cullOmb();MIET.arme=true};
-/* (c bis) Les miettes. Au banc, à Berestograd, ~160 petits objets ordinaires (pièces des pierres d'éveil et des décors des
+/* (c bis) Les miettes. Au banc, à Saint-David-de-Falardeau, ~160 petits objets ordinaires (pièces des pierres d'éveil et des décors des
    autres zones, à plus de 300 m) coûtaient chacun un appel de dessin pour moins d'un pixel une fois passés dans la brume.
    Pour la seule vue de la caméra, on masque un objet dont la taille à l'écran × ce qui reste après le brouillard est sous
    1 pixel (0,75 pixel pour ce qui ignore le brouillard : lanternes, halos). Jamais à moins de 80 m de la caméra.

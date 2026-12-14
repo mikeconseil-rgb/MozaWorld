@@ -11,7 +11,7 @@
 /* --- modes de ciel : 0 Glace (aurores), 1 Feu (plafond de braise), 2 Eau/Sève (canopée), 3 Pierre (soleil bas, poussière),
        4 Vent (cirrus) ; −1 : neutre (Givrecloche, noir et blanc : on ne colore rien) --- */
 const MODE_MANA={Glace:0,Feu:1,'Eau':2,'Sève':2,Pierre:3,Vent:4};
-const MODE_ORIG={CIT:0,DON:1,ANT:2,RES:4,MAR:-1}; /* Berestograd boréale, Puits de braise, Mangrove des Lucioles, Îles flottantes au vent */
+const MODE_ORIG={CIT:0,DON:1,ANT:2,RES:4,MAR:-1}; /* Saint-David-de-Falardeau boréale, Puits de braise, Mangrove des Lucioles, Îles flottantes au vent */
 const modeOf=Z=>Z._cielM!==undefined?Z._cielM:(Z._cielM=Z.plus?(MODE_MANA[Z.d.mana]===undefined?3:MODE_MANA[Z.d.mana]):(MODE_ORIG[Z.id]===undefined?-1:MODE_ORIG[Z.id]));
 
 /* --- 1. le shader du ciel --- */

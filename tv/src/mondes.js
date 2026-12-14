@@ -2,7 +2,7 @@
    « une nouvelle partie demandera le type de rosace royaumes ou aléatoire » ; « s'il n'y a pas suffisamment de tuiles
    pour finir de paver le plan, mets une zone d'ombre détruite » ; « repasse les générations et garde les meilleures »).
    - Une banque de mondes déjà générés et notés (tv/mondes/*.js, outils dans tv/tools/mondes) : au centre, le cœur fixe
-     (Berestograd, les quatre zones d'origine et les 16 zones de la 2.0, décision « 1. Oui pour l'instant ») ; autour, une couronne
+     (Saint-David-de-Falardeau, les quatre zones d'origine et les 16 zones de la 2.0, décision « 1. Oui pour l'instant ») ; autour, une couronne
      de cinq fleurs-royaumes : la vôtre (votre royaume de départ, la fleur entière au niveau 1, « 2 oui ») et celles des quatre maisons.
    - Le monde choisi est retenu dans localStorage (mz-monde) ; un petit script le charge avant le jeu (window.MONDE_GEN, voir build.sh).
    - Ici, avant core.js : la carte (CARTE_PLUS) est refaite à partir du monde choisi. Chaque fiche de zone garde son id, son nom et
@@ -46,4 +46,4 @@ function choisirMonde(retour){const B=typeof MONDES_BANQUE!=='undefined'?MONDES_
   o.push({l:'Carte classique',ic:'◇',d:'les 925 zones d\'avant',go:()=>lancer(null)});
   if(retour)o.push({l:'Revenir',ic:'◆',go:retour});
   if(mode==='titre'){ui('seuil',{back:retour,opts:o});return}
-  ui('menu',{sur:'Nouvelle partie',t:'Quelle rosace pour les royaumes ?',corps:'<p class="petit">Au centre, Berestograd. Autour, cinq royaumes en fleur : le vôtre et ceux des quatre maisons, chacun derrière son rempart.</p>',back:retour,opts:o})}
+  ui('menu',{sur:'Nouvelle partie',t:'Quelle rosace pour les royaumes ?',corps:'<p class="petit">Au centre, Saint-David-de-Falardeau. Autour, cinq royaumes en fleur : le vôtre et ceux des quatre maisons, chacun derrière son rempart.</p>',back:retour,opts:o})}

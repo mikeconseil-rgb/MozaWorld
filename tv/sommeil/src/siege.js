@@ -1,7 +1,7 @@
 /* MozaWorld : le siège final d'une Citadelle épique (19 nov. soir, lot 3 ; REGLES.md section 8, « Victoire »).
    Décisions de l'utilisateur : « 5 Citadelles épiques donnent chacune une victoire à ±7 (provisoire) ; après une victoire,
    fin de ce monde et nouveau monde (provisoire) ». Idée retenue : « siège final d'une Citadelle épique à ±7 : trois hordes de suite à tenir ».
-   - Citadelles épiques : 5 tirées d'après la graine du monde parmi ses Citadelles (toutes s'il y en a 5 ou moins : sur la carte jouée, Berestograd).
+   - Citadelles épiques : 5 tirées d'après la graine du monde parmi ses Citadelles (toutes s'il y en a 5 ou moins : sur la carte jouée, Saint-David-de-Falardeau).
    - Une Citadelle épique tenue à ±7 : la Pierre propose « Lancer le siège final » (le joueur choisit son moment).
    - Le siège : trois vagues annoncées, SIEGE_DELAI cycles chacune, plus fortes qu'une horde ordinaire. Défense = defenseHorde (hordes.js) ;
      le héros peut briser une vague à la Pierre (combat 'horde' de combat.js). Une vague qui passe : la Citadelle recule d'un palier (defaite),
@@ -20,7 +20,7 @@ function hashSiege(t){let h=2166136261;for(const c of String(t))h=Math.imul(h^c.
 let epiquesCache={g:null,l:[]},EPIQUES_TEST=null;   /* tests seulement (MZ.epiquesForcer) : liste imposée, jamais sauvegardée */
 function citadellesEpiques(){if(EPIQUES_TEST)return EPIQUES_TEST;const g=S.graine||0;if(epiquesCache.g===g&&epiquesCache.l.length)return epiquesCache.l;
   /* Tirées une fois pour tout le monde (ZW, par la graine), plus selon la région chargée (20 nov.).
-     22 nov. (utilisateur, « Berestograd hors des épiques ») : Berestograd, Citadelle de départ, reste au jeu contre le monde sauvage et n'est jamais épique ;
+     22 nov. (utilisateur, « Saint-David-de-Falardeau hors des épiques ») : Saint-David-de-Falardeau, Citadelle de départ, reste au jeu contre le monde sauvage et n'est jamais épique ;
      les 5 épiques sont tirées parmi les autres Citadelles de la carte. */
   const W=typeof ZW!=='undefined'?ZW:ZN,cits=W.filter(Z=>estCIT(Z)&&Z.id!=='CIT').map(Z=>Z.id);
   const l=cits.length<=SIEGE_EPIQUES?cits:cits.slice().sort((a,b)=>hashSiege(a+'#'+g)-hashSiege(b+'#'+g)).slice(0,SIEGE_EPIQUES);

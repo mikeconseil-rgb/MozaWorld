@@ -68,13 +68,13 @@ Il faut descendre au cénote et vaincre Ch'ekuhul, ou l'apprivoiser en **lui ren
 
 ---
 
-## CIT-001 — Berestograd, la Ville-Écorce
+## CIT-001 — Saint-David-de-Falardeau, la Ville-Écorce
 
 *Citadelle · Décagone · Forêt boréale · Inspiration slave · Oubli (-7) / Mémoire (+7)*
 
 ### Background
 
-*(Le témoin d'en bas.)* Ouliana racla des écorces pendant onze hivers, pour trois mesures de seigle par saison et le droit de dormir dans la tour de la porte. On les lui apportait par paniers, tirées de la boue de la citadelle où les gens de Berestograd jetaient tout ce qu'ils avaient écrit : reconnaissances de dettes, promesses de mariage, insultes au voisin et, sur une bonne centaine, le nom du frère que le kniaz Iaropolk avait fait noyer pour monter sur le trône. Elle ne savait pas lire. On l'avait choisie pour cela. Elle grattait au tesson jusqu'au blanc de l'aubier, puis les scribes de la cour couvraient la surface d'une généalogie neuve, et les écorces repartaient vers les archives. Les Sèvelins des bois sacrés refusèrent de céder leur ambre ; on saigna leurs troncs pour en tirer le vernis des icônes qu'on repeignait au visage du kniaz. À la mort d'Ouliana, on trouva sous sa paillasse une seule écorce intacte, pliée en huit, que personne ne déplia.
+*(Le témoin d'en bas.)* Ouliana racla des écorces pendant onze hivers, pour trois mesures de seigle par saison et le droit de dormir dans la tour de la porte. On les lui apportait par paniers, tirées de la boue de la citadelle où les gens de Saint-David-de-Falardeau jetaient tout ce qu'ils avaient écrit : reconnaissances de dettes, promesses de mariage, insultes au voisin et, sur une bonne centaine, le nom du frère que le kniaz Iaropolk avait fait noyer pour monter sur le trône. Elle ne savait pas lire. On l'avait choisie pour cela. Elle grattait au tesson jusqu'au blanc de l'aubier, puis les scribes de la cour couvraient la surface d'une généalogie neuve, et les écorces repartaient vers les archives. Les Sèvelins des bois sacrés refusèrent de céder leur ambre ; on saigna leurs troncs pour en tirer le vernis des icônes qu'on repeignait au visage du kniaz. À la mort d'Ouliana, on trouva sous sa paillasse une seule écorce intacte, pliée en huit, que personne ne déplia.
 
 ### Paliers
 

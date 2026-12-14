@@ -451,12 +451,12 @@ const fmtDef=(L,F)=>'force des hordes '+F+' à '+(F+3)+'\n'+L.map(x=>`        ${
   ok('lot 3b : rupture, deux contestations de vengeance puis plus rien, refus 10 cycles',ru.k===null&&ru.c1==='cpv'&&ru.n1===1&&ru.c2==='cpv'&&ru.rup2===null&&ru.c3===null&&ru.refus===10,JSON.stringify(ru));
   ok('lot 3b : bandeau, ✂ pour la vengeance',/✂/.test(ru.ban),ru.ban);
   await monde();await coherent3b('rupture du pacte');
-  /* 15d. nouveau pacte (Grisaille) et siège final lancé à la Pierre de Berestograd */
-  await p.evaluate(()=>MZ.epiquesForcer(['CIT']));   /* 22 nov. : Berestograd n'est plus épique en jeu ; le test y joue le siège */
+  /* 15d. nouveau pacte (Grisaille) et siège final lancé à la Pierre de Saint-David-de-Falardeau */
+  await p.evaluate(()=>MZ.epiquesForcer(['CIT']));   /* 22 nov. : Saint-David-de-Falardeau n'est plus épique en jeu ; le test y joue le siège */
   const sg=await p.evaluate(()=>{const S=MZ.S;for(const s in S.hordes)if(S.hordes[s].cible==='CIT'||s==='CIT')delete S.hordes[s];S.siegeRepos={};S.siegeFini=null;S.siege=null;
     MZ.set('CIT',7);S.own.CIT=S.act.CIT=true;MZ.tesselles(40);const okp=signerPacte(RIVK.gri);S.riv.c={r:'omb',id:'CIT',de:S.riv.nc,du:S.riv.nc+2};
     tp('CIT');openEveil(ZB.CIT);return{okp,o:UI.opts.map(o=>o.l)}});
-  ok('lot 3b : la Pierre de Berestograd à +7 propose « Lancer le siège final »',sg.okp&&sg.o[0]==='Lancer le siège final',sg.o.slice(0,4).join(' / '));
+  ok('lot 3b : la Pierre de Saint-David-de-Falardeau à +7 propose « Lancer le siège final »',sg.okp&&sg.o[0]==='Lancer le siège final',sg.o.slice(0,4).join(' / '));
   await p.waitForTimeout(500);await p.screenshot({path:path.join(dossier,'lot3b-pierre-siege.png')});
   const la=await p.evaluate(()=>{const S=MZ.S;UI.opts[0].go();const t=document.getElementById('menu-t').textContent;UI.opts.find(o=>o.l==='Lancer le siège').go();const s=S.siege;
     return{t,s:s&&{vague:s.vague,arr:s.arrive-S.nc,force:s.force},c:S.riv.c,cc:ciblesConteste().some(Z=>Z.id==='CIT'),def:defenseHorde('CIT').total}});

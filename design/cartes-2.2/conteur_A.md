@@ -1,6 +1,6 @@
 # Cartes 2.2 — Conteur A, le Chroniqueur amer
 
-Tuiles : Berestograd (CIT), La Taïga de Kobor (DON045), La Lande de Cezo (ASS006), Les Ruines de Teoco (RES079), La Steppe de Gramir (RES212).
+Tuiles : Saint-David-de-Falardeau (CIT), La Taïga de Kobor (DON045), La Lande de Cezo (ASS006), Les Ruines de Teoco (RES079), La Steppe de Gramir (RES212).
 
 **Conventions d'écriture des `ops`** (vocabulaire de la section 2, rien d'autre) : une valeur `[a,b]` vaut a+bL ; cibles `"cible"`, `"tous"`, `"hasard"` (avec le nombre de coups en 4e position), `"heros"`, `"allies"` ; `["brulure", cible, n, t]` ; `["vulnerable", cible, n]` ; `["affaiblit", n, cible]` ; `["invoque", nom, PV, attaque]` ; `["reveil", résonance, consomme, [effets]]` ; `["si", condition, [effets]]` avec les conditions `bete`, `mipv`, `seul`, `hesite`, `garde`.
 
@@ -8,7 +8,7 @@ Tuiles : Berestograd (CIT), La Taïga de Kobor (DON045), La Lande de Cezo (ASS00
 
 ---
 
-## 1. Berestograd, la Ville-Écorce (CIT) — Citadelle · Glace · Oubli (−) / Mémoire (+)
+## 1. Saint-David-de-Falardeau, la Ville-Écorce (CIT) — Citadelle · Glace · Oubli (−) / Mémoire (+)
 
 **Background (résumé).** Ouliana, illettrée choisie pour cela, racla onze hivers les écorces de la boue de la citadelle pour que les scribes du kniaz y recopient une généalogie neuve, effaçant le nom du frère noyé ; les Sèvelins furent saignés pour vernir les icônes repeintes.
 À sa mort, on trouva sous sa paillasse une écorce intacte, pliée en huit, que personne ne déplia : la ville penche entre l'oubli qu'on achète et la mémoire qui réclame sa dette.
@@ -48,7 +48,7 @@ Tuiles : Berestograd (CIT), La Taïga de Kobor (DON045), La Lande de Cezo (ASS00
 ]
 ```
 
-### Secrets de Berestograd (cartes utilitaires, un exemplaire chacune)
+### Secrets de Saint-David-de-Falardeau (cartes utilitaires, un exemplaire chacune)
 
 ```json
 [
@@ -229,10 +229,10 @@ Tuiles : Berestograd (CIT), La Taïga de Kobor (DON045), La Lande de Cezo (ASS00
 
 | Tuile | Carte | Pôle | Coût | Mécanique | Prix | Pose | Réveille |
 |---|---|---|---|---|---|---|---|
-| Berestograd | Neige de l'oubli | − 1-6 | 1 | brise-garde + dégâts à tous, hésite si seul | défausse 1 | | |
-| Berestograd | Témoins aux créneaux | + 1-6 | 1 | riposte + garde + récupération | | | |
-| Berestograd | Le Visage raboté | −7 | 2 | rituel : tous hésitent, brise-garde, affaiblit, dégâts | défausse 1, exil | Abîme | Givre |
-| Berestograd | Le Tribunal des Bouleaux | +7 | 2 | vulnérable tous + pioche 3 + récup + écho | 3 PV | Sceau | Sang |
+| Saint-David-de-Falardeau | Neige de l'oubli | − 1-6 | 1 | brise-garde + dégâts à tous, hésite si seul | défausse 1 | | |
+| Saint-David-de-Falardeau | Témoins aux créneaux | + 1-6 | 1 | riposte + garde + récupération | | | |
+| Saint-David-de-Falardeau | Le Visage raboté | −7 | 2 | rituel : tous hésitent, brise-garde, affaiblit, dégâts | défausse 1, exil | Abîme | Givre |
+| Saint-David-de-Falardeau | Le Tribunal des Bouleaux | +7 | 2 | vulnérable tous + pioche 3 + récup + écho | 3 PV | Sceau | Sang |
 | Kobor | Peau teinte | − 1-6 | 2 | invocation leurre + hésite | | | |
 | Kobor | Le Pouce mouillé | + 1-6 | 2 | marque + dégâts perce-garde | 2 PV | | |
 | Kobor | Le Coffre scellé | −7 | 2 | mur invoqué (0 attaque) + affaiblit tous + pioche | | Givre | Racine |

@@ -37,7 +37,7 @@ function belt(Z,S){
 const terr=(h,step)=>step*Math.floor(h/step)+step*sst(.7,1,(h/step)%1);
 const ridged=n3=>1-Math.abs(n3*2-1);
 
-/* ===== Berestograd : Oubli (tout s'ensevelit sous une neige sans traces) / Mémoire (collines en gradins peints) ===== */
+/* ===== Saint-David-de-Falardeau : Oubli (tout s'ensevelit sous une neige sans traces) / Mémoire (collines en gradins peints) ===== */
 belt(CIT,{
   relief(h,u,v,lv,n1,n2,n3){const n=wneg(lv),p=wpos(lv);
     const snow=lerp(h,4+(n1-.5)*3,sst(0,.85,n));

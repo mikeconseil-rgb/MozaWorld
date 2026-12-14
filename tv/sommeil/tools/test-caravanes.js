@@ -41,7 +41,7 @@ const ok=(nom,cond,detail)=>{etapes.push((cond?'OK    ':'ÉCHEC ')+nom+(detail!=
     ok('une zone du trajet perdue : plus de trajet',!c4||!c4.traj,JSON.stringify(c4));
     /* 4. Pierre d'éveil, bandeau */
     const pi=await p.evaluate(()=>{openEveil(ZB.RES);const t=document.getElementById('menu-choix').textContent;toMonde();etatHud();
-      const b=document.getElementById('bandeau'),e=[...b.querySelectorAll('[title^="Caravanes"]')];return{pierre:/Caravane vers Berestograd · \+2 par cycle/.test(t)||/Caravane vers .* · \+2 par cycle/.test(t),t:t.slice(0,300),ban:e.length,bt:e[0]&&e[0].textContent}});
+      const b=document.getElementById('bandeau'),e=[...b.querySelectorAll('[title^="Caravanes"]')];return{pierre:/Caravane vers Saint-David-de-Falardeau · \+2 par cycle/.test(t)||/Caravane vers .* · \+2 par cycle/.test(t),t:t.slice(0,300),ban:e.length,bt:e[0]&&e[0].textContent}});
     ok('la Pierre de la Ressource dit « Caravane vers … · +2 par cycle »',pi.pierre,pi.t);
     ok('le bandeau montre les caravanes (un élément court)',pi.ban===1&&/⛟2/.test(pi.bt),JSON.stringify(pi.bt));
     /* 5. pillage forcé : arrêt de 2 cycles, cargaison perdue, toast */

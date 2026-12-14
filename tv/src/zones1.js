@@ -1,4 +1,4 @@
-/* Zones 1 et 2 : Berestograd (Citadelle, décagone) et le Puits des Neuf Édits (Donjon, pentagone). */
+/* Zones 1 et 2 : Saint-David-de-Falardeau (Citadelle, décagone) et le Puits des Neuf Édits (Donjon, pentagone). */
 function inst(geo,mat,sh){const a=[];return{a,m:null,
   add(x,y,z,sx,sy,sz,ry,rx,rz,e){a.push({x,y,z,sx:sx===undefined?1:sx,sy:sy===undefined?(sx===undefined?1:sx):sy,sz:sz===undefined?(sx===undefined?1:sx):sz,ry:ry||0,rx:rx||0,rz:rz||0,e:e||{},r:rnd()});return a.length-1},
   make(){this.m=IM(geo,mat,Math.max(1,a.length),sh);this.set();return this},
@@ -27,10 +27,10 @@ function couloir(Z){if(Z.couloir_)return Z.couloir_;
     libre(x,z,h,bas){return bas&&h<=4?this.d(x,z)>=5:this.d(x,z)>=(h>4?14:9)&&!this.cone(x,z)}}}
 const onion=(()=>{const p=[[.62,0],[.9,.25],[1,.55],[.88,.9],[.55,1.3],[.25,1.65],[.08,2],[0,2.4]].map(q=>new THREE.Vector2(q[0],q[1]));return new THREE.LatheGeometry(p,10)})();
 
-/* ================= BERESTOGRAD, LA VILLE-ÉCORCE ================= */
+/* ================= SAINT-DAVID-DE-FALARDEAU, LA VILLE-ÉCORCE ================= */
 (()=>{const Z=CIT,KR=60;
-Z.info={nom:'Berestograd, la Ville-Écorce',sur:'Citadelle · Décagone · Forêt boréale · Inspiration slave',pm:'Oubli',pp:'Mémoire',conteur:'Conteur A, le Chroniqueur amer',
-  recit:'Ouliana racla des écorces pendant onze hivers, pour trois mesures de seigle par saison et le droit de dormir dans la tour de la porte. On les lui apportait par paniers, tirées de la boue où les gens de Berestograd jetaient tout ce qu\'ils avaient écrit. Elle ne savait pas lire. On l\'avait choisie pour cela. À sa mort, on trouva sous sa paillasse une seule écorce intacte, pliée en huit, que personne ne déplia.',
+Z.info={nom:'Saint-David-de-Falardeau, la Ville-Écorce',sur:'Citadelle · Décagone · Forêt boréale · Inspiration slave',pm:'Oubli',pp:'Mémoire',conteur:'Conteur A, le Chroniqueur amer',
+  recit:'Ouliana racla des écorces pendant onze hivers, pour trois mesures de seigle par saison et le droit de dormir dans la tour de la porte. On les lui apportait par paniers, tirées de la boue où les gens de Saint-David-de-Falardeau jetaient tout ce qu\'ils avaient écrit. Elle ne savait pas lire. On l\'avait choisie pour cela. À sa mort, on trouva sous sa paillasse une seule écorce intacte, pliée en huit, que personne ne déplia.',
   pal:['Rondins lessivés jusqu\'au beige d\'écorce morte. La neige efface les contours, les places sont trop vastes pour les rares feux.','Bouleaux pelés, tas de copeaux blancs, ciel bas et lumière de lampe à suif.','Palissade de mélèze brun, bulbes de bois, taïga vert sapin sous une lumière d\'étain.','Écorces lisibles cousues aux murs comme des écailles, lumière de cire derrière les volets.','Chaque rondin gravé et repeint en minium, ocre et malachite. Aube froide et claire, lucioles d\'ambre.']};
 Z.atm=atmo({top:['#b3a58d','#6f6a66','#74848f','#5c7fa8','#3566b0'],hor:['#cfc1a8','#a3948a','#b4bdc0','#e8c9a0','#ffc4a0'],sun:['#e8d9c0','#d9b79a','#dfe6ea','#ffd9a0','#ffdcb4'],
   hs:['#d2c6b0','#9a918a','#aab6bd','#a9c0e0','#9fc0ff'],hg:['#8a7b68','#5a4c40','#4a4034','#6a5646','#8a6450'],clc:['#d8ccb6','#8a8078','#c9d0d4','#f0d8c0','#ffd0c0'],wc:['#f0e8dc','#e8e2da','#eef2f6','#fff4e0','#ffe0b0'],

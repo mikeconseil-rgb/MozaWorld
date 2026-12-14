@@ -281,6 +281,10 @@ svg.loin .plaques,svg.loin .sceau:not(.neutre),svg.loin .sceau.ombre,svg.loin .f
 .plat polygon{stroke:#00000059;stroke-width:3}
 svg.pres .details{display:inline}
 .nom-zone{fill:#f6e6c2;text-anchor:middle;font-family:var(--titre);font-weight:600;paint-order:stroke;stroke:#120803;stroke-width:5px;stroke-linejoin:round}
+/* 14 déc. : nom de la Citadelle du livre (Saint-David-de-Falardeau) en or qui respire */
+.nom-livre{fill:#ffd98a;animation:nomLivre 4.5s ease-in-out infinite}
+@keyframes nomLivre{0%,100%{fill:#e9c272}50%{fill:#fff3cf}}
+@media (prefers-reduced-motion:reduce){.nom-livre{animation:none}}
 .pion{stroke-width:.06;stroke-linejoin:round}
 
 /* limite des royaumes : un rempart en trois traits */

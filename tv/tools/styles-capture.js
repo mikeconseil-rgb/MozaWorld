@@ -12,6 +12,6 @@ const shot=async(n)=>{await p.waitForTimeout(2600);await p.screenshot({path:`${o
 const spot=(z,lv,on)=>p.evaluate(([z,lv,on])=>{MZ.style(on);for(const id of['MAR','RES'])MZ.set(id,id===z?lv:0);MZ.tp(z)},[z,lv,on]);
 for(const z of['MAR','RES'])for(const lv of[-7,-4,0,4,7]){await spot(z,lv,true);await shot(`${z}_${lv}`)}
 for(const z of['MAR','RES']){await spot(z,0,false);await shot(`${z}_0_sans`)}
-// frontière : depuis Berestograd (centre), on regarde vers la zone
+// frontière : depuis Saint-David-de-Falardeau (centre), on regarde vers la zone
 for(const z of['MAR','RES'])for(const on of[true,false]){await p.evaluate(([z,on])=>{MZ.style(on);for(const id of['MAR','RES'])MZ.set(id,0);MZ.border(z)},[z,on]);await shot(`${z}_frontiere${on?'':'_sans'}`)}
 await b.close()})();

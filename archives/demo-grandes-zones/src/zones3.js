@@ -13,7 +13,7 @@ function tickTrails(t){let k=0;const P=trailPts.P,C=trailPts.C;
   for(;k<700;k++)P[k*3+1]=-999;trailPts.up()}
 const UB=new THREE.BoxGeometry(1,1,1).translate(0,.5,0);
 
-/* ---------- Berestograd : isbas et route des toits, brèche et cave, congère, tour reconstruite ---------- */
+/* ---------- Saint-David-de-Falardeau : isbas et route des toits, brèche et cave, congère, tour reconstruite ---------- */
 (()=>{const Z=CIT,h0=Z.h,BR=[29.4,-40.5],DA=198*D2R;
 Z.h=(u,v,lv,n1,n2,n3,x,z)=>{let h=h0(u,v,lv,n1,n2,n3,x,z);
   if(lv<-3.5){const d=Math.hypot(x-BR[0],z-BR[1]);if(d<7)h-=4.6*sst(-3.5,-5.5,lv)*sst(7,3,d)}
