@@ -61,3 +61,35 @@ Basile : il n'y a plus de corbeau. BAS est « le sort de Basile », du nom du vi
 - Elle répète sa phrase d'accueil ; elle dit pourquoi elle a écrit (« avoir raison toute seule ») ; elle avoue qu'elle est partie pour voir si on viendrait ; elle garde la bague au cou (« c'est pas un oui »).
 
 État après la repasse : 201 scènes (163 avant), 297 choix (223 avant), 10 combats, 13 morts écrites.
+
+# La passe du 14 déc. 2026 (après-midi) : le lecteur, c'est l'utilisateur
+
+Il a lu le livre en entier. Son retour : « C'est bien. Mais certaines scènes sont un peu pauvres ou simplistes. Exemple : chapitre 7, Agathe échappe une poêle sur la tête du chasseur », puis « Améliorer les scènes simplistes ou qui manquent de cohérence. Monde 18+. Un monde dur. »
+
+Règle tirée de ce retour : aucun danger ne se règle par un gag ou par un cadeau du ciel. Chaque danger coûte quelque chose (du sang, du temps, un objet) ou demande un vrai choix, et le monde est rude : le froid tue, les loups ont faim, la cour marque au fer les sorcières qui disent non.
+
+## Le chapitre 7 refait
+
+- Le cocher est un chasseur de sorcières : épée, fer à marquer, et un éteignoir d'argent qui mouche les sorts. Audrey, seule, ne peut plus le balayer d'un éclair : ses deux premiers éclairs s'éteignent, et elle recule.
+- Agathe ne règle plus rien avec sa poêle. Elle barre la route avec sa charrette, montre la marque qu'elle porte à l'épaule depuis cinquante ans (elle a dit non à la cour, à vingt ans), et lance sa poêle au héros : à lui de se battre, de faire tomber l'éteignoir, ou de laisser faire Audrey.
+- L'éteignoir tombé dans la neige est un choix moral : le jeter, le donner à Audrey, ou le garder dans sa poche (« un homme n'aurait plus jamais peur de la colère d'une sorcière »). Le garder mène à une victoire qui est une défaite : Audrey reste, mais elle n'allume plus jamais une flamme devant lui.
+- Le chasseur vaincu pose la vraie question d'un monde dur : « Si vous me laissez partir, la cour en enverra un autre. Si vous me tuez aussi. » Le renvoyer, laisser Audrey décider (elle veut le marquer avec son propre fer : la laisser faire, ou retenir son poignet), ou l'achever (elle reste, mais « il était à genoux »).
+
+## Scènes enrichies ou durcies ailleurs
+
+- Prologue : la pierre volée (ce qu'elle vaut en bas), la caisse fouillée (pas d'or : mille ans de pierres emmaillotées ; le dernier voleur lui a cassé deux doigts), une nouvelle sortie honnête.
+- Chapitre 1 : l'hiver à l'auberge (deux vieux enterrés, les loups aux enclos), le carcajou, la nuit d'attente avant la réponse.
+- Chapitre 2 : la meute affamée ; la charrette d'Agathe demande un effort (l'épaule, ou atteler la jument) ; on peut voir sa marque et recevoir son avertissement (« dis-lui de se méfier des traîneaux »).
+- Chapitre 3 : le village qui jase et qui change de bord de rue.
+- Chapitre 4 : ce qu'Audrey reproche vraiment (« je te contais comment ma mère est morte, t'as dit "hum" ») ; l'offre de la cour pèse (six hivers sous une toile) ; l'avertissement d'Agathe peut être rapporté ; quatre fins de chapitre étoffées.
+- Chapitre 5 : les mots de la dispute ; les os de la crypte ; la lettre de l'empereur qu'on peut laisser à sa place.
+- Chapitre 6 : la corde ne suffit plus pour passer l'ours (il dort, il faut choisir comment) ; on peut revenir chercher Audrey au lieu de la laisser sous le rocher.
+
+## Incohérences corrigées
+
+- Chapitre 3 : Audrey « sortait de la vapeur » alors qu'elle venait de traverser la nef avec le héros. Elle entre maintenant dans l'eau devant lui.
+- Chapitre 4 : la corniche et la cloche sont nommées avant qu'on y grimpe ou qu'on s'y assoie, quel que soit le chemin.
+- Chapitre 6 : pourquoi Mia s'est sauvée (la voix du vent l'a appelée avec la voix du héros) ; par la corde, la patte de Mia est prise dans la glace comme sur les autres chemins.
+- Chapitre 7 : le chasseur n'est plus présenté deux fois quand on l'a déjà démasqué ; Audrey ne « pose » plus deux fois sa malle ; le fer à marquer est pour celles qui disent non, donc elle peut encore partir de son plein gré dans les fins où elle part.
+
+État après cette passe : 214 scènes, 333 choix, 12 combats, 13 morts écrites. La touche de la mise à jour : le chiffre d'Endurance saigne (rouge, secousse) quand on prend un coup. Les rôles d'auteur et de critique sont tenus par Claude, sans sous-agents.

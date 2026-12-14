@@ -28,8 +28,10 @@ function neuf(){const f=JSON.parse(JSON.stringify(L.depart||{}));
 const de=()=>1+Math.floor(Math.random()*6);
 const NOMS={hab:'Habileté',end:'Endurance',cha:'Chance'};
 /* la feuille d'aventure, en une ligne sous le titre de chaque page */
-function feuille(){if(!L.feuille||!st||!st.f.end)return'';const f=st.f,sac=Object.entries(f.sac||{}).filter(([,n])=>n>0).map(([k,n])=>(L.objets[k]?L.objets[k].nom:k)+(n>1?' ×'+n:'')).join(', ');
-  return `<p class="feuille"><span>Habileté <b>${f.hab}</b></span><span class="${f.end<=4?'bas':''}">Endurance <b>${f.end}</b>/${f.endMax}</span><span>Chance <b>${f.cha}</b></span>${sac?`<span class="sac">Sac : ${sac}</span>`:''}</p>`}
+let endVu=null;/* v6 : l'Endurance vue à la dernière page, pour faire saigner le chiffre quand elle baisse */
+function feuille(){if(!L.feuille||!st||!st.f.end){endVu=null;return''}const f=st.f,chute=endVu!==null&&f.end<endVu,sac=Object.entries(f.sac||{}).filter(([,n])=>n>0).map(([k,n])=>(L.objets[k]?L.objets[k].nom:k)+(n>1?' ×'+n:'')).join(', ');
+  endVu=f.end;
+  return `<p class="feuille"><span>Habileté <b>${f.hab}</b></span><span class="${f.end<=4?'bas':''}${chute?' sang':''}">Endurance <b>${f.end}</b>/${f.endMax}</span><span>Chance <b>${f.cha}</b></span>${sac?`<span class="sac">Sac : ${sac}</span>`:''}</p>`}
 /* les objets qui soignent, utilisables à tout moment hors combat */
 function soins(){if(!L.objets||!st.f.sac||st.f.end>=st.f.endMax)return'';
   return Object.entries(st.f.sac).filter(([k,n])=>n>0&&L.objets[k]&&L.objets[k].soin).map(([k])=>`<button class="b discret" data-o="${k}">${L.objets[k].verbe||'Utiliser'} : ${L.objets[k].nom} (+${L.objets[k].soin} Endurance)</button>`).join('')}
