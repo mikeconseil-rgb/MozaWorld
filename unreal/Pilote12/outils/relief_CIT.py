@@ -1,4 +1,4 @@
-"""Relief de Berestograd, la Ville-Écorce (CIT, Oubli / Mémoire) : colline fortifiée décagonale au milieu de la taïga,
+"""Relief de Saint-David-de-Falardeau, la Ville-Écorce (CIT, Oubli / Mémoire) : colline fortifiée décagonale au milieu de la taïga,
 anneaux de remparts en terrasses, fossé, collines boisées autour.
 Oubli (-7) : la neige et l'oubli arrondissent tout, les anneaux s'effacent, le fossé se comble, rondins délavés beige.
 Mémoire (+7) : chaque anneau est taillé net, haut rempart à chaque gradin, fossé profond, anneaux repeints en minium,

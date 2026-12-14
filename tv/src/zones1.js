@@ -27,7 +27,7 @@ function couloir(Z){if(Z.couloir_)return Z.couloir_;
     libre(x,z,h,bas){return bas&&h<=4?this.d(x,z)>=5:this.d(x,z)>=(h>4?14:9)&&!this.cone(x,z)}}}
 const onion=(()=>{const p=[[.62,0],[.9,.25],[1,.55],[.88,.9],[.55,1.3],[.25,1.65],[.08,2],[0,2.4]].map(q=>new THREE.Vector2(q[0],q[1]));return new THREE.LatheGeometry(p,10)})();
 
-/* ================= BERESTOGRAD, LA VILLE-ÉCORCE ================= */
+/* ================= SAINT-DAVID-DE-FALARDEAU, LA VILLE-ÉCORCE ================= */
 (()=>{const Z=CIT,KR=60;
 Z.info={nom:'Saint-David-de-Falardeau, la Ville-Écorce',sur:'Citadelle · Décagone · Forêt boréale · Inspiration slave',pm:'Oubli',pp:'Mémoire',conteur:'Conteur A, le Chroniqueur amer',
   recit:'Ouliana racla des écorces pendant onze hivers, pour trois mesures de seigle par saison et le droit de dormir dans la tour de la porte. On les lui apportait par paniers, tirées de la boue où les gens de Saint-David-de-Falardeau jetaient tout ce qu\'ils avaient écrit. Elle ne savait pas lire. On l\'avait choisie pour cela. À sa mort, on trouva sous sa paillasse une seule écorce intacte, pliée en huit, que personne ne déplia.',

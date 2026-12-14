@@ -1,7 +1,7 @@
 # Cartes « impact » — Conteur A, le Chroniqueur amer
 Cartes modifiées seulement, d'après `revue-impact.md` : cartes fades réécrites, crochets appliqués aux cartes correctes, formes du palier 7 raccourcies (effet ≤ 250 caractères, résonances inchangées). Les ids remplacent ceux de `conteur_A_paliers.md` et `conteur_A.md`. Les ops hors moteur sont signalées par `a_coder` ; une condition nouvelle est écrite dans l'op `si` (ex. `elan`, `vol`, `pietine`, `brule`, `hesiteAvant`), avec un effet vide quand aucune op n'approche.
 
-## Berestograd, la Ville-Écorce (CIT)
+## Saint-David-de-Falardeau, la Ville-Écorce (CIT)
 
 ```json
 {
@@ -689,7 +689,7 @@ Cartes modifiées seulement, d'après `revue-impact.md` : cartes fades réécrit
 }
 ```
 
-## Secrets de Berestograd (CIT)
+## Secrets de Saint-David-de-Falardeau (CIT)
 
 ```json
 {

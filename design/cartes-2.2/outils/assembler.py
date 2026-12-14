@@ -6,7 +6,7 @@ Usage : python3 assembler.py <dossier cartes-2.2> <fichier cartes-donnees.js>"""
 import json,re,sys,glob,os
 D=sys.argv[1];OUTJS=sys.argv[2]
 ALIAS={'CIT001':'CIT','DON058':'DON','RES334':'RES','ANT079':'ANT','MAR156':'MAR','ASS156':'MAR'}
-ORIG={'CIT':("Berestograd, la Ville-Écorce",'Citadelle','Glace','Oubli','Mémoire'),'DON':('Le Puits des Neuf Édits','Donjon','Feu','Tyrannie','Liberté'),
+ORIG={'CIT':("Saint-David-de-Falardeau, la Ville-Écorce",'Citadelle','Glace','Oubli','Mémoire'),'DON':('Le Puits des Neuf Édits','Donjon','Feu','Tyrannie','Liberté'),
  'RES':('Les Chinampas Dérivantes de Tezcamixtli','Ressource','Vent','',''),'ANT':("L'Exarchat des Lucioles",'Antre','Eau','Nuit','Aurore'),'MAR':('La Foire de Givrecloche','Assemblée','Glace','Brume','Clarté')}
 carte=open(os.path.join(os.path.dirname(OUTJS),'carte.js')).read()
 plus=json.loads(carte[carte.index('['):carte.rindex(']')+1])

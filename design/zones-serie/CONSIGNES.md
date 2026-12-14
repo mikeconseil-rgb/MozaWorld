@@ -10,7 +10,7 @@ But : faire entrer beaucoup de nouvelles zones dans le jeu web, **sans zone au r
 ## Ce qu'il faut écrire, pour chaque zone qui n'est pas une Ressource
 1. **Fiche** (un bloc ```json``` à part) :
    `{"fiche":"ANT209","nom":"…","recit":"…","pal":["…","…","…","…","…"],"pm":"Mort","pp":"Vie"}`
-   - `nom` : un nom propre inventé, enraciné dans la culture d'inspiration, unique dans tout le jeu. Forme libre mais courte (ex. « La Taïga de Kobor », « Berestograd, la Ville-Écorce »).
+   - `nom` : un nom propre inventé, enraciné dans la culture d'inspiration, unique dans tout le jeu. Forme libre mais courte (ex. « La Taïga de Kobor », « Saint-David-de-Falardeau, la Ville-Écorce »).
    - `recit` : le background, 60 à 100 mots, dans ta voix, avec un personnage nommé et un détail concret. Pas de source réelle recopiée.
    - `pal` : 5 phrases (≤ 160 caractères chacune) qui décrivent **ce qu'on voit** dans la zone aux bandes −7..−6, −5..−2, −1..+1, +2..+5, +6..+7. L'écart entre −7 et +7 doit être frappant (le lieu est méconnaissable), avec un saut graduel. Ni bien ni mal : chaque pôle a sa grandeur et son prix.
    - `pm` / `pp` : reprends les pôles donnés dans la liste du lot (tu peux préciser le mot s'il est trop plat, en le disant au critique).

@@ -183,7 +183,7 @@ const appelees=new Set();
     /* la mue se joue, puis l'écran de mue ; de retour dans le monde, le message de la loi renforcée passe */
     await p.waitForFunction(()=>MZ.mode==='menu'&&/Mue/.test(document.getElementById('menu-sur').textContent),null,{timeout:60000}).catch(()=>{});
     /* rendu logiciel lent : on n'attend pas la fin du toast de la mue ; les messages des autres modules (tours, caravanes, domaines) déjà en file
-       et ceux des cycles passent sinon devant (19 nov., testeur : échec « Tour de guet abattue · Berestograd » puis « Cycle 1 ») */
+       et ceux des cycles passent sinon devant (19 nov., testeur : échec « Tour de guet abattue · Saint-David-de-Falardeau » puis « Cycle 1 ») */
     await p.evaluate(()=>{toMonde();toastT=0;for(const f of['TOUR_FILE','CAR_FILE','DOM_FILE'])try{eval(f).length=0}catch(_){}});
     await p.waitForFunction(()=>{if(MZ.mode==='monde'&&LOI_FILE.length&&toastT>0&&!/renforcée/.test(document.getElementById('t1').textContent))toastT=0;return window.__toasts.some(t=>/renforcée/.test(t))},null,{timeout:30000,polling:250}).catch(()=>{});
     ok('un message annonce la loi renforcée',await p.evaluate(()=>window.__toasts.some(t=>/renforcée/.test(t))),await p.evaluate(()=>window.__toasts.join(' | ')));

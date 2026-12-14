@@ -8,7 +8,7 @@ Fichiers lus : regles-avancees.md, consignes-cartes.md, conteur_A.md (+ conteur_
 
 | Tuile | Ton unique ? | Pôles différents ? | Lien au background | Note |
 |---|---|---|---|---|
-| CIT Berestograd (A) | Oui : écorces, raclage, noms effacés, très net | Oui (oubli = brise-garde et défausse ; mémoire = riposte et récupération) | Excellent, progression en 7 étapes | 9 |
+| CIT Saint-David-de-Falardeau (A) | Oui : écorces, raclage, noms effacés, très net | Oui (oubli = brise-garde et défausse ; mémoire = riposte et récupération) | Excellent, progression en 7 étapes | 9 |
 | DON045 Taïga de Kobor (A) | Oui (peaux teintes, pouce mouillé) | Oui (meute contre vérité qui tache) | Fort | 8 (prix seulement sur +) |
 | ASS006 Lande de Cezo (A) | Oui (fève lestée, paravents) | Oui (brûlure contre vote, écho) | Fort | 8 |
 | RES079 Ruines de Teoco (A) | Oui (obsidienne tournée vers le dedans) | n/a | Bon | 7 |

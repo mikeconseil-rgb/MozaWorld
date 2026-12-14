@@ -7,7 +7,7 @@
    Toucher (Pixel), souris, clavier (flèches, Entrée, Échap, 1 à 3) et manette Xbox (croix ou stick, A, B). */
 (function(){
 'use strict';
-const L=window.LIVRE_BERESTOGRAD;
+const L=window.LIVRE_FALARDEAU;
 const Q=new URLSearchParams(location.search);
 const TUILE=Q.has('i')?+Q.get('i'):-1,MONDE=Q.get('monde')||'',NIV0=+(Q.get('niv')||0);
 const CLE='livre-'+L.id,MORT_ZERO=true,MAX=7;

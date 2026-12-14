@@ -37,7 +37,7 @@ Toutes les formes du palier 7 sont fortes (la résonance posée et réveillée s
 
 Légende de la colonne Carte : pôle − ou +, puis palier (p1 à p6), forme du palier 7 (p7) ou secret. Une forte n'a pas besoin de crochet (—).
 
-### Berestograd, la Ville-Écorce
+### Saint-David-de-Falardeau, la Ville-Écorce
 
 *Citadelle, mana Glace, pôles Oubli / Mémoire. Fortes 3, correctes 14, fades 4.*
 
@@ -366,12 +366,12 @@ Tour 1 : Une main tamponnée (Vulnérable 2) et Plaine blanche (+1, coût 0). D�
 Garde : ignorée. Élan : Jet de pierre. Piétinement : Pieu planté. Vol : deux vols encaissés. Colère : jamais atteinte.
 Bilan : 45 aux tours 2, 3 et 4, soit 135.
 
-**4. La chronique ouverte.** La Vieille Conteuse (Berestograd +, p5), Le Coffre ouvert (Kobor +, p5).
+**4. La chronique ouverte.** La Vieille Conteuse (Saint-David-de-Falardeau +, p5), Le Coffre ouvert (Kobor +, p5).
 Tour 4 : La Vieille Conteuse (tous les ennemis Vulnérables 3, piochez 2, reprenez une carte, écho), puis Le Coffre ouvert doublé : Vulnérable 6 et 40 dégâts qui ignorent la garde, soit environ 49. Tour 5 : on recommence, la marque monte à 18.
 Garde : ignorée. Élan : Jet de pierre au tour 2. Piétinement : Pieu planté. Vol : encaissé. Colère : jamais atteinte.
 Bilan : environ 49 au tour 4 et 58 au tour 5, soit 120 au tour 5 avec les Communes. Prix : 12 PV par paire.
 
-**5. Le bulletin rallumé.** Le dernier bulletin (Balpak −, p6), Torche, Lettre ramassée (Berestograd +, p1).
+**5. Le bulletin rallumé.** Le dernier bulletin (Balpak −, p6), Torche, Lettre ramassée (Saint-David-de-Falardeau +, p1).
 Tour 3 : Le dernier bulletin (5 pendant 3 tours, plus 5 pendant 2 tours car il est seul, garde à 0), puis Torche : la brûlure double, soit 20 par tour. Tour 4 : Lettre ramassée reprend Torche, et Torche double encore, soit 40 par tour.
 Garde : la brûlure passe dessous. Élan : Jet de pierre. Vol : un vol encaissé. Colère : jamais atteinte.
 Bilan : 120 au tour 5. **Trop fort** pour une carte de palier 1 : voir l'alerte « Torche + récupération ».
@@ -386,17 +386,17 @@ Les yeux peints ouverts (Vulnérable 3, le boss hésite), puis Dominos en chaîn
 Garde : brisée par les Dominos. Élan et piétinement : le boss hésite chaque tour. Vol : idem. Colère : jamais atteinte.
 Bilan : 32, 44 puis 56 aux tours 3, 4 et 5, soit 132.
 
-**8. La faille gelée** (chaîne de résonances avec un secret). Le carton sans trou (secret de Givrecloche), Les rames rentrées (Fjord −, p7), Le Visage raboté (Berestograd −, p7).
+**8. La faille gelée** (chaîne de résonances avec un secret). Le carton sans trou (secret de Givrecloche), Les rames rentrées (Fjord −, p7), Le Visage raboté (Saint-David-de-Falardeau −, p7).
 Tour 5 : Le carton sans trou pose Abîme. Les rames rentrées : 10 à tous, garde à 0, tous hésitent, −2 d'attaque, pose Givre et réveille Abîme (Vulnérable 3, encore 10), soit environ 23. Le Visage raboté : 12, −2 d'attaque, pose Abîme et réveille Givre (Vulnérable 5), soit environ 15, et la marque reste à 8 pour tout le combat.
 Garde : à 0. Élan : le boss hésite. Vol : à −4 d'attaque, un vol fait 8. Colère : on gagne avant.
 Bilan : 38 au tour 5, puis chaque Commune frappe à +8 (Coup de bâton à 14 ou 18) : 120 au tour 7. Il faut déjà deux zones au palier 7.
 
-**9. Sang, Sceau, Braise** (la chaîne de trois formes du palier 7, le sommet du jeu). Code de grès (Raak −, p7), Le Tribunal des Bouleaux (Berestograd +, p7), La Lande brûlée trois fois (Cezo −, p7).
+**9. Sang, Sceau, Braise** (la chaîne de trois formes du palier 7, le sommet du jeu). Code de grès (Raak −, p7), Le Tribunal des Bouleaux (Saint-David-de-Falardeau +, p7), La Lande brûlée trois fois (Cezo −, p7).
 Tour 6 : Code de grès (pose Sang, −2 d'attaque à tous, 15 de garde, riposte 10). Le Tribunal des Bouleaux (Vulnérable 4, piochez 3, reprenez une carte, écho, pose Sceau ; réveille Sang : 15 dégâts qui ignorent la garde, soit 19). La Lande brûlée trois fois doublée par l'écho (12 pendant 3 tours, garde à 0 ; réveille Sceau : +1 de capacité, piochez 3, tous hésitent).
 Garde : à 0. Élan : le boss hésite. Vol : il frappe dans 15 de garde et une riposte de 10. Colère : la brûlure de 36 tombe aux tours 6, 7 et 8.
 Bilan : environ 55 au tour 6, après 65 de Communes et de cartes de palier aux tours 1 à 5. Hors de portée au premier territoire : c'est l'objectif de fin de partie.
 
-**10. Le verrou de neige.** Neige de l'oubli (Berestograd −, p6, 6 copies), Coup de bâton, Torche.
+**10. Le verrou de neige.** Neige de l'oubli (Saint-David-de-Falardeau −, p6, 6 copies), Coup de bâton, Torche.
 À chaque tour, une Neige de l'oubli (coût 1) : garde à 0, 7 dégâts, et le boss, seul, hésite. Avec la capacité qui reste, on joue d'autres Neiges, Torche, puis Coup de bâton à 10.
 Garde : à 0 chaque tour. Élan, piétinement, vol et colère : le boss n'agit **jamais**, même au tour 8.
 Bilan : environ 7, 14, 21, 25 aux tours 1 à 4, soit 120 au tour 7. **C'est un verrou** : voir l'alerte d'hésitation.
@@ -406,7 +406,7 @@ Bilan : environ 7, 14, 21, 25 aux tours 1 à 4, soit 120 au tour 7. **C'est un v
 **N1. Le raclage : la garde du boss devient du carburant.** Crochets : Écorces à la boue (+1 dégât par 3 de garde effacée), Digue fissurée (+6 si la cible avait 15 de garde), Cordeaux blancs (Vulnérable 3 si la cible avait 10 de garde).
 Tour 2 : Cordeaux blancs sur la garde fraîche : Vulnérable 3 pour tout le combat, 12 + 3. À partir du tour 3, on ouvre chaque tour avec Écorces à la boue ou Digue fissurée sur les 15 de garde neuve (12 + 3, ou 14 + 3), puis Coup de bâton et Torche passent sans garde.
 Garde : c'est le carburant. Élan : Jet de pierre. Piétinement : Pieu planté. Vol : deux vols encaissés. Colère : jamais atteinte.
-Bilan : environ 15, 30, 35, 40 aux tours 2 à 5, soit 120 au tour 5 **avec des cartes de palier 1** (Berestograd et Pama) : le premier territoire a enfin une réponse au boss du niveau 5.
+Bilan : environ 15, 30, 35, 40 aux tours 2 à 5, soit 120 au tour 5 **avec des cartes de palier 1** (Saint-David-de-Falardeau et Pama) : le premier territoire a enfin une réponse au boss du niveau 5.
 
 **N2. Le lama porte la Garde : le Rempart qui tue.** Crochets : Caravane de lamas (la Garde ne s'effrite pas tant que le lama vit), Spirale de grès (le piétinement s'arrête à la Garde), La pierre froide (+1 dégât par 2 de garde, au plus +10).
 Tour 2 : Caravane de lamas (lama de 20 PV, +8 de garde à tous les alliés). Tour 3 : Spirale de grès (+18 de garde, riposte 5) : la frappe à 18 s'arrête sur la Garde. Tours 4 à 7 : La pierre froide (+15 de garde, riposte 8, et 8 + 10 dégâts qui ignorent la garde), puis Spirale ou Pas de côté selon la capacité.

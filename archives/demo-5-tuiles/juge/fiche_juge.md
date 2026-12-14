@@ -3,7 +3,7 @@
 Démo navigateur (Three.js, low-poly stylisé, 3e personne, souris/clavier, saut de 2,75 m). Cinq tuiles Girih d'arête 100 m, une zone par tuile. Chaque zone a un niveau de -7 à +7 que le joueur change en direct (Q/E) : terrain, couleurs, ciel, météo, objets et musique se transforment par étapes. Pas de PNJ ni de combat dans cette démo : on juge le lieu.
 Planches de captures (chaque planche = plusieurs vues, lues de gauche à droite, ligne par ligne) dans le même dossier que cette fiche.
 
-## 1. Berestograd, la Ville-Écorce (Citadelle, décagone ~300 m, forêt boréale slave, Oubli / Mémoire)
+## 1. Saint-David-de-Falardeau, la Ville-Écorce (Citadelle, décagone ~300 m, forêt boréale slave, Oubli / Mémoire)
 Planche J_CIT.png : -7 (porte du kremlin), 0, +7, puis vue depuis le sommet de la grande église à +5.
 - Kremlin décagonal de rondins (rayon 60 m), 3 portes, 10 tours, chemin de ronde à 7,7 m accessible par 2 escaliers intérieurs, 5 églises à bulbes ; la grande se gravit par un escalier en vis extérieur jusqu'à une galerie (14 m) puis au pied du bulbe (25 m). Forêt d'épicéas et de bouleaux autour.
 - -7 : tout est lessivé en beige, neige dense, des rondins manquent (effacés), bouleaux nus, quelques feux. 0 : mélèze brun, taïga verte, boue. +7 : chaque rondin repeint minium/ocre/malachite, lettres d'écorce cousues sur les murs, fenêtres éclairées, lucioles d'ambre, aube claire.

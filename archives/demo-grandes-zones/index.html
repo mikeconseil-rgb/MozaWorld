@@ -339,7 +339,7 @@ function draw(t){renderer.setRenderTarget(rtS);renderer.render(scene,camera);
   mBlur.uniforms.t.value=rtC.texture;mBlur.uniforms.d.value.set(1/rtD.width,0);pass(mBlur,rtD);
   mBlur.uniforms.t.value=rtD.texture;mBlur.uniforms.d.value.set(0,1/rtE.height);pass(mBlur,rtE);
   const u=mFinal.uniforms;u.t.value=rtS.texture;u.b1.value=rtC.texture;u.b2.value=rtE.texture;u.exp.value=A.exp*G.e;u.gs.value=G.s;u.gc.value=G.c;u.gk.value=G.k;u.gt.value.set(G.t[0],G.t[1],G.t[2]);u.bl.value=A.bl;u.time.value=t%10;pass(mFinal,null)}
-/* Zones 1 et 2 : Berestograd (Citadelle, décagone) et le Puits des Neuf Édits (Donjon, pentagone). */
+/* Zones 1 et 2 : Saint-David-de-Falardeau (Citadelle, décagone) et le Puits des Neuf Édits (Donjon, pentagone). */
 function inst(geo,mat,sh){const a=[];return{a,m:null,
   add(x,y,z,sx,sy,sz,ry,rx,rz,e){a.push({x,y,z,sx:sx===undefined?1:sx,sy:sy===undefined?(sx===undefined?1:sx):sy,sz:sz===undefined?(sx===undefined?1:sx):sz,ry:ry||0,rx:rx||0,rz:rz||0,e:e||{},r:rnd()});return a.length-1},
   make(){this.m=IM(geo,mat,Math.max(1,a.length),sh);this.set();return this},
@@ -348,10 +348,10 @@ function inst(geo,mat,sh){const a=[];return{a,m:null,
 const wneg=lv=>clamp(-lv/7,0,1),wpos=lv=>clamp(lv/7,0,1);
 const onion=(()=>{const p=[[.62,0],[.9,.25],[1,.55],[.88,.9],[.55,1.3],[.25,1.65],[.08,2],[0,2.4]].map(q=>new THREE.Vector2(q[0],q[1]));return new THREE.LatheGeometry(p,10)})();
 
-/* ================= BERESTOGRAD, LA VILLE-ÉCORCE ================= */
+/* ================= SAINT-DAVID-DE-FALARDEAU, LA VILLE-ÉCORCE ================= */
 (()=>{const Z=CIT,KR=60;
-Z.info={nom:'Berestograd, la Ville-Écorce',sur:'Citadelle · Décagone · Forêt boréale · Inspiration slave',pm:'Oubli',pp:'Mémoire',conteur:'Conteur A, le Chroniqueur amer',
-  recit:'Ouliana racla des écorces pendant onze hivers, pour trois mesures de seigle par saison et le droit de dormir dans la tour de la porte. On les lui apportait par paniers, tirées de la boue où les gens de Berestograd jetaient tout ce qu\'ils avaient écrit. Elle ne savait pas lire. On l\'avait choisie pour cela. À sa mort, on trouva sous sa paillasse une seule écorce intacte, pliée en huit, que personne ne déplia.',
+Z.info={nom:'Saint-David-de-Falardeau, la Ville-Écorce',sur:'Citadelle · Décagone · Forêt boréale · Inspiration slave',pm:'Oubli',pp:'Mémoire',conteur:'Conteur A, le Chroniqueur amer',
+  recit:'Ouliana racla des écorces pendant onze hivers, pour trois mesures de seigle par saison et le droit de dormir dans la tour de la porte. On les lui apportait par paniers, tirées de la boue où les gens de Saint-David-de-Falardeau jetaient tout ce qu\'ils avaient écrit. Elle ne savait pas lire. On l\'avait choisie pour cela. À sa mort, on trouva sous sa paillasse une seule écorce intacte, pliée en huit, que personne ne déplia.',
   pal:['Rondins lessivés jusqu\'au beige d\'écorce morte. La neige efface les contours, les places sont trop vastes pour les rares feux.','Bouleaux pelés, tas de copeaux blancs, ciel bas et lumière de lampe à suif.','Palissade de mélèze brun, bulbes de bois, taïga vert sapin sous une lumière d\'étain.','Écorces lisibles cousues aux murs comme des écailles, lumière de cire derrière les volets.','Chaque rondin gravé et repeint en minium, ocre et malachite. Aube froide et claire, lucioles d\'ambre.']};
 Z.atm=atmo({top:['#b3a58d','#6f6a66','#74848f','#5c7fa8','#3566b0'],hor:['#cfc1a8','#a3948a','#b4bdc0','#e8c9a0','#ffc4a0'],sun:['#e8d9c0','#d9b79a','#dfe6ea','#ffd9a0','#ffdcb4'],
   hs:['#d2c6b0','#9a918a','#aab6bd','#a9c0e0','#9fc0ff'],hg:['#8a7b68','#5a4c40','#4a4034','#6a5646','#8a6450'],clc:['#d8ccb6','#8a8078','#c9d0d4','#f0d8c0','#ffd0c0'],wc:['#f0e8dc','#e8e2da','#eef2f6','#fff4e0','#ffe0b0'],
@@ -802,7 +802,7 @@ function tickTrails(t){let k=0;const P=trailPts.P,C=trailPts.C;
   for(;k<700;k++)P[k*3+1]=-999;trailPts.up()}
 const UB=new THREE.BoxGeometry(1,1,1).translate(0,.5,0);
 
-/* ---------- Berestograd : isbas et route des toits, brèche et cave, congère, tour reconstruite ---------- */
+/* ---------- Saint-David-de-Falardeau : isbas et route des toits, brèche et cave, congère, tour reconstruite ---------- */
 (()=>{const Z=CIT,h0=Z.h,BR=[29.4,-40.5],DA=198*D2R;
 Z.h=(u,v,lv,n1,n2,n3,x,z)=>{let h=h0(u,v,lv,n1,n2,n3,x,z);
   if(lv<-3.5){const d=Math.hypot(x-BR[0],z-BR[1]);if(d<7)h-=4.6*sst(-3.5,-5.5,lv)*sst(7,3,d)}
@@ -964,7 +964,7 @@ function belt(Z,S){
 const terr=(h,step)=>step*Math.floor(h/step)+step*sst(.7,1,(h/step)%1);
 const ridged=n3=>1-Math.abs(n3*2-1);
 
-/* ===== Berestograd : Oubli (tout s'ensevelit sous une neige sans traces) / Mémoire (collines en gradins peints) ===== */
+/* ===== Saint-David-de-Falardeau : Oubli (tout s'ensevelit sous une neige sans traces) / Mémoire (collines en gradins peints) ===== */
 belt(CIT,{
   relief(h,u,v,lv,n1,n2,n3){const n=wneg(lv),p=wpos(lv);
     const snow=lerp(h,4+(n1-.5)*3,sst(0,.85,n));

@@ -103,13 +103,13 @@ function tirerFleurs(){const F=facFleurs(),nb=F.length;let moi=F.indexOf(S.choix
   const autres=[...Array(nb).keys()].filter(r=>r!==moi).sort(()=>Math.random()-.5),perm=Array(nb);perm[moi]=0;autres.forEach((r,n)=>perm[r]=n+1);
   const ordre=[moi].concat(autres);return {perm,facs:ordre.map(r=>F[r])}}
 function placerFleurs(perm){if(Array.isArray(perm))T.forEach(t=>{if(t.roy!==undefined&&perm[t.roy]!==undefined)t.roy=perm[t.roy]});
-  /* 13 déc. (utilisateur, carte « Ma Citadelle de départ = Berestograd ») : la première Citadelle de votre fleur prend le nom, l'histoire
-     et les pôles de Berestograd (Mémoire + Glace, Oubli − Feu), et ouvre son livre dont vous êtes le héros (tv/livre.html). */
+  /* 13 déc. (utilisateur, carte « Ma Citadelle de départ = Saint-David-de-Falardeau ») : la première Citadelle de votre fleur prend le nom, l'histoire
+     et les pôles de Saint-David-de-Falardeau (Mémoire + Glace, Oubli − Feu), et ouvre son livre dont vous êtes le héros (tv/livre.html). */
   const c=T.find(t=>t.roy===0&&t.info[1]==='CIT'&&!t.mort),id=citDepart(S.choixFac),z=ZI[id];if(!c||!z)return;
   if(id==='CIT'){c.info=ZI.CIT.slice();c.info[5]='Mémoire';c.info[6]='Oubli';c.choix=['Glace','Feu'];c.poles=['Mémoire','Oubli'];c.livre='CIT';return}
   c.info=z.slice();c.choix=[z[3],FAC[z[4]]&&z[4]!==z[3]?z[4]:ROUE[(ROUE.indexOf(z[3])+3)%6]];c.poles=[z[5]||'',z[6]||''];delete c.livre}
 /* 13 déc. (utilisateur, carte « Nom au menu de départ ») : chaque faction a sa Citadelle de départ, nommée au menu ; Glace garde
-   Berestograd et son livre, les autres prennent la première Citadelle de leur faction dans les fiches des zones. */
+   Saint-David-de-Falardeau et son livre, les autres prennent la première Citadelle de leur faction dans les fiches des zones. */
 function citDepart(k){if(k==='Glace'&&ZI.CIT)return 'CIT';for(const id in ZI)if(ZI[id][1]==='CIT'&&ZI[id][3]===k&&id!=='CIT')return id;return 'CIT'}
 const nomCourt=id=>((ZI[id]||[''])[0]).split(',')[0];
 /* nom de la Citadelle de départ d'un royaume (le 13 déc., « 3... Non » : ne plus l'écrire dans la barre ni la fiche) */
