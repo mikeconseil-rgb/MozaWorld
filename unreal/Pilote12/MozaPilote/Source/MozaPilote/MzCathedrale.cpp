@@ -5,19 +5,35 @@ namespace
 {
 	const FVector HAUT(0, 0, 1);
 
-	struct FSec { TArray<FVector> P, N; TArray<int32> T; };
+	struct FSec { TArray<FVector> P, N; TArray<int32> T; TArray<FColor> C; };
+
+	// petit bruit deterministe dans [0, 1] : hauteur des murs brises, pans ecroules
+	float Brise(float x, float Graine) { return 0.5f + 0.5f * FMath::Sin(x * 1.37f + Graine) * FMath::Sin(x * 0.61f + Graine * 2.3f + 1.1f); }
+
+	// couleurs de sommet (lineaires) lues par le materiau commun
+	const FColor C_NEIGE(191, 199, 212), C_OS(140, 128, 102), C_ROCHE(13, 13, 14), C_SOLROC(18, 17, 15), C_NEVE(153, 163, 179), C_CRISTAL(10, 158, 184), C_BRONZE(89, 51, 20);
 
 	struct FBat
 	{
-		FSec S[3]; int32 Cur = 0; FTransform Tr = FTransform::Identity;
+		FSec S[4]; FSec SC; int32 Cur = 0; FTransform Tr = FTransform::Identity; FColor Coul = FColor::White; bool bCol = false;
 
-		// triangle dont la normale est (B-A) x (C-A)
+		static void Ajout(FSec& s, const FVector& a, const FVector& b, const FVector& c, const FColor& Co)
+		{
+			const FVector n = FVector::CrossProduct(b - a, c - a).GetSafeNormal();
+			const int32 i = s.P.Num(); s.P.Add(a * 100.0); s.P.Add(b * 100.0); s.P.Add(c * 100.0);
+			s.N.Add(n); s.N.Add(n); s.N.Add(n); s.C.Add(Co); s.C.Add(Co); s.C.Add(Co);
+			s.T.Add(i); s.T.Add(i + 2); s.T.Add(i + 1);
+		}
+		// triangle dont la normale est (B-A) x (C-A) ; copie dans la collision si bCol
 		void Tri(const FVector& A, const FVector& B, const FVector& C)
 		{
-			FSec& s = S[Cur]; const FVector a = Tr.TransformPosition(A), b = Tr.TransformPosition(B), c = Tr.TransformPosition(C);
-			const FVector n = FVector::CrossProduct(b - a, c - a).GetSafeNormal();
-			const int32 i = s.P.Num(); s.P.Add(a * 100.0); s.P.Add(b * 100.0); s.P.Add(c * 100.0); s.N.Add(n); s.N.Add(n); s.N.Add(n);
-			s.T.Add(i); s.T.Add(i + 2); s.T.Add(i + 1);
+			const FVector a = Tr.TransformPosition(A), b = Tr.TransformPosition(B), c = Tr.TransformPosition(C);
+			Ajout(S[Cur], a, b, c, Coul); if (bCol) Ajout(SC, a, b, c, Coul);
+		}
+		// triangle tourne vers le point Dedans (parois des grottes)
+		void TriVers(const FVector& A, const FVector& B, const FVector& C, const FVector& Dedans)
+		{
+			if (FVector::DotProduct(FVector::CrossProduct(B - A, C - A), Dedans - A) < 0) Tri(A, C, B); else Tri(A, B, C);
 		}
 		void Quad(const FVector& A, const FVector& B, const FVector& C, const FVector& D) { Tri(A, B, C); Tri(A, C, D); }
 		void Poly(const TArray<FVector>& Pts) { for (int32 i = 1; i + 1 < Pts.Num(); i++) Tri(Pts[0], Pts[i], Pts[i + 1]); }
@@ -31,6 +47,8 @@ namespace
 			const float c = FMath::Cos(FMath::DegreesToRadians(Lacet)), s = FMath::Sin(FMath::DegreesToRadians(Lacet));
 			BoxV(C, FVector(c, s, 0) * H.X, FVector(-s, c, 0) * H.Y, FVector(0, 0, H.Z));
 		}
+		// pave donne par ses bornes
+		void Pave(float x0, float x1, float y0, float y1, float z0, float z1) { Box(FVector((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, (z0 + z1) * 0.5f), FVector((x1 - x0) * 0.5f, (y1 - y0) * 0.5f, (z1 - z0) * 0.5f)); }
 		// poutre de section w x h entre deux points
 		void Poutre(const FVector& A, const FVector& B, float w, float h)
 		{
@@ -64,19 +82,21 @@ namespace
 		}
 		void Fleuron(const FVector& C, float w)
 		{
+			const bool bc = bCol; bCol = false;
 			Box(C + FVector(0, 0, w * 1.6f), FVector(w * 0.22f, w * 0.22f, w * 1.6f));
 			Box(C + FVector(0, 0, w * 1.5f), FVector(w, w * 0.2f, w * 0.2f)); Box(C + FVector(0, 0, w * 1.5f), FVector(w * 0.2f, w, w * 0.2f));
 			Box(C + FVector(0, 0, w * 2.6f), FVector(w * 0.6f, w * 0.16f, w * 0.16f)); Box(C + FVector(0, 0, w * 2.6f), FVector(w * 0.16f, w * 0.6f, w * 0.16f));
+			bCol = bc;
 		}
 		// pinacle : fut carre, quatre petits gables, fleche a quatre pans, fleuron
 		void Pinacle(const FVector& C, float w, float hFut, float hFleche)
 		{
-			const int32 Av = Cur; Cur = 0;
+			const int32 Av = Cur; Cur = 0; const bool bc = bCol; bCol = false;
 			Box(C + FVector(0, 0, hFut * 0.5f), FVector(w * 0.5f, w * 0.5f, hFut * 0.5f));
 			Box(C + FVector(0, 0, hFut), FVector(w * 0.62f, w * 0.62f, w * 0.12f));
 			Tronc(4, C + FVector(0, 0, hFut), w * 0.72f, C.Z + hFut + hFleche, 0, 45);
 			Fleuron(C + FVector(0, 0, hFut + hFleche - w * 0.6f), w * 0.3f);
-			Cur = Av;
+			Cur = Av; bCol = bc;
 		}
 		// contour d'une ogive (arc brise) : largeur w, hauteur h, dans le plan du mur de normale Nr, decale de Dec vers l'exterieur
 		void Contour(const FVector& O, const FVector& Nr, float w, float h, float Dec, TArray<FVector>& Out, float& zNaissance)
@@ -91,33 +111,51 @@ namespace
 		// fenetre en ogive : vitrail (section Sec), encadrement, meneaux, petite rose de remplage
 		void Ogive(const FVector& O, const FVector& Nr, float w, float h, int32 Sec = 1, bool bRemplage = true)
 		{
+			const bool bc = bCol; bCol = false;
 			const FVector U = FVector::CrossProduct(HAUT, Nr); TArray<FVector> C; float zn = 0;
 			Contour(O, Nr, w, h, 0.12f, C, zn); Cur = Sec; Poly(C);
 			Cur = 0; Contour(O, Nr, w + 0.3f, h + 0.2f, 0.2f, C, zn);
 			for (int32 i = 1; i + 1 < C.Num(); i++) Poutre(C[i], C[i + 1], 0.5f, 0.34f);
 			Poutre(C.Last(), C[0], 0.5f, 0.34f);
-			Box(O + Nr * 0.25f, FVector(Nr.X != 0 ? 0.3f : w * 0.5f + 0.35f, Nr.X != 0 ? w * 0.5f + 0.35f : 0.3f, 0.18f), 0);
-			if (!bRemplage) return;
-			const int32 nm = w > 5.f ? 3 : (w > 2.3f ? 2 : 1);
-			for (int32 m = 1; m <= nm; m++)
+			Box(O + Nr * 0.25f, FVector(FMath::Abs(Nr.X) > 0.5f ? 0.3f : w * 0.5f + 0.35f, FMath::Abs(Nr.X) > 0.5f ? w * 0.5f + 0.35f : 0.3f, 0.18f), 0);
+			if (bRemplage)
 			{
-				const float u = -w * 0.5f + w * m / (nm + 1);
-				Poutre(O + U * u + Nr * 0.2f, O + U * u + HAUT * (zn + w * 0.25f) + Nr * 0.2f, 0.2f, 0.22f);
-			}
-			Poutre(O - U * (w * 0.5f) + HAUT * zn + Nr * 0.2f, O + U * (w * 0.5f) + HAUT * zn + Nr * 0.2f, 0.22f, 0.2f);
-			if (w >= 2.3f)
-			{
-				const FVector R = O + HAUT * (zn + (h - zn) * 0.42f) + Nr * 0.2f; const float r = w * 0.2f;
-				for (int32 k = 0; k < 8; k++)
+				const int32 nm = w > 5.f ? 3 : (w > 2.3f ? 2 : 1);
+				for (int32 m = 1; m <= nm; m++)
 				{
-					const float a = FMath::DegreesToRadians(k * 45.f), b = FMath::DegreesToRadians((k + 1) * 45.f);
-					Poutre(R + U * (r * FMath::Cos(a)) + HAUT * (r * FMath::Sin(a)), R + U * (r * FMath::Cos(b)) + HAUT * (r * FMath::Sin(b)), 0.2f, 0.2f);
+					const float u = -w * 0.5f + w * m / (nm + 1);
+					Poutre(O + U * u + Nr * 0.2f, O + U * u + HAUT * (zn + w * 0.25f) + Nr * 0.2f, 0.2f, 0.22f);
+				}
+				Poutre(O - U * (w * 0.5f) + HAUT * zn + Nr * 0.2f, O + U * (w * 0.5f) + HAUT * zn + Nr * 0.2f, 0.22f, 0.2f);
+				if (w >= 2.3f)
+				{
+					const FVector R = O + HAUT * (zn + (h - zn) * 0.42f) + Nr * 0.2f; const float r = w * 0.2f;
+					for (int32 k = 0; k < 8; k++)
+					{
+						const float a = FMath::DegreesToRadians(k * 45.f), b = FMath::DegreesToRadians((k + 1) * 45.f);
+						Poutre(R + U * (r * FMath::Cos(a)) + HAUT * (r * FMath::Sin(a)), R + U * (r * FMath::Cos(b)) + HAUT * (r * FMath::Sin(b)), 0.2f, 0.2f);
+					}
 				}
 			}
+			bCol = bc;
+		}
+		// arc brise entre A et B (meme hauteur) qui monte de Fl : nervure de voute ou arcade. bMoitie = seulement la moitie depuis A (arc rompu)
+		void Arc(const FVector& A, const FVector& B, float Fl, float w, float h, bool bMoitie = false)
+		{
+			const FVector D = B - A; const float L = D.Size(); if (L < 1e-3f) return; const FVector u = D / L;
+			auto Pt = [&](float t) // t de 0 a 1 le long de l'arc
+			{
+				const bool g = t <= 0.5f; const float th = FMath::DegreesToRadians((g ? t : 1.f - t) * 2.f * 60.f);
+				const float s = L - L * FMath::Cos(th), z = L * FMath::Sin(th) * Fl / (0.866f * L);
+				return A + u * (g ? s : L - s) + HAUT * z;
+			};
+			const int32 n = bMoitie ? 4 : 8;
+			for (int32 i = 0; i < n; i++) Poutre(Pt(i / 8.f), Pt((i + 1) / 8.f), w, h);
 		}
 		// gable ajoure (wimperg) : triangle de pierre en dentelle, fleuron au sommet
 		void Gable(const FVector& O, const FVector& Nr, float DemiL, float zBas, float Haut, float Dec)
 		{
+			const bool bc = bCol; bCol = false;
 			const FVector U = FVector::CrossProduct(HAUT, Nr); Cur = 0;
 			const FVector G = O - U * DemiL + HAUT * zBas + Nr * Dec, D = O + U * DemiL + HAUT * zBas + Nr * Dec, Sm = O + HAUT * (zBas + Haut) + Nr * Dec;
 			Poutre(G, Sm, 0.5f, 0.55f); Poutre(D, Sm, 0.5f, 0.55f); Poutre(G, D, 0.5f, 0.45f);
@@ -125,10 +163,12 @@ namespace
 			Poutre((G + D) * 0.5, (G + Sm) * 0.5, 0.25f, 0.25f); Poutre((G + D) * 0.5, (D + Sm) * 0.5, 0.25f, 0.25f);
 			for (int32 k = 1; k < 6; k++) { Box(FMath::Lerp(G, Sm, k / 6.f) + HAUT * 0.4f, FVector(0.22f, 0.22f, 0.4f)); Box(FMath::Lerp(D, Sm, k / 6.f) + HAUT * 0.4f, FVector(0.22f, 0.22f, 0.4f)); }
 			Pinacle(Sm - HAUT * 0.3f, 0.7f, 1.2f, 3.2f);
+			bCol = bc;
 		}
-		// portail : voussures emboitees qui s'enfoncent vers la porte, porte eclairee, gable ajoure
-		void Portail(const FVector& O, const FVector& Nr, float w, float h)
+		// portail : voussures emboitees qui s'enfoncent vers la porte, gable ajoure ; porte eclairee ou ouverte (franchissable)
+		void Portail(const FVector& O, const FVector& Nr, float w, float h, bool bOuvert = false)
 		{
+			const bool bc = bCol; bCol = false;
 			const FVector U = FVector::CrossProduct(HAUT, Nr); TArray<FVector> C; float zn = 0;
 			for (int32 k = 0; k < 4; k++)
 			{
@@ -137,21 +177,46 @@ namespace
 				for (int32 i = 1; i + 1 < C.Num(); i++) Poutre(C[i], C[i + 1], 0.7f, 0.62f);
 				Poutre(C.Last(), C[0], 0.7f, 0.62f);
 			}
-			Contour(O, Nr, w - 0.3f, h - 0.2f, 0.3f, C, zn); Cur = 2; Poly(C);
-			Cur = 0; Poutre(O + Nr * 0.5f, O + HAUT * (h * 0.72f) + Nr * 0.5f, 0.4f, 0.4f); // trumeau
+			if (!bOuvert)
+			{
+				Contour(O, Nr, w - 0.3f, h - 0.2f, 0.3f, C, zn); Cur = 2; Poly(C);
+				Cur = 0; Poutre(O + Nr * 0.5f, O + HAUT * (h * 0.72f) + Nr * 0.5f, 0.4f, 0.4f); // trumeau
+			}
 			Gable(O, Nr, w * 0.5f + 2.6f, h + 1.6f, (w + 5.2f) * 0.85f, 2.3f);
 			for (int32 c = -1; c <= 1; c += 2) Pinacle(O + U * (c * (w * 0.5f + 2.6f)) + Nr * 1.6f, 1.1f, h + 2.5f, 5.f);
+			bCol = bc;
 		}
-		// une travee d'arcs-boutants : culee exterieure, pile intermediaire, deux volees sur deux etages, pinacles
-		void Travee(const FVector& O, const FVector& d)
+		// une travee d'arcs-boutants : culee exterieure, pile intermediaire (posee sur une colonne du bas-cote), deux volees, pinacles.
+		// Etat 1 : effondree, il reste la culee rompue et la volee gisant au pied.
+		void Travee(const FVector& O, const FVector& d, int32 Etat = 0, bool bColonne = true)
 		{
-			Cur = 0; const float Lacet = FMath::RadiansToDegrees(FMath::Atan2(d.Y, d.X));
-			Box(O + d * 17.6f + HAUT * 13.5f, FVector(1.6f, 0.8f, 13.5f), Lacet); Pinacle(O + d * 17.6f + HAUT * 27.f, 1.5f, 3.f, 6.5f);
-			Box(O + d * 18.6f + HAUT * 6.f, FVector(1.0f, 0.95f, 6.f), Lacet); Pinacle(O + d * 18.9f + HAUT * 12.f, 1.0f, 1.5f, 3.5f);
-			Box(O + d * 10.5f + HAUT * 20.f, FVector(1.0f, 0.7f, 6.5f), Lacet); Pinacle(O + d * 10.5f + HAUT * 26.5f, 1.25f, 2.5f, 5.5f);
-			Poutre(O + d * 16.2f + HAUT * 20.5f, O + d * 11.4f + HAUT * 23.2f, 0.55f, 0.9f); Poutre(O + d * 9.6f + HAUT * 23.2f, O + d * 5.f + HAUT * 26.3f, 0.55f, 0.9f);
-			Poutre(O + d * 16.2f + HAUT * 24.6f, O + d * 11.4f + HAUT * 26.4f, 0.5f, 0.8f); Poutre(O + d * 9.6f + HAUT * 26.6f, O + d * 5.f + HAUT * 29.6f, 0.5f, 0.8f);
-			Pinacle(O + d * 5.3f + HAUT * 31.f, 0.9f, 1.2f, 3.2f);
+			Cur = 0; const float Lacet = FMath::RadiansToDegrees(FMath::Atan2(d.Y, d.X)); const bool bc = bCol;
+			const FVector Cote = FVector::CrossProduct(d, HAUT);
+			if (Etat == 0)
+			{
+				bCol = true;
+				Box(O + d * 17.6f + HAUT * 13.5f, FVector(1.6f, 0.8f, 13.5f), Lacet); Box(O + d * 18.6f + HAUT * 6.f, FVector(1.0f, 0.95f, 6.f), Lacet);
+				Box(O + d * 10.5f + HAUT * 20.f, FVector(1.0f, 0.7f, 6.5f), Lacet);
+				if (bColonne) Box(O + d * 10.5f + HAUT * 6.75f, FVector(0.6f, 0.6f, 6.75f), Lacet);
+				bCol = false;
+				Pinacle(O + d * 17.6f + HAUT * 27.f, 1.5f, 3.f, 6.5f); Pinacle(O + d * 18.9f + HAUT * 12.f, 1.0f, 1.5f, 3.5f); Pinacle(O + d * 10.5f + HAUT * 26.5f, 1.25f, 2.5f, 5.5f);
+				Poutre(O + d * 16.2f + HAUT * 20.5f, O + d * 11.4f + HAUT * 23.2f, 0.55f, 0.9f); Poutre(O + d * 9.6f + HAUT * 23.2f, O + d * 5.f + HAUT * 26.3f, 0.55f, 0.9f);
+				Poutre(O + d * 16.2f + HAUT * 24.6f, O + d * 11.4f + HAUT * 26.4f, 0.5f, 0.8f); Poutre(O + d * 9.6f + HAUT * 26.6f, O + d * 5.f + HAUT * 29.6f, 0.5f, 0.8f);
+				Pinacle(O + d * 5.3f + HAUT * 31.f, 0.9f, 1.2f, 3.2f);
+			}
+			else
+			{
+				const float h = 7.f + 9.f * Brise(O.X * 0.7f + d.Y * 3.f + d.X, 3.f);
+				bCol = true;
+				Box(O + d * 17.6f + HAUT * (h * 0.5f), FVector(1.6f, 0.8f, h * 0.5f), Lacet); Box(O + d * 18.6f + HAUT * 4.f, FVector(1.0f, 0.95f, 4.f), Lacet);
+				if (bColonne) Box(O + d * 10.5f + HAUT * 2.5f, FVector(0.6f, 0.6f, 2.5f), Lacet);
+				// la volee gisant sur la terrasse, des blocs de la pile
+				Poutre(O + d * 19.5f + Cote * 2.5f + HAUT * 0.5f, O + d * 25.f + Cote * 0.5f + HAUT * 0.9f, 0.55f, 0.9f);
+				Box(O + d * 21.f - Cote * 1.5f + HAUT * 0.7f, FVector(1.f, 0.7f, 0.7f), Lacet + 35.f);
+				bCol = false;
+				Poutre(O + d * 22.f - Cote * 0.5f + HAUT * 0.4f, O + d * 26.f - Cote * 2.5f + HAUT * 0.6f, 0.5f, 0.8f);
+			}
+			bCol = bc;
 		}
 		void Tourelle(const FVector& C, float r, float h, float hFleche)
 		{
@@ -159,29 +224,30 @@ namespace
 			Tronc(8, C + FVector(0, 0, h + 0.5f), r * 1.05f, C.Z + h + hFleche, 0, 22.5f); Fleuron(C + FVector(0, 0, h + hFleche - 0.4f), r * 0.3f);
 		}
 
-		void Tour(float cx, float cy)
+		void Tour(float cx, float cy, bool bBrisee)
 		{
 			const float hw[3] = { 8.5f, 8.2f, 7.9f }; const float zz[4] = { 0, 19, 38, 55 }; const float sy = cy > 0 ? 1.f : -1.f;
 			const FVector Nrm[4] = { FVector(-1, 0, 0), FVector(0, sy, 0), FVector(1, 0, 0), FVector(0, -sy, 0) }; // facade, cote exterieur, arriere, cote interieur
 			for (int32 e = 0; e < 3; e++)
 			{
 				Cur = 0; const float zm = (zz[e] + zz[e + 1]) * 0.5f, hz = (zz[e + 1] - zz[e]) * 0.5f;
-				Box(FVector(cx, cy, zm), FVector(hw[e], hw[e], hz)); Box(FVector(cx, cy, zz[e + 1]), FVector(hw[e] + 0.5f, hw[e] + 0.5f, 0.35f));
+				bCol = e == 0; Box(FVector(cx, cy, zm), FVector(hw[e], hw[e], hz)); bCol = false;
+				Box(FVector(cx, cy, zz[e + 1]), FVector(hw[e] + 0.5f, hw[e] + 0.5f, 0.35f));
 				const float cb = 1.9f - e * 0.35f;
 				for (int32 a = -1; a <= 1; a += 2) for (int32 b = -1; b <= 1; b += 2)
 				{
 					const FVector C(cx + a * hw[0], cy + b * hw[0], 0);
-					Box(C + FVector(0, 0, zm), FVector(cb, cb, hz));
+					bCol = e == 0; Box(C + FVector(0, 0, zm), FVector(cb, cb, hz)); bCol = false;
 					if (e < 2) Pinacle(C + FVector(a * (cb - 0.55f), b * (cb - 0.55f), zz[e + 1]), 1.0f, 2.2f, 4.5f); else Pinacle(C + FVector(0, 0, zz[3]), 2.3f, 5.f, 10.f);
 				}
 				for (int32 f = 0; f < 4; f++)
 				{
 					const FVector& n = Nrm[f]; const FVector U = FVector::CrossProduct(HAUT, n); const FVector Fc = FVector(cx, cy, 0) + n * (hw[e] + 0.02f);
 					const bool bCache = (f == 3 && e < 2) || (f == 2 && e < 2);
-					Cur = 0; Box(Fc + n * 0.55f + FVector(0, 0, zm), FVector(n.X != 0 ? 0.6f : 0.75f, n.X != 0 ? 0.75f : 0.6f, hz)); // contrefort median
+					Cur = 0; bCol = e == 0; Box(Fc + n * 0.55f + FVector(0, 0, zm), FVector(FMath::Abs(n.X) > 0.5f ? 0.6f : 0.75f, FMath::Abs(n.X) > 0.5f ? 0.75f : 0.6f, hz)); bCol = false; // contrefort median
 					if (e == 2) Pinacle(Fc + n * 0.55f + FVector(0, 0, zz[3]), 1.2f, 2.5f, 5.5f);
 					if (bCache) continue;
-					if (e == 0) { if (f == 0) { Ogive(Fc + U * 0 + HAUT * 0, n, 0.01f, 0.01f, 1, false); } else Ogive(Fc + U * 3.9f + HAUT * 4.f, n, 2.6f, 11.f), Ogive(Fc - U * 3.9f + HAUT * 4.f, n, 2.6f, 11.f); }
+					if (e == 0) { if (f != 0) { Ogive(Fc + U * 3.9f + HAUT * 4.f, n, 2.6f, 11.f); Ogive(Fc - U * 3.9f + HAUT * 4.f, n, 2.6f, 11.f); } }
 					else if (e == 1) for (int32 c = -1; c <= 1; c += 2) Ogive(Fc + U * (c * 3.9f) + HAUT * 21.f, n, 2.7f, 14.5f);
 					else for (int32 c = -1; c <= 1; c += 2) Ogive(Fc + U * (c * 3.7f) + HAUT * 40.f, n, 2.5f, 12.5f);
 				}
@@ -194,94 +260,401 @@ namespace
 			for (int32 a = -1; a <= 1; a += 2) for (int32 b = -1; b <= 1; b += 2) Tourelle(FVector(cx + a * 7.0f, cy + b * 7.0f, 55), 1.5f, 14.f, 11.f);
 			Cur = 0; Tronc(8, FVector(cx, cy, 67.6f), 8.2f, 68.5f, 8.2f, 22.5f);
 			for (int32 k = 0; k < 8; k++) { const float a = FMath::DegreesToRadians(22.5f + k * 45.f); Pinacle(FVector(cx + 8.0f * FMath::Cos(a), cy + 8.0f * FMath::Sin(a), 68.5f), 0.8f, 1.5f, 3.5f); }
-			// fleche octogonale ajouree : nervures, anneaux, croisillons, crochets
+			// fleche octogonale ajouree : nervures, anneaux, croisillons, crochets. Brisee : elle s'arrete en dents de scie a mi-hauteur.
 			auto V = [&](int32 k, float f) { const float a = FMath::DegreesToRadians(22.5f + k * 45.f), r = 7.4f * (1 - f); return FVector(cx + r * FMath::Cos(a), cy + r * FMath::Sin(a), 68.5f + 40.f * f); };
+			auto Coupe = [&](int32 k) { return bBrisee ? 0.36f + 0.16f * FMath::Abs(FMath::Sin(k * 2.1f + 0.7f)) : 2.f; };
 			const float An[9] = { 0, 0.11f, 0.22f, 0.33f, 0.44f, 0.55f, 0.66f, 0.77f, 0.88f };
 			for (int32 k = 0; k < 8; k++)
 			{
-				Poutre(V(k, 0), V(k, 0.9f), 0.8f, 0.8f);
+				const float ck = Coupe(k), ck1 = FMath::Min(ck, Coupe(k + 1));
+				Poutre(V(k, 0), V(k, FMath::Min(0.9f, ck)), 0.8f, 0.8f);
 				for (int32 i = 0; i < 9; i++)
 				{
-					if (i > 0) Poutre(V(k, An[i]), V(k + 1, An[i]), 0.45f, 0.45f);
-					if (i < 8) { Poutre(V(k, An[i]), V(k + 1, An[i + 1]), 0.3f, 0.3f); Poutre(V(k + 1, An[i]), V(k, An[i + 1]), 0.3f, 0.3f); }
+					if (i > 0 && An[i] < ck1) Poutre(V(k, An[i]), V(k + 1, An[i]), 0.45f, 0.45f);
+					if (i < 8 && An[i + 1] < ck1) { Poutre(V(k, An[i]), V(k + 1, An[i + 1]), 0.3f, 0.3f); Poutre(V(k + 1, An[i]), V(k, An[i + 1]), 0.3f, 0.3f); }
 				}
 				const float a = FMath::DegreesToRadians(22.5f + k * 45.f); const FVector Rd(FMath::Cos(a), FMath::Sin(a), 0);
-				for (float t = 0.04f; t < 0.87f; t += 0.045f) Box(V(k, t) + Rd * 0.6f + HAUT * 0.25f, FVector(0.3f, 0.3f, 0.42f), FMath::RadiansToDegrees(a));
+				for (float t = 0.04f; t < FMath::Min(0.87f, ck); t += 0.045f) Box(V(k, t) + Rd * 0.6f + HAUT * 0.25f, FVector(0.3f, 0.3f, 0.42f), FMath::RadiansToDegrees(a));
 			}
-			Tronc(8, FVector(cx, cy, 68.5f + 40.f * 0.88f), 7.4f * 0.12f + 0.3f, 109.f, 0, 22.5f);
-			Fleuron(FVector(cx, cy, 108.2f), 1.1f);
+			if (!bBrisee) { Tronc(8, FVector(cx, cy, 68.5f + 40.f * 0.88f), 7.4f * 0.12f + 0.3f, 109.f, 0, 22.5f); Fleuron(FVector(cx, cy, 108.2f), 1.1f); }
+		}
+
+		// mur droit le long de X (dans le repere courant), en pans de hauteur inegale. Casse = part de la hauteur perdue au pire ;
+		// certains pans sont ecroules jusqu'au pied. Les pans dont le milieu tombe dans [Tr0, Tr1] manquent (breche).
+		float HautPan(float xm, float z0, float z1, float Casse, float Graine) const
+		{
+			if (Casse > 0.3f && Brise(xm * 0.31f, Graine + 5.f) > 0.86f) return z0 + (z1 - z0) * 0.12f;
+			return z1 - Casse * (z1 - z0) * FMath::Square(Brise(xm, Graine));
+		}
+		void MurX(float xa, float xb, float y, float z0, float z1, float ep, float Casse, float Graine, float Tr0 = 1.f, float Tr1 = 0.f)
+		{
+			const int32 n = FMath::Max(1, FMath::RoundToInt((xb - xa) / 1.7f)); const float l = (xb - xa) / n;
+			for (int32 i = 0; i < n; i++)
+			{
+				const float xm = xa + (i + 0.5f) * l; if (xm > Tr0 && xm < Tr1) continue;
+				const float zt = HautPan(xm, z0, z1, Casse, Graine);
+				Box(FVector(xm, y, (z0 + zt) * 0.5f), FVector(l * 0.5f + 0.02f, ep * 0.5f, (zt - z0) * 0.5f));
+			}
+		}
+		// hauteur la plus basse des pans de MurX qui couvrent [x0, x1]
+		float HautMin(float xa, float xb, float x0, float x1, float z0, float z1, float Casse, float Graine, float Tr0 = 1.f, float Tr1 = 0.f) const
+		{
+			const int32 n = FMath::Max(1, FMath::RoundToInt((xb - xa) / 1.7f)); const float l = (xb - xa) / n; float m = z1;
+			for (int32 i = 0; i < n; i++)
+			{
+				const float a = xa + i * l, b = a + l; if (b < x0 || a > x1) continue; const float xm = (a + b) * 0.5f;
+				m = FMath::Min(m, (xm > Tr0 && xm < Tr1) ? z0 : HautPan(xm, z0, z1, Casse, Graine));
+			}
+			return m;
+		}
+		// mur entre deux points (plan), pans de hauteur inegale
+		void MurSeg(const FVector2D& A, const FVector2D& B, float z0, float z1, float ep, float Casse, float Graine)
+		{
+			const FVector2D D = B - A; const float L = D.Size(); if (L < 1e-3f) return; const float Lacet = FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X));
+			const int32 n = FMath::Max(1, FMath::RoundToInt(L / 1.7f));
+			for (int32 i = 0; i < n; i++)
+			{
+				const FVector2D M = A + D * ((i + 0.5f) / n); const float zt = HautPan(Graine * 3.f + i * 1.9f, z0, z1, Casse, Graine);
+				Box(FVector(M.X, M.Y, (z0 + zt) * 0.5f), FVector(L / n * 0.5f + 0.02f, ep * 0.5f, (zt - z0) * 0.5f), Lacet);
+			}
+		}
+		// bloc de pierre tombe, tourne au hasard, a demi enfonce
+		void Bloc(const FVector& C, float t, FRandomStream& Rs)
+		{
+			const FRotator Ro(Rs.FRandRange(-25.f, 25.f), Rs.FRandRange(0.f, 360.f), Rs.FRandRange(-25.f, 25.f));
+			BoxV(C, Ro.RotateVector(FVector(t, 0, 0)), Ro.RotateVector(FVector(0, t * Rs.FRandRange(0.5f, 0.9f), 0)), Ro.RotateVector(FVector(0, 0, t * Rs.FRandRange(0.4f, 0.7f))));
+		}
+		// gravats : n blocs dans un disque, les gros (t > 0,55) arretent le marcheur
+		void Gravats(const FVector& C, float R, int32 n, float tMin, float tMax, FRandomStream& Rs)
+		{
+			const int32 Av = Cur; const bool bc = bCol; Cur = 0;
+			for (int32 i = 0; i < n; i++)
+			{
+				const float a = Rs.FRandRange(0.f, 6.283f), r = R * FMath::Sqrt(Rs.FRand()), t = FMath::Lerp(tMin, tMax, FMath::Square(Rs.FRand()));
+				bCol = t > 0.55f; Bloc(C + FVector(r * FMath::Cos(a), r * FMath::Sin(a), t * 0.25f), t, Rs);
+			}
+			Cur = Av; bCol = bc;
+		}
+		// congere : butte de neige en deux gradins, assez douce pour qu'on la franchisse
+		void Congere(const FVector& C, float r, float h)
+		{
+			const int32 Av = Cur; const FColor Ac = Coul; const bool bc = bCol; Cur = 3; Coul = C_NEIGE; bCol = true;
+			Tronc(10, C + FVector(0, 0, -0.05f), r, C.Z + h * 0.6f, r * 0.55f, 9.f); Tronc(10, C + FVector(0, 0, h * 0.6f), r * 0.55f, C.Z + h, r * 0.15f, 27.f);
+			Cur = Av; Coul = Ac; bCol = bc;
+		}
+		// brasero sur trepied : braises et lumiere s'il est allume
+		void Brasero(const FVector& C, bool bAllume, TArray<FVector>* Lum)
+		{
+			const int32 Av = Cur; const bool bc = bCol; Cur = 0; bCol = false;
+			for (int32 k = 0; k < 3; k++) { const float a = FMath::DegreesToRadians(k * 120.f + 30.f); Poutre(C + FVector(0.45f * FMath::Cos(a), 0.45f * FMath::Sin(a), 0), C + FVector(0, 0, 0.75f), 0.07f, 0.07f); }
+			Tronc(8, C + FVector(0, 0, 0.7f), 0.18f, C.Z + 0.98f, 0.42f, 0.f, false);
+			Cur = bAllume ? 2 : 0; Tronc(8, C + FVector(0, 0, 0.82f), 0.33f, C.Z + 0.9f, 0.26f, 10.f);
+			if (bAllume && Lum) Lum->Add(C + FVector(0, 0, 1.4f));
+			Cur = Av; bCol = bc;
 		}
 	};
 }
 
-void MzConstruireCathedrale(UProceduralMeshComponent* PM)
+void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshComponent* Col, FMzRuine& Info)
 {
-	FBat B;
-	// --- massif occidental : deux tours et la travee centrale
-	B.Tour(-41.5f, 13.5f); B.Tour(-41.5f, -13.5f);
-	B.Cur = 0; B.Box(FVector(-41, 0, 20.5f), FVector(8, 5.2f, 20.5f));
-	B.Portail(FVector(-49.5f, 0, 0), FVector(-1, 0, 0), 6.2f, 12.5f);
-	B.Ogive(FVector(-49.02f, 0, 22.f), FVector(-1, 0, 0), 7.2f, 17.f);
-	B.Gable(FVector(-49.f, 0, 0), FVector(-1, 0, 0), 5.2f, 41.f, 8.5f, 0.3f);
+	FBat B; FRandomStream Rs(1248);
+	// ======================= MASSIF OCCIDENTAL : deux tours, la sud a perdu la moitie de sa fleche
+	B.Tour(-41.5f, 13.5f, false); B.Tour(-41.5f, -13.5f, true);
+	// travee centrale creuse : mur de facade perce du portail ouvert, voute haute
+	B.Cur = 0; B.bCol = true;
+	B.Pave(-49.6f, -48.4f, -5.2f, -3.4f, 0.f, 41.f); B.Pave(-49.6f, -48.4f, 3.4f, 5.2f, 0.f, 41.f); B.Pave(-49.6f, -48.4f, -3.4f, 3.4f, 11.f, 41.f);
+	B.bCol = false;
+	B.Pave(-48.4f, -33.f, -5.2f, 5.2f, 38.f, 41.f);
+	B.Portail(FVector(-49.6f, 0, 0), FVector(-1, 0, 0), 6.2f, 12.5f, true);
+	B.Ogive(FVector(-49.62f, 0, 22.f), FVector(-1, 0, 0), 7.2f, 17.f);
+	B.Gable(FVector(-49.6f, 0, 0), FVector(-1, 0, 0), 5.2f, 41.f, 8.5f, 0.3f);
 	B.Cur = 0; B.Box(FVector(-49.f, 0, 41.f), FVector(0.5f, 5.4f, 0.5f));
-	// --- nef, bas-cotes, choeur
-	const TArray<FVector2D> Vaisseau = { FVector2D(-5, 0), FVector2D(5, 0), FVector2D(5, 31), FVector2D(0, 42), FVector2D(-5, 31) };
-	const TArray<FVector2D> BasCotes = { FVector2D(-16, 0), FVector2D(16, 0), FVector2D(16, 14), FVector2D(5, 19), FVector2D(-5, 19), FVector2D(-16, 14) };
-	B.Cur = 0; B.ExtruderX(Vaisseau, -33, 38); B.ExtruderX(BasCotes, -33, 38);
-	B.Poutre(FVector(-33, 0, 42.4f), FVector(38, 0, 42.4f), 0.4f, 0.8f); // crete du faitage
-	for (int32 i = 0; i <= 12; i++)
+	// morceau de la fleche tombe sur la terrasse sud : un troncon de dentelle couche
 	{
-		const float x = -30.25f + 5.5f * i;
-		for (int32 s = -1; s <= 1; s += 2)
+		B.Tr = FTransform(FRotator(-72.f, 205.f, 8.f), FVector(-36.f, -30.f, 2.2f)); B.Cur = 0;
+		auto Vt = [&](int32 k, float f) { const float a = FMath::DegreesToRadians(22.5f + k * 45.f), r = 3.6f * (1 - f * 0.55f); return FVector(r * FMath::Cos(a), r * FMath::Sin(a), 13.f * f); };
+		for (int32 k = 0; k < 8; k++)
 		{
-			if (x < 4 || x > 26) { B.Ogive(FVector(x, s * 5.02f, 20.5f), FVector(0, s, 0), 3.3f, 9.8f); B.Ogive(FVector(x, s * 16.02f, 3.f), FVector(0, s, 0), 3.1f, 9.5f); }
-			const float xp = x + 2.75f; if ((xp < 3 || xp > 27) && xp < 37) B.Travee(FVector(xp, 0, 0), FVector(0, s, 0));
+			if (k == 2 || k == 5) continue; // nervures arrachees
+			B.Poutre(Vt(k, 0), Vt(k, 1), 0.7f, 0.7f);
+			for (int32 i = 1; i < 4; i++) { B.Poutre(Vt(k, i / 4.f), Vt(k + 1, i / 4.f), 0.4f, 0.4f); B.Poutre(Vt(k, (i - 1) / 4.f), Vt(k + 1, i / 4.f), 0.26f, 0.26f); }
 		}
+		B.Tr = FTransform::Identity;
+		B.Gravats(FVector(-38.f, -27.f, 0.f), 7.f, 26, 0.3f, 1.3f, Rs);
 	}
-	// --- chevet : abside, deambulatoire, chapelles rayonnantes, arcs-boutants en eventail
-	const FVector A0(38, 0, 0);
-	B.Cur = 0; B.Tronc(12, A0, 5.2f, 31, 5.2f, 15); B.Tronc(12, A0 + FVector(0, 0, 31), 5.4f, 42, 0, 15);
-	B.Tronc(14, A0, 16.2f, 14, 16.2f, 0); B.Tronc(14, A0 + FVector(0, 0, 14), 16.4f, 19, 5.2f, 0, false);
-	for (int32 k = -3; k <= 3; k++)
-	{
-		const float a = FMath::DegreesToRadians(k * 30.f); const FVector n(FMath::Cos(a), FMath::Sin(a), 0);
-		B.Cur = 0; B.Tronc(6, A0 + n * 16.5f, 4.4f, 12, 4.4f, k * 30.f); B.Tronc(6, A0 + n * 16.5f + FVector(0, 0, 12), 4.6f, 17.5f, 0, k * 30.f);
-		B.Ogive(A0 + n * 20.9f + FVector(0, 0, 2.5f), n, 2.2f, 7.5f);
-		if (FMath::Abs(k) < 3) B.Ogive(A0 + n * 5.25f + FVector(0, 0, 20.5f), n, 2.3f, 9.8f);
-		if (k < 3) { const float b = FMath::DegreesToRadians(k * 30.f + 15.f); B.Travee(A0, FVector(FMath::Cos(b), FMath::Sin(b), 0)); }
-	}
-	// --- transept (meme coupe, tourne d'un quart de tour), pignons a grande verriere, tourelles d'angle
-	B.Tr = FTransform(FRotator(0, 90, 0), FVector(15, 0, 0));
-	const TArray<FVector2D> BasTransept = { FVector2D(-10, 0), FVector2D(10, 0), FVector2D(10, 14), FVector2D(5, 19), FVector2D(-5, 19), FVector2D(-10, 14) };
-	B.Cur = 0; B.ExtruderX(Vaisseau, -31, 31); B.ExtruderX(BasTransept, -31, 31);
+
+	// ======================= SOL : dalle de 0,6 m (dessus a 0), percee de l'escalier des cryptes, du jour du choeur et du puits de la salle basse
+	B.Cur = 0; B.bCol = true;
+	auto Dalle = [&](float x0, float x1, float y0, float y1) { B.Pave(x0, x1, y0, y1, -0.6f, 0.f); };
+	Dalle(-48.4f, -15.f, -16.f, 16.f); Dalle(-15.f, -13.f, -16.f, -1.f); Dalle(-15.f, -13.f, 1.f, 16.f); Dalle(-13.f, 25.f, -16.f, 16.f);
+	Dalle(25.f, 35.f, -16.f, -2.f); Dalle(25.f, 35.f, 2.f, 16.f);
+	Dalle(35.f, 45.f, -16.f, 16.f); Dalle(45.f, 48.f, -16.f, -1.5f); Dalle(45.f, 48.f, 1.5f, 16.f); Dalle(48.f, 54.5f, -16.f, 16.f);
+	Dalle(5.f, 25.f, 16.f, 31.f); Dalle(5.f, 25.f, -31.f, -16.f);
+	// terrasse du socle autour de l'edifice (3 m d'epaisseur), parvis et marches vers la foire
+	auto Terrasse = [&](float x0, float x1, float y0, float y1) { B.Pave(x0, x1, y0, y1, -3.f, 0.f); };
+	Terrasse(-52.f, 5.f, 16.f, 35.f); Terrasse(-52.f, 5.f, -35.f, -16.f); Terrasse(25.f, 62.f, 16.f, 35.f); Terrasse(25.f, 62.f, -35.f, -16.f);
+	Terrasse(5.f, 25.f, 31.f, 35.f); Terrasse(5.f, 25.f, -35.f, -31.f); Terrasse(54.5f, 62.f, -16.f, 16.f); Terrasse(-52.f, -48.4f, -16.f, 16.f);
+	B.Box(FVector(-66.f, 0, -4.3f), FVector(14.f, 24.f, 4.f));
+	for (int32 m = 0; m < 4; m++) B.Box(FVector(-81.f - m * 1.6f, 0, -4.6f - m * 0.45f), FVector(1.f, 24.f - m * 0.8f, 4.f));
+	B.bCol = false;
+
+	// ======================= NEF ET BAS-COTES EN RUINE : arcades sur piles, murs hauts rompus, bas-cotes ouverts
+	// cote nord (s = +1) : tient a peu pres, la tribune du bas-cote ouest est la galerie ; cote sud (s = -1) : tres abime, breche
+	const float PilesO[] = { -33.f, -27.5f, -22.f, -16.5f, -11.f, -5.5f, 0.f, 5.f }, PilesE[] = { 25.f, 31.5f, 38.f };
 	for (int32 s = -1; s <= 1; s += 2)
 	{
-		const FVector n(s, 0, 0);
-		B.Ogive(FVector(s * 31.03f, 0, 13.f), n, 6.6f, 16.f); B.Portail(FVector(s * 30.6f, 0, 0), n, 3.6f, 7.5f);
-		B.Gable(FVector(s * 31.f, 0, 0), n, 5.2f, 31.f, 11.f, 0.35f);
-		for (int32 c = -1; c <= 1; c += 2) { B.Tourelle(FVector(s * 31.f, c * 5.6f, 0), 1.5f, 34.f, 9.f); B.Tourelle(FVector(s * 31.f, c * 10.3f, 0), 1.2f, 17.f, 6.f); }
-		for (int32 c = -1; c <= 1; c += 2) for (int32 i = 0; i < 2; i++) B.Ogive(FVector(s * (21.f + i * 6.f), c * 5.02f, 20.5f), FVector(0, c, 0), 3.0f, 9.8f);
+		const float CasseH = s > 0 ? 0.22f : 0.62f, CasseB = s > 0 ? 0.08f : 0.45f, GH = s > 0 ? 2.f : 7.f, GB = s > 0 ? 11.f : 4.f;
+		const float Br0 = s > 0 ? 1.f : -20.5f, Br1 = s > 0 ? 0.f : -12.5f; // breche du bas-cote sud
+		B.Cur = 0; B.bCol = true;
+		// piles des grandes arcades et piles de la croisee
+		for (float x : PilesO) if (x > -33.f) B.Box(FVector(x, s * 5.f, 6.25f), x == 5.f ? FVector(1.3f, 1.3f, 7.f) : FVector(0.9f, 0.9f, 6.25f));
+		for (float x : PilesE) B.Box(FVector(x, s * 5.f, 6.25f), x == 25.f ? FVector(1.3f, 1.3f, 7.f) : FVector(0.9f, 0.9f, 6.25f));
+		B.Box(FVector(5.f, s * 16.f, 7.f), FVector(1.f, 1.f, 7.f)); B.Box(FVector(25.f, s * 16.f, 7.f), FVector(1.f, 1.f, 7.f));
+		// murs hauts (claire-voie) sur les arcades, et murs des bas-cotes
+		if (s > 0) { B.MurX(-33.f, -8.5f, s * 5.f, 17.5f, 31.f, 0.8f, CasseH, GH); B.MurX(-8.5f, 5.f, s * 5.f, 12.5f, 31.f, 0.8f, CasseH, GH + 3.f); for (float x : { -27.5f, -22.f, -16.5f, -11.f }) B.Box(FVector(x, s * 5.f, 15.f), FVector(0.9f, 0.5f, 2.5f)); } // triforium ouvert sur la nef au-dessus de la galerie
+		else B.MurX(-33.f, 5.f, s * 5.f, 12.5f, 31.f, 0.8f, CasseH, GH); B.MurX(25.f, 38.f, s * 5.f, 12.5f, 31.f, 0.8f, CasseH * 0.7f, GH + 1.f);
+		const bool bGal = s > 0; // galerie : parapet a 15 m sur le mur nord ouest
+		B.MurX(-33.f, -8.5f, s * 15.4f, 0.f, bGal ? 15.1f : 14.f, 1.2f, bGal ? 0.f : CasseB, GB, Br0, Br1);
+		B.MurX(-8.5f, 5.f, s * 15.4f, 0.f, 14.f, 1.2f, CasseB, GB + 2.f, Br0, Br1); B.MurX(25.f, 38.f, s * 15.4f, 0.f, 14.f, 1.2f, CasseB * 0.6f, GB + 3.f);
+		B.bCol = false;
+		// arcs des grandes arcades
+		for (int32 i = 0; i + 1 < UE_ARRAY_COUNT(PilesO); i++) B.Arc(FVector(PilesO[i] + 0.9f, s * 5.f, 9.5f), FVector(PilesO[i + 1] - 0.9f, s * 5.f, 9.5f), 3.2f, 0.8f, 0.7f);
+		for (int32 i = 0; i + 1 < UE_ARRAY_COUNT(PilesE); i++) B.Arc(FVector(PilesE[i] + 0.9f, s * 5.f, 9.5f), FVector(PilesE[i + 1] - 0.9f, s * 5.f, 9.5f), 3.2f, 0.8f, 0.7f);
+		// vitraux : dehors sur la face exterieure, dedans sur la face interieure, seulement la ou le mur tient
+		for (int32 i = 0; i <= 12; i++)
+		{
+			const float x = -30.25f + 5.5f * i; if (!(x < 4 || x > 26)) continue;
+			const bool bOuest = x < 4.f;
+			const float hH = bOuest ? B.HautMin(-33.f, 5.f, x - 1.7f, x + 1.7f, 12.5f, 31.f, CasseH, GH) : B.HautMin(25.f, 38.f, x - 1.7f, x + 1.7f, 12.5f, 31.f, CasseH * 0.7f, GH + 1.f);
+			if (hH > 30.4f) { B.Ogive(FVector(x, s * 5.42f, 20.5f), FVector(0, s, 0), 3.3f, 9.8f); B.Ogive(FVector(x, s * 4.58f, 20.5f), FVector(0, -s, 0), 3.3f, 9.8f, 1, false); }
+			const float hB = bOuest ? (x < -8.5f ? B.HautMin(-33.f, -8.5f, x - 1.6f, x + 1.6f, 0.f, bGal ? 15.1f : 14.f, bGal ? 0.f : CasseB, GB, Br0, Br1) : B.HautMin(-8.5f, 5.f, x - 1.6f, x + 1.6f, 0.f, 14.f, CasseB, GB + 2.f, Br0, Br1))
+				: B.HautMin(25.f, 38.f, x - 1.6f, x + 1.6f, 0.f, 14.f, CasseB * 0.6f, GB + 3.f);
+			if (hB > 12.8f) { B.Ogive(FVector(x, s * 16.02f, 3.f), FVector(0, s, 0), 3.1f, 9.5f); B.Ogive(FVector(x, s * 14.78f, 3.f), FVector(0, -s, 0), 3.1f, 9.5f, 1, false); }
+		}
+		// arcs-boutants : au sud une travee sur deux est tombee ; au nord celles qui portaient la tribune effondree
+		for (int32 i = 0; i <= 12; i++)
+		{
+			const float xp = -30.25f + 5.5f * i + 2.75f; if (!((xp < 3 || xp > 27) && xp < 37)) continue;
+			const bool bRampe = s > 0 && xp > -9.f && xp < 3.f; // la ou la tribune s'est effondree en eboulis
+			if (s < 0 && FMath::Abs(xp + 16.5f) < 0.1f) { B.Gravats(FVector(xp, -19.5f, 0.f), 2.5f, 14, 0.3f, 1.2f, Rs); continue; } // l'arc-boutant de la breche est tombe avec le mur
+			const int32 Etat = (s < 0 && (i % 2 == 1 || Brise(xp, 9.f) > 0.7f)) || bRampe ? 1 : 0;
+			B.Travee(FVector(xp, 0, 0), FVector(0, s, 0), Etat, !bRampe);
+		}
+		// toits en appentis des bas-cotes : il en reste quelques travees
+		for (int32 i = 0; i < 13; i++)
+		{
+			const float x0 = -33.f + i * 5.5f, x1 = FMath::Min(x0 + 5.5f, 38.f); if (x1 <= x0 || (x0 >= 5.f && x1 <= 25.f)) continue;
+			const bool bReste = s > 0 ? (x0 >= 25.f) : (x1 <= -22.f || x0 >= 31.f);
+			if (bReste) B.Poutre(FVector((x0 + x1) * 0.5f, s * 16.3f, 13.8f), FVector((x0 + x1) * 0.5f, s * 5.4f, 19.2f), x1 - x0, 0.5f);
+			else if (Brise(x0, 4.f + s) > 0.55f) B.Poutre(FVector(x0 + 1.f, s * 15.5f, 14.f), FVector(x0 + 2.2f, s * 9.f, 16.5f), 0.35f, 0.35f); // chevron qui pend
+		}
 	}
-	B.Tr = FTransform::Identity;
-	// --- socle de pierre sous tout l'edifice, parvis et marches devant le portail : le pied des tours ne se perd plus dans la neige
-	B.Cur = 0; B.Box(FVector(5.f, 0, -3.6f), FVector(57.f, 35.f, 4.f));
-	B.Box(FVector(-66.f, 0, -4.3f), FVector(14.f, 24.f, 4.f));                      // parvis, 0,3 m sous le socle
-	for (int32 m = 0; m < 4; m++) B.Box(FVector(-81.f - m * 1.6f, 0, -4.6f - m * 0.45f), FVector(1.f, 24.f - m * 0.8f, 4.f));   // marches qui descendent vers la foire
-	// --- fleche de la croisee
-	B.Tourelle(FVector(15, 0, 40), 1.9f, 12.f, 22.f);
-	// eclats de vitrail tombes au pied des fenetres : devant la facade et le long des bas-cotes
+	// tribune nord (galerie) au-dessus du bas-cote ouest : on y monte par l'eboulis de la partie effondree
+	B.Cur = 0; B.bCol = true;
+	B.Pave(-33.f, -8.5f, 5.4f, 14.8f, 13.4f, 14.f);
+	B.Poutre(FVector(15.f, 10.f, -0.75f), FVector(-8.6f, 10.f, 13.45f), 6.4f, 1.f); // rampe d'eboulis (collision et dalle visible)
+	B.bCol = false;
+	for (int32 i = 0; i < 46; i++) // blocs de la tribune tombee, poses sur la rampe
 	{
-		B.Tr = FTransform::Identity; B.Cur = 1; FRandomStream Rs(11);
+		const float t = Rs.FRand(), x = FMath::Lerp(12.f, -8.f, t); const float z = FMath::Lerp(0.2f, 14.f, t) + 0.25f;
+		B.Bloc(FVector(x + Rs.FRandRange(-0.6f, 0.6f), 10.f + Rs.FRandRange(-3.4f, 3.4f) * (Rs.FRand() < 0.7f ? 1.f : 0.f) + (Rs.FRand() < 0.3f ? Rs.FRandRange(-3.6f, 3.6f) : 0.f), z), Rs.FRandRange(0.25f, 0.8f), Rs);
+	}
+	B.Gravats(FVector(16.5f, 13.6f, 0.f), 1.6f, 10, 0.2f, 0.5f, Rs);
+	B.Congere(FVector(-20.f, 10.f, 14.f), 2.6f, 0.35f); B.Congere(FVector(-29.f, 12.f, 14.f), 2.f, 0.3f);
+	// voute de la nef : il reste deux travees couvertes a l'ouest, des doubleaux rompus plus loin
+	B.Cur = 0;
+	for (int32 s = -1; s <= 1; s += 2) B.Poutre(FVector(-27.25f, s * 5.6f, 30.7f), FVector(-27.25f, 0, 42.2f), 11.5f, 0.5f);
+	B.Poutre(FVector(-33.f, 0, 42.4f), FVector(-21.5f, 0, 42.4f), 0.4f, 0.8f);
+	for (float x : { -32.5f, -27.5f, -22.f }) B.Arc(FVector(x, -4.6f, 24.f), FVector(x, 4.6f, 24.f), 7.f, 0.7f, 0.8f);
+	B.Arc(FVector(-16.5f, 4.6f, 24.f), FVector(-16.5f, -4.6f, 24.f), 7.f, 0.7f, 0.8f, true);
+	B.Arc(FVector(-11.f, -4.6f, 24.f), FVector(-11.f, 4.6f, 24.f), 7.f, 0.7f, 0.8f, true);
+	for (float x : { 27.5f, 31.5f, 36.f }) B.Arc(FVector(x, -4.6f, 24.f), FVector(x, 4.6f, 24.f), 7.f, 0.7f, 0.8f);
+	B.Poutre(FVector(33.f, 5.6f, 30.7f), FVector(33.f, 0, 42.2f), 9.f, 0.5f); B.Poutre(FVector(36.5f, -5.6f, 30.7f), FVector(36.5f, 0, 42.2f), 3.f, 0.5f);
+	// pans de toit et de voute tombes dans la nef, gravats, congeres sous le ciel ouvert
+	B.bCol = true; B.Poutre(FVector(-10.f, 3.4f, 0.25f), FVector(-6.f, 3.4f, 1.4f), 2.6f, 0.5f); B.bCol = false;
+	B.Poutre(FVector(19.f, 4.f, 0.4f), FVector(22.f, -2.f, 0.9f), 0.5f, 0.6f);
+	B.Gravats(FVector(-12.f, 2.6f, 0.f), 2.2f, 22, 0.1f, 0.28f, Rs); B.Gravats(FVector(30.f, -3.f, 0.f), 3.f, 18, 0.1f, 0.28f, Rs);
+	B.Gravats(FVector(-16.5f, -14.f, 0.f), 3.5f, 26, 0.08f, 0.26f, Rs); B.Gravats(FVector(-16.5f, -20.f, 0.f), 3.5f, 18, 0.08f, 0.26f, Rs); // la breche : gros blocs sur les cotes, passage libre au milieu
+	for (int32 c = -1; c <= 1; c += 2) { B.Gravats(FVector(-16.5f + c * 4.6f, -14.5f, 0.f), 1.6f, 6, 0.6f, 1.3f, Rs); B.Gravats(FVector(-16.5f + c * 5.f, -20.f, 0.f), 1.8f, 5, 0.6f, 1.2f, Rs); }
+	B.Gravats(FVector(-2.f, -12.f, 0.f), 3.f, 14, 0.3f, 1.f, Rs); B.Gravats(FVector(33.f, -12.f, 0.f), 3.f, 12, 0.3f, 0.9f, Rs);
+	B.Congere(FVector(-16.5f, -16.f, 0.f), 4.2f, 0.3f); B.Congere(FVector(-27.f, -12.5f, 0.f), 2.5f, 0.6f); B.Congere(FVector(-3.f, -12.f, 0.f), 3.f, 0.7f);
+	B.Congere(FVector(-6.f, 2.5f, 0.f), 3.2f, 0.45f); B.Congere(FVector(9.f, -6.f, 0.f), 3.5f, 0.5f); B.Congere(FVector(33.f, -11.f, 0.f), 2.4f, 0.5f);
+	B.Congere(FVector(-40.f, 0.f, 0.f), 2.2f, 0.25f);
+
+	// ======================= TRANSEPT (repere tourne d'un quart de tour) : bras nord couvert en partie, bras sud effondre sous la tour de croisee
+	B.Tr = FTransform(FRotator(0, 90, 0), FVector(15, 0, 0));
+	for (int32 a = -1; a <= 1; a += 2) // a = +1 : bras nord (Y monde > 0)
+	{
+		const bool bNord = a > 0; const float CH = bNord ? 0.18f : 0.7f, CB = bNord ? 0.06f : 0.4f;
+		const float x0 = a > 0 ? 16.f : -30.4f, x1 = a > 0 ? 30.4f : -16.f;
+		B.Cur = 0; B.bCol = true;
+		for (int32 s = -1; s <= 1; s += 2)
+		{
+			for (float x : { 20.5f, 26.f }) B.Box(FVector(a * x, s * 5.f, 6.25f), FVector(0.9f, 0.9f, 6.25f));
+			B.MurX(x0, x1, s * 5.f, 12.5f, 31.f, 0.8f, CH, 13.f + a + s); B.MurX(x0, x1, s * 9.4f, 0.f, 14.f, 1.2f, CB, 17.f + a + s);
+		}
+		// pignon : bas sur toute la largeur, haut au milieu (rompu au sud)
+		B.Pave(a > 0 ? 30.4f : -31.6f, a > 0 ? 31.6f : -30.4f, -10.f, 10.f, 0.f, 14.f);
+		B.bCol = false;
+		const float hP = bNord ? 31.f : 21.f;
+		B.Pave(a > 0 ? 30.4f : -31.6f, a > 0 ? 31.6f : -30.4f, -5.f, 5.f, 14.f, hP);
+		for (int32 s = -1; s <= 1; s += 2)
+		{
+			const float e[] = { 16.f, 20.5f, 26.f, 30.4f };
+			for (int32 i = 0; i < 3; i++) B.Arc(FVector(a * (a > 0 ? e[i] + 0.9f : e[i + 1] - 0.9f), s * 5.f, 9.5f), FVector(a * (a > 0 ? e[i + 1] - 0.9f : e[i] + 0.9f), s * 5.f, 9.5f), 3.f, 0.8f, 0.7f);
+			for (int32 i = 0; i < 2; i++) { const float x = a * (21.f + i * 6.f); if (B.HautMin(x0, x1, x - 1.6f, x + 1.6f, 12.5f, 31.f, CH, 13.f + a + s) > 30.4f) B.Ogive(FVector(x, s * 5.42f, 20.5f), FVector(0, s, 0), 3.0f, 9.8f); }
+		}
+		const FVector n(a, 0, 0);
+		B.Portail(FVector(a * 31.4f, 0, 0), n, 3.6f, 7.5f);
+		if (bNord)
+		{
+			B.Ogive(FVector(a * 31.62f, 0, 14.5f), n, 6.6f, 15.f); B.Ogive(FVector(a * 30.38f, 0, 14.5f), -n, 6.6f, 15.f, 1, false);
+			B.Gable(FVector(a * 31.3f, 0, 0), n, 5.2f, 31.f, 11.f, 0.35f);
+			for (int32 c = -1; c <= 1; c += 2) B.Tourelle(FVector(a * 31.f, c * 5.6f, 0), 1.5f, 34.f, 9.f);
+			for (int32 s = -1; s <= 1; s += 2) B.Poutre(FVector(a * 26.5f, s * 5.6f, 30.7f), FVector(a * 26.5f, 0, 42.2f), 9.f, 0.5f);
+		}
+		for (int32 c = -1; c <= 1; c += 2) B.Tourelle(FVector(a * 31.f, c * 10.3f, 0), 1.2f, 17.f, 6.f);
+	}
+	// la tour de croisee s'est effondree dans le bras sud : grand cone d'eboulis
+	B.Cur = 0; B.bCol = true; B.Tronc(9, FVector(-23.f, 1.f, 0.f), 6.5f, 2.6f, 2.5f, 12.f); B.bCol = false;
+	B.Gravats(FVector(-23.f, 1.f, 1.4f), 6.f, 70, 0.3f, 1.6f, Rs);
+	B.Tr = FTransform::Identity;
+	B.Congere(FVector(15.f, -20.f, 0.f), 3.f, 0.6f); B.Congere(FVector(10.f, 26.f, 0.f), 2.4f, 0.5f);
+
+	// ======================= CHEVET : abside sur piles, deambulatoire a ciel ouvert, chapelles rayonnantes
+	const FVector A0(38, 0, 0);
+	{
+		const float AngA[] = { -90.f, -54.f, -18.f, 18.f, 54.f, 90.f };
+		auto PA = [&](float d, float r) { const float a = FMath::DegreesToRadians(d); return FVector(A0.X + r * FMath::Cos(a), A0.Y + r * FMath::Sin(a), 0); };
+		B.Cur = 0;
+		for (int32 i = 0; i < 6; i++) { B.bCol = true; B.Box(PA(AngA[i], 5.2f) + FVector(0, 0, 6.25f), FVector(0.8f, 0.8f, 6.25f), AngA[i]); B.bCol = false; }
+		for (int32 i = 0; i < 5; i++)
+		{
+			const FVector P0 = PA(AngA[i], 5.2f), P1 = PA(AngA[i + 1], 5.2f), Dd = (P1 - P0).GetSafeNormal();
+			B.Arc(P0 + Dd * 0.8f + FVector(0, 0, 9.5f), P1 - Dd * 0.8f + FVector(0, 0, 9.5f), 2.4f, 0.7f, 0.6f);
+			B.MurSeg(FVector2D(P0), FVector2D(P1), 12.5f, 31.f, 0.8f, 0.35f, 21.f + i);
+			const float am = (AngA[i] + AngA[i + 1]) * 0.5f; const FVector n(FMath::Cos(FMath::DegreesToRadians(am)), FMath::Sin(FMath::DegreesToRadians(am)), 0);
+			if (Brise(21.f * 3.f + 0.95f, 21.f + i) < 0.55f) B.Ogive(A0 + n * 5.37f + FVector(0, 0, 20.5f), n, 2.3f, 9.8f);
+		}
+		// mur exterieur du deambulatoire (demi-polygone a 14 cotes), raccorde aux bas-cotes
+		TArray<FVector2D> Pd; Pd.Add(FVector2D(38.f, -15.4f));
+		for (int32 k = -3; k <= 3; k++) Pd.Add(FVector2D(PA(k * 360.f / 14.f, 15.6f)));
+		Pd.Add(FVector2D(38.f, 15.4f));
+		B.bCol = true; for (int32 i = 0; i + 1 < Pd.Num(); i++) B.MurSeg(Pd[i], Pd[i + 1], 0.f, 14.f, 1.2f, 0.32f, 31.f + i); B.bCol = false;
+		// chapelles rayonnantes, pleines, posees contre le mur ; arcs-boutants en eventail (deux sont tombes)
+		for (int32 k = -3; k <= 3; k++)
+		{
+			const float a = FMath::DegreesToRadians(k * 30.f); const FVector n(FMath::Cos(a), FMath::Sin(a), 0);
+			B.Cur = 0; B.bCol = true; B.Tronc(6, A0 + n * 20.4f, 4.2f, 12, 4.2f, k * 30.f); B.bCol = false;
+			if (k != 1) B.Tronc(6, A0 + n * 20.4f + FVector(0, 0, 12), 4.4f, 17.5f, 0, k * 30.f);
+			B.Ogive(A0 + n * 24.6f + FVector(0, 0, 2.5f), n, 2.2f, 7.5f);
+			if (k < 3) { const float b = FMath::DegreesToRadians(k * 30.f + 15.f); B.Travee(A0, FVector(FMath::Cos(b), FMath::Sin(b), 0), (k == -2 || k == 1) ? 1 : 0); }
+		}
+		// un pan de la voute du deambulatoire tient encore au nord
+		B.Poutre(FVector(41.f, 9.f, 14.2f), FVector(46.f, 12.f, 14.2f), 4.f, 0.5f);
+		B.Gravats(FVector(46.f, -8.f, 0.f), 3.5f, 16, 0.25f, 0.9f, Rs); B.Congere(FVector(47.f, -7.f, 0.f), 2.5f, 0.5f);
+	}
+
+	// ======================= CRYPTES
+	// premier niveau : escalier effondre depuis la croisee (vers l'est), salle voutee sous le choeur, piles, tombeaux, niches
+	B.Cur = 0; B.bCol = true;
+	for (int32 i = 0; i < 24; i++) { const float zt = -0.25f * (i + 1), xa = 25.f + i * (10.f / 24.f); B.Pave(xa, xa + 10.f / 24.f, -2.f, 2.f, -6.6f, zt); }
+	B.Pave(25.f, 33.f, 2.f, 2.6f, -6.6f, -0.6f); B.Pave(25.f, 33.f, -2.6f, -2.f, -6.6f, -0.6f);
+	B.Pave(33.f, 53.6f, -9.6f, 9.6f, -6.6f, -6.f);                                  // sol de la salle
+	B.Pave(32.4f, 33.f, -9.6f, -2.f, -6.f, -0.6f); B.Pave(32.4f, 33.f, 2.f, 9.6f, -6.f, -0.6f); // mur ouest perce par l'escalier
+	B.Pave(53.f, 53.6f, -9.6f, 9.6f, -6.f, -0.6f); B.Pave(33.f, 53.6f, -9.6f, -9.f, -6.f, -0.6f);
+	B.Pave(33.f, 34.f, 9.f, 9.6f, -6.f, -0.6f); B.Pave(37.f, 53.6f, 9.f, 9.6f, -6.f, -0.6f); // mur nord, ouvert vers le palier
+	for (float x : { 37.f, 41.f, 45.f, 49.f }) for (int32 s = -1; s <= 1; s += 2) B.Box(FVector(x, s * 4.5f, -3.3f), FVector(0.6f, 0.6f, 2.7f));
+	// tombeaux le long des murs : cuve, couvercle (deux ont glisse)
+	for (int32 t = 0; t < 8; t++)
+	{
+		const float x = 39.f + (t / 2) * 4.f; const int32 s = (t % 2) ? 1 : -1;
+		B.bCol = true; B.Box(FVector(x, s * 7.3f, -5.55f), FVector(1.15f, 0.65f, 0.45f)); B.bCol = false;
+		if (t == 3 || t == 6) B.Box(FVector(x + 0.6f, s * 6.1f, -5.75f), FVector(1.25f, 0.75f, 0.1f), 24.f * s);
+		else { B.Box(FVector(x, s * 7.3f, -5.02f), FVector(1.25f, 0.75f, 0.09f)); B.Box(FVector(x, s * 7.3f, -4.82f), FVector(0.85f, 0.3f, 0.12f)); } // gisant
+	}
+	B.bCol = false;
+	// nervures des voutes d'aretes entre les piles, niches en ogive dans les murs
+	for (float x : { 37.f, 41.f, 45.f, 49.f })
+	{
+		B.Arc(FVector(x, -4.5f, -2.7f), FVector(x, 4.5f, -2.7f), 1.9f, 0.4f, 0.4f);
+		B.Arc(FVector(x, -9.f, -3.f), FVector(x, -4.5f, -3.f), 2.1f, 0.35f, 0.35f); B.Arc(FVector(x, 4.5f, -3.f), FVector(x, 9.f, -3.f), 2.1f, 0.35f, 0.35f);
+	}
+	for (int32 s = -1; s <= 1; s += 2) for (int32 i = 0; i < 4; i++) B.Arc(FVector(37.f + i * 4.f, s * 4.5f, -2.7f), FVector(41.f + i * 4.f, s * 4.5f, -2.7f), 1.9f, 0.4f, 0.4f);
+	for (int32 s = -1; s <= 1; s += 2) for (float x : { 35.f, 43.f, 51.f })
+	{
+		TArray<FVector> Ct; float zn = 0; B.Contour(FVector(x, s * 8.98f, -6.f), FVector(0, -s, 0), 1.6f, 3.2f, 0.05f, Ct, zn);
+		for (int32 i = 1; i + 1 < Ct.Num(); i++) B.Poutre(Ct[i], Ct[i + 1], 0.3f, 0.25f);
+		B.Pave(x - 0.7f, x + 0.7f, s > 0 ? 8.7f : -9.f, s > 0 ? 9.f : -8.7f, -5.f, -4.9f); // tablette
+		B.Cur = 3; B.Coul = C_OS; for (int32 k = -1; k <= 1; k++) B.Tronc(6, FVector(x + k * 0.42f, s * 8.82f, -4.9f), 0.15f, -4.66f, 0.1f, 15.f * k); B.Cur = 0; B.Coul = FColor::White;
+	}
+	// le jour tombe par la trappe effondree et par le trou du choeur : gravats et neige dessous
+	B.Gravats(FVector(46.5f, 0.f, -6.f), 2.4f, 16, 0.2f, 0.7f, Rs); B.Congere(FVector(46.5f, 0.f, -6.f), 1.8f, 0.5f);
+	B.Gravats(FVector(28.f, 2.9f, 0.f), 0.8f, 5, 0.25f, 0.5f, Rs); B.Gravats(FVector(30.f, -2.9f, 0.f), 0.8f, 5, 0.25f, 0.5f, Rs);
+	B.Brasero(FVector(35.6f, 6.6f, -6.f), true, &Info.Braseros); B.Brasero(FVector(51.f, -6.6f, -6.f), true, &Info.Braseros);
+	B.Brasero(FVector(35.6f, -6.6f, -6.f), false, nullptr); B.Brasero(FVector(51.f, 6.6f, -6.f), false, nullptr);
+	// palier et escalier etroit vers le second niveau (vers l'ouest, sous le bas-cote nord)
+	B.Cur = 0; B.bCol = true;
+	B.Pave(33.f, 37.6f, 9.6f, 13.5f, -6.6f, -6.f); B.Pave(37.f, 37.6f, 9.f, 13.5f, -6.f, -0.6f); B.Pave(33.f, 37.6f, 13.f, 13.5f, -6.f, -0.6f);
+	B.Pave(32.4f, 33.f, 9.6f, 10.5f, -6.f, -0.6f);
+	for (int32 i = 0; i < 24; i++)
+	{
+		const float zt = -6.f - 0.25f * (i + 1), x1 = 33.f - i * 0.4f;
+		B.Pave(x1 - 0.4f, x1, 10.5f, 13.f, -12.6f, zt);
+		B.bCol = false; B.Pave(x1 - 0.42f, x1, 10.5f, 13.f, zt + 3.4f, zt + 3.8f); B.bCol = true; // plafond en gradins
+	}
+	B.Pave(23.4f, 33.f, 10.f, 10.5f, -12.6f, -0.6f); B.Pave(23.4f, 33.f, 13.f, 13.5f, -12.6f, -0.6f);
+	// second niveau : ossuaire, galerie etroite et basse, cranes et os ranges dans les niches
+	B.Pave(-8.f, 23.4f, 10.f, 13.5f, -12.6f, -12.f);
+	B.Pave(-8.f, 23.4f, 10.f, 10.5f, -12.f, -8.8f); B.Pave(-8.f, 23.4f, 13.f, 13.5f, -12.f, -8.8f);
+	B.bCol = false; B.Pave(-8.f, 23.4f, 10.f, 13.5f, -8.8f, -8.4f); B.bCol = true;
+	B.bCol = false;
+	for (float x = -6.5f; x < 22.5f; x += 1.45f) for (int32 s = 0; s < 2; s++)
+	{
+		const float y = s ? 12.9f : 10.6f, dy = s ? -0.1f : 0.1f;
+		B.Cur = 0; B.Pave(x - 0.62f, x + 0.62f, FMath::Min(y, y + dy * 3.f), FMath::Max(y, y + dy * 3.f), -11.0f, -10.92f);
+		B.Pave(x - 0.62f, x + 0.62f, FMath::Min(y, y + dy * 3.f), FMath::Max(y, y + dy * 3.f), -10.05f, -9.97f);
+		B.Cur = 3; B.Coul = C_OS;
+		for (int32 r = 0; r < 3; r++)
+		{
+			const float z = -11.75f + r * 0.95f;
+			if (r < 2) for (int32 o = 0; o < 4; o++) B.Poutre(FVector(x - 0.55f, y + dy * (1.0f + (o % 2) * 0.6f), z + 0.06f + o * 0.09f), FVector(x + 0.55f, y + dy * (1.0f + (o % 2) * 0.6f), z + 0.06f + o * 0.09f), 0.08f, 0.08f);
+			for (int32 c = -1; c <= 1; c++) if (Rs.FRand() < 0.85f) B.Tronc(6, FVector(x + c * 0.36f, y + dy * 1.4f, z + (r < 2 ? 0.4f : 0.f)), 0.15f, z + (r < 2 ? 0.4f : 0.f) + 0.24f, 0.09f, Rs.FRandRange(0.f, 60.f));
+		}
+		B.Cur = 0; B.Coul = FColor::White;
+		if (Rs.FRand() < 0.12f) { B.Cur = 2; B.Box(FVector(x, y + dy * 2.f, -9.88f), FVector(0.04f, 0.04f, 0.09f)); B.Cur = 0; } // chandelle
+	}
+	Info.Lueurs.Add(FVector(8.f, 11.75f, -9.6f));
+	// salle du fond, sous la nef : piles, sarcophage, brasero, puits de jour qui remonte jusqu'au dallage
+	B.Cur = 0; B.bCol = true;
+	B.Pave(-20.6f, -7.4f, -2.6f, 15.6f, -12.6f, -12.f);
+	B.Pave(-20.6f, -20.f, -2.6f, 15.6f, -12.f, -4.6f); B.Pave(-8.f, -7.4f, -2.6f, 10.5f, -12.f, -4.6f); B.Pave(-8.f, -7.4f, 13.f, 15.6f, -12.f, -4.6f);
+	B.Pave(-8.f, -7.4f, 10.5f, 13.f, -8.8f, -4.6f);
+	B.Pave(-20.6f, -7.4f, -2.6f, -2.f, -12.f, -4.6f); B.Pave(-20.6f, -7.4f, 15.f, 15.6f, -12.f, -4.6f);
+	for (float x : { -17.f, -11.f }) for (float y : { 2.f, 10.f }) B.Box(FVector(x, y, -8.5f), FVector(0.7f, 0.7f, 3.5f));
+	B.Box(FVector(-14.f, 7.f, -11.4f), FVector(1.25f, 2.4f, 0.6f));
+	B.bCol = false;
+	B.Pave(-20.6f, -15.f, -2.6f, 15.6f, -5.f, -4.6f); B.Pave(-13.f, -7.4f, -2.6f, 15.6f, -5.f, -4.6f); B.Pave(-15.f, -13.f, -2.6f, -1.f, -5.f, -4.6f); B.Pave(-15.f, -13.f, 1.f, 15.6f, -5.f, -4.6f);
+	B.Pave(-15.4f, -15.f, -1.4f, 1.4f, -4.6f, -0.6f); B.Pave(-13.f, -12.6f, -1.4f, 1.4f, -4.6f, -0.6f); B.Pave(-15.f, -13.f, -1.4f, -1.f, -4.6f, -0.6f); B.Pave(-15.f, -13.f, 1.f, 1.4f, -4.6f, -0.6f);
+	B.Box(FVector(-12.4f, 7.5f, -11.7f), FVector(1.35f, 2.5f, 0.12f), 28.f); // couvercle du sarcophage, tombe a cote
+	for (float x : { -17.f, -11.f }) B.Arc(FVector(x, 2.7f, -5.5f), FVector(x, 9.3f, -5.5f), 0.4f, 0.4f, 0.4f);
+	B.Gravats(FVector(-14.f, 0.f, -12.f), 1.8f, 12, 0.2f, 0.6f, Rs); B.Congere(FVector(-14.f, 0.f, -12.f), 1.6f, 0.6f);
+	B.Brasero(FVector(-18.4f, 13.4f, -12.f), true, &Info.Braseros); B.Brasero(FVector(-18.4f, 0.f, -12.f), false, nullptr);
+
+	// ======================= eclats de vitrail tombes devant la facade et le long des bas-cotes ; lueur au pied des fleches
+	{
+		B.Tr = FTransform::Identity; B.Cur = 1; B.bCol = false; FRandomStream Rv(11);
 		for (int32 e = 0; e < 140; e++)
 		{
-			const bool bFac = e < 60; const float t = Rs.FRandRange(0.25f, 0.9f), an = Rs.FRandRange(0.f, 6.28f);
-			const FVector C = bFac ? FVector(Rs.FRandRange(-58.f, -51.f), Rs.FRandRange(-26.f, 26.f), 0.75f) : FVector(Rs.FRandRange(-30.f, 36.f), (e % 2 ? 1.f : -1.f) * Rs.FRandRange(17.f, 22.f), 0.75f);
+			const bool bFac = e < 60; const float t = Rv.FRandRange(0.25f, 0.9f), an = Rv.FRandRange(0.f, 6.28f);
+			const FVector C = bFac ? FVector(Rv.FRandRange(-58.f, -51.f), Rv.FRandRange(-26.f, 26.f), 0.05f) : FVector(Rv.FRandRange(-30.f, 36.f), (e % 2 ? 1.f : -1.f) * Rv.FRandRange(17.f, 22.f), 0.05f);
 			B.Tri(C + FVector(FMath::Cos(an), FMath::Sin(an), 0) * t, C + FVector(FMath::Cos(an + 2.3f), FMath::Sin(an + 2.3f), 0.25f) * t * 0.6f, C + FVector(FMath::Cos(an + 4.1f), FMath::Sin(an + 4.1f), 0) * t * 0.8f);
 		}
 	}
-	// lueur au pied de chaque fleche : on la voit a travers la dentelle, seule lumiere a -7
-	B.Tr = FTransform::Identity; B.Cur = 2; for (int32 c = -1; c <= 1; c += 2) B.Tronc(8, FVector(-41.5f, c * 13.5f, 70.f), 0.9f, 73.5f, 0.3f, 0.f);
-	for (int32 s = 0; s < 3; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), false);
+	B.Cur = 2; for (int32 c = -1; c <= 1; c += 2) B.Tronc(8, FVector(-41.5f, c * 13.5f, 70.f), 0.9f, 73.5f, 0.3f, 0.f);
+	for (int32 s = 0; s < 4; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), B.S[s].C, TArray<FProcMeshTangent>(), false);
+	if (Col) Col->CreateMeshSection(0, B.SC.P, B.SC.T, B.SC.N, TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), true);
+	UE_LOG(LogTemp, Display, TEXT("MozaPilote : ruine de la cathedrale, %d triangles visibles, %d de collision"), (B.S[0].T.Num() + B.S[1].T.Num() + B.S[2].T.Num() + B.S[3].T.Num()) / 3, B.SC.T.Num() / 3);
 }
 
 // normales lissees : moyenne des faces voisines qui font moins de ~37 degres entre elles (les aretes vives restent vives)
@@ -373,5 +746,95 @@ void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur)
 		}
 	}
 	MzLisser(B.S[0], 0.8f);
-	for (int32 s = 0; s < 3; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), false);
+	for (int32 s = 0; s < 3; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), s == 0); // le bronze arrete le marcheur (salle de la grotte)
+}
+
+void MzConstruireGrotte(UProceduralMeshComponent* PM, UProceduralMeshComponent* Col, const TArray<FMzNoeudGrotte>& Nd, TArray<FVector>& Lumieres, TArray<FVector>& Chaudes)
+{
+	FBat B; FRandomStream Rs(77); const int32 NN = Nd.Num(); if (NN < 2) return;
+	const int32 NA = 15; // points de voute (de la naissance droite a la naissance gauche), puis trois points de sol
+	auto Cadre = [&](int32 i, FVector2D& T, FVector2D& Lat) { T = (Nd[FMath::Min(NN - 1, i + 1)].P - Nd[FMath::Max(0, i - 1)].P).GetSafeNormal(); Lat = FVector2D(-T.Y, T.X); };
+	TArray<TArray<FVector>> An; TArray<FVector> Ce;
+	for (int32 i = 0; i < NN; i++)
+	{
+		FVector2D T, L; Cadre(i, T, L); const FMzNoeudGrotte& n = Nd[i]; TArray<FVector> R;
+		for (int32 a = 0; a < NA; a++)
+		{
+			const float t = PI * a / (NA - 1); const bool bBout = a == 0 || a == NA - 1;
+			const float j = bBout ? 0.f : 0.12f * FMath::Sin(i * 1.7f + a * 2.3f) + 0.07f * FMath::Sin(i * 0.43f + a * 0.9f) + 0.05f * FMath::Sin(i * 3.1f + a * 4.7f);
+			const float u = n.Demi * FMath::Cos(t) * (1 + j), z = n.Haut * FMath::Pow(FMath::Sin(t), 0.7f) * (1 + j);
+			R.Add(FVector(n.P.X + L.X * u, n.P.Y + L.Y * u, n.Sol + z));
+		}
+		for (float f : { -0.5f, 0.f, 0.5f }) R.Add(FVector(n.P.X + L.X * n.Demi * f, n.P.Y + L.Y * n.Demi * f, n.Sol));
+		An.Add(R); Ce.Add(FVector(n.P.X, n.P.Y, n.Sol + n.Haut * 0.45f));
+	}
+	const int32 NR = NA + 3;
+	B.bCol = true;
+	for (int32 i = 0; i + 1 < NN; i++)
+	{
+		const bool bGl = Nd[i].Glace && Nd[i + 1].Glace; const FVector C = (Ce[i] + Ce[i + 1]) * 0.5f;
+		for (int32 k = 0; k < NR; k++)
+		{
+			const int32 k2 = (k + 1) % NR; const bool bSol = k >= NA - 1;
+			B.Cur = (bGl && !bSol) ? 1 : 0; B.Coul = bSol ? (bGl ? C_NEVE : C_SOLROC) : C_ROCHE;
+			B.TriVers(An[i][k], An[i][k2], An[i + 1][k2], C); B.TriVers(An[i][k], An[i + 1][k2], An[i + 1][k], C);
+		}
+	}
+	// bouches : gros blocs de roche qui cadrent l'entree et cachent le raccord avec le versant
+	for (int32 e = 0; e < 2; e++)
+	{
+		const int32 i = e == 0 ? 0 : NN - 1, j = e == 0 ? 1 : NN - 2; const FMzNoeudGrotte& n = Nd[i];
+		const FVector2D O = (Nd[i].P - Nd[j].P).GetSafeNormal(), L(-O.Y, O.X);
+		B.Cur = 0; B.Coul = C_ROCHE; B.bCol = true;
+		for (int32 c = -1; c <= 1; c += 2) for (int32 k = 0; k < 4; k++)
+		{
+			const float t = Rs.FRandRange(1.3f, 2.4f); const FVector2D P = n.P + L * (c * (n.Demi + 0.9f + k * 0.35f + Rs.FRandRange(0.f, 0.8f))) + O * Rs.FRandRange(-3.f, 1.f);
+			B.Bloc(FVector(P.X, P.Y, n.Sol - 0.4f + k * 1.5f + t * 0.4f), t, Rs);
+		}
+		for (int32 k = 0; k < 3; k++) { const float t = Rs.FRandRange(1.6f, 2.6f); const FVector2D P = n.P + L * ((k - 1) * n.Demi * 0.75f) + O * Rs.FRandRange(-2.5f, 0.3f); B.Bloc(FVector(P.X, P.Y, n.Sol + n.Haut + 0.4f + t * 0.3f), t, Rs); }
+	}
+	// decor des salles : stalactites et colonnes de glace, cristaux lumineux ; sous la cloche, eclats de bronze et eboulis
+	int32 iGl = -1, iCl = -1;
+	for (int32 i = 0; i < NN; i++) { if (Nd[i].Glace && (iGl < 0 || Nd[i].Demi > Nd[iGl].Demi)) iGl = i; if (!Nd[i].Glace && (iCl < 0 || Nd[i].Demi > Nd[iCl].Demi)) iCl = i; }
+	for (int32 i = 1; i + 1 < NN; i++)
+	{
+		const FMzNoeudGrotte& n = Nd[i]; FVector2D T, L; Cadre(i, T, L);
+		auto Plafond = [&](float u) { const float c = FMath::Clamp(u / n.Demi, -0.98f, 0.98f); return n.Sol + n.Haut * FMath::Pow(FMath::Sqrt(1 - c * c), 0.7f) * 0.9f; };
+		if (n.Glace)
+		{
+			const int32 ns = n.Demi > 6.f ? 4 : 1;
+			B.bCol = false; B.Cur = 1;
+			for (int32 k = 0; k < ns; k++)
+			{
+				const float u = Rs.FRandRange(-0.75f, 0.75f) * n.Demi; const FVector2D P = n.P + L * u + T * Rs.FRandRange(-1.5f, 1.5f); const float zc = Plafond(u);
+				B.Tronc(6, FVector(P.X, P.Y, zc + 0.3f), Rs.FRandRange(0.15f, 0.45f) * (n.Demi > 6.f ? 1.5f : 1.f), zc - Rs.FRandRange(0.8f, 2.f) * (n.Haut / 7.f), 0, Rs.FRandRange(0.f, 60.f));
+			}
+			if (n.Demi > 8.f && i % 3 == 0) { const float u = (Rs.FRand() < 0.5f ? -1.f : 1.f) * Rs.FRandRange(0.45f, 0.7f) * n.Demi; const FVector2D P = n.P + L * u; B.bCol = true; B.Tronc(7, FVector(P.X, P.Y, n.Sol - 0.2f), 0.9f, Plafond(u) + 0.3f, 0.6f, 0.f); B.bCol = false; } // colonne de glace
+			// cristaux qui luisent, en touffes contre les parois
+			B.Cur = 0; B.Coul = C_CRISTAL;
+			const int32 nt = n.Demi > 6.f ? 2 : (i % 3 == 0 ? 1 : 0);
+			for (int32 t = 0; t < nt; t++)
+			{
+				const float c = (t % 2) ? 1.f : -1.f; const FVector2D Bz = n.P + L * (c * (n.Demi - 1.2f)) + T * Rs.FRandRange(-1.5f, 1.5f);
+				for (int32 p = 0; p < 5; p++)
+				{
+					const float Lg = Rs.FRandRange(0.7f, 2.4f); const FVector Dir = FVector(-L.X * c * Rs.FRandRange(0.2f, 0.6f) + Rs.FRandRange(-0.3f, 0.3f), -L.Y * c * Rs.FRandRange(0.2f, 0.6f) + Rs.FRandRange(-0.3f, 0.3f), 1.f).GetSafeNormal();
+					FVector Ax = FVector::CrossProduct(Dir, FVector(1, 0, 0)).GetSafeNormal(), Ay = FVector::CrossProduct(Dir, Ax);
+					B.BoxV(FVector(Bz.X, Bz.Y, n.Sol) + Dir * (Lg * 0.5f), Ax * 0.22f, Ay * 0.22f, Dir * (Lg * 0.5f));
+				}
+			}
+			if (i % 6 == 3 || i == iGl) Lumieres.Add(FVector(n.P.X, n.P.Y, n.Sol + FMath::Min(3.f, n.Haut * 0.5f)));
+		}
+		else if (n.Demi > 8.f)
+		{
+			B.Cur = 0; B.Coul = C_BRONZE; B.bCol = false;
+			for (int32 k = 0; k < 2; k++) { const FVector2D P = n.P + L * Rs.FRandRange(-0.6f, 0.6f) * n.Demi + T * Rs.FRandRange(-2.f, 2.f); B.Bloc(FVector(P.X, P.Y, n.Sol + 0.2f), Rs.FRandRange(0.4f, 1.2f), Rs); }
+			B.Coul = C_ROCHE;
+			for (int32 k = 0; k < 2; k++) { const FVector2D P = n.P + L * (Rs.FRand() < 0.5f ? -1.f : 1.f) * n.Demi * Rs.FRandRange(0.72f, 0.9f); B.bCol = true; B.Bloc(FVector(P.X, P.Y, n.Sol + 0.3f), Rs.FRandRange(0.8f, 1.5f), Rs); B.bCol = false; }
+		}
+	}
+	if (iCl >= 0) { const FMzNoeudGrotte& n = Nd[iCl]; FVector2D T, L; Cadre(iCl, T, L); Chaudes.Add(FVector(n.P.X + L.X * n.Demi * 0.5f, n.P.Y + L.Y * n.Demi * 0.5f, n.Sol + 2.5f)); Chaudes.Add(FVector(n.P.X - L.X * n.Demi * 0.5f, n.P.Y - L.Y * n.Demi * 0.5f, n.Sol + 2.5f)); }
+	for (int32 s = 0; s < 2; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), B.S[s].C, TArray<FProcMeshTangent>(), false);
+	if (Col) Col->CreateMeshSection(0, B.SC.P, B.SC.T, B.SC.N, TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), true);
+	UE_LOG(LogTemp, Display, TEXT("MozaPilote : grottes, %d noeuds, %d triangles, %d lumieres froides"), NN, (B.S[0].T.Num() + B.S[1].T.Num()) / 3, Lumieres.Num());
 }

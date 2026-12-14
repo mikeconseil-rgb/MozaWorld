@@ -15,6 +15,7 @@ public:
 	virtual void Tick(float Dt) override;
 	AMzZone* ZoneEn(float Xm, float Zm) const;
 	float Hauteur(float Xm, float Zm) const;
+	bool SolIgnore(float Xm, float Zm, float PiedM) const { const AMzZone* Zo = ZoneEn(Xm, Zm); return Zo && Zo->SolIgnore(Xm, Zm, PiedM); }
 
 	UPROPERTY() TArray<AMzZone*> Zones;
 	/** Zone dont on impose l'ambiance (captures automatiques vues de l'exterieur de la zone). */

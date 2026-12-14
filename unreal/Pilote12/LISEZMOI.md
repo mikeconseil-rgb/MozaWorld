@@ -9,7 +9,7 @@ Le territoire de départ du monde classique : douze zones voisines, qui couvrent
 
 | Id | Nom | Type | Pôles (- / +) |
 |---|---|---|---|
-| CIT | Berestograd, la Ville-Écorce | Citadelle | Oubli / Mémoire |
+| CIT | Saint-David-de-Falardeau | Citadelle | Oubli / Mémoire |
 | DON | Le Puits des Neuf Édits | Donjon | Tyrannie / Liberté |
 | RES | Les Chinampas Dérivantes de Tezcamixtli | Ressource | Folie / Raison |
 | ANT | L'Exarchat des Lucioles | Antre | Nuit / Aurore |

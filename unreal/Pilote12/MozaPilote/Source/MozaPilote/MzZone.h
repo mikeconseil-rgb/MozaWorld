@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "MzCathedrale.h"
 #include "MzZone.generated.h"
 
 class UProceduralMeshComponent;
@@ -70,5 +71,28 @@ private:
 public:
 	FVector2D Coeur = FVector2D::ZeroVector;  // point d'interet principal de la zone (m) : le centre, sauf decalage (cathedrale de Givrecloche)
 	FVector2D Sommet = FVector2D::ZeroVector; // point le plus haut de la zone (m)
+	/** Vrai si le sol du relief ne porte pas le marcheur ici : sous la ruine (cryptes) ou au-dessus d'une grotte ou il se trouve. */
+	bool SolIgnore(float Xm, float Zm, float PiedM) const;
+	/** Lieux nommes pour les captures (position de l'oeil en metres, cap et tangage en degres). */
+	bool Lieu(const FString& Nom, FVector& PosM, float& Cap, float& Tangage) const;
+	/** Parcours d'essai a pied (points en metres, z = hauteur attendue du sol). */
+	TArray<FVector> Trajet(const FString& Nom) const;
+	FVector2D MondeVersLocal(const FVector2D& P) const; // repere de la ruine (metres locaux)
 private:
+	// Givrecloche : repere de la cathedrale (local en metres, echelle 1,5), creux sous la ruine, grottes
+	FVector LocalVersMonde(const FVector& L) const;
+	bool DansCreux(float Xm, float Zm) const;
+	bool DansGrotte(float Xm, float Zm, float PiedM) const;
+	bool EstTrou(const FVector2D& P) const;
+	float HBil(int32 k, const FVector2D& P) const;
+	void PreparerGrottes(const TArray<float>& Bord);
+	void AjouterLumiere(const FVector& PosM, const FLinearColor& Co, float Cd, float RayonM, bool bGrotte);
+	float SolCath = -19.f;
+	struct FBouche { FVector2D P, O; float Sol = 0, Demi = 4, Haut = 5; };
+	TArray<FBouche> Bouches;
+	TArray<struct FMzNoeudGrotte> Grotte;
+	int32 iGlace = -1, iCloche = -1;
+	TArray<uint8> Creux; // par sommet du maillage : sous la ruine
+	UPROPERTY() TArray<class UPointLightComponent*> Lumieres;
+	TArray<float> LumBase; TArray<uint8> LumGrotte;
 };
