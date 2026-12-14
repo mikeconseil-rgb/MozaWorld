@@ -212,13 +212,18 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 			for (int32 k = 0; k < 5; k++) H[k][p] = FMath::Clamp(H[k][p], -0.85f * DistB, 0.85f * DistB);
 		}
 		// --- Parvis, socle et abords de la ruine degages aux niveaux hauts (+4, +7) : le pied des tours et le parvis sortent de la neige
-		for (int32 k = 3; k < 5; k++) for (int32 p = 0; p < N * N; p++)
+		// A tous les niveaux : la ruine reste visitable. Plus bas que 0, la glace monte en bancs le long des bas-cotes (4 m a -7),
+		// mais la nef centrale, le chœur, le portail et la breche restent des passages (pentes douces, on peut gravir les bancs).
+		for (int32 k = 0; k < 5; k++) for (int32 p = 0; p < N * N; p++)
 		{
 			if (Bord[p] <= 0.f) continue;
 			const FVector2D Lc = MondeVersLocal(FVector2D(X0 + (p % N) * Pas, Z0 + (p / N) * Pas));
 			const float dx = FMath::Max(0.f, FMath::Max(-92.f - (float)Lc.X, (float)Lc.X - 66.f)), dy = FMath::Max(0.f, FMath::Abs((float)Lc.Y) - 38.f);
-			const float dd = FMath::Sqrt(dx * dx + dy * dy); if (dd > 32.f) continue; // seulement les abords : le massif reste entier
-			H[k][p] = FMath::Lerp(H[k][p], FMath::Min(H[k][p], SolCath - 1.2f + 0.45f * 1.5f * dd), 1.f - FMath::SmoothStep(18.f, 32.f, dd));
+			const float dd = FMath::Sqrt(dx * dx + dy * dy), Marge = k < 3 ? 16.f : 32.f; if (dd > Marge) continue; // sous 0 : marge courte, le massif et ses grottes ne bougent pas // seulement les abords : le massif reste entier
+			auto Dans = [](float a, float lo, float hi, float m) { return FMath::SmoothStep(lo - m, lo, a) * (1.f - FMath::SmoothStep(hi, hi + m, a)); };
+			const float Lx = Lc.X, Ly = Lc.Y, Ay = FMath::Abs(Ly);
+			const float Banc = FMath::Max(0.f, (3 - k) / 3.f) * 4.2f * Dans(Ay, 12.f, 19.f, 5.f) * Dans(Lx, -30.f, 34.f, 6.f) * (1.f - Dans(Lx, -20.f, -13.f, 3.f) * Dans(Ly, -26.f, -10.f, 3.f)); // pas de banc devant la breche
+			H[k][p] = FMath::Lerp(H[k][p], FMath::Min(H[k][p], SolCath - 1.2f + 0.45f * 1.5f * dd + Banc), 1.f - FMath::SmoothStep(Marge * 0.5f, Marge, dd));
 		}
 		// --- Grottes dans le massif : bouches, galeries, salles ; le relief s'ouvre aux bouches
 		PreparerGrottes(Bord);
@@ -321,6 +326,8 @@ void AMzZone::Reconstruire(bool bPremier)
 	}
 	else Sol->UpdateMeshSection(0, Pos, Nor, UV, Col, Tan);
 	// vitraux : presque tout est brise et sombre a -7, davantage de panneaux tiennent vers +7 (mais la casse reste)
+	if (AuroreDyn) AuroreDyn->SetScalarParameterValue(TEXT("Force"), FMath::Clamp((Niveau - 1.5f) / 5.5f, 0.f, 1.f));
+	if (AuroreComp) AuroreComp->SetVisibility(Niveau > 1.5f);
 	if (BoisDyn) { BoisDyn->SetScalarParameterValue(TEXT("Cendre"), FMath::Clamp((-Niveau - 0.5f) / 6.f, 0.f, 1.f)); BoisDyn->SetScalarParameterValue(TEXT("Givre"), FMath::Clamp((Niveau - 0.5f) / 6.f, 0.f, 1.f)); }
 	if (VitrailDyn) VitrailDyn->SetScalarParameterValue(TEXT("Casse"), FMath::Lerp(0.85f, 0.35f, FMath::Clamp((Niveau + 7.f) / 14.f, 0.f, 1.f)));
 	// lumieres des cryptes et des grottes : les grottes sont noires a -7, lumineuses a +7
@@ -343,6 +350,7 @@ void AMzZone::Tick(float Dt)
 {
 	Super::Tick(Dt);
 	if (N == 0) return;
+	if (FeuFollet) AnimerFeuFollet(Dt);
 	Niveau = FMath::FInterpConstantTo(Niveau, float(NiveauCible), Dt, 1.2f);
 	if (FMath::Abs(Niveau - NiveauConstruit) > 0.02f || (Niveau == NiveauCible && NiveauConstruit != Niveau)) Reconstruire(false);
 }
@@ -409,6 +417,26 @@ void AMzZone::Habiller()
 		KC->RegisterComponent(); KC->SetWorldLocationAndRotation(FVector(Ce.X, Ce.Y, SolCath) * 100.f, FRotator(0, AzFacade + 180.f, 0)); KC->SetWorldScale3D(FVector(1.5f));
 		FMzRuine Info;
 		MzConstruireCathedrale(K, KC, Info);
+		if (FParse::Param(FCommandLine::Get(), TEXT("MzVoirKC"))) { KC->SetVisibility(true); KC->SetHiddenInGame(false); K->SetVisibility(false); if (UMaterialInterface* Mv = Matiere(TEXT("M_MzLanterne"))) KC->SetMaterial(0, Mv); } // depannage : on voit la collision a la place de la ruine
+		{ FString Sd; if (FParse::Value(FCommandLine::Get(), TEXT("MzSonde="), Sd)) // depannage : carte des hauteurs de la collision (x0_y0_x1_y1_pas, repere local)
+		{
+			TArray<FString> Pa; Sd.ParseIntoArray(Pa, TEXT("_")); const float x0 = FCString::Atof(*Pa[0]), y0 = FCString::Atof(*Pa[1]), x1 = FCString::Atof(*Pa[2]), y1 = FCString::Atof(*Pa[3]), st = FCString::Atof(*Pa[4]);
+			const FTransform Tk = KC->GetComponentTransform();
+			for (float y = y1; y >= y0 - 0.01f; y -= st) { FString Li = FString::Printf(TEXT("MzSonde y %6.1f :"), y); for (float x = x0; x <= x1 + 0.01f; x += st) { FHitResult Hs; const FVector A = Tk.TransformPosition(FVector(x, y, 6.f) * 100.f), Bz = Tk.TransformPosition(FVector(x, y, -1.f) * 100.f);
+				if (KC->LineTraceComponent(Hs, A, Bz, FCollisionQueryParams(SCENE_QUERY_STAT(MzSonde), true))) Li += FString::Printf(TEXT(" %4.1f"), Tk.InverseTransformPosition(Hs.ImpactPoint).Z / 100.f); else Li += TEXT("   . "); } UE_LOG(LogTemp, Display, TEXT("%s"), *Li); }
+		} }
+		{ FString Dp; if (FParse::Value(FCommandLine::Get(), TEXT("MzDump="), Dp)) // depannage : boites de collision autour d'un point local x_y_rayon
+		{
+			UE_LOG(LogTemp, Display, TEXT("MzDump noms : zone %s, K=%s KC=%s"), *GetName(), *K->GetName(), *KC->GetName());
+			TArray<FString> Pa; Dp.ParseIntoArray(Pa, TEXT("_")); FVector2D Q(FCString::Atof(*Pa[0]), FCString::Atof(*Pa[1])); const float R = Pa.Num() > 2 ? FCString::Atof(*Pa[2]) : 2.f;
+			if (Pa.Num() > 3) { const FVector Lw = KC->GetComponentTransform().InverseTransformPosition(FVector(Q.X, Q.Y, FCString::Atof(*Pa[3])) * 100.f) / 100.f; UE_LOG(LogTemp, Display, TEXT("MzDump monde -> local (%.2f %.2f %.2f) ; local -> monde de (%.2f %.2f 0) = %s"), Lw.X, Lw.Y, Lw.Z, Q.X, Q.Y, *LocalVersMonde(FVector(Q.X, Q.Y, 0)).ToString()); Q = FVector2D(Lw); }
+			if (const FProcMeshSection* Se = KC->GetProcMeshSection(0)) for (int32 t = 0; t + 2 < Se->ProcIndexBuffer.Num(); t += 3)
+			{
+				const FVector A = Se->ProcVertexBuffer[Se->ProcIndexBuffer[t]].Position / 100.f, B2 = Se->ProcVertexBuffer[Se->ProcIndexBuffer[t + 1]].Position / 100.f, C2 = Se->ProcVertexBuffer[Se->ProcIndexBuffer[t + 2]].Position / 100.f;
+				FBox Bx(ForceInit); Bx += A; Bx += B2; Bx += C2; if (Bx.Max.X > Q.X - R && Bx.Min.X < Q.X + R && Bx.Max.Y > Q.Y - R && Bx.Min.Y < Q.Y + R && Bx.Min.Z < 6.f)
+					UE_LOG(LogTemp, Display, TEXT("MzDump tri %d : (%.2f %.2f %.2f) (%.2f %.2f %.2f) (%.2f %.2f %.2f)"), t / 3, A.X, A.Y, A.Z, B2.X, B2.Y, B2.Z, C2.X, C2.Y, C2.Z);
+			}
+		} }
 		if (Pierre) K->SetMaterial(0, Pierre);
 		if (UMaterialInterface* V = Matiere(TEXT("M_MzVitrail"))) { K->SetMaterial(1, V); VitrailDyn = K->CreateDynamicMaterialInstance(1, V); } else if (Lanterne) K->SetMaterial(1, Lanterne);
 		if (Lanterne) K->SetMaterial(2, Lanterne);
@@ -438,6 +466,29 @@ void AMzZone::Habiller()
 		if (UMaterialInterface* Gi = Matiere(TEXT("M_MzGivre"))) Cl->SetMaterial(1, Gi);
 		if (Pierre) Cl->SetMaterial(2, Pierre);
 		Etals.Add(Cl); EtalsXY.Add(Sommet); EtalsDz.Add(-0.28f * 78.f + 1.f); EtalsToujours.Add(1); // enterree aux deux tiers (le sol du constructeur est a 0,28 x hauteur ; +4 m pour la cuvette)
+		// sommet (ajouts du livre) : l'abri tiede sous la levre de la cloche, le col derriere la cloche (poses sur le relief du niveau courant)
+		const FVector2D AxS = (Sommet - Coeur).GetSafeNormal(), UrS(-AxS.Y, AxS.X);
+		AbriMAR = Sommet + FVector2D(AxS * AbriAxe + UrS * AbriLat);
+		// l'abri veut un replat : on descend sous la levre de la cloche jusqu'a la premiere pente douce (sinon les pierres pendent sur la falaise)
+		{ float Pmin = 1e9f; for (float d = -AbriAxe; d <= 56.f; d += 2.f) for (float l = -16.f; l <= 16.f; l += 4.f)
+		{
+			const FVector2D Pa = Sommet - AxS * d + UrS * l; float Pmax = 0.f;
+			for (const FVector2D& Dd : { AxS, UrS }) Pmax = FMath::Max(Pmax, FMath::Abs(Hauteur(Pa.X + Dd.X * 3.f, Pa.Y + Dd.Y * 3.f) - Hauteur(Pa.X - Dd.X * 3.f, Pa.Y - Dd.Y * 3.f)) / 6.f);
+			if (Pmax + d * 0.004f < Pmin) { Pmin = Pmax + d * 0.004f; AbriMAR = Pa; }
+		} UE_LOG(LogTemp, Display, TEXT("MozaPilote : abri a %.0f m du sommet, pente %.2f"), FVector2D::Distance(AbriMAR, Sommet), Pmin); } ColMAR = Sommet + UrS * 68.f;
+		for (int32 q = 1; q <= 2; q++)
+		{
+			const FVector2D Ancre = q == 1 ? AbriMAR : ColMAR; const float H0 = Hauteur(Ancre.X, Ancre.Y);
+			UProceduralMeshComponent* SV = NewObject<UProceduralMeshComponent>(this); SV->SetupAttachment(RootComponent); SV->RegisterComponent(); SV->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			UProceduralMeshComponent* SC = NewObject<UProceduralMeshComponent>(this); SC->SetupAttachment(RootComponent); SC->bUseAsyncCooking = false;
+			SC->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName); SC->SetVisibility(false); SC->SetHiddenInGame(true); SC->SetCastShadow(false); SC->RegisterComponent();
+			MzConstruireSommet(SV, SC, q, q == 1 ? (Sommet - AbriMAR) : UrS, [&](float x, float y) { return Hauteur(Ancre.X + x, Ancre.Y + y) - H0; });
+			if (UMaterialInterface* MS = Matiere(TEXT("M_MzSol"))) SV->SetMaterial(0, MS);
+			if (UMaterialInterface* Va = Matiere(TEXT("M_MzVapeur"))) SV->SetMaterial(1, Va);
+			if (Lanterne) SV->SetMaterial(2, Lanterne);
+			for (UProceduralMeshComponent* X : { SV, SC }) { Etals.Add(X); EtalsXY.Add(Ancre); EtalsDz.Add(0.f); EtalsToujours.Add(1); }
+			if (q == 1) AjouterLumiere(FVector(Ancre, H0 + 1.2f), FLinearColor(1.f, 0.62f, 0.3f), 40.f, 14.f, 0);
+		}
 	}	// Etals de la foire : en eventail sur le parvis devant la facade, poses sur la glace du niveau courant
 	for (int32 e = 0; e < 12; e++)
 	{
@@ -517,7 +568,8 @@ bool AMzZone::DansGrotte(float X, float Z, float Pied) const
 	const FVector2D P(X, Z);
 	for (int32 i = 0; i + 1 < Grotte.Num(); i++)
 	{
-		const FVector2D A = Grotte[i].P, AB = Grotte[i + 1].P - A; const float t = FMath::Clamp(FVector2D::DotProduct(P - A, AB) / FMath::Max(AB.SizeSquared(), 1e-4), 0.0, 1.0);
+		const FVector2D A = Grotte[i].P, AB = Grotte[i + 1].P - A; const float t0 = FVector2D::DotProduct(P - A, AB) / FMath::Max(AB.SizeSquared(), 1e-4), t = FMath::Clamp(t0, 0.f, 1.f);
+		if ((i == 0 && t0 < 0.f) || (i + 2 == Grotte.Num() && t0 > 1.f)) continue; // au-dela des bouches : dehors, le relief redevient le sol
 		const float d = FVector2D::Distance(P, A + AB * t); const FMzNoeudGrotte& n = Grotte[t < 0.5f ? i : i + 1];
 		if (d < n.Demi + 5.f && Pied > n.Sol - 3.f && Pied < n.Sol + n.Haut + 2.f) return true;
 	}
@@ -529,7 +581,7 @@ bool AMzZone::SolIgnore(float X, float Z, float Pied) const
 	if (Id != TEXT("MAR")) return false;
 	const float T = Hauteur(X, Z);
 	if (T < SolCath + 1.5f && DansCreux(X, Z)) return true;      // sous la ruine : les sols sont ceux de l'edifice et des cryptes
-	if (T > Pied + 0.6f && DansGrotte(X, Z, Pied)) return true;  // dans une grotte : la montagne est au-dessus
+	if (T > Pied + 0.3f && DansGrotte(X, Z, Pied)) return true;  // dans une grotte (la montagne au-dessus de la tete) : on marche sur le sol de la grotte ; a la bouche, le relief reste le sol
 	return false;
 }
 
@@ -609,9 +661,23 @@ void AMzZone::PreparerGrottes(const TArray<float>& Bord)
 		n.Glace = (i <= iFinA && Dist[i] < dGl + 24.f) ? 1 : 0;
 		if (Dist[i] < 8.f || dFin - Dist[i] < 8.f) continue; // la hotte des bouches est refaite plus bas
 		const FVector2D T = (Grotte[FMath::Min(i + 1, Grotte.Num() - 1)].P - Grotte[FMath::Max(i - 1, 0)].P).GetSafeNormal(), Lt(-T.Y, T.X);
-		float c = Hmin(n.P) - (n.Sol + n.Haut); if (c < 3.f) n.Haut = FMath::Max(4.2f, n.Haut - (3.f - c));
-		for (int32 sd = -1; sd <= 1; sd += 2) { const float c2 = Hmin(n.P + Lt * (sd * n.Demi * 0.6f)) - (n.Sol + n.Haut * 0.8f); if (c2 < 2.f) n.Haut = FMath::Max(4.2f, n.Haut - (2.f - c2) / 0.8f); }
+		float c = Hmin(n.P) - (n.Sol + n.Haut); if (c < 3.f) n.Haut = FMath::Max(4.8f, n.Haut - (3.f - c));
+		for (int32 sd = -1; sd <= 1; sd += 2) { const float c2 = Hmin(n.P + Lt * (sd * n.Demi * 0.6f)) - (n.Sol + n.Haut * 0.8f); if (c2 < 2.f) n.Haut = FMath::Max(4.8f, n.Haut - (2.f - c2) / 0.8f); }
 		CouvMin = FMath::Min(CouvMin, Hmin(n.P) - (n.Sol + n.Haut));
+	}
+	// la galerie ne doit jamais affleurer : le relief est releve au-dessus d'elle (sinon on voit la neige du versant a travers la paroi)
+	for (int32 j = 0; j < N; j++) for (int32 i = 0; i < N; i++)
+	{
+		const int32 p = j * N + i; if (Bord[p] <= 0.f) continue; const FVector2D Pm(X0 + i * Pas, Z0 + j * Pas);
+		for (int32 g = 0; g + 1 < Grotte.Num(); g++)
+		{
+			if (Dist[g] < 10.f || dFin - Dist[g + 1] < 10.f) continue; // les bouches ont leur hotte
+			const FVector2D A = Grotte[g].P, AB = Grotte[g + 1].P - A; const float t = FMath::Clamp(FVector2D::DotProduct(Pm - A, AB) / FMath::Max(AB.SizeSquared(), 1e-4f), 0.f, 1.f);
+			const float d = FVector2D::Distance(Pm, A + AB * t); const FMzNoeudGrotte& n = Grotte[t < 0.5f ? g : g + 1];
+			const float a = 1.f - FMath::SmoothStep(n.Demi + 3.f, n.Demi + 12.f, d); if (a <= 0.f) continue;
+			const float Cv = n.Sol + n.Haut * 1.12f + 1.5f;
+			for (int32 k = 0; k < 5; k++) if (H[k][p] < Cv) H[k][p] = FMath::Lerp(H[k][p], Cv, a);
+		}
 	}
 	iGlace = 0; iCloche = iFinA; for (int32 i = 0; i <= iFinA; i++) if (FMath::Abs(Dist[i] - dGl) < FMath::Abs(Dist[iGlace] - dGl)) iGlace = i;
 	UE_LOG(LogTemp, Display, TEXT("MozaPilote : grottes, %d noeuds sur %.0f m, roche au-dessus au moins %.1f m"), Grotte.Num(), dFin, CouvMin);
@@ -653,7 +719,23 @@ bool AMzZone::Lieu(const FString& NomL, FVector& PosM, float& Cap, float& Tangag
 		{ TEXT("crypte"), FVector(34.6f, -5.5f, -4.85f), 14.f, 6.f },
 		{ TEXT("ossuaire"), FVector(21.5f, 11.75f, -10.85f), 180.f, 2.f },
 		{ TEXT("salle"), FVector(-8.6f, 12.6f, -10.7f), -140.f, 5.f },
+		{ TEXT("gargouille"), FVector(-14.f, -3.f, 1.15f), 50.f, 28.f },
+		{ TEXT("dalle"), FVector(-8.f, -1.f, 2.2f), 20.f, -22.f },
+		{ TEXT("pierre_blanche"), FVector(-70.f, 9.f, 1.f), -15.f, 2.f },
+		{ TEXT("gardien"), FVector(42.5f, -3.5f, -4.85f), 22.f, 8.f },
 	};
+	if (NomL.StartsWith(TEXT("L")) && NomL.Contains(TEXT("_"))) // vue de depannage : Lx_y_z_cap_tangage (x, y locaux de la ruine, z en metres du monde)
+	{
+		TArray<FString> Pa; NomL.Mid(1).ParseIntoArray(Pa, TEXT("_")); if (Pa.Num() < 5) return false;
+		const FVector M = LocalVersMonde(FVector(FCString::Atof(*Pa[0]), FCString::Atof(*Pa[1]), 0.f));
+		PosM = FVector(M.X, M.Y, FCString::Atof(*Pa[2])); Cap = LACET_CATH + FCString::Atof(*Pa[3]); Tangage = FCString::Atof(*Pa[4]); return true;
+	}
+	if ((NomL == TEXT("abri") || NomL == TEXT("col")) && !ColMAR.IsZero())
+	{
+		const FVector2D AxS = (Sommet - Coeur).GetSafeNormal(), UrS(-AxS.Y, AxS.X);
+		const FVector2D P = NomL == TEXT("abri") ? AbriMAR - AxS * 8.f + UrS * 5.f : ColMAR - AxS * 16.f, Q = NomL == TEXT("abri") ? AbriMAR : ColMAR; // le col se regarde dans l'axe du passage, entre les deux epaules
+		PosM = FVector(P, FMath::Max(Hauteur(P.X, P.Y), Hauteur(Q.X, Q.Y) - 1.f) + (NomL == TEXT("abri") ? 3.f : 2.2f)); Cap = FMath::RadiansToDegrees(FMath::Atan2(Q.Y - P.Y, Q.X - P.X)); Tangage = FMath::RadiansToDegrees(FMath::Atan2(Hauteur(Q.X, Q.Y) + 1.5f - PosM.Z, FVector2D::Distance(P, Q))); return true;
+	}
 	for (const FL& l : Locaux) if (NomL == l.N) { PosM = LocalVersMonde(l.L); Cap = LACET_CATH + l.Cap; Tangage = l.Tg; return true; }
 	if (Grotte.Num() < 2 || Bouches.Num() < 2) return false;
 	auto VersCap = [](const FVector2D& D) { return FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X)); };
@@ -662,10 +744,18 @@ bool AMzZone::Lieu(const FString& NomL, FVector& PosM, float& Cap, float& Tangag
 		const FBouche& Bo = Bouches[NomL == TEXT("grotte_glace_entree") ? 0 : 1]; const FVector2D P = Bo.P + Bo.O * 26.f + FVector2D(-Bo.O.Y, Bo.O.X) * 5.f;
 		PosM = FVector(P.X, P.Y, FMath::Max(Hauteur(P.X, P.Y), Bo.Sol) + 3.f); Cap = VersCap(Bo.P - P); Tangage = -2.f; return true;
 	}
+	if (NomL.StartsWith(TEXT("gn")) && Grotte.Num() > 3) // depannage : gn<k> = depuis le noeud k-2, on regarde le noeud k
+	{
+		const int32 k = FMath::Clamp(FCString::Atoi(*NomL.Mid(2)), 2, Grotte.Num() - 1); const FMzNoeudGrotte& n = Grotte[k - 2];
+		PosM = FVector(n.P.X, n.P.Y, n.Sol + 1.7f); Cap = VersCap(Grotte[k].P - n.P); Tangage = 5.f; return true;
+	}
 	if (NomL == TEXT("grotte_glace") || NomL == TEXT("grotte_cloche"))
 	{
 		const bool bGl = NomL == TEXT("grotte_glace"); const int32 c = bGl ? iGlace : iCloche, a = FMath::Max(0, c - (bGl ? 3 : 4));
-		const FMzNoeudGrotte& n = Grotte[a]; PosM = FVector(n.P.X, n.P.Y, n.Sol + 1.8f); Cap = VersCap(Grotte[c].P - n.P); Tangage = bGl ? 8.f : 32.f; return true;
+		const FMzNoeudGrotte& n = Grotte[a];
+		if (bGl) { PosM = FVector(n.P.X, n.P.Y, n.Sol + 1.8f); Cap = VersCap(Grotte[c].P - n.P); Tangage = 8.f; return true; }
+		const FMzNoeudGrotte& m = Grotte[c]; const FVector2D D = (m.P - n.P).GetSafeNormal(); const FVector2D P = Grotte[FMath::Max(0, c - 2)].P; // au seuil de la salle, dans l'axe de la galerie : on leve les yeux vers le bronze
+		PosM = FVector(P.X, P.Y, Grotte[FMath::Max(0, c - 2)].Sol + 1.7f); Cap = VersCap(m.P - P); Tangage = FMath::Min(25.f, FMath::RadiansToDegrees(FMath::Atan2(m.Haut * 0.5f, FVector2D::Distance(P, m.P) + 0.1f))); return true;
 	}
 	return false;
 }
@@ -679,8 +769,16 @@ TArray<FVector> AMzZone::Trajet(const FString& NomL) const
 		// parvis, portail, nef, croisee, cryptes (deux niveaux, salle du fond), retour, eboulis, galerie, breche, sortie
 		const float Pt[][3] = { {-76,0,-0.3f}, {-53,0,-0.3f}, {-40,0,0}, {-20,-3,0}, {-6,-2.5f,0}, {15,-3,0}, {23,0,0}, {34.5f,0,-6}, {42,0,-6}, {35.5f,6,-6}, {35.5f,11.6f,-6}, {32,11.75f,-6.2f},
 			{23,11.75f,-12}, {-6,11.75f,-12}, {-10,11.75f,-12}, {-14,4,-12}, {-10,11.75f,-12}, {23,11.75f,-12}, {32.5f,11.75f,-6.1f}, {35.5f,11.6f,-6}, {35.5f,5,-6}, {37,0,-6}, {34,0,-5.8f}, {24.5f,0,0},
-			{20,4,0}, {17.5f,10,0}, {-9,10,14}, {-12,7.6f,14}, {-25,7.6f,14}, {-12,7.6f,14}, {-9,10,14}, {17.5f,10,0}, {6,-2,0}, {-16.5f,-6,0}, {-16.5f,-12.5f,0}, {-14.f,-17,0}, {-14.f,-24,0}, {-16.5f,-31,0} };
+			{20,4,0}, {17.5f,10,0}, {-9,10,14}, {-12,7.6f,14}, {-25,7.6f,14}, {-12,7.6f,14}, {-9,10,14}, {17.5f,10,0}, {6,-2,0}, {-16.5f,-6,0}, {-16.5f,-12.5f,0}, {-16.5f,-17,0}, {-16.5f,-24,0}, {-16.5f,-31,0} };
 		for (const auto& p : Pt) R.Add(LocalVersMonde(FVector(p[0], p[1], p[2])));
+	}
+	else if (NomL == TEXT("breche")) { const float Pt[][2] = { {-16.5f, -6}, {-16.5f, -12.5f}, {-16.5f, -17}, {-16.5f, -24}, {-16.5f, -12.5f} }; for (const auto& p : Pt) R.Add(LocalVersMonde(FVector(p[0], p[1], 0))); } // essai court de la breche
+	else if (NomL == TEXT("sommet") && !ColMAR.IsZero())
+	{
+		// ajouts du livre : de l'abri tiede sous la cloche au col, on s'assoit sur le banc, on passe sur l'autre versant
+		const FVector2D AxS = (Sommet - Coeur).GetSafeNormal(), UrS(-AxS.Y, AxS.X); auto SolP = [&](const FVector2D& P) { return FVector(P, Hauteur(P.X, P.Y)); };
+		R.Add(SolP(AbriMAR - AxS * 14.f)); R.Add(SolP(AbriMAR - AxS * 1.5f)); R.Add(SolP(AbriMAR - AxS * 14.f)); R.Add(SolP(Sommet - AxS * 58.f + UrS * 32.f)); R.Add(SolP(ColMAR - AxS * 12.f - UrS * 6.f)); // on contourne la cloche par le versant R.Add(SolP(ColMAR - AxS * 4.f)); R.Add(SolP(ColMAR));
+		R.Add(SolP(ColMAR + AxS * 10.f)); R.Add(SolP(ColMAR)); R.Add(SolP(ColMAR - AxS * 12.f));
 	}
 	else if (NomL == TEXT("grottes") && Grotte.Num() > 1 && Bouches.Num() > 1)
 	{

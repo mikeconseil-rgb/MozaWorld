@@ -1,6 +1,7 @@
 """Relief de Saint-David-de-Falardeau, la Ville-Écorce (CIT, Oubli / Mémoire) : une butte au plateau plat où se dresse
 l'enceinte (construite en C++ d'après Donnees/CIT/plan.json), trois collines qu'on gravit jusqu'à un point de vue, un ravin
-gelé en arc, le replat du village (isba, auberge, forge), la forêt de conifères tout autour, des chemins de neige et de glace.
+gelé en arc franchi par le pont du troll, le chemin creux des bûcherons et son marais mal gelé, la côte aux loups,
+le replat du village (cabane de rondins, auberge, forge), la forêt de conifères tout autour, des chemins de neige et de glace.
 Le volume est le même à tous les niveaux (l'enceinte, les arbres et le village restent posés) : le niveau change la lumière
 et les couleurs.
 Oubli (-7) : cendre, écorce brûlée, neige grise sans traces, chemins de boue gelée, lumière rouge et basse.
@@ -30,7 +31,12 @@ CHEMINS = [
     dict(type='glace', pts=RAVIN),
     dict(type='neige', pts=[pol(250, 165), (-300.0, 80.0), COLLINES[1]['p']]),
 ]
+PONT = dict(az=130.0, r0=224.0, r1=276.0)                  # pont du troll : une arche au-dessus du torrent gele (le ravin)
+CREUX = [(90.0, -300.0), (20.0, -345.0), (-50.0, -385.0)]  # chemin des bucherons : chemin creux entre de grands pins
+MARAIS = dict(p=(48.0, -392.0), r=24.0)                    # en contrebas du chemin creux : le marais mal gele
+LOUPS = dict(p=(286.0, -104.0), h=12.0, r=42.0)            # cote aux loups : la route de la colline du nord-est passe une bosse
 plan = dict(plateau=PLATEAU, porte=PORTE, enceinte=PLATEAU - 4.0, village=VILLAGE, collines=COLLINES, chemins=CHEMINS)
+plan.update(pont=PONT, creux=CREUX, marais=MARAIS, loups=LOUPS)
 
 def dist_ligne(pts):
     dm = np.full(X.shape, 1e9)
@@ -47,6 +53,15 @@ for c in COLLINES:
     H = np.maximum(H, c['h'] * (.5 + .5 * np.cos(np.pi * np.clip(np.maximum(dc - 8, 0) / c['r'], 0, 1))))  # sommet plat de 8 m : le point de vue
 dR = dist_ligne(RAVIN)
 H = H - 9 * np.exp(-(dR / 15) ** 2) * lisse(150, 200, R)                          # ravin gele
+dl = np.hypot(X - LOUPS['p'][0], Z - LOUPS['p'][1])
+H = H + LOUPS['h'] * np.exp(-(dl / LOUPS['r']) ** 2)                               # cote aux loups
+dcr = dist_ligne(CREUX)
+H = H - 2.8 * (1 - lisse(3, 8, dcr))                                               # chemin creux
+dm = np.hypot(X - MARAIS['p'][0], Z - MARAIS['p'][1])
+Hm = float(np.median(H[dm < MARAIS['r']])) - 2.5
+H = melange(H, Hm, 1 - lisse(MARAIS['r'] - 4, MARAIS['r'] + 10, dm))               # cuvette du marais, en contrebas
+pa, pb = pol(PONT['r0'] - 20, PONT['az']), pol(PONT['r1'] + 20, PONT['az'])
+dpont = dist_ligne([pa, pb])
 dv = np.hypot(X - VILLAGE[0], Z - VILLAGE[1])
 H = melange(H, H_VILLAGE, 1 - lisse(55, 85, dv))                                  # replat du village
 H = np.where(R < PLATEAU, H_BUTTE, H)                                             # plateau parfaitement plat pour l'enceinte
@@ -56,6 +71,8 @@ dch = {t: np.minimum.reduce([dist_ligne(c['pts']) for c in CHEMINS if c['type'] 
 foret = lisse(.40, .52, fractal(X, Z, 140, 4, 21)) * lisse(205, 240, R) * lisse(15, 40, D)
 foret *= lisse(5, 11, np.minimum(dch['neige'], dch['glace'])) * lisse(75, 100, dv) * lisse(9, 14, dR)
 for c in COLLINES: foret *= lisse(22, 40, np.hypot(X - c['p'][0], Z - c['p'][1]))
+foret = np.maximum(foret, lisse(5, 8, dcr) * (1 - lisse(14, 20, dcr)) * lisse(15, 40, D))   # grands pins le long du chemin creux
+foret *= lisse(MARAIS['r'], MARAIS['r'] + 8, dm) * lisse(8, 14, dpont) * lisse(4, 7, dcr)
 plan['n'] = int(z['n'])
 os.makedirs(os.path.join(DONNEES, ID), exist_ok=True)
 Image.fromarray(np.round(foret * 255).astype(np.uint8)).save(os.path.join(DONNEES, ID, 'foret.png'), optimize=True)
@@ -75,5 +92,9 @@ for lv in NIVEAUX:
     C = peindre(C, coul(.62, .70, .76) * mid + coul(.62, .80, .96) * pos + coul(.38, .37, .37) * neg, 1 - lisse(3.5, 7, dch['glace']))   # glace du ravin
     C = peindre(C, coul(.45, .42, .40), (1 - lisse(55, 70, dv)) * .5)                              # place du village pietinee
     C = peindre(C, coul(.16, .15, .15), neg * .5 * lisse(.62, .78, fractal(X, Z, 55, 3, 17)))     # plaques brulees
+    mar = 1 - lisse(MARAIS['r'] - 6, MARAIS['r'] + 4, dm); fl = lisse(.48, .6, fractal(X, Z, 18, 3, 31))
+    C = peindre(C, coul(.24, .23, .18) * (1 - neg) + coul(.17, .16, .15) * neg, mar * .9)                                   # tourbe et joncs
+    C = peindre(C, coul(.05, .07, .08) * mid + coul(.55, .70, .82) * pos * .6 + coul(.05, .07, .08) * pos * .4 + coul(.13, .12, .11) * neg, mar * fl)  # eau noire mal gelee
+    C = peindre(C, coul(.55, .50, .44) * mid + coul(.75, .80, .88) * pos + coul(.30, .28, .27) * neg, (1 - lisse(1.5, 3.5, dcr)) * .6)  # fond du chemin creux
     apercus.append(finir(ID, d, z, lv, H, C, D, pas))
 apercu(ID, apercus, sys.argv[1] if len(sys.argv) > 1 else None)

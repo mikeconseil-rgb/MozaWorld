@@ -141,14 +141,20 @@ void AMzModeDeJeu::Tick(float Dt)
 	float Az = Courante.Azimut, El = Courante.Elevation;
 	// Givrecloche : soleil de trois quarts sur la facade (azimut 175) et sur la cloche, bas et rasant quand la zone monte vers +7
 	if (Z->Id == TEXT("MAR") && Z->Niveau > -1.5f) { Az = 315.f; El = FMath::Lerp(El, 22.f, FMath::Clamp(Z->Niveau / 7.f, 0.f, 1.f)); } // en dessous, la brume garde son soleil d'origine
+	// Saint-David : -7 Oubli, lumiere rouge des cendres ; +7 Memoire, nuit bleue de givre sous les aurores
+	const bool bCIT = Z->Id == TEXT("CIT"); const float kP = bCIT ? FMath::Clamp(Z->Niveau / 7.f, 0.f, 1.f) : 0.f, kM = bCIT ? FMath::Clamp(-Z->Niveau / 7.f, 0.f, 1.f) : 0.f;
+	if (bCIT) El = FMath::Lerp(FMath::Lerp(El, 8.f, kP), 6.f, kM);
 	Soleil->SetActorRotation(FRotator(-FMath::Clamp(El, 4.f, 85.f), Az, 0));
 	const float Max = FMath::Max3(Courante.Soleil.R, Courante.Soleil.G, Courante.Soleil.B);
-	Soleil->GetLightComponent()->SetLightColor(Max > 0 ? Courante.Soleil * (1.f / Max) : FLinearColor::White);
-	Soleil->GetLightComponent()->SetIntensity(FMath::Clamp(Courante.SoleilI * FMath::Max(Max, 0.2f) * 5.f, 0.3f, 14.f));
+	FLinearColor CoulS = Max > 0 ? Courante.Soleil * (1.f / Max) : FLinearColor::White;
+	CoulS = FMath::Lerp(FMath::Lerp(CoulS, FLinearColor(0.42f, 0.6f, 1.f), kP), FLinearColor(1.f, 0.3f, 0.14f), kM);
+	Soleil->GetLightComponent()->SetLightColor(CoulS);
+	Soleil->GetLightComponent()->SetIntensity(FMath::Clamp(Courante.SoleilI * FMath::Max(Max, 0.2f) * 5.f, 0.3f, 14.f) * FMath::Lerp(1.f, 0.4f, kP));
 	Brume->GetComponent()->SetFogDensity(FMath::Clamp(Courante.Brume * 1.2f, 0.0005f, 0.05f));
 	FLinearColor Teinte = Courante.Horizon * 0.6f;
 	// Givrecloche : brume froide et laiteuse aux niveaux bas (plus de voile sepia), ciel dur et bleu vers +7
 	if (Z->Id == TEXT("MAR")) Teinte = FMath::Lerp(FLinearColor(0.5f, 0.58f, 0.68f), FLinearColor(0.32f, 0.42f, 0.6f), FMath::Clamp((Z->Niveau + 7.f) / 14.f, 0.f, 1.f));
+	if (bCIT) Teinte = FMath::Lerp(FMath::Lerp(Teinte, FLinearColor(0.1f, 0.2f, 0.45f), kP), FLinearColor(0.42f, 0.12f, 0.05f), kM);
 	Brume->GetComponent()->SetFogInscatteringColor(Teinte);
 	if (GEngine && !FParse::Param(FCommandLine::Get(), TEXT("MzSansTexte")))
 	{

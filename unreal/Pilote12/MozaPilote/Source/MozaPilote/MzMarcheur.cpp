@@ -1,4 +1,6 @@
 #include "MzMarcheur.h"
+#include "MzCathedrale.h"
+#include "ProceduralMeshComponent.h"
 #include "MzModeDeJeu.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -47,7 +49,7 @@ void AMzMarcheur::Marcher(float Dt, float Av, float Co, float Vitesse, AMzModeDe
 	{
 		FHitResult H; const FVector A(P.X, P.Y, Pied + Dz);
 		if (!W->SweepSingleByChannel(H, A, A + Dep, FQuat::Identity, ECC_Visibility, Caps, Q)) { P += FVector2D(Dep.X, Dep.Y); break; }
-		FVector N2(H.Normal.X, H.Normal.Y, 0); DernierChoc = H.ImpactPoint; DernierN = H.ImpactNormal; DernierComp = H.GetComponent() ? H.GetComponent()->GetName() : FString();
+		FVector N2(H.Normal.X, H.Normal.Y, 0); DernierChoc = H.ImpactPoint; DernierN = H.ImpactNormal; DernierComp = H.GetComponent() ? FString::Printf(TEXT("%s.%s face %d"), H.GetActor() ? *H.GetActor()->GetName() : TEXT("?"), *H.GetComponent()->GetName(), H.FaceIndex) : FString();
 		if (H.ImpactNormal.Z > 0.55f || H.Normal.Z > 0.55f) { P += FVector2D(Dep.X, Dep.Y); break; } // rampe, eboulis, congere : c'est un sol, pas un mur
 		if (H.bStartPenetrating) { if (N2.Normalize()) P += FVector2D(N2.X, N2.Y) * (H.PenetrationDepth + 1.f); else P += FVector2D(Dep.X, Dep.Y); break; }
 		if (!N2.Normalize()) { P += FVector2D(Dep.X, Dep.Y); break; }
@@ -56,22 +58,27 @@ void AMzMarcheur::Marcher(float Dt, float Av, float Co, float Vitesse, AMzModeDe
 	}
 	// sol sous les pieds
 	float Sol = -1e9f; FHitResult Hs;
-	if (W->LineTraceSingleByChannel(Hs, FVector(P.X, P.Y, Pied + MARCHE + 5.f), FVector(P.X, P.Y, Pied - 200000.f), ECC_Visibility, Q)) Sol = Hs.Location.Z;
+	// une petite boule plutot qu'un rayon : on tient sur le bord d'un mur ou d'une marche comme un vrai pied
+	if (W->SweepSingleByChannel(Hs, FVector(P.X, P.Y, Pied + MARCHE + 5.f + 20.f), FVector(P.X, P.Y, Pied - 200000.f), FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(20.f), Q) && !Hs.bStartPenetrating) Sol = Hs.Location.Z - 20.f;
+	else if (W->LineTraceSingleByChannel(Hs, FVector(P.X, P.Y, Pied + MARCHE + 5.f), FVector(P.X, P.Y, Pied - 200000.f), ECC_Visibility, Q)) Sol = Hs.Location.Z;
 	bool bForce = false;
 	if (!Mode->SolIgnore(P.X / 100.f, P.Y / 100.f, Pied / 100.f))
 	{
 		const float T = Mode->Hauteur(P.X / 100.f, P.Y / 100.f) * 100.f;
 		// sous terre (grotte, crypte) le relief est au-dessus : on l'ignore. Aussi des qu'une voute (collision) nous couvre et que le relief passe au-dessus d'elle.
 		FHitResult Hp; const bool bVoute = W->LineTraceSingleByChannel(Hp, FVector(P.X, P.Y, Pied + 100.f), FVector(P.X, P.Y, Pied + 6000.f), ECC_Visibility, Q) && T > Hp.Location.Z - 50.f;
-		if (!bVoute && !Mode->SousTerre(P.X / 100.f, P.Y / 100.f, Pied / 100.f))
+		if (T < Pied + 160.f && !bVoute && !Mode->SousTerre(P.X / 100.f, P.Y / 100.f, Pied / 100.f))
 		{
 			if (T > Pied + MARCHE + 5.f) bForce = true; // pente du relief : on la gravit comme avant
 			Sol = FMath::Max(Sol, T);
 		}
 	}
+	// filet : rien sous les pieds sur 30 m alors que le relief est au-dessus (on est passe sous une bouche ou un bord) : on remonte sur le relief
+	if (Sol < Pied - 3000.f) { const float T = Mode->Hauteur(P.X / 100.f, P.Y / 100.f) * 100.f; if (T > Pied - 3000.f) { Sol = T; bForce = T > Pied + MARCHE + 5.f; } }
 	if (Sol >= Pied - 2.f) { Pied = bForce ? FMath::Max(FMath::FInterpTo(Pied, Sol, Dt, 10.f), Sol - 40.f) : FMath::Max(FMath::FInterpTo(Pied, Sol, Dt, 22.f), Sol - 15.f); VitZ = 0; bAuSol = true; }
 	else if (bAuSol && Pied - Sol < MARCHE) { Pied = Sol; VitZ = 0; }   // on descend la marche sans rebond
-	else { VitZ -= 980.f * Dt; Pied += VitZ * Dt; bAuSol = false; if (Pied <= Sol) { Pied = Sol; VitZ = 0; bAuSol = true; } }
+	else { if (bAuSol && Etape > 0 && Pied - Sol > 250.f) Noter(FString::Printf(TEXT("  chute a (%.1f %.1f) depuis %.2f m vers %.2f m (sol sous les pieds : %s)"), P.X / 100.f, P.Y / 100.f, Pied / 100.f, Sol / 100.f, Hs.GetComponent() ? *Hs.GetComponent()->GetName() : TEXT("-")));
+	       VitZ -= 980.f * Dt; Pied += VitZ * Dt; bAuSol = false; if (Pied <= Sol) { Pied = Sol; VitZ = 0; bAuSol = true; } }
 	if (Pied - (Cam.Z - OEIL) > 150.f && Etape > 0) Noter(FString::Printf(TEXT("  saut de %.1f m : relief %.1f, sol touche %.1f (%s), force %d"), (Pied - (Cam.Z - OEIL)) / 100.f, Mode->Hauteur(P.X / 100.f, P.Y / 100.f), Sol / 100.f, Hs.GetComponent() ? *Hs.GetComponent()->GetName() : TEXT("-"), bForce ? 1 : 0));
 	SetActorLocationAndRotation(FVector(P.X, P.Y, Pied + OEIL), FRotator(Tangage, Lacet, 0));
 }
@@ -151,18 +158,28 @@ void AMzMarcheur::Tick(float Dt)
 		// parcours d'essai : on marche droit vers l'etape, avec les memes regles que le joueur
 		if (Temps < 3.f) { Marcher(Dt, 0, 0, 0, Mode); return; } // le monde finit de se poser
 		const FVector Ici = GetActorLocation() / 100.f; const FVector& But = Trajet[Etape];
-		const FVector2D D(But.X - Ici.X, But.Y - Ici.Y); TempsEtape += Dt;
+		const FVector2D D(But.X - Ici.X, But.Y - Ici.Y); TempsEtape += FMath::Min(Dt, 0.1f); // une saccade d'image ne compte pas comme un arret
 		if (D.Size() < 1.3f)
 		{
 			Noter(FString::Printf(TEXT("etape %d atteinte en %.1f s : pieds a %.2f m (attendu %.2f)"), Etape, TempsEtape, Ici.Z - OEIL / 100.f, But.Z));
 			Etape++; TempsEtape = 0; DistMin = 1e9f; TempsProgres = 0; Detour = 0;
+			if (Etape < Trajet.Num()) { Marcher(Dt, 0, 0, 0, Mode); return; } // sinon la distance a l'ancienne etape servirait de reference de progres : faux detours
 		}
 		else if (TempsEtape > 90.f)
 		{
 			FVector2D Lo = FVector2D::ZeroVector; for (AMzZone* Zo : Mode->Zones) if (Zo->Id == TEXT("MAR")) { Lo = Zo->MondeVersLocal(FVector2D(Ici.X, Ici.Y)); const FVector2D Lc = Zo->MondeVersLocal(FVector2D(DernierChoc.X / 100.f, DernierChoc.Y / 100.f)); Noter(FString::Printf(TEXT("  dernier choc %s local (%.2f, %.2f) z %.2f m, normale (%.2f %.2f %.2f)"), *DernierComp, Lc.X, Lc.Y, DernierChoc.Z / 100.f, DernierN.X, DernierN.Y, DernierN.Z)); }
 			Noter(FString::Printf(TEXT("ECHEC etape %d : bloque a %.1f m du but, pieds a %.2f m (attendu %.2f), local ruine (%.1f, %.1f)"), Etape, D.Size(), Ici.Z - OEIL / 100.f, But.Z, Lo.X, Lo.Y));
+			for (AMzZone* Zo : Mode->Zones) if (Zo->Grotte.Num()) { int32 b = 0; for (int32 g = 1; g < Zo->Grotte.Num(); g++) if (FVector2D::Distance(Zo->Grotte[g].P, FVector2D(Ici)) < FVector2D::Distance(Zo->Grotte[b].P, FVector2D(Ici))) b = g; const FMzNoeudGrotte& n = Zo->Grotte[b]; if (FVector2D::Distance(n.P, FVector2D(Ici)) < 30.f) Noter(FString::Printf(TEXT("  grotte : noeud %d/%d a %.1f m, sol %.2f, haut %.2f, demi %.2f, glace %d"), b, Zo->Grotte.Num(), FVector2D::Distance(n.P, FVector2D(Ici)), n.Sol, n.Haut, n.Demi, n.Glace)); }
+			Noter(FString::Printf(TEXT("  relief ici %.2f m, ignore %d, sous terre %d"), Mode->Hauteur(Ici.X, Ici.Y), Mode->SolIgnore(Ici.X, Ici.Y, Ici.Z - OEIL / 100.f) ? 1 : 0, Mode->SousTerre(Ici.X, Ici.Y, Ici.Z - OEIL / 100.f) ? 1 : 0));
+			{ FHitResult Hd; FCollisionQueryParams Qd(SCENE_QUERY_STAT(MzDiag), true, this); Qd.bReturnFaceIndex = true; const FVector Pc = GetActorLocation() - FVector(0, 0, OEIL - 60.f);
+			  if (GetWorld()->LineTraceSingleByChannel(Hd, Pc, Pc - FVector(0, 0, 500.f), ECC_Visibility, Qd)) Noter(FString::Printf(TEXT("  sous les pieds : %s a %.2f m, normale (%.2f %.2f %.2f), face %d"), Hd.GetComponent() ? *Hd.GetComponent()->GetName() : TEXT("?"), Hd.ImpactPoint.Z / 100.f, Hd.ImpactNormal.X, Hd.ImpactNormal.Y, Hd.ImpactNormal.Z, Hd.FaceIndex));
+			  const FVector Dv = (FVector(But.X, But.Y, 0) * 100.f - FVector(Pc.X, Pc.Y, 0)).GetSafeNormal();
+			  if (UProceduralMeshComponent* Pm = Hd.GetComponent() ? Cast<UProceduralMeshComponent>(Hd.GetComponent()) : nullptr) { const FVector Lp = Pm->GetComponentTransform().InverseTransformPosition(Pc) / 100.f; int32 nT = 0; Noter(FString::Printf(TEXT("  dans %s local (%.2f %.2f %.2f), %d sections"), *Pm->GetName(), Lp.X, Lp.Y, Lp.Z, Pm->GetNumSections()));
+			    for (int32 si = 0; si < Pm->GetNumSections(); si++) if (const FProcMeshSection* Se = Pm->GetProcMeshSection(si)) for (int32 t = 0; t + 2 < Se->ProcIndexBuffer.Num() && nT < 40; t += 3) { FBox Bx(ForceInit); FVector Vt[3]; for (int32 v = 0; v < 3; v++) { Vt[v] = Se->ProcVertexBuffer[Se->ProcIndexBuffer[t + v]].Position / 100.f; Bx += Vt[v]; }
+			      if (Bx.Max.X > Lp.X - 0.7f && Bx.Min.X < Lp.X + 0.7f && Bx.Max.Y > Lp.Y - 0.7f && Bx.Min.Y < Lp.Y + 0.7f && Bx.Max.Z > Lp.Z - 0.3f && Bx.Min.Z < Lp.Z + 1.5f) { nT++; Noter(FString::Printf(TEXT("    tri %d : (%.2f %.2f %.2f) (%.2f %.2f %.2f) (%.2f %.2f %.2f)"), t / 3, Vt[0].X, Vt[0].Y, Vt[0].Z, Vt[1].X, Vt[1].Y, Vt[1].Z, Vt[2].X, Vt[2].Y, Vt[2].Z)); } } }
+			  for (float z : { 10.f, 60.f, 120.f }) if (GetWorld()->LineTraceSingleByChannel(Hd, Pc + FVector(0, 0, z - 60.f), Pc + FVector(0, 0, z - 60.f) + Dv * 200.f, ECC_Visibility, Qd)) { if (UProceduralMeshComponent* Pm = Cast<UProceduralMeshComponent>(Hd.GetComponent())) { int32 Ns = Pm->GetNumSections(), Fi = Hd.FaceIndex; for (int32 si = 0; si < Ns && Fi >= 0; si++) { const FProcMeshSection* Se = Pm->GetProcMeshSection(si); const int32 nt = Se ? Se->ProcIndexBuffer.Num() / 3 : 0; if (Fi < nt) { FString Tx; for (int32 v = 0; v < 3; v++) { const FVector P = Se->ProcVertexBuffer[Se->ProcIndexBuffer[Fi * 3 + v]].Position / 100.f; Tx += FString::Printf(TEXT(" (%.2f %.2f %.2f)"), P.X, P.Y, P.Z); } Noter(FString::Printf(TEXT("  triangle touche : section %d/%d, n %d :%s"), si, Ns, Fi, *Tx)); break; } Fi -= nt; } } Noter(FString::Printf(TEXT("  devant a +%.0f cm : %s a %.2f m, point (%.1f %.1f %.2f), normale (%.2f %.2f %.2f), face %d"), z, Hd.GetComponent() ? *Hd.GetComponent()->GetName() : TEXT("?"), Hd.Distance / 100.f, Hd.ImpactPoint.X / 100.f, Hd.ImpactPoint.Y / 100.f, Hd.ImpactPoint.Z / 100.f, Hd.ImpactNormal.X, Hd.ImpactNormal.Y, Hd.ImpactNormal.Z, Hd.FaceIndex)); } }
 			Echecs++; Etape++; TempsEtape = 0; DistMin = 1e9f; TempsProgres = 0; Detour = 0;
-			if (Etape < Trajet.Num()) { const FVector& N = Trajet[Etape - 1]; SetActorLocation(FVector(N.X, N.Y, N.Z + 1.f) * 100.f + FVector(0, 0, OEIL)); VitZ = 0; } // on repart de l'etape manquee
+			if (Etape < Trajet.Num()) { const FVector& N = Trajet[Etape - 1]; SetActorLocation(FVector(N.X, N.Y, N.Z + 1.f) * 100.f + FVector(0, 0, OEIL)); VitZ = 0; return; } // on repart de l'etape manquee (et pas de reference de progres prise sur l'ancienne etape)
 		}
 		if (Etape >= Trajet.Num())
 		{
@@ -170,10 +187,11 @@ void AMzMarcheur::Tick(float Dt)
 			UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false); return;
 		}
 		// comme un joueur : s'il n'avance plus, il contourne l'obstacle (un pas de cote, a gauche puis a droite)
-		if (TempsEtape - TempsProgres > 1.2f && Detour <= 0.f) { Detour = 1.3f; CoteDetour = -CoteDetour; }
 		if (D.Size() < DistMin - 0.25f) { DistMin = D.Size(); TempsProgres = TempsEtape; }
+		if (TempsEtape - TempsProgres > 1.2f && Detour <= 0.f) { Detour = 1.3f; CoteDetour = -CoteDetour; Noter(FString::Printf(TEXT("  detour a (%.1f %.1f %.2f), dernier choc %s en (%.1f %.1f %.2f) normale (%.2f %.2f %.2f)"), Ici.X, Ici.Y, Ici.Z - OEIL / 100.f, *DernierComp, DernierChoc.X / 100.f, DernierChoc.Y / 100.f, DernierChoc.Z / 100.f, DernierN.X, DernierN.Y, DernierN.Z)); }
 		Lacet = FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X)); Tangage = 0; Av = 1.f;
 		if (Detour > 0.f) { Detour -= Dt; Lacet += CoteDetour * 75.f; if (Detour <= 0.f) TempsProgres = TempsEtape; }
+		{ int32 Suivi = -1; if (FParse::Value(FCommandLine::Get(), TEXT("MzSuivi="), Suivi) && Etape == Suivi) Noter(FString::Printf(TEXT("    pos (%.2f %.2f %.2f) but (%.2f %.2f) lacet %.0f dt %.3f"), Ici.X, Ici.Y, Ici.Z - OEIL / 100.f, But.X, But.Y, Lacet, Dt)); } // debogage : la trace d'une etape
 		Marcher(Dt, Av, 0, 5.f * VitesseEssai, Mode);
 		return;
 	}

@@ -64,12 +64,20 @@ L'utilisateur : « je vais vouloir travailler la création des zones sous Unreal
   - en haut, une salle voûtée avec ses piles, ses tombeaux, ses niches et ses braseros ;
   - en bas, un ossuaire étroit qui finit dans une salle au sarcophage, éclairée par un puits de jour.
 - Deux grottes s'ouvrent dans le pic. On entre au sud par une galerie de glace avec stalactites et cristaux. On passe ensuite par la salle sous la cloche, où l'on voit le bronze et les éboulis. On ressort au nord.
-- La ruine est visitable aux niveaux +4 et +7. Plus bas, la glace remplit la nef, comme avant.
+- La ruine est visitable à tous les niveaux. À -7, -4 et 0 la glace (ou la cendre) monte contre les murs, mais la nef, la brèche et les accès aux cryptes restent dégagés.
+- La nef repose sur des piles fasciculées (noyau, colonnettes, chapiteaux) aux arcs plus fins ; l'ossuaire est fait d'os en vrac et de crânes posés de travers.
+- Ajouts du livre :
+  - dans la nef, le pilier à la gargouille (elle descend le long d'une pile nord) et la dalle centrale marquée, à un bord soulevé ; sur le parvis, la pierre blanche penchée qui la montre ;
+  - dans la crypte, le gardien d'os (squelette géant assis sur un trône de pierre) et, à ses pieds, un coffret de fer au sceau impérial ;
+  - sous la lèvre de la cloche, l'abri tiède : muret de pierres sèches, braises, lumière chaude et souffle de vapeur (`M_MzVapeur`) ;
+  - derrière la cloche, le col : un passage entre deux épaules de roc, avec un banc de pierre et la vue sur les deux versants.
 - Collisions : un maillage invisible doublé (`KC` pour la ruine, un autre pour les grottes). Le marcheur (`MzMarcheur.cpp`) glisse le long des murs, monte les marches de 45 cm et tombe.
+- Piège d'Unreal 5.9 : la collision d'un maillage procédural est mise en cache (DDC) sous une clé qui ne dépend pas des triangles. Après une modification de la géométrie, le jeu rechargeait donc l'ancienne collision (murs fantômes, passages bouchés). `MzCollisionFraiche()` (dans `MzCathedrale.cpp`) donne à chaque collision une clé tirée de sa géométrie ; elle est appelée après chaque `CreateMeshSection` de collision.
 - Sous terre, la lumière du ciel fuit à travers les maillages procéduraux. Le marcheur coupe donc l'éclairage indirect et borne l'exposition.
 - Essais :
-  - `-MzZone=MAR -MzNiveau=7 -MzTrajet=cathedrale|grottes` fait un parcours à pied et écrit son journal dans `Saved/MzTrajet.txt` ;
-  - `-MzLieu=nef|galerie|breche|crypte_entree|crypte|ossuaire|salle|grotte_glace_entree|grotte_glace|grotte_cloche_entree|grotte_cloche` donne des vues fixes.
+  - `-MzZone=MAR -MzNiveau=7 -MzTrajet=cathedrale|grottes|sommet` fait un parcours à pied et écrit son journal dans `Saved/MzTrajet.txt` ;
+  - débogage : `-MzSuivi=<étape>` (position image par image), `-MzVoirKC` (montre la collision), `-MzSonde=x0_y0_x1_y1_pas` (carte des hauteurs de collision), `-MzDump=x_y_r[_z]` (triangles proches) ;
+  - `-MzLieu=nef|galerie|breche|crypte_entree|crypte|ossuaire|salle|grotte_glace_entree|grotte_glace|grotte_cloche_entree|grotte_cloche|gargouille|dalle|pierre_blanche|gardien|abri|col` donne des vues fixes.
 
 ## Saint-David-de-Falardeau (CIT) : enceinte, forêt, collines, village (14 déc.)
 
@@ -81,20 +89,25 @@ L'utilisateur : « je vais vouloir travailler la création des zones sous Unreal
   - des chemins de neige et un chemin de glace.
 - Le même script écrit `Donnees/CIT/plan.json` (rayon de l'enceinte, porte, village, collines, chemins) et `Donnees/CIT/foret.png` (le masque de forêt).
 - `MzCitadelle.cpp` construit à partir de ce plan :
-  - une enceinte de pierre en décagone de 84 m de rayon. Son chemin de ronde de 4 m, crénelé côté extérieur, fait tout le tour et traverse les dix tours.
+  - une enceinte de pierre en décagone de 84 m de rayon, parée de pierres de tailles inégales. Son chemin de ronde de 4 m, protégé par des machicoulis à merlons irréguliers, fait tout le tour et traverse les dix tours.
   - deux pans écroulés, franchis par des passerelles de bois à garde-corps.
   - trois tours où l'on monte jusqu'au sommet par un escalier droit depuis la cour (tours 2, 5 et 8, à partir de la porte), et deux escaliers qui montent au chemin de ronde.
   - une porte fortifiée dont les battants sont ouverts.
   - des hourds de bois.
-  - un village de trois bâtiments autour d'un puits : une isba, une auberge à étage avec balcon et une forge ouverte avec foyer.
+  - un village de trois bâtiments autour d'un puits : une cabane de rondins, une auberge à étage avec balcon et une forge ouverte avec foyer. Les murs sont de vrais rondins ronds croisés aux angles, les toits en bardeaux inégaux portent de la neige et du givre.
   - environ 13 000 conifères enneigés avec du sous-bois, et des troncs en collision.
   - des cairns aux sommets des collines.
+  - ajouts du livre :
+    - le pont du troll : une arche de pierre en dos d'âne sur le torrent gelé, avec un troll de roc (4 m debout) assis sur le parapet, les jambes dans le vide ;
+    - le chemin creux des bûcherons, encaissé entre de grands pins (20 à 30 m), où flotte lentement un feu follet bleu ;
+    - plus bas, un marais mal gelé : tourbe, eaux noires, joncs et souches noyées ;
+    - la côte aux loups : une bosse de la route du nord-est, gardée par six loups de pierre noire (silhouettes immobiles).
 - Terrains libres pour les bâtiments à venir : quatre emplacements de 18 × 18 m, bornés de pierres, dans la cour, du côté opposé à la porte (à 42 m du centre).
 - Ambiance :
   - à -7, cendre (paramètre `Cendre` de `M_MzCouleur`), feux rouges au sommet des tours, à la porte et aux maisons ;
-  - à +7, givre sur le bois et les arbres (`Givre`) et lanternes bleues ;
+  - à +7, givre sur le bois et les arbres (`Givre`), lanternes bleues, nuit bleue et aurores (`M_MzAurore`) ;
   - à 0, l'ambre de la fiche.
-- `Scripts/mz_materiau_CIT.py` crée `M_MzCouleur`.
+- `Scripts/mz_materiau_CIT.py` crée `M_MzCouleur`, `M_MzAurore` et `M_MzVapeur`.
 - Essais :
-  - `-MzZone=CIT -MzTrajet=citadelle|collines` pour les parcours à pied ;
-  - `-MzLieu=haut|porte|cour|ronde|tour|village|foret|ravin|colline` pour les vues fixes.
+  - `-MzZone=CIT -MzTrajet=citadelle|collines|livre|pont` pour les parcours à pied ;
+  - `-MzLieu=haut|porte|cour|ronde|tour|village|foret|ravin|colline|pont|creux|marais|loups` pour les vues fixes.
