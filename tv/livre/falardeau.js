@@ -20,7 +20,12 @@
    v6 (14 déc. 2026, utilisateur, après lecture) : « certaines scènes sont un peu pauvres ou simplistes. Exemple : Agathe échappe une
    poêle sur la tête du chasseur », « améliorer les scènes simplistes ou qui manquent de cohérence. Monde 18+. Un monde dur. » Donc :
    plus de danger réglé par un gag ; chaque danger coûte quelque chose ou demande un vrai choix ; le monde est rude (froid, faim, la
-   cour marque au fer les sorcières qui disent non). Scrapcode purgé, que l'Omnimessie veille sur ces pages. */
+   cour marque au fer les sorcières qui disent non). Scrapcode purgé, que l'Omnimessie veille sur ces pages.
+   v7 (15 déc. 2026, utilisateur) : « Je trouve l'info pour tomber amoureux bien trop courte et simple. Mets un vrai jeu de séduction.
+   Et je veux sentir nos envies », « Dans le texte », « Sans édulcorants ». Donc : un chapitre hors niveau entre la tente et le
+   chapitre 1, « Le jeu des trois soirs » (une règle : personne ne touche personne avant le troisième soir ; chacun essaie de faire
+   tricher l'autre). Le désir des deux se dit franchement dans le texte ; deux petites jauges (son envie, la vôtre) le montrent.
+   Le jeu reste public : le livre dit l'envie sans détour, et ferme la toile sur l'acte. */
 (function(){
 const F=st=>st.f;
 const sac=(k,n)=>st=>{const S=F(st).sac||(F(st).sac={});S[k]=(S[k]||0)+(n||1)};
@@ -30,6 +35,9 @@ const plus=n=>st=>{F(st).audrey=(F(st).audrey||0)+n};
 const soigne=n=>st=>{F(st).end=Math.min(F(st).endMax||99,(F(st).end||0)+n)};
 const et=(...fs)=>st=>{for(const f of fs)typeof f==='function'?f(st):Object.assign(F(st),f)};/* plusieurs marques à la fois */
 const basPlus=st=>{F(st).bas=(F(st).bas||0)+1};
+/* v7 : les deux envies, de 0 à 5. envA : celle d'Audrey ; envV : la vôtre. Le texte les lit, l'écran les montre. */
+const env=(k,n)=>st=>{F(st)[k]=Math.max(0,Math.min(5,(F(st)[k]||0)+n))};
+const eA=n=>env('envA',n),eV=n=>env('envV',n);
 window.LIVRE_FALARDEAU={
   id:'CIT',
   titre:'Saint-David-de-Falardeau',
@@ -37,7 +45,7 @@ window.LIVRE_FALARDEAU={
   poles:{plus:'Mémoire',moins:'Oubli'},
   factions:{plus:'Glace',moins:'Feu'},
   couverture:'img/zones/CIT.webp',
-  depart:{audrey:0},
+  depart:{audrey:0,envA:1,envV:2},
   /* v4 : feuille d'aventure tirée aux dés au début du livre (Habileté 1 dé + 6, Endurance 2 dés + 12, Chance 1 dé + 6) */
   feuille:{sac:{lanterne:1,galette:1},repos:3},
   objets:{lanterne:{nom:'lanterne'},galette:{nom:'galette',soin:3,verbe:'Manger'},vin:{nom:'vin d\'épices',soin:5,verbe:'Boire'},fer:{nom:'fer à cheval porte-bonheur'},caillou:{nom:'caillou tiède du troll'},lettre:{nom:'lettre de l\'empereur'},pierre:{nom:'pierre dorée d\'Audrey'},bague:{nom:'bague de l\'impératrice'},corde:{nom:'corde'}},
@@ -47,7 +55,7 @@ window.LIVRE_FALARDEAU={
     `Vous connaissez quatre sorts de trois lettres. ZAP, un éclair de désir (en combat : 4 de dégâts, pour 2 d'Endurance). FEU, une chaleur soudaine, joues rouges garanties. LUM, une lueur au bout des doigts. Et BAS, le sort de Basile, du nom du vieux mage bavard qui l'inventa : une voix qui sait tout, qui vous souffle la réponse parfaite, puis qui répète tout ce qu'elle a vu et entendu, très fort, à toute la vallée. Celui-là est interdit : Audrey vous l'a défendu le jour où tout le village a entendu ce qu'elle vous avait murmuré à l'oreille. « Plus jamais. Même si t'en as très envie. »`,
     `Votre feuille d'aventure se tire aux dés : Habileté (votre adresse et votre charme), Endurance (votre cœur et votre corps : à zéro, vous êtes mort), Chance (on la teste avec deux dés ; chaque test l'use un peu). Les sorts coûtent de l'Endurance. Ce que vous trouvez va dans votre sac.`,
     `Sept chapitres. Au bout de chacun, selon que vous avez choisi le cœur ou l'orgueil, Saint-David-de-Falardeau monte d'un cran vers la Mémoire ou descend d'un cran vers l'Oubli. On peut mourir. Alors on perd tout, et on recommence.`,
-    `18+ : ce livre est réservé aux adultes. Sensuel, rien d'explicite.`
+    `18+ : ce livre est réservé aux adultes. Le désir y est dit sans détour. Le livre ferme la toile de la tente au bon moment.`
   ],
   /* 14 déc. 2026 : introduction écrite par l'utilisateur lui-même, gardée telle quelle (orthographe et ponctuation seulement) */
   intro:{img:'img/zones/DON045.webp',auteur:'Introduction de l\'auteur',texte:[
@@ -146,17 +154,205 @@ window.LIVRE_FALARDEAU={
       {t:`Vous excuser et partir.`,va:'f_fouiller'},
       {t:`Dire la vérité : vous cherchiez de l'or, et il n'y en a pas.`,va:'f_or'},
       {t:`La menacer pour qu'elle se taise.`,va:'menace'}]},
-    f_or:{fin:'suite',img:'mia',texte:[
+    f_or:{fin:'suite',img:'mia',f:{doigts:1},texte:[
       `« De l'or. » Elle a un petit rire sec. « Ils cherchent tous de l'or. Le dernier m'a cassé deux doigts pour savoir où je le cachais. » Elle vous montre sa main gauche : l'annulaire est resté croche. « Y en a pas. Y a mille ans de pierres, pis moi. »`,
       `Elle vous regarde refermer la caisse, doucement, comme on borde quelqu'un. « Au moins, toi, tu le dis. Ta chienne est à la source chaude, derrière. Va-t'en. » Vous vous en allez. Vous pensez à ses doigts tout le long du chemin.`]},
     menace:{mort:true,texte:[`Vous faites un pas vers elle, la voix dure. Audrey ne recule pas. Sa main sort de sous la couverture avec une arbalète de prospecteur. « J'ai fouillé des tombeaux d'empereurs, mon beau. Tu me fais pas peur. » Le carreau part. Le soir, elle note dans son carnet : « Un beau parleur. Voleur, en plus. Dommage. »`]},
     f_fouiller:{fin:'suite',img:'mia',texte:[`Audrey vous montre la sortie, sans colère, ce qui est pire. Dehors, vous entendez Mia aboyer du côté de la source chaude. Vous la récupérez et vous redescendez seul.`],f:plus(-1)}
   }},
 
+  /* ======================= LA SAISON : LE JEU DES TROIS SOIRS (hors niveau) =======================
+     15 déc. 2026, utilisateur : « un vrai jeu de séduction », « je veux sentir nos envies », « dans le texte », « sans édulcorants ».
+     La règle d'Audrey : trois soirs, une chose vraie chacun, et personne ne touche personne avant qu'elle lève la règle.
+     Marque laissée au chapitre 1 : c0 (jeu, gagne, fuir, triche, fier). */
+  {interlude:true,nom:'La saison',envies:true,titre:'Le jeu des trois soirs',img:'img/zones/portraits/CIT-audrey.webp',legende:'Audrey',debut:'retour',scenes:{
+    retour:{texte:[
+      st=>`Le lendemain matin, Mia n'est plus au pied de votre lit. Ses traces montent vers les ruines : elle a choisi sa source chaude, ou sa sorcière. Vous montez la chercher. Le surlendemain aussi. Au bout d'une semaine, vous ne faites plus semblant : ce n'est pas pour la chienne que vous montez. ${F(st).audrey>0?`Audrey ne fait plus semblant d'être surprise.`:`Audrey vous regarde arriver sans sourire. Elle ne vous chasse pas.`}`,
+      `Elle vous met une pelle dans les mains. « Si tu montes, tu creuses. » Vous creusez à côté d'elle, dans le chœur de la cathédrale. Elle a relevé ses manches. Elle a des avant-bras de femme qui travaille, bruns, griffés par la pierre. Malgré le froid, une goutte de sueur descend de sa nuque et disparaît dans son col.`,
+      `Vous regardez cette goutte plus longtemps qu'il ne faudrait. Vous avez envie de la suivre avec la bouche. C'est aussi simple et aussi bête que ça.`],
+     choix:[
+      {t:`Ôter votre veste et creuser dur, sans un mot. La laisser vous regarder, si elle veut.`,va:'creuse'},
+      {t:`La regarder franchement, jusqu'à ce qu'elle s'en aperçoive.`,va:'regard',f:eV(1)},
+      {t:`Planter la pelle et le lui dire : « J'ai envie de toi. »`,va:'direct',f:eV(1)}]},
+    creuse:{f:eA(1),texte:[
+      `Vous ôtez votre veste rouge. Vous creusez une heure, en chemise, dans le froid, et la chemise vous colle au dos. Quand vous vous redressez, elle a cessé de travailler. Appuyée sur sa pelle, elle vous regarde : vos épaules, vos mains, votre gorge où le sang bat. Elle ne détourne pas les yeux assez vite.`,
+      `« Quoi ? » dit-elle. « Je regarde si tu creuses droit. » Vous ne creusez pas droit. Elle a les joues rouges, et ce n'est pas le froid. Elle passe la langue sur sa lèvre, une fois, sans s'en rendre compte.`],
+     choix:[
+      {t:`« C'est pas le trou que tu regardais. »`,va:'regle'},
+      {t:`Ne rien dire. Remettre votre veste lentement, bouton par bouton, sans la quitter des yeux.`,va:'regle',f:eV(1)}]},
+    regard:{texte:[
+      `Elle sent votre regard comme on sent une main. Elle se retourne, lentement. « T'as fini ? » « Non. »`,
+      `Elle soutient vos yeux. Longtemps. Puis elle fait une chose que vous n'attendiez pas : elle vous regarde, elle aussi, de la tête aux bottes, sans se gêner, comme on jauge un cheval ou un homme. Elle s'arrête sur vos mains. Sur votre bouche. Plus bas, une seconde, sans honte. « Correct », dit-elle. Vous avez chaud jusqu'aux oreilles, et pas seulement là.`],
+     choix:[
+      {t:`« Correct ? C'est tout ? »`,va:'regle',f:eA(1)},
+      {t:`Reprendre la pelle, parce que vos mains ont besoin de tenir quelque chose.`,va:'regle'}]},
+    direct:{f:eA(1),texte:[
+      st=>`Elle plante sa pelle à son tour. « Je le sais. Ça se voit d'en bas de la côte. » Elle s'essuie le front du poignet. « Le dernier qui a eu envie de moi avait aussi envie de mes caisses. Il m'a cassé deux doigts. » Elle vous montre sa main gauche${F(st).doigts?`, que vous connaissez déjà`:` : l'annulaire est resté croche`}.`,
+      `Elle fait un pas vers vous. Un seul. Elle sent la fumée, la laine mouillée et la femme. « Moi aussi, j'ai envie. Ça fait trois semaines que je parle à des pierres pis six hivers que je dors seule. J'ai envie à m'en réveiller la nuit. Flatte-toi pas : c'est peut-être juste la faim. » Ses yeux descendent sur votre bouche et y restent. « Ou peut-être pas. On va le savoir. »`],
+     choix:[
+      {t:`« Comment on le sait ? »`,va:'regle'},
+      {t:`Franchir le dernier pas et l'embrasser.`,va:'triche0'}]},
+    regle:{texte:[
+      `Le soir tombe. Elle allume la lanterne, remplit deux tasses et s'assoit en face de vous sur une caisse, les genoux écartés comme un homme, les coudes dessus.`,
+      `« Je vais te dire ce qu'on va faire. Trois soirs. Tu montes, on mange, pis chacun dit à l'autre une chose vraie. Une vraie : une qui coûte. Pis personne touche à personne. Ni toi, ni moi. Pas une main, pas un genou. Le troisième soir, si on en a encore envie tous les deux, c'est moi qui lève la règle. Si tu triches, tu redescends pis tu remontes pas. »`,
+      `Elle boit une gorgée. « J'ai envie de toi, je te le cacherai pas. Mais j'ai déjà eu envie d'hommes que j'aurais dû laisser en bas. Astheure, je regarde avant. »`],
+     choix:[
+      {t:`« Trois soirs. Correct. »`,va:'soir1'},
+      {t:`« Pis si c'est toi qui triches ? »`,va:'regle2'},
+      {t:`« Trois soirs ? T'es pas sérieuse. » La prendre par la taille.`,va:'triche0'}]},
+    regle2:{texte:[`Elle sourit pour la première fois de la journée, lentement, et ce sourire vous descend droit dans le ventre. « Si c'est moi qui triche, t'auras gagné. » Elle se penche par-dessus la caisse, assez près pour que vous sentiez son souffle, pas assez pour que ce soit toucher. « Essaye de me faire tricher. C'est ça, le jeu. Moi, je vais essayer fort. »`],
+     choix:[
+      {t:`« Tu vas perdre. »`,va:'soir1',f:{defi:1}},
+      {t:`« J'ai déjà perdu. Mais je vais jouer pareil. »`,va:'soir1',f:et(eA(1),{defi:1})}]},
+    triche0:{texte:[
+      `Votre main n'a pas fini de se poser. Quelque chose de froid vous touche la gorge : la pointe de son couteau à dégager les pierres. Elle n'a pas reculé d'un pouce. Elle n'a pas peur. Elle est déçue, et c'est pire.`,
+      `« J'ai pas dit non. J'ai dit : à ma manière. » La lame ne tremble pas. Sa voix, un peu. « J'en ai envie, maudit. Enlève ta main pareil. »`],
+     choix:[
+      {t:`Enlever votre main. Reculer d'un pas. « À ta manière. Dis-moi comment. »`,va:'regle',f:et(eA(-1),plus(-1),{triche:1})},
+      {t:`Serrer plus fort : vous êtes plus fort qu'elle, et elle a dit qu'elle en avait envie.`,va:'force'}]},
+    force:{mort:true,titreMort:'Elle avait dit : à ma manière',texte:[`Vous serrez. C'est la dernière chose que vous décidez. Elle dit un mot de trois lettres que vous ne connaissez pas, et tout le froid des ruines entre en vous par ses mains. Elle vous regarde tomber sans plaisir. Le soir, elle note dans son carnet : « Encore un qui n'écoutait pas. » Elle garde la chienne.`]},
+
+    soir1:{texte:[
+      `Premier soir. Une soupe de lièvre, du pain noir, du vin d'épices. La tente est petite : la table est une caisse, et vos genoux sont à un pouce des siens. Un pouce. Vous n'avez jamais autant pensé à un pouce de votre vie.`,
+      `Elle mange avec appétit. Elle se lèche le pouce. Elle vous voit la regarder se lécher le pouce, et elle le refait, plus lentement, en vous regardant dans les yeux. « Une chose vraie », dit-elle. « Toi d'abord. »`],
+     choix:[
+      {t:`« J'ai peur de finir tout seul, à avoir raison. »`,va:'vraiPeur'},
+      {t:`« Depuis ce matin, je pense à ta nuque. À ce que ça goûte, là, sous tes cheveux. »`,va:'vraiNuque',f:eV(1)},
+      {t:`Mentir pour l'impressionner : « J'ai déjà tué un ours à mains nues. »`,va:'menti'},
+      {t:`Lancer BAS, tout bas, dans votre tasse : la voix saura ce qu'elle veut entendre.`,va:'bas',cout:1}]},
+    vraiPeur:{f:et(eA(1),{morsure:1}),texte:[
+      `Elle arrête de mâcher. Elle vous regarde comme elle regarde une pierre qu'elle vient de sortir de terre, en cherchant la fêlure. « Ça, c'est vrai. Ça se sent. » Elle pose sa cuillère. « À moi. »`,
+      `« Tantôt, quand t'as forcé sur la pelle, j'ai eu envie de te mordre. Là. » Elle montre l'endroit, sur elle : entre le cou et l'épaule. « Pas fort. Juste assez pour que ça marque, pis que tu le sentes encore le lendemain en mettant ta chemise. » Elle reprend sa cuillère. « Ça m'a mise en maudit, d'avoir envie de ça. »`,
+      `Vous avez la bouche sèche, et le sang qui cogne plus bas.`],
+     choix:[{t:`Finir votre soupe. Essayer.`,va:'genou'}]},
+    vraiNuque:{f:eA(1),texte:[
+      `Elle ne rit pas. Elle porte la main à sa nuque, sans y penser, exactement là. Puis elle s'en aperçoit et elle la retire, fâchée contre sa main. « T'es pas gêné. » Sa voix a baissé d'un ton. « Ça goûte la poussière pis la sueur. Ça fait trois semaines. » « Je sais. C'est ça que je veux. »`,
+      `Elle avale sa salive. Vous le voyez. « À moi. Tes mains. Je les ai regardées tenir la pelle toute la journée. Je me suis demandé ce qu'elles savent faire d'autre. Si elles sont pressées ou patientes. » Elle fait tourner le vin dans sa tasse. « J'aime mieux patientes. Mais des soirs, pressées, c'est en plein ce qu'il me faut. Je me suis demandé ça longtemps. J'ai manqué trois coups de pelle. »`],
+     choix:[{t:`Poser vos mains à plat sur la caisse, bien en vue. Les lui laisser regarder.`,va:'genou'}]},
+    menti:{texte:[
+      `« À mains nues. » Elle hoche la tête, sérieuse. Elle tend la main vers votre poignet et s'arrête à un cheveu de votre peau : la règle. « Montre tes mains. » Vous les montrez. Des mains d'homme qui écrit, qui selle une jument. Pas une cicatrice.`,
+      `« J'ai dit : vraie. » Elle n'est pas fâchée. Elle est fatiguée. « Tous ceux qui montent ici me racontent un ours. Je veux pas un tueur d'ours. Je veux savoir qui embarque dans mon lit. » Elle vous montre la toile. « Tu dors dehors, devant la tente, avec ta chienne. C'est ton gage. Demain, tu recommences, pis tu me dis une affaire vraie. »`],
+     choix:[
+      {t:`Prendre votre gage, et dormir dans la neige.`,va:'gage',f:et(eA(-1),blesse(2))},
+      {t:`Vous lever, vexé, et redescendre pour de bon.`,va:'f_fier'}]},
+    gage:{texte:[
+      `Vous vous couchez dans la neige, contre la toile, Mia roulée sur vos pieds. Vous entendez tout : la peau d'ours qu'elle tire sur elle, la laine qu'elle enlève, son souffle. Elle ne dort pas non plus. Elle se retourne. Elle se retourne encore.`,
+      `Vers minuit, sa voix, à un pied de votre oreille, de l'autre côté de la toile : « As-tu froid ? » « Oui. » « Bon. » Un silence. Puis, plus bas : « Moi, j'ai chaud. C'est de ta faute. J'ai chaud partout pis je peux rien faire avec. Endure, toi aussi. » (Vous perdez 2 points d'Endurance.)`],
+     choix:[{t:`Endurer. Sourire dans le noir comme un imbécile.`,va:'soir2',f:et(eA(1),eV(1),{dehors:1})}]},
+    bas:{f:et(basPlus,{basDit:1,basVillage:1}),texte:[
+      `La voix de Basile vous souffle une phrase. Vous la dites. Elle est parfaite : Audrey pose sa cuillère, se penche jusqu'à votre oreille, et elle vous dit, tout bas, dans un souffle chaud, ce dont elle a envie. Les mots exacts. Vous en avez le poil des bras qui lève.`,
+      `Puis la voix, qui ne sait pas se taire, répète. Très fort. Au-dessus des ruines, de la côte et de tous les toits de Saint-David-de-Falardeau : « ELLE A DIT QU'ELLE VEUT QUE TU LA PRENNES CONTRE LA GROSSE PIERRE DU CHŒUR, PIS QUE TU PRENNES TON TEMPS ! » En bas, les chandelles s'allument une à une.`,
+      `Audrey est blanche. Puis rouge. « C'est quoi, ça ? » Vous expliquez. Elle vous écoute jusqu'au bout, les mâchoires serrées. « Plus jamais. Même si t'en as très envie. » Elle se rassoit. « Ce que j'ai dit, je l'ai dit. Astheure tout le village le sait, ça fait que toi aussi. Mais c'était de la triche. Ton gage : tu descends à soir, à pied, pis tu passes devant l'auberge la tête haute. »`],
+     choix:[{t:`Descendre. Passer devant l'auberge. Daria vous salue avec une louche.`,va:'soir2',f:et(plus(-1),eV(1),{triche:1})}]},
+    genou:{texte:[
+      `Sous la caisse, son genou touche le vôtre. Ce n'est pas un accident : il reste. La chaleur de sa jambe traverse deux épaisseurs de laine. Elle continue de manger comme si de rien n'était. Seulement, elle ne mâche plus.`,
+      `La règle dit : personne ne touche personne. Pas un genou.`],
+     choix:[
+      {t:`« Ton genou. Tu triches. »`,va:'genouDit'},
+      {t:`Ne pas bouger. Ne rien dire. Endurer.`,va:'genouReste'},
+      {t:`Appuyer votre genou contre le sien, plus fort.`,va:'genouPousse'}]},
+    genouDit:{f:et(eA(1),{point:1}),texte:[`« Les genoux, ça compte pas. » « T'as dit : pas un genou. » Elle retire sa jambe, lentement, et vous regrettez tout de suite d'avoir eu raison. Votre genou a froid. « Correct. Un point pour toi. » Ses yeux brillent : elle aime ça, perdre un point. « T'es dur à faire tricher. J'aime ça. Ça va être long. » Elle le dit comme on dit : ça va être bon.`],
+     choix:[{t:`Redescendre, les jambes molles. Deuxième soir demain.`,va:'soir2'}]},
+    genouReste:{f:et(eA(1),eV(1)),texte:[`Vous restez là une heure, le genou en feu, à parler de pierres et d'empereurs sans savoir ce que vous dites. Elle non plus. À un moment, elle perd le fil au milieu d'une phrase, elle regarde votre bouche, et elle recommence la phrase du début. C'est la plus longue conversation de votre vie, et la meilleure. Quand vous vous levez, vous avez les jambes molles. Elle aussi : elle se rattrape au mât de la tente.`],
+     choix:[{t:`Redescendre dans le froid, qui fait du bien. Deuxième soir demain.`,va:'soir2'}]},
+    genouPousse:{f:et(eA(1),eV(1)),texte:[
+      `Elle s'arrête de manger. Elle respire par la bouche. Une seconde, deux : vous sentez qu'elle pousse, elle aussi, sa cuisse contre la vôtre, de tout son poids. Ses doigts blanchissent sur la cuillère.`,
+      `Puis elle se lève d'un coup et renverse sa tasse. « Dehors. Tu reviens demain. » Elle n'est pas fâchée. Elle a la voix rauque et les yeux noirs. « Dehors, avant que ce soit moi qui triche. Je suis pas loin. Je te le dis : je suis vraiment pas loin. »`],
+     choix:[{t:`Sortir, à reculons, en la regardant. Deuxième soir demain.`,va:'soir2'}]},
+
+    soir2:{texte:[
+      st=>`Deuxième soir. ${F(st).basVillage?`En bas, le boulanger vous a regardé avec respect et Daria avec pitié. `:F(st).dehors?`Vous avez encore de la neige dans le col. `:``}Elle vous attend dehors, une couverture sur le bras. « À soir, on se lave. Je pue, pis toi aussi. » La source chaude fume entre les pierres. « Chacun son tour. L'autre tourne le dos. C'est la règle. » Elle défait sa ceinture en parlant. « Vire-toi. »`,
+      `Vous vous tournez vers le mur de la nef. Derrière vous : la laine qui tombe sur la pierre. Une botte, puis l'autre. Le petit cri qu'elle retient en entrant dans l'eau trop chaude. Puis un long soupir, du fond du ventre, qui n'était pas pour vous et que vous prenez quand même.`,
+      `Vous regardez un mur. Vous n'avez jamais autant vu avec vos oreilles. Elle est nue à dix pas, et vous êtes dur comme le manche de votre pelle.`],
+     choix:[
+      {t:`Garder les yeux sur le mur.`,va:'dos',si:st=>(F(st).envV||0)<3},
+      {t:`Garder les yeux sur le mur. Ça vous demande tout ce que vous avez.`,va:'dos',si:st=>(F(st).envV||0)>=3,test:'hab',rate:'regarde'},
+      {t:`Lui parler, le dos tourné : lui dire ce que vous entendez.`,va:'oreilles'},
+      {t:`Vous retourner.`,va:'regarde'}]},
+    dos:{f:et(eA(1),eV(1)),texte:[
+      `Vous ne vous retournez pas. Vous comptez les pierres du mur. Il y en a deux cent douze. « T'as pas regardé. » Elle a l'air presque vexée. « Pas une fois ? » « Pas une fois. » « Maudit. »`,
+      `Elle sort de l'eau : vous entendez l'eau couler d'elle, longtemps. Ses pieds nus sur la pierre. Elle passe derrière vous, tout près, sans vous toucher. Habillée ou pas, vous ne le saurez jamais. Vous sentez la chaleur de sa peau mouillée dans votre dos, à travers votre chemise, et sa bouche à un doigt de votre oreille : « À ton tour. Moi, je te promets rien. »`],
+     choix:[{t:`Vous déshabiller. Entrer dans l'eau.`,va:'tonTour'}]},
+    oreilles:{f:eA(1),texte:[
+      `« Je t'entends. » « Ah oui ? Qu'est-ce que t'entends ? » « L'eau qui monte. Aux genoux. Aux cuisses. Là, t'as arrêté de respirer une seconde. » Un silence. Puis : « Continue. »`,
+      `Vous continuez. Vous lui décrivez son propre bain, le dos tourné, d'une voix que vous ne reconnaissez pas : l'eau sur son ventre, sur ses seins, ses mains qui la lavent, par où elles passent. Vous dites aussi par où vous passeriez, vous. Elle ne dit plus rien. Vous entendez seulement l'eau bouger, lentement, et sa respiration qui change.`,
+      `Quand vous vous taisez, elle met du temps à retrouver sa voix. « C'est pas tricher, ça. » Elle tousse. « Mais c'est pas loin. Sors-moi de là avant que je fasse une niaiserie. Vire-toi pas. »`],
+     choix:[{t:`Attendre qu'elle soit sortie. Puis, à votre tour.`,va:'tonTour'}]},
+    regarde:{f:eV(1),texte:[
+      `Vous vous retournez. Elle est dans l'eau jusqu'à la taille, de dos, les cheveux relevés à deux mains. La lanterne dessine sa colonne, le creux de ses reins, l'eau qui brille dessus, la rondeur d'un sein quand elle lève le bras. Vous avez le temps de voir ça. Vous ne l'oublierez pas.`,
+      `Elle tourne la tête. Elle ne se cache pas, elle ne crie pas. Elle vous regarde la regarder, par-dessus son épaule, et elle laisse faire trois secondes de trop. « T'as triché. »`],
+     choix:[
+      {t:`« Oui. Pis je recommencerais. »`,va:'tonTour',f:et(eA(1),{vu:1,triche:1})},
+      {t:`Mentir : « J'ai rien vu. »`,va:'f_renvoi'}]},
+    tonTour:{texte:[
+      `À votre tour. L'eau est brûlante. Elle vous monte aux cuisses, au ventre, et vous fermez les yeux.`,
+      st=>F(st).vu?`« T'as vu. Astheure, c'est moi qui regarde. C'est ton gage. Pis toi, tu te vires pas. » Elle s'est assise sur une pierre, enroulée dans sa couverture, les cheveux mouillés, et elle vous regarde comme on regarde un spectacle qu'on a payé. Elle regarde tout. Elle prend son temps. Personne ne vous a jamais regardé comme ça. C'est gênant deux secondes. Après, ça ne l'est plus du tout : c'est une main qui ne touche pas.`:`Elle a tourné le dos, elle l'a juré. Mais sa lanterne est posée sur une pierre, et dans le cuivre poli vous voyez deux yeux. Elle triche. Elle regarde tout, depuis que vous avez ôté votre chemise. Elle se mord la lèvre.`],
+     choix:[
+      {t:`La prendre sur le fait : « Tu regardes. »`,va:'prise',si:st=>!F(st).vu},
+      {t:`Ne rien dire. Prendre tout votre temps. La laisser regarder.`,va:'plait',si:st=>!F(st).vu,f:eV(1)},
+      {t:`Soutenir son regard, et vous laver lentement.`,va:'plait',si:st=>F(st).vu,f:eA(1)},
+      {t:`Lui demander si ça lui plaît.`,va:'plait',f:{demande:1}}]},
+    prise:{f:et(eA(1),{point:1}),texte:[
+      `« Oui. » Elle ne se retourne même pas. « Je regarde depuis ta chemise. Un point pour toi. » Puis, sans changer de ton : « T'es beau, mouillé. Je pensais pas. Avec tes lunettes, on dirait un clerc. Sans, on dirait un gars qui pourrait me virer à l'envers si je le laissais faire. »`,
+      `Elle se tait un moment. « Je vais le laisser faire. Demain. Si tu tiens jusque-là. Moi, je sais pas si je tiens. »`],
+     choix:[{t:`Sortir de l'eau, sans vous presser, puisqu'elle regarde.`,va:'soir3'}]},
+    plait:{texte:[
+      st=>F(st).demande?`« Oui. » Elle n'ajoute rien. Elle croise les jambes. Elle les décroise. « Oui, ça me plaît. Ça me plaît trop. J'ai les cuisses qui me tirent juste à te regarder. »`:`Vous prenez votre temps. Vous l'entendez respirer d'ici. À un moment, elle dit, pour elle-même, entre ses dents : « Maudit que j'ai envie. »`,
+      `Elle se lève, et sa couverture glisse d'une épaule. Elle la rattrape trop tard, exprès ou pas. « Sors de là, rhabille-toi, pis descends. Vite. Demain, c'est le troisième soir. »`],
+     choix:[{t:`Obéir. Descendre la côte sans sentir le froid.`,va:'soir3',f:eA(1)}]},
+
+    soir3:{texte:[
+      `Troisième soir. La neige tombe si dru que vous montez en suivant la queue de Mia. Quand vous entrez, Audrey ferme la toile derrière vous et la lace jusqu'en bas. « Tu redescends pas à soir. Tu mourrais dans la côte. » Elle a dit ça sans vous regarder.`,
+      `Une tente. Un feu. Une seule peau d'ours, parce qu'elle n'a jamais eu besoin de deux. « La règle tient jusqu'à ce que je la lève. » Elle s'allonge sous la peau, tout habillée, et elle la soulève de votre côté. « Embarque. Pis touche-moi pas. »`,
+      st=>`Vous vous couchez. Entre vous, il y a la largeur d'une main, et dans cette largeur toute la chaleur de son corps. Vous sentez son odeur : la fumée, le savon de ce soir, sa peau dessous. Vous bandez à en avoir mal, et elle le sait sûrement : vous respirez comme un homme qui porte une charge. ${(F(st).envA||0)>=4?`Elle ne vaut pas mieux. Elle serre les cuisses, elle se retourne, elle se retourne encore, et chaque fois la peau d'ours vous envoie une bouffée d'elle.`:`Elle ne dort pas. Son souffle n'est pas celui de quelqu'un qui dort.`}`],
+     choix:[
+      {t:`Rester immobile. Tenir la règle jusqu'au bout.`,va:'immobile'},
+      {t:`Lui parler dans le noir : lui dire ce que vous lui feriez, si la règle tombait.`,va:'dire'},
+      {t:`Attendre. Vous sentez qu'elle va craquer la première.`,va:'craque',si:st=>(F(st).envA||0)>=5},
+      {t:`Poser la main sur sa hanche.`,va:'main'}]},
+    immobile:{texte:[
+      `Une heure. Le feu baisse. Le vent secoue la toile. Vous ne bougez pas un doigt, et c'est le travail le plus dur que vous ayez fait de votre vie.`,
+      `Sa voix, dans le noir : « Tu dors ? » « Non. » « Moi non plus. » Un silence. « J'haïs ça, ma règle. Je l'haïs depuis le premier soir. » La peau d'ours bouge : elle s'est tournée vers vous. Vous sentez son souffle sur votre bouche. « Dis-moi une chose vraie. La dernière. »`],
+     choix:[
+      {t:`« J'ai envie de toi à en avoir mal. Pis pas juste à soir. »`,va:'leve',f:et(eA(1),plus(1))},
+      {t:`« Je dormais presque. » Par fierté.`,va:'f_fier'}]},
+    dire:{f:et(eA(2),eV(2)),texte:[
+      `« Parle », dit-elle. Vous parlez. Vous lui dites par où vous commenceriez : sa nuque, enfin. Combien de temps vous y resteriez. Ce que feraient vos mains pendant ce temps-là, où, et à quelle vitesse. Vous ne mettez pas de gants : vous dites les mots qu'on dit.`,
+      `Elle ne vous interrompt pas. À un moment, elle remonte un genou sous la peau d'ours et elle serre les dents sur un bruit. « Arrête. » Vous arrêtez. « Non. Arrête pas. » Vous continuez. Quand vous avez fini, elle a le souffle court, vous aussi, et personne n'a touché personne.`,
+      `« À moi. » Et elle vous dit, d'une voix basse, précise, sans un mot de trop, ce qu'elle veut vous faire, elle. C'est plus long que votre liste. C'est mieux rangé. Il y a là-dedans deux ou trois choses auxquelles vous n'aviez jamais pensé, et une que vous ne saviez pas permise.`],
+     choix:[
+      {t:`« Lève la règle. »`,va:'leve'},
+      {t:`Ne rien demander. La laisser décider : c'est sa règle.`,va:'leve',f:plus(1)}]},
+    craque:{f:et(eA(2),plus(1),{elleCraque:1}),texte:[
+      `Vous ne bougez pas. Vous comptez ses respirations. À la centième, elle dit un gros mot. À la cent vingtième, elle se retourne d'un bloc, face à vous, les yeux grands ouverts dans la lueur des braises.`,
+      `« Je triche », dit-elle. « J'ai perdu. Je m'en sacre. » Sa main froide se glisse sous votre chemise, à plat sur votre ventre, et elle descend.`],
+     choix:[{t:`Perdre aussi, tout de suite.`,va:'leve'}]},
+    main:{f:{triche:1},texte:[
+      `Votre main se pose sur sa hanche, par-dessus la laine. Elle est brûlante. Audrey s'arrête de respirer. Pendant trois secondes elle ne fait rien, et dans ces trois secondes sa hanche vient à la rencontre de votre paume, toute seule, d'un demi-pouce.`,
+      `Puis elle prend votre poignet et l'enlève. « Non. » Sa voix tremble. « J'en ai envie autant que toi. Plus, peut-être. C'est pas ça. C'est que j'avais dit. Pis je veux savoir si un homme m'écoute quand ça lui coûte. Le dernier écoutait pas. »`],
+     choix:[
+      {t:`« Pardon. T'avais dit. » Reprendre votre place, et souffrir.`,va:'immobile',f:plus(-1)},
+      {t:`Remettre la main. Elle en a envie, elle vient de le dire.`,va:'dehors'}]},
+    dehors:{mort:true,titreMort:'Elle avait dit non',texte:[`Elle n'a pas besoin d'un sort. Elle délace la toile, de haut en bas, sans un mot, et elle vous montre la nuit. Vous sortez. La côte, la tempête, le noir : elle l'avait dit, on y meurt. Ce n'est pas elle qui vous a tué. Elle garde la chienne. Au printemps, elle dit à Daria : « Il écoutait pas. »`]},
+    leve:{img:'audrey',texte:[
+      st=>`${F(st).elleCraque?``:`« Je lève la règle », dit-elle. Elle n'attend pas votre réponse. `}Sa bouche trouve la vôtre dans le noir, et ce n'est pas un baiser poli : c'est trois soirs de faim. Elle vous mord la lèvre. Vos mains trouvent enfin sa nuque, et le goût que vous imaginiez, en mieux. Les lacets, les boucles, la laine : tout résiste, puis tout cède. Sa peau est brûlante sous vos paumes gelées. Elle crie, elle rit, elle dit « encore ».${F(st).morsure?` Elle vous mord là où elle l'avait dit, entre le cou et l'épaule. Assez fort pour que ça marque.`:``}`,
+      `Elle vous renverse sur le dos, s'assoit sur vous et vous regarde d'en haut, les cheveux défaits, la peau d'ours sur les épaules comme une reine barbare. Elle sent contre elle l'effet qu'elle vous fait, et elle y appuie, exprès, les yeux mi-clos. « Trois soirs », dit-elle, essoufflée. « T'as tenu trois soirs. » Elle se penche jusqu'à votre oreille. « Astheure, tiens toute la nuit. »`,
+      `Le reste appartient à la tente, à la tempête et à vous deux. Le livre, lui, sait se tenir : il regarde le feu. Le feu en voit de belles.`],
+     choix:[
+      {t:`Au matin, rester. Faire le feu, le thé, et ne pas parler de redescendre.`,va:'f_jeu'},
+      {t:`Au matin, lui rappeler qu'elle a triché la première. Vous avez gagné.`,va:'f_gagne',si:st=>F(st).elleCraque||F(st).point},
+      {t:`Au matin, redescendre avant qu'elle se réveille, pour ne pas avoir l'air trop pris.`,va:'f_fuir'}]},
+    f_jeu:{fin:'suite',img:'audrey',f:et(plus(2),{c0:'jeu'}),texte:[`Elle se réveille dans l'odeur du thé. Elle vous regarde faire, un bras sous la tête, la peau d'ours à la taille, sans rien cacher. « T'es encore là. » « Oui. » « Bon. » Elle s'étire, et vous oubliez le thé. Vous ne redescendez pas ce jour-là. Ni le suivant. Le troisième jour, Daria envoie un petit gars voir si vous êtes mort.`]},
+    f_gagne:{fin:'suite',img:'audrey',f:et(plus(1),{c0:'gagne'}),texte:[`« T'as triché. J'ai gagné. » Elle ouvre un œil. « Répète ça au village pis je te change en crapaud. » Elle vous tire sous la peau d'ours par le collet. « T'as gagné, c'est vrai. Viens chercher ton prix. » Vous allez le chercher. Elle paie bien. Elle paie deux fois.`]},
+    f_fuir:{fin:'suite',img:'mia',f:et(plus(-1),{c0:'fuir'}),texte:[`Vous vous rhabillez dans le noir, en retenant votre souffle. Mia vous regarde faire sans se lever : elle reste. Dehors, la neige est neuve et vos traces sont les seules. À mi-côte, vous vous retournez. Elle est debout devant la tente, la peau d'ours sur le dos, pieds nus dans la neige. Elle ne vous appelle pas. Vous avez tenu trois soirs, et vous n'avez pas tenu un matin.`]},
+    f_renvoi:{fin:'suite',img:'mia',f:et(plus(-1),{c0:'triche'}),texte:[`« Rien vu. » Elle sort de l'eau sans se presser, sans se cacher, et vous n'avez plus le droit d'en profiter. « Tricher, je peux vivre avec. J'aime ça, même. Me mentir en pleine face, non. » Elle s'enroule dans sa couverture. « Descends. » Vous descendez, avec dans la tête une image que vous n'aviez pas méritée.`]},
+    f_fier:{fin:'suite',img:'mia',f:et(plus(-1),{c0:'fier'}),texte:[`Elle attend encore un peu. Puis elle se retourne vers la toile. « Ah. Bon. » Vous restez les yeux ouverts jusqu'au matin, à un pied d'une femme qui avait envie de vous, avec votre fierté pour toute couverture. Elle ne tient pas chaud. Vous redescendez à l'aube sans que personne ait rien levé.`]}
+  }},
+
   /* ======================= 1. LE MESSAGE ======================= */
   {titre:'Le message',img:'img/zones/CIT.webp',debut:'debut',scenes:{
     debut:{texte:[
-      st=>`Une saison a passé. Vous vous êtes installé dans une cabane de rondins, à Saint-David-de-Falardeau, au pied de la montagne. Audrey et vous, ${F(st).audrey>0?`ça a été des soirs de rire, des nuits près du feu`:`ça a mal commencé, puis bien continué`}, puis une dispute, il y a un mois, pour une bêtise. Depuis, rien.`,
+      st=>`Une saison a passé. Vous vous êtes installé dans une cabane de rondins, à Saint-David-de-Falardeau, au pied de la montagne. ${({jeu:`Après les trois soirs, il y en a eu cent autres : des soirs de rire, des nuits sous la peau d'ours, des matins où personne ne redescendait.`,gagne:`Après les trois soirs, il y en a eu cent autres. Elle dit encore que vous n'avez pas gagné. Elle paie quand même.`,fuir:`Vous étiez redescendu avant son réveil. Elle vous l'a fait payer une semaine. Puis elle a rouvert la toile, et il y a eu des soirs de rire et des nuits sous la peau d'ours.`,triche:`Elle vous avait renvoyé en bas. Vous êtes remonté dix jours plus tard, avec du pain et des excuses. Elle a pris le pain tout de suite. Les excuses, ça a été plus long. Le reste a fini par venir.`,fier:`Vous étiez redescendu par fierté. Vous êtes remonté par envie. Ça a mal commencé, puis bien continué.`})[F(st).c0]||(F(st).audrey>0?`Audrey et vous, ça a été des soirs de rire, des nuits près du feu.`:`Audrey et vous, ça a mal commencé, puis bien continué.`)} Puis une dispute, il y a un mois, pour une bêtise. Depuis, rien. Votre lit est grand, froid, et il sent encore elle.`,
       st=>F(st).tableau?`Le vieux tableau du couple impérial est toujours accroché dans sa tente. Vous y pensez plus souvent que vous ne voudriez.`:`Entre-temps, elle a trouvé sous une dalle un vieux tableau : un empereur et une impératrice, joue contre joue. L'empereur porte vos lunettes. L'impératrice a son visage à elle. Elle l'a accroché dans sa tente. Elle dit que c'est le hasard.`,
       st=>a('pierre')(st)?`La pierre dorée que vous lui avez prise le premier soir est encore au fond de votre poche. Elle ne vous l'a jamais redemandée. C'est pire.`:``,
       `Ce soir, la neige crisse sous vos bottes. Sous votre porte, quelqu'un a glissé une petite écorce. Trois mots, d'une écriture que vous connaissez : « Tu me manques. »`,
@@ -409,12 +605,15 @@ window.LIVRE_FALARDEAU={
       {t:`Tenter une phrase poétique, Baudelaire à l'appui.`,va:'poeme'},
       {t:`Lancer FEU pour réchauffer l'ambiance.`,va:'feu'},
       {t:`Lui demander d'abord pourquoi elle a écrit, après un mois de silence.`,va:'pourquoi'},
+      {t:`Lui tourner le dos, comme le deuxième soir. « Chacun son tour. C'est la règle. »`,va:'regle3',si:st=>F(st).c0&&F(st).c0!=='fier'},
       {t:`Lancer ZAP.`,va:'zap'},
       {t:`Lancer BAS, pour trouver enfin la phrase parfaite.`,va:'alf'}]},
     pourquoi:{texte:[`Elle s'enfonce dans l'eau jusqu'au menton. « Parce que j'avais raison. Pendant un mois, j'ai eu raison tous les soirs, toute seule dans ma tente. » Elle souffle sur la vapeur. « C'est plate en maudit, avoir raison toute seule. »`],
      choix:[
       {t:`« Moi aussi, j'ai eu raison tout seul. C'était long. »`,va:'bain',f:plus(1)},
       {t:`« Donc tu admets que t'avais tort ? »`,va:'vexe'}]},
+    regle3:{f:plus(1),texte:[`Elle éclate de rire, et l'eau clapote. « Maudit que t'es niaiseux. » Vous l'entendez sortir de la source. Ses bras mouillés passent autour de votre taille, par-derrière, et sa bouche se pose sur votre nuque, à vous. « Y a pus de règle. Ça fait un mois qu'y a pus rien pantoute. J'ai pus de patience. » Elle vous attrape par la ceinture et vous tire dans l'eau tout habillé.`],
+     choix:[{t:`Tomber dedans.`,va:'bain'}]},
     poeme:{texte:[
       `Vous vous éclaircissez la gorge. « Tes yeux sont deux lacs gelés où mon âme patine… »`,
       `Elle vous regarde, incrédule, puis elle éclate de rire, et ce rire-là vaut tous les poèmes. « T'es tellement cave quand t'essaies d'être profond. »`],
@@ -464,7 +663,7 @@ window.LIVRE_FALARDEAU={
     bainblague:{texte:[`« J'ai peur que mes lunettes s'embuent. » Elle éclate de rire, vous les enlève elle-même et les pose sur une pierre. « Là. Tu vois plus rien. T'as plus d'excuse. » Ses mains sont chaudes de l'eau de la source. Les boutons cèdent un à un.`],
      choix:[{t:`Vous laisser faire.`,va:'vapeur'}]},
     vapeur:{texte:[
-      `Vos vêtements font un tas sur la neige. L'eau chaude, la nuit froide, sa peau contre la vôtre, son souffle dans votre cou, ses ongles dans votre dos. Elle vous mord l'épaule, pas très doucement, et elle rit contre votre bouche. Plus de regrets, plus de silences, plus de sort interdit : juste deux adultes qui se retrouvent, comme on rentre chez soi.`,
+      `Vos vêtements font un tas sur la neige. L'eau chaude, la nuit froide, sa peau contre la vôtre, enfin, toute. Elle s'accroche à vous des bras et des jambes. « Un mois », dit-elle contre votre bouche. « Un mois que j'y pense toutes les nuits. Je dormais pus. » Son souffle dans votre cou, ses ongles dans votre dos, ses hanches qui vous cherchent sous l'eau et qui vous trouvent. Elle vous mord l'épaule, pas très doucement, et elle rit contre votre bouche. Plus de regrets, plus de silences, plus de sort interdit : deux adultes qui ont faim l'un de l'autre, et qui ne font plus semblant.`,
       `Ce qui se passe ensuite ne regarde ni les dieux du chaos, ni le village, ni personne. Le grimoire se referme pudiquement sur la vapeur de la source.`],
      choix:[
       {t:`Plus tard, rester là, sans rien dire, à regarder les étoiles.`,va:'f_etoiles'},
@@ -662,8 +861,8 @@ window.LIVRE_FALARDEAU={
       {t:`Ne pas le dire.`,va:'nuit'},
       {t:`Le dire quand même, doucement : « T'as les yeux mouillés. »`,va:'f_yeux'}]},
     nuit:{texte:[
-      `Elle reste. Elle souffle la lanterne. Dans le noir de la tente, il n'y a plus que les braises, sa respiration, et le froissement d'une couverture qu'on écarte. « Viens ici », dit-elle. Ce n'est pas une question.`,
-      `Cette fois, personne n'est pressé. Elle prend son temps, et elle vous apprend à prendre le vôtre. Dehors, la neige tombe sur la toile. Le vieux tableau du couple impérial, accroché au mât, regarde poliment ailleurs.`],
+      `Elle reste. Elle souffle la lanterne. Dans le noir de la tente, il n'y a plus que les braises, sa respiration, et le froissement de la peau d'ours qu'on écarte. « Viens ici », dit-elle. Ce n'est pas une question.`,
+      `Cette fois, personne n'est pressé. Elle vous déshabille elle-même, lentement, en regardant ce qu'elle fait. Elle prend son temps, et elle vous apprend à prendre le vôtre : elle dit où, elle dit comment, elle dit « attends ». Dehors, la neige tombe sur la toile. Le vieux tableau du couple impérial, accroché au mât, regarde poliment ailleurs.`],
      choix:[
       {t:`Plus tard, lui dire merci. Juste merci.`,va:'f_reste'},
       {t:`Plus tard, vous endormir le premier, la tête sur son ventre.`,va:'f_reste',f:plus(1)}]},

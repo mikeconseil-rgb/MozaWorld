@@ -19,19 +19,26 @@ const page=$('#page'),jauge=$('#jauge');
 let st=null;   // {ch, sc (scène), niv, f (marques), etat:'scene'|'finch'|'fin'|'mort'}
 let son=lire('lutrin-son')!=='0',ecran='garde';
 
-function charger(){try{const s=JSON.parse(lire(CLE)||'null');if(s&&s.v===2&&typeof s.ch==='number'&&L.chapitres[s.ch]&&L.chapitres[s.ch].scenes[s.sc]&&(!L.feuille||s.f.end))return s}catch(e){}return null}
+function charger(){try{const s=JSON.parse(lire(CLE)||'null');if(s&&s.v===3&&typeof s.ch==='number'&&L.chapitres[s.ch]&&L.chapitres[s.ch].scenes[s.sc]&&(!L.feuille||s.f.end))return s}catch(e){}return null}
 function sauver(){ecrire(CLE,JSON.stringify(st))}
 function neuf(){const f=JSON.parse(JSON.stringify(L.depart||{}));
   /* 14 déc. (v4, « style la série Sorcellerie ») : la feuille d'aventure se tire aux dés, comme dans les vieux livres-jeux */
   if(L.feuille){f.hab=de()+6;f.end=f.endMax=de()+de()+12;f.cha=f.chaMax=de()+6;f.sac=Object.assign({},L.feuille.sac||{})}
-  return{v:2,ch:0,sc:L.chapitres[0].debut,niv:0,f,etat:'scene'}}
+  return{v:3,ch:0,sc:L.chapitres[0].debut,niv:0,f,etat:'scene'}}
 const de=()=>1+Math.floor(Math.random()*6);
 const NOMS={hab:'Habileté',end:'Endurance',cha:'Chance'};
 /* la feuille d'aventure, en une ligne sous le titre de chaque page */
 let endVu=null;/* v6 : l'Endurance vue à la dernière page, pour faire saigner le chiffre quand elle baisse */
 function feuille(){if(!L.feuille||!st||!st.f.end){endVu=null;return''}const f=st.f,chute=endVu!==null&&f.end<endVu,sac=Object.entries(f.sac||{}).filter(([,n])=>n>0).map(([k,n])=>(L.objets[k]?L.objets[k].nom:k)+(n>1?' ×'+n:'')).join(', ');
   endVu=f.end;
-  return `<p class="feuille"><span>Habileté <b>${f.hab}</b></span><span class="${f.end<=4?'bas':''}${chute?' sang':''}">Endurance <b>${f.end}</b>/${f.endMax}</span><span>Chance <b>${f.cha}</b></span>${sac?`<span class="sac">Sac : ${sac}</span>`:''}</p>`}
+  return `<p class="feuille"><span>Habileté <b>${f.hab}</b></span><span class="${f.end<=4?'bas':''}${chute?' sang':''}">Endurance <b>${f.end}</b>/${f.endMax}</span><span>Chance <b>${f.cha}</b></span>${sac?`<span class="sac">Sac : ${sac}</span>`:''}</p>${envies()}`}
+/* v7 (15 déc. 2026, « je veux sentir nos envies ») : dans les chapitres marqués envies, deux petites jauges de braises, la sienne et la vôtre.
+   Une braise qui vient de s'allumer rougeoie un instant. Que l'Omnimessie détourne ses optiques.
+   La sauvegarde passe en v:3 : un chapitre de plus au début, les vieilles lectures ne tomberaient plus sur la bonne page. */
+let envVu={};
+function envies(){const C=L.chapitres[st.ch];if(!C||!C.envies){envVu={};return''}
+  const ligne=(k,nom)=>{const n=Math.max(0,Math.min(5,st.f[k]||0)),av=envVu[k];envVu[k]=n;let h='';for(let i=1;i<=5;i++)h+=`<i class="${i<=n?'on':''}${av!=null&&i>av&&i<=n?' neuve':''}"></i>`;return `<span>${nom} <em aria-label="${n} sur 5">${h}</em></span>`};
+  return `<p class="envies">${ligne('envA','Son envie')}${ligne('envV','La vôtre')}</p>`}
 /* les objets qui soignent, utilisables à tout moment hors combat */
 function soins(){if(!L.objets||!st.f.sac||st.f.end>=st.f.endMax)return'';
   return Object.entries(st.f.sac).filter(([k,n])=>n>0&&L.objets[k]&&L.objets[k].soin).map(([k])=>`<button class="b discret" data-o="${k}">${L.objets[k].verbe||'Utiliser'} : ${L.objets[k].nom} (+${L.objets[k].soin} Endurance)</button>`).join('')}
@@ -58,7 +65,7 @@ const paras=a=>a.map(txt).filter(Boolean).map(x=>`<p>${x}</p>`).join('');
 const imgDe=x=>x&&L.img&&L.img[x]?L.img[x]:x;
 const marquer=f=>{if(!f)return;if(typeof f==='function')f(st);else Object.assign(st.f,f)};
 const special=C=>C.prologue||C.interlude,NB=L.chapitres.filter(C=>!special(C)).length,numCh=ch=>L.chapitres.slice(0,ch+1).filter(C=>!special(C)).length,
-  nomCh=ch=>{const C=L.chapitres[ch];return C.prologue?'Prologue':C.interlude?'Interlude':'Chapitre '+numCh(ch)};
+  nomCh=ch=>{const C=L.chapitres[ch];return C.nom?C.nom:C.prologue?'Prologue':C.interlude?'Interlude':'Chapitre '+numCh(ch)};
 const choixDe=S=>(S.choix||[]).map((c,k)=>({c,k})).filter(o=>!o.c.si||o.c.si(st));
 
 /* ---------- les pages ---------- */
