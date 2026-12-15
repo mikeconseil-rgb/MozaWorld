@@ -110,3 +110,11 @@ h2::after{content:"";display:block;height:2px;margin-top:8px;background:linear-g
 @keyframes sang{0%{color:#ff5a4a;text-shadow:0 0 14px #d0241a}100%{text-shadow:none}}
 @keyframes sangB{0%{transform:scale(1.5) translateY(-1px)}25%{transform:scale(1.15) translateX(2px)}40%{transform:translateX(-2px)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.feuille .sang,.feuille .sang b{animation:none}}
+/* v7 (15 déc. 2026) : les deux envies, en braises. */
+.envies{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--encre-douce);margin:-2px 0 10px;letter-spacing:.02em}
+.envies em{display:inline-flex;gap:4px;vertical-align:middle;margin-left:4px}
+.envies i{width:9px;height:9px;border-radius:50%;border:1px solid #7a3a2a;background:transparent}
+.envies i.on{background:radial-gradient(circle at 40% 35%,#ffd39a,#e0643a 55%,#8a2416);border-color:#e0643a;box-shadow:0 0 6px #e0643a88}
+.envies i.neuve{animation:braise 1.4s ease-out}
+@keyframes braise{0%{transform:scale(2.2);box-shadow:0 0 18px #ffb070,0 0 30px #e0643a}60%{transform:scale(1.15)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.envies i.neuve{animation:none}}

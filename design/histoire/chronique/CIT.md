@@ -52,7 +52,7 @@ La cour offre une charge à une jeune sorcière de la vallée, Agathe. Elle dit 
 Audrey plante sa tente de prospecteur au pied des ruines, pour chercher le plus beau sort du couple impérial. Elle vit seule, elle lit, elle dit ce qu'elle pense. En bas, on l'appelle la Sorcière, et certains changent de bord de rue.
 
 ### 9. Le rôdeur, Mia et le sort interdit (il y a une saison)
-Le héros monte chercher sa chienne et trouve Audrey sous la tente. Ils s'aiment. Un jour, il lance BAS, le sort de Basile : une voix qui sait tout et qui répète tout, très fort, à toute la vallée. Tout le village entend ce qu'Audrey lui avait murmuré à l'oreille. Elle le lui défend pour toujours. Puis, il y a un mois, une dispute pour une bêtise, et le silence.
+Le héros monte chercher sa chienne et trouve Audrey sous la tente. Elle lui impose un jeu : trois soirs, une chose vraie chacun, et personne ne touche personne avant qu'elle le dise. Ils s'aiment. Un soir, il lance BAS, le sort de Basile : une voix qui sait tout et qui répète tout, très fort, à toute la vallée. Tout le village entend ce qu'Audrey lui avait murmuré à l'oreille. Elle le lui défend pour toujours. Puis, il y a un mois, une dispute pour une bêtise, et le silence.
 
 ### 10. Les trois mots (aujourd'hui)
 Une écorce glissée sous la porte : « Tu me manques. » Le livre commence là.

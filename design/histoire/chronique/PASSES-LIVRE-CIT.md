@@ -93,3 +93,22 @@ Règle tirée de ce retour : aucun danger ne se règle par un gag ou par un cade
 - Chapitre 7 : le chasseur n'est plus présenté deux fois quand on l'a déjà démasqué ; Audrey ne « pose » plus deux fois sa malle ; le fer à marquer est pour celles qui disent non, donc elle peut encore partir de son plein gré dans les fins où elle part.
 
 État après cette passe : 214 scènes, 333 choix, 12 combats, 13 morts écrites. La touche de la mise à jour : le chiffre d'Endurance saigne (rouge, secousse) quand on prend un coup. Les rôles d'auteur et de critique sont tenus par Claude, sans sous-agents.
+
+# 15 déc. 2026 : le jeu de séduction
+
+Retour de l'utilisateur : « Je trouve l'info pour tomber amoureux bien trop courte et simple. Mets un vrai jeu de séduction. Et je veux sentir nos envies », « Dans le texte », « Sans édulcorants ».
+
+Avant, le livre passait de la tente à « une saison a passé » en une phrase. Il y a maintenant un chapitre entier entre les deux, hors niveau : **Le jeu des trois soirs** (38 scènes).
+
+- **La règle d'Audrey.** Trois soirs. Chacun dit à l'autre une chose vraie, une qui coûte. Personne ne touche personne avant qu'elle lève la règle. Chacun essaie de faire tricher l'autre. Elle a ses raisons : le dernier homme qui a eu envie d'elle lui a cassé deux doigts.
+- **Le chantier.** On creuse à côté d'elle. Trois approches : travailler et se laisser regarder, la regarder franchement, ou le lui dire.
+- **Premier soir, le souper.** La chose vraie (la peur, ou l'envie dite tout net), le mensonge qui se paie d'une nuit dans la neige, et le sort BAS : la voix répète à tout le village ce qu'Audrey vient de murmurer. C'est la scène que la page de garde racontait sans la montrer. Puis son genou sous la caisse : le dénoncer, endurer, ou pousser.
+- **Deuxième soir, la source.** Chacun se lave, l'autre tourne le dos. Tenir, parler le dos tourné, ou se retourner. Elle triche aussi : elle regarde dans le cuivre de sa lanterne.
+- **Troisième soir, la tempête.** Une tente, une seule peau d'ours, et la règle qui tient encore. Rester immobile, tout dire à voix haute, attendre qu'elle craque, ou poser la main.
+- **Les refus.** Forcer après un non, c'est la mort (deux fois possible). Mentir en face renvoie en bas. La fierté fait tout perdre au dernier moment. Redescendre avant son réveil se paie au chapitre 1.
+
+Le désir des deux se dit dans le texte, franchement : ce qu'il veut, ce qu'elle veut, ce que leurs corps font malgré eux. Deux petites jauges de braises (son envie, la vôtre) suivent la montée, et le texte change quand elles sont hautes. Le jeu étant public et les visages étant les leurs, le livre dit l'envie sans détour et ferme la toile sur l'acte.
+
+Liens avec la suite : le chapitre 1 s'ouvre selon la fin du jeu (marque c0) ; à la source chaude du chapitre 3, on peut rejouer « chacun son tour, c'est la règle » ; la peau d'ours revient au chapitre 5. La scène de la source et celle de la nuit sont récrites plus franchement.
+
+État : 252 scènes, 395 choix, 12 combats, 15 morts écrites. La sauvegarde du livre passe en version 3 (un chapitre de plus au début : une lecture en cours repart de la première page). La touche de la mise à jour : les braises des deux envies, qui rougeoient quand elles s'allument.

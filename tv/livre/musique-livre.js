@@ -57,6 +57,12 @@ const LIVRE_MUSIQUE={
      creuser:'ruines',f_creuser:'audrey',vol:'danger',fuite:'mort',f_fuite:'ruines',f_rendre:'tente',f_nier:'spleen',seduire:'tente',
      f_vrai:'source',nuit:'audrey',f_courir:'ruines',f_laisser:'tente',fouiller:'danger',f_fouiller:'spleen',
      sorc:'tente',f_sorc:'tente',f_vantard:'tente',f_tableau:'ruines',menace:'mort',f_or:'spleen'},
+    /* La saison : le jeu des trois soirs */
+    {retour:'ruines',creuse:'tente',regard:'tente',direct:'tente',regle:'tente',regle2:'audrey',triche0:'danger',force:'mort',
+     soir1:'tente',vraiPeur:'nuit',vraiNuque:'audrey',menti:'spleen',gage:'nuit',bas:'sort',genou:'audrey',genouDit:'tente',genouReste:'audrey',genouPousse:'audrey',
+     soir2:'source',dos:'source',oreilles:'audrey',regarde:'source',tonTour:'source',prise:'audrey',plait:'audrey',
+     soir3:'tempete',immobile:'nuit',dire:'audrey',craque:'audrey',main:'danger',dehors:'mort',leve:'audrey',
+     f_jeu:'aube',f_gagne:'audrey',f_fuir:'spleen',f_renvoi:'spleen',f_fier:'spleen'},
     /* 1. Le message */
     {debut:'spleen',bas:'sort',bas2:'sort',f_bas:'sort',dariaAudrey:'village',sortir:'tempete',ruinesNuit:'ruines',f_frapper:'audrey',f_epier:'spleen',
      attendre:'spleen',daria:'village',histoire:'village',boire:'village',
@@ -69,7 +75,7 @@ const LIVRE_MUSIQUE={
     /* 3. La source chaude */
     {gargouille:'danger',rendormir:'danger',statue:'combat',debut:'source',poeme:'source',vexe:'spleen',f_bouder:'spleen',feu:'source',zap:'danger',
      zap2b:'danger',zap2:'source',zap3:'mort',alf:'danger',niaiser:'source',f_alf:'mort',bain:'audrey',bainblague:'source',vapeur:'audrey',
-     f_etoiles:'audrey',f_question:'spleen',f_vin:'audrey',soin:'nuit',pourquoi:'source',feu2:'source'},
+     f_etoiles:'audrey',f_question:'spleen',f_vin:'audrey',soin:'nuit',pourquoi:'source',feu2:'source',regle3:'audrey'},
     /* 4. La nuit à marcher */
     {debut:'nuit',serrer:'nuit',dessous:'crypte',vertige:'crypte',abime:'crypte',spectre:'crypte',fantome:'combat',bague:'audrey',dire:'nuit',
      aussi:'spleen',f_points:'spleen',blague:'nuit',grimper:'danger',vue:'nuit',falaise:'mort',cloche:'nuit',f_va:'audrey',f_pas:'spleen',
