@@ -26,6 +26,8 @@ private:
 	UPROPERTY() class AExponentialHeightFog* Brume;
 	UPROPERTY() class ASkyLight* Ciel;
 	UPROPERTY() class UProceduralMeshComponent* Lointain;
+	UPROPERTY() class APostProcessVolume* Image = nullptr;
+	UPROPERTY() class UMaterialParameterCollection* MPC = nullptr;
 	void ConstruireLointain();
 	FMzAmbiance Courante;
 	bool bAmbiancePrete = false;

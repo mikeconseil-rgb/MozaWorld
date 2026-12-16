@@ -8,6 +8,8 @@
 #include "Engine/CollisionProfile.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Misc/FileHelper.h"
 #include "Misc/PackageName.h"
 #include "Dom/JsonObject.h"
@@ -26,7 +28,7 @@ namespace
 	// constructeur : 3 sections visibles (0 pierre, 1 bois/arbres en couleurs de sommet, 2 braises), une de collision
 	struct FBloc
 	{
-		FSecC S[3]; FSecC SC; int32 Cur = 0; FColor Coul = FColor::White; bool bCol = true, bVis = true;
+		FSecC S[6]; /* 0 pierre (muraille), 1 bois peint par sommet, 2 braise, 3 rondins, 4 bardeaux, 5 roche */ FSecC SC; int32 Cur = 0; FColor Coul = FColor::White; bool bCol = true, bVis = true;
 		static void Ajout(FSecC& s, const FVector& a, const FVector& b, const FVector& c, const FColor& Co)
 		{
 			const FVector n = FVector::CrossProduct(b - a, c - a).GetSafeNormal();
@@ -111,6 +113,23 @@ void AMzZone::HabillerCIT()
 	const float Hp = Hauteur(0, 0); SolCIT = Hp; const float Re = RayonCIT;
 	FRandomStream Rs(1931);
 	FBloc B;
+	// modeles Poly Haven (CC0) poses en instances Nanite : pied du modele (centre du bas de sa boite) en Pm metres
+	TMap<FString, UInstancedStaticMeshComponent*> Ismes;
+	auto Ism = [&](const FString& Id, const FString& Part) -> UInstancedStaticMeshComponent*
+	{
+		const FString Cle = Id + Part; if (UInstancedStaticMeshComponent** T = Ismes.Find(Cle)) return *T;
+		UStaticMesh* M = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/MozaPilote/PolyHaven/Modeles/%s/%s/StaticMeshes/%s%s.%s%s"), *Id, *Id, *Id, *Part, *Id, *Part));
+		UInstancedStaticMeshComponent* C = nullptr;
+		if (M) { C = NewObject<UInstancedStaticMeshComponent>(this); C->SetupAttachment(RootComponent); C->SetStaticMesh(M); C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->RegisterComponent(); C->SetWorldLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator); }
+		Ismes.Add(Cle, C); return C;
+	};
+	auto Poser = [&](const FString& Id, const FVector& Pm, float Yaw, float Ech, std::initializer_list<const TCHAR*> Parts = { TEXT("") })
+	{
+		UInstancedStaticMeshComponent* C0 = Ism(Id, TEXT("")); if (!C0) return;
+		const FBoxSphereBounds Bo = C0->GetStaticMesh()->GetBounds(); const FVector Pied(Bo.Origin.X, Bo.Origin.Y, Bo.Origin.Z - Bo.BoxExtent.Z); const FRotator R(0, Yaw, 0);
+		const FTransform T(R, Pm * 100.f - R.RotateVector(Pied * Ech), FVector(Ech));
+		for (const TCHAR* Pa : Parts) if (UInstancedStaticMeshComponent* C = Ism(Id, Pa)) C->AddInstance(T, true);
+	};
 	const FColor C_BOIS = Lin(.28f, .17f, .10f), C_BOIS2 = Lin(.36f, .23f, .13f), C_ECORCE = Lin(.78f, .76f, .70f), C_BARDEAU = Lin(.16f, .12f, .10f), C_FER = Lin(.06f, .06f, .065f);
 	// rondin : cylindre couche a sept faces (cabanes, passerelles)
 	auto Rondin = [&](const FVector& A, const FVector& Bp, float r)
@@ -306,7 +325,7 @@ void AMzZone::HabillerCIT()
 			}
 			// murs de rondins : bandes alternees, ecorce de bouleau clouee sur la facade ; une porte et des fenetres sombres
 			const int32 nR = Genre == 1 ? 22 : 10; const float hR = 0.32f;
-			B.Cur = 1; B.bCol = false;
+			B.Cur = 3; B.bCol = false;
 			for (int32 r = 0; r < nR; r++)
 			{
 				// rondins ronds croises aux angles (queue d'aronde a la russe), bouts qui depassent, teintes inegales
@@ -322,6 +341,7 @@ void AMzZone::HabillerCIT()
 			}
 			// givre : liseres blancs sur les rondins du bas et les bouts (neige collee par le vent)
 			B.Coul = C_ECORCE; for (int32 c = -1; c <= 1; c += 2) for (int32 r = 0; r < 3; r++) B.BoxZ(P + F * (c * (Dp + 0.14f)), Hv + 0.5f + r * hR * 2.f + 0.33f, Hv + 0.5f + r * hR * 2.f + 0.37f, 0.03f, W + 0.3f, AzF);
+			B.Cur = 3; B.Coul = C_BOIS; B.BoxZ(P, Hv + 0.5f, Hv + 0.5f + nR * hR, Dp - 0.06f, W - 0.06f, AzF); // mur plein derriere les rondins (plus de jour entre les rangs)
 			B.bCol = true; B.Cur = 0; B.bVis = false; B.BoxZ(P, Hv + 0.5f, Hv + 0.5f + nR * hR, Dp, W, AzF); B.bVis = true; // collision des murs
 			const float Hm = Hv + 0.5f + nR * hR;
 			B.Cur = 1; B.bCol = false; B.Coul = Lin(.03f, .025f, .02f);
@@ -333,7 +353,7 @@ void AMzZone::HabillerCIT()
 			for (int32 c = -1; c <= 1; c += 2)
 			{
 				// bardeaux : rangs qui se recouvrent, planchettes de largeurs et de teintes inegales ; neige sur le haut du pan, liseré de givre a l'egout
-				const FVector Eg(FVector2D(P + F * (c * (Dp + 0.8f))), Hm - 0.2f), Fa(FVector2D(P), Hf); const int32 nRg = 9;
+				const FVector Eg(FVector2D(P + F * (c * (Dp + 0.8f))), Hm - 0.2f), Fa(FVector2D(P), Hf); const int32 nRg = 9; B.Cur = 4;
 				B.Poutre(Eg + FVector(0, 0, -0.08f), Fa + FVector(0, 0, -0.08f), 2.f * W + 1.2f, 0.12f); // voligeage
 				for (int32 j = 0; j < nRg; j++)
 				{
@@ -348,7 +368,7 @@ void AMzZone::HabillerCIT()
 				B.Coul = C_ECORCE; B.Poutre(FMath::Lerp(Eg, Fa, 0.45f) + FVector(0, 0, 0.1f), Fa + FVector(0, 0, 0.12f), 2.f * W + 0.6f, 0.08f); // neige
 				B.Poutre(Eg + FVector(0, 0, 0.06f), FMath::Lerp(Eg, Fa, 0.08f) + FVector(0, 0, 0.06f), 2.f * W + 1.2f, 0.05f); // givre a l'egout
 			}
-			B.Coul = C_BOIS;
+			B.Coul = C_BOIS; B.Cur = 3;
 			for (int32 c = -1; c <= 1; c += 2) { const FVector2D Q = P + Tg * (c * W); B.Tri(FVector(FVector2D(Q + F * Dp), Hm), FVector(FVector2D(Q - F * Dp), Hm), FVector(FVector2D(Q), Hf - 0.2f)); B.Tri(FVector(FVector2D(Q - F * Dp), Hm), FVector(FVector2D(Q + F * Dp), Hm), FVector(FVector2D(Q), Hf - 0.2f)); }
 			B.bCol = true; B.Cur = 0; B.bVis = false; B.BoxZ(P, Hm, Hf - 1.f, Dp * 0.6f, W, AzF); B.bVis = true;
 			if (Genre == 1)
@@ -359,6 +379,7 @@ void AMzZone::HabillerCIT()
 				B.Coul = C_FER; B.BoxZ(P + F * (Dp + 1.f) + Tg * (W - 0.6f), Hv + 2.8f, Hv + 2.9f, 1.f, 0.05f, AzF); B.Coul = C_BOIS2; B.BoxZ(P + F * (Dp + 1.6f) + Tg * (W - 0.6f), Hv + 2.f, Hv + 2.8f, 0.05f, 0.6f, AzF);
 			}
 			else { B.Cur = 1; B.Coul = C_BOIS2; B.BoxZ(P + F * (Dp + 1.f), Hv + 0.5f, Hv + 0.75f, 1.f, 1.8f, AzF); } // perron de la cabane de rondins
+			Poser(TEXT("wooden_lantern_01"), FVector(FVector2D(P + F * (Dp + 0.9f) + Tg * 1.1f), Hv + 0.75f), AzF, 1.6f, { TEXT(""), TEXT("_door"), TEXT("_handle") }); // lanterne de bois au pied du perron
 			AjouterLumiere(FVector(FVector2D(P + F * (Dp + 1.f)), Hv + 2.8f), FLinearColor(1.f, 0.55f, 0.2f), 25.f, 14.f, 2);
 			AjouterLumiere(FVector(FVector2D(P + F * (Dp + 1.f)), Hv + 2.8f), FLinearColor(0.5f, 0.75f, 1.f), 20.f, 14.f, 3);
 		};
@@ -476,14 +497,38 @@ void AMzZone::HabillerCIT()
 		if (bCollision) { G->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName); G->SetVisibility(false); G->SetHiddenInGame(true); G->SetCastShadow(false); } else G->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		G->RegisterComponent(); G->SetWorldLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator); return G; };
 	UProceduralMeshComponent* K = NouveauComp(false);
-	for (int32 s = 0; s < 3; s++) K->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), B.S[s].C, TArray<FProcMeshTangent>(), false);
+	for (int32 s = 0; s < 6; s++) K->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), B.S[s].C, TArray<FProcMeshTangent>(), false);
 	if (Pierre) K->SetMaterial(0, Pierre); if (Bois) K->SetMaterial(1, Bois); if (Braise) K->SetMaterial(2, Braise);
-	const int32 TriBat = (B.S[0].T.Num() + B.S[1].T.Num() + B.S[2].T.Num()) / 3;
+	// vraies textures (Poly Haven, CC0) : pierre de muraille, rondins, bardeaux, roche ; neige accumulee selon la pente et le niveau (MPC_MzNiveau)
+	if (UMaterialInterface* Mu = Matiere(TEXT("MI_MzMuraille"))) K->SetMaterial(0, Mu);
+	K->SetMaterial(3, Matiere(TEXT("MI_MzRondins")) ? Matiere(TEXT("MI_MzRondins")) : Bois);
+	K->SetMaterial(4, Matiere(TEXT("MI_MzBardeaux")) ? Matiere(TEXT("MI_MzBardeaux")) : Bois);
+	K->SetMaterial(5, Matiere(TEXT("MI_MzRoche")) ? Matiere(TEXT("MI_MzRoche")) : Pierre);
+	int32 TriBat = 0; for (int32 s = 0; s < 6; s++) TriBat += B.S[s].T.Num() / 3;
 
 	// ======================= FORET : coniferes enneiges (trois etages de branches), sous-bois ; troncs en collision
 	TArray64<uint8> Fo; int32 LF = 0; int32 nArbres = 0, TriArbres = 0;
 	if (LirePngC(DossierZone / TEXT("foret.png"), Fo, LF) && LF == N)
 	{
+		// vrais sapins : fir_sapling_medium de Poly Haven (CC0, photogrammetrie), trois sujets de 6 a 9 m, en Nanite ; a defaut, les cones
+		UInstancedStaticMeshComponent* Forets[3] = { nullptr, nullptr, nullptr }; FVector PiedSapin[3]; float HautSapins[3] = { 1.f, 1.f, 1.f }; bool bSapins = true;
+		for (int32 k = 0; k < 3; k++)
+		{
+			const FString Nm = FString::Printf(TEXT("fir_sapling_medium_%c_LOD0"), TCHAR('a' + k));
+			UStaticMesh* M = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/MozaPilote/PolyHaven/Modeles/fir_sapling_medium/fir_sapling_medium_1k/StaticMeshes/%s.%s"), *Nm, *Nm));
+			if (!M) { bSapins = false; break; }
+			const FBoxSphereBounds Bo = M->GetBounds(); PiedSapin[k] = FVector(Bo.Origin.X, Bo.Origin.Y, Bo.Origin.Z - Bo.BoxExtent.Z); HautSapins[k] = Bo.BoxExtent.Z * 2.f / 100.f;
+			UInstancedStaticMeshComponent* F = NewObject<UInstancedStaticMeshComponent>(this); F->SetupAttachment(RootComponent); F->SetStaticMesh(M);
+			F->SetCollisionEnabled(ECollisionEnabled::NoCollision); F->SetCastShadow(true); F->RegisterComponent(); F->SetWorldLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+			Forets[k] = F;
+		}
+		// pose un sapin dont le pied est en (x, y, z) metres, haut de Ht metres
+		auto PoserSapin = [&](float x, float y, float z, float Ht, float Yaw, float Sel)
+		{
+			const int32 k = FMath::Clamp(int32(Sel * 3.f), 0, 2); const float Ec2 = Ht / HautSapins[k]; const FRotator R(0, Yaw, 0);
+			const FVector Eche(Ec2 * (0.9f + 0.2f * Hache(y, x)), Ec2 * (0.9f + 0.2f * Hache(x * 3.f, y)), Ec2);
+			Forets[k]->AddInstance(FTransform(R, FVector(x, y, z) * 100.f - R.RotateVector(PiedSapin[k] * Eche), Eche), true);
+		};
 		const int32 NC = 8; TArray<FBloc> Ch; Ch.SetNum(NC * NC);
 		const float Ec = 6.2f; const float Ext = (N - 1) * Pas;
 		for (float y = Z0; y < Z0 + Ext; y += Ec) for (float x = X0; x < X0 + Ext; x += Ec)
@@ -499,6 +544,19 @@ void AMzZone::HabillerCIT()
 			if (!MaraisCIT.IsZero() && FVector2D::Distance(FVector2D(jx, jy), MaraisCIT) < MaraisR + 3.f) continue; // pas d'arbre dans le marais
 			const bool bGrand = CreuxCIT.Num() > 1 && DistLigne(FVector2D(jx, jy), CreuxCIT) < 22.f; // grands pins du chemin des bucherons
 			const float h = Hauteur(jx, jy), Ht = (bGrand ? 21.f : 8.f) + 9.f * Hache(jx * 1.3f, jy * 0.4f), r = 0.18f + 0.025f * Ht, Rot = 360.f * Hache(jx, jy * 2.f);
+			if (bSapins)
+			{
+				PoserSapin(jx, jy, h - 0.25f, Ht, Rot, Hache(jx * 1.3f, jy * 0.7f));
+				{
+					const float q = Hache(jy * 2.3f, jx * 0.4f); const FVector2D Q = FVector2D(jx, jy) + Pol(2.4f, Rot + 140.f); const float hq = Hauteur(Q.X, Q.Y);
+					if (q < 0.06f) Poser(TEXT("tree_stump_01"), FVector(Q.X, Q.Y, hq - 0.15f), Rot * 3.f, 1.4f + q * 6.f);
+					else if (q < 0.10f) Poser(TEXT("dead_tree_trunk"), FVector(Q.X, Q.Y, hq - 0.2f), Rot * 5.f, 1.2f);
+					else if (q < 0.15f) Poser(TEXT("boulder_01"), FVector(Q.X, Q.Y, hq - 0.4f), Rot * 7.f, 0.9f + q * 5.f);
+				}
+				if (Hache(jx * 0.9f, jy * 1.9f) < 0.35f) { const FVector2D Q = FVector2D(jx, jy) + Pol(3.2f, Rot); PoserSapin(Q.X, Q.Y, Hauteur(Q.X, Q.Y) - 0.1f, 2.f + 3.f * Hache(Q.X, Q.Y), Rot * 2.f, Hache(Q.Y, Q.X)); } // jeune sapin du sous-bois
+			}
+			else
+			{
 			A.Coul = Lin(.13f, .08f, .05f); A.Tronc(5, FVector(jx, jy, h - 0.4f), r, h + Ht * 0.45f, r * 0.6f, Rot);
 			const float vg = Hache(jx * 2.1f, jy * 1.7f);
 			for (int32 e = 0; e < 3; e++)
@@ -508,6 +566,7 @@ void AMzZone::HabillerCIT()
 				A.Tronc(7, FVector(jx, jy, z0), Rb, z1, 0.f, Rot + e * 25.f, &Neige);
 			}
 			if (Hache(jx * 0.9f, jy * 1.9f) < 0.35f) { A.Coul = Lin(.05f, .08f, .05f); const FColor Ne = Lin(.32f, .35f, .38f); const FVector2D Q = FVector2D(jx, jy) + Pol(2.6f, Rot); A.Tronc(5, FVector(Q.X, Q.Y, Hauteur(Q.X, Q.Y) - 0.1f), 0.9f, Hauteur(Q.X, Q.Y) + 1.1f, 0.f, Rot, &Ne); } // buisson
+			}
 			// collision du tronc (dans le composant principal de collision)
 			B.bVis = false; B.bCol = true; B.Tronc(6, FVector(jx, jy, h - 0.5f), FMath::Max(r, 0.3f), h + 3.f, FMath::Max(r, 0.3f)); B.bVis = true;
 			nArbres++;

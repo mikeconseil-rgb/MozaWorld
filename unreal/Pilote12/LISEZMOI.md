@@ -111,3 +111,18 @@ L'utilisateur : « je vais vouloir travailler la création des zones sous Unreal
 - Essais :
   - `-MzZone=CIT -MzTrajet=citadelle|collines|livre|pont` pour les parcours à pied ;
   - `-MzLieu=haut|porte|cour|ronde|tour|village|foret|ravin|colline|pont|creux|marais|loups` pour les vues fixes.
+
+## Passe « beau » (16 déc.)
+
+- **Shader Model 6** (`Config/DefaultEngine.ini`) : sans lui Unreal tournait en SM5, Nanite était inactif et les modèles lourds tombaient sur leur maillage de secours. La RTX 2070 gère SM6. Le premier lancement recompile les shaders (plusieurs minutes).
+- **Vrais assets Poly Haven (CC0)**, crédités dans `CREDITS.md` :
+  - sapins `fir_sapling_medium` en Nanite, avec un matériau de rameaux masqué et enneigé (`M_MzSapinRameau`) ;
+  - souches, troncs morts, rochers, lanternes ;
+  - textures de rondins, bardeaux, muraille, roche et écorce, posées en triplanaire monde par `M_MzTex`.
+- **Ordre des scripts** (UnrealEditor-Cmd, `-run=pythonscript`) :
+  1. `Scripts/mz_beau.py` (imports, `MPC_MzNiveau`, `M_MzTex` et ses instances) ;
+  2. `Scripts/mz_sapins_ph.py` (sapins) ;
+  3. `Scripts/mz_ph_mat.py` (`M_MzPHModele`). Les matériaux glTF importés n'ont pas les usages Nanite et instances, ce script les remplace.
+- **Niveau partagé avec les matériaux** : `MPC_MzNiveau` (Neige, Cendre, Givre, Braise) est mis à jour chaque image par `MzModeDeJeu`, avec l'étalonnage de l'image (volume de post-traitement : grain, vignette, bloom, contraste et gain selon le niveau).
+- **Ciel** : nuages volumétriques. Saint-David garde un soleil d'hiver pâle et doré à 0, ce qui donne un ciel bleu au lieu du ciel brun d'avant.
+- Captures avant/après : `captures/beau/`.
