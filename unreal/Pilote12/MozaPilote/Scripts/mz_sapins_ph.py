@@ -11,7 +11,9 @@ if not EAL.does_directory_exist(DEST):
 for p in EAL.list_assets(DEST, recursive=True):
     a=EAL.load_asset(p)
     if isinstance(a, unreal.StaticMesh):
-        ns=a.get_editor_property("nanite_settings"); ns.enabled=True; ns.set_editor_property("preserve_area", True) if hasattr(ns,'preserve_area') else None
+        ns=a.get_editor_property("nanite_settings"); ns.enabled=True
+        # feuillage : de loin, la simplification Nanite amincit les rameaux ; "preserve area" garde leur surface
+        if "fir_sapling" in p: ns.set_editor_property("shape_preservation", unreal.NaniteShapePreservation.PRESERVE_AREA)
         a.set_editor_property("nanite_settings", ns); EAL.save_loaded_asset(a)
         b=a.get_bounds(); log("SM %s ext %s orig %s tris %d mats %s" % (p, b.box_extent, b.origin, a.get_num_triangles(0), [str(m.material_interface.get_path_name()) if m.material_interface else None for m in a.static_materials]))
     elif isinstance(a, unreal.MaterialInterface):
@@ -61,9 +63,11 @@ for a, b in (("C", sd), ("N", nw), ("Neige", ne), ("Cendre", ce), ("Givre", gi))
 lib.connect_material_property(c, "", P.MP_BASE_COLOR)
 # aiguilles fines : l'alpha moyenne des mips les efface de loin ; on le renforce
 ad = lib.create_material_expression(m, unreal.MaterialExpressionCustom, -400, 250)
-e1 = unreal.CustomInput(); e1.set_editor_property("input_name", "A"); ad.set_editor_property("inputs", [e1]); ad.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
-ad.set_editor_property("code", "return saturate(A * 2.6);")
-lib.connect_material_expressions(sa, "R", ad, "A")
+e1 = unreal.CustomInput(); e1.set_editor_property("input_name", "A"); e2 = unreal.CustomInput(); e2.set_editor_property("input_name", "D")
+ad.set_editor_property("inputs", [e1, e2]); ad.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
+ad.set_editor_property("code", "return saturate(A * lerp(2.6, 10.0, saturate(D / 6000.0)));   // de loin, les mips moyennent l'alpha : on l'amplifie")
+pd = lib.create_material_expression(m, unreal.MaterialExpressionPixelDepth, -900, 350)
+lib.connect_material_expressions(sa, "R", ad, "A"); lib.connect_material_expressions(pd, "", ad, "D")
 lib.connect_material_property(ad, "", P.MP_OPACITY_MASK)
 lib.connect_material_property(sn, "RGB", P.MP_NORMAL)
 sub = lib.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 400); sub.set_editor_property("constant", unreal.LinearColor(0.12, 0.2, 0.08, 1))

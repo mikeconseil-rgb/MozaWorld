@@ -123,6 +123,14 @@ void AMzZone::HabillerCIT()
 		if (M) { C = NewObject<UInstancedStaticMeshComponent>(this); C->SetupAttachment(RootComponent); C->SetStaticMesh(M); C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->bAffectDistanceFieldLighting = false; C->SetCullDistances(0, 14000); C->RegisterComponent(); C->SetWorldLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator); }
 		Ismes.Add(Cle, C); return C;
 	};
+	// modele centre en Cm (m), axe X le long de Ax, dimensions Dm (m) : sert a sculpter le troll en rochers
+	auto Sculpter = [&](const FString& Id, const FVector& Cm, const FVector& Ax, const FVector& Dm, float Roule)
+	{
+		UInstancedStaticMeshComponent* C = Ism(Id, TEXT("")); if (!C) return;
+		const FBoxSphereBounds Bo = C->GetStaticMesh()->GetBounds(); const FVector Ec = Dm * 100.f / (Bo.BoxExtent * 2.f);
+		const FQuat Q = FRotationMatrix::MakeFromXZ(Ax.GetSafeNormal(), FVector(0, 0, 1)).ToQuat() * FQuat(FVector(1, 0, 0), FMath::DegreesToRadians(Roule));
+		C->AddInstance(FTransform(Q, Cm * 100.f - Q.RotateVector(Bo.Origin * Ec), Ec), true);
+	};
 	auto Poser = [&](const FString& Id, const FVector& Pm, float Yaw, float Ech, std::initializer_list<const TCHAR*> Parts = { TEXT("") })
 	{
 		UInstancedStaticMeshComponent* C0 = Ism(Id, TEXT("")); if (!C0) return;
@@ -453,6 +461,27 @@ void AMzZone::HabillerCIT()
 		for (int32 k = 0; k <= 20; k++) { const float t = -1.f + 2.f * k / 20.f, f = 0.5f + 0.33f * t; const FVector2D Pm = A + U * (L * f); const float zTop = ZT(f) - 0.7f, z = zc + (zTop - 1.2f - zc) * FMath::Sqrt(FMath::Max(0.f, 1.f - t * t)); B.Box(FVector(Pm, z + 0.1f), FVector(0.35f, Demi + 0.12f, 0.45f), Az + 6.f * t); }
 		// le troll : une masse de roc assise sur le parapet aval, les jambes pendues au-dessus du torrent (environ 4 m debout)
 		const FVector2D S = A + U * (L * 0.52f) + Tv * (Demi - 0.25f); const float zs = ZT(0.52f) + 1.1f; TrollCIT = S;
+		// sculpte en rochers Poly Haven (boulder_01) : un troll petrifie, neige sur les epaules ; a defaut, l'ancien troll en blocs
+		if (Ism(TEXT("boulder_01"), TEXT("")))
+		{
+			const FVector Up(0, 0, 1), Ux(U, 0), Tx(Tv, 0);
+			Sculpter(TEXT("boulder_01"), FVector(S + Tv * 0.35f, zs + 0.75f), Ux, FVector(2.1f, 1.9f, 2.f), 0.f);          // tronc
+			Sculpter(TEXT("boulder_01"), FVector(S + Tv * 0.6f, zs + 1.65f), Ux, FVector(2.7f, 1.5f, 1.f), 12.f);          // epaules voutees
+			Sculpter(TEXT("boulder_01"), FVector(S + Tv * 1.1f, zs + 2.05f), Tx, FVector(1.05f, 0.95f, 0.85f), 30.f);      // tete basse
+			Sculpter(TEXT("boulder_01"), FVector(S + Tv * 1.62f, zs + 1.95f), Tx, FVector(0.55f, 0.35f, 0.32f), 70.f);     // nez
+			for (int32 c = -1; c <= 1; c += 2)
+			{
+				const FVector Ep(S + Tv * 0.55f + U * (c * 1.15f), zs + 1.55f), Co(S + Tv * 1.2f + U * (c * 1.3f), zs + 0.7f), Ma(S + Tv * 1.6f + U * (c * 0.8f), zs + 0.2f);
+				const FVector Ha(S + Tv * 0.2f + U * (c * 0.55f), zs + 0.15f), Ge(S + Tv * 1.55f + U * (c * 0.6f), zs + 0.05f), Pi(S + Tv * 1.9f + U * (c * 0.65f), zs - 1.75f);
+				auto Membre = [&](const FVector& A0, const FVector& A1, float Ep2, float Rl) { Sculpter(TEXT("boulder_01"), (A0 + A1) * 0.5f, A1 - A0, FVector((A1 - A0).Size() + Ep2 * 0.6f, Ep2, Ep2 * 0.9f), Rl); };
+				Membre(Ep, Co, 0.65f, 20.f * c); Membre(Co, Ma, 0.58f, 50.f * c);                                                          // bras trop longs
+				Sculpter(TEXT("boulder_01"), Ma, Tx, FVector(0.7f, 0.6f, 0.45f), 15.f * c);                                               // mains sur les genoux
+				Membre(Ha, Ge, 0.8f, 10.f * c); Membre(Ge, Pi, 0.62f, 35.f * c);                                                          // cuisses, jambes pendantes
+				Sculpter(TEXT("boulder_01"), Pi + FVector(Tv * 0.25f, -0.1f), Tx, FVector(0.95f, 0.6f, 0.35f), 5.f);                       // pieds
+			}
+		}
+		else
+		{
 		B.Cur = 1; B.Coul = C_ROC;
 		B.Tronc(9, FVector(S + Tv * 0.35f, zs - 0.1f), 1.05f, zs + 1.55f, 0.8f, 10.f);                      // tronc massif
 		B.Box(FVector(S + Tv * 0.55f, zs + 1.6f), FVector(0.75f, 1.25f, 0.42f), Az + 90.f);                  // epaules
@@ -465,6 +494,7 @@ void AMzZone::HabillerCIT()
 			B.Poutre(Ep, Co, 0.55f, 0.55f); B.Poutre(Co, Ma, 0.5f, 0.5f); B.Box(Ma, FVector(0.35f, 0.3f, 0.22f), Az);   // bras trop longs, mains sur les genoux
 			const FVector Ha(S + Tv * 0.2f + U * (c * 0.55f), zs + 0.15f), Ge(S + Tv * 1.55f + U * (c * 0.6f), zs + 0.05f), Pi(S + Tv * 1.9f + U * (c * 0.65f), zs - 1.75f);
 			B.Poutre(Ha, Ge, 0.7f, 0.65f); B.Poutre(Ge, Pi, 0.55f, 0.55f); B.Box(Pi + FVector(Tv * 0.25f, -0.1f), FVector(0.5f, 0.3f, 0.18f), Az + 90.f); // cuisses, jambes pendantes, pieds
+		}
 		}
 		B.bVis = false; B.bCol = true; B.Box(FVector(S + Tv * 0.5f, zs + 1.f), FVector(1.f, 1.3f, 1.1f), Az + 90.f); B.bVis = true; // on ne traverse pas le troll
 		B.Cur = 0; B.Coul = FColor::White;
