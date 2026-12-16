@@ -1,4 +1,5 @@
 #include "MzMarcheur.h"
+#include "Misc/App.h"
 #include "MzCathedrale.h"
 #include "ProceduralMeshComponent.h"
 #include "MzModeDeJeu.h"
@@ -137,7 +138,15 @@ void AMzMarcheur::Tick(float Dt)
 	if (!Capture.IsEmpty())
 	{
 		if (!bPris && Temps > 8.f) { bPris = true; FScreenshotRequest::RequestScreenshot(Capture, false, false); }
-		if (Temps > 10.f) { UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false); return; }
+		// -MzMesure : moyenne des images de 9 a 17 s (apres chargement et capture), pire image, dans Saved/MzFps.txt
+		static const bool bMesure = FParse::Param(FCommandLine::Get(), TEXT("MzMesure")); static double SommeDt = 0; static int32 NbImg = 0; static float PireDt = 0;
+		if (bMesure && Temps > 9.f && Temps < 17.f) { SommeDt += FApp::GetDeltaTime(); NbImg++; PireDt = FMath::Max(PireDt, float(FApp::GetDeltaTime())); }
+		if (bMesure && Temps > 17.f && NbImg > 0)
+		{
+			FFileHelper::SaveStringToFile(FString::Printf(TEXT("%.1f i/s en moyenne, pire image %.1f ms, %d images\n"), NbImg / SommeDt, PireDt * 1000.f, NbImg), *(FPaths::ProjectSavedDir() / TEXT("MzFps.txt")));
+			UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false); return;
+		}
+		if (Temps > 10.f && !bMesure) { UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false); return; }
 	}
 	// sous terre (cryptes, grottes) : la lumiere du ciel fuit a travers les maillages proceduraux (pas de champ de distance) ;
 	// on coupe l'eclairage indirect et on borne l'exposition : sombre, mais les braseros, les lueurs et la glace restent lisibles

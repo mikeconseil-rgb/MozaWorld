@@ -125,4 +125,14 @@ L'utilisateur : « je vais vouloir travailler la création des zones sous Unreal
   3. `Scripts/mz_ph_mat.py` (`M_MzPHModele`). Les matériaux glTF importés n'ont pas les usages Nanite et instances, ce script les remplace.
 - **Niveau partagé avec les matériaux** : `MPC_MzNiveau` (Neige, Cendre, Givre, Braise) est mis à jour chaque image par `MzModeDeJeu`, avec l'étalonnage de l'image (volume de post-traitement : grain, vignette, bloom, contraste et gain selon le niveau).
 - **Ciel** : nuages volumétriques. Saint-David garde un soleil d'hiver pâle et doré à 0, ce qui donne un ciel bleu au lieu du ciel brun d'avant.
+- **Neige qui tombe** (`Scripts/mz_flocons.py`, `M_MzFlocons`) : 9000 flocons animés par le matériau autour de la caméra, sans Niagara. La part qui tombe suit le paramètre `Chute` : légère à 0, tempête fine à +7. À -7, ce sont des cendres et des braises.
+- **Cheminées de pierre qui fument** (`Scripts/mz_fumee.py`, `M_MzFumee`) : la fumée est plus noire à -7.
+- **Troll du pont** : sculpté en rochers Poly Haven, avec la même collision qu'avant.
+- **Forêt dense vue de loin** : l'alpha des rameaux est renforcé avec la distance et Nanite utilise « preserve area ».
+- **Givrecloche** :
+  - la cathédrale est en grès taillé Poly Haven (`MI_MzGothique`), avec givre et neige selon le niveau ;
+  - des rais de lumière colorés tombent des vitraux (`Scripts/mz_rais.py`, `M_MzRai`, et un projecteur par vitrail). Il n'y en a pas à 0, ils s'allument vers +7 et deviennent une lueur rouge sourde à -7 ;
+  - les vitraux sont plus entiers et plus lumineux vers +7.
+- **Ordre complet des scripts** : `mz_beau.py`, `mz_sapins_ph.py`, `mz_ph_mat.py`, `mz_flocons.py`, `mz_fumee.py`, `mz_rais.py`.
+- **Mesure des images par seconde** : `-MzMesure` fait la moyenne de 9 à 17 s dans `Saved/MzFps.txt`, puis quitte.
 - Captures avant/après : `captures/beau/`.
