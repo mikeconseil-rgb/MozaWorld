@@ -18,6 +18,10 @@
 #include "ProceduralMeshComponent.h"
 #include "Engine/TextureCube.h"
 #include "Materials/MaterialInterface.h"
+#include "Engine/PostProcessVolume.h"
+#include "Components/VolumetricCloudComponent.h"
+#include "Kismet/KismetMaterialLibrary.h"
+#include "Materials/MaterialParameterCollection.h"
 
 AMzModeDeJeu::AMzModeDeJeu()
 {
@@ -46,6 +50,20 @@ void AMzModeDeJeu::BeginPlay()
 	}
 	Brume = W->SpawnActor<AExponentialHeightFog>();
 	Brume->GetComponent()->SetVolumetricFog(true);
+	// image : nuages volumetriques, post-traitement (exposition, etalonnage selon le niveau, grain, vignette, bloom doux)
+	W->SpawnActor<AVolumetricCloud>();
+	Image = W->SpawnActor<APostProcessVolume>(); Image->bUnbound = true; Image->Priority = 1.f;
+	{
+		FPostProcessSettings& S = Image->Settings;
+		S.bOverride_BloomIntensity = true; S.BloomIntensity = 0.45f;
+		S.bOverride_VignetteIntensity = true; S.VignetteIntensity = 0.38f;
+		S.bOverride_FilmGrainIntensity = true; S.FilmGrainIntensity = 0.12f;
+		S.bOverride_DynamicGlobalIlluminationMethod = true; S.DynamicGlobalIlluminationMethod = EDynamicGlobalIlluminationMethod::Lumen;
+		S.bOverride_ReflectionMethod = true; S.ReflectionMethod = EReflectionMethod::Lumen;
+		S.bOverride_AutoExposureMethod = true; S.AutoExposureMethod = EAutoExposureMethod::AEM_Histogram;
+		S.bOverride_LensFlareIntensity = true; S.LensFlareIntensity = 0.15f;
+	}
+	MPC = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/MozaPilote/MPC_MzNiveau.MPC_MzNiveau"));
 
 	// Donnees/ est a cote du projet (unreal/Pilote12/Donnees) ou dedans
 	FString Dossier = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("../Donnees"));
@@ -147,6 +165,7 @@ void AMzModeDeJeu::Tick(float Dt)
 	Soleil->SetActorRotation(FRotator(-FMath::Clamp(El, 4.f, 85.f), Az, 0));
 	const float Max = FMath::Max3(Courante.Soleil.R, Courante.Soleil.G, Courante.Soleil.B);
 	FLinearColor CoulS = Max > 0 ? Courante.Soleil * (1.f / Max) : FLinearColor::White;
+	if (bCIT) CoulS = FLinearColor(1.f, 0.88f, 0.74f); // Saint-David a 0 : soleil d'hiver pale et dore, ciel bleu (plus de ciel brun)
 	CoulS = FMath::Lerp(FMath::Lerp(CoulS, FLinearColor(0.42f, 0.6f, 1.f), kP), FLinearColor(1.f, 0.3f, 0.14f), kM);
 	Soleil->GetLightComponent()->SetLightColor(CoulS);
 	Soleil->GetLightComponent()->SetIntensity(FMath::Clamp(Courante.SoleilI * FMath::Max(Max, 0.2f) * 5.f, 0.3f, 14.f) * FMath::Lerp(1.f, 0.4f, kP));
@@ -154,8 +173,28 @@ void AMzModeDeJeu::Tick(float Dt)
 	FLinearColor Teinte = Courante.Horizon * 0.6f;
 	// Givrecloche : brume froide et laiteuse aux niveaux bas (plus de voile sepia), ciel dur et bleu vers +7
 	if (Z->Id == TEXT("MAR")) Teinte = FMath::Lerp(FLinearColor(0.5f, 0.58f, 0.68f), FLinearColor(0.32f, 0.42f, 0.6f), FMath::Clamp((Z->Niveau + 7.f) / 14.f, 0.f, 1.f));
-	if (bCIT) Teinte = FMath::Lerp(FMath::Lerp(Teinte, FLinearColor(0.1f, 0.2f, 0.45f), kP), FLinearColor(0.42f, 0.12f, 0.05f), kM);
+	if (bCIT) Teinte = FMath::Lerp(FMath::Lerp(FLinearColor(0.3f, 0.4f, 0.56f), FLinearColor(0.1f, 0.2f, 0.45f), kP), FLinearColor(0.42f, 0.12f, 0.05f), kM);
 	Brume->GetComponent()->SetFogInscatteringColor(Teinte);
+	// niveau de la zone partage par les materiaux textures (neige accumulee, cendre, givre, braises) et etalonnage de l'image
+	{
+		const float k = FMath::Clamp(Z->Niveau / 7.f, -1.f, 1.f), kp = FMath::Max(k, 0.f), km = FMath::Max(-k, 0.f);
+		if (MPC)
+		{
+			UKismetMaterialLibrary::SetScalarParameterValue(this, MPC, TEXT("Neige"), FMath::Lerp(FMath::Lerp(0.7f, 1.05f, kp), 0.12f, km));
+			UKismetMaterialLibrary::SetScalarParameterValue(this, MPC, TEXT("Cendre"), km);
+			UKismetMaterialLibrary::SetScalarParameterValue(this, MPC, TEXT("Givre"), kp);
+			UKismetMaterialLibrary::SetScalarParameterValue(this, MPC, TEXT("Braise"), km);
+		}
+		if (Image)
+		{
+			FPostProcessSettings& S = Image->Settings;
+			S.bOverride_WhiteTemp = true; S.WhiteTemp = 6500.f; // froid vers +7, braise vers -7
+			S.bOverride_ColorSaturation = true; S.ColorSaturation = FVector4(1.f, 1.f, 1.f, FMath::Lerp(FMath::Lerp(1.02f, 0.9f, kp), 0.85f, km));
+			S.bOverride_ColorContrast = true; S.ColorContrast = FVector4(1.f, 1.f, 1.f, FMath::Lerp(1.06f, 1.14f, FMath::Max(kp, km)));
+			S.bOverride_ColorGain = true; S.ColorGain = FVector4(FMath::Lerp(FMath::Lerp(1.f, 0.9f, kp), 1.12f, km), FMath::Lerp(1.f, 0.88f, km), FMath::Lerp(FMath::Lerp(1.f, 1.1f, kp), 0.8f, km), 1.f);
+			S.bOverride_AutoExposureBias = true; S.AutoExposureBias = FMath::Lerp(FMath::Lerp(0.f, -0.4f, kp), -0.3f, km);
+		}
+	}
 	if (GEngine && !FParse::Param(FCommandLine::Get(), TEXT("MzSansTexte")))
 	{
 		GEngine->AddOnScreenDebugMessage(1, 0.f, FColor::White, FString::Printf(TEXT("%s   (%s)   niveau %+d   %s / %s"), *Z->Nom, *Z->Type, Z->NiveauCible, *Z->PoleMoins, *Z->PolePlus));

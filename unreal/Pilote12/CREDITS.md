@@ -13,3 +13,24 @@ Pour les réimporter, placer les .jpg dans `unreal/Pilote12/PolyHaven-sources/` 
 | Aerial Sand | `aerial_sand` | Rob Tuytel | CC0 | https://polyhaven.com/a/aerial_sand | Sable du sol commun des zones (M_MzSol) |
 | Aerial Grass Rock | `aerial_grass_rock` | Rob Tuytel | CC0 | https://polyhaven.com/a/aerial_grass_rock | Herbe du sol commun des zones (M_MzSol) |
 | Dry Mud Field 001 | `dry_mud_field_001` | Rob Tuytel, Rico Cilliers | CC0 | https://polyhaven.com/a/dry_mud_field_001 | Terre craquelée du sol commun des zones (M_MzSol) |
+| Wood Trunk Wall | `wood_trunk_wall` | Amal Kumar | CC0 | https://polyhaven.com/a/wood_trunk_wall | Rondins des cabanes de Saint-David (MI_MzRondins) |
+| Roof Planks | `roof_planks` | Rob Tuytel | CC0 | https://polyhaven.com/a/roof_planks | Bardeaux des toits (MI_MzBardeaux) |
+| Castle Wall Variation | `castle_wall_varriation` | Rob Tuytel | CC0 | https://polyhaven.com/a/castle_wall_varriation | Pierre des murailles et soubassements (MI_MzMuraille) |
+| Castle Brick 07 | `castle_brick_07` | Rob Tuytel | CC0 | https://polyhaven.com/a/castle_brick_07 | Brique (MI_MzBrique, en reserve) |
+| Snow 03 | `snow_03` | Rob Tuytel | CC0 | https://polyhaven.com/a/snow_03 | Neige (MI_MzNeige) |
+| Rock Wall 08 | `rock_wall_08` | Amal Kumar | CC0 | https://polyhaven.com/a/rock_wall_08 | Roche (MI_MzRoche) |
+| Pine Bark | `pine_bark` | Dimitrios Savva | CC0 | https://polyhaven.com/a/pine_bark | Ecorce des sapins (MI_MzEcorce) |
+
+## Modeles 3D (Poly Haven, CC0)
+
+glTF 1K/2K deposes dans `unreal/Pilote12/PolyHaven-sources/modeles/<identifiant>/` (non versionne), importes en Nanite par
+`Scripts/mz_beau.py` puis `Scripts/mz_sapins_ph.py` (sapins) et `Scripts/mz_ph_mat.py` (materiaux M_MzPHModele, neige du niveau).
+Assets Unreal : `Content/MozaPilote/PolyHaven/Modeles/`.
+
+| Modele | Identifiant | Auteur(s) | Licence | Source | Utilisation |
+|---|---|---|---|---|---|
+| Fir Sapling Medium | `fir_sapling_medium` | Rob Tuytel, Rico Cilliers | CC0 | https://polyhaven.com/a/fir_sapling_medium | Foret de sapins de Saint-David (trois sujets, Nanite) ; rameaux : M_MzSapinRameau |
+| Tree Stump 01 | `tree_stump_01` | Rob Tuytel | CC0 | https://polyhaven.com/a/tree_stump_01 | Souches du sous-bois |
+| Dead Tree Trunk | `dead_tree_trunk` | Rob Tuytel | CC0 | https://polyhaven.com/a/dead_tree_trunk | Troncs morts du sous-bois |
+| Boulder 01 | `boulder_01` | Rico Cilliers | CC0 | https://polyhaven.com/a/boulder_01 | Rochers du sous-bois |
+| Wooden Lantern 01 | `wooden_lantern_01` | James Ray Cock | CC0 | https://polyhaven.com/a/wooden_lantern_01 | Lanternes au pied des cabanes |
