@@ -17,7 +17,7 @@ def log(s):
     journal.append(str(s)); unreal.log("MZBEAU " + str(s))
 
 # ---------------------------------------------------------------- textures
-TEX = ["wood_trunk_wall", "roof_planks", "castle_wall_varriation", "castle_brick_07", "snow_03", "rock_wall_08", "pine_bark"]
+TEX = ["wood_trunk_wall", "roof_planks", "castle_wall_varriation", "castle_brick_07", "snow_03", "rock_wall_08", "pine_bark", "large_sandstone_blocks_01"]
 taches = []
 for a in TEX:
     for suf in ("_Diffuse", "_nor_gl", "_arm"):
@@ -68,8 +68,10 @@ MPC = DEST + "/MPC_MzNiveau"
 if not EAL.does_asset_exist(MPC):
     tools.create_asset("MPC_MzNiveau", DEST, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
 mpc = EAL.load_asset(MPC)
-sc = []
-for nm, dv in (("Neige", 0.6), ("Cendre", 0.0), ("Givre", 0.0), ("Braise", 0.0)):
+# on n'ajoute que les parametres manquants : recreer la liste changerait leurs identifiants et casserait les materiaux
+sc = list(mpc.get_editor_property("scalar_parameters")); deja = [str(p.get_editor_property("parameter_name")) for p in sc]
+for nm, dv in (("Neige", 0.6), ("Cendre", 0.0), ("Givre", 0.0), ("Braise", 0.0), ("Chute", 0.5)):
+    if nm in deja: continue
     p = unreal.CollectionScalarParameter(); p.set_editor_property("parameter_name", nm); p.set_editor_property("default_value", dv); sc.append(p)
 mpc.set_editor_property("scalar_parameters", sc)
 EAL.save_loaded_asset(mpc)
@@ -162,12 +164,13 @@ def instance(nom, a, echelle, teinte, sombre, accroche=1.0, rug=0.8, gain=1.0):
         lib.set_material_instance_scalar_parameter_value(mi, k, v)
     EAL.save_asset(c); log("instance " + nom)
 
-instance("MI_MzRondins", "wood_trunk_wall", 0.55, 0.1, 0.0, 0.8, 0.75, 1.9)
-instance("MI_MzBardeaux", "roof_planks", 0.45, 0.1, 0.0, 1.3, 0.85, 1.4)
+instance("MI_MzRondins", "wood_trunk_wall", 0.55, 0.1, 0.0, 0.8, 0.75, 2.6)
+instance("MI_MzBardeaux", "roof_planks", 0.45, 0.1, 0.0, 1.3, 0.85, 1.7)
 instance("MI_MzMuraille", "castle_wall_varriation", 0.28, 0.2, 0.25, 1.0, 0.85)
 instance("MI_MzBrique", "castle_brick_07", 0.4, 0.2, 0.3, 1.0, 0.85)
 instance("MI_MzRoche", "rock_wall_08", 0.18, 0.3, 0.3, 1.2, 0.9)
 instance("MI_MzEcorce", "pine_bark", 0.7, 0.0, 0.0, 0.6, 0.9)
 instance("MI_MzNeige", "snow_03", 0.25, 0.0, 0.0, 0.0, 0.6)
+instance("MI_MzGothique", "large_sandstone_blocks_01", 0.3, 0.0, 0.15, 1.0, 0.85, 1.35)
 
 open(os.path.join(unreal.Paths.project_saved_dir(), "mz_beau.txt"), "w").write("\n".join(journal))

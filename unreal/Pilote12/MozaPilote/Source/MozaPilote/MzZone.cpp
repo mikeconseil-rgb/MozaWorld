@@ -14,6 +14,7 @@
 #include "MzCathedrale.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Components/PointLightComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Engine/CollisionProfile.h"
 #include "Misc/Paths.h"
 
@@ -329,7 +330,17 @@ void AMzZone::Reconstruire(bool bPremier)
 	if (AuroreDyn) AuroreDyn->SetScalarParameterValue(TEXT("Force"), FMath::Clamp((Niveau - 1.5f) / 5.5f, 0.f, 1.f));
 	if (AuroreComp) AuroreComp->SetVisibility(Niveau > 1.5f);
 	if (BoisDyn) { BoisDyn->SetScalarParameterValue(TEXT("Cendre"), FMath::Clamp((-Niveau - 0.5f) / 6.f, 0.f, 1.f)); BoisDyn->SetScalarParameterValue(TEXT("Givre"), FMath::Clamp((Niveau - 0.5f) / 6.f, 0.f, 1.f)); }
-	if (VitrailDyn) VitrailDyn->SetScalarParameterValue(TEXT("Casse"), FMath::Lerp(0.85f, 0.35f, FMath::Clamp((Niveau + 7.f) / 14.f, 0.f, 1.f)));
+	if (VitrailDyn) VitrailDyn->SetScalarParameterValue(TEXT("Casse"), FMath::Lerp(0.9f, 0.12f, FMath::Clamp((Niveau + 7.f) / 14.f, 0.f, 1.f)));
+	// rais des vitraux : presque rien a 0, colonnes de lumiere doree et bleue a +7, lueur rouge sourde a -7
+	{
+		const float kp = FMath::Clamp(Niveau / 7.f, 0.f, 1.f), km = FMath::Clamp(-Niveau / 7.f, 0.f, 1.f);
+		for (int32 i = 0; i < Rais.Num(); i++) if (Rais[i])
+		{
+			const float f = Niveau >= 0.f ? 0.03f + FMath::Pow(kp, 1.3f) : 0.03f + 0.22f * km;
+			Rais[i]->SetLightColor(Niveau >= 0.f ? RaisCoul[i] : FMath::Lerp(RaisCoul[i], FLinearColor(1.f, 0.12f, 0.05f), FMath::Min(1.f, km * 2.f)));
+			Rais[i]->SetIntensity(90000.f * f); Rais[i]->SetVisibility(f > 0.035f);
+		}
+	}
 	// lumieres des cryptes et des grottes : les grottes sont noires a -7, lumineuses a +7
 	{
 		const float kl = FMath::Clamp((Niveau + 7.f) / 14.f, 0.f, 1.f);
@@ -437,7 +448,47 @@ void AMzZone::Habiller()
 					UE_LOG(LogTemp, Display, TEXT("MzDump tri %d : (%.2f %.2f %.2f) (%.2f %.2f %.2f) (%.2f %.2f %.2f)"), t / 3, A.X, A.Y, A.Z, B2.X, B2.Y, B2.Z, C2.X, C2.Y, C2.Z);
 			}
 		} }
-		if (Pierre) K->SetMaterial(0, Pierre);
+		if (UMaterialInterface* Go = Matiere(TEXT("MI_MzGothique"))) K->SetMaterial(0, Go); else if (Pierre) K->SetMaterial(0, Pierre);   // vrai gres taille (Poly Haven)
+		// rais de lumiere : un projecteur par vitrail de la nef, sans ombre, qui eclaire la brume volumetrique
+		{
+			const FLinearColor Teintes[] = { FLinearColor(1.f, 0.6f, 0.18f), FLinearColor(0.22f, 0.42f, 1.f), FLinearColor(1.f, 0.32f, 0.42f), FLinearColor(1.f, 0.82f, 0.5f) };
+			for (int32 v = 0; v < Info.Vitraux.Num(); v++)
+			{
+				const bool bRo = v == Info.Vitraux.Num() - 1; const FVector P = LocalVersMonde(Info.Vitraux[v]), D = (LocalVersMonde(Info.Vitraux[v] + Info.VitrauxN[v] + FVector(0, 0, bRo ? -0.55f : -2.6f)) - P).GetSafeNormal();
+				USpotLightComponent* L = NewObject<USpotLightComponent>(this); L->SetupAttachment(RootComponent); L->RegisterComponent(); L->SetMobility(EComponentMobility::Movable);
+				L->SetWorldLocation(P * 100.f); L->SetWorldRotation(D.Rotation()); L->SetIntensityUnits(ELightUnits::Candelas);
+				const bool bRose = v == Info.Vitraux.Num() - 1;
+				L->SetInnerConeAngle(bRose ? 10.f : 5.f); L->SetOuterConeAngle(bRose ? 22.f : 13.f); L->SetAttenuationRadius(5200.f); L->SetSourceRadius(bRose ? 300.f : 120.f);
+				L->SetCastShadows(false); L->SetVolumetricScatteringIntensity(2.f); L->SetAttenuationRadius(6500.f);
+				Rais.Add(L); RaisCoul.Add(bRose ? FLinearColor(1.f, 0.7f, 0.85f) : Teintes[v % 4]);
+			}
+			// les rais visibles : un prisme additif (M_MzRai) du vitrail jusqu'au sol, en repere local puis vers le monde
+			if (UMaterialInterface* Mr = Matiere(TEXT("M_MzRai")))
+			{
+				TArray<FVector> Pr, Nr2; TArray<int32> Tr2; TArray<FVector2D> Ur; TArray<FColor> Cr;
+				for (int32 v = 0; v < Info.Vitraux.Num(); v++)
+				{
+					const bool bRose = v == Info.Vitraux.Num() - 1;
+					const FVector O = Info.Vitraux[v], Nn = Info.VitrauxN[v], D = Nn + FVector(0, 0, bRose ? -0.55f : -2.6f);
+					const float t = (O.Z - 0.5f) / -D.Z; const FVector Fin = O + D * t;
+					const FVector Ua = FVector::CrossProduct(FVector(0, 0, 1), Nn).GetSafeNormal(), Va = FVector::CrossProduct(D.GetSafeNormal(), Ua).GetSafeNormal();
+					const float w = bRose ? 3.2f : 1.4f, h = bRose ? 3.2f : 3.2f;
+					const FVector Co[4] = { Ua * w + Va * h, -Ua * w + Va * h, -Ua * w - Va * h, Ua * w - Va * h };
+					const FColor Ct = (bRose ? FLinearColor(1.f, 0.7f, 0.85f) : RaisCoul[v]).ToFColor(false);
+					for (int32 f = 0; f < 4; f++)
+					{
+						const int32 b = Pr.Num(); const FVector A0 = Co[f], A1 = Co[(f + 1) % 4];
+						Pr.Add(LocalVersMonde(O + A0) * 100.f); Pr.Add(LocalVersMonde(O + A1) * 100.f); Pr.Add(LocalVersMonde(Fin + A0 * 1.25f) * 100.f); Pr.Add(LocalVersMonde(Fin + A1 * 1.25f) * 100.f);
+						Ur.Add(FVector2D(0, 0)); Ur.Add(FVector2D(1, 0)); Ur.Add(FVector2D(0, 1)); Ur.Add(FVector2D(1, 1));
+						for (int32 k = 0; k < 4; k++) { Nr2.Add(FVector(0, 0, 1)); Cr.Add(Ct); }
+						Tr2.Append({ b, b + 2, b + 1, b + 1, b + 2, b + 3 });
+					}
+				}
+				UProceduralMeshComponent* RV = NewObject<UProceduralMeshComponent>(this); RV->SetupAttachment(RootComponent); RV->RegisterComponent(); RV->SetWorldLocation(FVector::ZeroVector); RV->SetWorldRotation(FRotator::ZeroRotator);
+				RV->CreateMeshSection(0, Pr, Tr2, Nr2, Ur, Cr, TArray<FProcMeshTangent>(), false);
+				RV->SetMaterial(0, Mr); RV->SetCastShadow(false); RV->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			}
+		}
 		if (UMaterialInterface* V = Matiere(TEXT("M_MzVitrail"))) { K->SetMaterial(1, V); VitrailDyn = K->CreateDynamicMaterialInstance(1, V); } else if (Lanterne) K->SetMaterial(1, Lanterne);
 		if (Lanterne) K->SetMaterial(2, Lanterne);
 		if (UMaterialInterface* MS = Matiere(TEXT("M_MzSol"))) K->SetMaterial(3, MS);
