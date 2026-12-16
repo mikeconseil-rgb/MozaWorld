@@ -19,6 +19,7 @@
 #include "Engine/TextureCube.h"
 #include "Materials/MaterialInterface.h"
 #include "Engine/PostProcessVolume.h"
+#include "HAL/IConsoleManager.h"
 #include "Components/VolumetricCloudComponent.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Materials/MaterialParameterCollection.h"
@@ -63,7 +64,25 @@ void AMzModeDeJeu::BeginPlay()
 		S.bOverride_AutoExposureMethod = true; S.AutoExposureMethod = EAutoExposureMethod::AEM_Histogram;
 		S.bOverride_LensFlareIntensity = true; S.LensFlareIntensity = 0.15f;
 	}
+	// brume volumetrique a grille plus grossiere : meme rendu dans la neige, ~2 ms de moins sur la RTX 2070
+	if (IConsoleVariable* Cv = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricFog.GridPixelSize"))) Cv->Set(16, ECVF_SetByCode);
 	MPC = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/MozaPilote/MPC_MzNiveau.MPC_MzNiveau"));
+	// neige qui tombe (cendres et braises a -7) : 9000 flocons, quads degeneres ouverts et animes par M_MzFlocons (WPO)
+	if (UMaterialInterface* Mf = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzFlocons.M_MzFlocons")))
+	{
+		AActor* Hf = W->SpawnActor<AActor>(); UProceduralMeshComponent* Fl = NewObject<UProceduralMeshComponent>(Hf); Hf->SetRootComponent(Fl);
+		TArray<FVector> P; TArray<int32> T; TArray<FVector> Nn; TArray<FVector2D> U0, U1; FRandomStream R(77);
+		const int32 NF = 9000;
+		for (int32 i = 0; i < NF; i++)
+		{
+			const FVector Q(R.FRand() * 4000.f, R.FRand() * 4000.f, R.FRand() * 4000.f); const float G = (i + 0.5f) / NF; const int32 b = P.Num();
+			for (int32 c = 0; c < 4; c++) { P.Add(Q); Nn.Add(FVector(0, 0, 1)); U0.Add(FVector2D(c & 1, c >> 1)); U1.Add(FVector2D(G, 0)); }
+			T.Append({ b, b + 1, b + 3, b, b + 3, b + 2 });
+		}
+		Fl->CreateMeshSection(0, P, T, Nn, U0, U1, TArray<FVector2D>(), TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), false);
+		Fl->SetMaterial(0, Mf); Fl->SetCastShadow(false); Fl->SetCollisionEnabled(ECollisionEnabled::NoCollision); Fl->SetBoundsScale(2000.f);
+		Fl->RegisterComponent(); Fl->SetWorldLocation(FVector::ZeroVector);
+	}
 
 	// Donnees/ est a cote du projet (unreal/Pilote12/Donnees) ou dedans
 	FString Dossier = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("../Donnees"));
@@ -184,6 +203,9 @@ void AMzModeDeJeu::Tick(float Dt)
 			UKismetMaterialLibrary::SetScalarParameterValue(this, MPC, TEXT("Cendre"), km);
 			UKismetMaterialLibrary::SetScalarParameterValue(this, MPC, TEXT("Givre"), kp);
 			UKismetMaterialLibrary::SetScalarParameterValue(this, MPC, TEXT("Braise"), km);
+			// part des flocons qui tombent : neige legere a 0, tempete fine a +7, cendres a -7 ; zones sans neige : rien
+			const float Chute = Z->Id == TEXT("CIT") ? FMath::Lerp(FMath::Lerp(0.3f, 1.f, kp), 0.85f, km) : Z->Id == TEXT("MAR") ? FMath::Lerp(0.12f, 0.8f, kp) : 0.f;
+			UKismetMaterialLibrary::SetScalarParameterValue(this, MPC, TEXT("Chute"), Chute);
 		}
 		if (Image)
 		{

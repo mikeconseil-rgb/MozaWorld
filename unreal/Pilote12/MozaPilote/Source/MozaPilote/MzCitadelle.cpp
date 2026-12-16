@@ -120,7 +120,7 @@ void AMzZone::HabillerCIT()
 		const FString Cle = Id + Part; if (UInstancedStaticMeshComponent** T = Ismes.Find(Cle)) return *T;
 		UStaticMesh* M = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/MozaPilote/PolyHaven/Modeles/%s/%s/StaticMeshes/%s%s.%s%s"), *Id, *Id, *Id, *Part, *Id, *Part));
 		UInstancedStaticMeshComponent* C = nullptr;
-		if (M) { C = NewObject<UInstancedStaticMeshComponent>(this); C->SetupAttachment(RootComponent); C->SetStaticMesh(M); C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->RegisterComponent(); C->SetWorldLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator); }
+		if (M) { C = NewObject<UInstancedStaticMeshComponent>(this); C->SetupAttachment(RootComponent); C->SetStaticMesh(M); C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->bAffectDistanceFieldLighting = false; C->SetCullDistances(0, 14000); C->RegisterComponent(); C->SetWorldLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator); }
 		Ismes.Add(Cle, C); return C;
 	};
 	auto Poser = [&](const FString& Id, const FVector& Pm, float Yaw, float Ech, std::initializer_list<const TCHAR*> Parts = { TEXT("") })
@@ -303,6 +303,7 @@ void AMzZone::HabillerCIT()
 	// ======================= VILLAGE : cabane de rondins, auberge, forge autour d'une petite place, face a la place
 	{
 		const FVector2D Vc = VillageCIT; const float Hv = Hauteur(Vc.X, Vc.Y); const float AzCit = FMath::RadiansToDegrees(FMath::Atan2(-Vc.Y, -Vc.X));
+		TArray<FVector> Fumees; // sommets des cheminees (m), d'ou monte la fumee
 		auto Batir = [&](int32 Genre, float AzPos, float Dist)
 		{
 			const FVector2D P = Vc + Pol(Dist, AzPos); const float AzF = AzPos + 180.f; // la facade regarde la place
@@ -315,6 +316,7 @@ void AMzZone::HabillerCIT()
 				B.BoxZ(P - F * (Dp - 0.3f), Hv + 0.5f, Hv + 4.5f, 0.3f, W, AzF);
 				B.BoxZ(P - F * (Dp - 1.3f) + Tg * (W - 1.3f), Hv + 0.5f, Hv + 1.4f, 1.f, 1.f, AzF); // foyer
 				B.BoxZ(P - F * (Dp - 1.3f) + Tg * (W - 1.3f), Hv + 1.4f, Hv + 8.5f, 0.7f, 0.7f, AzF); // cheminee
+				Fumees.Add(FVector(FVector2D(P - F * (Dp - 1.3f) + Tg * (W - 1.3f)), Hv + 8.6f));
 				B.Cur = 2; B.bCol = false; B.BoxZ(P - F * (Dp - 1.3f) + Tg * (W - 1.3f), Hv + 1.4f, Hv + 1.55f, 0.8f, 0.8f, AzF); B.bCol = true;
 				AjouterLumiere(FVector(FVector2D(P - F * (Dp - 1.3f) + Tg * (W - 1.3f)), Hv + 2.2f), FLinearColor(1.f, 0.45f, 0.12f), 70.f, 18.f, 0);
 				B.Cur = 0; B.Coul = FColor::White; B.BoxZ(P + F * 0.5f, Hv + 0.5f, Hv + 1.f, 0.35f, 0.25f, AzF); B.Coul = C_FER; B.Cur = 1; B.BoxZ(P + F * 0.5f, Hv + 1.f, Hv + 1.35f, 0.6f, 0.2f, AzF); // enclume
@@ -371,6 +373,12 @@ void AMzZone::HabillerCIT()
 			B.Coul = C_BOIS; B.Cur = 3;
 			for (int32 c = -1; c <= 1; c += 2) { const FVector2D Q = P + Tg * (c * W); B.Tri(FVector(FVector2D(Q + F * Dp), Hm), FVector(FVector2D(Q - F * Dp), Hm), FVector(FVector2D(Q), Hf - 0.2f)); B.Tri(FVector(FVector2D(Q - F * Dp), Hm), FVector(FVector2D(Q + F * Dp), Hm), FVector(FVector2D(Q), Hf - 0.2f)); }
 			B.bCol = true; B.Cur = 0; B.bVis = false; B.BoxZ(P, Hm, Hf - 1.f, Dp * 0.6f, W, AzF); B.bVis = true;
+			// cheminee de pierre contre le pignon, qui fume
+			{
+				const FVector2D Qc = P + Tg * (W + 0.42f) + F * (Dp * 0.35f);
+				B.Cur = 0; B.Coul = FColor::White; B.bCol = false; B.BoxZ(Qc, Hv - 0.3f, Hf + 1.1f, 0.45f, 0.42f, AzF); B.BoxZ(Qc, Hf + 1.1f, Hf + 1.35f, 0.55f, 0.52f, AzF); B.bCol = true;
+				Fumees.Add(FVector(Qc, Hf + 1.4f));
+			}
 			if (Genre == 1)
 			{
 				// auberge : balcon de bois sur la facade, enseigne
@@ -386,6 +394,20 @@ void AMzZone::HabillerCIT()
 		Batir(0, AzCit + 75.f, 19.f);   // cabane de rondins
 		Batir(1, AzCit - 75.f, 21.f);   // auberge a etage
 		Batir(2, AzCit + 180.f, 17.f);  // forge
+		// fumee des cheminees : bouffees ouvertes et animees par M_MzFumee (WPO), 40 par cheminee
+		if (UMaterialInterface* Mfu = Matiere(TEXT("M_MzFumee")))
+		{
+			UProceduralMeshComponent* Fu = NewObject<UProceduralMeshComponent>(this); Fu->SetupAttachment(RootComponent); Fu->RegisterComponent(); Fu->SetWorldLocation(FVector::ZeroVector);
+			TArray<FVector> Pf; TArray<int32> Tf; TArray<FVector> Nf; TArray<FVector2D> U0, U1;
+			for (int32 c = 0; c < Fumees.Num(); c++) for (int32 i = 0; i < 40; i++)
+			{
+				const int32 b = Pf.Num(); const float G = (i + 0.5f) / 40.f + c * 0.37f;
+				for (int32 k = 0; k < 4; k++) { Pf.Add(Fumees[c] * 100.f); Nf.Add(FVector(0, 0, 1)); U0.Add(FVector2D(k & 1, k >> 1)); U1.Add(FVector2D(G, 0)); }
+				Tf.Append({ b, b + 1, b + 3, b, b + 3, b + 2 });
+			}
+			Fu->CreateMeshSection(0, Pf, Tf, Nf, U0, U1, TArray<FVector2D>(), TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), false);
+			Fu->SetMaterial(0, Mfu); Fu->SetCastShadow(false); Fu->SetCollisionEnabled(ECollisionEnabled::NoCollision); Fu->SetBoundsScale(400.f);
+		}
 		// puits au milieu de la place
 		B.Cur = 0; B.Coul = FColor::White; B.Tronc(8, FVector(Vc.X, Vc.Y, Hv - 0.3f), 1.2f, Hv + 0.9f, 1.2f);
 		B.Cur = 1; B.Coul = C_BOIS; for (int32 c = -1; c <= 1; c += 2) B.BoxZ(Vc + FVector2D(c * 1.1f, 0), Hv + 0.9f, Hv + 2.6f, 0.1f, 0.1f, 0); B.bCol = false; B.BoxZ(Vc, Hv + 2.6f, Hv + 2.75f, 1.3f, 0.12f, 0); B.bCol = true;
@@ -511,7 +533,7 @@ void AMzZone::HabillerCIT()
 	if (LirePngC(DossierZone / TEXT("foret.png"), Fo, LF) && LF == N)
 	{
 		// vrais sapins : fir_sapling_medium de Poly Haven (CC0, photogrammetrie), trois sujets de 6 a 9 m, en Nanite ; a defaut, les cones
-		UInstancedStaticMeshComponent* Forets[3] = { nullptr, nullptr, nullptr }; FVector PiedSapin[3]; float HautSapins[3] = { 1.f, 1.f, 1.f }; bool bSapins = true;
+		UInstancedStaticMeshComponent* Forets[6] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr }; FVector PiedSapin[3]; float HautSapins[3] = { 1.f, 1.f, 1.f }; bool bSapins = true;
 		for (int32 k = 0; k < 3; k++)
 		{
 			const FString Nm = FString::Printf(TEXT("fir_sapling_medium_%c_LOD0"), TCHAR('a' + k));
@@ -519,15 +541,21 @@ void AMzZone::HabillerCIT()
 			if (!M) { bSapins = false; break; }
 			const FBoxSphereBounds Bo = M->GetBounds(); PiedSapin[k] = FVector(Bo.Origin.X, Bo.Origin.Y, Bo.Origin.Z - Bo.BoxExtent.Z); HautSapins[k] = Bo.BoxExtent.Z * 2.f / 100.f;
 			UInstancedStaticMeshComponent* F = NewObject<UInstancedStaticMeshComponent>(this); F->SetupAttachment(RootComponent); F->SetStaticMesh(M);
-			F->SetCollisionEnabled(ECollisionEnabled::NoCollision); F->SetCastShadow(true); F->RegisterComponent(); F->SetWorldLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+			F->SetCollisionEnabled(ECollisionEnabled::NoCollision); F->SetCastShadow(true);
+			F->bAffectDistanceFieldLighting = false; F->bAffectDynamicIndirectLighting = false; // hors de la scene Lumen : 13 000 sapins y coutaient ~6 ms
+			F->RegisterComponent(); F->SetWorldLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
 			Forets[k] = F;
+			// jeunes sapins du sous-bois : meme modele, effaces au-dela de 110 m
+			UInstancedStaticMeshComponent* J = NewObject<UInstancedStaticMeshComponent>(this); J->SetupAttachment(RootComponent); J->SetStaticMesh(M);
+			J->SetCollisionEnabled(ECollisionEnabled::NoCollision); J->bAffectDistanceFieldLighting = false; J->bAffectDynamicIndirectLighting = false; J->SetCullDistances(0, 11000);
+			J->RegisterComponent(); J->SetWorldLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator); Forets[3 + k] = J;
 		}
 		// pose un sapin dont le pied est en (x, y, z) metres, haut de Ht metres
-		auto PoserSapin = [&](float x, float y, float z, float Ht, float Yaw, float Sel)
+		auto PoserSapin = [&](float x, float y, float z, float Ht, float Yaw, float Sel, bool bJeune = false)
 		{
 			const int32 k = FMath::Clamp(int32(Sel * 3.f), 0, 2); const float Ec2 = Ht / HautSapins[k]; const FRotator R(0, Yaw, 0);
 			const FVector Eche(Ec2 * (0.9f + 0.2f * Hache(y, x)), Ec2 * (0.9f + 0.2f * Hache(x * 3.f, y)), Ec2);
-			Forets[k]->AddInstance(FTransform(R, FVector(x, y, z) * 100.f - R.RotateVector(PiedSapin[k] * Eche), Eche), true);
+			Forets[k + (bJeune ? 3 : 0)]->AddInstance(FTransform(R, FVector(x, y, z) * 100.f - R.RotateVector(PiedSapin[k] * Eche), Eche), true);
 		};
 		const int32 NC = 8; TArray<FBloc> Ch; Ch.SetNum(NC * NC);
 		const float Ec = 6.2f; const float Ext = (N - 1) * Pas;
@@ -553,7 +581,7 @@ void AMzZone::HabillerCIT()
 					else if (q < 0.10f) Poser(TEXT("dead_tree_trunk"), FVector(Q.X, Q.Y, hq - 0.2f), Rot * 5.f, 1.2f);
 					else if (q < 0.15f) Poser(TEXT("boulder_01"), FVector(Q.X, Q.Y, hq - 0.4f), Rot * 7.f, 0.9f + q * 5.f);
 				}
-				if (Hache(jx * 0.9f, jy * 1.9f) < 0.35f) { const FVector2D Q = FVector2D(jx, jy) + Pol(3.2f, Rot); PoserSapin(Q.X, Q.Y, Hauteur(Q.X, Q.Y) - 0.1f, 2.f + 3.f * Hache(Q.X, Q.Y), Rot * 2.f, Hache(Q.Y, Q.X)); } // jeune sapin du sous-bois
+				if (Hache(jx * 0.9f, jy * 1.9f) < 0.35f) { const FVector2D Q = FVector2D(jx, jy) + Pol(3.2f, Rot); PoserSapin(Q.X, Q.Y, Hauteur(Q.X, Q.Y) - 0.1f, 2.f + 3.f * Hache(Q.X, Q.Y), Rot * 2.f, Hache(Q.Y, Q.X), true); } // jeune sapin du sous-bois
 			}
 			else
 			{
