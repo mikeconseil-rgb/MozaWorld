@@ -8,6 +8,8 @@ struct FMzRuine
 {
 	TArray<FVector> Braseros;   // braseros allumes des cryptes
 	TArray<FVector> Lueurs;     // lueurs faibles (chandelles de l'ossuaire)
+	TArray<FVector> Vitraux;    // centre des grands vitraux de la nef (pour les rais de lumiere)
+	TArray<FVector> VitrauxN;   // normale vers l'interieur
 };
 
 /** Un noeud du chemin d'une grotte, en metres dans le repere du monde (x, z du web ; Sol = hauteur du sol de la galerie). */

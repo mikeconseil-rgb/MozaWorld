@@ -117,5 +117,7 @@ private:
 	int32 iGlace = -1, iCloche = -1;
 	TArray<uint8> Creux; // par sommet du maillage : sous la ruine
 	UPROPERTY() TArray<class UPointLightComponent*> Lumieres;
+	UPROPERTY() TArray<class USpotLightComponent*> Rais;   // rais de lumiere des vitraux de Givrecloche (forts a +7)
+	TArray<FLinearColor> RaisCoul;
 	TArray<float> LumBase; TArray<uint8> LumGrotte;
 };

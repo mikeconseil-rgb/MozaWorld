@@ -369,7 +369,7 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 	B.bCol = false;
 	B.Pave(-48.4f, -33.f, -5.2f, 5.2f, 38.f, 41.f);
 	B.Portail(FVector(-49.6f, 0, 0), FVector(-1, 0, 0), 6.2f, 12.5f, true);
-	B.Ogive(FVector(-49.62f, 0, 22.f), FVector(-1, 0, 0), 7.2f, 17.f);
+	B.Ogive(FVector(-49.62f, 0, 22.f), FVector(-1, 0, 0), 7.2f, 17.f); Info.Vitraux.Add(FVector(-49.f, 0, 30.f)); Info.VitrauxN.Add(FVector(1, 0, 0));
 	B.Gable(FVector(-49.6f, 0, 0), FVector(-1, 0, 0), 5.2f, 41.f, 8.5f, 0.3f);
 	B.Cur = 0; B.Box(FVector(-49.f, 0, 41.f), FVector(0.5f, 5.4f, 0.5f));
 	// morceau de la fleche tombe sur la terrasse sud : un troncon de dentelle couche
@@ -441,7 +441,7 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 			const float x = -30.25f + 5.5f * i; if (!(x < 4 || x > 26)) continue;
 			const bool bOuest = x < 4.f;
 			const float hH = bOuest ? B.HautMin(-33.f, 5.f, x - 1.7f, x + 1.7f, 12.5f, 31.f, CasseH, GH) : B.HautMin(25.f, 38.f, x - 1.7f, x + 1.7f, 12.5f, 31.f, CasseH * 0.7f, GH + 1.f);
-			if (hH > 30.4f) { B.Ogive(FVector(x, s * 5.42f, 20.5f), FVector(0, s, 0), 3.3f, 9.8f); B.Ogive(FVector(x, s * 4.58f, 20.5f), FVector(0, -s, 0), 3.3f, 9.8f, 1, false); }
+			if (hH > 30.4f) { B.Ogive(FVector(x, s * 5.42f, 20.5f), FVector(0, s, 0), 3.3f, 9.8f); B.Ogive(FVector(x, s * 4.58f, 20.5f), FVector(0, -s, 0), 3.3f, 9.8f, 1, false); Info.Vitraux.Add(FVector(x, s * 4.5f, 25.f)); Info.VitrauxN.Add(FVector(0, -s, 0)); }
 			const float hB = bOuest ? (x < -8.5f ? B.HautMin(-33.f, -8.5f, x - 1.6f, x + 1.6f, 0.f, bGal ? 15.1f : 14.f, bGal ? 0.f : CasseB, GB, Br0, Br1) : B.HautMin(-8.5f, 5.f, x - 1.6f, x + 1.6f, 0.f, 14.f, CasseB, GB + 2.f, Br0, Br1))
 				: B.HautMin(25.f, 38.f, x - 1.6f, x + 1.6f, 0.f, 14.f, CasseB * 0.6f, GB + 3.f);
 			if (hB > 12.8f) { B.Ogive(FVector(x, s * 16.02f, 3.f), FVector(0, s, 0), 3.1f, 9.5f); B.Ogive(FVector(x, s * 14.78f, 3.f), FVector(0, -s, 0), 3.1f, 9.5f, 1, false); }

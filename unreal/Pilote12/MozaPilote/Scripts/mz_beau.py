@@ -17,7 +17,7 @@ def log(s):
     journal.append(str(s)); unreal.log("MZBEAU " + str(s))
 
 # ---------------------------------------------------------------- textures
-TEX = ["wood_trunk_wall", "roof_planks", "castle_wall_varriation", "castle_brick_07", "snow_03", "rock_wall_08", "pine_bark"]
+TEX = ["wood_trunk_wall", "roof_planks", "castle_wall_varriation", "castle_brick_07", "snow_03", "rock_wall_08", "pine_bark", "large_sandstone_blocks_01"]
 taches = []
 for a in TEX:
     for suf in ("_Diffuse", "_nor_gl", "_arm"):
@@ -171,5 +171,6 @@ instance("MI_MzBrique", "castle_brick_07", 0.4, 0.2, 0.3, 1.0, 0.85)
 instance("MI_MzRoche", "rock_wall_08", 0.18, 0.3, 0.3, 1.2, 0.9)
 instance("MI_MzEcorce", "pine_bark", 0.7, 0.0, 0.0, 0.6, 0.9)
 instance("MI_MzNeige", "snow_03", 0.25, 0.0, 0.0, 0.0, 0.6)
+instance("MI_MzGothique", "large_sandstone_blocks_01", 0.3, 0.0, 0.15, 1.0, 0.85, 1.35)
 
 open(os.path.join(unreal.Paths.project_saved_dir(), "mz_beau.txt"), "w").write("\n".join(journal))
