@@ -78,7 +78,7 @@ function montrer(id,l){const d=lab[id];if(!d)return;if(l==null){d.hidden=true;re
 function libelles(){if(!actif)return;
   const m=typeof mode!=='undefined'?mode:'',C=typeof CB!=='undefined'?CB:null,libre=m==='epreuve'&&typeof E!=='undefined'&&E&&E.monde;
   const L={a:'OK',b:'Retour',x:null,y:null,select:null,lb:null,rb:null,rt:null};
-  if(m==='monde')Object.assign(L,{a:'Agir',b:'Menu',x:P.auto?'Arrêt':'Auto',select:'Carte',lb:'Zoom',rt:'Courir'});
+  if(m==='monde')Object.assign(L,{a:'Agir',b:'Menu',x:P.auto?'Arrêt':'Auto',y:typeof HEROS_QUI!=='undefined'&&HEROS_QUI==='arnaud'?'Laser':null,select:'Carte',lb:'Zoom',rt:'Courir'});
   else if(m==='carte')Object.assign(L,{b:'Fermer',x:'Couleurs',y:'Centrer',lb:'Loin',rb:'Près'});
   else if(libre)Object.assign(L,{a:'Agir',b:'Pause',rt:'Courir'});
   for(const k in L)montrer(k,L[k])}

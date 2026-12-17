@@ -78,7 +78,7 @@ const forceContre=a=>a>=6?3:a>=4?2:a>=1?1:0;
 function contrePar(Z){let b=null,pw=0;for(const X of ZN){if(CONTRE[X.id]!==Z.id||!S.own[X.id]||!S.act[X.id])continue;const f=forceContre(Math.abs(S.lv[X.id]||0));if(f>pw){pw=f;b=X}}return{Z:b,pw}}
 
 /* ---------- Héros ---------- */
-const hero=creerHeros();scene.add(hero);hero.scale.setScalar(1/1.3);   /* 2.0 : héros à l'échelle 1/1,3 ; personnage articulé dans heros.js */
+const hero=creerHeros();scene.add(hero);hero.scale.setScalar(1/1.3);if(HEROS_QUI==='arnaud')changerHeros(hero,'arnaud');   /* 2.0 : héros à l'échelle 1/1,3 ; personnage articulé dans heros.js */
 const chien=creerChien();scene.add(chien);   /* 28 nov. : le chien du joueur le suit (heros.js) ; sa future monture */
 const P={x:-65,y:5,z:89,vy:0,g:false,yaw:Math.atan2(.59,-.81),pitch:.3,dist:11.5,face:0,walked:0,run:0};
 const SPOTS={CIT:[-65,89,Math.atan2(.59,-.81)]};
@@ -159,6 +159,7 @@ function keyAct(e){const k=e.key,c=e.keyCode;
   if(k==='ArrowLeft'||c===37||e.code==='KeyA')return'left';if(k==='ArrowRight'||c===39||e.code==='KeyD')return'right';
   if(k==='Enter'||k===' '||k==='Select'||c===13||c===23||c===32||c===66)return'ok';
   if(k==='Escape'||k==='Backspace'||k==='GoBack'||k==='BrowserBack'||c===4||c===8||c===27||c===461||c===10009)return'back';
+  if(e.code==='KeyF')return'tir';
   if(e.code==='KeyM'||k==='MediaPlayPause'||c===179)return'son';return null}
 addEventListener('keydown',e=>{const a=keyAct(e);if(!a)return;e.preventDefault();
   if((a==='ok'||a==='back')&&!e.repeat)padInactif();
@@ -186,6 +187,7 @@ function act(a,rep){
     if(a==='up'){const t=performance.now();if(t-lastUp<450)P.auto=1;lastUp=t}
     if(a==='down'&&P.auto){P.auto=0;held.down=0}
     if(a==='ok'){if(P.auto)P.auto=0;else if(nearAlt())openEveil(curZ);else if(window.MZquetes&&MZquetes.proche())MZquetes.parler(MZquetes.proche());else if(window.MZinscr&&MZinscr.proche())MZinscr.lire(MZinscr.proche(),0);else sauter()}
+    if(a==='tir'&&typeof tirerLaser==='function')tirerLaser();
     if(a==='back'){P.auto=0;openMenu()}return}
   if(mode==='epreuve'){if(a==='back'&&!rep){pauseEpreuve();return}if(E&&E.input)E.input(a,rep);return}
   if(mode==='mue'){if(a==='ok'&&!rep&&mue.t>2.5)mue.t=99}
@@ -247,6 +249,7 @@ function openMenu(f){mode='menu';document.body.classList.add('jeu-ouvert');
     {l:'Carte du monde',ic:'◈',d:'Vue ou C',go:()=>{toMonde();if(typeof ouvrirCarte==='function')ouvrirCarte()}},
     ...(typeof allerLutrin==='function'?[{l:'Le lutrin',ic:'⬡',d:'le plateau des tuiles',go:allerLutrin}]:[]),
     ...(typeof lavePropose==='function'&&lavePropose()?[lavePropose()]:[]),
+    {l:'Héros',ic:'☺',d:HEROS_QUI==='arnaud'?'Arnaud · saute plus haut, fusil laser':'le héros · changer pour Arnaud',go:()=>{changerHeros(hero,HEROS_QUI==='arnaud'?'papa':'arnaud');openMenu()}},
     {l:'Voyager vers une zone',ic:'✧',go:openVoyage},
     {l:'Sauvegarder',ic:'▣',d:'20 emplacements',go:()=>openSauver(0)},
     {l:'Charger une partie',ic:'▤',go:openCharger},
@@ -448,8 +451,9 @@ function step(){if(AX&&soundOn)perc(AX.currentTime,'c',.35)}
 /* 2.59 (16 déc., « Ajoute le saut/double saut/triple saut ») : un troisième appui en l'air donne le triple saut, plus haut, avec une double culbute.
    P.saut2 compte les sauts qu'il reste en l'air (2 après un saut du sol, 2 aussi quand on tombe d'un bord sans avoir sauté).
    Hauteurs atteintes : environ 2,7 m, 5 m, puis 8 m. */
-function sauter(){if(P.g){P.vy=11.5;P.g=false;P.saut2=2;sfxSaut(0)}
-  else if(P.saut2>0){const n=3-P.saut2;P.vy=n===1?10.5:12;P.saut2--;hero.userData.flip=1;hero.userData.vrille=n===2?1:0;sfxSaut(n)}}
+function sauter(){const k=herosSaut();   /* Arnaud saute plus haut (heros.js) */
+  if(P.g){P.vy=11.5*k;P.g=false;P.saut2=2;sfxSaut(0)}
+  else if(P.saut2>0){const n=3-P.saut2;P.vy=(n===1?10.5:12)*k;P.saut2--;hero.userData.flip=1;hero.userData.vrille=n===2?1:0;sfxSaut(n)}}
 function sfxSaut(n){if(AX&&soundOn)try{note(AX.currentTime,[440,660,880][n]||440,SIN,.12,.05);if(n===2)note(AX.currentTime+.07,1175,SIN,.16,.04)}catch(_){}}
 /* ---------- Déplacement : ▲▼ avancer/reculer, ◀▶ tourner ---------- */
 /* 2.52 (28 nov., retour de test) : marche plus lente, et le relief redevient un obstacle.

@@ -233,5 +233,7 @@ window.lavePropose=function(){if(!Z||(construite(Z)&&!pret))return null;const no
   /* tout de suite si la partie a déjà repris (avant la première image, sinon l'ancienne position peut relancer un voyage) */
   if(started){try{localStorage.removeItem('mz-lave-aller')}catch(_){}auDepart();etat.vu=false;S.pos=[P.x,P.z,P.yaw];return}
   let n=0;const id=setInterval(()=>{if(++n>240){clearInterval(id);return}if(started&&mode==='monde'){clearInterval(id);try{localStorage.removeItem('mz-lave-aller')}catch(_){}auDepart();etat.vu=false}},250)})();
+/* le fusil laser d'Arnaud ne creuse pas sous la cuve du parcours */
+window.laveDedans=function(x,z){if(!pret||!site)return false;const dx=x-site.x0,dz=z-site.z0,u=dx*site.sa+dz*site.ca,v=dx*site.ca-dz*site.sa;return u>-45&&u<LEN+40&&Math.abs(v)<LARG+16};
 if(window.MZ)window.MZ.lave={get pret(){return pret},get site(){return site},get Ly(){return Ly},etat,portes,plats,boules,aller:allerAuParcours,get zone(){return Z&&Z.id},chute:()=>chute('Test'),arriver:()=>{etat.portes={tour:1,ronde:1};arriver()}};
 })();
