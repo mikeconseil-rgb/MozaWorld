@@ -29,6 +29,8 @@ public:
 	bool Contient(float Xm, float Zm) const;
 	/** Hauteur du sol en metres au point (x, z) du repere web, au niveau affiche. */
 	float Hauteur(float Xm, float Zm) const;
+	/** Hauteur du sol a l'un des cinq paliers exportes (0 = -7, 1 = -4, 2 = 0, 3 = +4, 4 = +7). */
+	float HauteurPalier(int32 k, float Xm, float Zm) const { return N ? HBil(FMath::Clamp(k, 0, 4), FVector2D(Xm, Zm)) : 0.f; }
 	FMzAmbiance Ambiance() const;
 	FString TextePalier() const;
 	FVector2D Centre() const { return FVector2D(X0 + (N - 1) * Pas * 0.5f, Z0 + (N - 1) * Pas * 0.5f); }

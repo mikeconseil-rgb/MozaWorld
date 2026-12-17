@@ -1,5 +1,6 @@
 #include "MzModeDeJeu.h"
 #include "MzMarcheur.h"
+#include "MzParcoursLave.h"
 #include "Engine/DirectionalLight.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Engine/SkyLight.h"
@@ -97,6 +98,7 @@ void AMzModeDeJeu::BeginPlay()
 		if (Z->Charger(Dossier, V->AsObject(), Pas, HMin, HMax)) Zones.Add(Z); else Z->Destroy();
 	}
 	UE_LOG(LogTemp, Display, TEXT("MozaPilote : %d zones chargees depuis %s"), Zones.Num(), *Dossier);
+	AMzParcoursLave::Installer(this);   // le parcours de lave du Canyon de Zima (16 dec.)
 	ConstruireLointain();
 }
 
@@ -221,6 +223,6 @@ void AMzModeDeJeu::Tick(float Dt)
 	{
 		GEngine->AddOnScreenDebugMessage(1, 0.f, FColor::White, FString::Printf(TEXT("%s   (%s)   niveau %+d   %s / %s"), *Z->Nom, *Z->Type, Z->NiveauCible, *Z->PoleMoins, *Z->PolePlus));
 		GEngine->AddOnScreenDebugMessage(2, 0.f, FColor(220, 210, 180), Z->TextePalier());
-		GEngine->AddOnScreenDebugMessage(3, 0.f, FColor(150, 150, 150), TEXT("ZQSD ou WASD : marcher   Maj : courir   F : voler   Page precedente / suivante : niveau de la zone   Echap : quitter"));
+		GEngine->AddOnScreenDebugMessage(3, 0.f, FColor(150, 150, 150), TEXT("ZQSD ou WASD : marcher   Maj : courir   Espace : sauter (x2, x3 en l'air)   V : vue   L : parcours de lave   F : voler   Page precedente / suivante : niveau   Echap : quitter"));
 	}
 }

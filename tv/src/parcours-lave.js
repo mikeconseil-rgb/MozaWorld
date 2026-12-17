@@ -120,9 +120,10 @@ function construire(){
   const d1=pave(57,0,2.6,2.6,10.5,9.7,or_()),d2=pave(66,0,2.6,2.6,7.5,6.7,or_());
   anim.push((dt,T)=>{bouger(d1,57,Math.sin(T*.8)*7);bouger(d2,66,-Math.sin(T*.8+.6)*7)});
   /* 4. pierres qui s'enfoncent quand on s'y pose */
-  [[74,1.5,4.6],[80,-1.5,3],[86,.5,1.6]].forEach(([u,v,top])=>{const o=pierre(u,v,2.3,top,top-5,braise());o.e=0;
+  [[71.5,1.5,4.6],[76.5,-1.5,3],[81.5,.5,1.6]].forEach(([u,v,top])=>{const o=pierre(u,v,2.3,top,top-5,braise());o.e=0;
     anim.push(dt=>{if(surDessus(o))o.e=Math.max(o.e,.001);if(o.e>0){o.e+=dt;if(o.e>4.2)o.e=0}
       const k=o.e<1?0:o.e<2.7?(o.e-1)*2.6:o.e<3.4?4.42:Math.max(0,4.42*(1-(o.e-3.4)/.8));bouger(o,u,v,top-k)})});
+  pierre(86.6,0,1.9,1.2,-3);   /* une pierre sûre au bord du tourbillon, pour attendre la ronde sans s'enfoncer */
   /* 5. le tourbillon : quatre pierres en ronde, un geyser au milieu */
   const ronde=[0,1,2,3].map(i=>pierre(TOUR.u-9,0,2.5,1,-2.5));
   anim.push((dt,T)=>{ronde.forEach((o,i)=>{const a=T*.42+i*PI/2;bouger(o,TOUR.u-Math.cos(a)*9,Math.sin(a)*9);o.m.rotation.y=-a});tourb.rotation.y=T*1.1});

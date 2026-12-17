@@ -136,3 +136,12 @@ L'utilisateur : « je vais vouloir travailler la création des zones sous Unreal
 - **Ordre complet des scripts** : `mz_beau.py`, `mz_sapins_ph.py`, `mz_ph_mat.py`, `mz_flocons.py`, `mz_fumee.py`, `mz_rais.py`.
 - **Mesure des images par seconde** : `-MzMesure` fait la moyenne de 9 à 17 s dans `Saved/MzFps.txt`, puis quitte.
 - Captures avant/après : `captures/beau/`.
+
+## Troisième personne, sauts et parcours de lave (16 déc.)
+
+Demandes : « Ajoute le saut/double saut/triple saut. Ensuite ajoute un parcours de lave […] à la fin on saute de joie et on écrit Arnaud en grand dans le ciel », puis « c'est un jeu à la 3e personne comme sur le web ».
+- `MzMarcheur` : vue à la troisième personne (la caméra recule derrière l'œil sans traverser le décor ; V repasse en première personne ; les captures et les trajets d'essai restent en première personne, sauf `-MzTroisieme`). Héros en volumes simples, animé. Espace ou A de la manette : saut, puis double et triple saut en l'air (2,7 m, 5 m, 8 m, mêmes valeurs que le web ; pesanteur 24 m/s²). Manette : sticks, A, gâchette droite pour courir.
+- `MzParcoursLave` : le parcours, au bord du Canyon de Zima (RES345), posé là où le sol varie le moins à tous les niveaux ; la lave suit le relief quand le niveau change. Même tracé que la version web (`tv/src/parcours-lave.js`). L : aller au départ.
+- `Scripts/mz_lave.py` : crée `M_MzTeinte` et `M_MzLave`, **à lancer une fois dans l'éditeur** (sans eux, matériaux de secours).
+- Essais : `-MzLave` (démarrer au départ), `-MzLaveVue=<u> -MzLaveHaut=<m>` (se placer au-dessus du lac), `-MzLaveFete` (lancer l'arrivée), `-MzLaveRobot` (un robot traverse le parcours, journal `Saved/MzLave.txt`, `-MzLaveCapture=<fichier>` pour une image de la fête).
+
