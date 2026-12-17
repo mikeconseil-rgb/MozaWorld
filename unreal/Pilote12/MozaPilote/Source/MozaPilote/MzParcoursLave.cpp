@@ -4,6 +4,7 @@
 #include "MzZone.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
 #include "ProceduralMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/Engine.h"
@@ -131,7 +132,7 @@ void AMzParcoursLave::Placer(FPlat& P, float U, float V, float Top, AMzMarcheur*
 {
 	const FVector Avant = P.C->GetComponentLocation();
 	P.U = U; P.V = V; P.Top = Top;
-	P.C->SetRelativeLocation(FVector(U, -V, Top - P.Haut * 0.5f) * 100.f);
+	P.C->SetRelativeLocation(FVector(U, -V, Top - P.Haut * 0.5f) * 100.f); MajHabit(P);
 	if (M && M->SolComp == P.C) { const FVector D = P.C->GetComponentLocation() - Avant; M->Pousser(FVector(D.X, D.Y, 0)); }
 }
 
@@ -146,9 +147,10 @@ void AMzParcoursLave::ConstruireLave()
 	{
 		const float U = U0 + i * Pas, V = -LARG + j * Pas, R = FMath::Sqrt(FMath::Square(U - TOUR_U) + V * V) / TOUR_R;
 		const float Creux = R < 1.f ? -5.5f * FMath::Pow(1.f - R, 2.2f) : 0.f;
-		P.Add(FVector(U, -V, Creux) * 100.f); N.Add(FVector(0, 0, 1)); A.Add(FVector2D(U, V)); B.Add(FVector2D((U - TOUR_U) / TOUR_R, V / TOUR_R));
+		const float Sol = Zone->Hauteur(X0 + U * Sa + V * Ca, Z0 + U * Ca - V * Sa) - Ly;   // le creux ne descend pas sous le relief (sinon le sable perce)
+		P.Add(FVector(U, -V, FMath::Max(Creux, FMath::Min(0.f, Sol + 0.15f))) * 100.f); N.Add(FVector(0, 0, 1)); A.Add(FVector2D(U, V)); B.Add(FVector2D((U - TOUR_U) / TOUR_R, V / TOUR_R));
 	}
-	for (int32 j = 0; j + 1 < Nv; j++) for (int32 i = 0; i + 1 < Nu; i++) { const int32 a = j * Nu + i, b = a + 1, c = a + Nu, d = c + 1; Tr.Append({ a, b, c, b, d, c, a, c, b, b, c, d }); } // deux faces
+	for (int32 j = 0; j + 1 < Nv; j++) for (int32 i = 0; i + 1 < Nu; i++) { const int32 a = j * Nu + i, b = a + 1, c = a + Nu, d = c + 1; Tr.Append({ a, b, c, b, d, c }); } // face du dessus seulement (la nappe ne se voit jamais par-dessous)
 	Lave->CreateMeshSection(0, P, Tr, N, A, B, TArray<FVector2D>(), TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), false);
 	Lave->SetCollisionEnabled(ECollisionEnabled::NoCollision); Lave->SetCastShadow(false);
 	UMaterialInterface* Ml = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzLave.M_MzLave"));
@@ -169,16 +171,14 @@ void AMzParcoursLave::Construire(AMzZone* Zo)
 	ConstruireLave();
 	// la cuve de basalte, ses dents, les escaliers (marches de 40 cm : le marcheur les monte sans sauter)
 	Pave(LEN * 0.5f - 4.f, -LARG - 1.5f, LEN * 0.5f + 5.f, 1.5f, 0.7f, FOND, Basalte); Pave(LEN * 0.5f - 4.f, LARG + 1.5f, LEN * 0.5f + 5.f, 1.5f, 0.7f, FOND, Basalte);
-	{ FRandomStream R(345); for (int32 i = 0; i < 34; i++) { const float U = 3.f + i / 33.f * (LEN - 16.f), C = (i % 2) ? 1.f : -1.f, H = 1.4f + R.FRand() * 3.f;
-		UStaticMeshComponent* D = Forme(Cone, FVector(U, C * (LARG + 1.5f + R.FRand()), 0.6f + H * 0.5f), FVector(2.6f + R.FRand() * 1.6f, 2.6f + R.FRand() * 1.6f, H), Basalte, 0.f, false); D->SetRelativeRotation(FRotator(0, i * 47.f, 0)); } }
 	iDepart = Plats.Num(); Pave(-1.f, 0.f, 7.f, LARG + 3.f, 1.2f, FOND, BasalteC);
 	for (int32 i = 1; i <= 60; i++) Pave(-8.f - (i - 1) * 0.8f - 0.4f, 0.f, 0.4f, 5.f, 1.2f - i * 0.4f, FOND, BasalteC);
 	iArrivee = Plats.Num(); Pave(LEN - 6.f, 0.f, 7.f, LARG + 3.f, 1.5f, FOND, BasalteC);
 	for (int32 i = 1; i <= 60; i++) Pave(LEN + 1.f + (i - 1) * 0.8f + 0.4f, 0.f, 0.4f, 5.f, 1.5f - i * 0.4f, FOND, BasalteC);
 	// portique du depart, colonnes et flammes de l'arrivee
-	for (float V : { -4.f, 4.f }) Forme(Cube, FVector(5.f, V, 4.2f), FVector(0.9f, 0.9f, 6.f), Rouge, 0.f, false);
-	Forme(Cube, FVector(5.f, 0.f, 7.4f), FVector(1.1f, 11.f, 0.6f), Rouge, 0.f, false); Forme(Cube, FVector(5.f, 0.f, 6.3f), FVector(0.9f, 9.f, 0.5f), Rouge, 0.f, false);
-	for (float V : { -5.f, 5.f }) { Forme(Cylindre, FVector(LEN - 9.f, V, 3.f), FVector(1.5f, 1.5f, 3.f), Or, 0.15f, false); Flammes.Add(Forme(Cone, FVector(LEN - 9.f, V, 5.6f), FVector(1.6f, 1.6f, 2.2f), FeuC, 14.f, false)); }
+	// (portique et braseros : voir ConstruireDecor ; seules les flammes, animees ici, sont creees maintenant)
+	for (float V : { -5.f, 5.f }) Flammes.Add(Forme(Cone, FVector(LEN - 9.f, V, 5.6f), FVector(1.6f, 1.6f, 2.2f), FeuC, 14.f, false));
+	(void)Rouge; (void)Or;
 
 	// 1. pierres de gue
 	Pierre(11.f, 0.f, 2.4f, 0.9f, -3.f, BasalteC); Pierre(17.5f, 2.5f, 2.2f, 0.9f, -3.f, BasalteC); Pierre(24.f, -1.5f, 2.2f, 0.9f, -3.f, BasalteC);
@@ -216,8 +216,10 @@ void AMzParcoursLave::Construire(AMzZone* Zo)
 			for (int32 c = 0; c < 5; c++) for (int32 r = 0; r < 7; r++) if (G[r * 5 + c] == '#')
 				CasesLettres.Add(FTransform(FRotator::ZeroRotator, FVector(LEN + 190.f, -Total * 0.5f + l * LargeurL + c * Case + Case * 0.5f, 24.f + (6 - r) * Case) * 100.f, FVector(1.2f, Case * 0.94f, Case * 0.94f))); }
 	}
-	Gerbes.SetNum(160);
+	Gerbes.SetNum(360);
 	for (int32 i = 0; i < Gerbes.Num(); i++) Etincelles->AddInstance(FTransform(FRotator::ZeroRotator, FVector(0, 0, -100000.f), FVector(0.01f)));
+
+	ConstruireDecor();
 
 	// robot d'essai : l'ordre des plateformes a atteindre
 	bRobot = FParse::Param(FCommandLine::Get(), TEXT("MzLaveRobot"));
@@ -232,6 +234,8 @@ void AMzParcoursLave::AuDepart(AMzMarcheur* M) { M->Teleporter(Monde(-2.f, 0.f, 
 
 void AMzParcoursLave::Chute(AMzMarcheur* M, const TCHAR* Quoi)
 {
+	{ float U, V; Local(M->PiedsM(), U, V); Gerbe(FVector(U, V, 0.3f), 50, FLinearColor(1.f, 0.4f, 0.06f), 6.f, 6.f, 1.3f);
+	  if (Eclair) { Eclair->SetRelativeLocation(FVector(U, -V, 3.f) * 100.f); Eclair->SetLightColor(FLinearColor(1.f, 0.4f, 0.08f)); EclairE = 0.8f; } }
 	Chutes++; bPorteTour = bPorteRonde = false; bParti = false; AuDepart(M);
 	if (GEngine) GEngine->AddOnScreenDebugMessage(21, 3.5f, FColor(255, 120, 40), FString::Printf(TEXT("%s  Retour au depart. Chute n° %d."), Quoi, Chutes), true, FVector2D(2.2f, 2.2f));
 	if (APlayerController* PC = Cast<APlayerController>(M->GetController())) PC->ClientSetCameraFade(true, FColor(255, 90, 10), FVector2D(0.85f, 0.f), 0.7f, false, false);
@@ -252,13 +256,20 @@ void AMzParcoursLave::Fete(float Dt, AMzMarcheur* M)
 {
 	TempsFete += Dt; const float F = TempsFete;
 	const int32 Voulu = FMath::Clamp(FMath::FloorToInt((F - 1.5f) / 4.f * CasesLettres.Num()), 0, CasesLettres.Num());
-	while (LettresPosees < Voulu) Lettres->AddInstance(CasesLettres[LettresPosees++]);
+	while (LettresPosees < Voulu)
+	{	// la case s'allume et laisse tomber quelques etincelles
+		const FTransform& Tc = CasesLettres[LettresPosees++]; Lettres->AddInstance(Tc);
+		if (LettresPosees % 2 == 0) Gerbe(FVector(Tc.GetLocation().X, -Tc.GetLocation().Y, Tc.GetLocation().Z) / 100.f, 3, FLinearColor(1.f, 0.7f, 0.3f), 1.5f, -2.f, 2.2f);
+	}
 	ProchaineGerbe -= Dt;
 	if (F < 30.f && ProchaineGerbe <= 0.f)
 	{
 		ProchaineGerbe = 0.35f + FMath::FRand() * 0.4f;
-		const FVector C(LEN + 120.f + FMath::FRand() * 50.f, (FMath::FRand() - 0.5f) * 220.f, 25.f + FMath::FRand() * 70.f); int32 n = 0;
-		for (FEtincelle& E : Gerbes) if (E.Vie <= 0.f && n < 26) { n++; E.P = C; E.V = FMath::VRand() * (9.f + FMath::FRand() * 9.f) + FVector(0, 0, 4.f); E.Vie = 1.6f + FMath::FRand() * 0.8f; }
+		static const FLinearColor Palette[] = { FLinearColor(1.f, 0.75f, 0.25f), FLinearColor(1.f, 0.15f, 0.05f), FLinearColor(1.f, 0.2f, 0.7f), FLinearColor(0.2f, 0.7f, 1.f), FLinearColor(0.35f, 1.f, 0.3f), FLinearColor(1.f, 1.f, 0.9f), FLinearColor(0.7f, 0.3f, 1.f) };
+		const FVector C(LEN + 120.f + FMath::FRand() * 50.f, (FMath::FRand() - 0.5f) * 220.f, 25.f + FMath::FRand() * 70.f);
+		const FLinearColor Co = Palette[FMath::RandRange(0, 6)];
+		Gerbe(C, 34, Co, 10.f + FMath::FRand() * 8.f, 3.f, 2.0f);
+		if (Eclair) { Eclair->SetRelativeLocation(FVector(C.X, -C.Y, C.Z) * 100.f); Eclair->SetLightColor(Co); EclairE = 1.f; }
 	}
 	if (F > 38.f) { TempsFete = 0; Lettres->ClearInstances(); LettresPosees = 0; Chutes = 0; }
 }
@@ -273,7 +284,7 @@ void AMzParcoursLave::Tick(float Dt)
 	Dt = FMath::Min(Dt, 0.05f); T += Dt;
 	// la lave suit le relief quand le niveau de la zone change
 	{ const float N = NiveauLave(); if (FMath::Abs(N - Ly) > 0.01f) { float U, V; Local(M->PiedsM(), U, V); const bool bIci = U > -10.f && U < LEN + 4.f && FMath::Abs(V) < LARG + 4.f;
-		if (bIci) M->Pousser(FVector(0, 0, (N - Ly) * 100.f)); Ly = N; FVector L = GetActorLocation(); L.Z = Ly * 100.f; SetActorLocation(L); } }
+		if (bIci) M->Pousser(FVector(0, 0, (N - Ly) * 100.f)); Ly = N; FVector L = GetActorLocation(); L.Z = Ly * 100.f; SetActorLocation(L); MajLaveZ(); } }
 	// animation des pieces
 	for (FPlat& P : Plats)
 	{
@@ -285,7 +296,7 @@ void AMzParcoursLave::Tick(float Dt)
 			if (P.E > 0.f) { P.E += Dt; if (P.E > 4.2f) P.E = 0.f; }
 			const float K = P.E < 1.f ? 0.f : P.E < 2.7f ? (P.E - 1.f) * 2.6f : P.E < 3.4f ? 4.42f : FMath::Max(0.f, 4.42f * (1.f - (P.E - 3.4f) / 0.8f));
 			if (P.Phase < 0.5f) { P.Phase = 1.f; P.Rayon = P.Top; }   // P.Rayon garde ici la hauteur de repos (le rayon ne sert plus)
-			P.C->SetRelativeLocation(FVector(P.U, -P.V, P.Rayon - K - P.Haut * 0.5f) * 100.f); P.Top = P.Rayon - K;
+			P.C->SetRelativeLocation(FVector(P.U, -P.V, P.Rayon - K - P.Haut * 0.5f) * 100.f); P.Top = P.Rayon - K; MajHabit(P);
 		}
 	}
 	{ const float Ph = FMath::Fmod(T, 5.f) / 5.f; GeyserH = Ph < 0.55f ? 0.f : FMath::Sin((Ph - 0.55f) / 0.45f * PI) * 13.f;
@@ -302,14 +313,21 @@ void AMzParcoursLave::Tick(float Dt)
 		FEtincelle& E = Gerbes[i]; if (E.Vie <= -1.f) continue;
 		if (E.Vie > 0.f) { E.Vie -= Dt; E.V.Z -= 7.f * Dt; E.P += E.V * Dt; }
 		const bool bFin = E.Vie <= 0.f; if (bFin) E.Vie = -2.f;
-		Etincelles->UpdateInstanceTransform(i, FTransform(FRotator::ZeroRotator, bFin ? FVector(0, 0, -100000.f) : FVector(E.P.X, E.P.Y, E.P.Z) * 100.f, FVector(bFin ? 0.01f : FMath::Clamp(E.Vie, 0.2f, 1.f) * 1.3f)), false, i == Gerbes.Num() - 1, false);
+		Etincelles->UpdateInstanceTransform(i, FTransform(FRotator::ZeroRotator, bFin ? FVector(0, 0, -100000.f) : FVector(E.P.X, E.P.Y, E.P.Z) * 100.f, FVector(bFin ? 0.01f : FMath::Clamp(E.Vie / E.Vie0 * 1.6f, 0.15f, 1.f) * E.Taille)), false, i == Gerbes.Num() - 1, false);
 	}
+
+	AnimerDecor(Dt, M);
 
 	// ---- le jeu ----
 	const bool bTouche = PC->IsInputKeyDown(EKeys::L);
 	if (!bDemarre && T > 1.5f) { bDemarre = true; if (bRobot || FParse::Param(FCommandLine::Get(), TEXT("MzLave")))
 		{ AuDepart(M); float Uv = 0; if (FParse::Value(FCommandLine::Get(), TEXT("MzLaveVue="), Uv)) { float Hv = 16.f; FParse::Value(FCommandLine::Get(), TEXT("MzLaveHaut="), Hv); M->Teleporter(Monde(Uv, 0.f, Hv) / 100.f, Cap());
 			  float Tg = -35.f; FParse::Value(FCommandLine::Get(), TEXT("MzTangage="), Tg); M->Figer(Tg); }   // vue fixe au-dessus du lac : pas de chute dans la lave
+		  float Us = 0; if (FParse::Value(FCommandLine::Get(), TEXT("MzLaveSur="), Us))
+		  {	// -MzLaveSur=<u> : poser le heros sur la plateforme la plus proche de u (essais et captures rasantes)
+			  int32 b = 0; for (int32 i = 1; i < Plats.Num(); i++) if (FMath::Abs(Plats[i].U - Us) + FMath::Abs(Plats[i].V) < FMath::Abs(Plats[b].U - Us) + FMath::Abs(Plats[b].V)) b = i;
+			  M->Teleporter(Monde(Plats[b].U, Plats[b].V, Plats[b].Top + 0.05f) / 100.f, Cap()); float Tg = -8.f; FParse::Value(FCommandLine::Get(), TEXT("MzTangage="), Tg); M->Figer(Tg); M->Liberer();
+		  }
 		  if (FParse::Param(FCommandLine::Get(), TEXT("MzLaveFete"))) { M->Teleporter(Monde(LEN - 8.f, 0.f, 1.6f) / 100.f, Cap()); Arriver(M); } } }
 	if (bTouche && !bL) { AuDepart(M); bVu = false; }
 	bL = bTouche;

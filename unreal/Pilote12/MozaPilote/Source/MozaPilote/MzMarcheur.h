@@ -23,6 +23,7 @@ public:
 	/** Composant de collision qui porte le marcheur (nul sur le relief ou en l'air). */
 	UPROPERTY() class UPrimitiveComponent* SolComp = nullptr;
 	void Teleporter(const FVector& PiedM, float LacetDeg);
+	void Liberer() { bFixe = false; }
 	void Figer(float TangageDeg) { bFixe = true; bVol = false; Tangage = TangageDeg; SetActorRotation(FRotator(Tangage, Lacet, 0)); } // vue fixe d'essai (captures)
 	void Pousser(const FVector& DeltaCm);          // entraine par une plateforme mobile
 	void Feter(float Duree) { Fete = Duree; }      // sauts de joie
@@ -35,6 +36,7 @@ private:
 	UPROPERTY() class USceneComponent* Corps;
 	UPROPERTY() class USceneComponent* Bassin;
 	UPROPERTY() TArray<class USceneComponent*> Membres; // jambe G, jambe D, bras G, bras D (pivots)
+	UPROPERTY() TArray<class USceneComponent*> Echarpe; // trois pivots en chaine, derriere le cou
 	void ConstruireCorps();
 	void MajVue(float Dt, float VitesseSol);
 	bool bTroisieme = true, bV = false, bEspace = false; float DistCam = 520.f, DistVue = 520.f, Foulee = 0, Culbute = 0, CulbuteTours = 1, LacetCorps = 0, Fete = 0;

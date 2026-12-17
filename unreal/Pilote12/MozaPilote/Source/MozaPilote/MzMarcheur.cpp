@@ -40,23 +40,55 @@ void AMzMarcheur::ConstruireCorps()
 {
 	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 	UStaticMesh* Boule = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	UStaticMesh* Cyl = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzTeinte.M_MzTeinte"));
-	auto Piece = [&](USceneComponent* Parent, UStaticMesh* M, const FVector& PosCm, const FVector& TailleCm, const FLinearColor& Co)
+	TMap<uint32, UMaterialInstanceDynamic*> Mats;
+	auto Piece = [&](USceneComponent* Parent, UStaticMesh* M, const FVector& PosCm, const FVector& TailleCm, const FLinearColor& Co, float Rug = 0.6f)
 	{
 		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this); C->SetStaticMesh(M); C->SetupAttachment(Parent); C->RegisterComponent();
 		C->SetRelativeLocation(PosCm); C->SetRelativeScale3D(TailleCm / 100.f); C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->SetCastShadow(true);
-		if (Base) { UMaterialInstanceDynamic* D = UMaterialInstanceDynamic::Create(Base, this); D->SetVectorParameterValue(TEXT("Couleur"), Co); C->SetMaterial(0, D); }
+		if (Base)
+		{
+			const uint32 Cle = GetTypeHash(Co) ^ GetTypeHash(Rug); UMaterialInstanceDynamic*& D = Mats.FindOrAdd(Cle);
+			if (!D) { D = UMaterialInstanceDynamic::Create(Base, this); D->SetVectorParameterValue(TEXT("Couleur"), Co); D->SetScalarParameterValue(TEXT("Rugosite"), Rug); }
+			C->SetMaterial(0, D);
+		}
 		return C;
 	};
-	auto Pivot = [&](const FVector& PosCm) { USceneComponent* S = NewObject<USceneComponent>(this); S->SetupAttachment(Bassin); S->RegisterComponent(); S->SetRelativeLocation(PosCm); Membres.Add(S); return S; };
-	const FLinearColor Rouge(0.55f, 0.06f, 0.04f), Peau(0.75f, 0.5f, 0.36f), Brun(0.12f, 0.07f, 0.04f), Or(0.7f, 0.5f, 0.15f);
-	// le Bassin est a 95 cm des pieds ; les pieces sont placees par rapport a lui
-	Piece(Bassin, Cube, FVector(0, 0, 28), FVector(26, 44, 58), Rouge);          // tronc
-	Piece(Bassin, Cube, FVector(0, 0, 2), FVector(28, 46, 8), Or);               // ceinture
-	Piece(Bassin, Boule, FVector(0, 0, 72), FVector(26, 26, 28), Peau);          // tete
-	Piece(Bassin, Cube, FVector(-3, 0, 84), FVector(30, 30, 10), Brun);          // cheveux
-	for (int32 c = -1; c <= 1; c += 2) { USceneComponent* J = Pivot(FVector(0, c * 12.f, 0)); Piece(J, Cube, FVector(0, 0, -46), FVector(17, 17, 92), Brun); }
-	for (int32 c = -1; c <= 1; c += 2) { USceneComponent* B = Pivot(FVector(0, c * 29.f, 52)); Piece(B, Cube, FVector(0, 0, -30), FVector(13, 13, 62), Rouge); Piece(B, Boule, FVector(0, 0, -64), FVector(14, 14, 14), Peau); }
+	auto Pivot = [&](USceneComponent* Parent, const FVector& PosCm) { USceneComponent* S = NewObject<USceneComponent>(this); S->SetupAttachment(Parent); S->RegisterComponent(); S->SetRelativeLocation(PosCm); return S; };
+	const FLinearColor Rouge(0.5f, 0.05f, 0.035f), RougeF(0.3f, 0.025f, 0.02f), Peau(0.78f, 0.52f, 0.38f), Brun(0.1f, 0.06f, 0.035f), Cuir(0.18f, 0.1f, 0.05f), Or(0.85f, 0.55f, 0.12f), Noir(0.01f, 0.01f, 0.01f), Echarpe0(0.95f, 0.62f, 0.08f);
+	// le Bassin est a 95 cm des pieds ; formes arrondies (spheres et cylindres), devant = +X
+	Piece(Bassin, Boule, FVector(0, 0, 4), FVector(28, 36, 26), Cuir);                // bassin
+	Piece(Bassin, Boule, FVector(0, 0, 30), FVector(28, 36, 50), Rouge);              // ventre
+	Piece(Bassin, Boule, FVector(0, 0, 45), FVector(28, 46, 26), Rouge);              // epaules
+	Piece(Bassin, Cyl, FVector(0, 0, 9), FVector(31, 38, 7), Or, 0.3f);               // ceinture
+	Piece(Bassin, Boule, FVector(15, 0, 9), FVector(5, 8, 8), Or, 0.3f);              // boucle
+	Piece(Bassin, Cyl, FVector(0, 0, 58), FVector(11, 11, 10), Peau);                 // cou
+	Piece(Bassin, Boule, FVector(0, 0, 73), FVector(25, 23, 27), Peau);               // tete
+	Piece(Bassin, Boule, FVector(-2, 0, 80), FVector(27, 25, 17), Brun);              // cheveux
+	Piece(Bassin, Boule, FVector(-7, 0, 73), FVector(16, 24, 22), Brun);
+	for (int32 c = -1; c <= 1; c += 2) { Piece(Bassin, Boule, FVector(11.2f, c * 4.6f, 74), FVector(2.6f, 2.6f, 3.4f), Noir, 0.2f); Piece(Bassin, Boule, FVector(0, c * 12.f, 73), FVector(4, 3, 6), Peau); }
+	Piece(Bassin, Boule, FVector(12.f, 0, 70), FVector(3.5f, 3.f, 4.f), Peau);        // nez
+	// jambes (pivot a la hanche), bras (pivot a l'epaule) : memes indices qu'avant dans Membres
+	for (int32 c = -1; c <= 1; c += 2)
+	{
+		USceneComponent* J = Pivot(Bassin, FVector(0, c * 10.f, 0)); Membres.Add(J);
+		Piece(J, Cyl, FVector(0, 0, -24), FVector(15, 15, 44), Brun); Piece(J, Boule, FVector(0, 0, -47), FVector(14, 14, 14), Brun);
+		Piece(J, Cyl, FVector(0, 0, -68), FVector(13, 13, 40), Brun); Piece(J, Boule, FVector(5, 0, -89), FVector(27, 15, 13), Cuir, 0.4f);
+	}
+	for (int32 c = -1; c <= 1; c += 2)
+	{
+		USceneComponent* B = Pivot(Bassin, FVector(0, c * 26.f, 48)); Membres.Add(B);
+		Piece(B, Boule, FVector(0, 0, 0), FVector(15, 15, 15), Rouge); Piece(B, Cyl, FVector(0, 0, -15), FVector(11, 11, 28), Rouge);
+		Piece(B, Boule, FVector(0, 0, -30), FVector(10.5f, 10.5f, 10.5f), RougeF); Piece(B, Cyl, FVector(0, 0, -43), FVector(9.5f, 9.5f, 26), Peau);
+		Piece(B, Cyl, FVector(0, 0, -39), FVector(11.5f, 11.5f, 6), Or, 0.3f);      // brassard
+		Piece(B, Boule, FVector(0, 0, -58), FVector(11, 10, 12), Peau);
+	}
+	// echarpe : trois pans en chaine qui flottent derriere
+	{
+		USceneComponent* P = Pivot(Bassin, FVector(-9.f, 0, 57)); Piece(Bassin, Cyl, FVector(0, 0, 58), FVector(17, 17, 7), Echarpe0, 0.8f);
+		for (int32 k = 0; k < 3; k++) { Echarpe.Add(P); Piece(P, Cube, FVector(0, 0, -11), FVector(2.5f, 11.f - k * 1.5f, 22), Echarpe0, 0.8f); P = Pivot(P, FVector(0, 0, -21)); }
+	}
 }
 
 FVector AMzMarcheur::PiedsM() const { const FVector L = GetActorLocation(); return FVector(L.X, L.Y, L.Z - OEIL) / 100.f; }
@@ -109,7 +141,12 @@ corps:
 	{
 		const float Air = bAuSol ? 0.f : 1.f;
 		Membres[0]->SetRelativeRotation(FRotator(S * Am + Air * 25.f, 0, 0)); Membres[1]->SetRelativeRotation(FRotator(-S * Am - Air * 35.f, 0, 0));
-		Membres[2]->SetRelativeRotation(FRotator(-S * Am * 0.8f, 0, Air * -150.f)); Membres[3]->SetRelativeRotation(FRotator(S * Am * 0.8f, 0, Air * 150.f));
+		Membres[2]->SetRelativeRotation(FRotator(-S * Am * 0.8f, 0, Air * 140.f)); Membres[3]->SetRelativeRotation(FRotator(S * Am * 0.8f, 0, Air * -140.f));   // en l'air : bras en V sur les cotes
+	}
+	if (Echarpe.Num() == 3)
+	{	// l'echarpe flotte vers l'arriere selon la vitesse, ondule, se souleve quand on tombe
+		const float Vent = FMath::Clamp(VitesseSol / 6.f, 0.f, 1.5f) * 45.f + (bAuSol ? 0.f : FMath::Clamp(-VitZ / 900.f, -0.5f, 1.f) * 50.f) + 12.f;
+		for (int32 k = 0; k < 3; k++) Echarpe[k]->SetRelativeRotation(FRotator(-(Vent * (k == 0 ? 1.f : 0.35f)) - 8.f * FMath::Sin(Temps * 7.f - k * 1.3f), 0, 6.f * FMath::Sin(Temps * 5.f - k)));
 	}
 }
 
