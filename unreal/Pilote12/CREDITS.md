@@ -21,6 +21,7 @@ Pour les réimporter, placer les .jpg dans `unreal/Pilote12/PolyHaven-sources/` 
 | Rock Wall 08 | `rock_wall_08` | Amal Kumar | CC0 | https://polyhaven.com/a/rock_wall_08 | Roche (MI_MzRoche) |
 | Pine Bark | `pine_bark` | Dimitrios Savva | CC0 | https://polyhaven.com/a/pine_bark | Ecorce des sapins (MI_MzEcorce) |
 | Large Sandstone Blocks 01 | `large_sandstone_blocks_01` | Rob Tuytel | CC0 | https://polyhaven.com/a/large_sandstone_blocks_01 | Grès taillé de la cathédrale de Givrecloche (MI_MzGothique) |
+| Wolf (animé) | `Wolf.glb` | Quaternius (via poly.pizza) | CC0 | https://poly.pizza/m/P1gU3Qkr9r | Loups de la côte aux loups (Saint-David), pelage M_MzLoup |
 
 ## Modeles 3D (Poly Haven, CC0)
 
