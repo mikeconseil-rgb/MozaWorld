@@ -147,6 +147,15 @@ Demandes : « Ajoute le saut/double saut/triple saut. Ensuite ajoute un parcours
 
 - Compilé et essayé sur ZEUS le 17 déc. : compile sans erreur ; robot `REUSSI` en 53,6 s sans chute ; 45,7 i/s au départ (1920x1080, 3e personne). Captures : `captures/lave/`. Corrections : `M_MzTeinte` doit servir aux instances (sinon lettres et étincelles noires en jeu), le A du prénom avait une case de trop, les lettres sont descendues (base à 24 m) pour être vues en entier depuis l'arrivée, le robot passe pendant la seconde où la boule de feu est sous la lave. `-MzLaveVue` fige la caméra (pas de chute dans la lave) ; `-MzTangage=<deg>` règle sa pente (-35 par défaut).
 
+### Arnaud, deuxième héros (16 déc. au soir, écrit dans le nuage, PAS ENCORE COMPILÉ)
+
+Demandes : « Sinon sur les deux versions. Merci d'ajouter ce personnage Arnaud », « Fait de lui un héros. Il saute plus haut », « Et donne lui un fusil laser qui fait des gros trous et des explosions ». La version web l'a en 2.60.
+- `MzMarcheur` : `ConstruireArnaud` (garçon à frange châtain, chemise grise, bretelles rayées, pantalon noir, fusil laser jouet au bras droit), `ChoisirHeros` : touche **H** (ou LB) pour changer de héros, `-MzArnaud` pour commencer avec lui. Les photos de référence ne sont pas dans le dépôt.
+- Saut : élan × 1,2 (`SAUT_ARNAUD`), soit environ 3,6 m, 6,6 m et 10,5 m.
+- Fusil laser : `Tirer` (clic gauche, **E**, ou Y de la manette), `MajLaser`. Rayon, boule de feu, éclair, éclats de roche. `-MzLaserEssai` : il tire tout seul toutes les 2 s.
+- Cratères : `AMzZone::Creuser` et `CreuxLaser` retirent une cuvette du relief (maillage, couleur noircie, hauteur du marcheur). 16 cratères au plus par zone, 6 m de fond au plus. Pas de cratère près d'un objet à collision (ruine, parcours de lave), ni au bord de la zone.
+- À faire sur ZEUS : compiler, corriger, essayer (`-MzArnaud -MzLaserEssai -MzTroisieme`), captures de face et d'un cratère, vérifier que le robot du parcours dit toujours REUSSI, et juger le héros (trois critiques).
+
 ### Passe graphique du parcours de lave (17 déc., EN COURS)
 
 Demande : « améliore les graphique du parcours au max ». Même tracé, mêmes collisions ; travail arrêté le soir (extinction de ZEUS), à reprendre.
