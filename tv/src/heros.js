@@ -74,7 +74,7 @@ function animHeros(h,dt,v,sol,vy,t){const R=h.userData.R,U=h.userData;if(!R)retu
   if(!sol)U.air=Math.min(1,U.air+dt*6);else{if(U.air>.5)U.land=1;U.air=Math.max(0,U.air-dt*8)}
   U.land=Math.max(0,U.land-dt*5);
   if(U.flip>0){U.flip=Math.max(0,U.flip-dt/.45);if(sol)U.flip=0}const fl_=U.flip>0?1-U.flip:0,grp=U.flip>0?Math.sin(fl_*PI):0;
-  R.bassin.rotation.x=U.flip>0?fl_*TAU:0;
+  R.bassin.rotation.x=U.flip>0?fl_*TAU*(U.vrille?2:1):0;   /* triple saut : double culbute */
   const a=Math.min(1,U.air+grp),sw=(.55+.35*run)*k*(1-a),idle=1-k;
   R.j.forEach((J,i)=>{const sg=i?1:-1,ph=s*sg;J.h.rotation.x=-ph*sw+a*(i?-.9:-.35);J.k.rotation.x=Math.max(0,(sg*c))*sw*1.3+a*(i?1.2:.5)+U.land*.6});
   /* les deux bras balancent librement, opposés aux jambes */

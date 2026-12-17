@@ -246,6 +246,7 @@ function openMenu(f){mode='menu';document.body.classList.add('jeu-ouvert');
     {l:'Reprendre',ic:'◆',go:toMonde},
     {l:'Carte du monde',ic:'◈',d:'Vue ou C',go:()=>{toMonde();if(typeof ouvrirCarte==='function')ouvrirCarte()}},
     ...(typeof allerLutrin==='function'?[{l:'Le lutrin',ic:'⬡',d:'le plateau des tuiles',go:allerLutrin}]:[]),
+    ...(typeof lavePropose==='function'&&lavePropose()?[lavePropose()]:[]),
     {l:'Voyager vers une zone',ic:'✧',go:openVoyage},
     {l:'Sauvegarder',ic:'▣',d:'20 emplacements',go:()=>openSauver(0)},
     {l:'Charger une partie',ic:'▤',go:openCharger},
@@ -261,8 +262,8 @@ function openMenu(f){mode='menu';document.body.classList.add('jeu-ouvert');
       opts:[{l:'Non, revenir',ic:'◆',go:openMenu},{l:'Oui, tout recommencer',ic:'↺',go:()=>{if(typeof MONDES_BANQUE!=='undefined'&&MONDES_BANQUE.length)choisirMonde(openMenu);else startGame(true)}}]})}]})}
 function openVoyage(){ui('menu',{sur:'Voyager',t:`Les ${ZN.length} zones`,corps:'<p class="petit">Le héros réapparaît devant la Pierre d\'éveil de la zone. Vous pouvez aussi marcher : les zones se touchent.</p>',back:openMenu,
   opts:ZN.map(Z=>({l:Z.info.nom,ic:sgn(S.lv[Z.id])||'0',cls:S.lv[Z.id]<0?'m':S.lv[Z.id]>0?'p':'',d:TYPE[Z.id].ep+(restLeft(Z)>0?' · repos '+fmt(restLeft(Z)):''),go:()=>{tp(Z.id);toMonde()}}))})}
-function openAide(){ui('menu',{sur:'Comment jouer',t:'Se promener, puis éveiller',corps:`<p class="petit">▲ ▼ marcher, tenir ▲ pour courir, ▲ deux fois : marche automatique (▼ ou OK l'arrête) · ◀ ▶ tourner · OK sauter (deux fois : double saut), ou agir devant une Pierre · Retour : menu.</p>
-<p class="petit">Manette : stick gauche marcher (pousser à fond ou gâchette RT pour courir) · stick droit caméra · A sauter (deux fois : double saut) ou agir · X marche automatique · Vue voyager · B ou Menu : menu.</p>
+function openAide(){ui('menu',{sur:'Comment jouer',t:'Se promener, puis éveiller',corps:`<p class="petit">▲ ▼ marcher, tenir ▲ pour courir, ▲ deux fois : marche automatique (▼ ou OK l'arrête) · ◀ ▶ tourner · OK sauter (en l'air : double saut, puis triple saut), ou agir devant une Pierre · Retour : menu.</p>
+<p class="petit">Manette : stick gauche marcher (pousser à fond ou gâchette RT pour courir) · stick droit caméra · A sauter (encore A en l'air : double saut, puis triple saut) ou agir · X marche automatique · Vue voyager · B ou Menu : menu.</p>
 <p class="petit">Votre territoire de départ est à vous dès le début, au niveau 1. Les zones voisines s'activent à leur Pierre d'éveil, une fois tout le départ pris. Ensuite, éveillez la zone : son épreuve la fait bondir d'un palier vers le pôle choisi, de −7 à +7, et la transforme. Plus le palier visé est loin de zéro, plus l'épreuve est dure. Posséder la zone qui en contre une autre facilite son épreuve.</p>
 <p class="petit">${REPOS?`Une zone éveillée se repose ${REPOS} secondes avant le prochain bond. `:'Une zone peut monter plusieurs paliers de suite, sans repos. '}Un échec coûte une blessure ; à la troisième, le héros meurt : ses zones redeviennent sauvages mais gardent leur niveau, et il les reprend plus facilement (empreinte). Les secrets dorés n'apparaissent qu'à certains niveaux.</p>
 <p class="petit">Le lutrin (menu → « Le lutrin ») est le plateau des tuiles et des factions.</p>`,
@@ -444,8 +445,12 @@ for(let i=0;i<12;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.7,0)
 function step(){if(AX&&soundOn)perc(AX.currentTime,'c',.35)}
 
 /* Saut, puis double saut en l'air (demande du 17 nov.) : un second appui relance le héros, avec une culbute */
-function sauter(){if(P.g){P.vy=11.5;P.g=false;P.saut2=1;sfxSaut(0)}else if(P.saut2){P.vy=10.5;P.saut2=0;hero.userData.flip=1;sfxSaut(1)}}
-function sfxSaut(n){if(AX&&soundOn)try{note(AX.currentTime,n?660:440,SIN,.12,.05)}catch(_){}}
+/* 2.59 (16 déc., « Ajoute le saut/double saut/triple saut ») : un troisième appui en l'air donne le triple saut, plus haut, avec une double culbute.
+   P.saut2 compte les sauts qu'il reste en l'air (2 après un saut du sol, 2 aussi quand on tombe d'un bord sans avoir sauté).
+   Hauteurs atteintes : environ 2,7 m, 5 m, puis 8 m. */
+function sauter(){if(P.g){P.vy=11.5;P.g=false;P.saut2=2;sfxSaut(0)}
+  else if(P.saut2>0){const n=3-P.saut2;P.vy=n===1?10.5:12;P.saut2--;hero.userData.flip=1;hero.userData.vrille=n===2?1:0;sfxSaut(n)}}
+function sfxSaut(n){if(AX&&soundOn)try{note(AX.currentTime,[440,660,880][n]||440,SIN,.12,.05);if(n===2)note(AX.currentTime+.07,1175,SIN,.16,.04)}catch(_){}}
 /* ---------- Déplacement : ▲▼ avancer/reculer, ◀▶ tourner ---------- */
 /* 2.52 (28 nov., retour de test) : marche plus lente, et le relief redevient un obstacle.
    Réglages à un seul endroit, pour les futures compétences de déplacement (monture, ailes) qui pourront les relever.
@@ -499,7 +504,7 @@ function move(dt){const t=performance.now();
     if(zoneAt(nx,nz)&&!stand(nx,nz,P.y+.05).blocked){P.x=nx;P.z=nz}}}
   const s=stand(P.x,P.z,P.y+.05);
   if(P.g){if(s.g<P.y-.85){P.g=false}else{P.y=s.g;if(s.on&&s.on.dx!==undefined){const nx=P.x+s.on.dx,nz=P.z+s.on.dz;if(zoneAt(nx,nz)){P.x=nx;P.z=nz}}}}
-  if(!P.g){P.vy-=24*dt;P.y+=P.vy*dt;if(P.y<=s.g&&P.vy<=0){P.y=s.g;P.vy=0;P.g=true;P.saut2=0}}
+  if(!P.g){P.vy-=24*dt;P.y+=P.vy*dt;if(P.y<=s.g&&P.vy<=0){P.y=s.g;P.vy=0;P.g=true;P.saut2=2}}
   P.v=lerp(P.v||0,(Math.hypot(P.x-(P.px===undefined?P.x:P.px),P.z-(P.pz===undefined?P.z:P.pz)))/Math.max(dt,1e-3),Math.min(1,dt*10));P.px=P.x;P.pz=P.z;
   animHeros(hero,dt,P.v,P.g,P.vy,performance.now()/1000);
   hero.position.set(P.x,P.y,P.z);hero.rotation.y+=((((P.face-hero.rotation.y)%TAU)+TAU+PI)%TAU-PI)*Math.min(1,dt*10)}

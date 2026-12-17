@@ -8,6 +8,14 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.59 (16 décembre) : triple saut et parcours de lave
+
+Demande : « Ajoute le saut/double saut/triple saut. Ensuite ajoute un parcours de lave […] à la fin on saute de joie et on écrit Arnaud en grand dans le ciel. »
+- **Triple saut** (`src/main.js`, `sauter`) : `P.saut2` compte les sauts restants en l'air (2). Troisième saut plus fort, double culbute (`src/heros.js`). Manette A, clavier OK, sceau A au tactile.
+- **Parcours de lave** (`src/parcours-lave.js`, branché dans `build.sh` après `main.js`) : zone hôte CIT018 (Sabiyama-jō), sinon le volcan le plus proche du départ. Le module choisit un endroit dégagé et plat de la zone, pose la lave au-dessus du sol à tous les niveaux, et s'accroche à `move`. Plateformes = solides ordinaires (`sBox`, `sCyl`) ; les dalles mobiles donnent leur déplacement par `dx`, `dz`. Menu pause → « Le parcours de lave » (voyage de région si la zone est loin, drapeau `mz-lave-aller`).
+- Il faut passer par la tour des trois sauts et la ronde du tourbillon pour que l'arrivée compte. Le prénom est la constante `PRENOM`.
+- Essais : `window.MZ.lave` (`aller()`, `arriver()`, `chute()`, `plats`, `etat`). Un robot a traversé tout le parcours sans chute ; sans triple saut il tombe à la tour.
+
 ## Version 2.58 (12 décembre) : ménage du code, promenade sans combat
 
 Demande : « ne garder que ce qui est toujours requis » ; choix « Promenade sans combat ».

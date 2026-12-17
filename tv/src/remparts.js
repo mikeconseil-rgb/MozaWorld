@@ -39,7 +39,7 @@ function batir(){vider();const E=frontieres();PORTES=E.map(e=>({x:(e.a[0]+e.b[0]
     /* deux pans de mur, de la tour du sommet à la tour de porte */
     for(const[s0,s1]of[[TR*.7,L/2-PORTE/2-TP*.5],[L/2+PORTE/2+TP*.5,L-TR*.7]]){const l=s1-s0;if(l<2)continue;const cx=ax+ux*(s0+l/2),cz=az+uz*(s0+l/2);
       murs.push([cx,cz,l,rot,e.r]);
-      const nc=Math.floor(l/26);for(let j=1;j<nc;j++){const t=s0+j*l/nc;contreforts.push([ax+ux*t,az+uz*t,rot,e.r])}SOL.push(sBox(null,cx,cz,l/2,EP/2+.6,Math.atan2(uz,ux),-3,H));
+      const nc=Math.floor(l/26);for(let j=1;j<nc;j++){const t=s0+j*l/nc;contreforts.push([ax+ux*t,az+uz*t,rot,e.r])}SOL.push(sBox(null,cx,cz,l/2,EP/2+.6,Math.atan2(uz,ux),-3,H+4));   /* 2.59 : +4 m, pour que le triple saut (8 m) ne franchisse pas les remparts */
       const n=Math.floor(l/PAS_C);for(let j=0;j<n;j++){const t=s0+(j+.5)*l/n;for(const side of leger?[1]:[1,-1])crens.push([ax+ux*t-uz*side*EP*.36,az+uz*t+ux*side*EP*.36,rot,e.r])}}
     /* porte : deux tours et un linteau crénelé au-dessus du passage */
     for(const sg of[-1,1]){const t=L/2+sg*(PORTE/2+TP*.2);tourEn(ax+ux*t,az+uz*t,TP,TPH,e.r,true);SOL.push(sCyl(null,ax+ux*t,az+uz*t,TP+.4,-3,TPH))}
