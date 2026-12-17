@@ -60,6 +60,7 @@ void ALzModeLutrin::BeginPlay()
 	FString Id; if (FParse::Value(FCommandLine::Get(), TEXT("LzMonde="), Id)) ChoixMonde = FMath::Max(0, Mondes.IndexOfByKey(Id));
 	FParse::Value(FCommandLine::Get(), TEXT("LzFaction="), ChoixFaction);
 	FParse::Value(FCommandLine::Get(), TEXT("LzRivaux="), ChoixRivaux); FParse::Value(FCommandLine::Get(), TEXT("LzDuree="), ChoixDuree);
+	ChoixRivaux = FMath::Clamp(ChoixRivaux, 1, 4);
 	FParse::Value(FCommandLine::Get(), TEXT("LzAuto="), AutoManches);
 	FParse::Value(FCommandLine::Get(), TEXT("LzPas="), Partie.PasParTour);
 	FParse::Value(FCommandLine::Get(), TEXT("LzOmbre="), Partie.OmbreDistance);
@@ -73,7 +74,12 @@ void ALzModeLutrin::BeginPlay()
 void ALzModeLutrin::ChargerMonde(int32 k)
 {
 	ChoixMonde = (k + Mondes.Num()) % Mondes.Num();
-	if (!Partie.Charger(DossierMondes / (Mondes[ChoixMonde] + TEXT(".json")))) { UE_LOG(LogTemp, Error, TEXT("Lutrin : monde illisible %s"), *Mondes[ChoixMonde]); return; }
+	if (!Partie.Charger(DossierMondes / (Mondes[ChoixMonde] + TEXT(".json"))))
+	{
+		Partie.MondeId.Reset();
+		UE_LOG(LogTemp, Error, TEXT("Lutrin : monde ou catalogue illisible pour %s"), *Mondes[ChoixMonde]);
+		return;
+	}
 	Partie.Joueurs.Reset(); Partie.Own.Init(-1, Partie.T.Num()); Partie.Niv.Init(0, Partie.T.Num()); Partie.Liens.Reset(); Partie.Betes.Reset(); Partie.bFini = true;
 	for (int32 i = 0; i < Partie.T.Num(); i++) if (Partie.T[i].bMort) Partie.Own[i] = -2;
 	Plat->Construire(Partie); Plat->Mettre(Partie); VuVersion = Partie.Version;
@@ -82,6 +88,7 @@ void ALzModeLutrin::ChargerMonde(int32 k)
 
 void ALzModeLutrin::Commencer()
 {
+	if (Partie.MondeId.IsEmpty() || !Partie.Citadelles.Contains(ChoixFaction)) return;
 	FRandomStream H(FMath::Rand());
 	if (AutoManches >= 0) H.Initialize(1213); // captures reproductibles
 	Partie.Commencer(ChoixFaction, ChoixRivaux, ChoixDuree, H);

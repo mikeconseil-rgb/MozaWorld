@@ -23,6 +23,14 @@ const h=s=>{let x=0;for(const ch of s)x=(x*31+ch.charCodeAt(0))>>>0;return x};
 function distSeg(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1;let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L;t=Math.max(0,Math.min(1,t));
   return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
 const fichiers=new Map();
+// Même première fiche que citDepart() et placerFleurs() dans tv/lutrin/lutrin.js.
+const citadelles=ROUE.map(plus=>{
+  const z=plus==='Glace'?ZI.CIT:Object.values(ZI).find(t=>t[1]==='CIT'&&t[3]===plus);
+  assert(z&&z[3]===plus,'Citadelle absente pour '+plus);
+  const moins=FAC.has(z[4])&&z[4]!==plus?z[4]:ROUE[(ROUE.indexOf(plus)+3)%6];
+  return {nom:z[0],biome:z[2],plus,moins,poles:plus==='Glace'?['Mémoire','Oubli']:[z[5]||'',z[6]||'']};
+});
+fichiers.set('citadelles.json',JSON.stringify({citadelles},null,2));
 let total=0;
 for(const b of BANQUE){
   assert(/^m-(?:mix|\d+)-\d+$/.test(b.id)&&!fichiers.has(b.id+'.json'),'Identifiant invalide ou répété : '+b.id);
@@ -42,6 +50,15 @@ for(const b of BANQUE){
     assert.equal(t.p.length,({RES:6,ANT:6,MAR:4,DON:5,CIT:10})[t.info[1]],M.id+' : forme de '+t.id);
     assert(Number.isFinite(t.r)&&t.r>0,M.id+' : rayon de '+t.id);
   }
+  assert.equal(new Set(b.facs).size,5,b.id+' : cinq factions distinctes attendues');
+  assert.equal(b.facs.length,5);
+  b.facs.forEach((fac,r)=>{
+    const fleur=T.filter(t=>t.roy===r&&!t.mort);
+    assert(fleur.some(t=>t.info[1]==='CIT'),b.id+' : fleur sans citadelle');
+    const voix=new Map();
+    for(const t of fleur)voix.set(t.choix[0],(voix.get(t.choix[0])||0)+1);
+    assert.equal([...voix].sort((a,b)=>b[1]-a[1])[0][0],fac,b.id+' : faction de la fleur '+r);
+  });
   const key=q=>Math.round(q[0])+','+Math.round(q[1]),E={};
   T.forEach(t=>{for(let k=0;k<t.p.length;k++){const a=t.p[k],c=t.p[(k+1)%t.p.length],ka=key(a),kb=key(c),e=ka<kb?ka+'|'+kb:kb+'|'+ka;(E[e]=E[e]||[]).push(t.i)}});
   for(const e in E){const l=E[e];if(l.length===2&&l[0]!==l[1]){T[l[0]].v.push(l[1]);T[l[1]].v.push(l[0])}}

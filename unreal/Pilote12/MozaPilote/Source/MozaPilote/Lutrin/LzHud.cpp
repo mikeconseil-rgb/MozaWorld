@@ -64,6 +64,12 @@ void ALzHud::Menu(ALzModeLutrin* M)
 	Texte(TEXT("Les Royaumes Mosaïque"), X + W * .5f, Y + 26 * E, OR, 1.5f, true, GEngine->GetLargeFont());
 	Texte(TEXT("Le lutrin"), X + W * .5f, Y + 74 * E, PALE, 1.f, true);
 	float y = Y + 120 * E;
+	if (const FLzTuile* Cit = M->Partie.Citadelles.Find(M->ChoixFaction))
+	{
+		FString Court, Suite;
+		if (!Cit->Nom.Split(TEXT(","), &Court, &Suite)) Court = Cit->Nom;
+		Texte(TEXT("Citadelle : ") + Court, X + 460 * E, y, OR, .85f, true);
+	}
 	Texte(TEXT("Votre faction"), X + 40 * E, y, PALE, .9f); y += 30 * E;
 	const TArray<FLzFaction>& F = Lz::Factions();
 	for (int32 k = 0; k < 6; k++)
@@ -73,7 +79,7 @@ void ALzHud::Menu(ALzModeLutrin* M)
 	}
 	y += 118 * E;
 	Texte(TEXT("Rivaux"), X + 40 * E, y, PALE, .9f);
-	for (int32 n = 1; n <= 5; n++) BoutonTexte(FString::Printf(TEXT("riv:%d"), n), FString::FromInt(n), X + 200 * E + (n - 1) * 62 * E, y - 8 * E, 54 * E, 38 * E, M->ChoixRivaux == n);
+	for (int32 n = 1; n <= 4; n++) BoutonTexte(FString::Printf(TEXT("riv:%d"), n), FString::FromInt(n), X + 200 * E + (n - 1) * 62 * E, y - 8 * E, 54 * E, 38 * E, M->ChoixRivaux == n);
 	y += 56 * E;
 	Texte(TEXT("Durée"), X + 40 * E, y, PALE, .9f);
 	const int32 D[3] = { 10, 20, 0 }; const TCHAR* DN[3] = { TEXT("10 manches"), TEXT("20 manches"), TEXT("Sans fin") };

@@ -1,6 +1,7 @@
 #include "LzPartie.h"
 #include "Templates/Function.h"
 #include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 
@@ -46,6 +47,24 @@ bool FLzPartie::Charger(const FString& Fichier)
 	FString Texte; TSharedPtr<FJsonObject> R;
 	if (!FFileHelper::LoadFileToString(Texte, *Fichier) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Texte), R) || !R.IsValid()) return false;
 	MondeId = R->GetStringField(TEXT("id"));
+	FactionsFleurs.Reset();
+	if (!R->TryGetStringArrayField(TEXT("facs"), FactionsFleurs) || FactionsFleurs.Num() != 5) return false;
+	TSharedPtr<FJsonObject> Catalogue;
+	const FString Chemin = FPaths::GetPath(Fichier) / TEXT("citadelles.json");
+	if (!FFileHelper::LoadFileToString(Texte, *Chemin) ||
+		!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Texte), Catalogue) || !Catalogue.IsValid()) return false;
+	Citadelles.Reset();
+	for (const auto& V : Catalogue->GetArrayField(TEXT("citadelles")))
+	{
+		const auto& O = V->AsObject();
+		const FString K = O->GetStringField(TEXT("plus"));
+		FLzTuile& C = Citadelles.Add(K);
+		C.Nom = O->GetStringField(TEXT("nom"));
+		C.Biome = O->GetStringField(TEXT("biome"));
+		C.Plus = K;
+		C.Moins = O->GetStringField(TEXT("moins"));
+	}
+	for (const TCHAR* K : Lz::ROUE) if (!Citadelles.Contains(K)) return false;
 	T.Reset(); Aretes.Reset();
 	for (const TSharedPtr<FJsonValue>& V : R->GetArrayField(TEXT("tuiles")))
 	{
@@ -76,30 +95,53 @@ bool FLzPartie::Charger(const FString& Fichier)
 
 void FLzPartie::Commencer(const FString& Fac, int32 NbRivaux, int32 DureeTours, FRandomStream& H)
 {
-	TArray<FString> Autres; for (const TCHAR* K : Lz::ROUE) if (Fac != K) Autres.Add(K);
-	for (int32 i = Autres.Num() - 1; i > 0; i--) Autres.Swap(i, H.RandRange(0, i));
-	Joueurs.Reset(); Joueurs.Add({ Fac, false });
-	for (int32 k = 0; k < FMath::Min(NbRivaux, Autres.Num()); k++) Joueurs.Add({ Autres[k], true });
+	// Monde imposé : même repli que tirerFleurs() si la faction manque.
+	const int32 Moi = FMath::Max(0, FactionsFleurs.IndexOfByKey(Fac));
+	TArray<int32> Autres, Proprietaire;
+	Proprietaire.Init(-1, FactionsFleurs.Num());
+	for (int32 r = 0; r < FactionsFleurs.Num(); ++r) if (r != Moi) Autres.Add(r);
+	for (int32 i = Autres.Num() - 1; i > 0; --i) Autres.Swap(i, H.RandRange(0, i));
+	Joueurs.Reset();
+	Joueurs.Add({ Fac, false });
+	Proprietaire[Moi] = 0;
+	for (int32 k = 0; k < FMath::Min(NbRivaux, Autres.Num()); ++k)
 	{
-		// distance en cases depuis les fleurs des royaumes en jeu ; l'Ombre trop proche se dissipe
+		const int32 r = Autres[k];
+		Proprietaire[r] = Joueurs.Num();
+		Joueurs.Add({ FactionsFleurs[r], true });
+	}
+	{
+		// Toutes les fleurs repoussent l'Ombre, même sans joueur.
 		TArray<int32> D; D.Init(MAX_int32, T.Num()); TArray<int32> F;
-		for (int32 i = 0; i < T.Num(); i++) if (!T[i].bMort && T[i].Roy >= 0 && T[i].Roy < Joueurs.Num()) { D[i] = 0; F.Add(i); }
+		for (int32 i = 0; i < T.Num(); i++) if (T[i].Roy >= 0) { D[i] = 0; F.Add(i); }
 		for (int32 d = 1; d < OmbreDistance && F.Num(); d++)
 		{
 			TArray<int32> Nx; for (int32 u : F) for (int32 w : T[u].V) if (D[w] == MAX_int32) { D[w] = d; Nx.Add(w); }
 			F = MoveTemp(Nx);
 		}
-		for (int32 i = 0; i < T.Num(); i++) if (T[i].bMort && D[i] < OmbreDistance) T[i].bMort = false;
+		for (int32 i = 0; i < T.Num(); i++) if (T[i].bMort && D[i] > 0 && D[i] < OmbreDistance) T[i].bMort = false;
 	}
 	Own.SetNum(T.Num()); Niv.SetNum(T.Num());
 	for (int32 i = 0; i < T.Num(); i++)
 	{
-		Own[i] = T[i].bMort ? -2 : (T[i].Roy >= 0 && T[i].Roy < Joueurs.Num() ? T[i].Roy : -1);
+		Own[i] = T[i].bMort ? -2 : (Proprietaire.IsValidIndex(T[i].Roy) ? Proprietaire[T[i].Roy] : -1);
 		// 28 nov. (« pour le test, toutes les zones sont niveau 3, + ou − au hasard », puis « une zone sur 6 » au niveau 0)
 		Niv[i] = T[i].bMort ? 0 : (H.FRand() < 1.f / 6.f ? 0 : (H.FRand() < .5f ? 3 : -3));
 	}
 	// 13 déc. (« première action à faire : monter sa Citadelle ») : les Citadelles des fleurs de départ commencent au niveau 0
-	for (int32 i = 0; i < T.Num(); i++) if (Own[i] >= 0 && T[i].Type == TEXT("CIT")) Niv[i] = 0;
+	for (int32 i = 0; i < T.Num(); i++) if (T[i].Roy >= 0 && T[i].Type == TEXT("CIT")) Niv[i] = 0;
+	// Seule la première Citadelle du joueur change de fiche. Garder sa géométrie.
+	if (const FLzTuile* C = Citadelles.Find(Fac))
+	{
+		for (int32 i = 0; i < T.Num(); ++i) if (Own[i] == 0 && T[i].Type == TEXT("CIT"))
+		{
+			T[i].Nom = C->Nom;
+			T[i].Biome = C->Biome;
+			T[i].Plus = C->Plus;
+			T[i].Moins = C->Moins;
+			break;
+		}
+	}
 	Liens.Reset(); Liens.SetNum(Joueurs.Num()); Betes.Reset(); Stock.Reset();
 	for (int32 n = 0; n < Joueurs.Num(); n++) LiensAuto(n, true);
 	Tour = 0; TourNum = 1; Duree = DureeTours; bFini = false; FinChoix(); Prises.Reset(); Armements.Reset();

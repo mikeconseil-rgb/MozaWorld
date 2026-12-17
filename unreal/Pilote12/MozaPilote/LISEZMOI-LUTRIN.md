@@ -25,3 +25,11 @@ Tab : carte suivante (monde, gestion, rapprochée). Échap : annuler un choix. P
 
 Options : `-LzMonde=m-0-13 -LzFaction=Glace -LzRivaux=3 -LzDuree=20`.
 Captures : `-LzAuto=6 -LzVue=monde|gestion|proche [-LzChoix] -LzCapture=C:\chemin\image.png` (6 manches jouées par l'ordinateur, image à 9 s, quitte à 11 s).
+
+## Vérifier les départs du lutrin
+
+Depuis la racine, lancer `node unreal/Pilote12/outils/exporter-lutrin.js --check`. Si la banque ou les fiches Web ont changé, relancer sans `--check` pour régénérer les mondes et `citadelles.json`. Déployer ensemble le catalogue, les mondes et le module recompilé.
+
+Sur un monde imposé, le joueur occupe la fleur de sa faction ou la première fleur si sa faction manque. Les autres fleurs sont tirées sans remise pour les 1 à 4 rivaux. Même inoccupées, elles repoussent l’Ombre et leurs Citadelles commencent au niveau zéro. La première Citadelle du joueur prend la fiche de sa faction.
+
+Dans les tests d’automatisation Unreal, lancer `Moza.Lutrin.Departs` pour vérifier chaque monde avec les six factions et les quatre nombres de rivaux.

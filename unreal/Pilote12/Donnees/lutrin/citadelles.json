@@ -1,0 +1,64 @@
+{
+  "citadelles": [
+    {
+      "nom": "Ixkabal, la Citadelle des Ruches",
+      "biome": "Volcan",
+      "plus": "Feu",
+      "moins": "Glace",
+      "poles": [
+        "Nectar",
+        "Poison"
+      ]
+    },
+    {
+      "nom": "Dezh-Saravand, le Col numéroté",
+      "biome": "Haute montagne",
+      "plus": "Pierre",
+      "moins": "Eau",
+      "poles": [
+        "Ordre",
+        "Chaos"
+      ]
+    },
+    {
+      "nom": "Shüüs-Aral, l'Île aux Gourdes",
+      "biome": "Iles flottantes",
+      "plus": "Vent",
+      "moins": "Feu",
+      "poles": [
+        "Sève",
+        "Sang"
+      ]
+    },
+    {
+      "nom": "Saint-David-de-Falardeau",
+      "biome": "Cité fortifiée",
+      "plus": "Glace",
+      "moins": "Feu",
+      "poles": [
+        "Mémoire",
+        "Oubli"
+      ]
+    },
+    {
+      "nom": "Brìcola, le Chenal menteur",
+      "biome": "Delta fluvial",
+      "plus": "Eau",
+      "moins": "Feu",
+      "poles": [
+        "Vérité",
+        "Mensonge"
+      ]
+    },
+    {
+      "nom": "Kahupō, la Palissade des Manteaux",
+      "biome": "Jungle",
+      "plus": "Sève",
+      "moins": "Vent",
+      "poles": [
+        "Vérité",
+        "Mensonge"
+      ]
+    }
+  ]
+}

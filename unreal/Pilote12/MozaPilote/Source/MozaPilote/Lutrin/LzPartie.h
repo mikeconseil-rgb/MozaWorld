@@ -42,6 +42,8 @@ class FLzPartie
 public:
 	// monde
 	FString MondeId;
+	TArray<FString> FactionsFleurs;
+	TMap<FString, FLzTuile> Citadelles;
 	TArray<FLzTuile> T;
 	TArray<FLzArete> Aretes;
 	// partie
