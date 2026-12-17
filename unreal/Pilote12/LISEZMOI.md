@@ -167,6 +167,57 @@ Demandes : « Sinon sur les deux versions. Merci d'ajouter ce personnage Arnaud 
 - Captures : `captures/arnaud/` (face, trois quarts, dos, changement de héros, tir, cratère).
 - Reste faible : les membres restent des tubes (silhouette de jouet en bois) ; vu de loin, le tir reste petit à l'écran ; le bourrelet du cratère se voit peu en plein jour.
 
+### Héros faits dans Blender (17 déc.)
+
+- **Ce sont les héros par défaut depuis le 17 déc.** (choix de l'utilisateur : « Remplacer, puis affiner »). Les anciens héros en formes simples restent en secours : touche **M** pendant la partie, ou lancer avec `-MzHerosFormes`. H change toujours de héros. Physique, collisions et hauteurs de saut sont inchangées : seul l'habillage change.
+- Le rayon du fusil laser part de la bouche du fusil tenu à deux mains (bras tendus).
+- **Contrôles** avec les héros Blender par défaut :
+  - robot `REUSSI` (53,6 s, 0 chute) ;
+  - 52,8 images/s au départ, 62,1 au tourbillon, 54,9 en tirant (1920x1080) ;
+  - Saint-David et Givrecloche inchangés.
+- **Blender** :
+  - Blender 5.3.1 portable, pris sur blender.org et vérifié par son empreinte SHA-256, décompressé dans `C:\Blender-portable` (hors du dépôt).
+  - Tout se refait par script, sans geste à la main :
+    - `outils/blender/heros.py` : modèle, squelette, poids, UV ;
+    - `outils/blender/animations.py` : 8 animations ;
+    - `outils/blender/cuisson.py` : cartes de normales et d'occlusion (2048), puis export FBX dans la même passe (les UV doivent être exactement celles de la cuisson) ;
+    - `outils/blender/rendu.py` : rendus Cycles.
+  - Commande, pour chaque héros : `blender --background --factory-startup --python outils/blender/cuisson.py -- --heros arnaud` (ou `--heros origine`), puis dans Unreal `Scripts/mz_heros.py`.
+- **Modèle (affiné le 17 déc.)** :
+  - Le corps est une seule surface lisse : modificateur Peau sur un squelette de points, puis subdivision.
+  - Tête sculptée par script : mâchoire (carrée chez l'adulte), menton, pommettes, front, orbites où les yeux s'enfoncent, tempes, arcade sourcilière d'adulte. Tête de l'adulte plus petite par rapport au corps, cou plus large.
+  - Yeux plus petits qu'au premier jet, avec iris, pupille et reflet ; paupières haute et basse en amande ; cils ; sourcils plus épais vers le nez.
+  - Nez avec arête, bout, ailes et narines ; bouche avec lèvres en relief et coins relevés ; oreilles avec rebord, tournées vers l'avant.
+  - Cheveux : une calotte puis 230 à 280 mèches plates modelées une à une, qui suivent le crâne. Arnaud : frange châtain droite faite de mèches distinctes, épi à l'arrière, quelques mèches libres. Héros d'origine : cheveux courts peignés depuis une raie à gauche.
+  - Mains plus grandes (×1,2), doigts à trois phalanges et ongles.
+  - Héros d'origine : écharpe jaune (tour du cou, nœud, pan qui flotte, 3 os).
+  - Relief fin (trame du tissu, pores, fibres des cheveux, grain du cuir) cuit en carte de normales ; creux (col, doigts, sous les cheveux) cuits en carte d'occlusion.
+  - Environ 47 000 sommets pour Arnaud, 51 000 pour le héros d'origine.
+- **Animations** (squelette de 22 os, 25 avec l'écharpe) :
+  - repos : deux respirations par boucle, le poids passe d'une jambe à l'autre ;
+  - marche, course ;
+  - saut : élan, puis en l'air groupé (genoux à la poitrine) et jambes tendues vers la réception (joué une fois, la fin est tenue), réception ;
+  - visée à deux mains, joie ;
+  - l'écharpe se soulève avec la vitesse et ondule.
+  
+  `AMzMarcheur::MajMaillage` choisit l'animation selon la vitesse, le sol, le saut, la visée et la fête ; la culbute des sauts est gardée.
+- **Unreal** : `Scripts/mz_heros.py` importe les deux FBX (normales et tangentes de Blender) et les cartes dans `/Game/MozaPilote/Heros/`, crée deux matériaux parents, puis une instance par matériau Blender :
+  - `M_MzHeros` : tissu, cheveux, yeux, cuir ;
+  - `M_MzHerosPeau` : peau où la lumière passe un peu.
+  
+  Réglages : couleur, rugosité, spéculaire (yeux brillants, tissu mat), force des normales, force de l'occlusion, contour de lumière.
+  
+  Les parents se créent une seule fois, après les deux imports : les refaire après coup fait perdre leurs réglages aux instances déjà faites.
+- **Option de capture** : `-MzGrosPlan=<cm>` avec `-MzOrbite` cadre le visage de près.
+- **Planches** : dans `captures/arnaud/planches/` :
+  - `perso-blender-arnaud.jpg` et `perso-blender-origine.jpg` : rendus Cycles de face, trois quarts, profil, dos et visage ;
+  - `perso-affine-arnaud.jpg` et `perso-affine-origine.jpg` : en jeu, premier jet en haut et version affinée en bas ;
+  - `perso-arnaud.jpg` et `perso-origine.jpg` (premier jet) : maison à gauche et nouveau à droite.
+- **Contrôles après l'affinage** :
+  - robot `REUSSI` (53,6 s, 0 chute). Le premier essai s'est arrêté sur une erreur de la carte graphique (« PageFault » D3D12) avant la première seconde ; le second essai, identique, est passé ;
+  - 55,9 images/s au départ, 62,5 au tourbillon, 55,1 en tirant (1920x1080) ;
+  - Saint-David et Givrecloche inchangés (écart moyen 1,3 et 1,2 sur 255).
+
 ### Passe « 200 % », deuxième tour (17 déc.)
 
 **Défauts corrigés**
@@ -211,7 +262,11 @@ Demandes : « Sinon sur les deux versions. Merci d'ajouter ce personnage Arnaud 
   - les héros restent faits de formes simples, et la frange d'Arnaud fait des mèches rondes plutôt que droites ;
   - la brume de chaleur ne se voit guère sur une image fixe ;
   - de loin, les flancs des plateformes restent éclairés par la lave ;
-  - à la fête, le héros reste un peu doré par le soleil couchant.
+- Retouche de la fête :
+  - Cause : le héros rougi virait à l'orange doré. Il saute en plein soleil couchant devant un sol sombre, et l'exposition automatique le surexposait, ce qui fait passer le rouge à l'orange et le brun à l'ocre. Ce n'était ni les lettres, ni les braseros, ni l'éclair : l'essai pièce par pièce l'a montré.
+  - Correctif : pendant la fête, la caméra du héros baisse l'exposition de 1,3 cran (`BiaisExpo`), et les feux d'artifice n'allument plus d'éclair de lumière.
+  - Contrôles : robot `REUSSI` (53,6 s, 0 chute), 53,3 images/s au départ.
+  - Planche : `captures/lave/planches/200-d-fete-arnaud.jpg`.
 
 ### Passe « 200 % » : héros, laser, cratère, plateformes (17 déc.)
 

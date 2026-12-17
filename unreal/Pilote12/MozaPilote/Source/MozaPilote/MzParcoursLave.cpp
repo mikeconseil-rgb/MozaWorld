@@ -236,7 +236,7 @@ void AMzParcoursLave::AuDepart(AMzMarcheur* M) { M->Teleporter(Monde(-2.f, 0.f, 
 
 void AMzParcoursLave::Chute(AMzMarcheur* M, const TCHAR* Quoi)
 {
-	{ float U, V; Local(M->PiedsM(), U, V); Gerbe(FVector(U, V, 0.3f), 12, FLinearColor(1.f, 0.4f, 0.06f), 6.f, 6.f, 1.0f);   // gerbe d'arrivee plus legere : le heros garde ses couleurs
+	{ float U, V; Local(M->PiedsM(), U, V); Gerbe(FVector(U, V, 0.3f), 50, FLinearColor(1.f, 0.4f, 0.06f), 6.f, 6.f, 1.3f);   // eclaboussure de la chute dans la lave
 	  if (Eclair) { Eclair->SetRelativeLocation(FVector(U, -V, 3.f) * 100.f); Eclair->SetLightColor(FLinearColor(1.f, 0.4f, 0.08f)); EclairE = 0.8f; } }
 	Chutes++; bPorteTour = bPorteRonde = false; bParti = false; AuDepart(M);
 	if (GEngine) GEngine->AddOnScreenDebugMessage(21, 3.5f, FColor(255, 120, 40), FString::Printf(TEXT("%s  Retour au depart. Chute n° %d."), Quoi, Chutes), true, FVector2D(2.2f, 2.2f));
@@ -257,6 +257,9 @@ void AMzParcoursLave::Arriver(AMzMarcheur* M)
 void AMzParcoursLave::Fete(float Dt, AMzMarcheur* M)
 {
 	TempsFete += Dt; const float F = TempsFete;
+	// a l'arrivee, le heros saute en plein soleil couchant devant un sol sombre : l'exposition automatique le surexposait
+	// et le rouge virait a l'orange dore. La camera baisse l'exposition pendant la fete.
+	M->BiaisExpo = -1.3f * FMath::SmoothStep(0.f, 0.6f, F);
 	const int32 Voulu = FMath::Clamp(FMath::FloorToInt((F - 1.5f) / 4.f * CasesLettres.Num()), 0, CasesLettres.Num());
 	while (LettresPosees < Voulu)
 	{	// la case s'allume et laisse tomber quelques etincelles
@@ -272,14 +275,14 @@ void AMzParcoursLave::Fete(float Dt, AMzMarcheur* M)
 		const FVector C(LEN + 120.f + FMath::FRand() * 50.f, (FMath::FRand() - 0.5f) * 220.f, 25.f + FMath::FRand() * 70.f);
 		const FLinearColor Co = Palette[FMath::RandRange(0, 6)];
 		Gerbe(C + FVector(0, 0, bBouquet ? 20.f : 0.f), bBouquet ? 44 : 60, Co, (bBouquet ? 14.f : 10.f) + FMath::FRand() * 8.f, 3.f, 2.0f);
-		if (Eclair) { Eclair->SetRelativeLocation(FVector(C.X, -C.Y, C.Z) * 100.f); Eclair->SetLightColor(Co); EclairE = 1.f; }
+		// pas d'eclair de lumiere pour les feux d'artifice : repete pendant le bouquet, il teignait le heros en orange dore
 	}
 	if (LettresPosees == CasesLettres.Num() && CasesLettres.Num() && FMath::FRand() < Dt * 6.f)
 	{	// une fois le nom ecrit, des paillettes d'or scintillent sur les lettres
 		const FVector L = CasesLettres[FMath::RandRange(0, CasesLettres.Num() - 1)].GetLocation() / 100.f;
 		Gerbe(FVector(L.X, -L.Y, L.Z), 4, FLinearColor(1.f, 0.82f, 0.4f), 2.f, 0.5f, 1.2f);
 	}
-	if (F > 38.f) { TempsFete = 0; Lettres->ClearInstances(); LettresPosees = 0; Chutes = 0; }
+	if (F > 38.f) { TempsFete = 0; M->BiaisExpo = 0.f; Lettres->ClearInstances(); LettresPosees = 0; Chutes = 0; }
 }
 
 void AMzParcoursLave::Tick(float Dt)
@@ -341,7 +344,7 @@ void AMzParcoursLave::Tick(float Dt)
 	bL = bTouche;
 	if (M->EnVol()) return;
 	const FVector Pied = M->PiedsM(); float U, V; Local(Pied, U, V);
-	if (U < -80.f || U > LEN + 80.f || FMath::Abs(V) > 110.f) { if (TempsFete > 0.f) { TempsFete = 0; Lettres->ClearInstances(); LettresPosees = 0; } return; }
+	if (U < -80.f || U > LEN + 80.f || FMath::Abs(V) > 110.f) { if (TempsFete > 0.f) { TempsFete = 0; M->BiaisExpo = 0.f; Lettres->ClearInstances(); LettresPosees = 0; } return; }
 	const bool bDedans = U > 5.f && U < LEN - 13.f && FMath::Abs(V) < LARG;
 	if (GEngine) GEngine->AddOnScreenDebugMessage(4, 0.f, FColor(255, 190, 110), TEXT("Parcours de lave : Espace ou A = sauter, encore en l'air = double saut, puis triple saut.   L = retour au depart   V = vue"));
 	if (!bVu && U > -8.f && U < 6.f && FMath::Abs(V) < LARG && Pied.Z > Ly + 0.8f)
