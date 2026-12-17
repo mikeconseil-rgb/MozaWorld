@@ -207,7 +207,9 @@ void AMzParcoursLave::Construire(AMzZone* Zo)
 	Lettres->SetCollisionEnabled(ECollisionEnabled::NoCollision); Lettres->SetCastShadow(false);
 	Etincelles = NewObject<UInstancedStaticMeshComponent>(this); Etincelles->SetMobility(EComponentMobility::Movable); Etincelles->SetStaticMesh(Boule); Etincelles->SetupAttachment(RootComponent); Etincelles->RegisterComponent();
 	Etincelles->SetCollisionEnabled(ECollisionEnabled::NoCollision); Etincelles->SetCastShadow(false);
-	if (Teinte) { UMaterialInstanceDynamic* D = UMaterialInstanceDynamic::Create(Teinte, this); D->SetVectorParameterValue(TEXT("Couleur"), FLinearColor(1.f, 0.62f, 0.14f)); D->SetScalarParameterValue(TEXT("Emissif"), 22.f); Lettres->SetMaterial(0, D); Etincelles->SetMaterial(0, D); }
+	// lettres et etincelles tres lumineuses : hors de l'eclairage global (Lumen), sinon elles teignent le heros en or pendant la fete
+	for (UInstancedStaticMeshComponent* I : { Lettres, Etincelles }) { I->bAffectDynamicIndirectLighting = false; I->bAffectDistanceFieldLighting = false; I->SetVisibleInRayTracing(false); }
+	if (Teinte) { UMaterialInstanceDynamic* D = UMaterialInstanceDynamic::Create(Teinte, this); D->SetVectorParameterValue(TEXT("Couleur"), FLinearColor(1.f, 0.62f, 0.14f)); D->SetScalarParameterValue(TEXT("Emissif"), 16.f); Lettres->SetMaterial(0, D); Etincelles->SetMaterial(0, D); }
 	else if (Feu) { Lettres->SetMaterial(0, Feu); Etincelles->SetMaterial(0, Feu); }
 	{
 		const FString Nom(PRENOM); const float Case = 5.f, LargeurL = 6.f * Case, Total = Nom.Len() * LargeurL - Case;
@@ -234,7 +236,7 @@ void AMzParcoursLave::AuDepart(AMzMarcheur* M) { M->Teleporter(Monde(-2.f, 0.f, 
 
 void AMzParcoursLave::Chute(AMzMarcheur* M, const TCHAR* Quoi)
 {
-	{ float U, V; Local(M->PiedsM(), U, V); Gerbe(FVector(U, V, 0.3f), 50, FLinearColor(1.f, 0.4f, 0.06f), 6.f, 6.f, 1.3f);
+	{ float U, V; Local(M->PiedsM(), U, V); Gerbe(FVector(U, V, 0.3f), 12, FLinearColor(1.f, 0.4f, 0.06f), 6.f, 6.f, 1.0f);   // gerbe d'arrivee plus legere : le heros garde ses couleurs
 	  if (Eclair) { Eclair->SetRelativeLocation(FVector(U, -V, 3.f) * 100.f); Eclair->SetLightColor(FLinearColor(1.f, 0.4f, 0.08f)); EclairE = 0.8f; } }
 	Chutes++; bPorteTour = bPorteRonde = false; bParti = false; AuDepart(M);
 	if (GEngine) GEngine->AddOnScreenDebugMessage(21, 3.5f, FColor(255, 120, 40), FString::Printf(TEXT("%s  Retour au depart. Chute n° %d."), Quoi, Chutes), true, FVector2D(2.2f, 2.2f));

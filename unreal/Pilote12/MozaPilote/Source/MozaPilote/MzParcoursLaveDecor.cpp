@@ -60,8 +60,10 @@ void AMzParcoursLave::Habiller(FPlat& P, bool bRond, float DemiU, float DemiV, f
 	UProceduralMeshComponent* M = NewObject<UProceduralMeshComponent>(this); M->SetMobility(EComponentMobility::Movable); M->SetupAttachment(H); M->RegisterComponent();
 	M->SetCollisionEnabled(ECollisionEnabled::NoCollision); M->bAffectDistanceFieldLighting = false;
 	FRandomStream R(Graine);
-	TArray<FVector> V, V1; TArray<int32> Tr, Tr1; TArray<FVector> N, N1;
-	const float S = Taille, Jeu = 0.045f, Fond = -(P.Haut + 2.5f);
+	TArray<FVector> V, V1, V3; TArray<int32> Tr, Tr1, Tr3; TArray<FVector> N, N1, N3;
+	// trois familles le long du parcours : 0 orgues serrees, 1 grandes dalles, 2 blocs penches (les grandes plateformes restent en orgues)
+	const bool bGrandP = Taille > 0.9f, bDansLave = P.U > 5.f && P.U < D_LEN - 13.f && FMath::Abs(P.V) < D_LARG - 1.f; const int32 Fam = bGrandP ? 0 : (Graine / 17) % 3;   // nappe et eboulis seulement dans la cuve (pas sur le sable)
+	const float S = Taille * (Fam == 1 ? 1.55f : Fam == 2 ? 1.2f : 1.f), Jeu = Fam == 1 ? 0.06f : 0.045f, Fond = -(P.Haut + 2.5f);
 	const float Rmax = bRond ? P.Rayon : 0.f;
 	auto Quad = [&](const FVector& A, const FVector& B, const FVector& C, const FVector& D, bool bDessus = false)
 	{	// A B C D dans le sens trigonometrique vu de l'exterieur
@@ -78,9 +80,11 @@ void AMzParcoursLave::Habiller(FPlat& P, bool bRond, float DemiU, float DemiV, f
 		else Bord = FMath::Min(DemiU - (FMath::Abs(X) + S), DemiV - (FMath::Abs(Y) + S * 0.87f));
 		if (Bord < -0.12f) continue;
 		const bool bAuBord = Bord < S * 0.9f;
-		const float Haut = bAuBord ? -0.06f - R.FRand() * 0.42f : -R.FRand() * R.FRand() * 0.07f;   // orgues inegales, dessus a peine decales
+		// bord non praticable : colonnes de 45 cm plus basses a 30 cm plus hautes ; dessus a peine decales (dalles : plats)
+		const float Haut = bAuBord ? R.FRandRange(-0.45f, 0.3f) : (Fam == 1 ? -R.FRand() * 0.02f : -R.FRand() * R.FRand() * 0.07f);
 		const bool bCasse = bAuBord && R.FRand() < 0.6f; const FVector2D Pc(R.FRandRange(-1.f, 1.f), R.FRandRange(-1.f, 1.f));   // sommet casse en biais (seulement au bord, la ou l'on ne se pose pas)
-		auto Incl = [&](const FVector& Q) { return bCasse ? FVector(Q.X, Q.Y, Q.Z + ((Q.X - X) * Pc.X + (Q.Y - Y) * Pc.Y) * 0.32f - S * 0.3f) : Q; };
+		const float Pente = bCasse ? 0.32f : (Fam == 2 ? 0.07f : 0.f);   // blocs penches : dessus legerement incline
+		auto Incl = [&](const FVector& Q) { return Pente > 0.f ? FVector(Q.X, Q.Y, Q.Z + ((Q.X - X) * Pc.X + (Q.Y - Y) * Pc.Y) * Pente - (bCasse ? S * 0.3f : 0.f)) : Q; };
 		const float Rc = S - Jeu, Rb = Rc * 0.9f, Biseau = 0.07f;
 		FVector Ht[6], Hb[6], Ba[6];
 		for (int32 k = 0; k < 6; k++)
@@ -89,7 +93,7 @@ void AMzParcoursLave::Habiller(FPlat& P, bool bRond, float DemiU, float DemiV, f
 			Ht[k] = FVector(X + C.X * Rb, Y + C.Y * Rb, Haut); Hb[k] = FVector(X + C.X * Rc, Y + C.Y * Rc, Haut - Biseau); Ba[k] = FVector(X + C.X * Rc, Y + C.Y * Rc, Fond);
 		}
 		for (int32 k = 0; k < 6; k++) { Ht[k] = Incl(Ht[k]); Hb[k] = Incl(Hb[k]); }
-		{ const FVector Ctr = Incl(FVector(X, Y, Haut)); const FVector Nt = bCasse ? FVector(-Pc.X * 0.32f, -Pc.Y * 0.32f, 1.f).GetSafeNormal() : FVector(0, 0, 1);
+		{ const FVector Ctr = Incl(FVector(X, Y, Haut)); const FVector Nt = bCasse ? FVector(-Pc.X * Pente, -Pc.Y * Pente, 1.f).GetSafeNormal() : FVector(0, 0, 1);
 		  const int32 i = V1.Num(); V1.Add(Ctr * 100.f); N1.Add(Nt); for (int32 k = 0; k < 6; k++) { V1.Add(Ht[k] * 100.f); N1.Add(Nt); }
 		  for (int32 k = 0; k < 6; k++) Tr1.Append({ i, i + 1 + (k + 1) % 6, i + 1 + k }); }
 		for (int32 k = 0; k < 6; k++) { const int32 k2 = (k + 1) % 6; Quad(Ht[k], Ht[k2], Hb[k2], Hb[k], true); Quad(Hb[k], Hb[k2], Ba[k2], Ba[k]); }
@@ -98,7 +102,25 @@ void AMzParcoursLave::Habiller(FPlat& P, bool bRond, float DemiU, float DemiV, f
 	M->CreateMeshSection(1, V1, Tr1, N1, TArray<FVector2D>(), TArray<FVector2D>(), TArray<FVector2D>(), TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), false);
 	if (Mat) M->SetMaterial(0, Mat);
 	M->SetMaterial(1, HabitDessus ? HabitDessus : Mat);
-	if (HabitFente)
+	if (HabitPied && !bGrandP && bDansLave)   // les grandes plateformes reposent sur le sable : pas d eboulis dans la lave
+	{	// pied de la plateforme : eboulis de basalte qui plongent dans la lave, croute rougeoyante (la lave est a -Top dans l'habit)
+		const int32 Nb = bRond ? FMath::Max(8, int32(Rmax * 5.f)) : FMath::Max(10, int32((DemiU + DemiV) * 3.f));
+		for (int32 k = 0; k < Nb; k++)
+		{
+			const float A = 2.f * PI * (k + R.FRand() * 0.5f) / Nb; FVector2D Q(FMath::Cos(A), FMath::Sin(A));
+			if (bRond) Q *= Rmax + R.FRandRange(0.f, 0.45f);
+			else { const float Sx = FMath::Abs(Q.X) / DemiU, Sy = FMath::Abs(Q.Y) / DemiV; Q /= FMath::Max(Sx, Sy); Q += Q.GetSafeNormal() * R.FRandRange(0.f, 0.45f); }
+			const float Rb = R.FRandRange(0.14f, 0.34f), Zh = -P.Top + R.FRandRange(-0.05f, 0.3f), Zb = -P.Top - 0.6f;
+			const int32 i0 = V3.Num();
+			for (int32 j = 0; j < 6; j++) { const float B = PI / 3.f * j + A; V3.Add(FVector(Q.X + FMath::Cos(B) * Rb, Q.Y + FMath::Sin(B) * Rb, Zh + R.FRandRange(-0.06f, 0.06f)) * 100.f); N3.Add(FVector(0, 0, 1)); }
+			for (int32 j = 0; j < 6; j++) { const float B = PI / 3.f * j + A; V3.Add(FVector(Q.X + FMath::Cos(B) * Rb * 1.25f, Q.Y + FMath::Sin(B) * Rb * 1.25f, Zb) * 100.f); N3.Add(FVector(FMath::Cos(B), FMath::Sin(B), 0.3f).GetSafeNormal()); }
+			for (int32 j = 1; j < 5; j++) Tr3.Append({ i0, i0 + j + 1, i0 + j });
+			for (int32 j = 0; j < 6; j++) { const int32 j2 = (j + 1) % 6; Tr3.Append({ i0 + j, i0 + j2, i0 + 6 + j2, i0 + j, i0 + 6 + j2, i0 + 6 + j }); }
+		}
+		M->CreateMeshSection(3, V3, Tr3, N3, TArray<FVector2D>(), TArray<FVector2D>(), TArray<FVector2D>(), TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), false);
+		M->SetMaterial(3, HabitPied);
+	}
+	if (HabitFente && !bGrandP && bDansLave)   // pas sous les grandes plateformes posees sur le sable : la nappe s'y voyait dans l'ombre
 	{	// sous les colonnes, une nappe de lave qui rougeoie dans les joints
 		const float Ex = (bRond ? Rmax : FMath::Max(DemiU, DemiV)) * 0.68f, Zf = -0.6f;   // sous les colonnes du bord, invisible de cote
 		TArray<FVector> Vf; TArray<int32> Tf; TArray<FVector> Nf; const int32 Nb = 24;
@@ -141,9 +163,11 @@ void AMzParcoursLave::ConstruireDecor()
 		L->SetAttenuationRadius(RayonM * 100.f); L->SetCastShadows(false); L->SetSourceRadius(60.f); return L; };
 	auto SolH = [&](float U, float V) { return Zone->Hauteur(X0 + U * Sa + V * Ca, Z0 + U * Ca - V * Sa) - Ly; };
 
-	UMaterialInstanceDynamic* Basalte = Roche(FLinearColor(0.035f, 0.033f, 0.034f), 0.f, 0.85f, 0.f, TEXT("rock_face_03"));        // flancs : basalte noir
-	UMaterialInstanceDynamic* BasalteChaud = Roche(FLinearColor(0.035f, 0.03f, 0.029f), 1.4f, 0.8f, 0.f, TEXT("rock_face_03"));
-	HabitDessus = Roche(FLinearColor(0.1f, 0.085f, 0.075f), 0.f, 0.7f, 0.f, TEXT("rock_face_03"), 0.7f, 0.6f);                         // dessus poli par les pas, plus clair et chaud
+	UMaterialInstanceDynamic* Basalte = Roche(FLinearColor(0.016f, 0.015f, 0.016f), 0.f, 0.9f, 0.f, TEXT("rock_face_03"));        // flancs : basalte noir, lueur seulement au pied
+	UMaterialInstanceDynamic* BasalteChaud = Roche(FLinearColor(0.016f, 0.014f, 0.014f), 1.4f, 0.85f, 0.f, TEXT("rock_face_03"));
+	Basalte->SetScalarParameterValue(TEXT("Lueur"), 0.2f); BasalteChaud->SetScalarParameterValue(TEXT("Lueur"), 0.25f);
+	{ UMaterialInstanceDynamic* Pied = Roche(FLinearColor(0.02f, 0.016f, 0.015f), 1.8f, 0.85f, 0.f, TEXT("rock_face_03")); Pied->SetScalarParameterValue(TEXT("Lueur"), 0.9f); HabitPied = Pied; }
+	HabitDessus = Roche(FLinearColor(0.085f, 0.07f, 0.06f), 0.f, 0.7f, 0.f, TEXT("rock_face_03"), 0.7f, 0.6f); if (UMaterialInstanceDynamic* Dd = Cast<UMaterialInstanceDynamic>(HabitDessus)) Dd->SetScalarParameterValue(TEXT("Lueur"), 0.f);                         // dessus poli par les pas, plus clair et chaud
 	if (MatFeu) { UMaterialInstanceDynamic* F = UMaterialInstanceDynamic::Create(MatFeu, this); F->SetVectorParameterValue(TEXT("Couleur"), FLinearColor(1.f, 0.28f, 0.03f)); F->SetScalarParameterValue(TEXT("Intensite"), 6.f); HabitFente = F; }
 	UMaterialInstanceDynamic* Paroi = Roche(FLinearColor(0.07f, 0.066f, 0.063f), 0.f, 0.9f, 0.f, TEXT("rock_wall_08"), 0.8f, 0.25f);
 	UMaterialInstanceDynamic* Or = Roche(FLinearColor(0.95f, 0.62f, 0.2f), 0.f, 0.42f, 0.5f, TEXT("rock_face_03"), 1.f, 0.8f);
@@ -265,11 +289,18 @@ void AMzParcoursLave::ConstruireDecor()
 			Fumees->SetupAttachment(RootComponent); Fumees->RegisterComponent(); Fumees->SetCollisionEnabled(ECollisionEnabled::NoCollision); Fumees->SetCastShadow(false); Fumees->SetNumCustomDataFloats(2);
 			Fumees->SetMaterial(0, MatFumee); Fumees->SetUsingAbsoluteLocation(true); Fumees->SetUsingAbsoluteRotation(true); Fumees->SetUsingAbsoluteScale(true);
 			Fumees->SetWorldTransform(FTransform::Identity);
-			PFumees.SetNum(96);
+			PFumees.SetNum(44);
 			for (int32 i = 0; i < PFumees.Num(); i++) { PFumees[i].Age = FMath::FRand(); PFumees[i].Duree = 0.01f; Fumees->AddInstance(FTransform(FRotator::ZeroRotator, FVector(0, 0, -100000.f), FVector(0.01f)), true); }
 		}
 	}
 
+	// ---- brume de chaleur : une nappe invisible juste au-dessus de la lave, qui ne fait que deformer ce qu'on voit au travers
+	if (UMaterialInterface* Mc = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzChaleur.M_MzChaleur")))
+	{
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this); C->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"))); C->SetupAttachment(RootComponent); C->RegisterComponent();
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->SetCastShadow(false); C->bAffectDynamicIndirectLighting = false; C->SetMaterial(0, Mc);
+		C->SetRelativeLocation(FVector(D_LEN * 0.5f - 2.f, 0.f, 0.7f) * 100.f); C->SetRelativeScale3D(FVector(D_LEN + 4.f, D_LARG * 2.f, 1.f));
+	}
 	// ---- ambiance du parcours : post-traitement local, brume rougeoyante basse
 	{
 		UBoxComponent* B = NewObject<UBoxComponent>(this); B->SetupAttachment(RootComponent); B->RegisterComponent(); B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -300,7 +331,7 @@ void AMzParcoursLave::AnimerDecor(float Dt, AMzMarcheur* M)
 	if (M)
 	{	// atterrissage sur une plateforme : elle s'enfonce un peu, gerbe de braises au pied
 		UPrimitiveComponent* Sol = M->SolComp;
-		if (Sol && Sol != DernierSol) for (FPlat& P : Plats) if (P.C == Sol && P.Habit) { P.Choc = 1.f; const FVector Pd = M->PiedsM(); float U, V; Local(Pd, U, V); Gerbe(FVector(U, V, P.Top + 0.1f), 16, FLinearColor(1.f, 0.45f, 0.08f), 3.5f, 3.f, 0.7f); break; }
+		if (Sol && Sol != DernierSol && TempsFete <= 0.f) for (int32 i = 0; i < Plats.Num(); i++) if (FPlat& P = Plats[i]; P.C == Sol && P.Habit && i != iDepart && i != iArrivee) { P.Choc = 1.f; const FVector Pd = M->PiedsM(); float U, V; Local(Pd, U, V); Gerbe(FVector(U, V, P.Top + 0.1f), 10, FLinearColor(1.f, 0.45f, 0.08f), 3.f, 2.f, 0.5f); break; }
 		DernierSol = Sol;
 	}
 	for (FPlat& P : Plats) if (P.Habit) { if (P.Choc > 0.f) P.Choc = FMath::Max(0.f, P.Choc - Dt * 2.5f); MajHabit(P); }
@@ -361,22 +392,21 @@ void AMzParcoursLave::AnimerDecor(float Dt, AMzMarcheur* M)
 			P.Age += Dt / P.Duree;
 			if (P.Age >= 1.f)
 			{
-				const float Q = FMath::FRand(); float U, V;
-				if (Q < 0.3f) { U = D_TOUR_U + FMath::FRandRange(-10.f, 10.f); V = FMath::FRandRange(-10.f, 10.f); }
-				else if (Q < 0.6f) { U = FMath::FRandRange(6.f, D_LEN - 14.f); V = (FMath::FRand() < 0.5f ? -1.f : 1.f) * FMath::FRandRange(D_LARG - 4.f, D_LARG); }
-				else { U = FMath::FRandRange(6.f, D_LEN - 14.f); V = FMath::FRandRange(-D_LARG, D_LARG); }
-				P.P = FVector(U, V, 0.4f); P.V = FVector(FMath::FRandRange(0.2f, 0.7f), FMath::FRandRange(-0.3f, 0.3f), 0.5f + FMath::FRand() * 0.7f);
-				P.Age = 0.f; P.Duree = 7.f + FMath::FRand() * 6.f; P.Taille = 4.f + FMath::FRand() * 4.f; P.Graine = FMath::FRand();
+				// panaches localises : quelques events fixes de la lave, la fumee monte en colonne et se dissipe
+				static const FVector2D Events[7] = { FVector2D(D_TOUR_U, 0.f), FVector2D(18.f, 9.f), FVector2D(42.f, -12.f), FVector2D(64.f, 14.f), FVector2D(82.f, -6.f), FVector2D(122.f, 11.f), FVector2D(134.f, -13.f) };
+				const FVector2D E = Events[i % 7];
+				P.P = FVector(E.X + FMath::FRandRange(-1.2f, 1.2f), E.Y + FMath::FRandRange(-1.2f, 1.2f), 0.3f); P.V = FVector(FMath::FRandRange(0.1f, 0.4f), FMath::FRandRange(-0.15f, 0.15f), 1.3f + FMath::FRand() * 0.9f);
+				P.Age = 0.f; P.Duree = 5.f + FMath::FRand() * 3.f; P.Taille = 1.8f + FMath::FRand() * 1.6f; P.Graine = FMath::FRand();
 				Fumees->SetCustomDataValue(i, 1, P.Graine);
 			}
 			P.P += P.V * Dt;
 			Fumees->SetCustomDataValue(i, 0, P.Age);
 			const FVector Pw = A.TransformPosition(FVector(P.P.X, -P.P.Y, P.P.Z) * 100.f);
 			const FQuat Q = FRotationMatrix::MakeFromZ((Cam - Pw).GetSafeNormal()).ToQuat();
-			Tf.Add(FTransform(Q, Pw, FVector(P.Taille * (1.f + P.Age * 1.6f))));
+			Tf.Add(FTransform(Q, Pw, FVector(P.Taille * (1.f + P.Age * 2.2f))));
 		}
 		Fumees->BatchUpdateInstancesTransforms(0, Tf, true, true, true);
 	}
 	// eclair des feux d'artifice et des chutes
-	if (Eclair) { EclairE = FMath::Max(0.f, EclairE - Dt * 3.5f); Eclair->SetIntensity(EclairE * EclairE * 8000.f); }
+	if (Eclair) { EclairE = FMath::Max(0.f, EclairE - Dt * 6.f); Eclair->SetIntensity(EclairE * EclairE * 5000.f); }   // eclair bref : le heros garde ses couleurs
 }

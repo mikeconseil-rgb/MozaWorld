@@ -81,7 +81,12 @@ m = neuf("M_MzTeinte")
 m.set_editor_property("used_with_instanced_static_meshes", True)   # sinon noir en jeu sur les instances
 co = vect(m, "Couleur", (0.2, 0.2, 0.2, 1.0), -700, 0); em = scal(m, "Emissif", 0.0, -700, 250); ru = scal(m, "Rugosite", 0.6, -700, 400)
 mu = expr(m, unreal.MaterialExpressionMultiply, -350, 200); lib.connect_material_expressions(co, "", mu, "A"); lib.connect_material_expressions(em, "", mu, "B")
-lib.connect_material_property(co, "", P.MP_BASE_COLOR); lib.connect_material_property(mu, "", P.MP_EMISSIVE_COLOR); lib.connect_material_property(ru, "", P.MP_ROUGHNESS)
+# Contour : leger eclairage de contour (fresnel) pour detacher les heros du fond ; 0 par defaut (autres pieces inchangees)
+ct = scal(m, "Contour", 0.0, -700, 550); fr = expr(m, unreal.MaterialExpressionFresnel, -700, 650, exponent=3.5)
+m2 = expr(m, unreal.MaterialExpressionMultiply, -500, 600); lib.connect_material_expressions(fr, "", m2, "A"); lib.connect_material_expressions(ct, "", m2, "B")
+m3 = expr(m, unreal.MaterialExpressionMultiply, -350, 550); lib.connect_material_expressions(co, "", m3, "A"); lib.connect_material_expressions(m2, "", m3, "B")
+ad = expr(m, unreal.MaterialExpressionAdd, -200, 300); lib.connect_material_expressions(mu, "", ad, "A"); lib.connect_material_expressions(m3, "", ad, "B")
+lib.connect_material_property(co, "", P.MP_BASE_COLOR); lib.connect_material_property(ad, "", P.MP_EMISSIVE_COLOR); lib.connect_material_property(ru, "", P.MP_ROUGHNESS)
 finir(m, "M_MzTeinte")
 
 # ---------------------------------------------------------------- M_MzLave
@@ -252,7 +257,7 @@ m.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingM
 m.set_editor_property("used_with_instanced_static_meshes", True)
 uv = expr(m, unreal.MaterialExpressionTextureCoordinate, -1000, -200); tm = expr(m, unreal.MaterialExpressionTime, -1000, -50)
 ag = expr(m, unreal.MaterialExpressionPerInstanceCustomData, -1000, 100, data_index=0); gr = expr(m, unreal.MaterialExpressionPerInstanceCustomData, -1000, 220, data_index=1)
-de = scal(m, "Densite", 1.3, -1000, 350)
+de = scal(m, "Densite", 0.75, -1000, 350)
 o = custom(m, -500, 0, ["UV", "A", "G", "T", "Densite"], BRUIT + r"""
 float2 c = UV * 2 - 1; float d = length(c);
 float an = G * 40.0 + T * 0.15; float2 cr = float2(c.x * cos(an) - c.y * sin(an), c.x * sin(an) + c.y * cos(an));
@@ -261,11 +266,33 @@ float disque = saturate(1 - d);
 float vie = smoothstep(0.0, 0.15, A) * (1 - smoothstep(0.55, 1.0, A));
 return saturate(disque * disque * (nz * 1.7 - 0.25)) * vie * Densite;""", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
 relier(o, UV=uv, A=ag, G=gr, T=tm, Densite=de)
-ce = custom(m, -500, 300, ["A"], "float k = pow(saturate(1 - A * 1.3), 2.0); return float3(1.0, 0.25, 0.04) * (k * 0.9 + 0.08);")
+ce = custom(m, -500, 300, ["A"], "float k = pow(saturate(1 - A * 2.2), 2.0); return float3(1.0, 0.3, 0.06) * (k * 0.7 + 0.03);")   # rougeoie a la base seulement
 relier(ce, A=ag)
 lib.connect_material_property(o, "", P.MP_OPACITY)
-lib.connect_material_property(expr(m, unreal.MaterialExpressionConstant3Vector, -500, 450, constant=unreal.LinearColor(0.16, 0.14, 0.13, 1)), "", P.MP_BASE_COLOR)
+lib.connect_material_property(expr(m, unreal.MaterialExpressionConstant3Vector, -500, 450, constant=unreal.LinearColor(0.42, 0.4, 0.38, 1)), "", P.MP_BASE_COLOR)   # fumee claire, qui ne salit pas le ciel
 lib.connect_material_property(ce, "", P.MP_EMISSIVE_COLOR)
 finir(m, "M_MzFumeeLave")
+
+# ---------------------------------------------------------------- M_MzChaleur (brume de chaleur : refraction seule)
+try:
+    m = neuf("M_MzChaleur")
+    m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT); m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    m.set_editor_property("two_sided", True)
+    try: m.set_editor_property("refraction_method", unreal.RefractionMode.RM_PIXEL_NORMAL_OFFSET)
+    except Exception as e: journal.append("chaleur:refraction_method " + str(e))
+    wp = expr(m, unreal.MaterialExpressionWorldPosition, -1000, -100); tm = expr(m, unreal.MaterialExpressionTime, -1000, 0)
+    cv = expr(m, unreal.MaterialExpressionCameraVectorWS, -1000, 100)
+    nn = custom(m, -500, 0, ["WP", "T", "CV"], BRUIT + r"""
+float2 p = WP.xy / 140.0;
+float a = z.fbm(p * 1.3 + float2(0, -T * 0.9)), b = z.fbm(p * 1.3 + float2(5.2, -T * 0.9 + 1.7));
+float rasant = 1 - saturate(abs(CV.z));       // plus fort quand on regarde a l'horizontale, a travers la couche d'air chaud
+return normalize(float3((a - 0.5) * 0.9 * rasant, (b - 0.5) * 0.9 * rasant, 1));""")
+    relier(nn, WP=wp, T=tm, CV=cv)
+    lib.connect_material_property(nn, "", P.MP_NORMAL)
+    lib.connect_material_property(expr(m, unreal.MaterialExpressionConstant, -500, 300, r=0.0), "", P.MP_OPACITY)
+    lib.connect_material_property(expr(m, unreal.MaterialExpressionConstant, -500, 400, r=1.15), "", P.MP_REFRACTION)
+    finir(m, "M_MzChaleur")
+except Exception as e:
+    journal.append("M_MzChaleur ECHEC " + str(e))
 
 open(unreal.Paths.project_saved_dir() + "mz_lave.txt", "w").write("crees : " + ", ".join(journal))

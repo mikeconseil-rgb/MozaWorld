@@ -58,7 +58,7 @@ void AMzMarcheur::ConstruireCorps()
 		if (Base)
 		{
 			const uint32 Cle = GetTypeHash(Co) ^ GetTypeHash(Rug); UMaterialInstanceDynamic*& D = Mats.FindOrAdd(Cle);
-			if (!D) { D = UMaterialInstanceDynamic::Create(Base, this); D->SetVectorParameterValue(TEXT("Couleur"), Co); D->SetScalarParameterValue(TEXT("Rugosite"), Rug); }
+			if (!D) { D = UMaterialInstanceDynamic::Create(Base, this); D->SetVectorParameterValue(TEXT("Couleur"), Co); D->SetScalarParameterValue(TEXT("Rugosite"), Rug); D->SetScalarParameterValue(TEXT("Contour"), 0.45f); }
 			C->SetMaterial(0, D);
 		}
 		return C;
@@ -78,15 +78,28 @@ void AMzMarcheur::ConstruireCorps()
 	Piece(Bassin, Boule, FVector(-7, 0, 73), FVector(16, 24, 22), Brun);
 	for (int32 c = -1; c <= 1; c += 2) { Piece(Bassin, Boule, FVector(11.2f, c * 4.6f, 74), FVector(2.6f, 2.6f, 3.4f), Noir, 0.2f); Piece(Bassin, Boule, FVector(0, c * 12.f, 73), FVector(4, 3, 6), Peau); }
 	Piece(Bassin, Boule, FVector(12.f, 0, 70), FVector(3.5f, 3.f, 4.f), Peau);        // nez
+	for (int32 c = -1; c <= 1; c += 2)
+	{
+		Piece(Bassin, Boule, FVector(10.6f, c * 4.6f, 74.3f), FVector(2.f, 4.6f, 5.f), FLinearColor(0.85f, 0.83f, 0.78f), 0.3f);   // blanc de l'oeil, derriere la pupille
+		Piece(Bassin, Cube, FVector(11.6f, c * 5.f, 79.f), FVector(1.2f, 5.f, 1.3f), Brun);                    // sourcils
+		Piece(Bassin, Boule, FVector(1, c * 12.8f, 73), FVector(3, 2, 4), FLinearColor(0.75f, 0.45f, 0.35f)); // creux de l'oreille
+	}
+	Piece(Bassin, Cube, FVector(11.8f, 0, 66.5f), FVector(1.f, 6.f, 1.2f), FLinearColor(0.45f, 0.12f, 0.1f)); // bouche
+	for (int32 k = 0; k < 5; k++) Piece(Bassin, Boule, FVector(9.5f - FMath::Abs(k - 2) * 1.2f, (k - 2) * 4.6f, 83.f - (k % 2) * 1.5f), FVector(9, 8, 7), Brun);   // meches de la frange
+	Piece(Bassin, Boule, FVector(-4, 0, 86), FVector(24, 24, 14), Brun);              // volume du dessus
+	Piece(Bassin, Cyl, FVector(0, 0, 55.5f), FVector(19, 19, 4), RougeF);              // col
+	for (int32 c = -1; c <= 1; c += 2) Piece(Bassin, Cube, FVector(11.5f, c * 5.f, 54.f), FVector(3, 8, 6), RougeF);   // pointes du col
 	// jambes (pivot a la hanche), bras (pivot a l'epaule) : memes indices qu'avant dans Membres
 	for (int32 c = -1; c <= 1; c += 2)
 	{
 		USceneComponent* J = Pivot(Bassin, FVector(0, c * 10.f, 0)); Membres.Add(J);
 		Piece(J, Boule, FVector(0, 0, -2), FVector(19, 19, 19), Brun);                              // hanche arrondie
 		Piece(J, Boule, FVector(0, 0, -23), FVector(18, 18, 50), Brun);                             // cuisse effilee
+		Piece(J, Cube, FVector(8.6f, 0, -24), FVector(1, 1.6f, 36), Brun * 0.55f);                   // pli du pantalon
 		USceneComponent* K = Pivot(J, FVector(0, 0, -47)); Plis.Add(K);                             // genou
 		Piece(K, Boule, FVector(0, 0, 0), FVector(14, 14, 14), Brun);
 		Piece(K, Boule, FVector(0, 0, -19), FVector(15, 15, 42), Brun);                             // mollet
+		Piece(K, Cube, FVector(7.2f, 0, -16), FVector(1, 1.5f, 22), Brun * 0.55f);
 		Piece(K, Cyl, FVector(0, 0, -30), FVector(16, 16, 12), Cuir, 0.4f);                         // tige de botte
 		Piece(K, Boule, FVector(5, 0, -42), FVector(29, 16, 14), Cuir, 0.4f);                       // botte
 		Piece(K, Cube, FVector(5, 0, -47.5f), FVector(28, 14, 3), FLinearColor(0.05f, 0.03f, 0.02f), 0.7f);   // semelle
@@ -139,7 +152,7 @@ void AMzMarcheur::ConstruireArnaud()
 		if (Base)
 		{
 			UMaterialInstanceDynamic* D = UMaterialInstanceDynamic::Create(Base, this);
-			D->SetVectorParameterValue(TEXT("Couleur"), Co); D->SetScalarParameterValue(TEXT("Rugosite"), Rug); D->SetScalarParameterValue(TEXT("Emissif"), Emissif);
+			D->SetVectorParameterValue(TEXT("Couleur"), Co); D->SetScalarParameterValue(TEXT("Rugosite"), Rug); D->SetScalarParameterValue(TEXT("Emissif"), Emissif); D->SetScalarParameterValue(TEXT("Contour"), Emissif > 0.f ? 0.f : 0.45f);
 			C->SetMaterial(0, D);
 		}
 		return C;
@@ -164,12 +177,18 @@ void AMzMarcheur::ConstruireArnaud()
 		Piece(B0, Cube, FVector(f * 13.8f, c * 9.f, 14), FVector(2, 3.2f, 4.5f), Argent, 0.25f);
 	}
 	Piece(B0, Cyl, FVector(0, 0, 57), FVector(16, 16, 5), GrisC);                   // col
+	for (int32 c = -1; c <= 1; c += 2) Piece(B0, Cube, FVector(9.5f, c * 4.8f, 55.5f), FVector(4, 8, 5), GrisC);   // pointes du col de chemise
+	Piece(B0, Cyl, FVector(0, 0, 13.5f), FVector(29.5f, 36.5f, 4.5f), FLinearColor(0.045f, 0.025f, 0.012f), 0.45f);   // ceinture
+	Piece(B0, Cube, FVector(14.8f, 0, 13.5f), FVector(1.5f, 6, 4.5f), Argent, 0.25f);                                  // boucle
 	Piece(B0, Cyl, FVector(0, 0, 61), FVector(10, 10, 8), Peau);                    // cou
 	// tete d'enfant : grosse par rapport au corps (un sixieme de la taille), grands yeux, frange droite
 	Piece(B0, Sph, FVector(0, 0, 84), FVector(40, 38, 40), Peau);
 	Piece(B0, Sph, FVector(-2, 0, 95), FVector(43, 41, 27), Chatain);               // cheveux
 	Piece(B0, Sph, FVector(-10, 0, 85), FVector(26, 38, 32), Chatain);              // nuque
 	Piece(B0, Sph, FVector(13, 0, 95), FVector(20, 35, 12), Chatain);               // frange droite sur le front
+	for (int32 k = 0; k < 6; k++) Piece(B0, Sph, FVector(16.f - FMath::Abs(k - 2.5f) * 1.3f, (k - 2.5f) * 5.6f, 92.6f - (k % 2) * 1.2f), FVector(8, 7, 9), Chatain);   // meches droites de la frange
+	Piece(B0, Sph, FVector(-3, 0, 102), FVector(34, 32, 14), Chatain);              // volume du dessus
+	for (int32 c = -1; c <= 1; c += 2) { Piece(B0, Sph, FVector(2, c * 18.f, 92), FVector(14, 8, 16), Chatain); Piece(B0, Sph, FVector(1, c * 20.2f, 84), FVector(2.5f, 1.5f, 4.5f), Rose); }   // tempes, creux des oreilles
 	for (int32 c = -1; c <= 1; c += 2)
 	{
 		Piece(B0, Sph, FVector(18.2f, c * 6.8f, 86), FVector(3.f, 6.5f, 7.f), Blanc, 0.3f);   // blanc de l'oeil
@@ -187,9 +206,11 @@ void AMzMarcheur::ConstruireArnaud()
 		USceneComponent* J = Pivot(B0, FVector(0, c * 10.f, 0)); MembresA.Add(J);
 		Piece(J, Sph, FVector(0, 0, -2), FVector(23, 23, 22), Noir);                              // hanche
 		Piece(J, Sph, FVector(0, 0, -23), FVector(21, 21, 52), Noir);                             // cuisse
+		Piece(J, Cube, FVector(10.2f, 0, -24), FVector(1, 1.4f, 38), FLinearColor(0.05f, 0.05f, 0.055f));   // pli du pantalon
 		USceneComponent* K = Pivot(J, FVector(0, 0, -47)); PlisA.Add(K);                          // genou
 		Piece(K, Sph, FVector(0, 0, 0), FVector(19, 19, 18), Noir);
 		Piece(K, Sph, FVector(0, 0, -20), FVector(19, 19, 46), Noir);                             // mollet
+		Piece(K, Cube, FVector(9.2f, 0, -17), FVector(1, 1.3f, 26), FLinearColor(0.05f, 0.05f, 0.055f));
 		Piece(K, Sph, FVector(6, 0, -41), FVector(33, 20, 15), Soulier, 0.4f);                     // gros soulier
 		Piece(K, Sph, FVector(15, 0, -42), FVector(12, 17, 10), Soulier, 0.35f);                   // bout rond
 		Piece(K, Cube, FVector(6, 0, -47.f), FVector(33, 19, 3.5f), Blanc, 0.5f);                  // semelle blanche
@@ -338,8 +359,10 @@ void AMzMarcheur::MajLaser(float Dt)
 	if (!LaserRayon) return;
 	if (RayonT > 0.f)
 	{
-		RayonT -= Dt; const float k = FMath::Max(RayonT / 0.3f, 0.f); FVector S = LaserRayon->GetComponentScale(); S.X = S.Y = 0.75f * k; LaserRayon->SetWorldScale3D(S);
-		S.X = S.Y = 0.22f * FMath::Sqrt(k); LaserCoeur->SetWorldScale3D(S); LaserLigne->SetIntensity(60000.f * k);
+		RayonT -= Dt; const float k = FMath::Max(RayonT / 0.3f, 0.f); FVector S = LaserRayon->GetComponentScale();
+		const float Dc = FVector::Dist(Camera->GetComponentLocation(), LaserRayon->GetComponentLocation()) / 100.f, Lv = FMath::Max(1.f, Dc / 25.f);   // reste epais vu de loin
+		S.X = S.Y = 0.75f * Lv * k; LaserRayon->SetWorldScale3D(S);
+		S.X = S.Y = 0.22f * Lv * FMath::Sqrt(k); LaserCoeur->SetWorldScale3D(S); LaserLigne->SetIntensity(60000.f * k);
 		LaserFlash->SetWorldScale3D(FVector(0.4f + 1.6f * (1.f - k)) * k); LaserFlash->SetVisibility(k > 0.5f);
 		if (RayonT <= 0.f) { LaserRayon->SetVisibility(false); LaserCoeur->SetVisibility(false); LaserFlash->SetVisibility(false); LaserLigne->SetIntensity(0.f); }
 	}

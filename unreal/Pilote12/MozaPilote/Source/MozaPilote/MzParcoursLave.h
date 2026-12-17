@@ -70,7 +70,8 @@ private:
 	UPROPERTY() class UMaterialInterface* MatBasalte = nullptr;
 	UPROPERTY() TArray<class UMaterialInstanceDynamic*> Roches;
 	UPROPERTY() class UMaterialInterface* HabitDessus = nullptr;   // dessus des orgues (plus clair : on voit ou se poser)
-	UPROPERTY() class UMaterialInterface* HabitFente = nullptr;    // lave qui rougeoie dans les joints des orgues
+	UPROPERTY() class UMaterialInterface* HabitFente = nullptr;
+	UPROPERTY() class UMaterialInterface* HabitPied = nullptr;     // eboulis du pied, croute rougeoyante    // lave qui rougeoie dans les joints des orgues
 	UPrimitiveComponent* DernierSol = nullptr;
 	UPROPERTY() TArray<class UPointLightComponent*> LumLave;
 	UPROPERTY() TArray<class UPointLightComponent*> LumBoules;
