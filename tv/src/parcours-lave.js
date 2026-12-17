@@ -33,6 +33,10 @@ function choisirSite(){let best=null;
     if(!bon)continue;
     const m=W(LEN/2,0);if(Z.alt&&Math.hypot(Z.alt.x-m[0],Z.alt.z-m[1])<LEN/2+45)continue;
     let gene=0;for(const s of solids){if(s.Z!==Z)continue;const dx=s.x-x0,dz=s.z-z0,u=dx*sa+dz*ca,v=dx*ca-dz*sa,r=s.t?s.r:Math.hypot(s.hx,s.hz);if(u>-32-r&&u<LEN+24+r&&Math.abs(v)<LARG+10+r)gene++}
+    /* ni lieu ni secret de la zone sous la lave */
+    const dessous=(x,z)=>{const dx=x-x0,dz=z-z0,u=dx*sa+dz*ca,v=dx*ca-dz*sa;return u>-34&&u<LEN+26&&Math.abs(v)<LARG+12};
+    for(const L of Z.lieux||[])if(dessous(L.x,L.z))gene++;
+    if(typeof secrets!=='undefined')for(const q of secrets)if(q.Z===Z){try{const p=q.pos();if(dessous(p[0],p[2]))gene++}catch(_){}}
     const score=(mx-mn)+gene*40;if(!best||score<best.score)best={score,x0,z0,a,sa,ca,mn,mx,W}}
   /* la lave doit couvrir le sol à tous les niveaux de la zone (le relief change de −7 à +7) : on mesure finement sous la cuve */
   if(best&&typeof groundZ==='function'){let mx=best.mx,mn=best.mn;for(let u=0;u<=LEN-8;u+=4)for(let v=-LARG;v<=LARG;v+=4){const p=best.W(u,v);for(const lv of[-7,-3.5,0,3.5,7]){const g=groundZ(Z,p[0],p[1],lv);if(g>mx)mx=g;if(g<mn)mn=g}}best.mx=mx;best.mn=mn}
@@ -136,6 +140,7 @@ function construire(){
 
   /* le ciel de l'arrivée : le prénom en lettres de feu, et des gerbes d'étincelles */
   {const c=document.createElement('canvas');c.width=1024;c.height=320;const m=new THREE.Mesh(new THREE.PlaneGeometry(250,78),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false,color:new THREE.Color(1.3,1.15,.95),side:THREE.DoubleSide}));
+    m.material.map.generateMipmaps=false;m.material.map.minFilter=THREE.LinearFilter;   /* réécrite pendant quatre secondes : pas de mipmaps à refaire */
     m.visible=false;m.renderOrder=20;poser(m);ciel={m,c,g:c.getContext('2d'),k:-1}}
   {const N=240,pos=new Float32Array(N*3),col=new Float32Array(N*3),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
     const pts=new THREE.Points(g,new THREE.PointsMaterial({size:3.4,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));pts.frustumCulled=false;pts.visible=false;poser(pts);
@@ -178,14 +183,15 @@ function arriver(){etat.fini=etat.t;etat.fete=.001;etat.parti=false;sonBravo();
   if(typeof toastT!=='undefined')toastT=3.2;   /* le billet s'efface vite : le ciel est à lire */
   try{const m=+localStorage.getItem('mz-lave-record')||0;if(!m||etat.t<m)localStorage.setItem('mz-lave-record',etat.t.toFixed(1))}catch(_){}}
 function apresMove(dt){if(!site||mode!=='monde'||!started)return;const[u,v]=uv();
-  if(u<-60||u>LEN+60||Math.abs(v)>90)return;
+  if(u<-60||u>LEN+60||Math.abs(v)>90){if(etat.fete){etat.fete=0;ciel.m.visible=false;for(let j=0;j<feux.N;j++)feux.vie[j]=0;feux.pts.visible=false}return}   /* parti ailleurs en pleine fête : on range le ciel */
   const dedans=u>5&&u<LEN-13&&Math.abs(v)<LARG;
   /* accueil, départ du chrono */
   if(!etat.vu&&u>-8&&u<6&&Math.abs(v)<LARG&&P.y>Ly+.8){etat.vu=true;toast('Le parcours de lave','Traversez le lac jusqu\'aux deux flammes','Sauter, puis encore en l\'air : double saut, triple saut. Toucher la lave ramène ici.')}
   if(!etat.parti&&!etat.fete&&dedans&&u<20){etat.parti=true;etat.t=0;etat.portes={}}
   if(etat.parti)etat.t+=dt;
   /* les portes : la tour des trois sauts, la ronde du tourbillon */
-  if(etat.parti){if(surDessus(portes.tour))etat.portes.tour=1;if(P.g){const s=stand(P.x,P.z,P.y+.05).on;if(s&&portes.ronde.some(o=>o.s===s))etat.portes.ronde=1}}
+  /* (par la progression le long du lac, pas par la pierre touchée : un grand saut par-dessus compte aussi ; seul le tour par le bord ne compte pas) */
+  if(etat.parti&&dedans){if(u>47.5)etat.portes.tour=1;if(u>TOUR.u)etat.portes.ronde=1}
   /* la lave et les feux */
   if(!etat.fete){if(dedans&&P.y<Ly+.2){chute(Math.hypot(u-TOUR.u,v)<TOUR.r?'Avalé par le tourbillon !':'Dans la lave !');return}
     for(const d of dangers)if(d()){chute('Brûlé !');return}}
@@ -216,11 +222,15 @@ if(pret){let T=0;const _moveLave=move;
   move=function(dt){T+=dt;try{avantMove(dt,T)}catch(e){console.log('parcours de lave :',e)}_moveLave(dt);if(dt>0)try{apresMove(dt)}catch(e){console.log('parcours de lave :',e)}}}
 /* aller au départ du parcours (depuis le menu, ou au réveil d'un voyage de région) */
 function allerAuParcours(){if(pret){auDepart();etat.vu=false;toMonde();return}
-  if(!Z)return;try{localStorage.setItem('mz-lave-aller','1')}catch(_){}toMonde();voyagerRegion(Z.c,'jeu')}
-window.lavePropose=function(){if(!Z)return null;const nom=(typeof ficheZone==='function'&&ficheZone(Z.id)||Z.info||Z.d||{}).nom||'zone de volcan';
+  if(!Z)return;
+  if(construite(Z)){toMonde();toast('Le parcours de lave','Pas de place ici','La zone est trop accidentée pour y poser le lac de lave.');return}   /* la zone est là mais aucun endroit ne convient : pas de voyage en boucle */
+  try{localStorage.setItem('mz-lave-aller','1')}catch(_){}toMonde();voyagerRegion(Z.c,'jeu')}
+window.lavePropose=function(){if(!Z||(construite(Z)&&!pret))return null;const nom=(typeof ficheZone==='function'&&ficheZone(Z.id)||Z.info||Z.d||{}).nom||'zone de volcan';
   return{l:'Le parcours de lave',ic:'♨',d:String(nom).split(',')[0]+(pret?'':' · voyage'),go:allerAuParcours}};
 (function reveil(){let v=null;try{v=localStorage.getItem('mz-lave-aller')}catch(_){}if(!v)return;
   if(!pret){try{localStorage.removeItem('mz-lave-aller')}catch(_){}return}
+  /* tout de suite si la partie a déjà repris (avant la première image, sinon l'ancienne position peut relancer un voyage) */
+  if(started){try{localStorage.removeItem('mz-lave-aller')}catch(_){}auDepart();etat.vu=false;S.pos=[P.x,P.z,P.yaw];return}
   let n=0;const id=setInterval(()=>{if(++n>240){clearInterval(id);return}if(started&&mode==='monde'){clearInterval(id);try{localStorage.removeItem('mz-lave-aller')}catch(_){}auDepart();etat.vu=false}},250)})();
 if(window.MZ)window.MZ.lave={get pret(){return pret},get site(){return site},get Ly(){return Ly},etat,portes,plats,boules,aller:allerAuParcours,get zone(){return Z&&Z.id},chute:()=>chute('Test'),arriver:()=>{etat.portes={tour:1,ronde:1};arriver()}};
 })();
