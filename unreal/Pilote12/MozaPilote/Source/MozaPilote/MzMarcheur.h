@@ -46,6 +46,12 @@ private:
 	void ConstruireCorps();
 	void ConstruireArnaud();
 	void MajLaser(float Dt);
+	// heros faits dans Blender (prototype : -MzHerosMaillage ou touche M) ; les heros en formes simples restent le defaut
+	UPROPERTY() class USceneComponent* PivotM = nullptr;
+	UPROPERTY() TArray<class USkeletalMeshComponent*> Maillages;   // 0 = heros d'origine, 1 = Arnaud
+	UPROPERTY() TArray<class UAnimSequence*> AnimsM;               // 8 par heros : repos, marche, course, saut_elan, saut_air, saut_reception, visee, joie
+	bool bMaillage = false, bMk = false, bSolAvant = true; int32 AnimCour = -1, HerosCour = -1; float TempsAirM = 0, TempsSolM = 9;
+	void ConstruireMaillages(); void MajMaillage(float Dt, float VitesseSol);
 	UPROPERTY() class USceneComponent* BassinA = nullptr;            // le corps d'Arnaud, a cote de celui du heros (un seul visible)
 	UPROPERTY() TArray<class USceneComponent*> MembresA;             // jambe G, jambe D, bras G, bras D (le fusil est au bras droit)
 	UPROPERTY() TArray<class USceneComponent*> Plis;                 // genou G, genou D, coude G, coude D du heros

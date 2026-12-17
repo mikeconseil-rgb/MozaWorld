@@ -1,0 +1,116 @@
+# Animations des heros, cles posees par script (30 images/s).
+# Les rotations sont donnees dans les axes du personnage au repos : X = de gauche a droite, Y = vers l'arriere, Z = vers le haut
+# (le personnage regarde vers -Y). Exemples : cuisse vers l'avant = X negatif, genou plie = X positif, buste penche en avant = X positif,
+# bras gauche leve sur le cote = Y negatif (bras droit : Y positif).
+import bpy, math
+from mathutils import Matrix, Quaternion, Vector
+
+AX = {"X": Vector((1, 0, 0)), "Y": Vector((0, 1, 0)), "Z": Vector((0, 0, 1))}
+
+def rot(liste):
+    R = Quaternion()
+    for ax, deg in liste: R = Quaternion(AX[ax], math.radians(deg)) @ R
+    return R
+
+def appliquer_pose(arm, pose):
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "QUATERNION"; pb.rotation_quaternion = Quaternion(); pb.location = Vector()
+    for nom, val in pose.items():
+        if nom == "_dep":   # deplacement du bassin (axes du personnage)
+            pb = arm.pose.bones["bassin"]; M = pb.bone.matrix_local.to_3x3()
+            pb.location = M.inverted() @ Vector(val); continue
+        pb = arm.pose.bones[nom]; M = pb.bone.matrix_local.to_3x3().to_quaternion()
+        pb.rotation_quaternion = M.inverted() @ rot(val) @ M
+
+def cle(arm, image):
+    for pb in arm.pose.bones:
+        pb.keyframe_insert("rotation_quaternion", frame=image)
+        if pb.name == "bassin": pb.keyframe_insert("location", frame=image)
+
+def action(arm, nom, cles):
+    act = bpy.data.actions.new(nom); act.use_fake_user = True
+    arm.animation_data_create(); arm.animation_data.action = act
+    for image, pose in cles:
+        appliquer_pose(arm, pose); cle(arm, image)
+    act.frame_range = (cles[0][0], cles[-1][0])
+    return act
+
+def miroir(pose):
+    """Echange gauche et droite (et le sens des rotations Y et Z)."""
+    out = {}
+    for nom, val in pose.items():
+        if nom == "_dep": out[nom] = (-val[0], val[1], val[2]); continue
+        n2 = nom[:-2] + ("_d" if nom.endswith("_g") else "_g") if nom.endswith(("_g", "_d")) else nom
+        out[n2] = [(a, -d if a in "YZ" else d) for a, d in val]
+    return out
+
+def fusion(*poses):
+    out = {}
+    for p in poses:
+        for k, v in p.items(): out[k] = (out.get(k, []) + list(v)) if k != "_dep" else v
+    return out
+
+def tout(arm, P):
+    k = P["k"]
+    bras_bas = {"bras_g": [("Y", 20)], "bras_d": [("Y", -20)]}          # du A au repos : bras le long du corps
+    # ---- repos : respiration
+    def repos(t):
+        s = math.sin(t * 2 * math.pi)
+        return fusion(bras_bas, {"poitrine": [("X", -1.5 * s)], "tete": [("X", 1.0 * s), ("Z", 2 * math.sin(t * math.pi * 2 + 1))],
+                                  "avantbras_g": [("X", -8)], "avantbras_d": [("X", -8)], "_dep": (0, 0, 0.004 * k * s)})
+    action(arm, "repos", [(i * 15, repos(i / 4)) for i in range(5)])
+    # ---- marche et course : demi-cycle puis son miroir
+    def pas(phase, ampl_c, ampl_g, ampl_b, coude, penche, rebond, tors):
+        c = math.cos(phase * 2 * math.pi); s = math.sin(phase * 2 * math.pi)
+        genou_g = ampl_g * max(0.0, math.sin(phase * 2 * math.pi + 0.6)) + 8
+        genou_d = ampl_g * max(0.0, -math.sin(phase * 2 * math.pi + 0.6)) + 8
+        return fusion(bras_bas, {
+            "cuisse_g": [("X", -ampl_c * c)], "cuisse_d": [("X", ampl_c * c)],
+            "jambe_g": [("X", genou_g)], "jambe_d": [("X", genou_d)],
+            "pied_g": [("X", -10 * max(0, c))], "pied_d": [("X", -10 * max(0, -c))],
+            "bras_g": [("X", ampl_b * c)], "bras_d": [("X", -ampl_b * c)],
+            "avantbras_g": [("X", -coude - 10 * max(0, -c))], "avantbras_d": [("X", -coude - 10 * max(0, c))],
+            "colonne": [("X", penche), ("Z", tors * c)], "poitrine": [("Z", -tors * c * 0.6)], "tete": [("X", -penche * 0.5)],
+            "_dep": (0, 0, -rebond * k * abs(s) * 0 + rebond * k * (abs(c) - 0.5))})
+    action(arm, "marche", [(i * 4, pas(i / 8, 26, 38, 22, 14, 3, 0.012, 6)) for i in range(9)])
+    action(arm, "course", [(i * 3, pas(i / 6, 46, 85, 48, 80, 13, 0.03, 10)) for i in range(7)])
+    # ---- saut : elan (accroupi), en l'air, reception
+    accroupi = fusion(bras_bas, {"cuisse_g": [("X", -45)], "cuisse_d": [("X", -45)], "jambe_g": [("X", 75)], "jambe_d": [("X", 75)],
+                                  "pied_g": [("X", -25)], "pied_d": [("X", -25)], "colonne": [("X", 18)],
+                                  "bras_g": [("X", 35)], "bras_d": [("X", 35)], "avantbras_g": [("X", -20)], "avantbras_d": [("X", -20)],
+                                  "_dep": (0, 0.02 * k, -0.16 * k)})
+    detente = fusion(bras_bas, {"cuisse_g": [("X", 5)], "cuisse_d": [("X", 5)], "jambe_g": [("X", 5)], "jambe_d": [("X", 5)],
+                                 "pied_g": [("X", 35)], "pied_d": [("X", 35)], "colonne": [("X", -5)],
+                                 "bras_g": [("X", -120), ("Y", -10)], "bras_d": [("X", -120), ("Y", 10)], "_dep": (0, 0, 0.02 * k)})
+    def air(t):
+        s = math.sin(t * 2 * math.pi)
+        return fusion(bras_bas, {"cuisse_g": [("X", -50 - 8 * s)], "cuisse_d": [("X", -20 + 8 * s)], "jambe_g": [("X", 70)], "jambe_d": [("X", 45)],
+                                  "bras_g": [("Y", -55 - 6 * s), ("X", -20)], "bras_d": [("Y", 55 + 6 * s), ("X", -20)],
+                                  "avantbras_g": [("X", -30)], "avantbras_d": [("X", -30)], "colonne": [("X", 6)], "tete": [("X", -6)]})
+    action(arm, "saut_elan", [(0, repos(0)), (4, accroupi), (8, detente)])
+    action(arm, "saut_air", [(i * 10, air(i / 2)) for i in range(3)])
+    action(arm, "saut_reception", [(0, air(0)), (3, accroupi), (12, repos(0))])
+    # ---- visee a deux mains : le fusil devant, bras tendus, main gauche sous la droite
+    def visee(t):
+        s = math.sin(t * 2 * math.pi)
+        return {"bras_d": [("Y", -24), ("X", -84), ("Z", 24)], "avantbras_d": [("X", -6)], "main_d": [("X", 4 * s * 0.2)],
+                "bras_g": [("Y", 26), ("X", -76), ("Z", -40)], "avantbras_g": [("X", -18), ("Z", -8)], "main_g": [("X", 25)],
+                "colonne": [("Z", -8), ("X", 4)], "poitrine": [("Z", -6)], "tete": [("Z", 10), ("X", 3)],
+                "cuisse_g": [("X", -12)], "cuisse_d": [("X", 10)], "jambe_g": [("X", 12)], "jambe_d": [("X", 6)],
+                "_dep": (0, 0, -0.015 * k + 0.003 * k * s)}
+    action(arm, "visee", [(i * 15, visee(i / 4)) for i in range(5)])
+    # ---- joie : bras en V au-dessus de la tete, petits bonds, jambes repliees
+    def joie(t):
+        s = math.sin(t * 2 * math.pi); h = max(0.0, s)
+        return {"bras_g": [("Y", -140 - 10 * s)], "bras_d": [("Y", 140 + 10 * s)], "avantbras_g": [("X", -15)], "avantbras_d": [("X", -15)],
+                "main_g": [("Y", -10)], "main_d": [("Y", 10)],
+                "cuisse_g": [("X", -35 * h)], "cuisse_d": [("X", -10 * h)], "jambe_g": [("X", 60 * h + 5)], "jambe_d": [("X", 40 * h + 5)],
+                "colonne": [("X", -8 * h)], "tete": [("X", -14 * h)], "_dep": (0, 0, 0.12 * k * h - 0.03 * k * max(0, -s))}
+    action(arm, "joie", [(i * 3, joie(i / 8)) for i in range(9)])
+    arm.animation_data.action = None
+    appliquer_pose(arm, {})
+
+def poser(arm, nom, image):
+    act = bpy.data.actions[nom]
+    arm.animation_data.action = act
+    bpy.context.scene.frame_set(int(image))

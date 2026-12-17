@@ -19,6 +19,9 @@
 #include "Components/PointLightComponent.h"
 #include "MzZone.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Animation/AnimSequence.h"
 
 static const float OEIL = 170.f;      // cm au-dessus des pieds
 static const float MARCHE = 45.f;     // plus haute marche franchie sans sauter (cm)
@@ -275,6 +278,51 @@ void AMzMarcheur::ConstruireArnaud()
 	LaserLueur->SetUsingAbsoluteLocation(true); LaserLueur->SetLightColor(FLinearColor(1.f, 0.6f, 0.2f)); LaserLueur->SetAttenuationRadius(4000.f); LaserLueur->SetCastShadows(false); LaserLueur->SetIntensity(0.f);
 	BassinA->SetVisibility(false, true);
 }
+// ---- heros faits dans Blender (outils/blender, importes par Scripts/mz_heros.py) : maillage a squelette et 8 animations par heros.
+// Prototype a cote des heros en formes simples : meme physique, memes collisions, memes hauteurs de saut ; seul l'habillage change.
+void AMzMarcheur::ConstruireMaillages()
+{
+	if (Maillages.Num()) return;
+	PivotM = NewObject<USceneComponent>(this); PivotM->SetupAttachment(Corps); PivotM->RegisterComponent();
+	static const TCHAR* Noms[2][2] = { { TEXT("Origine"), TEXT("origine") }, { TEXT("Arnaud"), TEXT("arnaud") } };
+	static const TCHAR* Anims[8] = { TEXT("repos"), TEXT("marche"), TEXT("course"), TEXT("saut_elan"), TEXT("saut_air"), TEXT("saut_reception"), TEXT("visee"), TEXT("joie") };
+	for (int32 h = 0; h < 2; h++)
+	{
+		const FString Dos = FString::Printf(TEXT("/Game/MozaPilote/Heros/%s/"), Noms[h][0]);
+		USkeletalMesh* Sm = LoadObject<USkeletalMesh>(nullptr, *(Dos + Noms[h][1] + TEXT(".") + Noms[h][1]));
+		USkeletalMeshComponent* S = NewObject<USkeletalMeshComponent>(this); S->SetupAttachment(PivotM); S->RegisterComponent();
+		S->SetSkeletalMesh(Sm); S->SetCollisionEnabled(ECollisionEnabled::NoCollision); S->SetCastShadow(true);
+		S->SetRelativeLocation(FVector(0, 0, -95.f)); S->SetRelativeRotation(FRotator(0, -90.f, 0));   // Blender : le heros regarde vers -Y
+		S->SetAnimationMode(EAnimationMode::AnimationSingleNode); S->SetVisibility(false);
+		Maillages.Add(S);
+		for (int32 a = 0; a < 8; a++)
+		{
+			const FString N = FString(Noms[h][1]) + TEXT("Squelette_") + Anims[a];
+			AnimsM.Add(LoadObject<UAnimSequence>(nullptr, *(Dos + N + TEXT(".") + N)));
+		}
+	}
+}
+
+void AMzMarcheur::MajMaillage(float Dt, float VitesseSol)
+{
+	if (!bMaillage || Maillages.Num() != 2) return;
+	const int32 h = bArnaud ? 1 : 0; USkeletalMeshComponent* S = Maillages[h];
+	if (bAuSol && !bSolAvant) TempsSolM = 0.f;
+	if (!bAuSol && bSolAvant) TempsAirM = 0.f;
+	bSolAvant = bAuSol; TempsSolM += Dt; TempsAirM += Dt;
+	int32 A; bool bBoucle = true; float Vit = 1.f;
+	if (Fete > 0.f) A = 7;
+	else if (!bAuSol) { if (TempsAirM < 0.27f && VitZ > 0.f) { A = 3; bBoucle = false; } else A = 4; }
+	else if (TempsSolM < 0.4f) { A = 5; bBoucle = false; }
+	else if (bArnaud && Vise > 0.f) A = 6;
+	else if (VitesseSol > 4.5f) { A = 2; Vit = FMath::Clamp(VitesseSol / 6.f, 0.7f, 1.8f) * (bArnaud ? 1.25f : 1.f); }
+	else if (VitesseSol > 0.3f) { A = 1; Vit = FMath::Clamp(VitesseSol / 1.5f, 0.6f, 1.8f) * (bArnaud ? 1.25f : 1.f); }
+	else A = 0;
+	if ((A != AnimCour || h != HerosCour) && AnimsM.IsValidIndex(h * 8 + A) && AnimsM[h * 8 + A]) { S->PlayAnimation(AnimsM[h * 8 + A], bBoucle); AnimCour = A; HerosCour = h; }
+	S->SetPlayRate(Vit);
+	PivotM->SetRelativeRotation(FRotator(Culbute > 0.f ? -(1.f - Culbute) * 360.f * CulbuteTours : 0.f, 0, 0));
+}
+
 void AMzMarcheur::ChoisirHeros(bool bA)
 {
 	if (bA && !BassinA) ConstruireArnaud();
@@ -442,6 +490,12 @@ corps:
 	if (Secousse > 0.f) { Secousse = FMath::Max(0.f, Secousse - Dt); const float A = Secousse * Secousse * 14.f; Camera->AddRelativeRotation(FRotator(FMath::Sin(Temps * 61.f) * A, FMath::Sin(Temps * 47.f + 1.f) * A, 0)); }   // leger tremblement au tir
 	Corps->SetVisibility(bCorps && DistVue > 120.f, true);
 	if (BassinA) { const bool bVu = bCorps && DistVue > 120.f; Bassin->SetVisibility(bVu && !bArnaud, true); BassinA->SetVisibility(bVu && bArnaud, true); }   // un seul des deux heros
+	if (Maillages.Num() == 2)
+	{	// heros faits dans Blender : ils remplacent l'habillage quand l'option est active
+		const bool bVu = bCorps && DistVue > 120.f;
+		if (bMaillage) { Bassin->SetVisibility(false, true); if (BassinA) BassinA->SetVisibility(false, true); }
+		for (int32 i = 0; i < 2; i++) Maillages[i]->SetVisibility(bMaillage && bVu && i == (bArnaud ? 1 : 0));
+	}
 	if (!bCorps) return;
 	// le corps regarde ou il va ; foulee, bras, culbute des sauts
 	const FVector Pied = GetActorLocation() - FVector(0, 0, OEIL); const FVector Dp = Pied - DernierPied; DernierPied = Pied;
@@ -467,6 +521,7 @@ corps:
 	}
 	FRotator R = Corps->GetComponentRotation(); R = FMath::RInterpTo(R, FRotator(0, LacetCorps, 0), Dt, 12.f);
 	Corps->SetWorldRotation(FRotator(0, R.Yaw, 0)); Corps->SetRelativeLocation(FVector(0, 0, -OEIL + 95.f));
+	MajMaillage(Dt, VitesseSol);
 	Foulee += Dt * (VitesseSol > 0.3f ? 5.f + VitesseSol * 0.9f : 0.f);
 	const float Am = bAuSol ? FMath::Clamp(VitesseSol / 5.f, 0.f, 1.f) * 38.f : 0.f, S = FMath::Sin(Foulee);
 	if (Culbute > 0.f) { Culbute = FMath::Max(0.f, Culbute - Dt / 0.45f); if (bAuSol) Culbute = 0.f; }
@@ -508,7 +563,7 @@ void AMzMarcheur::BeginPlay()
 {
 	Super::BeginPlay();
 	SetActorLocation(FVector(0, 9000, 3000)); // pres du centre de Saint-David-de-Falardeau
-	ConstruireCorps(); if (FParse::Param(FCommandLine::Get(), TEXT("MzArnaud"))) ChoisirHeros(true); FParse::Value(FCommandLine::Get(), TEXT("MzDistCam="), DistCam); Corps->SetVisibility(false, true); Tangage = -12.f;
+	ConstruireCorps(); if (FParse::Param(FCommandLine::Get(), TEXT("MzHerosMaillage"))) { ConstruireMaillages(); bMaillage = true; } if (FParse::Param(FCommandLine::Get(), TEXT("MzArnaud"))) ChoisirHeros(true); FParse::Value(FCommandLine::Get(), TEXT("MzDistCam="), DistCam); Corps->SetVisibility(false, true); Tangage = -12.f;
 	if (APlayerController* PC = Cast<APlayerController>(GetController())) { PC->SetInputMode(FInputModeGameOnly()); PC->bShowMouseCursor = false; }
 }
 
@@ -703,6 +758,8 @@ void AMzMarcheur::Tick(float Dt)
 	{ const bool v = T(EKeys::V); if (v && !bV) bTroisieme = !bTroisieme; bV = v; }
 	// H (ou LB) : changer de heros ; clic gauche, E ou Y : le fusil laser d'Arnaud. -MzArnaud : commencer avec lui ; -MzLaserEssai : il tire tout seul (captures)
 	{ const bool hk = T(EKeys::H) || T(EKeys::Gamepad_LeftShoulder); if (hk && !bH) ChoisirHeros(!bArnaud); bH = hk; }
+	// M : heros faits dans Blender (prototype) ou heros en formes simples
+	{ const bool mk = T(EKeys::M); if (mk && !bMk) { ConstruireMaillages(); bMaillage = !bMaillage; AnimCour = -1; } bMk = mk; }
 	if (T(EKeys::LeftMouseButton) || T(EKeys::E) || T(EKeys::Gamepad_FaceButton_Top)) Tirer();
 	{ static float Tourne = 0.f; static bool bT = false; if (!bT && Temps > 3.5f) { bT = true; if (FParse::Value(FCommandLine::Get(), TEXT("MzTourne="), Tourne)) Lacet += Tourne; } }   // -MzTourne=<deg> : pivoter une fois place (essais)
 	{ static const bool bBasc = FParse::Param(FCommandLine::Get(), TEXT("MzBascule")); static int32 NbB = 0, Et = 0;   // -MzBascule : changements de heros (comme H) melanges a V et F

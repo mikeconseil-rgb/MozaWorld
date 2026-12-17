@@ -167,6 +167,43 @@ Demandes : « Sinon sur les deux versions. Merci d'ajouter ce personnage Arnaud 
 - Captures : `captures/arnaud/` (face, trois quarts, dos, changement de héros, tir, cratère).
 - Reste faible : les membres restent des tubes (silhouette de jouet en bois) ; vu de loin, le tir reste petit à l'écran ; le bourrelet du cratère se voit peu en plein jour.
 
+### Héros faits dans Blender, prototype (17 déc.)
+
+- **Pour les voir en jeu** : lancer avec `-MzHerosMaillage`, ou appuyer sur **M** pendant la partie. Les héros en formes simples restent le défaut. H change toujours de héros. Physique, collisions et hauteurs de saut sont inchangées : seul l'habillage change.
+- **Blender** :
+  - Blender 5.3.1 portable, pris sur blender.org et vérifié par son empreinte SHA-256, décompressé dans `C:\Blender-portable` (hors du dépôt).
+  - Tout se refait par script, sans geste à la main :
+    - `outils/blender/heros.py` : modèle, squelette, poids, export FBX ;
+    - `outils/blender/animations.py` : 8 animations ;
+    - `outils/blender/rendu.py` : rendus Cycles.
+  - Commande : `blender --background --factory-startup --python outils/blender/heros.py -- --heros arnaud --anim 1 --fbx outils/blender/export/arnaud.fbx`. Même chose avec `--heros origine`.
+- **Modèle** :
+  - Le corps est une seule surface lisse : modificateur Peau sur un squelette de points, puis subdivision.
+  - Pièces modelées à part :
+    - tête (mâchoire, joues, menton) ;
+    - yeux à iris et pupille, paupières, sourcils, nez et narines, bouche, lèvre, oreilles ;
+    - cheveux en coque avec sillons de mèches (frange droite pour Arnaud) ;
+    - doigts séparés et pouce ;
+    - col à pointes, poignets, ourlets, ceinture de pantalon, boutons, chaussures à semelle ;
+    - Arnaud : bretelles rayées noir et blanc, fusil laser de dessin animé dans la main droite ;
+    - héros d'origine : ceinture jaune à boucle dorée, bottes.
+  - Plis de pantalon, de coudes et de taille.
+  - Taille d'environ 48 000 sommets par héros.
+- **Animations** (squelette de 22 os, poids calculés par distance aux os) :
+  - repos, marche, course ;
+  - élan, en l'air, réception ;
+  - visée à deux mains, joie.
+  
+  `AMzMarcheur::MajMaillage` choisit l'animation selon la vitesse, le sol, le saut, la visée et la fête ; la culbute des sauts est gardée.
+- **Unreal** : `Scripts/mz_heros.py` importe les deux FBX dans `/Game/MozaPilote/Heros/` et habille chaque matériau d'une instance de `M_MzTeinte`, avec les couleurs des rendus. Il coche aussi « utilisé avec les maillages à squelette » sur `M_MzTeinte`.
+- **Planches** : dans `captures/arnaud/planches/` :
+  - `perso-blender-arnaud.jpg` et `perso-blender-origine.jpg` : rendus Cycles de face, trois quarts, profil, dos et visage ;
+  - `perso-arnaud.jpg` et `perso-origine.jpg` : en jeu, maison à gauche et nouveau à droite, de face, trois quarts, en course, au sommet du saut, en visée et en joie.
+- **Contrôles** :
+  - robot `REUSSI` avec et sans l'option (53,6 s, 0 chute) ;
+  - avec l'option, 54,4 images/s au départ et 62,7 au tourbillon (1920x1080) ;
+  - Saint-David et Givrecloche inchangés (écart moyen 1,3 et 1,2 sur 255).
+
 ### Passe « 200 % », deuxième tour (17 déc.)
 
 **Défauts corrigés**
