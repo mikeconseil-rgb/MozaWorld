@@ -65,5 +65,5 @@ private:
 	struct FEtincelle { FVector P, V; float Vie = 0; };
 	TArray<FEtincelle> Gerbes; float ProchaineGerbe = 0;
 	// robot d'essai
-	bool bRobot = false; int32 RobotEtape = 0; float RobotTemps = 0, RobotFin = -1; FString Journal; TArray<int32> RobotOrdre; float BouleAvant[2] = { 0, 0 };
+	bool bRobot = false; int32 RobotEtape = 0; float RobotTemps = 0, RobotFin = -1; FString Journal; TArray<int32> RobotOrdre; float BouleAvant[2] = { 0, 0 }, BouleLibre[2] = { 0, 0 };
 };

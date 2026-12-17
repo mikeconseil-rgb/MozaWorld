@@ -23,6 +23,7 @@ public:
 	/** Composant de collision qui porte le marcheur (nul sur le relief ou en l'air). */
 	UPROPERTY() class UPrimitiveComponent* SolComp = nullptr;
 	void Teleporter(const FVector& PiedM, float LacetDeg);
+	void Figer(float TangageDeg) { bFixe = true; bVol = false; Tangage = TangageDeg; SetActorRotation(FRotator(Tangage, Lacet, 0)); } // vue fixe d'essai (captures)
 	void Pousser(const FVector& DeltaCm);          // entraine par une plateforme mobile
 	void Feter(float Duree) { Fete = Duree; }      // sauts de joie
 	bool EnVol() const { return bVol || bFixe; }

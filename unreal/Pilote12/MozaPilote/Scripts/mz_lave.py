@@ -14,6 +14,7 @@ def neuf(nom):
 
 # ---- M_MzTeinte ----
 m = neuf("M_MzTeinte")
+m.set_editor_property("used_with_instanced_static_meshes", True)   # lettres du ciel et etincelles (instances) : sinon noires en jeu
 co = lib.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -700, 0)
 co.set_editor_property("parameter_name", "Couleur"); co.set_editor_property("default_value", unreal.LinearColor(0.2, 0.2, 0.2, 1.0))
 em = lib.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -700, 250)

@@ -30,7 +30,7 @@ static const TCHAR* Glyphe(TCHAR C)
 {
 	switch (C)
 	{
-	case 'A': return TEXT(".###.#...##...########...##...##...#");
+	case 'A': return TEXT(".###.#...##...#######...##...##...#");
 	case 'B': return TEXT("####.#...##...#####.#...##...#####.");
 	case 'C': return TEXT(".#####....#....#....#....#.....####");
 	case 'D': return TEXT("####.#...##...##...##...##...#####.");
@@ -214,7 +214,7 @@ void AMzParcoursLave::Construire(AMzZone* Zo)
 		// on ecrit colonne par colonne, de gauche a droite (le joueur regarde vers +u : sa droite est le +Y local)
 		for (int32 l = 0; l < Nom.Len(); l++) { const TCHAR* G = Glyphe(FChar::ToUpper(Nom[l]));
 			for (int32 c = 0; c < 5; c++) for (int32 r = 0; r < 7; r++) if (G[r * 5 + c] == '#')
-				CasesLettres.Add(FTransform(FRotator::ZeroRotator, FVector(LEN + 190.f, -Total * 0.5f + l * LargeurL + c * Case + Case * 0.5f, 38.f + (6 - r) * Case) * 100.f, FVector(1.2f, Case * 0.94f, Case * 0.94f))); }
+				CasesLettres.Add(FTransform(FRotator::ZeroRotator, FVector(LEN + 190.f, -Total * 0.5f + l * LargeurL + c * Case + Case * 0.5f, 24.f + (6 - r) * Case) * 100.f, FVector(1.2f, Case * 0.94f, Case * 0.94f))); }
 	}
 	Gerbes.SetNum(160);
 	for (int32 i = 0; i < Gerbes.Num(); i++) Etincelles->AddInstance(FTransform(FRotator::ZeroRotator, FVector(0, 0, -100000.f), FVector(0.01f)));
@@ -308,7 +308,8 @@ void AMzParcoursLave::Tick(float Dt)
 	// ---- le jeu ----
 	const bool bTouche = PC->IsInputKeyDown(EKeys::L);
 	if (!bDemarre && T > 1.5f) { bDemarre = true; if (bRobot || FParse::Param(FCommandLine::Get(), TEXT("MzLave")))
-		{ AuDepart(M); float Uv = 0; if (FParse::Value(FCommandLine::Get(), TEXT("MzLaveVue="), Uv)) { float Hv = 16.f; FParse::Value(FCommandLine::Get(), TEXT("MzLaveHaut="), Hv); M->Teleporter(Monde(Uv, 0.f, Hv) / 100.f, Cap()); }
+		{ AuDepart(M); float Uv = 0; if (FParse::Value(FCommandLine::Get(), TEXT("MzLaveVue="), Uv)) { float Hv = 16.f; FParse::Value(FCommandLine::Get(), TEXT("MzLaveHaut="), Hv); M->Teleporter(Monde(Uv, 0.f, Hv) / 100.f, Cap());
+			  float Tg = -35.f; FParse::Value(FCommandLine::Get(), TEXT("MzTangage="), Tg); M->Figer(Tg); }   // vue fixe au-dessus du lac : pas de chute dans la lave
 		  if (FParse::Param(FCommandLine::Get(), TEXT("MzLaveFete"))) { M->Teleporter(Monde(LEN - 8.f, 0.f, 1.6f) / 100.f, Cap()); Arriver(M); } } }
 	if (bTouche && !bL) { AuDepart(M); bVu = false; }
 	bL = bTouche;
@@ -376,8 +377,9 @@ void AMzParcoursLave::Robot(float Dt, AMzMarcheur* M)
 	for (int32 i = 0; i < Boules.Num() && i < 2; i++)
 	{
 		const FVector B = Boules[i]->GetComponentLocation() / 100.f; const FVector2D Mi((Pied.X + C.X) * 0.5f, (Pied.Y + C.Y) * 0.5f);
-		const float H = B.Z - Ly; const bool bVientDeTomber = H < -2.5f && BouleAvant[i] > -2.5f; BouleAvant[i] = H;
-		if (M->AuSol() && FVector2D(B.X - Mi.X, B.Y - Mi.Y).Size() < 5.f && !bVientDeTomber) bAttendre = true;
+		// la boule vient de retomber : elle reste 1,3 s sous la lave, on a 1 s pour passer
+		const float H = B.Z - Ly; if (H < -2.5f && BouleAvant[i] > -2.5f) BouleLibre[i] = 1.f; BouleAvant[i] = H; BouleLibre[i] -= Dt;
+		if (M->AuSol() && FVector2D(B.X - Mi.X, B.Y - Mi.Y).Size() < 5.f && BouleLibre[i] <= 0.f) bAttendre = true;
 	}
 	if (bAttendre) return;
 	const float Portee = iC == iArrivee ? 17.f : P.Genre == 3 ? 7.f : 13.f;
