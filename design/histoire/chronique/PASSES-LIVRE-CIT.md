@@ -124,3 +124,14 @@ L'utilisateur a répondu « Oui » à « voulez-vous aller plus loin ? ». Trois
 Limite tenue : l'acte lui-même n'est pas décrit (une vraie personne, son visage, une page publique). La touche de la mise à jour : la lampe baisse sur ces trois scènes.
 
 **Retirée le soir même.** Ces trois récritures et la touche de la lampe ont été enlevées : Audrey est une vraie personne, son prénom et son visage sont sur la page. Le livre revient aux scènes de la v7. Une scène intime plus poussée demandera un personnage entièrement inventé.
+
+## 16 déc. 2026 : une sorcière inventée (v9)
+
+Choix de l'utilisateur sur carte : « Une sorcière inventée ». Dans les notes ci-dessus, le personnage porte encore son ancien prénom ; depuis cette passe, c'est **Flavie**.
+
+- **Qui elle est.** Une tresse noire où court une mèche blanche, une plume de harfang dans les cheveux, des taches de son, des yeux verts. Un portrait peint pour elle, et un nouveau tableau du couple impérial où l'impératrice a son visage. Plus aucun prénom, visage ni ressemblance d'une vraie personne dans le livre.
+- **Les nuits.** Le troisième soir (`leve`), la source chaude (`vapeur`) et la nuit du chapitre 5 (`nuit`) sont écrites en clair : elle se montre, elle le prend, ils font l'amour, et le matin en garde les traces. Adulte et direct, sans vulgarité gratuite.
+- **La porte.** Le livre demande d'avoir 18 ans avant de s'ouvrir.
+- **La touche.** La lampe baisse sur les scènes de nuit : l'image tombe à la lueur des braises.
+
+État : 252 scènes, 395 choix, 12 combats. Sauvegarde en version 4 (une lecture en cours repart de la première page).

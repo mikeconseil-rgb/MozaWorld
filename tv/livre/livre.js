@@ -19,12 +19,12 @@ const page=$('#page'),jauge=$('#jauge');
 let st=null;   // {ch, sc (scène), niv, f (marques), etat:'scene'|'finch'|'fin'|'mort'}
 let son=lire('lutrin-son')!=='0',ecran='garde';
 
-function charger(){try{const s=JSON.parse(lire(CLE)||'null');if(s&&s.v===3&&typeof s.ch==='number'&&L.chapitres[s.ch]&&L.chapitres[s.ch].scenes[s.sc]&&(!L.feuille||s.f.end))return s}catch(e){}return null}
+function charger(){try{const s=JSON.parse(lire(CLE)||'null');if(s&&s.v===4&&typeof s.ch==='number'&&L.chapitres[s.ch]&&L.chapitres[s.ch].scenes[s.sc]&&(!L.feuille||s.f.end))return s}catch(e){}return null}
 function sauver(){ecrire(CLE,JSON.stringify(st))}
 function neuf(){const f=JSON.parse(JSON.stringify(L.depart||{}));
   /* 14 déc. (v4, « style la série Sorcellerie ») : la feuille d'aventure se tire aux dés, comme dans les vieux livres-jeux */
   if(L.feuille){f.hab=de()+6;f.end=f.endMax=de()+de()+12;f.cha=f.chaMax=de()+6;f.sac=Object.assign({},L.feuille.sac||{})}
-  return{v:3,ch:0,sc:L.chapitres[0].debut,niv:0,f,etat:'scene'}}
+  return{v:4,ch:0,sc:L.chapitres[0].debut,niv:0,f,etat:'scene'}}
 const de=()=>1+Math.floor(Math.random()*6);
 const NOMS={hab:'Habileté',end:'Endurance',cha:'Chance'};
 /* la feuille d'aventure, en une ligne sous le titre de chaque page */
@@ -70,7 +70,7 @@ const choixDe=S=>(S.choix||[]).map((c,k)=>({c,k})).filter(o=>!o.c.si||o.c.si(st)
 
 /* ---------- les pages ---------- */
 function montrer(html,img,legende){
-  page.classList.remove('tourne','sombre');void page.offsetWidth;page.classList.add('tourne');
+  page.classList.remove('tourne','sombre','lampe');void page.offsetWidth;page.classList.add('tourne');
   page.innerHTML=(img?`<figure class="image"><img src="${img}" alt="">${legende?`<figcaption>${legende}</figcaption>`:''}</figure>`:'')+`<div class="texte">${html}</div>`;
   page.scrollTop=0;bruit('page');ambiance();
   const b=page.querySelectorAll('button');b.forEach(x=>x.addEventListener('click',()=>audio()));
@@ -79,6 +79,14 @@ function montrer(html,img,legende){
 function garde(){
   const s=charger(),encours=s&&s.etat!=='fin'&&s.etat!=='mort';
   dessinerJauge(s&&encours?s.niv:NIV0);
+  /* v9 (16 déc. 2026) : un livre pour adultes demande d'abord l'âge du lecteur. Que l'Omnimessie garde la porte. */
+  if(L.adulte&&lire('livre-18')!=='1'){
+    ecran='garde';montrer(`<div class="portrait-heros" aria-hidden="true"></div><h1>${L.titre}<small>${L.sousTitre}</small></h1><p class="genre">Un livre dont vous êtes le héros</p>
+      <p class="majeur">Réservé aux adultes. Ce livre contient des scènes de sexe entre adultes, des morts et un monde dur.</p>
+      <div class="choix"><button class="b principal" data-a="majeur"><span class="tch">A</span>J'ai 18 ans ou plus</button>
+      <button class="b discret" data-a="fermer"><span class="tch">B</span>Retour au lutrin</button></div>`,L.couverture);
+    page.querySelector('[data-a="majeur"]').onclick=()=>{ecrire('livre-18','1');garde()};
+    page.querySelector('[data-a="fermer"]').onclick=fermer;return}
   ecran='garde';montrer(`<div class="portrait-heros" aria-hidden="true"></div><h1>${L.titre}<small>${L.sousTitre}</small></h1><p class="genre">Un livre dont vous êtes le héros</p>${paras(L.garde)}
     ${!encours&&NIV0?`<p class="note">Au début du livre, la Citadelle repart de 0 (elle est à ${NIV0>0?'+':'−'}${Math.abs(NIV0)}).</p>`:''}
     <div class="choix">${encours?`<button class="b principal" data-a="reprendre"><span class="tch">A</span>Reprendre : ${nomCh(Math.min(L.chapitres.length-1,s.ch+(s.etat==='finch'?1:0)))}</button>`:''}
@@ -150,6 +158,7 @@ function scene(neuve){ecran='scene';
   const lab=c=>c.t+(c.cout?` <small>(−${c.cout} Endurance)</small>`:'')+(c.test?` <small>(testez votre ${NOMS[c.test]})</small>`:'');
   montrer(`${tete}${paras(S.texte)}
     <div class="choix">${O.map((o,n)=>`<button class="b choix-b" data-k="${o.k}"><span class="n">${n+1}</span><span>${lab(o.c)}</span></button>`).join('')}${soins()}</div>`,img,leg);
+  if(S.lampe)page.classList.add('lampe'); /* v9 : la lampe baisse sur les scènes de nuit */
   page.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>choisir(+b.dataset.k));
   page.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>utiliser(b.dataset.o))}
 
