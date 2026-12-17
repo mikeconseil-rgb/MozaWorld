@@ -314,7 +314,18 @@ void AMzZone::Reconstruire(bool bPremier)
 			const FColor& a = C[A][p]; const FColor& b = C[B][p];
 			R += w * FMath::Lerp<float>(a.R, b.R, K); G += w * FMath::Lerp<float>(a.G, b.G, K); Bl += w * FMath::Lerp<float>(a.B, b.B, K);
 		}
-		if (Cr > 0.f) { const float f = 1.f - 0.82f * FMath::Clamp(Cr / 1.2f, 0.f, 1.f); R *= f; G *= f; Bl *= f; }   // sol noirci au fond du cratere
+		if (Cr > 0.f) { const float f = 1.f - 0.82f * FMath::Clamp(Cr / 1.2f, 0.f, 1.f); R *= f; G *= f; Bl *= f; }
+		if (Crateres.Num() && !Anneau[s])
+		{	// anneau brule autour du bourrelet, strie de trainees rayonnantes
+			float Br = 0.f;
+			for (const FVector4& Q : Crateres)
+			{
+				const float dx = PosXY[s].X - float(Q.X), dy = PosXY[s].Y - float(Q.Y), d = FMath::Sqrt(dx * dx + dy * dy) / float(Q.Z);
+				if (d > 1.3f && d < 2.6f) { const float Raie = FMath::Pow(FMath::Abs(FMath::Sin(FMath::Atan2(dy, dx) * 5.5f + float(Q.X))), 4.f); Br = FMath::Max(Br, (1.f - FMath::Abs(d - 1.95f) / 0.65f) * (0.45f + 0.55f * Raie)); }
+			}
+			if (Br > 0.f) { const float f = 1.f - 0.7f * FMath::Clamp(Br, 0.f, 1.f); R *= f; G *= f; Bl *= f; }
+		}
+		if (Cr < 0.f) { const float f = 1.f + 0.45f * FMath::Clamp(-Cr / 0.8f, 0.f, 1.f); R = FMath::Min(R * f, 255.f); G = FMath::Min(G * f, 255.f); Bl = FMath::Min(Bl * f, 255.f); }   // terre fraiche rejetee, plus claire   // sol noirci au fond du cratere
 		Col[s] = FColor(uint8(R), uint8(G), uint8(Bl), AlphaNiveau);
 		UV[s] = FVector2D(PosXY[s].X / 4.f, PosXY[s].Y / 4.f);
 	}
@@ -400,7 +411,7 @@ float AMzZone::CreuxLaser(float X, float Z) const
 	{
 		const float dx = float(Cr.X) - X, dz = float(Cr.Y) - Z, r = float(Cr.Z), d2 = dx * dx + dz * dz;
 		if (d2 < r * r) { const float k = 1.f - d2 / (r * r); S += float(Cr.W) * k * k; }
-		else if (d2 < r * r * 1.96f) { const float e = (FMath::Sqrt(d2) - r) / (0.4f * r); S -= float(Cr.W) * 0.2f * FMath::Sin(PI * e); }   // bourrelet de terre rejetee autour
+		else if (d2 < r * r * 2.25f) { const float e = (FMath::Sqrt(d2) - r) / (0.5f * r); S -= float(Cr.W) * 0.34f * FMath::Sin(PI * e); }   // bourrelet de terre rejetee autour
 	}
 	return FMath::Clamp(S, -1.5f, 6.f);
 }

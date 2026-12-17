@@ -216,7 +216,7 @@ void AMzParcoursLave::Construire(AMzZone* Zo)
 			for (int32 c = 0; c < 5; c++) for (int32 r = 0; r < 7; r++) if (G[r * 5 + c] == '#')
 				CasesLettres.Add(FTransform(FRotator::ZeroRotator, FVector(LEN + 190.f, -Total * 0.5f + l * LargeurL + c * Case + Case * 0.5f, 24.f + (6 - r) * Case) * 100.f, FVector(1.2f, Case * 0.94f, Case * 0.94f))); }
 	}
-	Gerbes.SetNum(360);
+	Gerbes.SetNum(640);
 	for (int32 i = 0; i < Gerbes.Num(); i++) Etincelles->AddInstance(FTransform(FRotator::ZeroRotator, FVector(0, 0, -100000.f), FVector(0.01f)));
 
 	ConstruireDecor();
@@ -264,12 +264,18 @@ void AMzParcoursLave::Fete(float Dt, AMzMarcheur* M)
 	ProchaineGerbe -= Dt;
 	if (F < 30.f && ProchaineGerbe <= 0.f)
 	{
-		ProchaineGerbe = 0.35f + FMath::FRand() * 0.4f;
+		const bool bBouquet = F > 25.f;   // bouquet final : les gerbes s'enchainent, plus hautes et plus larges
+		ProchaineGerbe = bBouquet ? 0.09f + FMath::FRand() * 0.08f : 0.35f + FMath::FRand() * 0.4f;
 		static const FLinearColor Palette[] = { FLinearColor(1.f, 0.75f, 0.25f), FLinearColor(1.f, 0.15f, 0.05f), FLinearColor(1.f, 0.2f, 0.7f), FLinearColor(0.2f, 0.7f, 1.f), FLinearColor(0.35f, 1.f, 0.3f), FLinearColor(1.f, 1.f, 0.9f), FLinearColor(0.7f, 0.3f, 1.f) };
 		const FVector C(LEN + 120.f + FMath::FRand() * 50.f, (FMath::FRand() - 0.5f) * 220.f, 25.f + FMath::FRand() * 70.f);
 		const FLinearColor Co = Palette[FMath::RandRange(0, 6)];
-		Gerbe(C, 60, Co, 10.f + FMath::FRand() * 8.f, 3.f, 2.0f);
+		Gerbe(C + FVector(0, 0, bBouquet ? 20.f : 0.f), bBouquet ? 44 : 60, Co, (bBouquet ? 14.f : 10.f) + FMath::FRand() * 8.f, 3.f, 2.0f);
 		if (Eclair) { Eclair->SetRelativeLocation(FVector(C.X, -C.Y, C.Z) * 100.f); Eclair->SetLightColor(Co); EclairE = 1.f; }
+	}
+	if (LettresPosees == CasesLettres.Num() && CasesLettres.Num() && FMath::FRand() < Dt * 6.f)
+	{	// une fois le nom ecrit, des paillettes d'or scintillent sur les lettres
+		const FVector L = CasesLettres[FMath::RandRange(0, CasesLettres.Num() - 1)].GetLocation() / 100.f;
+		Gerbe(FVector(L.X, -L.Y, L.Z), 4, FLinearColor(1.f, 0.82f, 0.4f), 2.f, 0.5f, 1.2f);
 	}
 	if (F > 38.f) { TempsFete = 0; Lettres->ClearInstances(); LettresPosees = 0; Chutes = 0; }
 }

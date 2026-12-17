@@ -22,7 +22,7 @@ public:
 	/** Cree le parcours dans la zone RES345 du mode de jeu (rien si la zone manque). */
 	static AMzParcoursLave* Installer(AMzModeDeJeu* Mode);
 private:
-	struct FPlat { UStaticMeshComponent* C = nullptr; USceneComponent* Habit = nullptr; float U = 0, V = 0, Top = 0, Haut = 1, Rayon = 2; int32 Genre = 0; float Phase = 0, E = 0; };
+	struct FPlat { UStaticMeshComponent* C = nullptr; USceneComponent* Habit = nullptr; float U = 0, V = 0, Top = 0, Haut = 1, Rayon = 2; int32 Genre = 0; float Phase = 0, E = 0, Choc = 0; };
 	// Genre : 0 fixe, 1 dalle qui glisse, 2 pierre qui s'enfonce, 3 pierre de la ronde
 	void Construire(AMzZone* Zo);
 	FPlat& Pave(float U, float V, float DemiU, float DemiV, float Top, float Bas, const FLinearColor& Co, float Emissif = 0.f, bool bCollision = true);
@@ -69,6 +69,9 @@ private:
 	UPROPERTY() class UMaterialInterface* MatEtincelle = nullptr;
 	UPROPERTY() class UMaterialInterface* MatBasalte = nullptr;
 	UPROPERTY() TArray<class UMaterialInstanceDynamic*> Roches;
+	UPROPERTY() class UMaterialInterface* HabitDessus = nullptr;   // dessus des orgues (plus clair : on voit ou se poser)
+	UPROPERTY() class UMaterialInterface* HabitFente = nullptr;    // lave qui rougeoie dans les joints des orgues
+	UPrimitiveComponent* DernierSol = nullptr;
 	UPROPERTY() TArray<class UPointLightComponent*> LumLave;
 	UPROPERTY() TArray<class UPointLightComponent*> LumBoules;
 	UPROPERTY() TArray<class UPointLightComponent*> LumFeux;

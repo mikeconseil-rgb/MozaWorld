@@ -47,6 +47,14 @@ private:
 	void MajLaser(float Dt);
 	UPROPERTY() class USceneComponent* BassinA = nullptr;            // le corps d'Arnaud, a cote de celui du heros (un seul visible)
 	UPROPERTY() TArray<class USceneComponent*> MembresA;             // jambe G, jambe D, bras G, bras D (le fusil est au bras droit)
+	UPROPERTY() TArray<class USceneComponent*> Plis;                 // genou G, genou D, coude G, coude D du heros
+	UPROPERTY() TArray<class USceneComponent*> PlisA;                // idem pour Arnaud
+	UPROPERTY() class UStaticMeshComponent* LaserCoeur = nullptr;    // coeur blanc du rayon, dans le halo colore
+	UPROPERTY() class UStaticMeshComponent* LaserFlash = nullptr;    // eclair a la bouche du fusil
+	UPROPERTY() class UPointLightComponent* LaserLigne = nullptr;    // lumiere du rayon sur le sol
+	UPROPERTY() TArray<class UStaticMeshComponent*> Fentes;          // fissures rougeoyantes autour du cratere
+	UPROPERTY() class UMaterialInstanceDynamic* FenteMat = nullptr;
+	float Secousse = 0, FenteT = 99;
 	UPROPERTY() class UStaticMeshComponent* LaserRayon = nullptr;
 	UPROPERTY() class UStaticMeshComponent* LaserBoule = nullptr;
 	UPROPERTY() TArray<class UStaticMeshComponent*> LaserEclats;

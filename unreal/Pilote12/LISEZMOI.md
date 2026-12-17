@@ -167,6 +167,67 @@ Demandes : « Sinon sur les deux versions. Merci d'ajouter ce personnage Arnaud 
 - Captures : `captures/arnaud/` (face, trois quarts, dos, changement de héros, tir, cratère).
 - Reste faible : les membres restent des tubes (silhouette de jouet en bois) ; vu de loin, le tir reste petit à l'écran ; le bourrelet du cratère se voit peu en plein jour.
 
+### Passe « 200 % » : héros, laser, cratère, plateformes (17 déc.)
+
+Demande : « Améliore tout à 200 % », puis « Et ses plateformes aussi ». Unreal seulement ; tracé, tailles utiles et collisions inchangés.
+
+- **Les deux héros** (`MzMarcheur.cpp`) :
+  - bras et jambes en deux segments effilés, articulés aux genoux et aux coudes (`Plis`, `PlisA`) ;
+  - hanches et épaules rondes, poitrine modelée, mains avec pouce ;
+  - bottes à semelle pour le héros, gros souliers à bout rond, semelle blanche et lacets pour Arnaud.
+- **Animation** :
+  - à la marche et à la course, la jambe qui revient plie le genou et les coudes plient ;
+  - en l'air, les jambes se replient à la montée et se tendent pour la réception ;
+  - saut de joie à l'arrivée, bras tendus ;
+  - pose de visée : le fusil est tenu à deux mains, la main gauche sous le canon.
+- **Fusil d'Arnaud** : plus gros et plus coloré (aileron rose, viseur jaune).
+- **Laser** :
+  - rayon épais : halo bleu et cœur blanc ;
+  - éclair à la bouche du fusil ;
+  - lumière qui éclaire le sol le long du tir ;
+  - boule de feu et lueur plus fortes ;
+  - colonne de fumée de 22 bouffées qui reste 6 s ;
+  - léger tremblement de caméra.
+- **Cratère** :
+  - bourrelet plus haut et plus clair ;
+  - anneau brûlé strié de traînées autour ;
+  - dix fissures rayonnantes qui rougeoient puis s'éteignent en 9 s ;
+  - braises au fond (déjà là).
+- **Plateformes** (`MzParcoursLaveDecor.cpp`) :
+  - flancs en basalte noir ;
+  - dessus plus clair et plus chaud, pour voir où se poser ;
+  - joints plus larges où rougeoie une nappe de lave cachée sous les colonnes ;
+  - colonnes du bord à sommet cassé en biais ;
+  - les pierres qui s'enfoncent et celles de la ronde tanguent à peine (seulement l'habit : la collision reste plate) ;
+  - à l'atterrissage, la plateforme s'enfonce un peu et lâche une gerbe de braises.
+- **Lave** :
+  - moins de petites plaques, donc moins de fissures vues de haut ;
+  - fumée plus dense, avec 96 bouffées ;
+  - lumières du lac adoucies.
+- **Fête** :
+  - bouquet final de 25 à 30 s (gerbes toutes les 0,1 s, plus hautes) ;
+  - paillettes d'or sur les lettres ARNAUD une fois écrites ;
+  - 640 étincelles possibles.
+- **Essai** `-MzBascule` : il change de héros en le mêlant à V (vue) et F (vol). Un seul corps reste visible. `ChoisirHeros` cache aussi tout de suite l'autre corps.
+- **Contrôles du 17 déc.** :
+  - compilation réussie ;
+  - robot `REUSSI` (53,6 s, 0 chute) ;
+  - en 1920x1080 : 55,0 images/s au départ (pire image 21 ms), 61,4 au tourbillon, 57,7 en tirant au laser ;
+  - Saint-David et Givrecloche identiques aux références (écart moyen 1,2 sur 255).
+- **Trois tours de critique** :
+  1. Critique de cinéma : la nappe des joints débordait en disque orange et le rayon était trop fin et blanc. La nappe est réduite et cachée, le rayon élargi avec un halo bleu saturé.
+  2. Directeur artistique : les fissures du cratère étaient invisibles (matière de flamme trop faible sur un objet plat). Elles passent en matière émissive opaque, plus larges, posées sur l'anneau brûlé et inclinées comme le sol.
+  3. Joueur qui découvre : les fissures s'éteignaient dès le tir suivant. Elles ont maintenant leur propre minuterie et rougeoient 9 s ; la nappe est réduite encore pour ne plus déborder.
+- **Captures** :
+  - `captures/arnaud/` : face, trois-quarts, héros, bascule, visée, tir, cratère ;
+  - `captures/lave/` ;
+  - planches avant/après (avant = commit 22d10e7), en 1920 px, préfixées `200-`, dans `captures/lave/planches/` (dont `200-plateformes-gros-plan.jpg`) et `captures/arnaud/planches/`.
+- **Reste faible** :
+  - les héros restent faits de formes simples (boules étirées) ; pas de vrai maillage sculpté ni de squelette ;
+  - pas de brume de chaleur qui déforme l'image ;
+  - pendant la fête, le héros reste doré à cause de la lumière des lettres ;
+  - de loin, le rayon reste mince.
+
 ### Passe graphique du parcours de lave (17 déc.)
 
 Demande : « améliore les graphique du parcours au max ». Même tracé, mêmes collisions.

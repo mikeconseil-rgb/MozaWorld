@@ -68,6 +68,7 @@ void AMzMarcheur::ConstruireCorps()
 	// le Bassin est a 95 cm des pieds ; formes arrondies (spheres et cylindres), devant = +X
 	Piece(Bassin, Boule, FVector(0, 0, 4), FVector(28, 36, 26), Cuir);                // bassin
 	Piece(Bassin, Boule, FVector(0, 0, 30), FVector(28, 36, 50), Rouge);              // ventre
+	Piece(Bassin, Boule, FVector(4, 0, 40), FVector(26, 40, 26), Rouge);              // poitrine modelee
 	Piece(Bassin, Boule, FVector(0, 0, 45), FVector(28, 46, 26), Rouge);              // epaules
 	Piece(Bassin, Cyl, FVector(0, 0, 9), FVector(31, 38, 7), Or, 0.3f);               // ceinture
 	Piece(Bassin, Boule, FVector(15, 0, 9), FVector(5, 8, 8), Or, 0.3f);              // boucle
@@ -81,16 +82,24 @@ void AMzMarcheur::ConstruireCorps()
 	for (int32 c = -1; c <= 1; c += 2)
 	{
 		USceneComponent* J = Pivot(Bassin, FVector(0, c * 10.f, 0)); Membres.Add(J);
-		Piece(J, Cyl, FVector(0, 0, -24), FVector(15, 15, 44), Brun); Piece(J, Boule, FVector(0, 0, -47), FVector(14, 14, 14), Brun);
-		Piece(J, Cyl, FVector(0, 0, -68), FVector(13, 13, 40), Brun); Piece(J, Boule, FVector(5, 0, -89), FVector(27, 15, 13), Cuir, 0.4f);
+		Piece(J, Boule, FVector(0, 0, -2), FVector(19, 19, 19), Brun);                              // hanche arrondie
+		Piece(J, Boule, FVector(0, 0, -23), FVector(18, 18, 50), Brun);                             // cuisse effilee
+		USceneComponent* K = Pivot(J, FVector(0, 0, -47)); Plis.Add(K);                             // genou
+		Piece(K, Boule, FVector(0, 0, 0), FVector(14, 14, 14), Brun);
+		Piece(K, Boule, FVector(0, 0, -19), FVector(15, 15, 42), Brun);                             // mollet
+		Piece(K, Cyl, FVector(0, 0, -30), FVector(16, 16, 12), Cuir, 0.4f);                         // tige de botte
+		Piece(K, Boule, FVector(5, 0, -42), FVector(29, 16, 14), Cuir, 0.4f);                       // botte
+		Piece(K, Cube, FVector(5, 0, -47.5f), FVector(28, 14, 3), FLinearColor(0.05f, 0.03f, 0.02f), 0.7f);   // semelle
 	}
 	for (int32 c = -1; c <= 1; c += 2)
 	{
 		USceneComponent* B = Pivot(Bassin, FVector(0, c * 26.f, 48)); Membres.Add(B);
-		Piece(B, Boule, FVector(0, 0, 0), FVector(15, 15, 15), Rouge); Piece(B, Cyl, FVector(0, 0, -15), FVector(11, 11, 28), Rouge);
-		Piece(B, Boule, FVector(0, 0, -30), FVector(10.5f, 10.5f, 10.5f), RougeF); Piece(B, Cyl, FVector(0, 0, -43), FVector(9.5f, 9.5f, 26), Peau);
-		Piece(B, Cyl, FVector(0, 0, -39), FVector(11.5f, 11.5f, 6), Or, 0.3f);      // brassard
-		Piece(B, Boule, FVector(0, 0, -58), FVector(11, 10, 12), Peau);
+		Piece(B, Boule, FVector(0, 0, 0), FVector(17, 17, 17), Rouge); Piece(B, Boule, FVector(0, 0, -15), FVector(13, 13, 32), Rouge);   // epaule ronde, bras effile
+		USceneComponent* E = Pivot(B, FVector(0, 0, -30)); Plis.Add(E);                             // coude
+		Piece(E, Boule, FVector(0, 0, 0), FVector(10.5f, 10.5f, 10.5f), RougeF); Piece(E, Boule, FVector(0, 0, -13), FVector(11, 11, 28), Peau);
+		Piece(E, Cyl, FVector(0, 0, -11), FVector(12, 12, 7), Or, 0.3f);      // brassard
+		Piece(E, Boule, FVector(0, 0, -29), FVector(12, 10, 13), Peau);                              // main
+		Piece(E, Boule, FVector(4, -c * 4.5f, -25), FVector(5, 5, 8), Peau);                         // pouce
 	}
 	// echarpe : trois pans en chaine qui flottent derriere
 	{
@@ -176,24 +185,34 @@ void AMzMarcheur::ConstruireArnaud()
 	for (int32 c = -1; c <= 1; c += 2)
 	{	// jambes : pantalon noir, souliers sombres a semelle blanche
 		USceneComponent* J = Pivot(B0, FVector(0, c * 10.f, 0)); MembresA.Add(J);
-		Piece(J, Cyl, FVector(0, 0, -24), FVector(20, 20, 44), Noir); Piece(J, Sph, FVector(0, 0, -47), FVector(19, 19, 18), Noir);
-		Piece(J, Cyl, FVector(0, 0, -68), FVector(18, 18, 40), Noir); Piece(J, Sph, FVector(5, 0, -88), FVector(30, 18, 13), Soulier, 0.4f);
-		Piece(J, Cube, FVector(5, 0, -93.5f), FVector(30, 17, 3), Blanc, 0.5f);
+		Piece(J, Sph, FVector(0, 0, -2), FVector(23, 23, 22), Noir);                              // hanche
+		Piece(J, Sph, FVector(0, 0, -23), FVector(21, 21, 52), Noir);                             // cuisse
+		USceneComponent* K = Pivot(J, FVector(0, 0, -47)); PlisA.Add(K);                          // genou
+		Piece(K, Sph, FVector(0, 0, 0), FVector(19, 19, 18), Noir);
+		Piece(K, Sph, FVector(0, 0, -20), FVector(19, 19, 46), Noir);                             // mollet
+		Piece(K, Sph, FVector(6, 0, -41), FVector(33, 20, 15), Soulier, 0.4f);                     // gros soulier
+		Piece(K, Sph, FVector(15, 0, -42), FVector(12, 17, 10), Soulier, 0.35f);                   // bout rond
+		Piece(K, Cube, FVector(6, 0, -47.f), FVector(33, 19, 3.5f), Blanc, 0.5f);                  // semelle blanche
+		Piece(K, Cube, FVector(9, 0, -36.5f), FVector(9, 12, 1.2f), Blanc, 0.5f);                 // lacets
 	}
 	for (int32 c = -1; c <= 1; c += 2)
 	{	// bras : manches longues
 		USceneComponent* B = Pivot(B0, FVector(0, c * 25.f, 48)); MembresA.Add(B);
-		Piece(B, Sph, FVector(0, 0, 0), FVector(16, 16, 16), Gris); Piece(B, Cyl, FVector(0, 0, -15), FVector(13, 13, 28), Gris);
-		Piece(B, Sph, FVector(0, 0, -30), FVector(12.5f, 12.5f, 12.5f), Gris); Piece(B, Cyl, FVector(0, 0, -43), FVector(12, 12, 26), Gris);
-		Piece(B, Sph, FVector(0, 0, -58), FVector(11, 10, 12), Peau);
+		Piece(B, Sph, FVector(0, 0, 0), FVector(18, 18, 18), Gris); Piece(B, Sph, FVector(0, 0, -15), FVector(15, 15, 34), Gris);
+		USceneComponent* E = Pivot(B, FVector(0, 0, -30)); PlisA.Add(E);                          // coude
+		Piece(E, Sph, FVector(0, 0, 0), FVector(12.5f, 12.5f, 12.5f), Gris); Piece(E, Sph, FVector(0, 0, -13), FVector(14, 14, 32), Gris); Piece(E, Cyl, FVector(0, 0, -23), FVector(14.5f, 14.5f, 3), GrisC);   // poignet de la manche
+		Piece(E, Sph, FVector(0, 0, -29), FVector(14, 11, 15), Peau);                              // main
+		Piece(E, Sph, FVector(4, -c * 5.f, -25), FVector(6, 6, 9), Peau);                          // pouce
 		if (c > 0)
-		{	// le fusil laser, dans le prolongement de l'avant-bras droit (la droite est +Y)
-			Piece(B, Cube, FVector(2, 0, -68), FVector(12, 9, 24), Turquoise, 0.35f);
-			Piece(B, Cube, FVector(-6, 0, -58), FVector(10, 7, 10), Orange, 0.4f);              // crosse
-			Piece(B, Cyl, FVector(2, 0, -90), FVector(7, 7, 24), Orange, 0.35f);                // canon
-			for (int32 k = 0; k < 3; k++) Piece(B, Cyl, FVector(2, 0, -83.f - k * 6.f), FVector(10, 10, 2), Jaune, 0.35f);
-			Piece(B, Sph, FVector(2, 0, -103), FVector(8, 8, 8), Cyan, 0.2f, 30.f);             // la bouche du canon luit
-			Piece(B, Sph, FVector(9, 0, -66), FVector(6, 6, 6), Cyan, 0.2f, 20.f);              // la pile
+		{	// le fusil laser de dessin anime, dans le prolongement de l'avant-bras droit (la droite est +Y)
+			Piece(E, Cube, FVector(2, 0, -38), FVector(13, 10, 26), Turquoise, 0.35f);
+			Piece(E, Cube, FVector(-6, 0, -28), FVector(11, 8, 12), Orange, 0.4f);              // crosse
+			Piece(E, Cube, FVector(-7, 0, -44), FVector(4, 4, 16), FLinearColor(0.85f, 0.1f, 0.35f), 0.4f);   // aileron rose
+			Piece(E, Cyl, FVector(10, 0, -42), FVector(5, 5, 16), Jaune, 0.3f);                 // viseur
+			Piece(E, Cyl, FVector(2, 0, -60), FVector(8, 8, 26), Orange, 0.35f);                // canon
+			for (int32 k = 0; k < 3; k++) Piece(E, Cyl, FVector(2, 0, -53.f - k * 6.f), FVector(11.5f, 11.5f, 2.2f), Jaune, 0.35f);
+			Piece(E, Sph, FVector(2, 0, -74), FVector(10, 10, 10), Cyan, 0.2f, 30.f);             // la bouche du canon luit
+			Piece(E, Sph, FVector(9.5f, 0, -36), FVector(7, 7, 7), Cyan, 0.2f, 20.f);              // la pile
 		}
 	}
 	// le rayon, la boule de l'explosion, les eclats de roche et l'eclair : crees une fois, reemployes a chaque tir
@@ -203,7 +222,16 @@ void AMzMarcheur::ConstruireArnaud()
 		C->SetUsingAbsoluteLocation(true); C->SetUsingAbsoluteRotation(true); C->SetUsingAbsoluteScale(true); C->SetCastShadow(false); C->SetVisibility(false);
 		return C;
 	};
-	LaserRayon = Effet(Cyl, FLinearColor(0.3f, 0.95f, 1.f), 60.f);
+	LaserRayon = Effet(Cyl, FLinearColor(0.02f, 0.55f, 1.f), 7.f);   // halo bleu sature
+	LaserCoeur = Effet(Cyl, FLinearColor(1.f, 1.f, 1.f), 120.f);
+	LaserFlash = Effet(Sph, FLinearColor(0.6f, 1.f, 1.f), 90.f);
+	LaserLigne = NewObject<UPointLightComponent>(this); LaserLigne->SetupAttachment(RootComponent); LaserLigne->SetMobility(EComponentMobility::Movable); LaserLigne->RegisterComponent();
+	LaserLigne->SetUsingAbsoluteLocation(true); LaserLigne->SetLightColor(FLinearColor(0.25f, 0.9f, 1.f)); LaserLigne->SetAttenuationRadius(1600.f); LaserLigne->SetSourceLength(1500.f); LaserLigne->SetCastShadows(false); LaserLigne->SetIntensity(0.f);
+	if (Base)
+	{	// fissures rayonnantes qui rougeoient autour du cratere puis refroidissent (matiere opaque emissive)
+		FenteMat = UMaterialInstanceDynamic::Create(Base, this); FenteMat->SetVectorParameterValue(TEXT("Couleur"), FLinearColor(1.f, 0.22f, 0.02f)); FenteMat->SetScalarParameterValue(TEXT("Rugosite"), 0.9f);
+		for (int32 k = 0; k < 10; k++) { UStaticMeshComponent* F = Effet(Cube, FLinearColor::Black, 0.f); F->SetMaterial(0, FenteMat); Fentes.Add(F); }
+	}
 	LaserBoule = Effet(Sph, FLinearColor(1.f, 0.55f, 0.1f), 45.f);
 	if (UMaterialInterface* Mb = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzBoule.M_MzBoule"))) LaserBoule->SetMaterial(0, Mb);   // boule de feu vivante
 	ExploOnde = Effet(Cyl, FLinearColor(1.f, 0.5f, 0.1f), 20.f);
@@ -219,8 +247,8 @@ void AMzMarcheur::ConstruireArnaud()
 	};
 	ExploEtin = Ism(Sph, TEXT("/Game/MozaPilote/M_MzEtincelle.M_MzEtincelle"), 72, 4);
 	EtP.SetNum(72); EtV.SetNum(72); EtVie.Init(0.f, 72); EtVie0.Init(1.f, 72); EtTaille.Init(0.1f, 72); EtBraise.Init(false, 72);
-	ExploFum = Ism(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane")), TEXT("/Game/MozaPilote/M_MzFumeeLave.M_MzFumeeLave"), 12, 2);
-	FuP.SetNum(12); FuT0.Init(99.f, 12); FuTaille.Init(1.f, 12);
+	ExploFum = Ism(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane")), TEXT("/Game/MozaPilote/M_MzFumeeLave.M_MzFumeeLave"), 22, 2);
+	FuP.SetNum(22); FuT0.Init(99.f, 22); FuTaille.Init(1.f, 22);
 	for (int32 k = 0; k < 12; k++) { UStaticMeshComponent* E = Effet(Cube, FLinearColor(0.03f, 0.025f, 0.02f), 0.f); E->SetCastShadow(true); LaserEclats.Add(E); EclatsV.Add(FVector::ZeroVector); }
 	LaserLueur = NewObject<UPointLightComponent>(this); LaserLueur->SetupAttachment(RootComponent); LaserLueur->SetMobility(EComponentMobility::Movable); LaserLueur->RegisterComponent();
 	LaserLueur->SetUsingAbsoluteLocation(true); LaserLueur->SetLightColor(FLinearColor(1.f, 0.6f, 0.2f)); LaserLueur->SetAttenuationRadius(4000.f); LaserLueur->SetCastShadows(false); LaserLueur->SetIntensity(0.f);
@@ -230,6 +258,7 @@ void AMzMarcheur::ChoisirHeros(bool bA)
 {
 	if (bA && !BassinA) ConstruireArnaud();
 	bArnaud = bA && BassinA != nullptr; Culbute = 0.f; Vise = 0.f;
+	if (Bassin) Bassin->SetVisibility(!bArnaud, true); if (BassinA) BassinA->SetVisibility(bArnaud, true);   // un seul corps, tout de suite
 }
 // Le tir : le rayon part devant Arnaud et descend doucement ; sur le plat il touche le sol a une vingtaine de metres. Un mur ou une pierre l'arrete avant.
 // En terrain libre il creuse un cratere (AMzZone::Creuser) ; pres d'une construction il reste l'explosion. Un jouet : il ne blesse personne.
@@ -253,12 +282,29 @@ void AMzMarcheur::Tirer()
 		if (AMzZone* Zo = Mode->ZoneEn(Fin.X / 100.f, Fin.Y / 100.f)) bTrou = Zo->Creuser(Fin.X / 100.f, Fin.Y / 100.f, LASER_RAYON, LASER_PROF);
 	// le rayon : un cylindre tendu du canon au point touche
 	const FVector Axe = Fin - Dep; const float Lg = FMath::Max(Axe.Size(), 1.f);
-	LaserRayon->SetWorldLocation((Dep + Fin) * 0.5f); LaserRayon->SetWorldRotation(FRotationMatrix::MakeFromZ(Axe / Lg).Rotator()); LaserRayon->SetWorldScale3D(FVector(0.14f, 0.14f, Lg / 100.f)); LaserRayon->SetVisibility(true); RayonT = 0.24f;
+	LaserRayon->SetWorldLocation((Dep + Fin) * 0.5f); LaserRayon->SetWorldRotation(FRotationMatrix::MakeFromZ(Axe / Lg).Rotator()); LaserRayon->SetWorldScale3D(FVector(0.75f, 0.75f, Lg / 100.f)); LaserRayon->SetVisibility(true); RayonT = 0.3f;
+	LaserCoeur->SetWorldLocation((Dep + Fin) * 0.5f); LaserCoeur->SetWorldRotation(LaserRayon->GetComponentRotation()); LaserCoeur->SetWorldScale3D(FVector(0.22f, 0.22f, Lg / 100.f)); LaserCoeur->SetVisibility(true);
+	LaserFlash->SetWorldLocation(Dep); LaserFlash->SetWorldScale3D(FVector(0.9f)); LaserFlash->SetVisibility(true);
+	LaserLigne->SetWorldLocation((Dep + Fin) * 0.5f + FVector(0, 0, 60.f)); LaserLigne->SetWorldRotation(LaserRayon->GetComponentRotation() + FRotator(90.f, 0, 0)); LaserLigne->SetSourceLength(Lg); LaserLigne->SetIntensity(60000.f);
+	Secousse = 0.35f;
 	// l'explosion
 	ExploLieu = Fin - FVector(0, 0, bTrou ? LASER_PROF * 50.f : 0.f); ExploT = 0.f;
 	LaserBoule->SetWorldLocation(ExploLieu + FVector(0, 0, 100.f)); LaserBoule->SetVisibility(true);
 	LaserLueur->SetWorldLocation(ExploLieu + FVector(0, 0, 250.f));
 	bExploTrou = bTrou;
+	if (FenteMat && bTrou)
+	{	// dans un cratere : une dizaine de fissures rayonnantes, posees sur le sol, qui rougeoient puis s'eteignent
+		for (int32 k = 0; k < Fentes.Num(); k++)
+		{
+			// du bourrelet vers l'exterieur, sur l'anneau brule ; inclinee comme le sol entre ses deux bouts
+			const float a = (k + FMath::FRand() * 0.6f) * 2.f * PI / Fentes.Num(), r0 = LASER_RAYON * 100.f * (1.25f + FMath::FRand() * 0.2f), Lf = LASER_RAYON * 100.f * (0.5f + FMath::FRand() * 0.7f);
+			const FVector D(FMath::Cos(a), FMath::Sin(a), 0.f); const FVector A0 = Fin + D * r0, A1 = Fin + D * (r0 + Lf);
+			const float Z0 = Mode->Hauteur(A0.X / 100.f, A0.Y / 100.f) * 100.f + 8.f, Z1 = Mode->Hauteur(A1.X / 100.f, A1.Y / 100.f) * 100.f + 8.f;
+			const FVector Pa(A0.X, A0.Y, Z0), Pb(A1.X, A1.Y, Z1);
+			Fentes[k]->SetWorldLocation((Pa + Pb) * 0.5f); Fentes[k]->SetWorldRotation(FRotationMatrix::MakeFromX((Pb - Pa).GetSafeNormal()).Rotator()); Fentes[k]->SetWorldScale3D(FVector((Pb - Pa).Size() / 100.f, 0.3f + FMath::FRand() * 0.25f, 0.1f)); Fentes[k]->SetVisibility(true);
+		}
+		FenteT = 0.f;
+	}
 	if (ExploEtin)
 	{	// etincelles de couleur (jouet de dessin anime) ; dans un cratere, un tiers reste au fond en braises qui s'eteignent
 		static const FLinearColor Pal[6] = { FLinearColor(0.2f, 0.9f, 1.f), FLinearColor(1.f, 0.55f, 0.08f), FLinearColor(1.f, 0.85f, 0.15f), FLinearColor(1.f, 0.2f, 0.7f), FLinearColor(0.4f, 1.f, 0.3f), FLinearColor(1.f, 0.3f, 0.05f) };
@@ -275,7 +321,7 @@ void AMzMarcheur::Tirer()
 	for (int32 k = 0; k < FuP.Num(); k++)
 	{	// bouffees de fumee qui montent et s'elargissent, un peu decalees dans le temps
 		const float a = FMath::FRand() * 2.f * PI; FuP[k] = ExploLieu + FVector(FMath::Cos(a), FMath::Sin(a), 0) * FMath::FRand() * 350.f + FVector(0, 0, 150.f);
-		FuT0[k] = 0.1f + FMath::FRand() * 0.5f; FuTaille[k] = 4.f + FMath::FRand() * 3.f;
+		FuT0[k] = 0.1f + FMath::FRand() * 1.6f; FuTaille[k] = 5.f + FMath::FRand() * 4.f;
 		if (ExploFum) ExploFum->SetCustomDataValue(k, 1, FMath::FRand());
 	}
 	for (int32 k = 0; k < LaserEclats.Num(); k++)
@@ -290,7 +336,14 @@ void AMzMarcheur::MajLaser(float Dt)
 	if (Recharge > 0.f) Recharge -= Dt;
 	if (Vise > 0.f) Vise -= Dt;
 	if (!LaserRayon) return;
-	if (RayonT > 0.f) { RayonT -= Dt; const float k = FMath::Max(RayonT / 0.24f, 0.f); FVector S = LaserRayon->GetComponentScale(); S.X = S.Y = 0.14f * k; LaserRayon->SetWorldScale3D(S); if (RayonT <= 0.f) LaserRayon->SetVisibility(false); }
+	if (RayonT > 0.f)
+	{
+		RayonT -= Dt; const float k = FMath::Max(RayonT / 0.3f, 0.f); FVector S = LaserRayon->GetComponentScale(); S.X = S.Y = 0.75f * k; LaserRayon->SetWorldScale3D(S);
+		S.X = S.Y = 0.22f * FMath::Sqrt(k); LaserCoeur->SetWorldScale3D(S); LaserLigne->SetIntensity(60000.f * k);
+		LaserFlash->SetWorldScale3D(FVector(0.4f + 1.6f * (1.f - k)) * k); LaserFlash->SetVisibility(k > 0.5f);
+		if (RayonT <= 0.f) { LaserRayon->SetVisibility(false); LaserCoeur->SetVisibility(false); LaserFlash->SetVisibility(false); LaserLigne->SetIntensity(0.f); }
+	}
+	if (FenteMat && FenteT < 50.f) { FenteT += Dt; const float f = FMath::Clamp(1.f - FenteT / 9.f, 0.f, 1.f); FenteMat->SetScalarParameterValue(TEXT("Emissif"), 60.f * f * f * (0.85f + 0.15f * FMath::Sin(FenteT * 7.f))); if (f <= 0.f) { FenteT = 99.f; for (UStaticMeshComponent* F : Fentes) F->SetVisibility(false); } }
 	if (ExploT < 10.f)
 	{
 		ExploT += Dt;
@@ -320,17 +373,17 @@ void AMzMarcheur::MajLaser(float Dt)
 			const FVector Cam = Camera->GetComponentLocation(); TArray<FTransform> Tf; Tf.Reserve(FuP.Num());
 			for (int32 k = 0; k < FuP.Num(); k++)
 			{
-				const float Age = (ExploT - FuT0[k]) / 3.5f;
+				const float Age = (ExploT - FuT0[k]) / 6.f;   // une colonne de fumee qui reste six secondes
 				if (Age < 0.f || Age >= 1.f) { Tf.Add(FTransform(FRotator::ZeroRotator, FVector(0, 0, -1e6f), FVector(0.01f))); continue; }
-				const FVector P = FuP[k] + FVector(0, 0, 260.f * Age * 3.5f);
+				const FVector P = FuP[k] * FVector(1, 1, 0) + FVector(0, 0, FuP[k].Z) + (ExploLieu - FuP[k]) * FVector(1, 1, 0) * Age * 0.6f + FVector(0, 0, 300.f * Age * 6.f);
 				ExploFum->SetCustomDataValue(k, 0, Age);
 				Tf.Add(FTransform(FRotationMatrix::MakeFromZ((Cam - P).GetSafeNormal()).ToQuat(), P, FVector(FuTaille[k] * (0.6f + Age * 1.8f))));
 			}
 			ExploFum->BatchUpdateInstancesTransforms(0, Tf, true, true, true);
 		}
 		const float a = FMath::Min(ExploT / 0.6f, 1.f);
-		LaserBoule->SetVisibility(ExploT < 0.6f); LaserBoule->SetWorldScale3D(FVector(1.f + a * 14.f) * (1.f - 0.6f * a * a));   // gonfle puis se retracte
-		LaserLueur->SetIntensity(ExploT < 0.6f ? 400000.f * (1.f - ExploT / 0.6f) : 0.f);
+		LaserBoule->SetVisibility(ExploT < 0.6f); LaserBoule->SetWorldScale3D(FVector(1.f + a * 20.f) * (1.f - 0.6f * a * a));   // gonfle puis se retracte
+		LaserLueur->SetIntensity(ExploT < 0.8f ? 600000.f * (1.f - ExploT / 0.8f) : 0.f);
 		AMzModeDeJeu* Mode = GetWorld()->GetAuthGameMode<AMzModeDeJeu>();
 		for (int32 k = 0; k < LaserEclats.Num(); k++)
 		{
@@ -363,6 +416,7 @@ void AMzMarcheur::MajVue(float Dt, float VitesseSol)
 	}
 	else Camera->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
 corps:
+	if (Secousse > 0.f) { Secousse = FMath::Max(0.f, Secousse - Dt); const float A = Secousse * Secousse * 14.f; Camera->AddRelativeRotation(FRotator(FMath::Sin(Temps * 61.f) * A, FMath::Sin(Temps * 47.f + 1.f) * A, 0)); }   // leger tremblement au tir
 	Corps->SetVisibility(bCorps && DistVue > 120.f, true);
 	if (BassinA) { const bool bVu = bCorps && DistVue > 120.f; Bassin->SetVisibility(bVu && !bArnaud, true); BassinA->SetVisibility(bVu && bArnaud, true); }   // un seul des deux heros
 	if (!bCorps) return;
@@ -400,7 +454,25 @@ corps:
 		const float Air = bAuSol ? 0.f : 1.f;
 		Me[0]->SetRelativeRotation(FRotator(S * Am + Air * 25.f, 0, 0)); Me[1]->SetRelativeRotation(FRotator(-S * Am - Air * 35.f, 0, 0));
 		Me[2]->SetRelativeRotation(FRotator(-S * Am * 0.8f, 0, Air * 140.f)); Me[3]->SetRelativeRotation(FRotator(S * Am * 0.8f, 0, Air * -140.f));   // en l'air : bras en V sur les cotes
-		if (bArnaud && Vise > 0.f) Me[3]->SetRelativeRotation(FRotator(88.f, 0, 0));   // il vise : le bras droit tendu vers l'avant, le fusil au bout
+		const TArray<USceneComponent*>& Pl = (bArnaud && BassinA) ? PlisA : Plis;
+		if (Pl.Num() == 4)
+		{	// genoux et coudes : la jambe qui revient vers l'avant plie, les coudes plient en courant ; en l'air, elan, sommet, reception
+			const float C = FMath::Cos(Foulee), Ac = Am / 38.f;
+			float G0 = Ac * (10.f + 55.f * FMath::Max(0.f, C)), G1 = Ac * (10.f + 55.f * FMath::Max(0.f, -C)), Co = 12.f + Ac * 48.f;
+			if (!bAuSol)
+			{
+				const float Mont = FMath::Clamp(VitZ / 700.f, -1.f, 1.f);   // 1 : on monte (jambes repliees), -1 : on retombe (jambes tendues pour la reception)
+				G0 = 25.f + 45.f * FMath::Max(0.f, Mont) + 8.f; G1 = 35.f + 50.f * FMath::Max(0.f, Mont); Co = 25.f;
+			}
+			Pl[0]->SetRelativeRotation(FRotator(-G0, 0, 0)); Pl[1]->SetRelativeRotation(FRotator(-G1, 0, 0));
+			Pl[2]->SetRelativeRotation(FRotator(Co, 0, 0)); Pl[3]->SetRelativeRotation(FRotator(Co, 0, 0));
+			if (Fete > 0.f && !bAuSol) { Pl[2]->SetRelativeRotation(FRotator(-10.f, 0, 0)); Pl[3]->SetRelativeRotation(FRotator(-10.f, 0, 0)); }   // saut de joie : bras tendus
+		}
+		if (bArnaud && Vise > 0.f)
+		{	// il vise : le fusil a deux mains, bras droit tendu vers l'avant, la main gauche vient soutenir le canon
+			Me[3]->SetRelativeRotation(FRotator(86.f, 0, 0)); Me[2]->SetRelativeRotation(FRotator(78.f, 34.f, 0));
+			if (Pl.Num() == 4) { Pl[3]->SetRelativeRotation(FRotator(0.f, 0, 0)); Pl[2]->SetRelativeRotation(FRotator(18.f, 0, 0)); }
+		}
 	}
 	if (Echarpe.Num() == 3)
 	{	// l'echarpe flotte vers l'arriere selon la vitesse, ondule, se souleve quand on tombe
@@ -609,7 +681,10 @@ void AMzMarcheur::Tick(float Dt)
 	{ const bool hk = T(EKeys::H) || T(EKeys::Gamepad_LeftShoulder); if (hk && !bH) ChoisirHeros(!bArnaud); bH = hk; }
 	if (T(EKeys::LeftMouseButton) || T(EKeys::E) || T(EKeys::Gamepad_FaceButton_Top)) Tirer();
 	{ static float Tourne = 0.f; static bool bT = false; if (!bT && Temps > 3.5f) { bT = true; if (FParse::Value(FCommandLine::Get(), TEXT("MzTourne="), Tourne)) Lacet += Tourne; } }   // -MzTourne=<deg> : pivoter une fois place (essais)
-	{ static const bool bBasc = FParse::Param(FCommandLine::Get(), TEXT("MzBascule")); static int32 NbB = 0; if (bBasc && NbB < 3 && Temps > 4.f + NbB) { NbB++; ChoisirHeros(!bArnaud); } }   // -MzBascule : trois changements de heros (comme H) a 5, 6, 7 s
+	{ static const bool bBasc = FParse::Param(FCommandLine::Get(), TEXT("MzBascule")); static int32 NbB = 0, Et = 0;   // -MzBascule : changements de heros (comme H) melanges a V et F
+	  if (bBasc && NbB < 3 && Temps > 4.f + NbB) { NbB++; ChoisirHeros(!bArnaud); }
+	  if (bBasc && Et == 0 && Temps > 4.5f) { Et = 1; bTroisieme = !bTroisieme; } if (bBasc && Et == 1 && Temps > 5.5f) { Et = 2; bVol = true; Altitude = 60; }
+	  if (bBasc && Et == 2 && Temps > 6.5f) { Et = 3; bVol = false; VitZ = 0; } if (bBasc && Et == 3 && Temps > 6.8f) { Et = 4; bTroisieme = !bTroisieme; } }
 	{ static const bool bEssai = FParse::Param(FCommandLine::Get(), TEXT("MzLaserEssai")); static float Prochain = 5.f; if (bEssai && bArnaud && Temps >= Prochain) { Prochain += 2.f; Recharge = 0.f; Tirer(); } }   // tirs a 5, 7, 9 s...
 	MajLaser(Dt);
 	bool bSaut = T(EKeys::SpaceBar) || T(EKeys::Gamepad_FaceButton_Bottom);

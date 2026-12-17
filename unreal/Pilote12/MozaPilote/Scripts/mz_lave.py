@@ -105,8 +105,8 @@ float2 pw = p * 0.11 + (wv - 0.5) * 2.0 + float2(-T * 0.025, 0);
 float2 v1 = z.vor(pw);                    // grandes plaques
 float2 v2 = z.vor(pw * 2.2 + 7.1);        // petites plaques
 float melange = z.fbm(p * 0.04 + 3.0);    // par endroits les plaques se brisent
-float edge = min(v1.y, lerp(1.0, v2.y * 0.55, smoothstep(0.35, 0.65, melange)));
-float wd = 0.05 + 0.12 * z.fbm(pw * 1.3 + T * 0.02);
+float edge = min(v1.y, lerp(1.0, v2.y * 0.55, smoothstep(0.5, 0.78, melange)));   // petites plaques plus rares : moins de fissures vues de haut
+float wd = 0.04 + 0.1 * z.fbm(pw * 1.3 + T * 0.02);
 float fis = 1 - smoothstep(0.0, wd, edge);
 float halo = 1 - smoothstep(0.0, wd * 1.8, edge);
 float coeur = 1 - smoothstep(0.0, wd * 0.3, edge);
@@ -252,7 +252,7 @@ m.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingM
 m.set_editor_property("used_with_instanced_static_meshes", True)
 uv = expr(m, unreal.MaterialExpressionTextureCoordinate, -1000, -200); tm = expr(m, unreal.MaterialExpressionTime, -1000, -50)
 ag = expr(m, unreal.MaterialExpressionPerInstanceCustomData, -1000, 100, data_index=0); gr = expr(m, unreal.MaterialExpressionPerInstanceCustomData, -1000, 220, data_index=1)
-de = scal(m, "Densite", 0.85, -1000, 350)
+de = scal(m, "Densite", 1.3, -1000, 350)
 o = custom(m, -500, 0, ["UV", "A", "G", "T", "Densite"], BRUIT + r"""
 float2 c = UV * 2 - 1; float d = length(c);
 float an = G * 40.0 + T * 0.15; float2 cr = float2(c.x * cos(an) - c.y * sin(an), c.x * sin(an) + c.y * cos(an));
