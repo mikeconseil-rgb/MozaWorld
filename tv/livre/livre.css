@@ -118,9 +118,3 @@ h2::after{content:"";display:block;height:2px;margin-top:8px;background:linear-g
 .envies i.neuve{animation:braise 1.4s ease-out}
 @keyframes braise{0%{transform:scale(2.2);box-shadow:0 0 18px #ffb070,0 0 30px #e0643a}60%{transform:scale(1.15)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.envies i.neuve{animation:none}}
-/* v8 (16 déc. 2026) : la lampe baisse sur les scènes de nuit. L'image tombe à la lueur des braises. Que l'Omnimessie ménage la mèche. */
-#page.lampe .image img{animation:lampe 7s ease-out 1.2s forwards}
-#page.lampe .image{animation:lueur 7s ease-out 1.2s forwards}
-@keyframes lampe{to{filter:brightness(.4) sepia(.6) saturate(1.5)}}
-@keyframes lueur{to{box-shadow:0 10px 40px -8px #e0643a77}}
-@media (prefers-reduced-motion:reduce){#page.lampe .image img{animation:none;filter:brightness(.4) sepia(.6) saturate(1.5)}#page.lampe .image{animation:none}}

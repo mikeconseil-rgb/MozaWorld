@@ -25,10 +25,7 @@
    Et je veux sentir nos envies », « Dans le texte », « Sans édulcorants ». Donc : un chapitre hors niveau entre la tente et le
    chapitre 1, « Le jeu des trois soirs » (une règle : personne ne touche personne avant le troisième soir ; chacun essaie de faire
    tricher l'autre). Le désir des deux se dit franchement dans le texte ; deux petites jauges (son envie, la vôtre) le montrent.
-   Le jeu reste public : le livre dit l'envie sans détour, et ferme la toile sur l'acte.
-   v8 (16 déc. 2026, utilisateur, « Oui » à « voulez-vous aller plus loin ? ») : la toile se ferme plus tard. Le livre ne fait plus de
-   clin d'œil pudique : il dit que la nuit a lieu, combien elle dure, et ce qu'il en reste au matin. L'acte lui-même n'est pas décrit :
-   Audrey est une vraie personne, son visage est sur une page publique. Les trois scènes de nuit baissent la lampe (lampe:true). */
+   Le jeu reste public : le livre dit l'envie sans détour, et ferme la toile sur l'acte. */
 (function(){
 const F=st=>st.f;
 const sac=(k,n)=>st=>{const S=F(st).sac||(F(st).sac={});S[k]=(S[k]||0)+(n||1)};
@@ -58,7 +55,7 @@ window.LIVRE_FALARDEAU={
     `Vous connaissez quatre sorts de trois lettres. ZAP, un éclair de désir (en combat : 4 de dégâts, pour 2 d'Endurance). FEU, une chaleur soudaine, joues rouges garanties. LUM, une lueur au bout des doigts. Et BAS, le sort de Basile, du nom du vieux mage bavard qui l'inventa : une voix qui sait tout, qui vous souffle la réponse parfaite, puis qui répète tout ce qu'elle a vu et entendu, très fort, à toute la vallée. Celui-là est interdit : Audrey vous l'a défendu le jour où tout le village a entendu ce qu'elle vous avait murmuré à l'oreille. « Plus jamais. Même si t'en as très envie. »`,
     `Votre feuille d'aventure se tire aux dés : Habileté (votre adresse et votre charme), Endurance (votre cœur et votre corps : à zéro, vous êtes mort), Chance (on la teste avec deux dés ; chaque test l'use un peu). Les sorts coûtent de l'Endurance. Ce que vous trouvez va dans votre sac.`,
     `Sept chapitres. Au bout de chacun, selon que vous avez choisi le cœur ou l'orgueil, Saint-David-de-Falardeau monte d'un cran vers la Mémoire ou descend d'un cran vers l'Oubli. On peut mourir. Alors on perd tout, et on recommence.`,
-    `18+ : ce livre est réservé aux adultes. Le désir y est dit sans détour, la nuit aussi. Le détail de l'acte reste sous la peau d'ours.`
+    `18+ : ce livre est réservé aux adultes. Le désir y est dit sans détour. Le livre ferme la toile de la tente au bon moment.`
   ],
   /* 14 déc. 2026 : introduction écrite par l'utilisateur lui-même, gardée telle quelle (orthographe et ponctuation seulement) */
   intro:{img:'img/zones/DON045.webp',auteur:'Introduction de l\'auteur',texte:[
@@ -337,17 +334,16 @@ window.LIVRE_FALARDEAU={
       {t:`« Pardon. T'avais dit. » Reprendre votre place, et souffrir.`,va:'immobile',f:plus(-1)},
       {t:`Remettre la main. Elle en a envie, elle vient de le dire.`,va:'dehors'}]},
     dehors:{mort:true,titreMort:'Elle avait dit non',texte:[`Elle n'a pas besoin d'un sort. Elle délace la toile, de haut en bas, sans un mot, et elle vous montre la nuit. Vous sortez. La côte, la tempête, le noir : elle l'avait dit, on y meurt. Ce n'est pas elle qui vous a tué. Elle garde la chienne. Au printemps, elle dit à Daria : « Il écoutait pas. »`]},
-    leve:{img:'audrey',lampe:true,texte:[
+    leve:{img:'audrey',texte:[
       st=>`${F(st).elleCraque?``:`« Je lève la règle », dit-elle. Elle n'attend pas votre réponse. `}Sa bouche trouve la vôtre dans le noir, et ce n'est pas un baiser poli : c'est trois soirs de faim. Elle vous mord la lèvre. Vos mains trouvent enfin sa nuque, et le goût que vous imaginiez, en mieux. Les lacets, les boucles, la laine : tout résiste, puis tout cède. Sa peau est brûlante sous vos paumes gelées. Elle crie, elle rit, elle dit « encore ».${F(st).morsure?` Elle vous mord là où elle l'avait dit, entre le cou et l'épaule. Assez fort pour que ça marque.`:``}`,
-      `Puis elle vous arrête, une main à plat sur votre poitrine. « Pas vite. J'ai attendu trois soirs. Je veux voir ce que j'ai attendu. » Elle remonte la mèche de la lanterne. Elle défait votre chemise elle-même, bouton par bouton, et elle regarde, sans gêne, comme on regarde ce qu'on a choisi. Puis elle passe sa laine par-dessus sa tête. Elle ne se cache pas. Elle ne pose pas non plus : elle se montre, comme on dit une chose vraie. « À ton tour. » Vous regardez. Elle prend vos mains gelées, elle les pose sur elle où elle veut, et elle frissonne des deux façons.`,
       `Elle vous renverse sur le dos, s'assoit sur vous et vous regarde d'en haut, les cheveux défaits, la peau d'ours sur les épaules comme une reine barbare. Elle sent contre elle l'effet qu'elle vous fait, et elle y appuie, exprès, les yeux mi-clos. « Trois soirs », dit-elle, essoufflée. « T'as tenu trois soirs. » Elle se penche jusqu'à votre oreille. « Astheure, tiens toute la nuit. »`,
-      `Vous ne tenez pas toute la nuit. La première fois, vous ne tenez presque rien : trois soirs de faim, ça ne sait pas attendre, ni chez elle ni chez vous, et ça finit dans un fou rire. La deuxième prend son temps. Elle dit où, elle dit comment, elle dit votre nom, et à la fin elle ne dit plus rien de clair. À la troisième, le feu est mort, la tempête aussi, et personne ne se lève pour rallumer.`],
+      `Le reste appartient à la tente, à la tempête et à vous deux. Le livre, lui, sait se tenir : il regarde le feu. Le feu en voit de belles.`],
      choix:[
       {t:`Au matin, rester. Faire le feu, le thé, et ne pas parler de redescendre.`,va:'f_jeu'},
       {t:`Au matin, lui rappeler qu'elle a triché la première. Vous avez gagné.`,va:'f_gagne',si:st=>F(st).elleCraque||F(st).point},
       {t:`Au matin, redescendre avant qu'elle se réveille, pour ne pas avoir l'air trop pris.`,va:'f_fuir'}]},
-    f_jeu:{fin:'suite',img:'audrey',f:et(plus(2),{c0:'jeu'}),texte:[`Elle se réveille dans l'odeur du thé. Vous avez ses dents marquées dans l'épaule, ses ongles dans le dos, et les jambes d'un homme qui a monté la côte trois fois dans la nuit. Elle, elle a la voix cassée et les cheveux comme un nid de corneilles. Elle vous regarde faire, un bras sous la tête, la peau d'ours à la taille, sans rien cacher. « T'es encore là. » « Oui. » « Bon. » Elle s'étire, et vous oubliez le thé. Vous ne redescendez pas ce jour-là. Ni le suivant. Le troisième jour, Daria monte elle-même voir si vous êtes mort. Elle redescend en riant toute seule.`]},
-    f_gagne:{fin:'suite',img:'audrey',f:et(plus(1),{c0:'gagne'}),texte:[`« T'as triché. J'ai gagné. » Elle ouvre un œil. Elle a la voix cassée de la nuit, et vous, ses dents marquées dans l'épaule. « Répète ça au village pis je te change en crapaud. » Elle vous tire sous la peau d'ours par le collet. « T'as gagné, c'est vrai. Viens chercher ton prix. » Vous allez le chercher. Elle paie bien. Elle paie deux fois.`]},
+    f_jeu:{fin:'suite',img:'audrey',f:et(plus(2),{c0:'jeu'}),texte:[`Elle se réveille dans l'odeur du thé. Elle vous regarde faire, un bras sous la tête, la peau d'ours à la taille, sans rien cacher. « T'es encore là. » « Oui. » « Bon. » Elle s'étire, et vous oubliez le thé. Vous ne redescendez pas ce jour-là. Ni le suivant. Le troisième jour, Daria envoie un petit gars voir si vous êtes mort.`]},
+    f_gagne:{fin:'suite',img:'audrey',f:et(plus(1),{c0:'gagne'}),texte:[`« T'as triché. J'ai gagné. » Elle ouvre un œil. « Répète ça au village pis je te change en crapaud. » Elle vous tire sous la peau d'ours par le collet. « T'as gagné, c'est vrai. Viens chercher ton prix. » Vous allez le chercher. Elle paie bien. Elle paie deux fois.`]},
     f_fuir:{fin:'suite',img:'mia',f:et(plus(-1),{c0:'fuir'}),texte:[`Vous vous rhabillez dans le noir, en retenant votre souffle. Mia vous regarde faire sans se lever : elle reste. Dehors, la neige est neuve et vos traces sont les seules. À mi-côte, vous vous retournez. Elle est debout devant la tente, la peau d'ours sur le dos, pieds nus dans la neige. Elle ne vous appelle pas. Vous avez tenu trois soirs, et vous n'avez pas tenu un matin.`]},
     f_renvoi:{fin:'suite',img:'mia',f:et(plus(-1),{c0:'triche'}),texte:[`« Rien vu. » Elle sort de l'eau sans se presser, sans se cacher, et vous n'avez plus le droit d'en profiter. « Tricher, je peux vivre avec. J'aime ça, même. Me mentir en pleine face, non. » Elle s'enroule dans sa couverture. « Descends. » Vous descendez, avec dans la tête une image que vous n'aviez pas méritée.`]},
     f_fier:{fin:'suite',img:'mia',f:et(plus(-1),{c0:'fier'}),texte:[`Elle attend encore un peu. Puis elle se retourne vers la toile. « Ah. Bon. » Vous restez les yeux ouverts jusqu'au matin, à un pied d'une femme qui avait envie de vous, avec votre fierté pour toute couverture. Elle ne tient pas chaud. Vous redescendez à l'aube sans que personne ait rien levé.`]}
@@ -666,9 +662,9 @@ window.LIVRE_FALARDEAU={
       {t:`Faire une blague, parce que vous avez le vertige.`,va:'bainblague'}]},
     bainblague:{texte:[`« J'ai peur que mes lunettes s'embuent. » Elle éclate de rire, vous les enlève elle-même et les pose sur une pierre. « Là. Tu vois plus rien. T'as plus d'excuse. » Ses mains sont chaudes de l'eau de la source. Les boutons cèdent un à un.`],
      choix:[{t:`Vous laisser faire.`,va:'vapeur'}]},
-    vapeur:{lampe:true,texte:[
+    vapeur:{texte:[
       `Vos vêtements font un tas sur la neige. L'eau chaude, la nuit froide, sa peau contre la vôtre, enfin, toute. Elle s'accroche à vous des bras et des jambes. « Un mois », dit-elle contre votre bouche. « Un mois que j'y pense toutes les nuits. Je dormais pus. » Son souffle dans votre cou, ses ongles dans votre dos, ses hanches qui vous cherchent sous l'eau et qui vous trouvent. Elle vous mord l'épaule, pas très doucement, et elle rit contre votre bouche. Plus de regrets, plus de silences, plus de sort interdit : deux adultes qui ont faim l'un de l'autre, et qui ne font plus semblant.`,
-      `Ce qui suit, la source le garde pour elle. Ça dure longtemps, ça fait du bruit, et l'eau déborde sur la neige. Quand vous refaites surface tous les deux, vous avez les doigts plissés et le souffle court, elle a rendu votre morsure au creux de son cou, et il neige dans ses cheveux mouillés sans qu'elle s'en aperçoive.`],
+      `Ce qui se passe ensuite ne regarde ni les dieux du chaos, ni le village, ni personne. Le grimoire se referme pudiquement sur la vapeur de la source.`],
      choix:[
       {t:`Plus tard, rester là, sans rien dire, à regarder les étoiles.`,va:'f_etoiles'},
       {t:`Plus tard, lui demander si c'était aussi bien qu'avant.`,va:'f_question'},
@@ -864,10 +860,9 @@ window.LIVRE_FALARDEAU={
      choix:[
       {t:`Ne pas le dire.`,va:'nuit'},
       {t:`Le dire quand même, doucement : « T'as les yeux mouillés. »`,va:'f_yeux'}]},
-    nuit:{lampe:true,texte:[
+    nuit:{texte:[
       `Elle reste. Elle souffle la lanterne. Dans le noir de la tente, il n'y a plus que les braises, sa respiration, et le froissement de la peau d'ours qu'on écarte. « Viens ici », dit-elle. Ce n'est pas une question.`,
-      `Cette fois, personne n'est pressé. Elle vous déshabille elle-même, lentement, en regardant ce qu'elle fait. Elle prend son temps, et elle vous apprend à prendre le vôtre : elle dit où, elle dit comment, elle dit « attends ». Dehors, la neige tombe sur la toile. Le vieux tableau du couple impérial, accroché au mât, regarde poliment ailleurs.`,
-      `Ça ne ressemble pas à la source. Il n'y a plus de faim ni de hâte. C'est lent, c'est grave, elle garde les yeux ouverts tout le long et elle vous demande de garder les vôtres. À la fin, elle a de nouveau les yeux mouillés, et cette fois ce n'est pas de la peine. Elle ne vous laisse pas sortir de ses bras.`],
+      `Cette fois, personne n'est pressé. Elle vous déshabille elle-même, lentement, en regardant ce qu'elle fait. Elle prend son temps, et elle vous apprend à prendre le vôtre : elle dit où, elle dit comment, elle dit « attends ». Dehors, la neige tombe sur la toile. Le vieux tableau du couple impérial, accroché au mât, regarde poliment ailleurs.`],
      choix:[
       {t:`Plus tard, lui dire merci. Juste merci.`,va:'f_reste'},
       {t:`Plus tard, vous endormir le premier, la tête sur son ventre.`,va:'f_reste',f:plus(1)}]},
