@@ -279,7 +279,7 @@ void AMzMarcheur::ConstruireArnaud()
 	BassinA->SetVisibility(false, true);
 }
 // ---- heros faits dans Blender (outils/blender, importes par Scripts/mz_heros.py) : maillage a squelette et 8 animations par heros.
-// Prototype a cote des heros en formes simples : meme physique, memes collisions, memes hauteurs de saut ; seul l'habillage change.
+// Ils remplacent les heros en formes simples (gardes en secours, touche M) : meme physique, memes collisions, memes hauteurs de saut ; seul l'habillage change.
 void AMzMarcheur::ConstruireMaillages()
 {
 	if (Maillages.Num()) return;
@@ -336,7 +336,8 @@ void AMzMarcheur::Tirer()
 	if (!bArnaud || !LaserRayon || bVol || bFixe || Recharge > 0.f) return;
 	AMzModeDeJeu* Mode = GetWorld()->GetAuthGameMode<AMzModeDeJeu>(); if (!Mode) return;
 	Recharge = LASER_RECHARGE; Vise = 0.55f; LacetCorps = Lacet;
-	const FVector Dir = FRotator(0, Lacet, 0).Vector(), Pied = GetActorLocation() - FVector(0, 0, OEIL), Dep = Pied + Dir * 90.f + FVector(0, 0, 80.f);
+	const FVector Dir = FRotator(0, Lacet, 0).Vector(), Pied = GetActorLocation() - FVector(0, 0, OEIL);
+	const FVector Dep = bMaillage ? Pied + Dir * 78.f + FVector(0, 0, 84.f) : Pied + Dir * 90.f + FVector(0, 0, 80.f);   // bouche du fusil (heros Blender : bras tendus, visee a deux mains)
 	FVector Fin = Dep; bool bSol = false, bObstacle = false;
 	for (float d = 100.f; d <= 7000.f; d += 75.f)
 	{
@@ -563,7 +564,9 @@ void AMzMarcheur::BeginPlay()
 {
 	Super::BeginPlay();
 	SetActorLocation(FVector(0, 9000, 3000)); // pres du centre de Saint-David-de-Falardeau
-	ConstruireCorps(); if (FParse::Param(FCommandLine::Get(), TEXT("MzHerosMaillage"))) { ConstruireMaillages(); bMaillage = true; } if (FParse::Param(FCommandLine::Get(), TEXT("MzArnaud"))) ChoisirHeros(true); FParse::Value(FCommandLine::Get(), TEXT("MzDistCam="), DistCam); Corps->SetVisibility(false, true); Tangage = -12.f;
+	ConstruireCorps(); if (!FParse::Param(FCommandLine::Get(), TEXT("MzHerosFormes"))) { ConstruireMaillages(); bMaillage = Maillages.Num() == 2 && Maillages[0]->GetSkeletalMeshAsset() != nullptr; }
+	// heros faits dans Blender par defaut ; -MzHerosFormes : les anciens en formes simples
+	if (FParse::Param(FCommandLine::Get(), TEXT("MzArnaud"))) ChoisirHeros(true); FParse::Value(FCommandLine::Get(), TEXT("MzDistCam="), DistCam); Corps->SetVisibility(false, true); Tangage = -12.f;
 	if (APlayerController* PC = Cast<APlayerController>(GetController())) { PC->SetInputMode(FInputModeGameOnly()); PC->bShowMouseCursor = false; }
 }
 
@@ -758,7 +761,7 @@ void AMzMarcheur::Tick(float Dt)
 	{ const bool v = T(EKeys::V); if (v && !bV) bTroisieme = !bTroisieme; bV = v; }
 	// H (ou LB) : changer de heros ; clic gauche, E ou Y : le fusil laser d'Arnaud. -MzArnaud : commencer avec lui ; -MzLaserEssai : il tire tout seul (captures)
 	{ const bool hk = T(EKeys::H) || T(EKeys::Gamepad_LeftShoulder); if (hk && !bH) ChoisirHeros(!bArnaud); bH = hk; }
-	// M : heros faits dans Blender (prototype) ou heros en formes simples
+	// M : heros faits dans Blender (defaut) ou anciens heros en formes simples (secours)
 	{ const bool mk = T(EKeys::M); if (mk && !bMk) { ConstruireMaillages(); bMaillage = !bMaillage; AnimCour = -1; } bMk = mk; }
 	if (T(EKeys::LeftMouseButton) || T(EKeys::E) || T(EKeys::Gamepad_FaceButton_Top)) Tirer();
 	{ static float Tourne = 0.f; static bool bT = false; if (!bT && Temps > 3.5f) { bT = true; if (FParse::Value(FCommandLine::Get(), TEXT("MzTourne="), Tourne)) Lacet += Tourne; } }   // -MzTourne=<deg> : pivoter une fois place (essais)

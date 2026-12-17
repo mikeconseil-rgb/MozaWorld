@@ -46,7 +46,7 @@ private:
 	void ConstruireCorps();
 	void ConstruireArnaud();
 	void MajLaser(float Dt);
-	// heros faits dans Blender (prototype : -MzHerosMaillage ou touche M) ; les heros en formes simples restent le defaut
+	// heros faits dans Blender (defaut depuis le 17 dec.) ; touche M ou -MzHerosFormes : anciens heros en formes simples, en secours
 	UPROPERTY() class USceneComponent* PivotM = nullptr;
 	UPROPERTY() TArray<class USkeletalMeshComponent*> Maillages;   // 0 = heros d'origine, 1 = Arnaud
 	UPROPERTY() TArray<class UAnimSequence*> AnimsM;               // 8 par heros : repos, marche, course, saut_elan, saut_air, saut_reception, visee, joie

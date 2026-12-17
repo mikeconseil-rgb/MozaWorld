@@ -167,9 +167,14 @@ Demandes : « Sinon sur les deux versions. Merci d'ajouter ce personnage Arnaud 
 - Captures : `captures/arnaud/` (face, trois quarts, dos, changement de héros, tir, cratère).
 - Reste faible : les membres restent des tubes (silhouette de jouet en bois) ; vu de loin, le tir reste petit à l'écran ; le bourrelet du cratère se voit peu en plein jour.
 
-### Héros faits dans Blender, prototype (17 déc.)
+### Héros faits dans Blender (17 déc.)
 
-- **Pour les voir en jeu** : lancer avec `-MzHerosMaillage`, ou appuyer sur **M** pendant la partie. Les héros en formes simples restent le défaut. H change toujours de héros. Physique, collisions et hauteurs de saut sont inchangées : seul l'habillage change.
+- **Ce sont les héros par défaut depuis le 17 déc.** (choix de l'utilisateur : « Remplacer, puis affiner »). Les anciens héros en formes simples restent en secours : touche **M** pendant la partie, ou lancer avec `-MzHerosFormes`. H change toujours de héros. Physique, collisions et hauteurs de saut sont inchangées : seul l'habillage change.
+- Le rayon du fusil laser part de la bouche du fusil tenu à deux mains (bras tendus).
+- **Contrôles** avec les héros Blender par défaut :
+  - robot `REUSSI` (53,6 s, 0 chute) ;
+  - 52,8 images/s au départ, 62,1 au tourbillon, 54,9 en tirant (1920x1080) ;
+  - Saint-David et Givrecloche inchangés.
 - **Blender** :
   - Blender 5.3.1 portable, pris sur blender.org et vérifié par son empreinte SHA-256, décompressé dans `C:\Blender-portable` (hors du dépôt).
   - Tout se refait par script, sans geste à la main :
