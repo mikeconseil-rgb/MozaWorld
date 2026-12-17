@@ -74,7 +74,7 @@ function chargerMonde(id,suite){
   if(window.MONDE_GEN&&window.MONDE_GEN.id===id){suite();return}
   window.MONDE_GEN=null;const s=document.createElement('script');s.src='mondes/'+id+'.js';
   s.onload=()=>suite();s.onerror=()=>{alerte('Monde introuvable : '+id)};document.head.appendChild(s)}
-function choisirMondeId(){if(S.rosace==='jeu'&&JEU.monde)return JEU.monde;const L0=BANQUE.filter(m=>S.rosace==='hasard'||m.rosace===S.rosace),L=L0.filter(m=>!m.facs||m.facs.includes(S.choixFac));const B=L.length?L:L0.length?L0:BANQUE;
+function choisirMondeId(){if(S.rosace==='jeu'&&JEU.monde)return JEU.monde;const B=BANQUE.filter(m=>(S.rosace==='hasard'||m.rosace===S.rosace)&&m.facs&&m.facs.includes(S.choixFac));
   return B.length?B[Math.floor(Math.random()*B.length)].id:null}
 function preparer(){
   const M=window.MONDE_GEN,portrait=innerHeight>innerWidth;S.portrait=portrait;
@@ -89,8 +89,8 @@ function preparer(){
     const mana=FAC[inf[3]]&&inf[3]!=='Ombre'?inf[3]:ROUE[h(d.id)%6],im=ROUE.indexOf(mana),moins=FAC[inf[4]]&&inf[4]!==mana?inf[4]:ROUE[(im+3)%6];
     T.push({i,id:d.id,p,c,r,v:[],roy:d.r,mort:!!d.m,info:inf,choix:[mana,moins],poles:[inf[5]||'',inf[6]||'']})});
   const key=q=>Math.round(q[0])+','+Math.round(q[1]),E={};
-  T.forEach(t=>{for(let k=0;k<t.p.length;k++){const a=t.p[k],b=t.p[(k+1)%t.p.length],ka=key(a),kb=key(b),e=ka<kb?ka+'|'+kb:kb+'|'+ka;(E[e]=E[e]||[]).push({i:t.i,a,b})}});
-  for(const e in E){const l=E[e];if(l.length===2&&l[0].i!==l[1].i){ARETES.push({a:l[0].i,b:l[1].i,p1:l[0].a,p2:l[0].b});T[l[0].i].v.push(l[1].i);T[l[1].i].v.push(l[0].i)}}
+  T.forEach(t=>{for(let k=0;k<t.p.length;k++){const a=t.p[k],b=t.p[(k+1)%t.p.length],ka=key(a),kb=key(b),e=ka<kb?ka+'|'+kb:kb+'|'+ka;if(ka!==kb)(E[e]=E[e]||[]).push({i:t.i,a,b})}});
+  for(const e in E){const l=E[e];if(l.length===2&&l[0].i!==l[1].i){const a=l[0].i,b=l[1].i;ARETES.push({a,b,p1:l[0].a,p2:l[0].b});if(!T[a].v.includes(b))T[a].v.push(b);if(!T[b].v.includes(a))T[b].v.push(a)}}
   garantirDepart();ecarterOmbre();
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;T.forEach(t=>t.p.forEach(q=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}));
   BB={x0,y0,x1,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}}
@@ -270,7 +270,10 @@ function reprendre(){let P=null;try{P=JSON.parse(lire('lutrin-partie')||'null')}
   voile.innerHTML='<div class="carton"><h1>…</h1><p>Le maître verrier remet la rosace en place.</p></div>';voile.classList.remove('cache');
   chargerMonde(P.monde,()=>{preparer();S.choixFac=P.choixFac||S.choixFac;placerFleurs(P.perm);S.perm=P.perm;if(T.length!==P.own.length){oublier();menu();return}
     Object.assign(S,{monde:P.monde,own:P.own,niv:Array.isArray(P.niv)&&P.niv.length===T.length?P.niv:T.map(tirerNiv),joueurs:P.joueurs,tour:P.tour||0,tourNum:P.tourNum||1,duree:P.duree,sel:P.sel>=0?P.sel:-1,choixFac:P.choixFac||S.choixFac,nbRivaux:P.nbRivaux||S.nbRivaux,rosace:P.rosace||S.rosace,liens:P.liens,betes:P.betes||[],stock:P.stock||{},fini:false});
-    if(!Array.isArray(S.liens)||S.liens.length!==S.joueurs.length)initBetes();idBete=S.betes.reduce((m,b)=>Math.max(m,b.id||0),0);S.mode=null;
+    if(!Array.isArray(S.liens)||S.liens.length!==S.joueurs.length)initBetes();
+    // Ancienne sauvegarde : déduire l'intention des routes non armées quand elle manque.
+    for(const b of S.betes)if(b.versDonjon==null)b.versDonjon=!b.arme&&(b.type==='hobbit'||(S.own[b.vers]===b.n&&T[b.vers]&&T[b.vers].info[1]==='DON'));
+    idBete=S.betes.reduce((m,b)=>Math.max(m,b.id||0),0);S.mode=null;
     dessiner();taille();voile.classList.add('cache');
     if(S.iciVrai)vueIci(false);else vueFleur(0,false);
     CMD=null;retourLivre();
@@ -869,8 +872,8 @@ const forceTuile=i=>1+Math.abs(S.niv?S.niv[i]||0:0);
    la tuile et pour la fiche. sans = pas de cible ou ligne coupée (clignote) ; devel = niveau 0, à développer ; attente = une cible,
    mais aucun Antre ne lui envoie de bête et aucune n'est là ni en route ; ok = il travaille. */
 function etatDonjon(i,n){const L=S.liens[n]||{},v=L[i],ici=(S.betes||[]).filter(b=>b.n===n&&b.pos===i),route=(S.betes||[]).filter(b=>b.n===n&&b.vers===i&&b.pos!==i).length;
-  let antres=0;for(const k in L)if(L[k]===i&&T[+k].info[1]==='ANT'&&S.own[+k]===n)antres++;
-  const armees=ici.filter(b=>b.arme).length,e=v==null||!relie(i,v,n)?'sans':!S.niv[i]?'devel':!antres&&!ici.length&&!route?'attente':'ok';
+  let antres=0;for(const k in L)if(L[k]===i&&T[+k].info[1]==='ANT'&&lienOk(+k,i,n)&&relie(+k,i,n))antres++;
+  const armees=ici.filter(b=>b.arme).length,e=v==null||!lienOk(i,v,n)||!relie(i,v,n)?'sans':!S.niv[i]?'devel':!antres&&!ici.length&&!route?'attente':'ok';
   return{e,antres,ici:ici.length,armees,route,v}}
 let CMD=null;const FAC_CREA={};
 function commandement(n){if(!CMD){CMD=S.joueurs.map(()=>({}));for(const t of T){const o=S.own[t.i];if(o>=0&&!t.mort&&t.info[1]==='CIT'&&S.niv[t.i]&&CMD[o]){const f=facZone(t);CMD[o][f]=(CMD[o][f]||0)+1}}}return CMD[n]||{}}
@@ -879,7 +882,7 @@ const forceDe=b=>b.force+bonusBete(b.n,b.type);
 const commande=n=>Object.keys(commandement(n)).length>0;
 const besoinDe=(i,n)=>{let m=0;for(const v of T[i].v)if(S.own[v]===n&&T[v].info[1]==='MAR')m++;const o=S.own[i],def=o>=0&&o!==n?commandement(o)[facZone(T[i])]||0:0;return Math.max(1,forceTuile(i)-m)+def};
 function initBetes(){S.liens=S.joueurs.map(()=>({}));S.betes=[];S.stock={};S.joueurs.forEach((j,n)=>liensAuto(n,true))}
-function lienOk(de,vers,n){if(de===vers||S.own[de]!==n||T[de].mort)return false;const a=T[de].info[1],tv=T[vers].info[1];
+function lienOk(de,vers,n){if(!T[de]||!T[vers]||de===vers||S.own[de]!==n||T[de].mort||T[vers].mort)return false;const a=T[de].info[1],tv=T[vers].info[1];
   if(a==='RES')return S.own[vers]===n&&(tv==='ANT'||tv==='DON');
   if(a==='ANT')return (S.own[vers]===n&&tv==='DON')||(!!S.niv[de]&&visable(vers,n));   // 13 déc. : le Hobbit d'un Antre au niveau 0 ne part que vers un Donjon
   if(a==='DON')return visable(vers,n);
@@ -887,7 +890,7 @@ function lienOk(de,vers,n){if(de===vers||S.own[de]!==n||T[de].mort)return false;
 function poserLien(de,vers,n){const L=S.liens[n];if(vers==null||L[de]===vers)delete L[de];else if(lienOk(de,vers,n)&&relie(de,vers,n))L[de]=vers;else return false;
   majLiensSoutien();majFiche();sauver();return true}
 // chemin le plus court à travers vos tuiles (la dernière étape peut entrer dans la tuile visée, libre)
-function chemin(de,vers,n){if(de===vers)return[];const par=new Map([[de,-1]]);let f=[de];
+function chemin(de,vers,n){if(!T[de]||!T[vers]||S.own[de]!==n||T[vers].mort)return null;if(de===vers)return[];const par=new Map([[de,-1]]);let f=[de];
   while(f.length){const nx=[];for(const u of f)for(const w of T[u].v){if(par.has(w))continue;
       if(w===vers){const ch=[w];let x=u;while(x!==de){ch.unshift(x);x=par.get(x)}return ch}
       if(S.own[w]===n){par.set(w,u);nx.push(w)}}f=nx}
@@ -903,31 +906,38 @@ function liensAuto(n,tous){const L=S.liens[n],mes=T.filter(t=>S.own[t.i]===n),d2
     else if(ty==='ANT'&&!S.niv[t.i]){if(L[t.i]!=null)delete L[t.i]}   // 13 déc. (« on préfère les laisser là à rien faire ») : pas de lien automatique pour un Antre à développer
     else if(ty==='ANT'){const v=proche(t.i,u=>u.info[1]==='DON');if(v>=0)L[t.i]=v;else{const c=meilleureCible(t.i,n);if(c>=0)L[t.i]=c;else delete L[t.i]}}
     else if(ty==='DON'){const c=meilleureCible(t.i,n);if(c>=0)L[t.i]=c;else delete L[t.i]}}}
-function meilleureCible(de,n){let b=-1,bs=1e18;for(const t of T){if(!visable(t.i,n))continue;const s=besoinDe(t.i,n)*1e6+(T[de].c[0]-t.c[0])**2+(T[de].c[1]-t.c[1])**2;if(s<bs){bs=s;b=t.i}}return b}
+function meilleureCible(de,n){let b=-1,bs=1e18;for(const t of T){if(!visable(t.i,n))continue;const s=besoinDe(t.i,n)*1e6+(T[de].c[0]-t.c[0])**2+(T[de].c[1]-t.c[1])**2;if(s<bs&&relie(de,t.i,n)){bs=s;b=t.i}}return b}
 function resoudre(n){const L=S.liens[n],pris=[],perdus=[];
   for(const k in L){const de=+k,v=L[k];if(S.own[de]!==n||!lienOk(de,v,n)){delete L[k];perdus.push(de);continue}
     if(T[de].info[1]==='RES'&&S.niv[de]&&relie(de,v,n))S.stock[v]=(S.stock[v]||0)+1}
   // une cible prise (par vous ou un rival) : l'Antre ou le Donjon vise de lui-même la tuile la plus facile à côté (provisoire)
-  for(const de of perdus)if(S.own[de]===n&&(T[de].info[1]==='DON'||T[de].info[1]==='ANT')){const c=T[de].info[1]==='ANT'&&T.some(t=>S.own[t.i]===n&&t.info[1]==='DON')?-1:meilleureCible(de,n);if(c>=0)L[de]=c}
+  for(const de of perdus)if(S.own[de]===n&&(T[de].info[1]==='DON'||T[de].info[1]==='ANT')){const c=T[de].info[1]==='ANT'&&(!S.niv[de]||T.some(t=>S.own[t.i]===n&&t.info[1]==='DON'))?-1:meilleureCible(de,n);if(c>=0)L[de]=c}
   for(const k in L){const a=+k,v=L[k];if(T[a].info[1]!=='ANT'||(S.stock[a]||0)<COUT_BETE)continue;const ch=chemin(a,v,n);if(!ch)continue;
-    const direct=T[v].info[1]!=='DON';if(direct&&!S.niv[a])continue;S.stock[a]-=COUT_BETE;
-    S.betes.push({id:++idBete,n,pos:a,ch,vers:v,force:direct?Math.ceil(forceTuile(a)/2):forceTuile(a),arme:false,ne:true,type:typeBete(a)})}
+    const direct=S.own[v]!==n||T[v].info[1]!=='DON';if(direct&&!S.niv[a])continue;S.stock[a]-=COUT_BETE;
+    S.betes.push({id:++idBete,n,pos:a,ch,vers:v,force:direct?Math.ceil(forceTuile(a)/2):forceTuile(a),arme:false,versDonjon:!direct,ne:true,type:typeBete(a)})}
   // un pas d'une bête ; renvoie vrai si elle peut encore avancer ce tour
   const unPas=b=>{
+    if(S.own[b.pos]!==n){b.mort=true;return false}
     if(!b.ch.length){if(S.own[b.pos]===n&&T[b.pos].info[1]==='DON')armer(b);else if(!rediriger(b))b.mort=true;return false}
     // la tuile visée a été prise entre-temps : la bête cherche la tuile libre la plus facile à côté d'elle (provisoire)
-    if(!visable(b.vers,n)&&!(S.own[b.vers]===n&&T[b.vers].info[1]==='DON')&&!rediriger(b)){b.mort=true;return false}
+    const doitArmer=!b.arme&&(b.versDonjon||b.type==='hobbit');
+    const cibleValide=doitArmer?S.own[b.vers]===n&&T[b.vers].info[1]==='DON':visable(b.vers,n);
+    if(!cibleValide&&!rediriger(b)){b.mort=true;return false}
     const nx=b.ch[0];
     if(S.own[nx]!==n&&nx!==b.vers){b.mort=true;return false}  // le chemin est coupé
     b.ch.shift();b.pos=nx;
-    if(!b.ch.length){if(nx===b.vers&&visable(nx,n)){if(forceDe(b)>=besoinDe(nx,n)){pris.push(nx);if(S.own[nx]>=0)delete S.stock[nx];capturer(nx,n);if(S.joueurs.length&&n===humain())cri(b.type,.3)}b.mort=true}
+    if(!b.ch.length){if(!doitArmer&&nx===b.vers&&visable(nx,n)){if(forceDe(b)>=besoinDe(nx,n)){pris.push(nx);if(S.own[nx]>=0)delete S.stock[nx];capturer(nx,n);if(S.joueurs.length&&n===humain())cri(b.type,.3)}b.mort=true}
       else if(S.own[nx]===n&&T[nx].info[1]==='DON')armer(b);else if(S.own[nx]!==n)b.mort=true;return false}
     return true};
   for(const b of S.betes){if(b.n!==n)continue;if(b.ne){b.ne=false;continue}   // une bête née ce tour attend le suivant pour partir
     for(let k=0;k<PAS_BETE;k++)if(!unPas(b))break}
   S.betes=S.betes.filter(b=>!b.mort);return pris}
-function rediriger(b){const c=meilleureCible(b.pos,b.n);if(c<0)return false;const ch=chemin(b.pos,c,b.n);if(!ch||!ch.length)return false;b.ch=ch;b.vers=c;return true}
-function armer(b){const i=b.pos,n=b.n;if(!b.arme){arriveeDonjon(i,n,b.type);if(b.type==='hobbit')b.force+=1;else{const p=Math.min(BONUS_PRIS,S.stock[i]||0);S.stock[i]=(S.stock[i]||0)-p;b.force+=forceTuile(i)+p}b.arme=true}
+function rediriger(b){let c=-1;if(!b.arme&&(b.versDonjon||b.type==='hobbit')){
+    let best=Infinity;for(const t of T){if(S.own[t.i]!==b.n||t.info[1]!=='DON'||t.i===b.pos)continue;
+      const ch=chemin(b.pos,t.i,b.n);if(ch&&ch.length<best){best=ch.length;c=t.i}}
+  }else c=meilleureCible(b.pos,b.n);
+  if(c<0)return false;const ch=chemin(b.pos,c,b.n);if(!ch||!ch.length)return false;b.ch=ch;b.vers=c;return true}
+function armer(b){const i=b.pos,n=b.n;b.ch=[];b.vers=i;b.versDonjon=false;if(!b.arme){arriveeDonjon(i,n,b.type);if(b.type==='hobbit')b.force+=1;else{const p=Math.min(BONUS_PRIS,S.stock[i]||0);S.stock[i]=(S.stock[i]||0)-p;b.force+=forceTuile(i)+p}b.arme=true}
   const v=S.liens[n][i];if(v!=null&&visable(v,n)){const ch=chemin(i,v,n);if(ch){b.ch=ch;b.vers=v}}}
 function finTour(){const j=S.joueurs[S.tour];if(S.fini||!j||j.ia)return;S.mode=null;resoudre(S.tour);tourSuivant()}
 function jouerIA(){if(S.fini)return;const n=S.tour;liensAuto(n,false);resoudre(n);tourSuivant()}
@@ -1173,7 +1183,7 @@ function majBetes(anim){if(!G.betes)return;cancelAnimationFrame(animBetes);if(!S
 const L_FIG=()=>window.LUTRIN&&window.LUTRIN.poserFig;
 /* ---------- menu et fin ---------- */
 const voile=document.getElementById('voile');
-function alerte(m){voile.innerHTML=`<div class="carton"><h1>Oups</h1><p>${m}</p></div>`;voile.classList.remove('cache')}
+function alerte(m){voile.innerHTML='<div class="carton"><h1>Oups</h1><p></p><button class="btn principal" id="b-retour">Retour au menu</button></div>';voile.querySelector('p').textContent=m;voile.querySelector('#b-retour').onclick=menu;voile.classList.remove('cache');focusMenu(voile.querySelector('#b-retour'))}
 function menu(){S.fini=true;voile.classList.remove('fin');
   const choix=(cle,val,lab,act)=>`<button class="btn${act?' choisi':''}" data-${cle}="${val}">${lab}</button>`;
   voile.innerHTML=`<div class="carton"><h1>Le lutrin</h1><p>Chaque faction part de sa fleur. À tour de rôle, vos Antres font naître des bêtes, vos Donjons les arment et les envoient prendre une tuile qui touche votre royaume. Tracez vos liens de soutien en mode Soutiens. À la fin, la plus grande mosaïque gagne.</p>
@@ -1188,12 +1198,12 @@ function menu(){S.fini=true;voile.classList.remove('fin');
   groupe('[data-f]',b=>{S.choixFac=b.dataset.f;audio();son('prise',ROUE.indexOf(S.choixFac))});/* touche du 13 déc. : chaque faction sonne sa note quand on la choisit */groupe('[data-n]',b=>S.nbRivaux=+b.dataset.n);groupe('[data-d]',b=>S.duree=+b.dataset.d);groupe('[data-r]',b=>S.rosace=b.dataset.r);
   voile.querySelector('#b-go').onclick=()=>{audio();commencer()};
   focusMenu(voile.querySelector('#b-go'))}
-function commencer(){const id=choisirMondeId();if(!id){alerte('Aucun monde dans la banque.');return}
+function commencer(){const id=choisirMondeId();if(!id){alerte('Aucun monde de cette rosace ne contient votre faction.');return}
   voile.innerHTML='<div class="carton"><h1>…</h1><p>Le maître verrier assemble la rosace.</p></div>';
-  oublier();
   chargerMonde(id,()=>{S.monde=id;preparer();
     // Mécanicus : que l'Omnimessie range chaque faction dans sa fleur.
-    const P=tirerFleurs();S.perm=P.perm;placerFleurs(P.perm);
+    const F=facFleurs();if(!F.includes(S.choixFac)||new Set(F).size!==F.length||F.length<=S.nbRivaux){alerte('Ce monde ne permet pas ce départ. Choisissez une autre faction ou rosace.');return}
+    oublier();const P=tirerFleurs();S.perm=P.perm;placerFleurs(P.perm);
     const libres=ROUE.filter(k=>k!==S.choixFac&&!P.facs.includes(k)).sort(()=>Math.random()-.5),facs=P.facs.slice(1).concat(libres);
     S.joueurs=[{k:S.choixFac,ia:false}].concat(facs.filter(k=>k!==S.choixFac).slice(0,S.nbRivaux).map(k=>({k,ia:true})));
     S.own=T.map(t=>t.mort?-2:(t.roy!==undefined&&t.roy<S.joueurs.length?t.roy:-1));

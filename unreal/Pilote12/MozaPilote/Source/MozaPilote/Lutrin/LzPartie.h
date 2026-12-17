@@ -33,7 +33,7 @@ struct FLzJoueur { FString K; bool bIA = true; };
    à la naissance (pôle + ou − selon le signe du niveau). Une zone au niveau 0 ne produit rien (« une zone zéro ne produit rien »),
    sauf son Antre qui fait naître un Hobbit (« Un Hobbit », juste après), petit et faible. Le polype volant est la créature de l'Ombre. */
 enum class ELzGenre : uint8 { Phenix, Ogre, Fee, Ours, Crabe, Ent, Polype, Hobbit };   // ordre de la roue : Feu, Pierre, Vent, Glace, Eau, Sève, puis l'Ombre
-struct FLzBete { ELzGenre Genre = ELzGenre::Polype; int32 Id = 0, N = 0, Pos = 0, Vers = 0, Force = 1; TArray<int32> Ch; bool bArme = false, bNe = true, bMort = false; };
+struct FLzBete { ELzGenre Genre = ELzGenre::Polype; int32 Id = 0, N = 0, Pos = 0, Vers = 0, Force = 1; TArray<int32> Ch; bool bArme = false, bVersDonjon = false, bNe = true, bMort = false; };
 struct FLzAction { FString Id, Titre, Sous; };
 struct FLzCible { int32 I; FString Texte; bool bBon; };
 
@@ -66,7 +66,8 @@ public:
 	int32 Version = 0;                              // augmente à chaque changement du plateau
 
 	bool Charger(const FString& Fichier);
-	void Commencer(const FString& Fac, int32 NbRivaux, int32 DureeTours, FRandomStream& Hasard);
+	bool Commencer(const FString& Fac, int32 NbRivaux, int32 DureeTours, FRandomStream& Hasard);
+	TMap<FString, int32> FleursDepart() const; // faction du pôle + -> numéro de fleur (pas le numéro du joueur)
 
 	// lecture
 	FString FacZone(int32 i) const;                 // faction qui teinte la zone : pôle + si niveau > 0, pôle − si < 0, sinon « Neutre »

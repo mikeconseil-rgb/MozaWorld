@@ -72,9 +72,10 @@ void ALzModeLutrin::BeginPlay()
 
 void ALzModeLutrin::ChargerMonde(int32 k)
 {
+	if (!Mondes.Num()) return;
 	ChoixMonde = (k + Mondes.Num()) % Mondes.Num();
 	if (!Partie.Charger(DossierMondes / (Mondes[ChoixMonde] + TEXT(".json")))) { UE_LOG(LogTemp, Error, TEXT("Lutrin : monde illisible %s"), *Mondes[ChoixMonde]); return; }
-	Partie.Joueurs.Reset(); Partie.Own.Init(-1, Partie.T.Num()); Partie.Niv.Init(0, Partie.T.Num()); Partie.Liens.Reset(); Partie.Betes.Reset(); Partie.bFini = true;
+	Partie.Joueurs.Reset(); Partie.Own.Init(-1, Partie.T.Num()); Partie.Niv.Init(0, Partie.T.Num()); Partie.Liens.Reset(); Partie.Betes.Reset(); Partie.Stock.Reset(); Partie.Prises.Reset(); Partie.Armements.Reset(); Partie.FinChoix(); Partie.Sel = -1; Partie.bFini = true; VuPrises = 0; VuArmements = 0; Message.Reset();
 	for (int32 i = 0; i < Partie.T.Num(); i++) if (Partie.T[i].bMort) Partie.Own[i] = -2;
 	Plat->Construire(Partie); Plat->Mettre(Partie); VuVersion = Partie.Version;
 	if (ALzTitan* Ti = Titan()) { Ti->Bornes(Plat->Rayon()); Ti->Viser(FVector2D::ZeroVector, Ti->DistMax() * .92f, false); }
@@ -84,7 +85,15 @@ void ALzModeLutrin::Commencer()
 {
 	FRandomStream H(FMath::Rand());
 	if (AutoManches >= 0) H.Initialize(1213); // captures reproductibles
-	Partie.Commencer(ChoixFaction, ChoixRivaux, ChoixDuree, H);
+	if (!Partie.Commencer(ChoixFaction, ChoixRivaux, ChoixDuree, H))
+	{
+		Message = TEXT("Ce monde ne permet pas ce départ. Choisissez une faction présente et 1 à 4 rivaux.");
+		AgeMessage = 0.f;
+		LzSon::Jouer(this, LzSon::Refus, .6f);
+		UE_LOG(LogTemp, Error, TEXT("Lutrin : %s"), *Message);
+		return;
+	}
+	Message.Reset();
 	Plat->Construire(Partie); bMenu = false; VuVersion = -1;
 	if (AutoManches > 0)
 		for (int32 k = 0; k < AutoManches * Partie.Joueurs.Num() && !Partie.bFini; k++) Partie.JouerIA(true);
@@ -102,7 +111,7 @@ void ALzModeLutrin::VueDepart()
 
 void ALzModeLutrin::Bouton(const FString& Id)
 {
-	if (Id.StartsWith(TEXT("fac:"))) ChoixFaction = Id.Mid(4);
+	if (Id.StartsWith(TEXT("fac:"))) { ChoixFaction = Id.Mid(4); Message.Reset(); LzSon::Jouer(this, LzSon::Prise, .35f, 1.05f); }
 	else if (Id.StartsWith(TEXT("riv:"))) ChoixRivaux = FCString::Atoi(*Id.Mid(4));
 	else if (Id.StartsWith(TEXT("duree:"))) ChoixDuree = FCString::Atoi(*Id.Mid(6));
 	else if (Id == TEXT("monde+")) ChargerMonde(ChoixMonde + 1);

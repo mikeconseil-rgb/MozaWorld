@@ -55,9 +55,13 @@ bool FLzPartie::Charger(const FString& Fichier)
 		t.Roy = (int32)O->GetNumberField(TEXT("roy")); t.bMort = O->GetBoolField(TEXT("mort")); t.R = O->GetNumberField(TEXT("r"));
 		const TArray<TSharedPtr<FJsonValue>>& C = O->GetArrayField(TEXT("c")); t.C = FVector2D(C[0]->AsNumber(), C[1]->AsNumber());
 		for (const TSharedPtr<FJsonValue>& Q : O->GetArrayField(TEXT("p"))) { const TArray<TSharedPtr<FJsonValue>>& A = Q->AsArray(); t.P.Add(FVector2D(A[0]->AsNumber(), A[1]->AsNumber())); }
-		for (const TSharedPtr<FJsonValue>& Q : O->GetArrayField(TEXT("v"))) t.V.Add((int32)Q->AsNumber());
+		for (const TSharedPtr<FJsonValue>& Q : O->GetArrayField(TEXT("v"))) t.V.AddUnique((int32)Q->AsNumber());
 		T.Add(MoveTemp(t));
 	}
+	// Un export ancien ou corrompu ne doit pas permettre un accès hors tableau.
+	for (int32 i = 0; i < T.Num(); ++i)
+		for (int32 v : T[i].V)
+			if (!T.IsValidIndex(v) || v == i || !T[v].V.Contains(i)) { T.Reset(); return false; }
 	// arêtes partagées (pour les contours de synergie), retrouvées comme sur le web : sommets arrondis
 	TMap<FString, TArray<TPair<int32, int32>>> E;
 	auto Cle = [](const FVector2D& q) { return FString::Printf(TEXT("%d,%d"), (int32)FMath::RoundToInt(q.X), (int32)FMath::RoundToInt(q.Y)); };
@@ -74,16 +78,43 @@ bool FLzPartie::Charger(const FString& Fichier)
 	return T.Num() > 0;
 }
 
-void FLzPartie::Commencer(const FString& Fac, int32 NbRivaux, int32 DureeTours, FRandomStream& H)
+TMap<FString, int32> FLzPartie::FleursDepart() const
 {
-	TArray<FString> Autres; for (const TCHAR* K : Lz::ROUE) if (Fac != K) Autres.Add(K);
+	TMap<int32, FString> ParFleur;
+	for (const FLzTuile& t : T)
+	{
+		if (t.Roy < 0 || t.bMort) continue;
+		const FString* F = ParFleur.Find(t.Roy);
+		if (F && *F != t.Plus) return {}; // une fleur ne peut mélanger ses pôles +
+		ParFleur.Add(t.Roy, t.Plus);
+	}
+	TMap<FString, int32> R;
+	for (const auto& Kv : ParFleur)
+	{
+		bool bConnu = false;
+		for (const TCHAR* K : Lz::ROUE) if (Kv.Value == K) bConnu = true;
+		if (!bConnu || R.Contains(Kv.Value)) return {};
+		R.Add(Kv.Value, Kv.Key);
+	}
+	return R;
+}
+
+bool FLzPartie::Commencer(const FString& Fac, int32 NbRivaux, int32 DureeTours, FRandomStream& H)
+{
+	const TMap<FString, int32> Fleurs = FleursDepart();
+	if (!Fleurs.Contains(Fac) || NbRivaux < 0 || NbRivaux >= Fleurs.Num() || DureeTours < 0) return false;
+	// Ordre stable, puis tirage des seules fleurs présentes pour les rivaux.
+	TArray<FString> Autres;
+	for (const TCHAR* K : Lz::ROUE) if (Fac != K && Fleurs.Contains(K)) Autres.Add(K);
 	for (int32 i = Autres.Num() - 1; i > 0; i--) Autres.Swap(i, H.RandRange(0, i));
 	Joueurs.Reset(); Joueurs.Add({ Fac, false });
-	for (int32 k = 0; k < FMath::Min(NbRivaux, Autres.Num()); k++) Joueurs.Add({ Autres[k], true });
+	for (int32 k = 0; k < NbRivaux; k++) Joueurs.Add({ Autres[k], true });
+	TMap<int32, int32> Proprietaires;
+	for (int32 n = 0; n < Joueurs.Num(); ++n) Proprietaires.Add(Fleurs.FindChecked(Joueurs[n].K), n);
 	{
 		// distance en cases depuis les fleurs des royaumes en jeu ; l'Ombre trop proche se dissipe
 		TArray<int32> D; D.Init(MAX_int32, T.Num()); TArray<int32> F;
-		for (int32 i = 0; i < T.Num(); i++) if (!T[i].bMort && T[i].Roy >= 0 && T[i].Roy < Joueurs.Num()) { D[i] = 0; F.Add(i); }
+		for (int32 i = 0; i < T.Num(); i++) if (!T[i].bMort && T[i].Roy >= 0) { D[i] = 0; F.Add(i); }
 		for (int32 d = 1; d < OmbreDistance && F.Num(); d++)
 		{
 			TArray<int32> Nx; for (int32 u : F) for (int32 w : T[u].V) if (D[w] == MAX_int32) { D[w] = d; Nx.Add(w); }
@@ -94,17 +125,19 @@ void FLzPartie::Commencer(const FString& Fac, int32 NbRivaux, int32 DureeTours, 
 	Own.SetNum(T.Num()); Niv.SetNum(T.Num());
 	for (int32 i = 0; i < T.Num(); i++)
 	{
-		Own[i] = T[i].bMort ? -2 : (T[i].Roy >= 0 && T[i].Roy < Joueurs.Num() ? T[i].Roy : -1);
+		const int32* n = Proprietaires.Find(T[i].Roy);
+		Own[i] = T[i].bMort ? -2 : (n ? *n : -1);
 		// 28 nov. (« pour le test, toutes les zones sont niveau 3, + ou − au hasard », puis « une zone sur 6 » au niveau 0)
 		Niv[i] = T[i].bMort ? 0 : (H.FRand() < 1.f / 6.f ? 0 : (H.FRand() < .5f ? 3 : -3));
 	}
 	// 13 déc. (« première action à faire : monter sa Citadelle ») : les Citadelles des fleurs de départ commencent au niveau 0
-	for (int32 i = 0; i < T.Num(); i++) if (Own[i] >= 0 && T[i].Type == TEXT("CIT")) Niv[i] = 0;
+	for (int32 i = 0; i < T.Num(); i++) if (T[i].Roy >= 0 && !T[i].bMort && T[i].Type == TEXT("CIT")) Niv[i] = 0;
 	Liens.Reset(); Liens.SetNum(Joueurs.Num()); Betes.Reset(); Stock.Reset();
 	for (int32 n = 0; n < Joueurs.Num(); n++) LiensAuto(n, true);
-	Tour = 0; TourNum = 1; Duree = DureeTours; bFini = false; FinChoix(); Prises.Reset(); Armements.Reset();
+	Tour = 0; TourNum = 1; Duree = DureeTours; IdBete = 0; bFini = false; FinChoix(); Refus.Reset(); Prises.Reset(); Armements.Reset();
 	Sel = -1; for (int32 i = 0; i < T.Num(); i++) if (Accessible(i, 0)) { Sel = i; break; }
 	Version++;
+	return true;
 }
 
 FString FLzPartie::FacZone(int32 i) const
@@ -161,17 +194,19 @@ int32 FLzPartie::ForceDon(int32 d, int32 n) const
 }
 bool FLzPartie::LienOk(int32 De, int32 Vers, int32 n) const
 {
-	if (De == Vers || Own[De] != n || T[De].bMort) return false;
+	if (!T.IsValidIndex(De) || !T.IsValidIndex(Vers) || !Own.IsValidIndex(De) || !Own.IsValidIndex(Vers) || De == Vers || Own[De] != n || T[De].bMort || T[Vers].bMort) return false;
 	const FString& a = T[De].Type; const FString& tv = T[Vers].Type;
 	if (a == TEXT("RES")) return Own[Vers] == n && (tv == TEXT("ANT") || tv == TEXT("DON"));
-	if (a == TEXT("ANT")) return (Own[Vers] == n && tv == TEXT("DON")) || Visable(Vers, n);
+	if (a == TEXT("ANT")) return (Own[Vers] == n && tv == TEXT("DON")) || (Niv[De] != 0 && Visable(Vers, n));
 	if (a == TEXT("DON")) return Visable(Vers, n);
 	return false;
 }
 /* 28 nov. soir : « le soutien passe obligatoirement par nos tuiles » : chemin le plus court à travers vos tuiles. */
 bool FLzPartie::Chemin(int32 De, int32 Vers, int32 n, TArray<int32>& Ch) const
 {
-	Ch.Reset(); if (De == Vers) return true;
+	Ch.Reset();
+	if (!T.IsValidIndex(De) || !T.IsValidIndex(Vers) || !Own.IsValidIndex(De) || !Own.IsValidIndex(Vers) || Own[De] != n || T[Vers].bMort) return false;
+	if (De == Vers) return true;
 	TMap<int32, int32> Par; Par.Add(De, -1); TArray<int32> F = { De };
 	while (F.Num())
 	{
@@ -255,7 +290,7 @@ TArray<int32> FLzPartie::DonjonsSansBete() const
 	{
 		if (Own[i] != n || T[i].Type != TEXT("DON")) continue;
 		bool bNourri = false;
-		for (const auto& Kv : Liens[n]) if (Kv.Value == i && T[Kv.Key].Type == TEXT("ANT")) { bNourri = true; break; }
+		for (const auto& Kv : Liens[n]) if (Kv.Value == i && T[Kv.Key].Type == TEXT("ANT") && LienOk(Kv.Key, i, n) && Relie(Kv.Key, i, n)) { bNourri = true; break; }
 		if (!bNourri) for (const FLzBete& b : Betes) if (b.N == n && !b.bMort && (b.Pos == i || b.Vers == i)) { bNourri = true; break; }
 		if (!bNourri) L.Add(i);
 	}
@@ -263,7 +298,7 @@ TArray<int32> FLzPartie::DonjonsSansBete() const
 }
 FString FLzPartie::EtatDonjon(int32 i) const
 {
-	if (!T.IsValidIndex(i) || T[i].Type != TEXT("DON") || !Joueurs.Num() || Own[i] != Humain()) return FString();
+	if (!T.IsValidIndex(i) || T[i].Type != TEXT("DON") || !Joueurs.Num() || bFini || Own[i] != Humain()) return FString();
 	const int32 n = Humain(); int32 Armees = 0; for (const FLzBete& b : Betes) if (b.N == n && !b.bMort && b.Pos == i && b.bArme) Armees++;
 	const bool bSansOrdre = DonjonsSansOrdre().Contains(i), bSansBete = DonjonsSansBete().Contains(i);
 	FString E = bSansOrdre ? (Armees ? FString::Printf(TEXT("Sans ordre : %d bête%s armée%s attend%s"), Armees, Armees > 1 ? TEXT("s") : TEXT(""), Armees > 1 ? TEXT("s") : TEXT(""), Armees > 1 ? TEXT("ent") : TEXT("")) : FString(TEXT("Sans ordre d'attaque")))
@@ -281,10 +316,10 @@ TArray<int32> FLzPartie::CitadellesAMonter() const
 
 TArray<FLzAction> FLzPartie::ActionsDe(int32 i) const
 {
-	TArray<FLzAction> A; if (!T.IsValidIndex(i) || T[i].bMort || Joueurs.Num() == 0) return A;
+	TArray<FLzAction> A; if (!T.IsValidIndex(i) || T[i].bMort || Joueurs.Num() == 0 || bFini) return A;
 	const int32 n = Humain(), o = Own[i]; const FString& ty = T[i].Type; const TMap<int32, int32>& L = Liens[n];
 	const int32* Cur = L.Find(i);
-	const FString Etat = Cur ? (Relie(i, *Cur, n) ? TEXT("à présent : ") + T[*Cur].Nom : TEXT("ligne coupée vers ") + T[*Cur].Nom) : FString(TEXT("rien pour l'instant"));
+	const FString Etat = Cur ? (LienOk(i, *Cur, n) && Relie(i, *Cur, n) ? TEXT("à présent : ") + T[*Cur].Nom : TEXT("ligne coupée vers ") + T[*Cur].Nom) : FString(TEXT("rien pour l'instant"));
 	int32 Ici = 0, EnRoute = 0; for (const FLzBete& b : Betes) { if (b.Pos == i && b.N == n) Ici++; if (b.N == n && b.Vers == i) EnRoute++; }
 	const int32* S = Stock.Find(i); const int32 St = S ? *S : 0;
 	if (o == n && ty == TEXT("ANT")) { A.Add({ TEXT("envoi"), TEXT("Envoyer les créatures vers…"), Etat }); A.Add({ TEXT("voir"), TEXT("Voir les créatures"), FString::Printf(TEXT("réserve %d sur %d · %d ici"), St, COUT_BETE, Ici) }); }
@@ -323,7 +358,8 @@ TArray<FLzCible> FLzPartie::Cibles() const
 
 void FLzPartie::FaireAction(const FString& Id)
 {
-	if (Sel < 0 || bFini || !Joueurs.IsValidIndex(Tour) || Joueurs[Tour].bIA) return;
+	if (!T.IsValidIndex(Sel) || bFini || !Joueurs.IsValidIndex(Tour) || Joueurs[Tour].bIA) return;
+	if (!ActionsDe(Sel).ContainsByPredicate([&](const FLzAction& Action) { return Action.Id == Id; })) return;
 	if (Id == TEXT("envoi")) { Mode = TEXT("soutiens"); LienDe = Sel; }
 	else if (Id == TEXT("attaque")) { Mode = TEXT("sources"); VersSel = Sel; }
 	Version++;
@@ -371,7 +407,7 @@ void FLzPartie::LiensAuto(int32 n, bool bTous)
 		else if (ty == TEXT("ANT"))
 		{
 			const int32 v = Proche(i, [this](int32 u) { return T[u].Type == TEXT("DON"); });
-			if (v >= 0) L.Add(i, v); else { const int32 c = MeilleureCible(i, n); if (c >= 0) L.Add(i, c); else L.Remove(i); }
+			if (v >= 0) L.Add(i, v); else if (Niv[i] != 0) { const int32 c = MeilleureCible(i, n); if (c >= 0) L.Add(i, c); else L.Remove(i); } else L.Remove(i);
 		}
 		else if (ty == TEXT("DON")) { const int32 c = MeilleureCible(i, n); if (c >= 0) L.Add(i, c); else L.Remove(i); }
 	}
@@ -385,7 +421,7 @@ int32 FLzPartie::MeilleureVoisine(int32 De, int32 n) const
 int32 FLzPartie::MeilleureCible(int32 De, int32 n) const
 {
 	int32 b = -1; double bs = 1e30;
-	for (int32 i = 0; i < T.Num(); i++) { if (!Visable(i, n)) continue; const double s = BesoinDe(i, n) * 1e12 + FVector2D::DistSquared(T[De].C, T[i].C); if (s < bs) { bs = s; b = i; } }
+	for (int32 i = 0; i < T.Num(); i++) { if (!Visable(i, n)) continue; const double s = BesoinDe(i, n) * 1e12 + FVector2D::DistSquared(T[De].C, T[i].C); if (s < bs && Relie(De, i, n)) { bs = s; b = i; } }
 	return b;
 }
 
@@ -404,7 +440,7 @@ void FLzPartie::Resoudre(int32 n)
 	bool bDonjon = false; for (int32 i = 0; i < T.Num(); i++) if (Own[i] == n && T[i].Type == TEXT("DON")) { bDonjon = true; break; }
 	for (int32 de : Perdus) if (Own[de] == n && (T[de].Type == TEXT("DON") || T[de].Type == TEXT("ANT")))
 	{
-		const int32 c = (T[de].Type == TEXT("ANT") && bDonjon) ? -1 : MeilleureCible(de, n);
+		const int32 c = (T[de].Type == TEXT("ANT") && (bDonjon || Niv[de] == 0)) ? -1 : MeilleureCible(de, n);
 		if (c >= 0) L.Add(de, c);
 	}
 	for (const auto& Kv : L)
@@ -413,8 +449,8 @@ void FLzPartie::Resoudre(int32 n)
 		if (T[a].Type != TEXT("ANT") || !S || *S < COUT_BETE) continue;
 		TArray<int32> Ch; if (!Chemin(a, v, n, Ch)) continue;
 		if (Niv[a] == 0 && !(Own[v] == n && T[v].Type == TEXT("DON"))) continue;   // 13 déc. : le Hobbit doit se rendre dans un Donjon
-		*S -= COUT_BETE; const bool bDirect = T[v].Type != TEXT("DON");
-		FLzBete B; B.Id = ++IdBete; B.N = n; B.Pos = a; B.Ch = Ch; B.Vers = v;
+		*S -= COUT_BETE; const bool bDirect = Own[v] != n || T[v].Type != TEXT("DON");
+		FLzBete B; B.Id = ++IdBete; B.N = n; B.Pos = a; B.Ch = Ch; B.Vers = v; B.bVersDonjon = !bDirect;
 		// zone 0 : un Hobbit ; le polype reste à l'Ombre
 		{ const FString Fz = FacZone(a); B.Genre = Niv[a] == 0 ? ELzGenre::Hobbit : ELzGenre::Polype; for (int32 r = 0; r < 6; r++) if (Fz == Lz::ROUE[r]) B.Genre = (ELzGenre)r; }
 		B.Force = bDirect ? FMath::DivideAndRoundUp(ForceTuile(a), 2) : ForceTuile(a);
@@ -425,14 +461,17 @@ void FLzPartie::Resoudre(int32 n)
 	// une étape d'une tuile ; faux quand la bête s'arrête (arrivée, armée au Donjon, tombée)
 	auto Etape = [this, n](FLzBete& b) -> bool
 	{
+		if (Own[b.Pos] != n) { b.bMort = true; return false; }
 		if (!b.Ch.Num()) { if (Own[b.Pos] == n && T[b.Pos].Type == TEXT("DON")) Armer(b); else if (!Rediriger(b)) b.bMort = true; return false; }
-		if (!Visable(b.Vers, n) && !(Own[b.Vers] == n && T[b.Vers].Type == TEXT("DON")) && !Rediriger(b)) { b.bMort = true; return false; }
+		const bool bDoitArmer = !b.bArme && (b.bVersDonjon || b.Genre == ELzGenre::Hobbit);
+		const bool bCibleValide = bDoitArmer ? (Own[b.Vers] == n && T[b.Vers].Type == TEXT("DON")) : Visable(b.Vers, n);
+		if (!bCibleValide && !Rediriger(b)) { b.bMort = true; return false; }
 		const int32 nx = b.Ch[0];
 		if (Own[nx] != n && nx != b.Vers) { b.bMort = true; return false; } // le chemin est coupé
 		b.Ch.RemoveAt(0); b.Pos = nx;
 		if (!b.Ch.Num())
 		{
-			if (nx == b.Vers && Visable(nx, n)) { if (b.Force + ((int32)b.Genre < 6 ? BonusCitadelle(n, Lz::ROUE[(int32)b.Genre]) : 0) >= BesoinDe(nx, n)) { if (Own[nx] >= 0) Stock.Remove(nx); Capturer(nx, n); } b.bMort = true; }
+			if (!bDoitArmer && nx == b.Vers && Visable(nx, n)) { if (b.Force + ((int32)b.Genre < 6 ? BonusCitadelle(n, Lz::ROUE[(int32)b.Genre]) : 0) >= BesoinDe(nx, n)) { if (Own[nx] >= 0) Stock.Remove(nx); Capturer(nx, n); } b.bMort = true; }
 			else if (Own[nx] == n && T[nx].Type == TEXT("DON")) Armer(b);
 			else if (Own[nx] != n) b.bMort = true;
 			return false;
@@ -449,13 +488,26 @@ void FLzPartie::Resoudre(int32 n)
 }
 bool FLzPartie::Rediriger(FLzBete& B)
 {
-	const int32 c = MeilleureCible(B.Pos, B.N); if (c < 0) return false;
+	int32 c = -1;
+	if (!B.bArme && (B.bVersDonjon || B.Genre == ELzGenre::Hobbit))
+	{
+		int32 Best = MAX_int32;
+		for (int32 i = 0; i < T.Num(); ++i)
+		{
+			if (Own[i] != B.N || T[i].Type != TEXT("DON") || i == B.Pos) continue;
+			TArray<int32> Route;
+			if (Chemin(B.Pos, i, B.N, Route) && Route.Num() < Best) { c = i; Best = Route.Num(); }
+		}
+	}
+	else c = MeilleureCible(B.Pos, B.N);
+	if (c < 0) return false;
 	TArray<int32> Ch; if (!Chemin(B.Pos, c, B.N, Ch) || !Ch.Num()) return false;
 	B.Ch = Ch; B.Vers = c; return true;
 }
 void FLzPartie::Armer(FLzBete& B)
 {
 	const int32 i = B.Pos, n = B.N;
+	B.Ch.Reset(); B.Vers = i; B.bVersDonjon = false;
 	if (!B.bArme && B.Genre == ELzGenre::Hobbit) { B.Force = 2; B.bArme = true; Armements.Add(TPair<int32, int32>(i, n)); }
 	if (!B.bArme) { int32& S = Stock.FindOrAdd(i); const int32 p = FMath::Min(BONUS_PRIS, S); S -= p; B.Force += ForceTuile(i) + p; B.bArme = true; Armements.Add(TPair<int32, int32>(i, n)); }
 	if (const int32* v = Liens[n].Find(i)) if (Visable(*v, n)) { TArray<int32> Ch; if (Chemin(i, *v, n, Ch)) { B.Ch = Ch; B.Vers = *v; } }

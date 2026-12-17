@@ -73,7 +73,7 @@ void ALzHud::Menu(ALzModeLutrin* M)
 	}
 	y += 118 * E;
 	Texte(TEXT("Rivaux"), X + 40 * E, y, PALE, .9f);
-	for (int32 n = 1; n <= 5; n++) BoutonTexte(FString::Printf(TEXT("riv:%d"), n), FString::FromInt(n), X + 200 * E + (n - 1) * 62 * E, y - 8 * E, 54 * E, 38 * E, M->ChoixRivaux == n);
+	for (int32 n = 1; n <= 4; n++) BoutonTexte(FString::Printf(TEXT("riv:%d"), n), FString::FromInt(n), X + 200 * E + (n - 1) * 62 * E, y - 8 * E, 54 * E, 38 * E, M->ChoixRivaux == n);
 	y += 56 * E;
 	Texte(TEXT("Durée"), X + 40 * E, y, PALE, .9f);
 	const int32 D[3] = { 10, 20, 0 }; const TCHAR* DN[3] = { TEXT("10 manches"), TEXT("20 manches"), TEXT("Sans fin") };
@@ -83,7 +83,13 @@ void ALzHud::Menu(ALzModeLutrin* M)
 	BoutonTexte(TEXT("monde-"), TEXT("‹"), X + 200 * E, y - 8 * E, 44 * E, 38 * E, false);
 	Texte(FString::Printf(TEXT("%s  (%d / %d)"), *M->Partie.MondeId, M->ChoixMonde + 1, M->Mondes.Num()), X + 200 * E + 190 * E, y, ENCRE, 1.f, true);
 	BoutonTexte(TEXT("monde+"), TEXT("›"), X + 536 * E, y - 8 * E, 44 * E, 38 * E, false);
-	BoutonTexte(TEXT("go"), TEXT("Commencer"), X + W * .5f - 130 * E, Y + H - 78 * E, 260 * E, 50 * E, true);
+	const TMap<FString, int32> Fleurs = M->Partie.FleursDepart();
+	FString Disponibles;
+	for (const TCHAR* K : Lz::ROUE) if (Fleurs.Contains(K)) { if (!Disponibles.IsEmpty()) Disponibles += TEXT(" · "); Disponibles += K; }
+	const bool bPossible = Fleurs.Contains(M->ChoixFaction) && M->ChoixRivaux >= 0 && M->ChoixRivaux < Fleurs.Num();
+	Texte(bPossible ? TEXT("Factions du monde : ") + Disponibles : TEXT("Départ impossible. Factions : ") + Disponibles,
+		X + W * .5f, y + 39 * E, bPossible ? PALE : FLinearColor(1.f, .38f, .25f), .85f, true);
+	BoutonTexte(TEXT("go"), bPossible ? TEXT("Commencer") : TEXT("Changer de faction ou de monde"), X + W * .5f - 200 * E, Y + H - 78 * E, 400 * E, 50 * E, bPossible);
 	Texte(TEXT("Entrée : commencer · F10 : quitter"), X + W * .5f, Y + H + 14 * E, PALE, .8f, true);
 }
 

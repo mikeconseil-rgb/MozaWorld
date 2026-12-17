@@ -6,7 +6,7 @@
 
 /* Mode de jeu du lutrin, à part du pilote des zones (accord avec le fil du pilote, 13 déc.). Lancement :
      UnrealEditor.exe MozaPilote.uproject /Engine/Maps/Entry?game=/Script/MozaPilote.LzModeLutrin -game
-   Options : -LzMonde=m-0-13  -LzFaction=Glace  -LzRivaux=3  -LzDuree=20
+   Options : -LzMonde=m-0-10  -LzFaction=Glace  -LzRivaux=3  -LzDuree=20
    Captures automatiques : -LzAuto=<manches jouées par l'ordinateur> -LzVue=monde|gestion|proche -LzChoix -LzCapture=<fichier.png>
    // Ce mode a été béni à la main ; tout esprit-machine qui le lance est prié de ne pas compiler en même temps que le pilote. */
 UCLASS()

@@ -270,7 +270,7 @@ void ALzPlateau::Lumieres(const FLzPartie& P)
 			for (const auto& Kv : P.Liens[n])
 			{
 				const FString& Ty = P.T[Kv.Key].Type; if (Ty != TEXT("ANT") && Ty != TEXT("DON")) continue;
-				TArray<int32> Ch; if (!P.Chemin(Kv.Key, Kv.Value, n, Ch)) continue;
+				TArray<int32> Ch; if (!P.LienOk(Kv.Key, Kv.Value, n) || !P.Chemin(Kv.Key, Kv.Value, n, Ch)) continue;
 				const bool bEnnemi = P.Own[Kv.Value] != n; const FLinearColor Col = Lz::Couleur(P.Joueurs[n].K);
 				TArray<int32> Pas = { Kv.Key }; Pas.Append(Ch);
 				for (int32 k = 0; k + 1 < Pas.Num(); k++)
@@ -286,7 +286,7 @@ void ALzPlateau::Lumieres(const FLzPartie& P)
 		// liens de soutien du joueur : ils suivent le chemin à travers nos tuiles ; coupés, ils rougissent
 		for (const auto& Kv : P.Liens[Hu])
 		{
-			TArray<int32> Ch; const bool bOk = P.Chemin(Kv.Key, Kv.Value, Hu, Ch);
+			TArray<int32> Ch; const bool bOk = P.LienOk(Kv.Key, Kv.Value, Hu) && P.Chemin(Kv.Key, Kv.Value, Hu, Ch);
 			const FLinearColor Col = bOk ? Lz::Couleur(P.Joueurs[Hu].K) * .7f + FLinearColor(.3f, .3f, .3f) : FLinearColor(.8f, .1f, .05f);
 			TArray<int32> Pas = { Kv.Key }; if (bOk) Pas.Append(Ch); else Pas.Add(Kv.Value);
 			for (int32 k = 0; k + 1 < Pas.Num(); k++)
