@@ -147,14 +147,25 @@ Demandes : « Ajoute le saut/double saut/triple saut. Ensuite ajoute un parcours
 
 - Compilé et essayé sur ZEUS le 17 déc. : compile sans erreur ; robot `REUSSI` en 53,6 s sans chute ; 45,7 i/s au départ (1920x1080, 3e personne). Captures : `captures/lave/`. Corrections : `M_MzTeinte` doit servir aux instances (sinon lettres et étincelles noires en jeu), le A du prénom avait une case de trop, les lettres sont descendues (base à 24 m) pour être vues en entier depuis l'arrivée, le robot passe pendant la seconde où la boule de feu est sous la lave. `-MzLaveVue` fige la caméra (pas de chute dans la lave) ; `-MzTangage=<deg>` règle sa pente (-35 par défaut).
 
-### Arnaud, deuxième héros (16 déc. au soir, écrit dans le nuage, PAS ENCORE COMPILÉ)
+### Arnaud, deuxième héros (écrit le 16 déc. au soir, compilé et essayé sur ZEUS le 17 déc.)
 
 Demandes : « Sinon sur les deux versions. Merci d'ajouter ce personnage Arnaud », « Fait de lui un héros. Il saute plus haut », « Et donne lui un fusil laser qui fait des gros trous et des explosions ». La version web l'a en 2.60.
 - `MzMarcheur` : `ConstruireArnaud` (garçon à frange châtain, chemise grise, bretelles rayées, pantalon noir, fusil laser jouet au bras droit), `ChoisirHeros` : touche **H** (ou LB) pour changer de héros, `-MzArnaud` pour commencer avec lui. Les photos de référence ne sont pas dans le dépôt.
-- Saut : élan × 1,2 (`SAUT_ARNAUD`), soit environ 3,6 m, 6,6 m et 10,5 m.
-- Fusil laser : `Tirer` (clic gauche, **E**, ou Y de la manette), `MajLaser`. Rayon, boule de feu, éclair, éclats de roche. `-MzLaserEssai` : il tire tout seul toutes les 2 s.
+- Saut : élan × 1,2 (`SAUT_ARNAUD`). Mesuré en jeu (`-MzSautEssai=<1..3>`, chaque saut au sommet du précédent) : Arnaud 3,86 m pour un saut et 11,26 m pour trois ; le héros 7,77 m pour trois.
+- Fusil laser : `Tirer` (clic gauche, **E**, ou Y de la manette), `MajLaser`. Rayon, boule de feu (`M_MzBoule`), onde de feu au sol (`M_MzFeu`), 72 étincelles de six couleurs, fumée (`M_MzFumeeLave`), éclair, éclats de roche ; dans un cratère, un tiers des étincelles reste au fond en braises qui s'éteignent en 5 à 9 s. `-MzLaserEssai` : il tire tout seul à 5, 7, 9 s...
 - Cratères : `AMzZone::Creuser` et `CreuxLaser` retirent une cuvette du relief (maillage, couleur noircie, hauteur du marcheur). 16 cratères au plus par zone, 6 m de fond au plus. Pas de cratère près d'un objet à collision (ruine, parcours de lave), ni au bord de la zone.
-- À faire sur ZEUS : compiler, corriger, essayer (`-MzArnaud -MzLaserEssai -MzTroisieme`), captures de face et d'un cratère, vérifier que le robot du parcours dit toujours REUSSI, et juger le héros (trois critiques).
+- Cratères : un bourrelet de terre rejetée entoure la cuvette, le fond est noirci.
+- Essais du 17 déc. :
+  - compilé (une variable qui en masquait une autre, corrigée) ;
+  - un seul corps visible après trois changements de héros (`-MzBascule`) ;
+  - cratère creusé dans le sable près du parcours de lave, aucun dans la cuve ;
+  - 59,8 images/s en tirant toutes les 2 s, pire image 19,2 ms : la reconstruction du sol ne fait pas sauter d'image ;
+  - robot du parcours de lave `REUSSI` (53,6 s, 0 chute) ;
+  - Saint-David et Givrecloche identiques aux références (écart moyen 1,2 sur 255).
+- Trois tours de critique ont fait grossir sa tête (un sixième de la taille) et lui ont donné de grands yeux, des sourcils, une frange qui couvre le haut du front, une chemise vraiment grise, des bretelles à rayures franches et des jambes plus épaisses.
+- Options d'essai : `-MzOrbite=<deg>` et `-MzDistCam=<cm>` (portrait), `-MzVueTir` (caméra cadrée sur le tir), `-MzCapDepart=<deg>`, `-MzTourne=<deg>`, `-MzDuree=<s>`, `-MzBascule`, `-MzSautEssai=<n>`. Script : `Scripts/mz_arnaud_captures.ps1`.
+- Captures : `captures/arnaud/` (face, trois quarts, dos, changement de héros, tir, cratère).
+- Reste faible : les membres restent des tubes (silhouette de jouet en bois) ; vu de loin, le tir reste petit à l'écran ; le bourrelet du cratère se voit peu en plein jour.
 
 ### Passe graphique du parcours de lave (17 déc., EN COURS)
 

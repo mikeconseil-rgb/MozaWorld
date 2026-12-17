@@ -304,7 +304,7 @@ void AMzZone::Reconstruire(bool bPremier)
 		if (Creux.Num() && Creux[s] && Zs < SolCath + 1.5f) Zs = SolCath - 22.f; // sous les cryptes, cache par le socle
 		Pos[s] = FVector(PosXY[s].X * 100.f, PosXY[s].Y * 100.f, Zs * 100.f);
 		FVector Pente(HQ(i - 1, j) - HQ(i + 1, j), HQ(i, j - 1) - HQ(i, j + 1), 2 * PasF);
-		if (Cr > 0.f) { const FVector2D& Pc = PosXY[s]; Pente.X += CreuxLaser(Pc.X + PasF, Pc.Y) - CreuxLaser(Pc.X - PasF, Pc.Y); Pente.Y += CreuxLaser(Pc.X, Pc.Y + PasF) - CreuxLaser(Pc.X, Pc.Y - PasF); }
+		if (Cr != 0.f) { const FVector2D& Pc = PosXY[s]; Pente.X += CreuxLaser(Pc.X + PasF, Pc.Y) - CreuxLaser(Pc.X - PasF, Pc.Y); Pente.Y += CreuxLaser(Pc.X, Pc.Y + PasF) - CreuxLaser(Pc.X, Pc.Y - PasF); }
 		Nor[s] = Pente.GetSafeNormal();
 		const int32 ci = FMath::Min(i / Sub, N - 2), cj = FMath::Min(j / Sub, N - 2); const float fu = float(i - ci * Sub) / Sub, fv = float(j - cj * Sub) / Sub;
 		float R = 0, G = 0, Bl = 0;
@@ -314,7 +314,7 @@ void AMzZone::Reconstruire(bool bPremier)
 			const FColor& a = C[A][p]; const FColor& b = C[B][p];
 			R += w * FMath::Lerp<float>(a.R, b.R, K); G += w * FMath::Lerp<float>(a.G, b.G, K); Bl += w * FMath::Lerp<float>(a.B, b.B, K);
 		}
-		if (Cr > 0.f) { const float f = 1.f - 0.6f * FMath::Min(1.f, Cr / 2.5f); R *= f; G *= f; Bl *= f; }   // sol noirci au fond du cratere
+		if (Cr > 0.f) { const float f = 1.f - 0.82f * FMath::Clamp(Cr / 1.2f, 0.f, 1.f); R *= f; G *= f; Bl *= f; }   // sol noirci au fond du cratere
 		Col[s] = FColor(uint8(R), uint8(G), uint8(Bl), AlphaNiveau);
 		UV[s] = FVector2D(PosXY[s].X / 4.f, PosXY[s].Y / 4.f);
 	}
@@ -396,12 +396,13 @@ float AMzZone::Hauteur(float X, float Z) const
 float AMzZone::CreuxLaser(float X, float Z) const
 {
 	float S = 0;
-	for (const FVector4& C : Crateres)
+	for (const FVector4& Cr : Crateres)
 	{
-		const float dx = float(C.X) - X, dz = float(C.Y) - Z, r = float(C.Z), d2 = dx * dx + dz * dz;
-		if (d2 < r * r) { const float k = 1.f - d2 / (r * r); S += float(C.W) * k * k; }
+		const float dx = float(Cr.X) - X, dz = float(Cr.Y) - Z, r = float(Cr.Z), d2 = dx * dx + dz * dz;
+		if (d2 < r * r) { const float k = 1.f - d2 / (r * r); S += float(Cr.W) * k * k; }
+		else if (d2 < r * r * 1.96f) { const float e = (FMath::Sqrt(d2) - r) / (0.4f * r); S -= float(Cr.W) * 0.2f * FMath::Sin(PI * e); }   // bourrelet de terre rejetee autour
 	}
-	return FMath::Min(S, 6.f);
+	return FMath::Clamp(S, -1.5f, 6.f);
 }
 bool AMzZone::Creuser(float Xm, float Zm, float RayonM, float ProfM)
 {

@@ -52,6 +52,13 @@ private:
 	UPROPERTY() TArray<class UStaticMeshComponent*> LaserEclats;
 	UPROPERTY() class UPointLightComponent* LaserLueur = nullptr;
 	TArray<FVector> EclatsV; FVector ExploLieu = FVector::ZeroVector;
+	// explosion plus riche : etincelles de couleur et braises (instances), fumee (panneaux tournes vers la camera), onde de feu au sol
+	UPROPERTY() class UInstancedStaticMeshComponent* ExploEtin = nullptr;
+	UPROPERTY() class UInstancedStaticMeshComponent* ExploFum = nullptr;
+	UPROPERTY() class UStaticMeshComponent* ExploOnde = nullptr;
+	UPROPERTY() class UMaterialInstanceDynamic* OndeMat = nullptr;
+	TArray<FVector> EtP, EtV; TArray<float> EtVie, EtVie0, EtTaille; TArray<bool> EtBraise;
+	TArray<FVector> FuP; TArray<float> FuT0, FuTaille; bool bExploTrou = false;
 	bool bArnaud = false, bH = false; float Recharge = 0, Vise = 0, RayonT = 0, ExploT = 9, EssaiT = 0;
 	void MajVue(float Dt, float VitesseSol);
 	bool bTroisieme = true, bV = false, bEspace = false; float DistCam = 520.f, DistVue = 520.f, Foulee = 0, Culbute = 0, CulbuteTours = 1, LacetCorps = 0, Fete = 0;
