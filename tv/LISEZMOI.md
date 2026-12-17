@@ -8,6 +8,15 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.60 (16 décembre) : Arnaud, héros qui saute plus haut, et son fusil laser
+
+Demande : « Merci d'ajouter ce personnage Arnaud », « Fait de lui un héros. Il saute plus haut », « donne lui un fusil laser qui fait des gros trous et des explosions ».
+- **Arnaud** (`src/heros.js`, `creerArnaud`) : même squelette que le héros, donc `animHeros` l'anime tel quel. `changerHeros(hero,'arnaud'|'papa')` range le corps du héros et montre l'autre ; choix gardé dans `localStorage` (`mz-heros`). Menu pause → « Héros ».
+- **Saut plus haut** : `herosSaut()` multiplie l'élan par 1,2 dans `sauter` (3,6 / 6,6 / 10,5 m mesurés ; les remparts font 13 m).
+- **Fusil laser** (`src/arnaud.js`, après `parcours-lave.js` dans `build.sh`) : `tirerLaser()`, touche F, bouton Y, sceau « Laser ». Rayon, boule de feu, étincelles, éclats de roche, sons.
+- **Cratères** (`src/core.js`) : `creuser(x,z,r,d)` abaisse et noircit les sommets du sol ; `CRAT` garde la profondeur par sommet ; `ground()` retire `creux(x,z)`, relu sur les mêmes triangles que le sol dessiné. `rebuild` les conserve quand la zone change de niveau. Rien n'est sauvegardé.
+- Essais : `window.MZ.laser` (`tirer()`, `crateres`, `dernier`).
+
 ## Version 2.59 (16 décembre) : triple saut et parcours de lave
 
 Demande : « Ajoute le saut/double saut/triple saut. Ensuite ajoute un parcours de lave […] à la fin on saute de joie et on écrit Arnaud en grand dans le ciel. »

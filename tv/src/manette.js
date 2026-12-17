@@ -18,6 +18,7 @@ function padInactif(){if(!PAD.on)return;PAD.on=false;document.body.classList.rem
 function padBouton(n){if(AX&&AX.state==='suspended')AX.resume();
   if(mode==='monde'){
     if(n==='x'){P.auto=P.auto?0:1;return}
+    if(n==='y'){if(typeof tirerLaser==='function')tirerLaser();return}   /* Y : le fusil laser d'Arnaud (arnaud.js) */
     if(n==='select'){mode='menu';document.body.classList.add('jeu-ouvert');openVoyage();return}
     if(n==='start'){P.auto=0;openMenu();return}}
   if(n==='a')act('ok',false);

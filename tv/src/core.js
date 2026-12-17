@@ -80,7 +80,14 @@ const zoneAt=(x,z)=>{for(let n=0;n<ZN.length;n++){const Z=ZN[n],B=Z._bb||zBB(Z);
 /* distance au bord de zone le plus proche, plafonnée à cap (les zones dont la boîte est plus loin que cap sont sautées) */
 const zDist=(x,z,cap)=>{let d=cap;for(let n=0;n<ZN.length;n++){const Q=ZN[n],B=Q._bb||zBB(Q),ex=Math.max(B[0]-x,0,x-B[1]),ez=Math.max(B[2]-z,0,z-B[3]);if(ex>=d||ez>=d||ex*ex+ez*ez>=d*d)continue;const e=dPoly(Q.poly,x,z);if(e<d)d=e}return d};
 function groundZ(Z,x,z,lv){const d=dPoly(Z.poly,x,z),q=Z.loc(x,z);return Z.h(q[0],q[1],lv===undefined?Z.lv:lv,N1(x,z),N2(x,z),N3(x,z),x,z)*sst(0,16,d)}
-const ground=(x,z)=>{const Z=zoneAt(x,z);return Z?groundZ(Z,x,z):-30};
+/* 2.60 : cratères du fusil laser d'Arnaud (arnaud.js). CRAT : sommet du sol → profondeur creusée (m). creux() relit la profondeur
+   entre les sommets, sur les mêmes triangles que le sol dessiné : on marche exactement dans le trou qu'on voit. Vide = aucun coût. */
+const CRAT=new Map();
+function creux(x,z){const fi=(x-X0)/CELL,fj=(z-Z0)/CELL,i=Math.floor(fi),j=Math.floor(fj);if(i<0||j<0||i>=GW-1||j>=GH-1)return 0;
+  const k=j*GW+i,a=CRAT.get(k)||0,b=CRAT.get(k+1)||0,c=CRAT.get(k+GW)||0,d=CRAT.get(k+GW+1)||0;if(!(a||b||c||d))return 0;const u=fi-i,v=fj-j;
+  if((i+j)&1)return u+v<=1?a+u*(b-a)+v*(c-a):d+(1-u)*(c-d)+(1-v)*(b-d);
+  return v>=u?a+v*(c-a)+u*(d-c):a+u*(b-a)+v*(d-b)}
+const ground=(x,z)=>{const Z=zoneAt(x,z);return Z?groundZ(Z,x,z)-(CRAT.size?creux(x,z):0):-30};
 
 /* ---------- Rendu ---------- */
 const canvas=document.getElementById('vue');
@@ -211,11 +218,23 @@ function buildTerrain(){
 function rebuild(Z){const lv=Z.lv,V=Z.verts,cs=Z.cs,sn=Z.sn,cx=Z.c[0],cz=Z.c[1];
   for(let n=0;n<V.length;n++){const k=V[n],x=tP[k*3],z=tP[k*3+2],dx=x-cx,dz=z-cz,u=dx*cs+dz*sn,v=-dx*sn+dz*cs;
     const h=Z.h(u,v,lv,tn1[k],tn2[k],tn3[k],x,z)*tEf[k];tP[k*3+1]=h;
-    tG[k]=Z.col(u,v,lv,h,tn1[k],tn2[k],tn3[k],x,z,tc)*Math.min(1,tEf[k]*3);tC[k*3]=tc[0];tC[k*3+1]=tc[1];tC[k*3+2]=tc[2]}
+    tG[k]=Z.col(u,v,lv,h,tn1[k],tn2[k],tn3[k],x,z,tc)*Math.min(1,tEf[k]*3);tC[k*3]=tc[0];tC[k*3+1]=tc[1];tC[k*3+2]=tc[2]
+    if(CRAT.size){const c=CRAT.get(k);if(c){tP[k*3+1]=h-c;const f=1-.6*Math.min(1,c/2.5);tC[k*3]*=f;tC[k*3+1]*=f;tC[k*3+2]*=f}}}   /* les cratères tiennent quand la zone change de niveau */
   if(terrain){normals(V);const a=terrain.geometry.attributes;
     /* on n'envoie à la carte graphique que la bande de sommets de cette zone, pas tout le monde */
     if(Z.vmin===undefined){let lo=1e9,hi=-1;for(const k of V){if(k<lo)lo=k;if(k>hi)hi=k}Z.vmin=lo;Z.vmax=hi}
     for(const n of['position','color','normal','glow']){const at=a[n];at.updateRange.offset=Z.vmin*at.itemSize;at.updateRange.count=(Z.vmax-Z.vmin+1)*at.itemSize;at.needsUpdate=true}}}
+/* creuse un cratère de rayon r et de profondeur d autour de (x,z) : sommets abaissés et noircis, 6 m au plus au même endroit.
+   Renvoie false s'il n'y a rien à creuser ici (hors zone, bord de zone, fond déjà atteint). */
+function creuser(x,z,r,d){if(!terrain)return false;let lo=1e9,hi=-1;
+  const i0=Math.max(1,Math.floor((x-r-X0)/CELL)),i1=Math.min(GW-2,Math.ceil((x+r-X0)/CELL)),j0=Math.max(1,Math.floor((z-r-Z0)/CELL)),j1=Math.min(GH-2,Math.ceil((z+r-Z0)/CELL));
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*GW+i,q=Math.hypot(tP[k*3]-x,tP[k*3+2]-z)/r;if(q>=1||tEf[k]<.9)continue;
+    const old=CRAT.get(k)||0,nw=Math.min(6,old+d*(1-q*q));if(nw<=old+.01)continue;CRAT.set(k,nw);tP[k*3+1]-=nw-old;
+    const f=1-.6*(1-q)*(old?.3:1);tC[k*3]*=f;tC[k*3+1]*=f;tC[k*3+2]*=f;if(k<lo)lo=k;if(k>hi)hi=k}
+  if(hi<0)return false;lo-=GW+1;hi+=GW+1;
+  for(let j=j0-1;j<=j1+1;j++){const V=[];for(let i=i0-1;i<=i1+1;i++)V.push(j*GW+i);normals(V)}
+  const at=terrain.geometry.attributes;for(const n of['position','color','normal']){const A=at[n];A.updateRange.offset=lo*A.itemSize;A.updateRange.count=(hi-lo+1)*A.itemSize;A.needsUpdate=true}
+  return true}
 function normals(V){const f=k=>{const i=k%GW,j=(k/GW)|0,l=tP[(i>0?k-1:k)*3+1],r=tP[(i<GW-1?k+1:k)*3+1],d=tP[(j>0?k-GW:k)*3+1],u=tP[(j<GH-1?k+GW:k)*3+1];
     const nx=l-r,ny=2*CELL,nz=d-u,s=1/Math.hypot(nx,ny,nz);tN[k*3]=nx*s;tN[k*3+1]=ny*s;tN[k*3+2]=nz*s};
   if(V)for(let n=0;n<V.length;n++)f(V[n]);else for(let k=0;k<GN;k++)f(k)}

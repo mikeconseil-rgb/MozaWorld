@@ -12,21 +12,149 @@
 #include "Misc/Paths.h"
 #include "Engine/World.h"
 #include "UnrealClient.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
 
 static const float OEIL = 170.f;      // cm au-dessus des pieds
 static const float MARCHE = 45.f;     // plus haute marche franchie sans sauter (cm)
+// Sauts, memes valeurs que la version web : pesanteur 24 m/s2, elans 11,5 / 10,5 / 12 m/s, soit environ 2,7 m, 5 m et 8 m de haut.
+static const float PESANTEUR = 2400.f, SAUT1 = 1150.f, SAUT2 = 1050.f, SAUT3 = 1200.f;
 
 AMzMarcheur::AMzMarcheur()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	// La position de l'acteur reste celle de l'oeil (1,70 m au-dessus des pieds), comme avant : la camera recule derriere lui.
+	Oeil = CreateDefaultSubobject<USceneComponent>(TEXT("Oeil"));
+	RootComponent = Oeil;
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
-	RootComponent = Camera;
+	Camera->SetupAttachment(Oeil);
+	Corps = CreateDefaultSubobject<USceneComponent>(TEXT("Corps"));
+	Corps->SetupAttachment(Oeil); Corps->SetUsingAbsoluteRotation(true);
+	Bassin = CreateDefaultSubobject<USceneComponent>(TEXT("Bassin"));
+	Bassin->SetupAttachment(Corps);
+}
+
+// Le heros, en volumes simples (cubes et sphere du moteur) : tunique rouge, comme dans la version web. Sans collision.
+void AMzMarcheur::ConstruireCorps()
+{
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	UStaticMesh* Boule = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	UStaticMesh* Cyl = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzTeinte.M_MzTeinte"));
+	TMap<uint32, UMaterialInstanceDynamic*> Mats;
+	auto Piece = [&](USceneComponent* Parent, UStaticMesh* M, const FVector& PosCm, const FVector& TailleCm, const FLinearColor& Co, float Rug = 0.6f)
+	{
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this); C->SetStaticMesh(M); C->SetupAttachment(Parent); C->RegisterComponent();
+		C->SetRelativeLocation(PosCm); C->SetRelativeScale3D(TailleCm / 100.f); C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->SetCastShadow(true);
+		if (Base)
+		{
+			const uint32 Cle = GetTypeHash(Co) ^ GetTypeHash(Rug); UMaterialInstanceDynamic*& D = Mats.FindOrAdd(Cle);
+			if (!D) { D = UMaterialInstanceDynamic::Create(Base, this); D->SetVectorParameterValue(TEXT("Couleur"), Co); D->SetScalarParameterValue(TEXT("Rugosite"), Rug); }
+			C->SetMaterial(0, D);
+		}
+		return C;
+	};
+	auto Pivot = [&](USceneComponent* Parent, const FVector& PosCm) { USceneComponent* S = NewObject<USceneComponent>(this); S->SetupAttachment(Parent); S->RegisterComponent(); S->SetRelativeLocation(PosCm); return S; };
+	const FLinearColor Rouge(0.5f, 0.05f, 0.035f), RougeF(0.3f, 0.025f, 0.02f), Peau(0.78f, 0.52f, 0.38f), Brun(0.1f, 0.06f, 0.035f), Cuir(0.18f, 0.1f, 0.05f), Or(0.85f, 0.55f, 0.12f), Noir(0.01f, 0.01f, 0.01f), Echarpe0(0.95f, 0.62f, 0.08f);
+	// le Bassin est a 95 cm des pieds ; formes arrondies (spheres et cylindres), devant = +X
+	Piece(Bassin, Boule, FVector(0, 0, 4), FVector(28, 36, 26), Cuir);                // bassin
+	Piece(Bassin, Boule, FVector(0, 0, 30), FVector(28, 36, 50), Rouge);              // ventre
+	Piece(Bassin, Boule, FVector(0, 0, 45), FVector(28, 46, 26), Rouge);              // epaules
+	Piece(Bassin, Cyl, FVector(0, 0, 9), FVector(31, 38, 7), Or, 0.3f);               // ceinture
+	Piece(Bassin, Boule, FVector(15, 0, 9), FVector(5, 8, 8), Or, 0.3f);              // boucle
+	Piece(Bassin, Cyl, FVector(0, 0, 58), FVector(11, 11, 10), Peau);                 // cou
+	Piece(Bassin, Boule, FVector(0, 0, 73), FVector(25, 23, 27), Peau);               // tete
+	Piece(Bassin, Boule, FVector(-2, 0, 80), FVector(27, 25, 17), Brun);              // cheveux
+	Piece(Bassin, Boule, FVector(-7, 0, 73), FVector(16, 24, 22), Brun);
+	for (int32 c = -1; c <= 1; c += 2) { Piece(Bassin, Boule, FVector(11.2f, c * 4.6f, 74), FVector(2.6f, 2.6f, 3.4f), Noir, 0.2f); Piece(Bassin, Boule, FVector(0, c * 12.f, 73), FVector(4, 3, 6), Peau); }
+	Piece(Bassin, Boule, FVector(12.f, 0, 70), FVector(3.5f, 3.f, 4.f), Peau);        // nez
+	// jambes (pivot a la hanche), bras (pivot a l'epaule) : memes indices qu'avant dans Membres
+	for (int32 c = -1; c <= 1; c += 2)
+	{
+		USceneComponent* J = Pivot(Bassin, FVector(0, c * 10.f, 0)); Membres.Add(J);
+		Piece(J, Cyl, FVector(0, 0, -24), FVector(15, 15, 44), Brun); Piece(J, Boule, FVector(0, 0, -47), FVector(14, 14, 14), Brun);
+		Piece(J, Cyl, FVector(0, 0, -68), FVector(13, 13, 40), Brun); Piece(J, Boule, FVector(5, 0, -89), FVector(27, 15, 13), Cuir, 0.4f);
+	}
+	for (int32 c = -1; c <= 1; c += 2)
+	{
+		USceneComponent* B = Pivot(Bassin, FVector(0, c * 26.f, 48)); Membres.Add(B);
+		Piece(B, Boule, FVector(0, 0, 0), FVector(15, 15, 15), Rouge); Piece(B, Cyl, FVector(0, 0, -15), FVector(11, 11, 28), Rouge);
+		Piece(B, Boule, FVector(0, 0, -30), FVector(10.5f, 10.5f, 10.5f), RougeF); Piece(B, Cyl, FVector(0, 0, -43), FVector(9.5f, 9.5f, 26), Peau);
+		Piece(B, Cyl, FVector(0, 0, -39), FVector(11.5f, 11.5f, 6), Or, 0.3f);      // brassard
+		Piece(B, Boule, FVector(0, 0, -58), FVector(11, 10, 12), Peau);
+	}
+	// echarpe : trois pans en chaine qui flottent derriere
+	{
+		USceneComponent* P = Pivot(Bassin, FVector(-9.f, 0, 57)); Piece(Bassin, Cyl, FVector(0, 0, 58), FVector(17, 17, 7), Echarpe0, 0.8f);
+		for (int32 k = 0; k < 3; k++) { Echarpe.Add(P); Piece(P, Cube, FVector(0, 0, -11), FVector(2.5f, 11.f - k * 1.5f, 22), Echarpe0, 0.8f); P = Pivot(P, FVector(0, 0, -21)); }
+	}
+}
+
+FVector AMzMarcheur::PiedsM() const { const FVector L = GetActorLocation(); return FVector(L.X, L.Y, L.Z - OEIL) / 100.f; }
+void AMzMarcheur::Teleporter(const FVector& PiedM, float LacetDeg)
+{
+	Lacet = LacetDeg; Tangage = -12.f; VitZ = 0; bAuSol = true; bVol = false; SautsRestants = 2; Culbute = 0; SolComp = nullptr;
+	SetActorLocationAndRotation(PiedM * 100.f + FVector(0, 0, OEIL), FRotator(Tangage, Lacet, 0)); DernierPied = PiedM * 100.f;
+}
+void AMzMarcheur::Pousser(const FVector& DeltaCm) { SetActorLocation(GetActorLocation() + DeltaCm); DernierPied += DeltaCm; }
+void AMzMarcheur::Sauter()
+{
+	if (bVol || bFixe) return;
+	if (bAuSol) { VitZ = SAUT1; bAuSol = false; SautsRestants = 2; SolComp = nullptr; }
+	else if (SautsRestants > 0) { const bool bTriple = SautsRestants == 1; VitZ = bTriple ? SAUT3 : SAUT2; SautsRestants--; Culbute = 1.f; CulbuteTours = bTriple ? 2.f : 1.f; }
+}
+
+// Vue a la troisieme personne : la camera recule derriere l'oeil (sans traverser le decor) et le corps s'anime.
+void AMzMarcheur::MajVue(float Dt, float VitesseSol)
+{
+	static const bool bForce3 = FParse::Param(FCommandLine::Get(), TEXT("MzTroisieme"));   // -MzTroisieme : garder la troisieme personne pendant une capture
+	const bool bCorps = bTroisieme && !bFixe && !bVol && (Capture.IsEmpty() || bForce3);
+	DistVue = FMath::FInterpTo(DistVue, bCorps ? DistCam : 0.f, Dt, 8.f);
+	float D = DistVue;
+	if (D > 5.f)
+	{
+		const FVector O = GetActorLocation(), But = O + GetActorRotation().RotateVector(FVector(-D, 0, 45.f));
+		FHitResult H; FCollisionQueryParams Q(SCENE_QUERY_STAT(MzCam), false, this);
+		if (GetWorld()->SweepSingleByChannel(H, O, But, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(18.f), Q)) D *= FMath::Max(H.Time - 0.02f, 0.05f);
+		if (AMzModeDeJeu* Mode = GetWorld()->GetAuthGameMode<AMzModeDeJeu>())
+		{	// ni sous le relief
+			FVector C = O + GetActorRotation().RotateVector(FVector(-D, 0, 45.f * D / FMath::Max(DistVue, 1.f))); const float T = Mode->Hauteur(C.X / 100.f, C.Y / 100.f) * 100.f + 40.f;
+			if (C.Z < T && !Mode->SousTerre(O.X / 100.f, O.Y / 100.f, (O.Z - OEIL) / 100.f)) { Camera->SetWorldLocation(FVector(C.X, C.Y, T)); Camera->SetWorldRotation((O - FVector(C.X, C.Y, T)).Rotation()); goto corps; }
+		}
+		Camera->SetRelativeLocationAndRotation(FVector(-D, 0, 45.f * D / FMath::Max(DistVue, 1.f)), FRotator::ZeroRotator);
+	}
+	else Camera->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+corps:
+	Corps->SetVisibility(bCorps && DistVue > 120.f, true);
+	if (!bCorps) return;
+	// le corps regarde ou il va ; foulee, bras, culbute des sauts
+	const FVector Pied = GetActorLocation() - FVector(0, 0, OEIL); const FVector Dp = Pied - DernierPied; DernierPied = Pied;
+	if (FVector2D(Dp.X, Dp.Y).Size() > 60.f * Dt) LacetCorps = FMath::RadiansToDegrees(FMath::Atan2(Dp.Y, Dp.X));
+	FRotator R = Corps->GetComponentRotation(); R = FMath::RInterpTo(R, FRotator(0, LacetCorps, 0), Dt, 12.f);
+	Corps->SetWorldRotation(FRotator(0, R.Yaw, 0)); Corps->SetRelativeLocation(FVector(0, 0, -OEIL + 95.f));
+	Foulee += Dt * (VitesseSol > 0.3f ? 5.f + VitesseSol * 0.9f : 0.f);
+	const float Am = bAuSol ? FMath::Clamp(VitesseSol / 5.f, 0.f, 1.f) * 38.f : 0.f, S = FMath::Sin(Foulee);
+	if (Culbute > 0.f) { Culbute = FMath::Max(0.f, Culbute - Dt / 0.45f); if (bAuSol) Culbute = 0.f; }
+	Bassin->SetRelativeRotation(FRotator(Culbute > 0.f ? -(1.f - Culbute) * 360.f * CulbuteTours : 0.f, 0, 0));
+	if (Membres.Num() == 4)
+	{
+		const float Air = bAuSol ? 0.f : 1.f;
+		Membres[0]->SetRelativeRotation(FRotator(S * Am + Air * 25.f, 0, 0)); Membres[1]->SetRelativeRotation(FRotator(-S * Am - Air * 35.f, 0, 0));
+		Membres[2]->SetRelativeRotation(FRotator(-S * Am * 0.8f, 0, Air * 140.f)); Membres[3]->SetRelativeRotation(FRotator(S * Am * 0.8f, 0, Air * -140.f));   // en l'air : bras en V sur les cotes
+	}
+	if (Echarpe.Num() == 3)
+	{	// l'echarpe flotte vers l'arriere selon la vitesse, ondule, se souleve quand on tombe
+		const float Vent = FMath::Clamp(VitesseSol / 6.f, 0.f, 1.5f) * 45.f + (bAuSol ? 0.f : FMath::Clamp(-VitZ / 900.f, -0.5f, 1.f) * 50.f) + 12.f;
+		for (int32 k = 0; k < 3; k++) Echarpe[k]->SetRelativeRotation(FRotator(-(Vent * (k == 0 ? 1.f : 0.35f)) - 8.f * FMath::Sin(Temps * 7.f - k * 1.3f), 0, 6.f * FMath::Sin(Temps * 5.f - k)));
+	}
 }
 
 void AMzMarcheur::BeginPlay()
 {
 	Super::BeginPlay();
 	SetActorLocation(FVector(0, 9000, 3000)); // pres du centre de Saint-David-de-Falardeau
+	ConstruireCorps(); Corps->SetVisibility(false, true); Tangage = -12.f;
 	if (APlayerController* PC = Cast<APlayerController>(GetController())) { PC->SetInputMode(FInputModeGameOnly()); PC->bShowMouseCursor = false; }
 }
 
@@ -58,10 +186,11 @@ void AMzMarcheur::Marcher(float Dt, float Av, float Co, float Vitesse, AMzModeDe
 		const FVector Reste = Dep * (1.f - H.Time); Dep = Reste - N2 * FVector::DotProduct(Reste, N2);
 	}
 	// sol sous les pieds
-	float Sol = -1e9f; FHitResult Hs;
+	float Sol = -1e9f; FHitResult Hs; float SolMaille = -1e9f;
 	// une petite boule plutot qu'un rayon : on tient sur le bord d'un mur ou d'une marche comme un vrai pied
 	if (W->SweepSingleByChannel(Hs, FVector(P.X, P.Y, Pied + MARCHE + 5.f + 20.f), FVector(P.X, P.Y, Pied - 200000.f), FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(20.f), Q) && !Hs.bStartPenetrating) Sol = Hs.Location.Z - 20.f;
-	else if (W->LineTraceSingleByChannel(Hs, FVector(P.X, P.Y, Pied + MARCHE + 5.f), FVector(P.X, P.Y, Pied - 200000.f), ECC_Visibility, Q)) Sol = Hs.Location.Z;
+	SolMaille = Sol;
+	if (Sol < -1e8f && W->LineTraceSingleByChannel(Hs, FVector(P.X, P.Y, Pied + MARCHE + 5.f), FVector(P.X, P.Y, Pied - 200000.f), ECC_Visibility, Q)) SolMaille = Sol = Hs.Location.Z;
 	bool bForce = false;
 	if (!Mode->SolIgnore(P.X / 100.f, P.Y / 100.f, Pied / 100.f))
 	{
@@ -76,10 +205,12 @@ void AMzMarcheur::Marcher(float Dt, float Av, float Co, float Vitesse, AMzModeDe
 	}
 	// filet : rien sous les pieds sur 30 m alors que le relief est au-dessus (on est passe sous une bouche ou un bord) : on remonte sur le relief
 	if (Sol < Pied - 3000.f) { const float T = Mode->Hauteur(P.X / 100.f, P.Y / 100.f) * 100.f; if (T > Pied - 3000.f) { Sol = T; bForce = T > Pied + MARCHE + 5.f; } }
-	if (Sol >= Pied - 2.f) { Pied = bForce ? FMath::Max(FMath::FInterpTo(Pied, Sol, Dt, 10.f), Sol - 40.f) : FMath::Max(FMath::FInterpTo(Pied, Sol, Dt, 22.f), Sol - 15.f); VitZ = 0; bAuSol = true; }
-	else if (bAuSol && Pied - Sol < MARCHE) { Pied = Sol; VitZ = 0; }   // on descend la marche sans rebond
+	if (VitZ <= 0.f && Sol >= Pied - 2.f) { Pied = bForce ? FMath::Max(FMath::FInterpTo(Pied, Sol, Dt, 10.f), Sol - 40.f) : FMath::Max(FMath::FInterpTo(Pied, Sol, Dt, 22.f), Sol - 15.f); VitZ = 0; bAuSol = true; }
+	else if (VitZ <= 0.f && bAuSol && Pied - Sol < MARCHE) { Pied = Sol; VitZ = 0; }   // on descend la marche sans rebond
 	else { if (bAuSol && Etape > 0 && Pied - Sol > 250.f) Noter(FString::Printf(TEXT("  chute a (%.1f %.1f) depuis %.2f m vers %.2f m (sol sous les pieds : %s)"), P.X / 100.f, P.Y / 100.f, Pied / 100.f, Sol / 100.f, Hs.GetComponent() ? *Hs.GetComponent()->GetName() : TEXT("-")));
-	       VitZ -= 980.f * Dt; Pied += VitZ * Dt; bAuSol = false; if (Pied <= Sol) { Pied = Sol; VitZ = 0; bAuSol = true; } }
+	       VitZ -= PESANTEUR * Dt; Pied += VitZ * Dt; bAuSol = false; if (Pied <= Sol && VitZ <= 0.f) { Pied = Sol; VitZ = 0; bAuSol = true; } }
+	if (bAuSol) SautsRestants = 2;   // tomber d'un bord sans avoir saute laisse deux sauts en l'air
+	SolComp = (bAuSol && SolMaille >= Sol - 3.f && Hs.GetComponent()) ? Hs.GetComponent() : nullptr;
 	if (Pied - (Cam.Z - OEIL) > 150.f && Etape > 0) Noter(FString::Printf(TEXT("  saut de %.1f m : relief %.1f, sol touche %.1f (%s), force %d"), (Pied - (Cam.Z - OEIL)) / 100.f, Mode->Hauteur(P.X / 100.f, P.Y / 100.f), Sol / 100.f, Hs.GetComponent() ? *Hs.GetComponent()->GetName() : TEXT("-"), bForce ? 1 : 0));
 	SetActorLocationAndRotation(FVector(P.X, P.Y, Pied + OEIL), FRotator(Tangage, Lacet, 0));
 }
@@ -205,9 +336,19 @@ void AMzMarcheur::Tick(float Dt)
 		return;
 	}
 	float dx = 0, dy = 0; PC->GetInputMouseDelta(dx, dy);
+	// manette : stick droit = camera, stick gauche = marcher, A = sauter, gachette droite = courir
+	auto Axe = [PC](const FKey& K) { const float v = PC->GetInputAnalogKeyState(K); return FMath::Abs(v) < 0.18f ? 0.f : v; };
+	dx += Axe(EKeys::Gamepad_RightX) * 70.f * Dt; dy += Axe(EKeys::Gamepad_RightY) * 45.f * Dt;
 	Lacet += dx * 2.2f; Tangage = FMath::Clamp(Tangage + dy * 2.2f, -85.f, 85.f);
-	Av = (T(EKeys::W) || T(EKeys::Z) || T(EKeys::Up) ? 1.f : 0.f) - (T(EKeys::S) || T(EKeys::Down) ? 1.f : 0.f);
-	Co = (T(EKeys::D) || T(EKeys::Right) ? 1.f : 0.f) - (T(EKeys::A) || T(EKeys::Q) || T(EKeys::Left) ? 1.f : 0.f);
+	Av = (T(EKeys::W) || T(EKeys::Z) || T(EKeys::Up) ? 1.f : 0.f) - (T(EKeys::S) || T(EKeys::Down) ? 1.f : 0.f) + Axe(EKeys::Gamepad_LeftY);
+	Co = (T(EKeys::D) || T(EKeys::Right) ? 1.f : 0.f) - (T(EKeys::A) || T(EKeys::Q) || T(EKeys::Left) ? 1.f : 0.f) + Axe(EKeys::Gamepad_LeftX);
+	bVite = bVite || PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis) > 0.3f;
+	{ const bool v = T(EKeys::V); if (v && !bV) bTroisieme = !bTroisieme; bV = v; }
+	bool bSaut = T(EKeys::SpaceBar) || T(EKeys::Gamepad_FaceButton_Bottom);
+	if (bRobot) { Lacet = RobotLacet; Av = RobotAv; Co = 0; bVite = false; bSaut = bRobotSaut; bRobotSaut = false; bEspace = false; }
+	if (Fete > 0.f) { Fete -= Dt; if (bAuSol && !bVol) { VitZ = 900.f + FMath::FRand() * 250.f; bAuSol = false; SautsRestants = 0; SolComp = nullptr; Culbute = 1.f; CulbuteTours = FMath::FRand() < 0.35f ? 2.f : 1.f; } }
+	else if (bSaut && !bEspace && !bVol) Sauter();
+	bEspace = bSaut;
 	const bool f = T(EKeys::F); if (f && !bF) { bVol = !bVol; if (bVol) Altitude = 60; else VitZ = 0; } bF = f;
 	const float Vitesse = (bVol ? 60.f : 5.f) * (bVite ? 3.f : 1.f); // metres par seconde
 	FVector L = GetActorLocation();
@@ -220,6 +361,7 @@ void AMzMarcheur::Tick(float Dt)
 		SetActorLocationAndRotation(L, FRotator(Tangage, Lacet, 0));
 	}
 	else Marcher(Dt, Av, Co, Vitesse, Mode);
+	MajVue(Dt, (Av != 0.f || Co != 0.f) ? Vitesse : 0.f);
 	L = GetActorLocation();
 	// niveau de la zone ou l'on se trouve
 	const bool h = T(EKeys::PageUp), b = T(EKeys::PageDown);

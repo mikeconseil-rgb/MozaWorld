@@ -85,7 +85,10 @@ function animHeros(h,dt,v,sol,vy,t){const R=h.userData.R,U=h.userData;if(!R)retu
   /* le sac sautille, le chapeau tient (un léger roulis en course) */
   R.cape.rotation.x=-Math.abs(c)*.08*k-(vy>0?.05:-.1)*a;R.pointe.rotation.z=-s*.04*run;
   R.lant.rotation.z=-s*.35*k+Math.sin(t*2)*.05;R.lant.rotation.x=-.3*k;
-  const fl=.85+.15*Math.sin(t*13)+.08*Math.sin(t*31);R.feu.material.color.setRGB(3*fl,2*fl,.8*fl)}
+  const fl=.85+.15*Math.sin(t*13)+.08*Math.sin(t*31);R.feu.material.color.setRGB(3*fl,2*fl,.8*fl);
+  /* Arnaud vise : le bras droit se tend vers l'avant, le fusil au bout (arnaud.js règle U.vise) */
+  if(U.vise>0&&R.fusil){U.vise-=dt;const B=R.b[0],q=Math.min(1,U.vise*6);B.e.rotation.x+=(-PI/2+.04-B.e.rotation.x)*q;B.e.rotation.z*=1-q;B.c.rotation.x*=1-q}
+  if(R.pile){const p=.8+.2*Math.sin(t*6);R.pile.material.color.setRGB(.5*p,2.2*p,2.6*p)}}
 
 /* Le chien du joueur (28 nov., d'après ses photos ; sera sa monture plus tard) : noir, liste et museau blancs mouchetés,
    poitrail et pattes avant blancs, oreilles dressées, queue touffue enroulée à bout blanc, bandana à carreaux rouges. */
@@ -150,3 +153,77 @@ function suivreChien(d,P,dt,sol,ok){const U=d.userData;if(U.x===undefined){U.x=P
     if(U.v>.3){const yaw=Math.atan2(dx,dz);d.rotation.y+=((((yaw-d.rotation.y)%TAU)+TAU+PI)%TAU-PI)*Math.min(1,dt*8)}}
   const y=sol(U.x,U.z);d.position.set(U.x,isFinite(y)?y:P.y,U.z);
   animChien(d,dt,U.v,performance.now()/1000,U.etat==='balade'&&U.flair>0)}
+
+/* Arnaud (16 déc. 2026, « Merci d'ajouter ce personnage Arnaud », « Fait de lui un héros. Il saute plus haut », « donne-lui un fusil
+   laser qui fait des gros trous et des explosions »). Un garçon d'environ huit ans, modelé d'après les photos fournies (elles restent
+   hors du dépôt) : cheveux châtains à frange droite, yeux bruns, grand sourire, chemise grise boutonnée, bretelles rayées noir et
+   blanc, pantalon noir. Même squelette que le héros : animHeros l'anime tel quel. Il tient son fusil laser (un jouet turquoise et
+   orange) dans la main droite ; le tir est dans arnaud.js. */
+function creerArnaud(){const g=new THREE.Group(),S_=(geo,col,o)=>{const m=new THREE.Mesh(geo,M(col,Object.assign({flatShading:false},o||{})));m.castShadow=true;return m};
+  const piv=(par,x,y,z)=>{const p=new THREE.Group();p.position.set(x,y,z);par.add(p);return p};
+  const cyl_=(rt,rb,h,col,n)=>{const m=S_(new THREE.CylinderGeometry(rt,rb,h,n||8),col);m.position.y=-h/2;return m};
+  const peau=0xf0c4a8,chemise=0x7a828a,pant=0x0d0d11,cheveux=0x5c3a1e,soulier=0x2b2b33,blanc=0xf2efe8,argent=0xcfd2d6;
+  /* bretelles : fines rayures dans le sens de la longueur */
+  const cb=document.createElement('canvas');cb.width=16;cb.height=4;{const c=cb.getContext('2d');c.fillStyle='#f4f2ee';c.fillRect(0,0,16,4);c.fillStyle='#141418';for(let i=0;i<16;i+=4)c.fillRect(i,0,2,4);c.fillRect(0,0,1,4);c.fillRect(15,0,1,4)}
+  const rayures=new THREE.CanvasTexture(cb);rayures.magFilter=THREE.NearestFilter;const bret=()=>M(0xffffff,{map:rayures,flatShading:false,roughness:.8});
+  const R={};
+  const bassin=R.bassin=piv(g,0,.98,0);
+  /* jambes : pantalon noir, souliers sombres à semelle blanche */
+  R.j=[-1,1].map(s=>{const h=piv(bassin,s*.13,0,0);h.add(cyl_(.125,.105,.5,pant));const k=piv(h,0,-.48,0);k.add(S_(new THREE.SphereGeometry(.105,8,6),pant));
+    k.add(cyl_(.1,.085,.42,pant));const b=S_(new THREE.BoxGeometry(.17,.12,.32),soulier);b.position.set(0,-.45,.05);k.add(b);
+    const se=S_(new THREE.BoxGeometry(.18,.04,.34),blanc);se.position.set(0,-.525,.05);k.add(se);return{h,k}});
+  /* buste : chemise grise, patte de boutonnage, col boutonné, pantalon porté haut */
+  const buste=R.buste=piv(bassin,0,.02,0);
+  const corps=S_(new THREE.CylinderGeometry(.25,.255,.64,12),chemise);corps.position.y=.34;corps.scale.z=.8;buste.add(corps);
+  const taille=S_(new THREE.CylinderGeometry(.262,.262,.2,12),pant);taille.position.y=.06;taille.scale.z=.82;buste.add(taille);
+  const epaules=S_(new THREE.SphereGeometry(.25,12,6,0,TAU,0,PI/2),chemise);epaules.position.y=.66;epaules.scale.set(1,.22,.8);buste.add(epaules);
+  const patte=S_(new THREE.BoxGeometry(.045,.5,.012),0x9aa1a7);patte.position.set(0,.4,.2);buste.add(patte);
+  for(let i=0;i<4;i++){const b=S_(new THREE.SphereGeometry(.015,6,4),blanc);b.position.set(0,.6-i*.13,.208);buste.add(b)}
+  for(const s of[-1,1]){const c=S_(new THREE.BoxGeometry(.1,.055,.02),0x979ea4);c.position.set(s*.06,.675,.17);c.rotation.z=s*.5;c.rotation.x=-.3;buste.add(c)}
+  /* bretelles devant et derrière, pinces et boucles d'argent */
+  for(const s of[-1,1])for(const f of[1,-1]){const b=new THREE.Mesh(new THREE.BoxGeometry(.05,.52,.012),bret());b.castShadow=true;b.position.set(s*.125,.42,f*.181);b.rotation.x=f*-.03;buste.add(b);
+    const pi=S_(new THREE.BoxGeometry(.04,.06,.02),argent,{metalness:.7,roughness:.3});pi.position.set(s*.125,.155,f*.185);buste.add(pi);
+    if(f>0){const bo=S_(new THREE.BoxGeometry(.062,.022,.02),argent,{metalness:.7,roughness:.3});bo.position.set(s*.125,.4,.19);buste.add(bo)}}
+  for(const s of[-1,1]){const b=new THREE.Mesh(new THREE.BoxGeometry(.05,.012,.3),bret());b.position.set(s*.125,.705,0);buste.add(b)}
+  R.cape=piv(buste,0,.42,-.2);
+  /* tête d'enfant, un peu plus grosse : frange droite, oreilles, joues roses, sourire */
+  const tete=R.tete=piv(buste,0,.7,0);tete.scale.setScalar(1.3);
+  const cou=S_(new THREE.CylinderGeometry(.07,.08,.1,8),peau);tete.add(cou);
+  const crane=S_(new THREE.SphereGeometry(.19,16,12),peau);crane.position.y=.2;crane.scale.set(.97,1.04,1);tete.add(crane);
+  const nez=S_(new THREE.SphereGeometry(.022,8,6),0xecba9e);nez.position.set(0,.165,.188);tete.add(nez);
+  for(const s of[-1,1]){const bl=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),new THREE.MeshBasicMaterial({color:0xf6f2ea}));bl.position.set(s*.07,.212,.164);bl.scale.set(1,.8,.6);tete.add(bl);
+    const o=new THREE.Mesh(new THREE.SphereGeometry(.019,8,6),new THREE.MeshBasicMaterial({color:0x4a2b14}));o.position.set(s*.07,.21,.18);tete.add(o);
+    const sour=S_(new THREE.BoxGeometry(.065,.014,.02),0x5a3a20);sour.position.set(s*.072,.258,.176);sour.rotation.z=s*.1;tete.add(sour);
+    const joue=S_(new THREE.SphereGeometry(.032,8,6),0xf6b4a6);joue.position.set(s*.108,.14,.142);joue.scale.set(1,.7,.4);tete.add(joue);
+    const or=S_(new THREE.SphereGeometry(.04,8,6),peau);or.position.set(s*.185,.2,.0);or.scale.set(.45,1,.75);tete.add(or)}
+  const sourire=S_(new THREE.TorusGeometry(.055,.009,5,12,PI),0xa8483c);sourire.rotation.z=PI;sourire.position.set(0,.128,.168);sourire.rotation.x=.25;tete.add(sourire);
+  const calo=S_(new THREE.SphereGeometry(.205,16,10,0,TAU,0,PI*.5),cheveux);calo.position.y=.215;calo.scale.set(1,1.02,1.02);calo.rotation.x=-.36;   /* penchée vers l'arrière : le front se dégage, la nuque se couvre */tete.add(calo);
+  const frange=S_(new THREE.CylinderGeometry(.196,.2,.06,16,1,true,-PI*.4,PI*.8),cheveux,{side:THREE.DoubleSide});frange.position.set(0,.312,-.004);tete.add(frange);
+  const cotes=S_(new THREE.CylinderGeometry(.204,.2,.16,16,1,true,PI*.4,PI*1.2),cheveux,{side:THREE.DoubleSide});cotes.position.set(0,.262,-.012);tete.add(cotes);
+  const epi=S_(new THREE.ConeGeometry(.03,.07,5),cheveux);epi.position.set(.03,.425,-.02);epi.rotation.z=-.5;tete.add(epi);
+  R.pointe=piv(tete,0,.33,0);
+  /* bras : manches longues, poignets boutonnés */
+  R.b=[-1,1].map(s=>{const e=piv(buste,s*.31,.6,0);e.add(S_(new THREE.SphereGeometry(.082,8,6),chemise));e.add(cyl_(.078,.068,.3,chemise));
+    const c=piv(e,0,-.32,0);c.add(S_(new THREE.SphereGeometry(.068,8,6),chemise));c.add(cyl_(.064,.056,.28,chemise));
+    const m=S_(new THREE.SphereGeometry(.058,8,6),peau);m.position.y=-.32;c.add(m);return{e,c}});
+  /* le fusil laser : un jouet turquoise, canon orange, pile qui luit. Canon dans le prolongement de l'avant-bras droit */
+  const fus=R.fusil=piv(R.b[0].c,0,-.36,.02);
+  const fc=S_(new THREE.BoxGeometry(.1,.3,.15),0x18b6c4,{roughness:.4,metalness:.3});fc.position.y=-.06;fus.add(fc);
+  const crosse=S_(new THREE.BoxGeometry(.08,.14,.1),0xf2a01c,{roughness:.5});crosse.position.set(0,.1,-.1);crosse.rotation.x=.5;fus.add(crosse);
+  const canon=S_(new THREE.CylinderGeometry(.04,.05,.3,10),0xf2a01c,{roughness:.4,metalness:.3});canon.position.y=-.34;fus.add(canon);
+  for(let i=0;i<3;i++){const an=S_(new THREE.TorusGeometry(.058,.014,5,12),0xffe04a,{roughness:.4});an.rotation.x=PI/2;an.position.y=-.26-i*.08;fus.add(an)}
+  const bouche=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:new THREE.Color(.6,2.6,3)}));bouche.position.y=-.5;fus.add(bouche);R.bouche=bouche;
+  const pile=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:new THREE.Color(.5,2.2,2.6)}));pile.position.set(0,-.02,.09);fus.add(pile);R.pile=pile;
+  const lant=piv(buste,-.3,0,.08);R.lant=lant;lant.visible=false;const feu=new THREE.Mesh(new THREE.SphereGeometry(.02,4,3),new THREE.MeshBasicMaterial({color:0}));lant.add(feu);R.feu=feu;
+  g.userData.R=R;return g}
+
+/* Quel héros joue : 'papa' (le héros d'origine) ou 'arnaud'. Le choix se fait au menu pause et se garde d'une partie à l'autre. */
+let HEROS_QUI='papa';try{if(localStorage.getItem('mz-heros')==='arnaud')HEROS_QUI='arnaud'}catch(_){}
+const HEROS_NOMS={papa:'le héros',arnaud:'Arnaud'};
+/* Arnaud saute plus haut : élan × 1,2, soit environ 3,6 m, 6,6 m et 10,5 m mesurés pour le saut, le double et le triple (2,5 / 4,5 / 7,2 pour le héros ; les remparts font 13 m) */
+const herosSaut=()=>HEROS_QUI==='arnaud'?1.2:1;
+function changerHeros(h,qui){const U=h.userData;
+  if(!U.corps){const c=new THREE.Group();for(const ch of h.children.slice())if(ch!==U.pl)c.add(ch);h.add(c);U.corps={papa:{c,R:U.R}}}
+  if(qui==='arnaud'&&!U.corps.arnaud){const a=creerArnaud();a.scale.setScalar(.76);h.add(a);U.corps.arnaud={c:a,R:a.userData.R}}
+  if(!U.corps[qui])qui='papa';
+  for(const n in U.corps)U.corps[n].c.visible=n===qui;U.R=U.corps[qui].R;U.flip=0;HEROS_QUI=qui;try{localStorage.setItem('mz-heros',qui)}catch(_){}}

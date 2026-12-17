@@ -331,7 +331,14 @@ const zoneAt=(x,z)=>{for(let n=0;n<ZN.length;n++){const Z=ZN[n],B=Z._bb||zBB(Z);
 /* distance au bord de zone le plus proche, plafonnée à cap (les zones dont la boîte est plus loin que cap sont sautées) */
 const zDist=(x,z,cap)=>{let d=cap;for(let n=0;n<ZN.length;n++){const Q=ZN[n],B=Q._bb||zBB(Q),ex=Math.max(B[0]-x,0,x-B[1]),ez=Math.max(B[2]-z,0,z-B[3]);if(ex>=d||ez>=d||ex*ex+ez*ez>=d*d)continue;const e=dPoly(Q.poly,x,z);if(e<d)d=e}return d};
 function groundZ(Z,x,z,lv){const d=dPoly(Z.poly,x,z),q=Z.loc(x,z);return Z.h(q[0],q[1],lv===undefined?Z.lv:lv,N1(x,z),N2(x,z),N3(x,z),x,z)*sst(0,16,d)}
-const ground=(x,z)=>{const Z=zoneAt(x,z);return Z?groundZ(Z,x,z):-30};
+/* 2.60 : cratères du fusil laser d'Arnaud (arnaud.js). CRAT : sommet du sol → profondeur creusée (m). creux() relit la profondeur
+   entre les sommets, sur les mêmes triangles que le sol dessiné : on marche exactement dans le trou qu'on voit. Vide = aucun coût. */
+const CRAT=new Map();
+function creux(x,z){const fi=(x-X0)/CELL,fj=(z-Z0)/CELL,i=Math.floor(fi),j=Math.floor(fj);if(i<0||j<0||i>=GW-1||j>=GH-1)return 0;
+  const k=j*GW+i,a=CRAT.get(k)||0,b=CRAT.get(k+1)||0,c=CRAT.get(k+GW)||0,d=CRAT.get(k+GW+1)||0;if(!(a||b||c||d))return 0;const u=fi-i,v=fj-j;
+  if((i+j)&1)return u+v<=1?a+u*(b-a)+v*(c-a):d+(1-u)*(c-d)+(1-v)*(b-d);
+  return v>=u?a+v*(c-a)+u*(d-c):a+u*(b-a)+v*(d-b)}
+const ground=(x,z)=>{const Z=zoneAt(x,z);return Z?groundZ(Z,x,z)-(CRAT.size?creux(x,z):0):-30};
 
 /* ---------- Rendu ---------- */
 const canvas=document.getElementById('vue');
@@ -462,11 +469,23 @@ function buildTerrain(){
 function rebuild(Z){const lv=Z.lv,V=Z.verts,cs=Z.cs,sn=Z.sn,cx=Z.c[0],cz=Z.c[1];
   for(let n=0;n<V.length;n++){const k=V[n],x=tP[k*3],z=tP[k*3+2],dx=x-cx,dz=z-cz,u=dx*cs+dz*sn,v=-dx*sn+dz*cs;
     const h=Z.h(u,v,lv,tn1[k],tn2[k],tn3[k],x,z)*tEf[k];tP[k*3+1]=h;
-    tG[k]=Z.col(u,v,lv,h,tn1[k],tn2[k],tn3[k],x,z,tc)*Math.min(1,tEf[k]*3);tC[k*3]=tc[0];tC[k*3+1]=tc[1];tC[k*3+2]=tc[2]}
+    tG[k]=Z.col(u,v,lv,h,tn1[k],tn2[k],tn3[k],x,z,tc)*Math.min(1,tEf[k]*3);tC[k*3]=tc[0];tC[k*3+1]=tc[1];tC[k*3+2]=tc[2]
+    if(CRAT.size){const c=CRAT.get(k);if(c){tP[k*3+1]=h-c;const f=1-.6*Math.min(1,c/2.5);tC[k*3]*=f;tC[k*3+1]*=f;tC[k*3+2]*=f}}}   /* les cratères tiennent quand la zone change de niveau */
   if(terrain){normals(V);const a=terrain.geometry.attributes;
     /* on n'envoie à la carte graphique que la bande de sommets de cette zone, pas tout le monde */
     if(Z.vmin===undefined){let lo=1e9,hi=-1;for(const k of V){if(k<lo)lo=k;if(k>hi)hi=k}Z.vmin=lo;Z.vmax=hi}
     for(const n of['position','color','normal','glow']){const at=a[n];at.updateRange.offset=Z.vmin*at.itemSize;at.updateRange.count=(Z.vmax-Z.vmin+1)*at.itemSize;at.needsUpdate=true}}}
+/* creuse un cratère de rayon r et de profondeur d autour de (x,z) : sommets abaissés et noircis, 6 m au plus au même endroit.
+   Renvoie false s'il n'y a rien à creuser ici (hors zone, bord de zone, fond déjà atteint). */
+function creuser(x,z,r,d){if(!terrain)return false;let lo=1e9,hi=-1;
+  const i0=Math.max(1,Math.floor((x-r-X0)/CELL)),i1=Math.min(GW-2,Math.ceil((x+r-X0)/CELL)),j0=Math.max(1,Math.floor((z-r-Z0)/CELL)),j1=Math.min(GH-2,Math.ceil((z+r-Z0)/CELL));
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*GW+i,q=Math.hypot(tP[k*3]-x,tP[k*3+2]-z)/r;if(q>=1||tEf[k]<.9)continue;
+    const old=CRAT.get(k)||0,nw=Math.min(6,old+d*(1-q*q));if(nw<=old+.01)continue;CRAT.set(k,nw);tP[k*3+1]-=nw-old;
+    const f=1-.6*(1-q)*(old?.3:1);tC[k*3]*=f;tC[k*3+1]*=f;tC[k*3+2]*=f;if(k<lo)lo=k;if(k>hi)hi=k}
+  if(hi<0)return false;lo-=GW+1;hi+=GW+1;
+  for(let j=j0-1;j<=j1+1;j++){const V=[];for(let i=i0-1;i<=i1+1;i++)V.push(j*GW+i);normals(V)}
+  const at=terrain.geometry.attributes;for(const n of['position','color','normal']){const A=at[n];A.updateRange.offset=lo*A.itemSize;A.updateRange.count=(hi-lo+1)*A.itemSize;A.needsUpdate=true}
+  return true}
 function normals(V){const f=k=>{const i=k%GW,j=(k/GW)|0,l=tP[(i>0?k-1:k)*3+1],r=tP[(i<GW-1?k+1:k)*3+1],d=tP[(j>0?k-GW:k)*3+1],u=tP[(j<GH-1?k+GW:k)*3+1];
     const nx=l-r,ny=2*CELL,nz=d-u,s=1/Math.hypot(nx,ny,nz);tN[k*3]=nx*s;tN[k*3+1]=ny*s;tN[k*3+2]=nz*s};
   if(V)for(let n=0;n<V.length;n++)f(V[n]);else for(let k=0;k<GN;k++)f(k)}
@@ -2947,7 +2966,7 @@ draw=function(t){const now=performance.now(),dt=cur.t?Math.min(.25,(now-cur.t)/1
    Une seule feuille qui habille tout : cadres à filets d'or et coins ornés, titres soulignés d'un fleuron, menus en lignes
    de manuscrit (médaillon pour l'icône, liseré lumineux sur le choix), bandeau en tableau, mue mise en scène.
    12 déc. 2026 : l'habillage du combat de cartes est retiré avec lui. */
-const MZ_VERSION='2.59';
+const MZ_VERSION='2.60';
 (()=>{
   /* coin orné : filet en équerre, petit losange et volute ; tourné pour les quatre coins */
   const coin=r=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><g transform='rotate(${r} 17 17)' fill='none' stroke='%23e8c77f' stroke-width='1.2'><path d='M2 30V6a4 4 0 0 1 4-4h24'/><path d='M6 26V9a3 3 0 0 1 3-3h17' stroke-opacity='.45'/><path d='M2 12q6 0 6-6' stroke-opacity='.7'/></g><g transform='rotate(${r} 17 17)'><path d='M5 5l2.2-2.2L9.4 5 7.2 7.2z' fill='%23e8c77f'/></g></svg>`).replace(/%2523/g,'%23')}")`;
@@ -3110,6 +3129,7 @@ function padInactif(){if(!PAD.on)return;PAD.on=false;document.body.classList.rem
 function padBouton(n){if(AX&&AX.state==='suspended')AX.resume();
   if(mode==='monde'){
     if(n==='x'){P.auto=P.auto?0:1;return}
+    if(n==='y'){if(typeof tirerLaser==='function')tirerLaser();return}   /* Y : le fusil laser d'Arnaud (arnaud.js) */
     if(n==='select'){mode='menu';document.body.classList.add('jeu-ouvert');openVoyage();return}
     if(n==='start'){P.auto=0;openMenu();return}}
   if(n==='a')act('ok',false);
@@ -3474,7 +3494,10 @@ function animHeros(h,dt,v,sol,vy,t){const R=h.userData.R,U=h.userData;if(!R)retu
   /* le sac sautille, le chapeau tient (un léger roulis en course) */
   R.cape.rotation.x=-Math.abs(c)*.08*k-(vy>0?.05:-.1)*a;R.pointe.rotation.z=-s*.04*run;
   R.lant.rotation.z=-s*.35*k+Math.sin(t*2)*.05;R.lant.rotation.x=-.3*k;
-  const fl=.85+.15*Math.sin(t*13)+.08*Math.sin(t*31);R.feu.material.color.setRGB(3*fl,2*fl,.8*fl)}
+  const fl=.85+.15*Math.sin(t*13)+.08*Math.sin(t*31);R.feu.material.color.setRGB(3*fl,2*fl,.8*fl);
+  /* Arnaud vise : le bras droit se tend vers l'avant, le fusil au bout (arnaud.js règle U.vise) */
+  if(U.vise>0&&R.fusil){U.vise-=dt;const B=R.b[0],q=Math.min(1,U.vise*6);B.e.rotation.x+=(-PI/2+.04-B.e.rotation.x)*q;B.e.rotation.z*=1-q;B.c.rotation.x*=1-q}
+  if(R.pile){const p=.8+.2*Math.sin(t*6);R.pile.material.color.setRGB(.5*p,2.2*p,2.6*p)}}
 
 /* Le chien du joueur (28 nov., d'après ses photos ; sera sa monture plus tard) : noir, liste et museau blancs mouchetés,
    poitrail et pattes avant blancs, oreilles dressées, queue touffue enroulée à bout blanc, bandana à carreaux rouges. */
@@ -3539,6 +3562,80 @@ function suivreChien(d,P,dt,sol,ok){const U=d.userData;if(U.x===undefined){U.x=P
     if(U.v>.3){const yaw=Math.atan2(dx,dz);d.rotation.y+=((((yaw-d.rotation.y)%TAU)+TAU+PI)%TAU-PI)*Math.min(1,dt*8)}}
   const y=sol(U.x,U.z);d.position.set(U.x,isFinite(y)?y:P.y,U.z);
   animChien(d,dt,U.v,performance.now()/1000,U.etat==='balade'&&U.flair>0)}
+
+/* Arnaud (16 déc. 2026, « Merci d'ajouter ce personnage Arnaud », « Fait de lui un héros. Il saute plus haut », « donne-lui un fusil
+   laser qui fait des gros trous et des explosions »). Un garçon d'environ huit ans, modelé d'après les photos fournies (elles restent
+   hors du dépôt) : cheveux châtains à frange droite, yeux bruns, grand sourire, chemise grise boutonnée, bretelles rayées noir et
+   blanc, pantalon noir. Même squelette que le héros : animHeros l'anime tel quel. Il tient son fusil laser (un jouet turquoise et
+   orange) dans la main droite ; le tir est dans arnaud.js. */
+function creerArnaud(){const g=new THREE.Group(),S_=(geo,col,o)=>{const m=new THREE.Mesh(geo,M(col,Object.assign({flatShading:false},o||{})));m.castShadow=true;return m};
+  const piv=(par,x,y,z)=>{const p=new THREE.Group();p.position.set(x,y,z);par.add(p);return p};
+  const cyl_=(rt,rb,h,col,n)=>{const m=S_(new THREE.CylinderGeometry(rt,rb,h,n||8),col);m.position.y=-h/2;return m};
+  const peau=0xf0c4a8,chemise=0x7a828a,pant=0x0d0d11,cheveux=0x5c3a1e,soulier=0x2b2b33,blanc=0xf2efe8,argent=0xcfd2d6;
+  /* bretelles : fines rayures dans le sens de la longueur */
+  const cb=document.createElement('canvas');cb.width=16;cb.height=4;{const c=cb.getContext('2d');c.fillStyle='#f4f2ee';c.fillRect(0,0,16,4);c.fillStyle='#141418';for(let i=0;i<16;i+=4)c.fillRect(i,0,2,4);c.fillRect(0,0,1,4);c.fillRect(15,0,1,4)}
+  const rayures=new THREE.CanvasTexture(cb);rayures.magFilter=THREE.NearestFilter;const bret=()=>M(0xffffff,{map:rayures,flatShading:false,roughness:.8});
+  const R={};
+  const bassin=R.bassin=piv(g,0,.98,0);
+  /* jambes : pantalon noir, souliers sombres à semelle blanche */
+  R.j=[-1,1].map(s=>{const h=piv(bassin,s*.13,0,0);h.add(cyl_(.125,.105,.5,pant));const k=piv(h,0,-.48,0);k.add(S_(new THREE.SphereGeometry(.105,8,6),pant));
+    k.add(cyl_(.1,.085,.42,pant));const b=S_(new THREE.BoxGeometry(.17,.12,.32),soulier);b.position.set(0,-.45,.05);k.add(b);
+    const se=S_(new THREE.BoxGeometry(.18,.04,.34),blanc);se.position.set(0,-.525,.05);k.add(se);return{h,k}});
+  /* buste : chemise grise, patte de boutonnage, col boutonné, pantalon porté haut */
+  const buste=R.buste=piv(bassin,0,.02,0);
+  const corps=S_(new THREE.CylinderGeometry(.25,.255,.64,12),chemise);corps.position.y=.34;corps.scale.z=.8;buste.add(corps);
+  const taille=S_(new THREE.CylinderGeometry(.262,.262,.2,12),pant);taille.position.y=.06;taille.scale.z=.82;buste.add(taille);
+  const epaules=S_(new THREE.SphereGeometry(.25,12,6,0,TAU,0,PI/2),chemise);epaules.position.y=.66;epaules.scale.set(1,.22,.8);buste.add(epaules);
+  const patte=S_(new THREE.BoxGeometry(.045,.5,.012),0x9aa1a7);patte.position.set(0,.4,.2);buste.add(patte);
+  for(let i=0;i<4;i++){const b=S_(new THREE.SphereGeometry(.015,6,4),blanc);b.position.set(0,.6-i*.13,.208);buste.add(b)}
+  for(const s of[-1,1]){const c=S_(new THREE.BoxGeometry(.1,.055,.02),0x979ea4);c.position.set(s*.06,.675,.17);c.rotation.z=s*.5;c.rotation.x=-.3;buste.add(c)}
+  /* bretelles devant et derrière, pinces et boucles d'argent */
+  for(const s of[-1,1])for(const f of[1,-1]){const b=new THREE.Mesh(new THREE.BoxGeometry(.05,.52,.012),bret());b.castShadow=true;b.position.set(s*.125,.42,f*.181);b.rotation.x=f*-.03;buste.add(b);
+    const pi=S_(new THREE.BoxGeometry(.04,.06,.02),argent,{metalness:.7,roughness:.3});pi.position.set(s*.125,.155,f*.185);buste.add(pi);
+    if(f>0){const bo=S_(new THREE.BoxGeometry(.062,.022,.02),argent,{metalness:.7,roughness:.3});bo.position.set(s*.125,.4,.19);buste.add(bo)}}
+  for(const s of[-1,1]){const b=new THREE.Mesh(new THREE.BoxGeometry(.05,.012,.3),bret());b.position.set(s*.125,.705,0);buste.add(b)}
+  R.cape=piv(buste,0,.42,-.2);
+  /* tête d'enfant, un peu plus grosse : frange droite, oreilles, joues roses, sourire */
+  const tete=R.tete=piv(buste,0,.7,0);tete.scale.setScalar(1.3);
+  const cou=S_(new THREE.CylinderGeometry(.07,.08,.1,8),peau);tete.add(cou);
+  const crane=S_(new THREE.SphereGeometry(.19,16,12),peau);crane.position.y=.2;crane.scale.set(.97,1.04,1);tete.add(crane);
+  const nez=S_(new THREE.SphereGeometry(.022,8,6),0xecba9e);nez.position.set(0,.165,.188);tete.add(nez);
+  for(const s of[-1,1]){const bl=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),new THREE.MeshBasicMaterial({color:0xf6f2ea}));bl.position.set(s*.07,.212,.164);bl.scale.set(1,.8,.6);tete.add(bl);
+    const o=new THREE.Mesh(new THREE.SphereGeometry(.019,8,6),new THREE.MeshBasicMaterial({color:0x4a2b14}));o.position.set(s*.07,.21,.18);tete.add(o);
+    const sour=S_(new THREE.BoxGeometry(.065,.014,.02),0x5a3a20);sour.position.set(s*.072,.258,.176);sour.rotation.z=s*.1;tete.add(sour);
+    const joue=S_(new THREE.SphereGeometry(.032,8,6),0xf6b4a6);joue.position.set(s*.108,.14,.142);joue.scale.set(1,.7,.4);tete.add(joue);
+    const or=S_(new THREE.SphereGeometry(.04,8,6),peau);or.position.set(s*.185,.2,.0);or.scale.set(.45,1,.75);tete.add(or)}
+  const sourire=S_(new THREE.TorusGeometry(.055,.009,5,12,PI),0xa8483c);sourire.rotation.z=PI;sourire.position.set(0,.128,.168);sourire.rotation.x=.25;tete.add(sourire);
+  const calo=S_(new THREE.SphereGeometry(.205,16,10,0,TAU,0,PI*.5),cheveux);calo.position.y=.215;calo.scale.set(1,1.02,1.02);calo.rotation.x=-.36;   /* penchée vers l'arrière : le front se dégage, la nuque se couvre */tete.add(calo);
+  const frange=S_(new THREE.CylinderGeometry(.196,.2,.06,16,1,true,-PI*.4,PI*.8),cheveux,{side:THREE.DoubleSide});frange.position.set(0,.312,-.004);tete.add(frange);
+  const cotes=S_(new THREE.CylinderGeometry(.204,.2,.16,16,1,true,PI*.4,PI*1.2),cheveux,{side:THREE.DoubleSide});cotes.position.set(0,.262,-.012);tete.add(cotes);
+  const epi=S_(new THREE.ConeGeometry(.03,.07,5),cheveux);epi.position.set(.03,.425,-.02);epi.rotation.z=-.5;tete.add(epi);
+  R.pointe=piv(tete,0,.33,0);
+  /* bras : manches longues, poignets boutonnés */
+  R.b=[-1,1].map(s=>{const e=piv(buste,s*.31,.6,0);e.add(S_(new THREE.SphereGeometry(.082,8,6),chemise));e.add(cyl_(.078,.068,.3,chemise));
+    const c=piv(e,0,-.32,0);c.add(S_(new THREE.SphereGeometry(.068,8,6),chemise));c.add(cyl_(.064,.056,.28,chemise));
+    const m=S_(new THREE.SphereGeometry(.058,8,6),peau);m.position.y=-.32;c.add(m);return{e,c}});
+  /* le fusil laser : un jouet turquoise, canon orange, pile qui luit. Canon dans le prolongement de l'avant-bras droit */
+  const fus=R.fusil=piv(R.b[0].c,0,-.36,.02);
+  const fc=S_(new THREE.BoxGeometry(.1,.3,.15),0x18b6c4,{roughness:.4,metalness:.3});fc.position.y=-.06;fus.add(fc);
+  const crosse=S_(new THREE.BoxGeometry(.08,.14,.1),0xf2a01c,{roughness:.5});crosse.position.set(0,.1,-.1);crosse.rotation.x=.5;fus.add(crosse);
+  const canon=S_(new THREE.CylinderGeometry(.04,.05,.3,10),0xf2a01c,{roughness:.4,metalness:.3});canon.position.y=-.34;fus.add(canon);
+  for(let i=0;i<3;i++){const an=S_(new THREE.TorusGeometry(.058,.014,5,12),0xffe04a,{roughness:.4});an.rotation.x=PI/2;an.position.y=-.26-i*.08;fus.add(an)}
+  const bouche=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:new THREE.Color(.6,2.6,3)}));bouche.position.y=-.5;fus.add(bouche);R.bouche=bouche;
+  const pile=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:new THREE.Color(.5,2.2,2.6)}));pile.position.set(0,-.02,.09);fus.add(pile);R.pile=pile;
+  const lant=piv(buste,-.3,0,.08);R.lant=lant;lant.visible=false;const feu=new THREE.Mesh(new THREE.SphereGeometry(.02,4,3),new THREE.MeshBasicMaterial({color:0}));lant.add(feu);R.feu=feu;
+  g.userData.R=R;return g}
+
+/* Quel héros joue : 'papa' (le héros d'origine) ou 'arnaud'. Le choix se fait au menu pause et se garde d'une partie à l'autre. */
+let HEROS_QUI='papa';try{if(localStorage.getItem('mz-heros')==='arnaud')HEROS_QUI='arnaud'}catch(_){}
+const HEROS_NOMS={papa:'le héros',arnaud:'Arnaud'};
+/* Arnaud saute plus haut : élan × 1,2, soit environ 3,6 m, 6,6 m et 10,5 m mesurés pour le saut, le double et le triple (2,5 / 4,5 / 7,2 pour le héros ; les remparts font 13 m) */
+const herosSaut=()=>HEROS_QUI==='arnaud'?1.2:1;
+function changerHeros(h,qui){const U=h.userData;
+  if(!U.corps){const c=new THREE.Group();for(const ch of h.children.slice())if(ch!==U.pl)c.add(ch);h.add(c);U.corps={papa:{c,R:U.R}}}
+  if(qui==='arnaud'&&!U.corps.arnaud){const a=creerArnaud();a.scale.setScalar(.76);h.add(a);U.corps.arnaud={c:a,R:a.userData.R}}
+  if(!U.corps[qui])qui='papa';
+  for(const n in U.corps)U.corps[n].c.visible=n===qui;U.R=U.corps[qui].R;U.flip=0;HEROS_QUI=qui;try{localStorage.setItem('mz-heros',qui)}catch(_){}}
 /* MozaWorld 2.4 : bandeau d'état (demande du 17 nov. : « un bandeau bien intégré dans l'interface affiche l'état des manas
    et d'autres états, comme le nombre de Citadelles et de Donjons possédés »). Il s'ajoute en tête du cadre d'état, en haut à droite.
    12 déc. 2026 : la réserve de mana, le paquet et le danger de la zone sont sortis avec le combat de cartes. */
@@ -4641,7 +4738,7 @@ const forceContre=a=>a>=6?3:a>=4?2:a>=1?1:0;
 function contrePar(Z){let b=null,pw=0;for(const X of ZN){if(CONTRE[X.id]!==Z.id||!S.own[X.id]||!S.act[X.id])continue;const f=forceContre(Math.abs(S.lv[X.id]||0));if(f>pw){pw=f;b=X}}return{Z:b,pw}}
 
 /* ---------- Héros ---------- */
-const hero=creerHeros();scene.add(hero);hero.scale.setScalar(1/1.3);   /* 2.0 : héros à l'échelle 1/1,3 ; personnage articulé dans heros.js */
+const hero=creerHeros();scene.add(hero);hero.scale.setScalar(1/1.3);if(HEROS_QUI==='arnaud')changerHeros(hero,'arnaud');   /* 2.0 : héros à l'échelle 1/1,3 ; personnage articulé dans heros.js */
 const chien=creerChien();scene.add(chien);   /* 28 nov. : le chien du joueur le suit (heros.js) ; sa future monture */
 const P={x:-65,y:5,z:89,vy:0,g:false,yaw:Math.atan2(.59,-.81),pitch:.3,dist:11.5,face:0,walked:0,run:0};
 const SPOTS={CIT:[-65,89,Math.atan2(.59,-.81)]};
@@ -4722,6 +4819,7 @@ function keyAct(e){const k=e.key,c=e.keyCode;
   if(k==='ArrowLeft'||c===37||e.code==='KeyA')return'left';if(k==='ArrowRight'||c===39||e.code==='KeyD')return'right';
   if(k==='Enter'||k===' '||k==='Select'||c===13||c===23||c===32||c===66)return'ok';
   if(k==='Escape'||k==='Backspace'||k==='GoBack'||k==='BrowserBack'||c===4||c===8||c===27||c===461||c===10009)return'back';
+  if(e.code==='KeyF')return'tir';
   if(e.code==='KeyM'||k==='MediaPlayPause'||c===179)return'son';return null}
 addEventListener('keydown',e=>{const a=keyAct(e);if(!a)return;e.preventDefault();
   if((a==='ok'||a==='back')&&!e.repeat)padInactif();
@@ -4749,6 +4847,7 @@ function act(a,rep){
     if(a==='up'){const t=performance.now();if(t-lastUp<450)P.auto=1;lastUp=t}
     if(a==='down'&&P.auto){P.auto=0;held.down=0}
     if(a==='ok'){if(P.auto)P.auto=0;else if(nearAlt())openEveil(curZ);else if(window.MZquetes&&MZquetes.proche())MZquetes.parler(MZquetes.proche());else if(window.MZinscr&&MZinscr.proche())MZinscr.lire(MZinscr.proche(),0);else sauter()}
+    if(a==='tir'&&typeof tirerLaser==='function')tirerLaser();
     if(a==='back'){P.auto=0;openMenu()}return}
   if(mode==='epreuve'){if(a==='back'&&!rep){pauseEpreuve();return}if(E&&E.input)E.input(a,rep);return}
   if(mode==='mue'){if(a==='ok'&&!rep&&mue.t>2.5)mue.t=99}
@@ -4810,6 +4909,7 @@ function openMenu(f){mode='menu';document.body.classList.add('jeu-ouvert');
     {l:'Carte du monde',ic:'◈',d:'Vue ou C',go:()=>{toMonde();if(typeof ouvrirCarte==='function')ouvrirCarte()}},
     ...(typeof allerLutrin==='function'?[{l:'Le lutrin',ic:'⬡',d:'le plateau des tuiles',go:allerLutrin}]:[]),
     ...(typeof lavePropose==='function'&&lavePropose()?[lavePropose()]:[]),
+    {l:'Héros',ic:'☺',d:HEROS_QUI==='arnaud'?'Arnaud · saute plus haut, fusil laser':'le héros · changer pour Arnaud',go:()=>{changerHeros(hero,HEROS_QUI==='arnaud'?'papa':'arnaud');openMenu()}},
     {l:'Voyager vers une zone',ic:'✧',go:openVoyage},
     {l:'Sauvegarder',ic:'▣',d:'20 emplacements',go:()=>openSauver(0)},
     {l:'Charger une partie',ic:'▤',go:openCharger},
@@ -5011,8 +5111,9 @@ function step(){if(AX&&soundOn)perc(AX.currentTime,'c',.35)}
 /* 2.59 (16 déc., « Ajoute le saut/double saut/triple saut ») : un troisième appui en l'air donne le triple saut, plus haut, avec une double culbute.
    P.saut2 compte les sauts qu'il reste en l'air (2 après un saut du sol, 2 aussi quand on tombe d'un bord sans avoir sauté).
    Hauteurs atteintes : environ 2,7 m, 5 m, puis 8 m. */
-function sauter(){if(P.g){P.vy=11.5;P.g=false;P.saut2=2;sfxSaut(0)}
-  else if(P.saut2>0){const n=3-P.saut2;P.vy=n===1?10.5:12;P.saut2--;hero.userData.flip=1;hero.userData.vrille=n===2?1:0;sfxSaut(n)}}
+function sauter(){const k=herosSaut();   /* Arnaud saute plus haut (heros.js) */
+  if(P.g){P.vy=11.5*k;P.g=false;P.saut2=2;sfxSaut(0)}
+  else if(P.saut2>0){const n=3-P.saut2;P.vy=(n===1?10.5:12)*k;P.saut2--;hero.userData.flip=1;hero.userData.vrille=n===2?1:0;sfxSaut(n)}}
 function sfxSaut(n){if(AX&&soundOn)try{note(AX.currentTime,[440,660,880][n]||440,SIN,.12,.05);if(n===2)note(AX.currentTime+.07,1175,SIN,.16,.04)}catch(_){}}
 /* ---------- Déplacement : ▲▼ avancer/reculer, ◀▶ tourner ---------- */
 /* 2.52 (28 nov., retour de test) : marche plus lente, et le relief redevient un obstacle.
@@ -5337,9 +5438,10 @@ function construire(){
   const d1=pave(57,0,2.6,2.6,10.5,9.7,or_()),d2=pave(66,0,2.6,2.6,7.5,6.7,or_());
   anim.push((dt,T)=>{bouger(d1,57,Math.sin(T*.8)*7);bouger(d2,66,-Math.sin(T*.8+.6)*7)});
   /* 4. pierres qui s'enfoncent quand on s'y pose */
-  [[74,1.5,4.6],[80,-1.5,3],[86,.5,1.6]].forEach(([u,v,top])=>{const o=pierre(u,v,2.3,top,top-5,braise());o.e=0;
+  [[71.5,1.5,4.6],[76.5,-1.5,3],[81.5,.5,1.6]].forEach(([u,v,top])=>{const o=pierre(u,v,2.3,top,top-5,braise());o.e=0;
     anim.push(dt=>{if(surDessus(o))o.e=Math.max(o.e,.001);if(o.e>0){o.e+=dt;if(o.e>4.2)o.e=0}
       const k=o.e<1?0:o.e<2.7?(o.e-1)*2.6:o.e<3.4?4.42:Math.max(0,4.42*(1-(o.e-3.4)/.8));bouger(o,u,v,top-k)})});
+  pierre(86.6,0,1.9,1.2,-3);   /* une pierre sûre au bord du tourbillon, pour attendre la ronde sans s'enfoncer */
   /* 5. le tourbillon : quatre pierres en ronde, un geyser au milieu */
   const ronde=[0,1,2,3].map(i=>pierre(TOUR.u-9,0,2.5,1,-2.5));
   anim.push((dt,T)=>{ronde.forEach((o,i)=>{const a=T*.42+i*PI/2;bouger(o,TOUR.u-Math.cos(a)*9,Math.sin(a)*9);o.m.rotation.y=-a});tourb.rotation.y=T*1.1});
@@ -5449,7 +5551,78 @@ window.lavePropose=function(){if(!Z||(construite(Z)&&!pret))return null;const no
   /* tout de suite si la partie a déjà repris (avant la première image, sinon l'ancienne position peut relancer un voyage) */
   if(started){try{localStorage.removeItem('mz-lave-aller')}catch(_){}auDepart();etat.vu=false;S.pos=[P.x,P.z,P.yaw];return}
   let n=0;const id=setInterval(()=>{if(++n>240){clearInterval(id);return}if(started&&mode==='monde'){clearInterval(id);try{localStorage.removeItem('mz-lave-aller')}catch(_){}auDepart();etat.vu=false}},250)})();
+/* le fusil laser d'Arnaud ne creuse pas sous la cuve du parcours */
+window.laveDedans=function(x,z){if(!pret||!site)return false;const dx=x-site.x0,dz=z-site.z0,u=dx*site.sa+dz*site.ca,v=dx*site.ca-dz*site.sa;return u>-45&&u<LEN+40&&Math.abs(v)<LARG+16};
 if(window.MZ)window.MZ.lave={get pret(){return pret},get site(){return site},get Ly(){return Ly},etat,portes,plats,boules,aller:allerAuParcours,get zone(){return Z&&Z.id},chute:()=>chute('Test'),arriver:()=>{etat.portes={tour:1,ronde:1};arriver()}};
+})();
+/* Les Royaumes Mosaïque 2.60 : le fusil laser d'Arnaud (16 déc. 2026).
+   Demande : « donne-lui un fusil laser qui fait des gros trous et des explosions ». Arnaud seulement (menu pause → Héros).
+   Touche F, bouton Y de la manette, sceau « Laser » au doigt. Le rayon part devant lui et touche le sol une vingtaine de mètres
+   plus loin (plus près si le terrain monte) : explosion de couleurs, éclats de roche, et un vrai cratère creusé dans le sol
+   (core.js : creuser, creux), dans lequel on peut descendre. On ne creuse ni sous un bâtiment, ni près d'une Pierre, ni sous le
+   parcours de lave ; là, il reste l'explosion. Jouet de dessin animé : il ne blesse personne.
+   Poids : un rayon, trois explosions, 320 étincelles et 14 éclats, créés une fois et réemployés ; aucune lumière de plus. */
+(function(){
+const PORTEE=70,RAYON=8.5,PROF=3.4;
+/* Que l'Omnimessie bénisse ce rayon, et pardonne au sol ses cratères. */
+let recharge=0,T=0,prets=false,rayon=null,halo=null,expl=[],etinc=null,eclats=[],braises=[],nE=0;
+const basique=(r,g,b,o)=>new THREE.MeshBasicMaterial(Object.assign({color:new THREE.Color(r,g,b)},o||{}));
+const additif={transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false};
+function preparer(){prets=true;
+  rayon=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,8,1,true),basique(2.6,3,3,{fog:false}));halo=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,8,1,true),basique(.2,1.6,2.2,Object.assign({opacity:.55},additif)));
+  for(const m of[rayon,halo]){m.visible=false;m.frustumCulled=false;scene.add(m)}
+  for(let i=0;i<3;i++){const boule=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),basique(3,2,.7,additif)),onde=new THREE.Mesh(new THREE.RingGeometry(.78,1,28),basique(2.6,1.2,.3,Object.assign({side:THREE.DoubleSide},additif))),
+      coeur=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),basique(.5,2.4,3,additif));onde.rotation.x=-PI/2;
+    for(const m of[boule,onde,coeur]){m.visible=false;scene.add(m)}expl.push({boule,onde,coeur,t:9})}
+  {const N=320,pos=new Float32Array(N*3),col=new Float32Array(N*3),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+    const pts=new THREE.Points(g,new THREE.PointsMaterial(Object.assign({size:.6,vertexColors:true},additif)));pts.frustumCulled=false;pts.visible=false;scene.add(pts);
+    etinc={pts,pos,col,N,v:new Float32Array(N*3),vie:new Float32Array(N),n:0}}
+  for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+((i*7)%5)*.12,0),M(0x2c2622,{roughness:.95}));m.visible=false;m.castShadow=true;scene.add(m);eclats.push({m,v:[0,0,0],r:[0,0,0],t:0})}
+  for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),basique(.55,.15,.02,Object.assign({opacity:0},additif)));m.visible=false;scene.add(m);braises.push({m,t:9})}}
+function son(f){if(typeof AX==='undefined'||!AX||!soundOn)return;try{f(AX.currentTime)}catch(_){}}
+/* « piou » du rayon, puis le boum */
+function sonTir(retard){son(t=>{const o=AX.createOscillator(),g=AX.createGain();o.type='sawtooth';o.frequency.setValueAtTime(1900,t);o.frequency.exponentialRampToValueAtTime(240,t+.2);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.09,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.24);o.connect(g);g.connect(typeof master!=='undefined'&&master?master:AX.destination);o.start(t);o.stop(t+.26);
+  if(typeof perc==='function'){perc(t+retard,'t',1.5);perc(t+retard+.05,'t',1)}[196,147,98].forEach((f,i)=>note(t+retard+i*.05,f,SIN,.5,.1))})}
+function exploser(x,y,z,sol){const E=expl[nE=(nE+1)%expl.length];E.t=0;E.sol=sol;for(const m of[E.boule,E.onde,E.coeur]){m.position.set(x,y+(m===E.onde?.4:1),z);m.visible=true}
+  const F=etinc,teintes=[[3,1.5,.3],[3,2.6,.6],[.5,2.4,3],[3,.6,1.6],[1,3,.8]];
+  for(let i=0;i<110;i++){const j=F.n=(F.n+1)%F.N,a=Math.random()*TAU,b=Math.acos(Math.random()),s=8+Math.random()*20;
+    F.pos[j*3]=x;F.pos[j*3+1]=y+.5;F.pos[j*3+2]=z;F.v[j*3]=Math.sin(b)*Math.cos(a)*s;F.v[j*3+1]=Math.cos(b)*s+5;F.v[j*3+2]=Math.sin(b)*Math.sin(a)*s;F.vie[j]=.8+Math.random()*1.1;
+    const c=teintes[(Math.random()*teintes.length)|0];F.col[j*3]=c[0];F.col[j*3+1]=c[1];F.col[j*3+2]=c[2]}
+  if(sol)for(const e of eclats){const a=Math.random()*TAU,s=5+Math.random()*9;e.m.position.set(x,y+.6,z);e.m.visible=true;e.v=[Math.cos(a)*s,9+Math.random()*10,Math.sin(a)*s];e.r=[Math.random()*8,Math.random()*8,Math.random()*8];e.t=0}}
+function animer(dt){if(recharge>0)recharge-=dt;if(!prets)return;
+  if(rayon.visible){rayon.userData.t-=dt;const k=Math.max(0,rayon.userData.t/.24);rayon.scale.x=rayon.scale.z=.09*k;halo.scale.x=halo.scale.z=.32*k;if(k<=0)rayon.visible=halo.visible=false}
+  for(const E of expl){if(E.t>2)continue;E.t+=dt;const t=E.t,a=Math.min(1,t/.45);
+    E.boule.visible=t<.45;E.boule.scale.setScalar(1+a*8.5);E.boule.material.opacity=1-a;
+    E.coeur.visible=t<.22;E.coeur.scale.setScalar(.5+t/.22*4);E.coeur.material.opacity=1-t/.22;
+    const b=Math.min(1,t/.7);E.onde.visible=t<.7&&E.sol;E.onde.scale.setScalar(1+b*15);E.onde.material.opacity=.9*(1-b)}
+  {const F=etinc;let vivant=false;for(let j=0;j<F.N;j++){if(F.vie[j]<=0){F.pos[j*3+1]=-9999;continue}vivant=true;F.vie[j]-=dt;F.v[j*3+1]-=22*dt;for(let k=0;k<3;k++)F.pos[j*3+k]+=F.v[j*3+k]*dt;
+      if(F.vie[j]<.4){const f=Math.pow(.03,dt);F.col[j*3]*=f;F.col[j*3+1]*=f;F.col[j*3+2]*=f}}
+    F.pts.visible=vivant;if(vivant){F.pts.geometry.attributes.position.needsUpdate=true;F.pts.geometry.attributes.color.needsUpdate=true}}
+  for(const e of eclats){if(!e.m.visible)continue;e.t+=dt;e.v[1]-=24*dt;const p=e.m.position;p.x+=e.v[0]*dt;p.y+=e.v[1]*dt;p.z+=e.v[2]*dt;e.m.rotation.x+=e.r[0]*dt;e.m.rotation.y+=e.r[1]*dt;
+    if(e.t>.3&&(p.y<ground(p.x,p.z)-.2||e.t>4))e.m.visible=false}
+  for(const B of braises){if(B.t>7)continue;B.t+=dt;B.m.visible=B.t<7;B.m.material.opacity=.1*Math.max(0,1-B.t/7)*(.8+.2*Math.sin(T*9+B.t))}}
+window.tirerLaser=function(){if(typeof HEROS_QUI==='undefined'||HEROS_QUI!=='arnaud'||mode!=='monde'||!started||recharge>0)return false;if(!prets)preparer();recharge=.45;
+  const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);P.face=P.yaw;hero.userData.vise=.55;
+  /* le rayon part du canon et descend doucement : il touche le sol à une vingtaine de mètres sur le plat */
+  const x0=P.x+fx*.9,y0=P.y+.95,z0=P.z+fz*.9;let x=x0,y=y0,z=z0,touche=false;
+  for(let d=1;d<=PORTEE;d+=.75){x=x0+fx*d;z=z0+fz*d;y=y0-d*.05;const g=d<3?ground(x,z):stand(x,z,y).g;if(g>=y-.05){y=Math.max(g,y-.4);touche=true;break}}
+  const dx=x-x0,dy=y-y0,dz=z-z0,L=Math.hypot(dx,dy,dz),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/L,dy/L,dz/L));
+  for(const m of[rayon,halo]){m.position.set((x+x0)/2,(y+y0)/2,(z+z0)/2);m.quaternion.copy(q);m.scale.set(.09,L,.09);m.visible=true}halo.scale.set(.32,L,.32);rayon.userData.t=.24;
+  /* le trou : seulement en terrain libre */
+  let trou=false;
+  if(touche&&Math.abs(y-ground(x,z))<1.2){const Z=zoneAt(x,z);let libre=!!Z&&!(typeof laveDedans==='function'&&laveDedans(x,z));
+    if(libre&&Z.alt&&Math.hypot(Z.alt.x-x,Z.alt.z-z)<RAYON+12)libre=false;
+    if(libre)for(const s of solids){const r=s.t?s.r:Math.hypot(s.hx,s.hz);if(Math.hypot(s.x-x,s.z-z)<RAYON+r+1.5){libre=false;break}}
+    if(libre&&typeof secrets!=='undefined')for(const s of secrets)if(s.Z===Z){try{const p=s.pos();if(Math.hypot(p[0]-x,p[2]-z)<RAYON+4){libre=false;break}}catch(_){}}
+    if(libre)for(const l of Z.lieux||[])if(Math.hypot(l.x-x,l.z-z)<RAYON+8){libre=false;break}
+    if(libre)trou=creuser(x,z,RAYON,PROF);
+    if(trou){const B=braises.reduce((a,b)=>b.t>a.t?b:a);B.t=0;B.m.scale.set(RAYON*.2,.5,RAYON*.2);B.m.position.set(x,ground(x,z)+.1,z);if(typeof CULL!=='undefined')CULL.dirty=true}}
+  exploser(x,touche?ground(x,z)+(trou?PROF*.5:0):y,z,touche);sonTir(Math.min(.25,L/300));
+  if(window.MZ&&window.MZ.laser)window.MZ.laser.dernier={x,y,z,touche,trou};return true};
+/* l'horloge du fusil suit celle du jeu (en pause, tout s'arrête) */
+const _moveArnaud=move;move=function(dt){_moveArnaud(dt);if(dt>0){T+=dt;try{animer(dt)}catch(e){console.log('fusil laser :',e)}}};
+if(window.MZ)window.MZ.laser={tirer:()=>{recharge=0;return window.tirerLaser()},get crateres(){return CRAT.size},dernier:null};
 })();
 /* ---------- Arrivée nette (23 nov. 2026, boucle 5) ----------
    Après une téléportation (tp, main.js), la caméra glissait depuis l'ancienne zone jusque derrière le héros, en ligne droite :
@@ -6886,7 +7059,7 @@ function montrer(id,l){const d=lab[id];if(!d)return;if(l==null){d.hidden=true;re
 function libelles(){if(!actif)return;
   const m=typeof mode!=='undefined'?mode:'',C=typeof CB!=='undefined'?CB:null,libre=m==='epreuve'&&typeof E!=='undefined'&&E&&E.monde;
   const L={a:'OK',b:'Retour',x:null,y:null,select:null,lb:null,rb:null,rt:null};
-  if(m==='monde')Object.assign(L,{a:'Agir',b:'Menu',x:P.auto?'Arrêt':'Auto',select:'Carte',lb:'Zoom',rt:'Courir'});
+  if(m==='monde')Object.assign(L,{a:'Agir',b:'Menu',x:P.auto?'Arrêt':'Auto',y:typeof HEROS_QUI!=='undefined'&&HEROS_QUI==='arnaud'?'Laser':null,select:'Carte',lb:'Zoom',rt:'Courir'});
   else if(m==='carte')Object.assign(L,{b:'Fermer',x:'Couleurs',y:'Centrer',lb:'Loin',rb:'Près'});
   else if(libre)Object.assign(L,{a:'Agir',b:'Pause',rt:'Courir'});
   for(const k in L)montrer(k,L[k])}
