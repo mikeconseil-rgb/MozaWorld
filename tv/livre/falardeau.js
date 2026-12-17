@@ -26,10 +26,12 @@
    chapitre 1, « Le jeu des trois soirs » (une règle : personne ne touche personne avant le troisième soir ; chacun essaie de faire
    tricher l'autre). Le désir des deux se dit franchement dans le texte ; deux petites jauges (son envie, la vôtre) le montrent.
    Le jeu reste public : le livre dit l'envie sans détour, et ferme la toile sur l'acte.
-   v9 (16 déc. 2026, carte « Une sorcière inventée ») : la Sorcière est un personnage entièrement inventé, Flavie (tresse noire, mèche
+   v9 (16 déc. 2026, carte « Une sorcière inventée ») : la Sorcière est un personnage entièrement inventé, Maëlle (tresse noire, mèche
    blanche, taches de son), avec un portrait et un tableau peints pour elle : aucun prénom, visage ni ressemblance d'une vraie personne.
    À cette condition, les scènes de nuit sont écrites en clair (lampe:true baisse la lampe), et le livre demande d'avoir 18 ans
-   avant de s'ouvrir (adulte:true). Sauvegarde en version 4. */
+   avant de s'ouvrir (adulte:true). Sauvegarde en version 4.
+   17 déc. 2026 (carte « Choisir le prénom de la sorcière inventée ») : elle s'appelle Maëlle. Les clés internes (flavie, envA)
+   gardent leur ancien nom pour ne pas casser les lectures en cours. */
 (function(){
 const F=st=>st.f;
 const sac=(k,n)=>st=>{const S=F(st).sac||(F(st).sac={});S[k]=(S[k]||0)+(n||1)};
@@ -39,7 +41,7 @@ const plus=n=>st=>{F(st).flavie=(F(st).flavie||0)+n};
 const soigne=n=>st=>{F(st).end=Math.min(F(st).endMax||99,(F(st).end||0)+n)};
 const et=(...fs)=>st=>{for(const f of fs)typeof f==='function'?f(st):Object.assign(F(st),f)};/* plusieurs marques à la fois */
 const basPlus=st=>{F(st).bas=(F(st).bas||0)+1};
-/* v7 : les deux envies, de 0 à 5. envA : celle de Flavie ; envV : la vôtre. Le texte les lit, l'écran les montre. */
+/* v7 : les deux envies, de 0 à 5. envA : celle de Maëlle ; envV : la vôtre. Le texte les lit, l'écran les montre. */
 const env=(k,n)=>st=>{F(st)[k]=Math.max(0,Math.min(5,(F(st)[k]||0)+n))};
 const eA=n=>env('envA',n),eV=n=>env('envV',n);
 window.LIVRE_FALARDEAU={adulte:true,
@@ -52,11 +54,11 @@ window.LIVRE_FALARDEAU={adulte:true,
   depart:{flavie:0,envA:1,envV:2},
   /* v4 : feuille d'aventure tirée aux dés au début du livre (Habileté 1 dé + 6, Endurance 2 dés + 12, Chance 1 dé + 6) */
   feuille:{sac:{lanterne:1,galette:1},repos:3},
-  objets:{lanterne:{nom:'lanterne'},galette:{nom:'galette',soin:3,verbe:'Manger'},vin:{nom:'vin d\'épices',soin:5,verbe:'Boire'},fer:{nom:'fer à cheval porte-bonheur'},caillou:{nom:'caillou tiède du troll'},lettre:{nom:'lettre de l\'empereur'},pierre:{nom:'pierre dorée d\'Flavie'},bague:{nom:'bague de l\'impératrice'},corde:{nom:'corde'}},
+  objets:{lanterne:{nom:'lanterne'},galette:{nom:'galette',soin:3,verbe:'Manger'},vin:{nom:'vin d\'épices',soin:5,verbe:'Boire'},fer:{nom:'fer à cheval porte-bonheur'},caillou:{nom:'caillou tiède du troll'},lettre:{nom:'lettre de l\'empereur'},pierre:{nom:'pierre dorée d\'Maëlle'},bague:{nom:'bague de l\'impératrice'},corde:{nom:'corde'}},
   garde:[
     `Vous, c'est vous : votre veste rouge, vos lunettes, un cœur tendre sous une armure de regrets. Et Mia, votre chienne, qui trotte devant.`,
-    `Votre quête : retrouver Flavie, la Sorcière des ruines, dont le rire fait fondre la neige et dont la colère fait trembler les sapins.`,
-    `Vous connaissez quatre sorts de trois lettres. ZAP, un éclair de désir (en combat : 4 de dégâts, pour 2 d'Endurance). FEU, une chaleur soudaine, joues rouges garanties. LUM, une lueur au bout des doigts. Et BAS, le sort de Basile, du nom du vieux mage bavard qui l'inventa : une voix qui sait tout, qui vous souffle la réponse parfaite, puis qui répète tout ce qu'elle a vu et entendu, très fort, à toute la vallée. Celui-là est interdit : Flavie vous l'a défendu le jour où tout le village a entendu ce qu'elle vous avait murmuré à l'oreille. « Plus jamais. Même si t'en as très envie. »`,
+    `Votre quête : retrouver Maëlle, la Sorcière des ruines, dont le rire fait fondre la neige et dont la colère fait trembler les sapins.`,
+    `Vous connaissez quatre sorts de trois lettres. ZAP, un éclair de désir (en combat : 4 de dégâts, pour 2 d'Endurance). FEU, une chaleur soudaine, joues rouges garanties. LUM, une lueur au bout des doigts. Et BAS, le sort de Basile, du nom du vieux mage bavard qui l'inventa : une voix qui sait tout, qui vous souffle la réponse parfaite, puis qui répète tout ce qu'elle a vu et entendu, très fort, à toute la vallée. Celui-là est interdit : Maëlle vous l'a défendu le jour où tout le village a entendu ce qu'elle vous avait murmuré à l'oreille. « Plus jamais. Même si t'en as très envie. »`,
     `Votre feuille d'aventure se tire aux dés : Habileté (votre adresse et votre charme), Endurance (votre cœur et votre corps : à zéro, vous êtes mort), Chance (on la teste avec deux dés ; chaque test l'use un peu). Les sorts coûtent de l'Endurance. Ce que vous trouvez va dans votre sac.`,
     `Sept chapitres. Au bout de chacun, selon que vous avez choisi le cœur ou l'orgueil, Saint-David-de-Falardeau monte d'un cran vers la Mémoire ou descend d'un cran vers l'Oubli. On peut mourir. Alors on perd tout, et on recommence.`,
     `18+ : ce livre est réservé aux adultes. Il contient des scènes de sexe entre adultes, écrites sans détour. La Sorcière est un personnage inventé.`
@@ -66,41 +68,41 @@ window.LIVRE_FALARDEAU={adulte:true,
     `Il pénétrait en cette sombre contrée qu'on appelait Saint-David-de-Falardeau. Sombre site, proche d'une ancienne ruine, d'une vieille cathédrale. Cette cloche lugubre, enfoncée dans cette montagne encore plus lugubre.`,
     `Oh mon Dieu. Ma chienne, Mia, sent quelque chose. Il y a quelque chose en ces lieux. Une puissance.`,
     `Je m'en vais la trouver. Je dois retrouver Mia.`]},
-  legendes:{couple:'Le portrait du couple impérial',flavie:'Flavie',mia:'Mia',forgeron:'Le vieux forgeron',colporteuse:'La vieille colporteuse',aubergiste:'Daria, l\'aubergiste'},
+  legendes:{couple:'Le portrait du couple impérial',flavie:'Maëlle',mia:'Mia',forgeron:'Le vieux forgeron',colporteuse:'La vieille colporteuse',aubergiste:'Daria, l\'aubergiste'},
   img:{mia:'img/zones/portraits/CIT-mia.webp',forgeron:'img/zones/portraits/CIT-passeur.webp',colporteuse:'img/zones/portraits/CIT-conteuse.webp',couple:'img/zones/CIT-tableau-imperial.webp',flavie:'img/zones/portraits/CIT-flavie.webp',aubergiste:'img/zones/portraits/CIT-daria.webp'},
   chapitres:[
 
   /* ======================= PROLOGUE : LA TENTE (scène et choix écrits par l'utilisateur) =======================
-     « Ensuite, je tombe sur la belle et souriante Flavie. En lieu improbable au pied des ruines. Dans une tente de prospecteur.
+     « Ensuite, je tombe sur la belle et souriante Maëlle. En lieu improbable au pied des ruines. Dans une tente de prospecteur.
      Elle y faisait des fouilles. Choix : l'attaquer, lui parler, la séduire. » Pas d'effet sur le niveau. */
-  {prologue:true,titre:'La tente',img:'img/zones/portraits/CIT-flavie.webp',legende:'Flavie',debut:'tente',scenes:{
+  {prologue:true,titre:'La tente',img:'img/zones/portraits/CIT-flavie.webp',legende:'Maëlle',debut:'tente',scenes:{
     tente:{texte:[
-      `Ensuite, je tombe sur la belle et souriante Flavie. En lieu improbable, au pied des ruines : dans une tente de prospecteur. Elle y faisait des fouilles.`,
+      `Ensuite, je tombe sur la belle et souriante Maëlle. En lieu improbable, au pied des ruines : dans une tente de prospecteur. Elle y faisait des fouilles.`,
       `Une lanterne, des pelles, des caisses pleines de pierres sculptées. Elle essuie ses mains sur sa jupe de toile et vous regarde, sans peur, avec un sourire en coin. Une tresse noire où court une mèche blanche, une plume de harfang piquée dans les cheveux, des taches de son plein le nez, des yeux verts qui ne cillent pas.`],
      choix:[
       {t:`L'attaquer.`,va:'attaque'},
       {t:`Lui parler.`,va:'parler'},
       {t:`La séduire.`,va:'seduire'}]},
     attaque:{f:{arbalete:1},texte:[
-      `Vous vous jetez sur elle. Flavie ne crie pas. Elle recule d'un pas, et quand vous relevez la tête, une arbalète de prospecteur vous vise entre les deux yeux.`,
+      `Vous vous jetez sur elle. Maëlle ne crie pas. Elle recule d'un pas, et quand vous relevez la tête, une arbalète de prospecteur vous vise entre les deux yeux.`,
       `« Mauvaise idée », dit-elle doucement, sans perdre son sourire. « Les gens qui montent seuls dans ces ruines cherchent toujours quelque chose. Vous, vous cherchez quoi ? »`],
      choix:[
       {t:`Lui arracher l'arbalète.`,va:'carreau'},
       {t:`Lever les mains et dire la vérité : vous cherchez votre chienne.`,va:'f_pardon'},
       {t:`Mentir : vous êtes un chevalier de l'Empereur, en mission.`,va:'mensonge'}]},
-    carreau:{mort:true,texte:[`Le carreau part avant que vos doigts touchent le bois. Flavie soupire, range l'arbalète et reprend ses fouilles. Le soir, elle note dans son carnet : « Un homme en rouge. Pressé. Dommage, il avait de beaux yeux. »`]},
+    carreau:{mort:true,texte:[`Le carreau part avant que vos doigts touchent le bois. Maëlle soupire, range l'arbalète et reprend ses fouilles. Le soir, elle note dans son carnet : « Un homme en rouge. Pressé. Dommage, il avait de beaux yeux. »`]},
     mensonge:{texte:[
-      `Flavie éclate de rire. « Un chevalier, en veste rouge, sans cheval et sans épée ? » Elle baisse quand même l'arbalète.`,
+      `Maëlle éclate de rire. « Un chevalier, en veste rouge, sans cheval et sans épée ? » Elle baisse quand même l'arbalète.`,
       `« Si vous êtes chevalier, je suis impératrice. La porte est là. »`],
      choix:[
       {t:`Partir sans rien dire.`,va:'f_partir'},
       {t:`Avouer le mensonge et vous excuser.`,va:'f_pardon'}]},
     f_partir:{fin:'suite',img:'mia',texte:[`Vous sortez dans le vent froid. Derrière vous, la lanterne s'éteint. Vous cherchez Mia toute la nuit et vous la trouvez à l'aube, roulée en boule au bord d'une source chaude, entre les pierres de la cathédrale. Elle remue la queue. Vous, vous pensez à la femme de la tente, et vous ne savez pas pourquoi.`],f:plus(-1)},
     f_pardon:{fin:'suite',img:'mia',texte:[
-      `Flavie vous regarde longtemps. Puis elle baisse l'arbalète. « Une chienne noire et blanche ? Elle est passée ce matin. Elle a volé un os dans ma marmite et filé vers la source chaude. »`,
-      `Vous y trouvez Mia, endormie dans la vapeur. En repartant, vous vous retournez. Flavie vous regarde depuis la tente. Elle ne sourit pas. Elle ne vous chasse pas non plus.`]},
+      `Maëlle vous regarde longtemps. Puis elle baisse l'arbalète. « Une chienne noire et blanche ? Elle est passée ce matin. Elle a volé un os dans ma marmite et filé vers la source chaude. »`,
+      `Vous y trouvez Mia, endormie dans la vapeur. En repartant, vous vous retournez. Maëlle vous regarde depuis la tente. Elle ne sourit pas. Elle ne vous chasse pas non plus.`]},
     parler:{texte:[
-      `Flavie vous fait asseoir sur une caisse. « Ici, il y a mille ans, un empereur et une impératrice ont bâti une cathédrale et fondu une cloche si grande qu'elle s'est enfoncée dans la montagne. On dit qu'ils ont caché leur plus beau sort quelque part dans les pierres. Moi, je le cherche. »`,
+      `Maëlle vous fait asseoir sur une caisse. « Ici, il y a mille ans, un empereur et une impératrice ont bâti une cathédrale et fondu une cloche si grande qu'elle s'est enfoncée dans la montagne. On dit qu'ils ont caché leur plus beau sort quelque part dans les pierres. Moi, je le cherche. »`,
       `Elle sourit. « En bas, ils m'appellent la Sorcière. Ça me va. »`],
      choix:[
       {t:`Lui demander si elle a vu Mia, votre chienne.`,va:'f_mia'},
@@ -108,44 +110,44 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`Lui demander pourquoi on l'appelle la Sorcière.`,va:'sorc'},
       {t:`Glisser dans votre poche une petite pierre dorée, pendant qu'elle a le dos tourné.`,va:'vol'}]},
     sorc:{texte:[
-      `Flavie lève un doigt. Une petite flamme bleue s'y allume, danse, et s'éteint. « Pour ça. Et parce que je vis seule, que je lis, et que je dis ce que je pense. En bas, ça suffit. »`,
+      `Maëlle lève un doigt. Une petite flamme bleue s'y allume, danse, et s'éteint. « Pour ça. Et parce que je vis seule, que je lis, et que je dis ce que je pense. En bas, ça suffit. »`,
       `Vous levez un doigt à votre tour. Une lueur y tremble : LUM. Elle hausse un sourcil. « Tiens. Un confrère. T'en connais combien ? »`],
      choix:[
       {t:`« Quatre. Dont un que je ne devrais jamais lancer : il répète tout, à tout le monde. »`,va:'f_sorc'},
       {t:`« Des centaines. Je suis un très grand mage. »`,va:'f_vantard'},
       {t:`Changer de sujet : a-t-elle vu Mia, votre chienne ?`,va:'f_mia'}]},
-    f_sorc:{fin:'suite',img:'mia',f:et(plus(1),{basDit:1}),texte:[`« Un sort qui répète tout ? » Flavie fait la grimace. « Lance jamais ça près de moi. J'ai assez du village qui jase. » Vous promettez. Elle vous regarde un moment, comme on regarde une pierre qu'on vient de déterrer et qui vaut peut-être quelque chose. « Ta chienne dort dans la source chaude, derrière. Reviens me montrer les trois autres. »`]},
-    f_vantard:{fin:'suite',img:'mia',f:plus(-1),texte:[`Flavie vous regarde par-dessus sa tasse. « Des centaines. Montre. » Vous lancez FEU. Vos joues deviennent rouges, et rien d'autre. Elle rit si fort qu'elle renverse son thé. « Quatre, donc. À peu près. » Dehors, Mia aboie du côté de la source chaude. Vous allez la chercher, les oreilles encore chaudes.`]},
-    f_mia:{fin:'suite',img:'mia',texte:[`« Noire et blanche, avec un foulard ? » Flavie rit. « Elle dort dans ma source chaude depuis ce matin. Elle a meilleur goût que la plupart des hommes. » Elle vous y conduit. Mia vous saute dessus. Flavie vous donne une galette pour la route. « Revenez quand vous voulez. Pas trop vite, quand même. »`],f:st=>{plus(1)(st);sac('galette')(st)}},
+    f_sorc:{fin:'suite',img:'mia',f:et(plus(1),{basDit:1}),texte:[`« Un sort qui répète tout ? » Maëlle fait la grimace. « Lance jamais ça près de moi. J'ai assez du village qui jase. » Vous promettez. Elle vous regarde un moment, comme on regarde une pierre qu'on vient de déterrer et qui vaut peut-être quelque chose. « Ta chienne dort dans la source chaude, derrière. Reviens me montrer les trois autres. »`]},
+    f_vantard:{fin:'suite',img:'mia',f:plus(-1),texte:[`Maëlle vous regarde par-dessus sa tasse. « Des centaines. Montre. » Vous lancez FEU. Vos joues deviennent rouges, et rien d'autre. Elle rit si fort qu'elle renverse son thé. « Quatre, donc. À peu près. » Dehors, Mia aboie du côté de la source chaude. Vous allez la chercher, les oreilles encore chaudes.`]},
+    f_mia:{fin:'suite',img:'mia',texte:[`« Noire et blanche, avec un foulard ? » Maëlle rit. « Elle dort dans ma source chaude depuis ce matin. Elle a meilleur goût que la plupart des hommes. » Elle vous y conduit. Mia vous saute dessus. Maëlle vous donne une galette pour la route. « Revenez quand vous voulez. Pas trop vite, quand même. »`],f:st=>{plus(1)(st);sac('galette')(st)}},
     creuser:{img:'couple',f:{tableau:1},texte:[
       `Vous creusez à côté d'elle, dans la poussière de la cathédrale. Sous une dalle, votre pelle dégage un vieux tableau, noirci par les siècles : un empereur et une impératrice, joue contre joue.`,
-      `Flavie l'essuie de sa manche et s'arrête net. L'empereur porte vos lunettes. L'impératrice a son visage à elle. Elle rit, un peu trop fort. « Le hasard. »`,
+      `Maëlle l'essuie de sa manche et s'arrête net. L'empereur porte vos lunettes. L'impératrice a son visage à elle. Elle rit, un peu trop fort. « Le hasard. »`,
       `Derrière vous, un aboiement : Mia sort de la vapeur d'une source chaude, toute contente d'elle.`],
      choix:[
-      {t:`Dire à Flavie que le hasard fait bien les choses.`,va:'f_creuser'},
+      {t:`Dire à Maëlle que le hasard fait bien les choses.`,va:'f_creuser'},
       {t:`Ne rien dire, prendre Mia et partir : ce tableau vous fait peur.`,va:'f_tableau'}]},
-    f_tableau:{fin:'suite',img:'mia',f:plus(-1),texte:[`Vous prenez Mia sous le bras et vous partez sans vous retourner. Un empereur avec vos lunettes, une impératrice avec son visage : ce n'est pas le genre de hasard qu'on aime croiser la nuit, dans des ruines. Flavie vous regarde descendre, le tableau serré contre elle. Vous y pensez tout le long du chemin. Vous y pensez encore le lendemain.`]},
-    f_creuser:{fin:'suite',img:'couple',texte:[`Flavie vous regarde par-dessus le tableau. « T'es pas mal effronté, toi. » Elle le tutoie, le tableau, ou vous, vous ne savez pas. Elle l'accroche dans sa tente. Vous redescendez avec Mia, et vous remontez le lendemain. Et le surlendemain.`],f:plus(2)},
+    f_tableau:{fin:'suite',img:'mia',f:plus(-1),texte:[`Vous prenez Mia sous le bras et vous partez sans vous retourner. Un empereur avec vos lunettes, une impératrice avec son visage : ce n'est pas le genre de hasard qu'on aime croiser la nuit, dans des ruines. Maëlle vous regarde descendre, le tableau serré contre elle. Vous y pensez tout le long du chemin. Vous y pensez encore le lendemain.`]},
+    f_creuser:{fin:'suite',img:'couple',texte:[`Maëlle vous regarde par-dessus le tableau. « T'es pas mal effronté, toi. » Elle le tutoie, le tableau, ou vous, vous ne savez pas. Elle l'accroche dans sa tente. Vous redescendez avec Mia, et vous remontez le lendemain. Et le surlendemain.`],f:plus(2)},
     vol:{texte:[
       `Vous glissez la pierre dans votre manche. Elle est froide, lourde pour sa taille, gravée d'un petit soleil. En bas, une pierre pareille nourrit un homme tout un mois.`,
-      `Flavie se retourne, une tasse dans chaque main. Elle voit la caisse ouverte. Elle voit votre manche. Elle ne crie pas. Elle a l'habitude : les hommes qui montent jusqu'ici redescendent rarement les mains vides.`],
+      `Maëlle se retourne, une tasse dans chaque main. Elle voit la caisse ouverte. Elle voit votre manche. Elle ne crie pas. Elle a l'habitude : les hommes qui montent jusqu'ici redescendent rarement les mains vides.`],
      choix:[
       {t:`Rendre la pierre et avouer.`,va:'f_rendre'},
       {t:`Nier.`,va:'f_nier'},
       {t:`Vous enfuir avec.`,va:'f_fuite',test:'cha',rate:'fuite'}]},
     fuite:{mort:true,texte:[`Les ruines la nuit ne pardonnent pas. Vous courez entre les pierres, une dalle bascule, et vous tombez dans la crypte de la vieille cathédrale. Là-haut, la cloche ne sonne pas pour vous.`]},
     f_fuite:{fin:'suite',img:'mia',texte:[`Une dalle bascule sous votre pied, vous sautez, vous roulez, vous vous relevez. Vous avez réussi. Vous trouvez Mia près d'une source chaude, et vous redescendez en courant, la pierre dorée dans la poche et le cœur pas fier.`],f:et(plus(-2),sac('pierre'))},
-    f_rendre:{fin:'suite',img:'mia',texte:[`Flavie reprend la pierre sans un mot. Puis elle vous tend quand même la tasse. « Au moins, vous savez rendre. Votre chienne dort dans la source chaude, derrière. » Elle ne sourit plus, mais elle vous regarde partir.`]},
-    f_nier:{fin:'suite',img:'mia',texte:[`« Comme vous voudrez. » Flavie ne vous dit pas où est Mia. Vous la cherchez une heure dans le froid, avant de l'entendre aboyer près d'une source chaude. La pierre dorée pèse lourd dans votre poche.`],f:et(plus(-2),sac('pierre'))},
+    f_rendre:{fin:'suite',img:'mia',texte:[`Maëlle reprend la pierre sans un mot. Puis elle vous tend quand même la tasse. « Au moins, vous savez rendre. Votre chienne dort dans la source chaude, derrière. » Elle ne sourit plus, mais elle vous regarde partir.`]},
+    f_nier:{fin:'suite',img:'mia',texte:[`« Comme vous voudrez. » Maëlle ne vous dit pas où est Mia. Vous la cherchez une heure dans le froid, avant de l'entendre aboyer près d'une source chaude. La pierre dorée pèse lourd dans votre poche.`],f:et(plus(-2),sac('pierre'))},
     seduire:{texte:[
-      `Vous lui faites votre plus beau sourire, celui des grands jours. Flavie hausse un sourcil. Puis elle rit, franchement.`,
+      `Vous lui faites votre plus beau sourire, celui des grands jours. Maëlle hausse un sourcil. Puis elle rit, franchement.`,
       `« Ça fait trois semaines que je ne parle qu'à des pierres. Assieds-toi, beau parleur. » Elle sort une gourde de vin d'épices et deux tasses. Le feu crépite. Elle est drôle, vive, et elle a de très beaux yeux. Au bout d'un moment, elle penche la tête. « Tu me charmes pour quelque chose. Quoi ? »`],
      choix:[
       {t:`Avouer : vous cherchez votre chienne, et vous aviez peur qu'elle vous chasse.`,va:'f_vrai'},
       {t:`Continuer le jeu : « Pour tes beaux yeux, rien d'autre. »`,va:'nuit'},
       {t:`Profiter qu'elle a bu pour fouiller ses caisses.`,va:'fouiller'}]},
-    f_vrai:{fin:'suite',img:'mia',texte:[`Flavie rit encore, mais autrement. « Enfin un homme honnête. » Elle vous mène à la source chaude, où Mia dort dans la vapeur. Puis elle vous embrasse sur la joue. « Reviens. Et reviens honnête. » Vous revenez. Souvent.`],f:plus(2)},
-    nuit:{texte:[`La nuit passe vite, près du feu. Au matin, Flavie est déjà partie fouiller. Sur votre veste, un petit mot : « Ta chienne dort dans la source, derrière. Merci pour la soirée. » Votre bourse est plus légère.`],
+    f_vrai:{fin:'suite',img:'mia',texte:[`Maëlle rit encore, mais autrement. « Enfin un homme honnête. » Elle vous mène à la source chaude, où Mia dort dans la vapeur. Puis elle vous embrasse sur la joue. « Reviens. Et reviens honnête. » Vous revenez. Souvent.`],f:plus(2)},
+    nuit:{texte:[`La nuit passe vite, près du feu. Au matin, Maëlle est déjà partie fouiller. Sur votre veste, un petit mot : « Ta chienne dort dans la source, derrière. Merci pour la soirée. » Votre bourse est plus légère.`],
      choix:[
       {t:`Lui courir après pour récupérer votre argent.`,va:'f_courir'},
       {t:`Laisser faire : vous aviez menti aussi, à votre façon.`,va:'f_laisser'}]},
@@ -161,17 +163,17 @@ window.LIVRE_FALARDEAU={adulte:true,
     f_or:{fin:'suite',img:'mia',f:{doigts:1},texte:[
       `« De l'or. » Elle a un petit rire sec. « Ils cherchent tous de l'or. Le dernier m'a cassé deux doigts pour savoir où je le cachais. » Elle vous montre sa main gauche : l'annulaire est resté croche. « Y en a pas. Y a mille ans de pierres, pis moi. »`,
       `Elle vous regarde refermer la caisse, doucement, comme on borde quelqu'un. « Au moins, toi, tu le dis. Ta chienne est à la source chaude, derrière. Va-t'en. » Vous vous en allez. Vous pensez à ses doigts tout le long du chemin.`]},
-    menace:{mort:true,texte:[`Vous faites un pas vers elle, la voix dure. Flavie ne recule pas. Sa main sort de sous la couverture avec une arbalète de prospecteur. « J'ai fouillé des tombeaux d'empereurs, mon beau. Tu me fais pas peur. » Le carreau part. Le soir, elle note dans son carnet : « Un beau parleur. Voleur, en plus. Dommage. »`]},
-    f_fouiller:{fin:'suite',img:'mia',texte:[`Flavie vous montre la sortie, sans colère, ce qui est pire. Dehors, vous entendez Mia aboyer du côté de la source chaude. Vous la récupérez et vous redescendez seul.`],f:plus(-1)}
+    menace:{mort:true,texte:[`Vous faites un pas vers elle, la voix dure. Maëlle ne recule pas. Sa main sort de sous la couverture avec une arbalète de prospecteur. « J'ai fouillé des tombeaux d'empereurs, mon beau. Tu me fais pas peur. » Le carreau part. Le soir, elle note dans son carnet : « Un beau parleur. Voleur, en plus. Dommage. »`]},
+    f_fouiller:{fin:'suite',img:'mia',texte:[`Maëlle vous montre la sortie, sans colère, ce qui est pire. Dehors, vous entendez Mia aboyer du côté de la source chaude. Vous la récupérez et vous redescendez seul.`],f:plus(-1)}
   }},
 
   /* ======================= LA SAISON : LE JEU DES TROIS SOIRS (hors niveau) =======================
      15 déc. 2026, utilisateur : « un vrai jeu de séduction », « je veux sentir nos envies », « dans le texte », « sans édulcorants ».
-     La règle de Flavie : trois soirs, une chose vraie chacun, et personne ne touche personne avant qu'elle lève la règle.
+     La règle de Maëlle : trois soirs, une chose vraie chacun, et personne ne touche personne avant qu'elle lève la règle.
      Marque laissée au chapitre 1 : c0 (jeu, gagne, fuir, triche, fier). */
-  {interlude:true,nom:'La saison',envies:true,titre:'Le jeu des trois soirs',img:'img/zones/portraits/CIT-flavie.webp',legende:'Flavie',debut:'retour',scenes:{
+  {interlude:true,nom:'La saison',envies:true,titre:'Le jeu des trois soirs',img:'img/zones/portraits/CIT-flavie.webp',legende:'Maëlle',debut:'retour',scenes:{
     retour:{texte:[
-      st=>`Le lendemain matin, Mia n'est plus au pied de votre lit. Ses traces montent vers les ruines : elle a choisi sa source chaude, ou sa sorcière. Vous montez la chercher. Le surlendemain aussi. Au bout d'une semaine, vous ne faites plus semblant : ce n'est pas pour la chienne que vous montez. ${F(st).flavie>0?`Flavie ne fait plus semblant d'être surprise.`:`Flavie vous regarde arriver sans sourire. Elle ne vous chasse pas.`}`,
+      st=>`Le lendemain matin, Mia n'est plus au pied de votre lit. Ses traces montent vers les ruines : elle a choisi sa source chaude, ou sa sorcière. Vous montez la chercher. Le surlendemain aussi. Au bout d'une semaine, vous ne faites plus semblant : ce n'est pas pour la chienne que vous montez. ${F(st).flavie>0?`Maëlle ne fait plus semblant d'être surprise.`:`Maëlle vous regarde arriver sans sourire. Elle ne vous chasse pas.`}`,
       `Elle vous met une pelle dans les mains. « Si tu montes, tu creuses. » Vous creusez à côté d'elle, dans le chœur de la cathédrale. Elle a relevé ses manches. Elle a des avant-bras de femme qui travaille, bruns, griffés par la pierre. Malgré le froid, une goutte de sueur descend de sa nuque et disparaît dans son col.`,
       `Vous regardez cette goutte plus longtemps qu'il ne faudrait. Vous avez envie de la suivre avec la bouche. C'est aussi simple et aussi bête que ça.`],
      choix:[
@@ -244,9 +246,9 @@ window.LIVRE_FALARDEAU={adulte:true,
       `Vers minuit, sa voix, à un pied de votre oreille, de l'autre côté de la toile : « As-tu froid ? » « Oui. » « Bon. » Un silence. Puis, plus bas : « Moi, j'ai chaud. C'est de ta faute. J'ai chaud partout pis je peux rien faire avec. Endure, toi aussi. » (Vous perdez 2 points d'Endurance.)`],
      choix:[{t:`Endurer. Sourire dans le noir comme un imbécile.`,va:'soir2',f:et(eA(1),eV(1),{dehors:1})}]},
     bas:{f:et(basPlus,{basDit:1,basVillage:1}),texte:[
-      `La voix de Basile vous souffle une phrase. Vous la dites. Elle est parfaite : Flavie pose sa cuillère, se penche jusqu'à votre oreille, et elle vous dit, tout bas, dans un souffle chaud, ce dont elle a envie. Les mots exacts. Vous en avez le poil des bras qui lève.`,
+      `La voix de Basile vous souffle une phrase. Vous la dites. Elle est parfaite : Maëlle pose sa cuillère, se penche jusqu'à votre oreille, et elle vous dit, tout bas, dans un souffle chaud, ce dont elle a envie. Les mots exacts. Vous en avez le poil des bras qui lève.`,
       `Puis la voix, qui ne sait pas se taire, répète. Très fort. Au-dessus des ruines, de la côte et de tous les toits de Saint-David-de-Falardeau : « ELLE A DIT QU'ELLE VEUT QUE TU LA PRENNES CONTRE LA GROSSE PIERRE DU CHŒUR, PIS QUE TU PRENNES TON TEMPS ! » En bas, les chandelles s'allument une à une.`,
-      `Flavie est blanche. Puis rouge. « C'est quoi, ça ? » Vous expliquez. Elle vous écoute jusqu'au bout, les mâchoires serrées. « Plus jamais. Même si t'en as très envie. » Elle se rassoit. « Ce que j'ai dit, je l'ai dit. Astheure tout le village le sait, ça fait que toi aussi. Mais c'était de la triche. Ton gage : tu descends à soir, à pied, pis tu passes devant l'auberge la tête haute. »`],
+      `Maëlle est blanche. Puis rouge. « C'est quoi, ça ? » Vous expliquez. Elle vous écoute jusqu'au bout, les mâchoires serrées. « Plus jamais. Même si t'en as très envie. » Elle se rassoit. « Ce que j'ai dit, je l'ai dit. Astheure tout le village le sait, ça fait que toi aussi. Mais c'était de la triche. Ton gage : tu descends à soir, à pied, pis tu passes devant l'auberge la tête haute. »`],
      choix:[{t:`Descendre. Passer devant l'auberge. Daria vous salue avec une louche.`,va:'soir2',f:et(plus(-1),eV(1),{triche:1})}]},
     genou:{texte:[
       `Sous la caisse, son genou touche le vôtre. Ce n'est pas un accident : il reste. La chaleur de sa jambe traverse deux épaisseurs de laine. Elle continue de manger comme si de rien n'était. Seulement, elle ne mâche plus.`,
@@ -306,7 +308,7 @@ window.LIVRE_FALARDEAU={adulte:true,
      choix:[{t:`Obéir. Descendre la côte sans sentir le froid.`,va:'soir3',f:eA(1)}]},
 
     soir3:{texte:[
-      `Troisième soir. La neige tombe si dru que vous montez en suivant la queue de Mia. Quand vous entrez, Flavie ferme la toile derrière vous et la lace jusqu'en bas. « Tu redescends pas à soir. Tu mourrais dans la côte. » Elle a dit ça sans vous regarder.`,
+      `Troisième soir. La neige tombe si dru que vous montez en suivant la queue de Mia. Quand vous entrez, Maëlle ferme la toile derrière vous et la lace jusqu'en bas. « Tu redescends pas à soir. Tu mourrais dans la côte. » Elle a dit ça sans vous regarder.`,
       `Une tente. Un feu. Une seule peau d'ours, parce qu'elle n'a jamais eu besoin de deux. « La règle tient jusqu'à ce que je la lève. » Elle s'allonge sous la peau, tout habillée, et elle la soulève de votre côté. « Embarque. Pis touche-moi pas. »`,
       st=>`Vous vous couchez. Entre vous, il y a la largeur d'une main, et dans cette largeur toute la chaleur de son corps. Vous sentez son odeur : la fumée, le savon de ce soir, sa peau dessous. Vous bandez à en avoir mal, et elle le sait sûrement : vous respirez comme un homme qui porte une charge. ${(F(st).envA||0)>=4?`Elle ne vaut pas mieux. Elle serre les cuisses, elle se retourne, elle se retourne encore, et chaque fois la peau d'ours vous envoie une bouffée d'elle.`:`Elle ne dort pas. Son souffle n'est pas celui de quelqu'un qui dort.`}`],
      choix:[
@@ -332,7 +334,7 @@ window.LIVRE_FALARDEAU={adulte:true,
       `« Je triche », dit-elle. « J'ai perdu. Je m'en sacre. » Sa main froide se glisse sous votre chemise, à plat sur votre ventre, et elle descend.`],
      choix:[{t:`Perdre aussi, tout de suite.`,va:'leve'}]},
     main:{f:{triche:1},texte:[
-      `Votre main se pose sur sa hanche, par-dessus la laine. Elle est brûlante. Flavie s'arrête de respirer. Pendant trois secondes elle ne fait rien, et dans ces trois secondes sa hanche vient à la rencontre de votre paume, toute seule, d'un demi-pouce.`,
+      `Votre main se pose sur sa hanche, par-dessus la laine. Elle est brûlante. Maëlle s'arrête de respirer. Pendant trois secondes elle ne fait rien, et dans ces trois secondes sa hanche vient à la rencontre de votre paume, toute seule, d'un demi-pouce.`,
       `Puis elle prend votre poignet et l'enlève. « Non. » Sa voix tremble. « J'en ai envie autant que toi. Plus, peut-être. C'est pas ça. C'est que j'avais dit. Pis je veux savoir si un homme m'écoute quand ça lui coûte. Le dernier écoutait pas. »`],
      choix:[
       {t:`« Pardon. T'avais dit. » Reprendre votre place, et souffrir.`,va:'immobile',f:plus(-1)},
@@ -357,7 +359,7 @@ window.LIVRE_FALARDEAU={adulte:true,
   /* ======================= 1. LE MESSAGE ======================= */
   {titre:'Le message',img:'img/zones/CIT.webp',debut:'debut',scenes:{
     debut:{texte:[
-      st=>`Une saison a passé. Vous vous êtes installé dans une cabane de rondins, à Saint-David-de-Falardeau, au pied de la montagne. ${({jeu:`Après les trois soirs, il y en a eu cent autres : des soirs de rire, des nuits sous la peau d'ours, des matins où personne ne redescendait.`,gagne:`Après les trois soirs, il y en a eu cent autres. Elle dit encore que vous n'avez pas gagné. Elle paie quand même.`,fuir:`Vous étiez redescendu avant son réveil. Elle vous l'a fait payer une semaine. Puis elle a rouvert la toile, et il y a eu des soirs de rire et des nuits sous la peau d'ours.`,triche:`Elle vous avait renvoyé en bas. Vous êtes remonté dix jours plus tard, avec du pain et des excuses. Elle a pris le pain tout de suite. Les excuses, ça a été plus long. Le reste a fini par venir.`,fier:`Vous étiez redescendu par fierté. Vous êtes remonté par envie. Ça a mal commencé, puis bien continué.`})[F(st).c0]||(F(st).flavie>0?`Flavie et vous, ça a été des soirs de rire, des nuits près du feu.`:`Flavie et vous, ça a mal commencé, puis bien continué.`)} Puis une dispute, il y a un mois, pour une bêtise. Depuis, rien. Votre lit est grand, froid, et il sent encore elle.`,
+      st=>`Une saison a passé. Vous vous êtes installé dans une cabane de rondins, à Saint-David-de-Falardeau, au pied de la montagne. ${({jeu:`Après les trois soirs, il y en a eu cent autres : des soirs de rire, des nuits sous la peau d'ours, des matins où personne ne redescendait.`,gagne:`Après les trois soirs, il y en a eu cent autres. Elle dit encore que vous n'avez pas gagné. Elle paie quand même.`,fuir:`Vous étiez redescendu avant son réveil. Elle vous l'a fait payer une semaine. Puis elle a rouvert la toile, et il y a eu des soirs de rire et des nuits sous la peau d'ours.`,triche:`Elle vous avait renvoyé en bas. Vous êtes remonté dix jours plus tard, avec du pain et des excuses. Elle a pris le pain tout de suite. Les excuses, ça a été plus long. Le reste a fini par venir.`,fier:`Vous étiez redescendu par fierté. Vous êtes remonté par envie. Ça a mal commencé, puis bien continué.`})[F(st).c0]||(F(st).flavie>0?`Maëlle et vous, ça a été des soirs de rire, des nuits près du feu.`:`Maëlle et vous, ça a mal commencé, puis bien continué.`)} Puis une dispute, il y a un mois, pour une bêtise. Depuis, rien. Votre lit est grand, froid, et il sent encore elle.`,
       st=>F(st).tableau?`Le vieux tableau du couple impérial est toujours accroché dans sa tente. Vous y pensez plus souvent que vous ne voudriez.`:`Entre-temps, elle a trouvé sous une dalle un vieux tableau : un empereur et une impératrice, joue contre joue. L'empereur porte vos lunettes. L'impératrice a son visage à elle. Elle l'a accroché dans sa tente. Elle dit que c'est le hasard.`,
       st=>a('pierre')(st)?`La pierre dorée que vous lui avez prise le premier soir est encore au fond de votre poche. Elle ne vous l'a jamais redemandée. C'est pire.`:``,
       `Ce soir, la neige crisse sous vos bottes. Sous votre porte, quelqu'un a glissé une petite écorce. Trois mots, d'une écriture que vous connaissez : « Tu me manques. »`,
@@ -389,9 +391,9 @@ window.LIVRE_FALARDEAU={adulte:true,
      choix:[
       {t:`Rentrer en courant et répondre.`,va:'repondre',f:{tard:1}},
       {t:`Lui demander pourquoi la cloche est tombée, là-haut.`,va:'histoire'},
-      {t:`Lui demander si Flavie descend encore au village.`,va:'dariaFlavie'},
+      {t:`Lui demander si Maëlle descend encore au village.`,va:'dariaMaëlle'},
       {t:`« C'est elle qui a commencé la dispute. »`,va:'boire'}]},
-    dariaFlavie:{img:'aubergiste',texte:[
+    dariaMaëlle:{img:'aubergiste',texte:[
       `« Chaque semaine, pour son pain. » Daria sourit en coin. « Elle demande jamais de tes nouvelles. Elle demande si le toit de la cabane du rôdeur a tenu sous la neige. Si sa chienne mange bien. Si la cheminée fume. »`,
       `Elle glisse une galette chaude dans votre poche. « Ça fait un mois qu'elle demande pas de tes nouvelles, mon grand. »`],
      choix:[
@@ -416,7 +418,7 @@ window.LIVRE_FALARDEAU={adulte:true,
     gel:{mort:true,texte:[`La tempête vous avale à la sortie du village. Vous marchez longtemps, sûr d'avoir raison. On vous retrouve au printemps, assis contre un sapin, avec un sourire têtu. Mia, elle, était restée à l'auberge. Elle avait plus de jugement que vous.`]},
     lantern:{texte:[
       `Au matin, la tête lourde, vous levez les yeux vers la montagne. Là-haut, dans les ruines, une lanterne clignote. Quatre-vingt-huit fois, vous les comptez. Puis elle s'éteint.`,
-      `C'est le signal de Flavie. Celui qu'elle faisait quand elle voulait que vous montiez.`],
+      `C'est le signal de Maëlle. Celui qu'elle faisait quand elle voulait que vous montiez.`],
      choix:[
       {t:`Faire clignoter votre lanterne en retour, tout de suite.`,va:'repondre',f:{tard:1,signal:1}},
       {t:`Faire semblant de ne pas l'avoir vue.`,va:'f_orgueil'}]},
@@ -440,8 +442,8 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`Gratter à la toile et lui donner l'écorce en main propre.`,va:'f_frapper'},
       {t:`Rester là, dans le noir, à la regarder un moment par la fente de la toile.`,va:'f_epier'}]},
     f_porte:{fin:'+',texte:[`Vous glissez l'écorce sous la toile de la tente et vous redescendez sans un bruit. À l'aube, Mia rapporte la réponse : un cœur gravé, et dessous : « T'es monté en pleine nuit ? T'es fou. Vas-tu venir me chercher ? »`],f:et(plus(1),{c1:'porte'})},
-    f_frapper:{fin:'+',texte:[`La toile s'ouvre. Flavie vous regarde, les yeux rouges, une couverture sur les épaules. Elle lit l'écorce debout dans le froid. Elle la relit. « T'es monté à pied. La nuit. Pour trois mots. » Elle ne vous fait pas entrer. Elle pose juste son front contre le vôtre, une seconde. « Pas à soir. Je suis laide quand je pleure. Demain. Viens me chercher demain. »`],f:et(plus(2),{c1:'frapper'})},
-    f_epier:{fin:'-',texte:[`Vous restez là, l'œil à la fente. Elle relit de vieilles écorces : les vôtres. C'est beau à voir, et ce n'est pas à vous de le voir. Mia aboie. Flavie sort, la lanterne haute, et vous trouve accroupi dans la neige comme un voleur de poules. « Tu m'espionnes, astheure ? » Elle prend l'écorce, la lit, soupire. « Viens demain. Par la porte. »`],f:et(plus(-1),{c1:'epier'})},
+    f_frapper:{fin:'+',texte:[`La toile s'ouvre. Maëlle vous regarde, les yeux rouges, une couverture sur les épaules. Elle lit l'écorce debout dans le froid. Elle la relit. « T'es monté à pied. La nuit. Pour trois mots. » Elle ne vous fait pas entrer. Elle pose juste son front contre le vôtre, une seconde. « Pas à soir. Je suis laide quand je pleure. Demain. Viens me chercher demain. »`],f:et(plus(2),{c1:'frapper'})},
+    f_epier:{fin:'-',texte:[`Vous restez là, l'œil à la fente. Elle relit de vieilles écorces : les vôtres. C'est beau à voir, et ce n'est pas à vous de le voir. Mia aboie. Maëlle sort, la lanterne haute, et vous trouve accroupi dans la neige comme un voleur de poules. « Tu m'espionnes, astheure ? » Elle prend l'écorce, la lit, soupire. « Viens demain. Par la porte. »`],f:et(plus(-1),{c1:'epier'})},
     f_coeur:{fin:'+',texte:[
       `Vous ne dormez pas. Vous comptez les craquements du toit sous la neige. Vous vous dites qu'elle ne répondra pas. Puis qu'elle répondra. Puis que les loups ont pris Mia dans la côte, et que c'est votre faute.`,
       `À l'aube, on gratte à la porte. Mia, du givre plein les moustaches, une autre écorce dans la gueule. Un cœur gravé, maladroit. Et dessous : « Vas-tu venir me chercher ? »`],f:{c1:'coeur'}},
@@ -506,7 +508,7 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`La laisser à l'abri sous un sapin, votre couverture sur le dos, et continuer à pied.`,va:'pont',f:{sapin:1}},
       {t:`La forcer à avancer, à coups de talon.`,va:'chute'},
       {t:`Faire demi-tour vers la forge.`,va:'forge'}]},
-    chute:{mort:true,texte:[`Brindille fait trois pas, glisse sur la glace et tombe sur le côté, dans le ravin, avec vous dessous. Mia aboie toute la nuit. Là-haut, Flavie attend devant sa tente, puis elle rentre, et elle se dit que vous avez encore choisi l'orgueil.`]},
+    chute:{mort:true,texte:[`Brindille fait trois pas, glisse sur la glace et tombe sur le côté, dans le ravin, avec vous dessous. Mia aboie toute la nuit. Là-haut, Maëlle attend devant sa tente, puis elle rentre, et elle se dit que vous avez encore choisi l'orgueil.`]},
     pont:{texte:[`À pied, le plus court passe par un vieux pont de pierre au-dessus du torrent gelé. Au milieu du pont, assis sur le parapet comme un gros tas de neige sale, quelque chose ouvre un œil jaune. Un troll. Il tend une main grande comme une pelle. « Péage. »`],
      choix:[
       {t:`« Combien ? »`,va:'peage'},
@@ -559,7 +561,7 @@ window.LIVRE_FALARDEAU={adulte:true,
     glace:{texte:[`Pas à pas, la glace tient. Elle craque, elle gémit, mais elle tient. Vous arrivez sur l'autre rive trempé de sueur, avec une demi-heure d'avance. Mia vous regarde comme on regarde un imbécile chanceux.`],
      choix:[{t:`Monter vers les ruines.`,va:'tot'}]},
     tot:{texte:[
-      `Vous arrivez en avance. Ça ne vous est jamais arrivé de votre vie. Devant la tente, Flavie vous tourne le dos : elle se bat avec ses cheveux, une épingle entre les dents, et elle répète quelque chose à voix basse. Une phrase d'accueil. Elle la recommence trois fois.`,
+      `Vous arrivez en avance. Ça ne vous est jamais arrivé de votre vie. Devant la tente, Maëlle vous tourne le dos : elle se bat avec ses cheveux, une épingle entre les dents, et elle répète quelque chose à voix basse. Une phrase d'accueil. Elle la recommence trois fois.`,
       `Elle se retourne et sursaute. « T'es pas supposé être là ! Par où t'es passé ? »`],
      choix:[
       {t:`« Par le lac. J'avais trop hâte. » Et lui demander de finir sa phrase.`,va:'f_avance'},
@@ -567,10 +569,10 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`Lui rendre la pierre dorée que vous lui avez prise le premier soir.`,va:'f_pierre',si:a('pierre')}]},
     f_avance:{fin:'+',texte:[`Elle rougit jusqu'aux oreilles. « J'avais pas de phrase. » Elle en avait une. Elle finit par la dire, très vite, en regardant ses bottes : « Je suis contente que tu sois venu. » C'est une petite phrase. Elle a mis un mois à la trouver. Vous la gardez.`],f:et(plus(1),{c2:'avance'})},
     f_fanfaron:{fin:'-',texte:[`« Le lac ? À ce temps-ci ? Avec Mia pis la jument ? » Elle n'est pas impressionnée. Elle est blanche. « Si la glace avait cédé, j'aurais attendu toute la nuit devant ma tente comme une dinde, pis toi t'aurais été au fond. » Elle vous fait entrer. Elle vérifie les pattes de Mia avant de vous regarder, vous.`],f:{c2:'fanfaron'}},
-    f_pierre:{fin:'+',texte:[`Vous ouvrez la main. La petite pierre dorée brille dans la lumière de la lanterne. Flavie la regarde longtemps. « Je me demandais quand. » Elle la reprend, la fait sauter dans sa paume. « Ça vaut rien, tu sais. Du cuivre doré. Je l'avais laissée traîner exprès, le premier soir, pour voir quel genre d'homme t'étais. » Elle la range. « Ça t'a pris une saison. Mais t'es ce genre-là, finalement. »`],f:et(plus(2),sac('pierre',-1),{c2:'pierre'})},
+    f_pierre:{fin:'+',texte:[`Vous ouvrez la main. La petite pierre dorée brille dans la lumière de la lanterne. Maëlle la regarde longtemps. « Je me demandais quand. » Elle la reprend, la fait sauter dans sa paume. « Ça vaut rien, tu sais. Du cuivre doré. Je l'avais laissée traîner exprès, le premier soir, pour voir quel genre d'homme t'étais. » Elle la range. « Ça t'a pris une saison. Mais t'es ce genre-là, finalement. »`],f:et(plus(2),sac('pierre',-1),{c2:'pierre'})},
     arrivee:{f:st=>{if(F(st).mordu===1){soigne(2)(st);F(st).mordu=2}},texte:[
       st=>`Vous arrivez ${F(st).aide?`enfin, avec une heure de retard`:`en retard`}${F(st).mordu?`, la botte pleine de sang`:``}${F(st).sapin?`, à pied, sans votre jument`:``}. Elle vous attend devant sa tente, bras croisés, mais les yeux doux.`,
-      st=>F(st).sapin?`« T'es en retard. Pis ta jument ? » Sous un sapin, à mi-côte, avec votre couverture. Flavie siffle entre ses doigts. Un grand cerf sort du bois, l'écoute, et descend au trot. « Il va la ramener. Les bêtes d'ici me doivent des services. »`:`« T'es en retard. »`,
+      st=>F(st).sapin?`« T'es en retard. Pis ta jument ? » Sous un sapin, à mi-côte, avec votre couverture. Maëlle siffle entre ses doigts. Un grand cerf sort du bois, l'écoute, et descend au trot. « Il va la ramener. Les bêtes d'ici me doivent des services. »`:`« T'es en retard. »`,
       st=>F(st).mordu?`Elle voit votre jambe. « Assis. » Elle la lave à l'eau chaude et la bande serré, sans douceur et sans un mot de trop. Puis elle recroise les bras, et elle attend. (Vous regagnez 2 points d'Endurance.)`:``],
      choix:[
       {t:`« Je sais. Je suis plein de regrets. »`,va:'f_regrets'},
@@ -580,30 +582,30 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`Accuser le forgeron, la jument, la neige et les dieux.`,va:'f_excuses'},
       {t:`« Moi, en retard ? C'est toi qui m'as fait attendre un mois. »`,va:'f_pique'}]},
     f_regrets:{fin:'+',texte:[`Elle rit malgré elle. « T'es cave. » Elle vous prend par la main. Ses doigts sont gelés, gercés par la pelle et le froid. Les vôtres aussi. Elle regarde votre main dans la sienne comme une chose qu'elle avait rangée pour l'hiver et qu'elle retrouve. « Un mois, torrieu. » Elle vous tire vers la tente.`],f:{c2:'regrets'}},
-    f_charrette:{fin:'+',texte:[st=>`Elle vous écoute, puis elle vous prend le visage entre ses mains froides. « T'as aidé une vieille dans la neige, en retard pour me voir. » Elle secoue la tête. « C'est pour ça que je t'ai écrit, imbécile. »${a('vin')(st)?` Le flacon de vin d'épices vous chauffe la poche.`:a('corde')(st)?` La corde de la vieille pèse sur votre épaule. Flavie la regarde, puis vous regarde. Elle ne pose pas de question.`:``}`],f:{c2:'charrette'}},
+    f_charrette:{fin:'+',texte:[st=>`Elle vous écoute, puis elle vous prend le visage entre ses mains froides. « T'as aidé une vieille dans la neige, en retard pour me voir. » Elle secoue la tête. « C'est pour ça que je t'ai écrit, imbécile. »${a('vin')(st)?` Le flacon de vin d'épices vous chauffe la poche.`:a('corde')(st)?` La corde de la vieille pèse sur votre épaule. Maëlle la regarde, puis vous regarde. Elle ne pose pas de question.`:``}`],f:{c2:'charrette'}},
     f_caillou:{fin:'+',texte:[`Elle prend le caillou, le tourne dans ses doigts. Il brille un peu plus fort. « Une pierre de troll ? Ils en donnent une par siècle. À ceux qui leur disent la vérité. » Elle vous regarde autrement. « Qu'est-ce que tu lui as dit ? » Vous rougissez. Elle sourit. « Tu me le diras plus tard. »`],f:et(plus(1),sac('caillou',-1),{c2:'caillou'})},
     f_excuses:{fin:'-',texte:[`Elle vous écoute énumérer vos malheurs, les bras toujours croisés. « Le forgeron, la jument, la neige. » Elle soupire. « Jamais toi, hein ? » Elle vous fait entrer quand même. Mais le froid est entré avec vous.`],f:{c2:'excuses'}},
     f_pique:{fin:'-',texte:[`Ses yeux lancent des éclairs. Elle ouvre la bouche, puis la referme. « On va pas recommencer ça à soir. » Elle vous fait entrer, mais elle ne vous prend pas la main.`],f:et(plus(-1),{c2:'pique'})}
   }},
 
   /* ======================= 3. LA SOURCE CHAUDE (18+, déguisé) ======================= */
-  {titre:'La source chaude',img:'img/zones/portraits/CIT-flavie.webp',legende:'Flavie',debut:'gargouille',scenes:{
-    gargouille:{img:'img/zones/CIT.webp',texte:[st=>(({excuses:`Le froid est entré avec vous dans la tente, et il y reste un moment. Puis Flavie se lève. « Viens. On est pas montés ici pour se regarder de travers. » `,
-        pique:`Vous buvez un thé sans vous toucher. Puis Flavie se lève. « Viens. On est pas montés ici pour se regarder de travers. » `,
-        fanfaron:`Une fois Mia examinée sous toutes ses coutures, Flavie se radoucit. « Viens. » `})[F(st).c2]||`« Viens », dit Flavie, et elle garde votre main. `)+`Elle vous mène vers la source par la nef de la cathédrale. Au passage, une gargouille de pierre tourne la tête vers vous. Puis elle descend de son pilier, lourdement, et la poussière tombe de ses ailes. « Ah non, pas à soir », soupire Flavie. « Elle se réveille quand un homme monte ici avec des intentions. »`],
+  {titre:'La source chaude',img:'img/zones/portraits/CIT-flavie.webp',legende:'Maëlle',debut:'gargouille',scenes:{
+    gargouille:{img:'img/zones/CIT.webp',texte:[st=>(({excuses:`Le froid est entré avec vous dans la tente, et il y reste un moment. Puis Maëlle se lève. « Viens. On est pas montés ici pour se regarder de travers. » `,
+        pique:`Vous buvez un thé sans vous toucher. Puis Maëlle se lève. « Viens. On est pas montés ici pour se regarder de travers. » `,
+        fanfaron:`Une fois Mia examinée sous toutes ses coutures, Maëlle se radoucit. « Viens. » `})[F(st).c2]||`« Viens », dit Maëlle, et elle garde votre main. `)+`Elle vous mène vers la source par la nef de la cathédrale. Au passage, une gargouille de pierre tourne la tête vers vous. Puis elle descend de son pilier, lourdement, et la poussière tombe de ses ailes. « Ah non, pas à soir », soupire Maëlle. « Elle se réveille quand un homme monte ici avec des intentions. »`],
      choix:[
       {t:`Vous battre contre elle.`,va:'statue'},
-      {t:`Demander à Flavie comment la rendormir.`,va:'rendormir'},
+      {t:`Demander à Maëlle comment la rendormir.`,va:'rendormir'},
       {t:`Lancer LUM pour l'éblouir et passer.`,va:'debut',cout:1,test:'cha',rate:'statue'}]},
-    rendormir:{texte:[`« Faut lui dire pourquoi t'es venu. La vraie raison. Elle sent les menteurs. » Flavie croise les bras. Elle attend, elle aussi.`],
+    rendormir:{texte:[`« Faut lui dire pourquoi t'es venu. La vraie raison. Elle sent les menteurs. » Maëlle croise les bras. Elle attend, elle aussi.`],
      choix:[
       {t:`« Je suis venu pour toi. Parce que tu me manques. »`,va:'debut',f:plus(1)},
       {t:`« Je suis venu pour la source chaude, évidemment. »`,va:'statue'}]},
-    statue:{combat:{nom:'La gargouille',hab:8,end:8,gagne:'soin',mort:`Une aile de pierre vous écrase contre un pilier. Flavie crie votre nom. La gargouille remonte sur son socle, satisfaite.`},texte:[`La pierre est dure, et elle frappe fort. ZAP l'entamerait mieux que vos poings.`]},
-    soin:{f:soigne(2),texte:[`La gargouille se fend du front au socle et ne bouge plus. Vous avez les jointures en sang. Flavie prend vos mains, souffle dessus, et la douleur s'en va comme une buée. « Elle repoussera. Elle repousse toujours. » Elle garde vos mains un peu plus longtemps qu'il ne faut. (Vous regagnez 2 points d'Endurance.)`],
+    statue:{combat:{nom:'La gargouille',hab:8,end:8,gagne:'soin',mort:`Une aile de pierre vous écrase contre un pilier. Maëlle crie votre nom. La gargouille remonte sur son socle, satisfaite.`},texte:[`La pierre est dure, et elle frappe fort. ZAP l'entamerait mieux que vos poings.`]},
+    soin:{f:soigne(2),texte:[`La gargouille se fend du front au socle et ne bouge plus. Vous avez les jointures en sang. Maëlle prend vos mains, souffle dessus, et la douleur s'en va comme une buée. « Elle repoussera. Elle repousse toujours. » Elle garde vos mains un peu plus longtemps qu'il ne faut. (Vous regagnez 2 points d'Endurance.)`],
      choix:[{t:`La suivre jusqu'à la source.`,va:'debut'}]},
     debut:{texte:[
-      `La source chaude fume dans la nuit froide, au milieu des pierres de la vieille cathédrale. Flavie laisse tomber sa cape sur une pierre et entre dans l'eau sans vous attendre. Quand elle se retourne, la vapeur jusqu'aux épaules, les cheveux déjà mouillés, elle a ce sourire en coin qui a fait tomber des royaumes plus solides que le vôtre.`,
+      `La source chaude fume dans la nuit froide, au milieu des pierres de la vieille cathédrale. Maëlle laisse tomber sa cape sur une pierre et entre dans l'eau sans vous attendre. Quand elle se retourne, la vapeur jusqu'aux épaules, les cheveux déjà mouillés, elle a ce sourire en coin qui a fait tomber des royaumes plus solides que le vôtre.`,
       `L'eau est chaude, la nuit est claire, et vos regrets fondent comme neige au soleil de juillet. « Tu m'as manqué », dit-elle simplement.`],
      choix:[
       {t:`La prendre dans vos bras, sans un mot.`,va:'bain'},
@@ -630,34 +632,34 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`Rire de vous-même, enfin, et la rejoindre.`,va:'bain'},
       {t:`Bouder sur une pierre, tout habillé.`,va:'f_bouder'}]},
     f_bouder:{fin:'-',texte:[`Vous boudez une heure, assis sur une pierre glacée. Elle finit par sortir de l'eau, s'enrouler dans sa cape et vous tendre la main. « Viens-t'en, grand bébé. » La soirée est sauvée. Votre fierté, un peu moins.`],f:{c3:'bouder'}},
-    feu:{texte:[`L'air autour de la source devient tiède comme un soir de juillet. La vapeur danse. Flavie éclate de rire : « T'es cave. » Mais elle se rapproche, l'eau clapote contre sa peau, et le rire devient autre chose.`],
+    feu:{texte:[`L'air autour de la source devient tiède comme un soir de juillet. La vapeur danse. Maëlle éclate de rire : « T'es cave. » Mais elle se rapproche, l'eau clapote contre sa peau, et le rire devient autre chose.`],
      choix:[
       {t:`Vous laisser faire.`,va:'bain'},
       {t:`Pousser le sort un peu plus fort, pour rire.`,va:'feu2',cout:1}]},
     feu2:{texte:[
-      `La source se met à bouillonner comme une marmite. Flavie pousse un cri, sort de l'eau d'un bond et court pieds nus dans la neige, enroulée dans sa cape, en vous traitant de tous les noms que connaît une sorcière. Elle en connaît beaucoup. Vous riez tellement que vous en tombez assis.`,
+      `La source se met à bouillonner comme une marmite. Maëlle pousse un cri, sort de l'eau d'un bond et court pieds nus dans la neige, enroulée dans sa cape, en vous traitant de tous les noms que connaît une sorcière. Elle en connaît beaucoup. Vous riez tellement que vous en tombez assis.`,
       `Elle revient tremper un orteil. « C'est correct. C'est redevenu humain. » Elle vous regarde par en dessous. « Toi, tu vas me réchauffer. C'est ta faute. »`],
      choix:[{t:`Obéir.`,va:'bain'}]},
     zap:{texte:[`L'éclair part un peu trop fort. Il fait sauter la lanterne, roussit un sapin et frappe, très loin, la vieille cloche de la montagne, qui sonne un coup. En bas, toutes les lumières de Saint-David-de-Falardeau s'allument une à une.`],
      choix:[
       {t:`Rire avec elle.`,va:'zap2'},
       {t:`Recommencer, pour l'impressionner.`,va:'zap2b',test:'cha',rate:'zap3',cout:2}]},
-    zap2b:{texte:[`La cloche sonne trois coups et toute la montagne tremble. Une plaque de neige glisse des ruines, vous frôle et s'écrase dans la vallée. Flavie vous regarde, blanche de peur, puis de rage, puis elle rit nerveusement. « Plus jamais. Promets. »`],
+    zap2b:{texte:[`La cloche sonne trois coups et toute la montagne tremble. Une plaque de neige glisse des ruines, vous frôle et s'écrase dans la vallée. Maëlle vous regarde, blanche de peur, puis de rage, puis elle rit nerveusement. « Plus jamais. Promets. »`],
      choix:[{t:`Promettre, la main sur le cœur.`,va:'bain',f:{promesse:1}}]},
     zap2:{texte:[
-      `Flavie vous regarde, les sourcils levés. « Un peu d'enthousiasme, hein ? » Puis elle rit à en pleurer, la tête contre votre épaule. « Tout le village va savoir que t'es monté me voir. »`,
+      `Maëlle vous regarde, les sourcils levés. « Un peu d'enthousiasme, hein ? » Puis elle rit à en pleurer, la tête contre votre épaule. « Tout le village va savoir que t'es monté me voir. »`,
       `Elle redevient sérieuse, une seconde. « Ils vont jaser. Ils jasent déjà. La sorcière pis son rôdeur. Y en a qui changent de bord de rue quand je descends chercher mon pain. » Elle hausse une épaule mouillée. « Qu'ils jasent. »`],
      choix:[
       {t:`« Qu'ils jasent. » Et la rejoindre dans l'eau.`,va:'bain'},
       {t:`Lui demander qui change de bord de rue. Des noms.`,va:'bain',f:plus(1)}]},
-    zap3:{mort:true,texte:[`Le deuxième ZAP réveille la cloche pour de bon. Elle sonne, sonne, et la montagne tremble. Une avalanche de neige descend des ruines et vous emporte, vous et votre envie d'impressionner. Flavie, elle, avait plongé. Elle s'en sort. Elle vous en voudra longtemps de cette mort stupide.`]},
-    alf:{texte:[`Vous levez la main. Les trois lettres sont déjà sur vos lèvres. Flavie vous regarde, et toute la chaleur de la source quitte son visage. « Fais pas ça. »`],
+    zap3:{mort:true,texte:[`Le deuxième ZAP réveille la cloche pour de bon. Elle sonne, sonne, et la montagne tremble. Une avalanche de neige descend des ruines et vous emporte, vous et votre envie d'impressionner. Maëlle, elle, avait plongé. Elle s'en sort. Elle vous en voudra longtemps de cette mort stupide.`]},
+    alf:{texte:[`Vous levez la main. Les trois lettres sont déjà sur vos lèvres. Maëlle vous regarde, et toute la chaleur de la source quitte son visage. « Fais pas ça. »`],
      choix:[
       {t:`Baisser la main. « Je niaisais. »`,va:'niaiser'},
       {t:`Lancer BAS quand même.`,va:'f_alf'}]},
     niaiser:{texte:[`Elle vous fixe un long moment. « Niaise pas avec ça. Jamais. » Puis elle vous éclabousse en plein visage, et la guerre d'eau qui suit finit comme finissent les guerres d'eau entre adultes.`],
      choix:[{t:`Perdre la guerre.`,va:'bain'}],f:basPlus},
-    f_alf:{mort:true,titreMort:'Le sort interdit',texte:[`Vous lancez BAS. La voix s'éveille au-dessus de la source, ravie. Elle décrit tout ce qu'elle voit, à pleins poumons, vers le village : la vapeur, la lanterne, Flavie. Les yeux de Flavie lancent des éclairs plus vrais que n'importe quel ZAP. « Je t'avais dit : jamais. » Les pierres se referment, la source gèle d'un coup, et vous vous réveillez seul dans la neige, sans rien. Une sorcière qui défend quelque chose ne le défend pas pour rire.`]},
+    f_alf:{mort:true,titreMort:'Le sort interdit',texte:[`Vous lancez BAS. La voix s'éveille au-dessus de la source, ravie. Elle décrit tout ce qu'elle voit, à pleins poumons, vers le village : la vapeur, la lanterne, Maëlle. Les yeux de Maëlle lancent des éclairs plus vrais que n'importe quel ZAP. « Je t'avais dit : jamais. » Les pierres se referment, la source gèle d'un coup, et vous vous réveillez seul dans la neige, sans rien. Une sorcière qui défend quelque chose ne le défend pas pour rire.`]},
     bain:{texte:[
       `Elle sort de l'eau jusqu'à la taille, sans se presser, et la lanterne fait briller les gouttes sur ses épaules. Elle vous regarde la regarder. Elle ne détourne pas les yeux. Vous non plus.`,
       `« T'as encore tes bottes », dit-elle. Sa voix a baissé d'un ton. « Pis ta veste. Pis tout le reste. » Elle tend la main vers le premier bouton, puis s'arrête, les doigts à un pouce de vous. « Dis-le, si tu veux que j'arrête. »`],
@@ -691,7 +693,7 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`Suivre Mia, qui gratte la neige en grognant, un peu plus loin.`,va:'dalle'}]},
     dalle:{texte:[
       `Mia gratte au pied d'un mur écroulé. Sous la neige, une grande dalle grise. Vous posez le pied dessus : elle sonne creux, et elle bouge.`,
-      `Flavie vous tire en arrière par la manche. « Marche jamais là-dessus. La crypte est dessous, pis la dalle bascule. J'ai mis une pierre blanche à côté pour m'en souvenir. » Elle vous la montre. Mia grogne encore un peu, pour la forme.`],
+      `Maëlle vous tire en arrière par la manche. « Marche jamais là-dessus. La crypte est dessous, pis la dalle bascule. J'ai mis une pierre blanche à côté pour m'en souvenir. » Elle vous la montre. Mia grogne encore un peu, pour la forme.`],
      choix:[
       {t:`Retenir l'endroit, et reprendre sa main.`,va:'serrer',f:{dalle:1}},
       {t:`« T'es déjà tombée dedans ? »`,va:'dalle2',f:{dalle:1}}]},
@@ -706,33 +708,33 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`Poser l'oreille contre le bronze de la cloche.`,va:'dessous'},
       {t:`Entrer dans la nef, où brille une lueur pâle.`,va:'spectre'}]},
     dessous:{texte:[`Le bronze est glacé contre votre joue. D'abord, rien. Puis, très loin sous la montagne, quelque chose respire. Lentement. Une respiration si vaste que la cloche vibre à chaque souffle. La cloche n'est pas tombée n'importe où. Elle est tombée là-dessus, comme un couvercle sur une marmite.`,
-      `Flavie est toute pâle. « T'entends, toi aussi ? Je sais pas ce que c'est. C'était là avant la cathédrale, avant l'empereur. Je sais juste qu'elle se retourne dans son sommeil chaque fois que quelqu'un ment à quelqu'un qu'il aime. »`],
+      `Maëlle est toute pâle. « T'entends, toi aussi ? Je sais pas ce que c'est. C'était là avant la cathédrale, avant l'empereur. Je sais juste qu'elle se retourne dans son sommeil chaque fois que quelqu'un ment à quelqu'un qu'il aime. »`],
      choix:[
       {t:`Écouter encore, pour comprendre.`,va:'abime',test:'cha',rate:'vertige'},
-      {t:`Reculer, et prendre la main de Flavie.`,va:'cloche',f:plus(1)},
+      {t:`Reculer, et prendre la main de Maëlle.`,va:'cloche',f:plus(1)},
       {t:`Frapper la cloche du poing, pour voir.`,va:'vertige'}]},
-    vertige:{texte:[`La chose sous la montagne s'arrête de respirer. Elle vous a entendu. Pendant un instant, vous savez exactement combien vous êtes petit, et combien de temps elle a devant elle. Vous tombez à genoux, le nez en sang. Flavie vous tire en arrière par le col.`],
+    vertige:{texte:[`La chose sous la montagne s'arrête de respirer. Elle vous a entendu. Pendant un instant, vous savez exactement combien vous êtes petit, et combien de temps elle a devant elle. Vous tombez à genoux, le nez en sang. Maëlle vous tire en arrière par le col.`],
      choix:[{t:`Reprendre votre souffle contre elle.`,va:'cloche',f:blesse(3)}]},
-    abime:{texte:[`Vous écoutez. Sous le souffle, il y a une voix. Une seule, une voix d'homme, très vieille, qui répète trois mots depuis mille ans. Les trois mots que l'empereur n'a jamais dits à l'impératrice tant qu'elle était là. Il les dit maintenant, sous la montagne, à personne. Le voilà, le plus beau sort du couple impérial, celui que Flavie cherche dans les pierres. Ce n'est pas une formule.`,
+    abime:{texte:[`Vous écoutez. Sous le souffle, il y a une voix. Une seule, une voix d'homme, très vieille, qui répète trois mots depuis mille ans. Les trois mots que l'empereur n'a jamais dits à l'impératrice tant qu'elle était là. Il les dit maintenant, sous la montagne, à personne. Le voilà, le plus beau sort du couple impérial, celui que Maëlle cherche dans les pierres. Ce n'est pas une formule.`,
       `Vous comprenez. Ces trois mots tiennent la chose endormie. Mais dits tout seul, trop tard, ils tiennent mal : la cloche se fend un peu plus chaque hiver. Il faudrait les dire à quelqu'un qui les entend.`],
      choix:[
-      {t:`Le dire à Flavie, à voix basse.`,va:'cloche',f:et(plus(1),{secret:1})},
+      {t:`Le dire à Maëlle, à voix basse.`,va:'cloche',f:et(plus(1),{secret:1})},
       {t:`Le garder pour vous, pour l'instant. Ce n'est pas encore le moment.`,va:'cloche',f:{secret:1}}]},
-    spectre:{img:'couple',texte:[`Au milieu de la nef, une femme de brume flotte au-dessus des dalles, une couronne sur la tête. L'impératrice du tableau. Elle vous regarde, puis Flavie. Sa voix est un vent froid. « Il ne l'a jamais dit. Le dis-tu, toi ? » Le froid vous mord jusqu'aux os.`],
+    spectre:{img:'couple',texte:[`Au milieu de la nef, une femme de brume flotte au-dessus des dalles, une couronne sur la tête. L'impératrice du tableau. Elle vous regarde, puis Maëlle. Sa voix est un vent froid. « Il ne l'a jamais dit. Le dis-tu, toi ? » Le froid vous mord jusqu'aux os.`],
      choix:[
-      {t:`Le dire, tout haut, à Flavie : « Je t'aime. »`,va:'bague'},
+      {t:`Le dire, tout haut, à Maëlle : « Je t'aime. »`,va:'bague'},
       {t:`Demander au spectre de qui elle parle.`,va:'imperatrice'},
       {t:`Lancer ZAP sur le fantôme.`,va:'fantome',cout:2},
-      {t:`Reculer et emmener Flavie loin d'ici.`,va:'cloche',f:blesse(2)}]},
+      {t:`Reculer et emmener Maëlle loin d'ici.`,va:'cloche',f:blesse(2)}]},
     fantome:{combat:{nom:'Le spectre de l\'impératrice',hab:9,end:6,gagne:'cloche',zap:false,mort:`Le froid du spectre entre dans votre poitrine et n'en ressort plus. Vous mourez avec, sur les lèvres, les trois mots que vous n'avez pas dits.`},texte:[`Elle hurle, et le froid se jette sur vous. Les éclairs la traversent sans rien lui faire : il faudra la repousser à mains nues.`]},
     imperatrice:{img:'couple',f:{imp:1},texte:[
       `« De lui. » Le spectre regarde vers la cloche. « Il m'a bâti la plus haute cathédrale du monde. Je lui demandais trois mots. Je suis partie pour qu'il vienne me chercher. J'ai attendu quarante jours au col. J'entendais sa cloche. » Sa voix tremble comme une flamme. « Une cloche, c'est pas un mot. »`,
       `Elle se tourne vers vous. Le froid redouble. « Et toi ? Tu sonnes des cloches, ou tu parles ? »`],
      choix:[
-      {t:`Parler : « Je t'aime », à Flavie, tout haut.`,va:'bague'},
+      {t:`Parler : « Je t'aime », à Maëlle, tout haut.`,va:'bague'},
       {t:`« J'ai écrit une écorce. C'est pareil, non ? »`,va:'fantome',f:blesse(1)},
-      {t:`Reculer et emmener Flavie loin d'ici.`,va:'cloche',f:blesse(2)}]},
-    bague:{texte:[`Flavie vous regarde, saisie. Le spectre sourit, pour la première fois depuis mille ans, et se défait comme de la vapeur. Sur la dalle où elle flottait, il reste une bague d'or, fine, glacée. Flavie la ramasse et vous la met dans la main. « Garde-la. Elle est à toi, je pense. »`],
+      {t:`Reculer et emmener Maëlle loin d'ici.`,va:'cloche',f:blesse(2)}]},
+    bague:{texte:[`Maëlle vous regarde, saisie. Le spectre sourit, pour la première fois depuis mille ans, et se défait comme de la vapeur. Sur la dalle où elle flottait, il reste une bague d'or, fine, glacée. Maëlle la ramasse et vous la met dans la main. « Garde-la. Elle est à toi, je pense. »`],
      choix:[
       {t:`Sortir avec elle vers la cloche.`,va:'cloche',f:et(sac('bague'),plus(1),{dit:1})},
       {t:`Lui passer la bague au doigt, pour voir.`,va:'bague2',f:et(sac('bague'),{dit:1})}]},
@@ -753,12 +755,12 @@ window.LIVRE_FALARDEAU={adulte:true,
      choix:[
       {t:`Rouvrir la porte : « Pardon. Tu disais ? »`,va:'dire'},
       {t:`Continuer à faire le clown : grimper sur la corniche, au-dessus de la cloche, pour lui montrer la vue.`,va:'grimper'}]},
-    grimper:{texte:[`La corniche est couverte de glace. Flavie vous regarde monter. « T'es pas obligé de me prouver quoi que ce soit, tu sais. »`],
+    grimper:{texte:[`La corniche est couverte de glace. Maëlle vous regarde monter. « T'es pas obligé de me prouver quoi que ce soit, tu sais. »`],
      choix:[
       {t:`Redescendre. Elle a raison.`,va:'cloche'},
       {t:`Vous encorder au pilier et monter jusqu'au bord.`,va:'vue',si:a('corde')},
       {t:`Monter jusqu'au bord, pour lui montrer.`,va:'vue',test:'hab',rate:'falaise'}]},
-    vue:{texte:[`Vous arrivez au bord. Toute la vallée est là, blanche sous la lune, et les lumières du village comme des braises. Vous redescendez en tremblant. Flavie vous attrape par le col. « Si tu refais ça, je te tue moi-même. » Elle vous embrasse quand même.`],
+    vue:{texte:[`Vous arrivez au bord. Toute la vallée est là, blanche sous la lune, et les lumières du village comme des braises. Vous redescendez en tremblant. Maëlle vous attrape par le col. « Si tu refais ça, je te tue moi-même. » Elle vous embrasse quand même.`],
      choix:[{t:`Vous asseoir contre la cloche, avec elle.`,va:'cloche'}]},
     falaise:{mort:true,texte:[`La vue est magnifique, une demi-seconde. Puis la glace cède sous votre botte. La dernière chose que vous entendez, c'est la cloche, qui résonne de votre chute, un long coup grave dans la nuit.`]},
     cloche:{texte:[
@@ -771,7 +773,7 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`Ne rien dire. Attendre qu'elle décide.`,va:'f_rien',f:{cour:'rien'}},
       {t:`« La vieille à la charrette m'a dit de te méfier des traîneaux. »`,va:'mefie',si:st=>F(st).marqueVue}]},
     mefie:{img:'colporteuse',texte:[
-      `« La vieille Agathe t'a dit ça ? » Flavie se redresse. « Elle le sait mieux que personne. Elle avait vingt ans, pis des sorts plein les mains. La cour lui a offert une charge. Elle a dit non. Ils sont montés la chercher pareil. » Elle se tait un moment. « Il lui reste son vin d'épices. C'est tout ce qu'ils lui ont laissé. »`,
+      `« La vieille Agathe t'a dit ça ? » Maëlle se redresse. « Elle le sait mieux que personne. Elle avait vingt ans, pis des sorts plein les mains. La cour lui a offert une charge. Elle a dit non. Ils sont montés la chercher pareil. » Elle se tait un moment. « Il lui reste son vin d'épices. C'est tout ce qu'ils lui ont laissé. »`,
       `Elle replie la lettre, lentement. « Je sais ce que c'est, la cour. Mais j'ai plus vingt ans, je gèle six mois par année, pis personne m'a jamais rien offert d'autre. Dis-moi pas quoi faire. Dis-moi ce que t'en penses. »`],
      choix:[
       {t:`« Si c'est ton rêve, vas-y. Je t'aime assez pour ça. »`,va:'f_va',f:{cour:'va'}},
@@ -779,13 +781,13 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`« Et si je venais avec toi ? »`,va:'f_avec',f:{cour:'avec'}},
       {t:`Ne rien dire. Attendre qu'elle décide.`,va:'f_rien',f:{cour:'rien'}}]},
     f_va:{fin:'+',texte:[`Elle se tourne vers vous, surprise. « T'es sérieux ? » Vous l'êtes, et ça vous fend le cœur en deux, proprement, comme une bûche. Elle le voit. Elle vous embrasse, longtemps, ses mains froides dans votre col. « T'es pas facile à quitter, tu sais. » Elle ne dit pas qu'elle part. Elle ne dit pas qu'elle reste.`]},
-    f_pas:{fin:'-',texte:[`Elle se raidit contre vous. « Je te demande pas la permission. Je te demande ce que t'en penses. » Elle se décolle de votre épaule. « Six hivers sous une toile. T'étais où, les cinq premiers ? » Vous ne répondez rien de mieux. La cloche est froide dans votre dos. Flavie, à un pied de vous, l'est encore plus.`]},
-    f_avec:{fin:'+',texte:[`Elle éclate de rire, puis elle se tait. « Toi, à la cour ? Avec ta veste rouge pis ta chienne ? Ils mangent des gars comme toi au déjeuner, là-bas. » Mia remue la queue, comme si c'était oui. Flavie vous regarde longtemps, et vous voyez qu'elle fait le compte de ce que vous laisseriez ici : la cabane, la jument, tout. « On verra. »`]},
+    f_pas:{fin:'-',texte:[`Elle se raidit contre vous. « Je te demande pas la permission. Je te demande ce que t'en penses. » Elle se décolle de votre épaule. « Six hivers sous une toile. T'étais où, les cinq premiers ? » Vous ne répondez rien de mieux. La cloche est froide dans votre dos. Maëlle, à un pied de vous, l'est encore plus.`]},
+    f_avec:{fin:'+',texte:[`Elle éclate de rire, puis elle se tait. « Toi, à la cour ? Avec ta veste rouge pis ta chienne ? Ils mangent des gars comme toi au déjeuner, là-bas. » Mia remue la queue, comme si c'était oui. Maëlle vous regarde longtemps, et vous voyez qu'elle fait le compte de ce que vous laisseriez ici : la cabane, la jument, tout. « On verra. »`]},
     f_rien:{fin:'-',texte:[`Vous ne dites rien. Elle attend. Le silence dure trop longtemps. « C'est ça que je veux dire, quand je dis que tu me manques quand t'es là », souffle-t-elle. Elle se lève, secoue la neige de sa jupe et rentre vers la tente. Vous la suivez à dix pas, comme un chien qui a fait un mauvais coup.`]}
   }},
 
   /* ======================= 5. LE MOMENT DE VÉRITÉ ======================= */
-  {titre:'Le moment de vérité',img:'img/zones/portraits/CIT-flavie.webp',legende:'Flavie',debut:'debut',scenes:{
+  {titre:'Le moment de vérité',img:'img/zones/portraits/CIT-flavie.webp',legende:'Maëlle',debut:'debut',scenes:{
     debut:{texte:[
       `L'aube n'est pas encore là. Près du feu de la tente, elle vous regarde longuement, de ce regard qui lit en vous comme dans un grimoire ouvert.`,
       st=>F(st).cour?`La lettre de la cour est posée entre vous, sur une caisse, avec son gros sceau rouge. Personne n'y touche.`:`Vous n'avez pas desserré les dents depuis que vous avez compté les points. Elle tourne et retourne quelque chose dans sa poche : un papier, on dirait. Elle ne vous le montre pas.`,
@@ -815,24 +817,24 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`Continuer à courir, plus vite.`,va:'chute',test:'cha',rate:'crypte'},
       {t:`Vous souvenir de la pierre blanche, et contourner la dalle qui bascule.`,va:'appeler',si:st=>F(st).dalle},
       {t:`Vous arrêter et l'appeler par son nom.`,va:'appeler'}]},
-    crypte:{mort:true,texte:[`Une dalle bascule sous votre pied. Vous tombez dans la crypte de la vieille cathédrale, et personne n'est là pour vous tendre la main. Flavie vous cherche jusqu'au matin. Elle vous trouve, et elle ne pardonnera jamais à la montagne.`]},
+    crypte:{mort:true,texte:[`Une dalle bascule sous votre pied. Vous tombez dans la crypte de la vieille cathédrale, et personne n'est là pour vous tendre la main. Maëlle vous cherche jusqu'au matin. Elle vous trouve, et elle ne pardonnera jamais à la montagne.`]},
     chute:{texte:[`Une dalle bascule sous votre pied. Vous tombez dans la crypte, sur le dos. Dans le noir, quelque chose bouge entre les tombeaux. Des os qui claquent. Un gardien de la crypte, une épée rouillée à la main.`],
      choix:[
       {t:`Le combattre dans le noir.`,va:'gardien'},
       {t:`Lancer LUM pour voir la sortie et vous enfuir.`,va:'appeler',cout:1},
-      {t:`Retenir votre souffle, comme Flavie l'a fait, et chercher l'escalier à tâtons.`,va:'appeler',si:st=>F(st).gardienSu,test:'hab',rate:'gardien'},
-      {t:`Crier le nom de Flavie.`,va:'gardien',f:blesse(1)}]},
-    gardien:{combat:{nom:'Le gardien de la crypte',hab:7,end:6,gagne:'coffre',mort:`L'épée rouillée trouve votre cœur dans le noir. Flavie vous cherche jusqu'au matin. Elle vous trouve, et elle ne pardonnera jamais à la montagne.`},texte:[`Il frappe au bruit. Vous frappez à l'instinct. Autour de vous, dans les niches, d'autres os, avec des bottes encore aux pieds : ceux qui sont tombés ici avant vous, et que personne n'est venu chercher.`]},
+      {t:`Retenir votre souffle, comme Maëlle l'a fait, et chercher l'escalier à tâtons.`,va:'appeler',si:st=>F(st).gardienSu,test:'hab',rate:'gardien'},
+      {t:`Crier le nom de Maëlle.`,va:'gardien',f:blesse(1)}]},
+    gardien:{combat:{nom:'Le gardien de la crypte',hab:7,end:6,gagne:'coffre',mort:`L'épée rouillée trouve votre cœur dans le noir. Maëlle vous cherche jusqu'au matin. Elle vous trouve, et elle ne pardonnera jamais à la montagne.`},texte:[`Il frappe au bruit. Vous frappez à l'instinct. Autour de vous, dans les niches, d'autres os, avec des bottes encore aux pieds : ceux qui sont tombés ici avant vous, et que personne n'est venu chercher.`]},
     coffre:{texte:[`Le gardien retombe en tas d'os. Derrière lui, sur un tombeau, un coffret de fer que personne n'a ouvert depuis mille ans. Le sceau impérial brille dans le noir. Les sceaux impériaux sont rarement là pour faire joli.`],
      choix:[
       {t:`L'ouvrir doucement, du bout des doigts.`,va:'lettre',test:'hab',rate:'dard'},
       {t:`Lancer LUM pour regarder la serrure d'abord.`,va:'lettre',cout:1},
-      {t:`Le laisser : Flavie vous attend.`,va:'appeler'}]},
+      {t:`Le laisser : Maëlle vous attend.`,va:'appeler'}]},
     dard:{texte:[`Un dard jaillit de la serrure et se plante dans votre main. Elle enfle, elle brûle. Le coffret s'ouvre quand même.`],
      choix:[{t:`Regarder dedans, en suçant votre main.`,va:'lettre',f:blesse(3)}]},
     lettre:{img:'couple',texte:[`Dedans, une seule feuille de parchemin, pliée en quatre. L'écriture de l'empereur. « Je t'écris cette lettre pour la trois centième fois. Je ne te l'enverrai pas plus que les autres. Reviens. » Il n'y a pas de date. L'encre a bu des larmes, ou de la pluie.`],
      choix:[
-      {t:`La glisser dans votre veste, remonter et appeler Flavie.`,va:'appeler',f:sac('lettre')},
+      {t:`La glisser dans votre veste, remonter et appeler Maëlle.`,va:'appeler',f:sac('lettre')},
       {t:`La remettre à sa place : elle ne vous était pas adressée. Remonter les mains vides.`,va:'appeler'}]},
     appeler:{texte:[`Vous criez son nom. Une fois. Deux fois. Une lanterne s'allume entre les pierres, tout près. Elle était assise là, à trois pas, à pleurer en silence.`],
      choix:[
@@ -844,7 +846,7 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`Lui faire remarquer que c'est un piège, de partir pour voir si on vous suit.`,va:'f_phrases'}]},
     coeur:{texte:[
       `Vous attendez une heure, seul devant le feu, à écouter le vent. Puis vous gravez un cœur sur une écorce. Rien d'autre : des mots, ce soir, vous en avez assez dit.`,
-      `Vous sifflez. Mia vient, prend l'écorce, et part dans le noir. Elle revient au bout d'un long moment, la queue basse, la gueule vide. Vous pensez que c'est fini. Puis une lanterne s'allume entre les pierres. Flavie revient, les yeux rouges, l'écorce à la main.`],
+      `Vous sifflez. Mia vient, prend l'écorce, et part dans le noir. Elle revient au bout d'un long moment, la queue basse, la gueule vide. Vous pensez que c'est fini. Puis une lanterne s'allume entre les pierres. Maëlle revient, les yeux rouges, l'écorce à la main.`],
      choix:[{t:`La regarder venir.`,va:'coeur2'}]},
     coeur2:{texte:[`Elle s'assoit à côté de vous, sans rien dire. Vous sentez que ce que vous direz maintenant comptera plus que tout le reste.`],
      choix:[
@@ -879,19 +881,19 @@ window.LIVRE_FALARDEAU={adulte:true,
   /* ======================= 6. LA TEMPÊTE ======================= */
   {titre:'La tempête',img:'img/zones/CIT038.webp',debut:'debut',scenes:{
     debut:{texte:[
-      st=>F(st).miaHaut?`Le lendemain, une tempête tombe sur la montagne. Vers midi, Flavie frappe à votre porte, couverte de neige, affolée. « Mia s'est sauvée. Je l'ai cherchée partout. Je pense qu'elle est montée vers la cloche. »`:`Au matin, une tempête tombe sur la montagne. Le vent hurle entre les pierres. Vous vous réveillez dans la tente : Mia n'est plus là. Ses traces partent vers la cloche, et la neige les efface déjà.`,
+      st=>F(st).miaHaut?`Le lendemain, une tempête tombe sur la montagne. Vers midi, Maëlle frappe à votre porte, couverte de neige, affolée. « Mia s'est sauvée. Je l'ai cherchée partout. Je pense qu'elle est montée vers la cloche. »`:`Au matin, une tempête tombe sur la montagne. Le vent hurle entre les pierres. Vous vous réveillez dans la tente : Mia n'est plus là. Ses traces partent vers la cloche, et la neige les efface déjà.`,
       st=>F(st).miaHaut?`« Elle dormait. Elle a levé la tête d'un coup, comme si tu l'appelais. Y avait personne. Elle est partie pareil. »`:`Cette nuit, à travers votre sommeil, vous avez entendu quelqu'un l'appeler. C'était votre voix. Ce n'était pas vous.`,
       `Je dois retrouver Mia. Comme le premier jour.`],
      choix:[
-      {t:`Partir tout de suite, avec Flavie.`,va:'ensemble'},
-      {t:`Dire à Flavie de rester à l'abri, et partir seul.`,va:'seul'},
+      {t:`Partir tout de suite, avec Maëlle.`,va:'ensemble'},
+      {t:`Dire à Maëlle de rester à l'abri, et partir seul.`,va:'seul'},
       {t:`Lancer BAS : la voix qui sait tout saura où est Mia.`,va:'alf'}]},
-    alf:{texte:[`Flavie vous attrape le poignet avant que vous ayez fini la première lettre. « Je sais que t'as peur. Moi aussi. Mais si tu lances ça, je m'en vais, pis je reviens pas. »`],
+    alf:{texte:[`Maëlle vous attrape le poignet avant que vous ayez fini la première lettre. « Je sais que t'as peur. Moi aussi. Mais si tu lances ça, je m'en vais, pis je reviens pas. »`],
      choix:[
       {t:`Baisser la main. Chercher Mia à la façon des hommes : en marchant.`,va:'ensemble',f:basPlus},
       {t:`Vous dégager et lancer BAS. C'est votre chienne.`,va:'f_alf'}]},
-    f_alf:{mort:true,titreMort:'Le sort interdit',texte:[`La voix trouve Mia en un instant, c'est vrai. « Sous la cloche ! » Elle le crie à toute la montagne. Puis, comme elle ne sait pas s'arrêter, elle crie le reste : vos disputes, vos nuits, ce que Flavie vous a dit à l'oreille et ce qu'elle n'avait dit à personne. Quand vous vous retournez, Flavie n'est plus là. Ni la tente, ni la source, ni le tableau. Les ruines sont vides, comme si elle n'avait jamais existé. Vous redescendez avec votre chienne, et vous ne riez plus jamais tout à fait.`]},
-    seul:{texte:[`Flavie vous regarde comme si vous l'aviez giflée. « Je suis pas en sucre. C'est ma chienne aussi, astheure. »`],
+    f_alf:{mort:true,titreMort:'Le sort interdit',texte:[`La voix trouve Mia en un instant, c'est vrai. « Sous la cloche ! » Elle le crie à toute la montagne. Puis, comme elle ne sait pas s'arrêter, elle crie le reste : vos disputes, vos nuits, ce que Maëlle vous a dit à l'oreille et ce qu'elle n'avait dit à personne. Quand vous vous retournez, Maëlle n'est plus là. Ni la tente, ni la source, ni le tableau. Les ruines sont vides, comme si elle n'avait jamais existé. Vous redescendez avec votre chienne, et vous ne riez plus jamais tout à fait.`]},
+    seul:{texte:[`Maëlle vous regarde comme si vous l'aviez giflée. « Je suis pas en sucre. C'est ma chienne aussi, astheure. »`],
      choix:[
       {t:`« Tu as raison. Viens. »`,va:'ensemble'},
       {t:`« Reste ici, je te dis. »`,va:'solo',f:{solo:1}}]},
@@ -905,25 +907,25 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`Descendre derrière lui, sans un bruit.`,va:'glaceMia',test:'hab',rate:'ours',f:{dort:1}},
       {t:`Faire tomber un paquet de neige, plus loin, pour l'attirer ailleurs.`,va:'glaceMia',test:'cha',rate:'ours',f:{ours:1}},
       {t:`Lui tomber dessus pendant qu'il dort.`,va:'ours'}]},
-    corniche:{mort:true,texte:[`La corniche est plus courte, en effet. Surtout pour descendre. Le vent vous décroche au troisième pas. Flavie vous retrouve au printemps, Mia à côté de vous : elle ne vous avait jamais quitté.`]},
-    ensemble:{texte:[`Vous partez tous les deux dans la tempête, encordés, sa lanterne et la vôtre. Le vent hurle. À mi-chemin, Flavie glisse et tombe. Elle se relève en grimaçant : sa cheville a tourné.`],
+    corniche:{mort:true,texte:[`La corniche est plus courte, en effet. Surtout pour descendre. Le vent vous décroche au troisième pas. Maëlle vous retrouve au printemps, Mia à côté de vous : elle ne vous avait jamais quitté.`]},
+    ensemble:{texte:[`Vous partez tous les deux dans la tempête, encordés, sa lanterne et la vôtre. Le vent hurle. À mi-chemin, Maëlle glisse et tombe. Elle se relève en grimaçant : sa cheville a tourné.`],
      choix:[
       {t:`La porter jusqu'à l'abri des ruines, puis repartir chercher Mia.`,va:'porter'},
       {t:`La laisser là, sous un rocher, et courir chercher Mia.`,va:'laisser'},
       {t:`La porter, et chercher Mia en même temps, en criant son nom.`,va:'crier'}]},
-    voix:{texte:[`Dans le vent, une voix vous appelle par votre nom. C'est la voix de Flavie. Elle vient de la gauche, du côté du ravin. Mais Flavie est contre vous, sur votre dos, et elle ne dit rien. Elle a entendu, elle aussi. « C'est pas moi », souffle-t-elle. « Réponds pas. Les choses qui vivent dans les tempêtes apprennent les voix de ceux qu'on aime. »`],
+    voix:{texte:[`Dans le vent, une voix vous appelle par votre nom. C'est la voix de Maëlle. Elle vient de la gauche, du côté du ravin. Mais Maëlle est contre vous, sur votre dos, et elle ne dit rien. Elle a entendu, elle aussi. « C'est pas moi », souffle-t-elle. « Réponds pas. Les choses qui vivent dans les tempêtes apprennent les voix de ceux qu'on aime. »`],
      choix:[
       {t:`Ne pas répondre, et marcher droit devant.`,va:'glaceMia',f:{ensemble:1}},
       {t:`Répondre, pour voir ce que c'est.`,va:'glaceMia',test:'cha',rate:'mimique',f:{ensemble:1}},
       {t:`Lancer LUM vers la voix.`,va:'mimique',cout:1}]},
-    mimique:{combat:{nom:'La voix du vent',hab:8,end:7,gagne:'glaceMia',mort:`La chose vous emmène dans le ravin, en vous parlant tout le long avec la voix de Flavie. La vraie crie votre nom derrière vous. Vous ne savez plus laquelle écouter.`},texte:[`Dans la lueur, une forme longue et blanche, sans visage, avec une bouche où il faudrait des yeux. Elle dit « Reste » avec la voix de Flavie. Flavie, la vraie, descend de votre dos et ramasse une pierre.`],f:{ensemble:1}},
+    mimique:{combat:{nom:'La voix du vent',hab:8,end:7,gagne:'glaceMia',mort:`La chose vous emmène dans le ravin, en vous parlant tout le long avec la voix de Maëlle. La vraie crie votre nom derrière vous. Vous ne savez plus laquelle écouter.`},texte:[`Dans la lueur, une forme longue et blanche, sans visage, avec une bouche où il faudrait des yeux. Elle dit « Reste » avec la voix de Maëlle. Maëlle, la vraie, descend de votre dos et ramasse une pierre.`],f:{ensemble:1}},
     porter:{texte:[`Vous la portez sur votre dos jusqu'à la tente. Elle ne dit rien, le visage dans votre cou. Vous allumez le feu, vous lui bandez la cheville. Elle vous attrape la main. « Ramène-la. Pis reviens. »`],
      choix:[{t:`Repartir dans la tempête.`,va:'ruisseau',f:{portee:1}}]},
     laisser:{texte:[`Vous la laissez sous un rocher, avec votre cape. « J'en ai pour une minute. » Elle hoche la tête, les dents serrées, la cheville déjà enflée dans sa botte. Une minute, dans une tempête, c'est long. Par des temps pareils, des gens du village sont morts à cent pas de leur porte.`],
      choix:[
       {t:`Courir vers la cloche.`,va:'ruisseau',f:{laissee:1}},
       {t:`Non. Revenir sur vos pas et la porter jusqu'à la tente d'abord.`,va:'porter'}]},
-    crier:{texte:[`Vous avancez lentement, Flavie sur le dos, en criant le nom de Mia dans le vent. Elle crie avec vous. Vos deux voix ensemble portent plus loin qu'une seule. Et puis, très loin, un aboiement.`],
+    crier:{texte:[`Vous avancez lentement, Maëlle sur le dos, en criant le nom de Mia dans le vent. Elle crie avec vous. Vos deux voix ensemble portent plus loin qu'une seule. Et puis, très loin, un aboiement.`],
      choix:[{t:`Suivre l'aboiement.`,va:'voix',f:{ensemble:1}}]},
     ruisseau:{texte:[`Vous suivez le ruisseau gelé jusqu'au pied de la cloche. Sous la lèvre de bronze, là où la neige ne tombe pas, une petite boule noire et blanche tremble. Mia. Mais entre elle et vous, quelque chose de très gros se lève de sa sieste d'hiver : un ours blanc des montagnes, réveillé par la tempête, et de très mauvaise humeur.`],
      choix:[
@@ -931,7 +933,7 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`Lancer FEU pour le faire reculer.`,va:'glaceMia',cout:1,test:'cha',rate:'ours',f:{ours:1}},
       {t:`Lui jeter votre galette, loin, dans la neige.`,va:'glaceMia',si:a('galette'),f:et(sac('galette',-1),{ours:1})}]},
     ours:{combat:{nom:'L\'ours des neiges',hab:9,end:10,gagne:'glaceMia',mort:`L'ours vous couche dans la neige d'un seul coup de patte. Mia aboie jusqu'à ce que la tempête couvre sa voix.`},texte:[`Il se dresse. Debout, il fait deux fois votre taille, et sa gueule fume. Un coup de patte pareil ouvre un homme comme un sac de grain. ZAP ne sera pas de trop.`],f:{ours:1}},
-    glaceMia:{texte:[st=>F(st).ours?`L'ours s'éloigne dans la tempête. Mia a une patte prise dans une fente de la glace.`:F(st).dort?`Vous posez le pied dans la neige à dix pas de l'ours. Il ronfle. Mia vous a vu. Elle ne jappe pas : elle a compris. Elle a une patte prise dans une fente de la glace, et du sang gelé autour.`:`L'aboiement vous mène au pied de la cloche. Sous la lèvre de bronze, là où la neige ne tombe pas, une petite boule noire et blanche tremble : Mia. Elle a une patte prise dans une fente de la glace. Flavie glisse de votre dos et rampe jusqu'à elle.`],
+    glaceMia:{texte:[st=>F(st).ours?`L'ours s'éloigne dans la tempête. Mia a une patte prise dans une fente de la glace.`:F(st).dort?`Vous posez le pied dans la neige à dix pas de l'ours. Il ronfle. Mia vous a vu. Elle ne jappe pas : elle a compris. Elle a une patte prise dans une fente de la glace, et du sang gelé autour.`:`L'aboiement vous mène au pied de la cloche. Sous la lèvre de bronze, là où la neige ne tombe pas, une petite boule noire et blanche tremble : Mia. Elle a une patte prise dans une fente de la glace. Maëlle glisse de votre dos et rampe jusqu'à elle.`],
      choix:[
       {t:`Casser la glace à mains nues, doucement.`,va:'abri'},
       {t:`Poser sur la glace le caillou tiède du troll.`,va:'abri',si:a('caillou'),f:{caillouGlace:1}},
@@ -942,23 +944,23 @@ window.LIVRE_FALARDEAU={adulte:true,
       st=>F(st).secret?`Sous le bronze, il fait presque doux. Vous savez pourquoi : la chose endormie respire, juste en dessous, et son souffle est tiède. La vieille voix de l'empereur répète ses trois mots, pour personne.`:`Sous le bronze, il fait presque doux. Un souffle tiède monte du roc, lent, régulier. Vous préférez ne pas savoir d'où il vient.`],
      choix:[
       {t:`Attendre là que le vent tombe, Mia dans votre veste.`,va:'trouvee'},
-      {t:`Repartir tout de suite : Flavie est seule sous son rocher.`,va:'rocher',si:st=>F(st).laissee},
+      {t:`Repartir tout de suite : Maëlle est seule sous son rocher.`,va:'rocher',si:st=>F(st).laissee},
       {t:`Suivre la petite flamme bleue qui danse dans la tempête : celle-là, vous la connaissez.`,va:'trouvee',si:st=>F(st).follet},
       {t:`Rentrer tout de suite, à travers la tempête.`,va:'trouvee',test:'hab',rate:'egare'}]},
-    rocher:{f:{rocher:1},texte:[`Le rocher est là. Votre cape est là. Pas Flavie. Dans la neige, des traces de bottes s'en vont vers le ravin. À côté d'elles, d'autres traces, longues, sans talons. Dans le vent, sa voix vous appelle. Par la gauche. Et par la droite aussi.`],
+    rocher:{f:{rocher:1},texte:[`Le rocher est là. Votre cape est là. Pas Maëlle. Dans la neige, des traces de bottes s'en vont vers le ravin. À côté d'elles, d'autres traces, longues, sans talons. Dans le vent, sa voix vous appelle. Par la gauche. Et par la droite aussi.`],
      choix:[
       {t:`Aller vers la voix qui vous traite de grand niaiseux.`,va:'trouvee',f:plus(1)},
       {t:`Aller vers la voix qui dit « Viens, mon amour ».`,va:'mimique2'}]},
-    mimique2:{combat:{nom:'La voix du vent',hab:8,end:7,gagne:'trouvee',mort:`La chose vous emmène dans le ravin, en vous parlant tout le long avec la voix de Flavie. La vraie crie votre nom, très loin. Vous ne savez plus laquelle écouter.`},texte:[`Ce n'est pas Flavie. C'est long, blanc, sans visage, avec une bouche où il faudrait des yeux. Flavie ne vous a jamais appelé « mon amour » de sa vie. Vous auriez dû y penser.`]},
+    mimique2:{combat:{nom:'La voix du vent',hab:8,end:7,gagne:'trouvee',mort:`La chose vous emmène dans le ravin, en vous parlant tout le long avec la voix de Maëlle. La vraie crie votre nom, très loin. Vous ne savez plus laquelle écouter.`},texte:[`Ce n'est pas Maëlle. C'est long, blanc, sans visage, avec une bouche où il faudrait des yeux. Maëlle ne vous a jamais appelé « mon amour » de sa vie. Vous auriez dû y penser.`]},
     egare:{texte:[`Vous perdez le ruisseau au bout de vingt pas. Vous tournez en rond une heure, la chienne contre vous, de la glace dans les cils. C'est Mia qui retrouve le chemin, au flair, en vous tirant par la manche. Elle a plus de jugement que vous. Ce n'est pas nouveau.`],
      choix:[{t:`La suivre.`,va:'trouvee',f:blesse(3)}]},
     feuglace:{texte:[`La glace fond d'un coup, et Mia avec elle glisse dans l'eau noire du ruisseau. Vous plongez le bras jusqu'à l'épaule et vous la rattrapez par le foulard. Elle tousse, elle tremble, mais elle vit. Vous aussi, de justesse.`],
      choix:[{t:`La serrer contre vous, et chercher un abri.`,va:'abri',f:blesse(2)}]},
     trouvee:{img:'mia',texte:[
       `Mia vous lèche tout le visage, en gémissant comme un chiot. Vous la serrez dans votre veste.`,
-      st=>F(st).rocher?`Flavie sort de derrière un sapin, une grosse branche à la main, bleue de froid. « Une minute, hein ? Y avait une affaire qui parlait avec ma voix. Je l'ai pas attendue. » Elle lâche la branche et attrape Mia.`:F(st).ensemble?`Flavie pleure et rit, le nez dans le poil mouillé de Mia. « Je t'avais dit que c'était ma chienne aussi. »`:F(st).laissee?`Vous revenez au rocher en courant. Flavie est là, bleue de froid, furieuse et soulagée. « Une minute, hein ? »`:F(st).portee?`Vous rentrez à la tente. Flavie vous attend devant le feu, la cheville bandée, le cou tendu vers la porte. Elle ne dit rien : elle ouvre les bras, et Mia saute dedans.`:`Vous rentrez. Flavie est debout dehors, dans le vent, depuis votre départ, on dirait. Elle a les bras croisés et les lèvres bleues. Elle prend Mia, puis elle vous regarde. « La prochaine fois que tu me dis de rester, je te suis pareil. »`],
+      st=>F(st).rocher?`Maëlle sort de derrière un sapin, une grosse branche à la main, bleue de froid. « Une minute, hein ? Y avait une affaire qui parlait avec ma voix. Je l'ai pas attendue. » Elle lâche la branche et attrape Mia.`:F(st).ensemble?`Maëlle pleure et rit, le nez dans le poil mouillé de Mia. « Je t'avais dit que c'était ma chienne aussi. »`:F(st).laissee?`Vous revenez au rocher en courant. Maëlle est là, bleue de froid, furieuse et soulagée. « Une minute, hein ? »`:F(st).portee?`Vous rentrez à la tente. Maëlle vous attend devant le feu, la cheville bandée, le cou tendu vers la porte. Elle ne dit rien : elle ouvre les bras, et Mia saute dedans.`:`Vous rentrez. Maëlle est debout dehors, dans le vent, depuis votre départ, on dirait. Elle a les bras croisés et les lèvres bleues. Elle prend Mia, puis elle vous regarde. « La prochaine fois que tu me dis de rester, je te suis pareil. »`],
      choix:[
-      {t:`Dire à Flavie que vous avez eu peur de la perdre, elle aussi.`,va:'f_peur'},
+      {t:`Dire à Maëlle que vous avez eu peur de la perdre, elle aussi.`,va:'f_peur'},
       {t:`Faire le héros : « C'était rien. »`,va:'f_heros'},
       {t:`Lui reprocher d'avoir laissé Mia sortir.`,va:'f_reproche'}]},
     f_peur:{fin:'+',texte:[`Elle vous regarde longtemps. « Moi aussi », dit-elle. C'est tout. C'est assez. Le soir, vous dormez tous les trois devant le feu, Mia au milieu, comme une petite famille de fortune.`],f:et(plus(1),{c6:'peur'})},
@@ -970,7 +972,7 @@ window.LIVRE_FALARDEAU={adulte:true,
   {titre:'L\'aube',img:'img/zones/CIT-tableau-imperial.webp',legende:'Le portrait du couple impérial',debut:'debut',scenes:{
     debut:{texte:[
       st=>(({peur:`Vous avez dormi tous les trois devant le feu, Mia au milieu. `,reproche:`Vous avez dormi dos à dos, Mia entre vous deux. `,heros:`Vous avez toussé toute la nuit, en héros. `})[F(st).c6]||``)+`La tempête est passée. L'aube se lève sur les ruines, pâle et rose. En bas, sur la route, un traîneau aux couleurs de l'Empereur attend : on est venu chercher la sorcière pour la cour.`,
-      st=>!F(st).cour?`Flavie sort enfin de sa poche le papier qu'elle froissait depuis deux jours : une lettre de la cour. On lui offre une charge de sorcière impériale, à la capitale. « Je voulais te le dire l'autre nuit, à la cloche. Mais on comptait les points. » Sa malle est prête. Elle ne vous dit pas si elle part.`:F(st).cour==='va'?`Flavie a sa malle prête. Elle vous regarde. « T'as dit que tu m'aimais assez pour me laisser partir. Je m'en souviens. »`:F(st).cour==='avec'?`Flavie a sa malle prête, et une deuxième, vide. « Celle-là, c'est pour tes affaires. Si t'étais sérieux. »`:`Flavie a sa malle prête. Elle ne vous a pas encore dit si elle partait.`,
+      st=>!F(st).cour?`Maëlle sort enfin de sa poche le papier qu'elle froissait depuis deux jours : une lettre de la cour. On lui offre une charge de sorcière impériale, à la capitale. « Je voulais te le dire l'autre nuit, à la cloche. Mais on comptait les points. » Sa malle est prête. Elle ne vous dit pas si elle part.`:F(st).cour==='va'?`Maëlle a sa malle prête. Elle vous regarde. « T'as dit que tu m'aimais assez pour me laisser partir. Je m'en souviens. »`:F(st).cour==='avec'?`Maëlle a sa malle prête, et une deuxième, vide. « Celle-là, c'est pour tes affaires. Si t'étais sérieux. »`:`Maëlle a sa malle prête. Elle ne vous a pas encore dit si elle partait.`,
       `Dans la tente, le vieux tableau du couple impérial vous regarde, joue contre joue.`],
      choix:[
       {t:`« Reste. » Juste ça.`,va:'reste'},
@@ -981,20 +983,20 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`Lancer BAS : la grosse voix fera fuir les chevaux.`,va:'f_alf'}]},
     cocher:{f:{su:1},texte:[st=>`Vous descendez seul jusqu'au traîneau. Le cocher est un grand gars poli. Trop poli. Quand il se penche pour flatter ses chevaux, son manteau bâille : dessous, une cotte de mailles, et un fer à marquer, comme ceux qu'on pose sur l'épaule des sorcières qui disent non à la cour.${F(st).marqueVue?` Vous avez déjà vu la marque que ça laisse : sur l'épaule d'une vieille, dans la côte.`:``}`],
      choix:[
-      {t:`Remonter prévenir Flavie.`,va:'prevenir'},
+      {t:`Remonter prévenir Maëlle.`,va:'prevenir'},
       {t:`L'attaquer tout de suite, par surprise.`,va:'duel',f:{surprise:1}},
       {t:`Lui offrir votre bourse pour qu'il reparte sans elle.`,va:'bourse'}]},
     bourse:{texte:[`Il soupèse la bourse, la glisse dans sa botte, et sourit. « Merci bien. Je repars avec elle quand même. » Vous venez de payer un chasseur de sorcières pour rien. Il a déjà la main sur l'épée.`],
      choix:[
       {t:`Vous battre.`,va:'duel',f:{surprise:1}},
-      {t:`Crier vers les ruines : « Flavie ! C'est pour toi ! »`,va:'sorciere',f:{appel:1}}]},
-    prevenir:{texte:[`« Un fer à marquer. » Flavie ne pâlit pas. Elle noue ses cheveux. « Je m'en doutais. La cour offre jamais rien sans tenir la laisse. » Elle vous regarde. « Bon. Astheure qu'on sait ça. Toi, qu'est-ce que tu veux ? »`],
+      {t:`Crier vers les ruines : « Maëlle ! C'est pour toi ! »`,va:'sorciere',f:{appel:1}}]},
+    prevenir:{texte:[`« Un fer à marquer. » Maëlle ne pâlit pas. Elle noue ses cheveux. « Je m'en doutais. La cour offre jamais rien sans tenir la laisse. » Elle vous regarde. « Bon. Astheure qu'on sait ça. Toi, qu'est-ce que tu veux ? »`],
      choix:[
       {t:`« Toi. Ici. Reste. »`,va:'chasseur',f:plus(1)},
       {t:`« Je veux te voir lui régler son compte. »`,va:'sorciere',f:{monteDeja:1}},
       {t:`« Qu'on parte tous les trois par le col, avant qu'il monte. »`,va:'f_col'}]},
-    f_col:{fin:'+',texte:[`Vous roulez la tente, le tableau dedans. Vous passez par le col, derrière la cloche, là où l'impératrice a attendu quarante jours que quelqu'un vienne. Vous, vous y passez ensemble, avec une chienne qui court devant. En bas, le chasseur monte vers des ruines vides. Saint-David-de-Falardeau gardera votre cabane. Vous reviendrez quand la cour aura oublié, ou quand Flavie aura envie de se battre.`],f:et(plus(1),{partis:1})},
-    f_alf:{mort:true,titreMort:'Le sort interdit',texte:[`La voix tonne au-dessus du traîneau, et les chevaux s'emballent, en effet. Mais elle ne sait pas se taire : elle raconte aussi, à tue-tête, pourquoi vous l'avez lancée, et tout ce que vous n'avez pas osé dire vous-même. Flavie vous regarde une dernière fois. « T'avais une bouche, pourtant. » Elle s'en va à pied, dans la neige, sans se retourner. Une sorcière qui défend quelque chose ne le défend pas pour rire.`]},
+    f_col:{fin:'+',texte:[`Vous roulez la tente, le tableau dedans. Vous passez par le col, derrière la cloche, là où l'impératrice a attendu quarante jours que quelqu'un vienne. Vous, vous y passez ensemble, avec une chienne qui court devant. En bas, le chasseur monte vers des ruines vides. Saint-David-de-Falardeau gardera votre cabane. Vous reviendrez quand la cour aura oublié, ou quand Maëlle aura envie de se battre.`],f:et(plus(1),{partis:1})},
+    f_alf:{mort:true,titreMort:'Le sort interdit',texte:[`La voix tonne au-dessus du traîneau, et les chevaux s'emballent, en effet. Mais elle ne sait pas se taire : elle raconte aussi, à tue-tête, pourquoi vous l'avez lancée, et tout ce que vous n'avez pas osé dire vous-même. Maëlle vous regarde une dernière fois. « T'avais une bouche, pourtant. » Elle s'en va à pied, dans la neige, sans se retourner. Une sorcière qui défend quelque chose ne le défend pas pour rire.`]},
     reste:{texte:[st=>`Elle pose sa malle. Elle vous regarde comme le premier soir, sous la tente${F(st).arbalete?`, quand elle vous visait avec son arbalète`:``}. « Pourquoi ? »`],
      choix:[
       {t:`« Parce que je t'aime. Pis que j'ai fini de faire le fier. »`,va:'chasseur'},
@@ -1013,8 +1015,8 @@ window.LIVRE_FALARDEAU={adulte:true,
      choix:[
       {t:`« Non. Mais je t'attends. Aussi longtemps qu'il faudra. »`,va:'f_attendre'},
       {t:`« Reste. »`,va:'chasseur'}]},
-    monter:{texte:[`Vous lancez votre sac dans la malle vide. Mia saute dans le traîneau la première, ravie. Flavie vous regarde, incrédule, puis elle éclate de rire. « T'es complètement fou. »`,
-      `Le cocher vous toise : la veste rouge, la chienne, le sac. « On m'a dit une sorcière. On m'a pas parlé de bagages. » Flavie lui sourit avec toutes ses dents. « Astheure, on vous en parle. » Il ne sourit pas. Il regarde votre gorge, une seconde de trop, comme un boucher regarde une bête.`],
+    monter:{texte:[`Vous lancez votre sac dans la malle vide. Mia saute dans le traîneau la première, ravie. Maëlle vous regarde, incrédule, puis elle éclate de rire. « T'es complètement fou. »`,
+      `Le cocher vous toise : la veste rouge, la chienne, le sac. « On m'a dit une sorcière. On m'a pas parlé de bagages. » Maëlle lui sourit avec toutes ses dents. « Astheure, on vous en parle. » Il ne sourit pas. Il regarde votre gorge, une seconde de trop, comme un boucher regarde une bête.`],
      choix:[
       {t:`« Ben oui. »`,va:'f_route'},
       {t:`Redescendre du traîneau, lui tendre la main. « Non. Pas là-bas. Reste, toi. »`,va:'reste'}]},
@@ -1027,21 +1029,21 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`« Reste. »`,va:'chasseur'},
       {t:`Faire un long discours sur vos sentiments.`,va:'f_tard'}]},
     chasseur:{texte:[
-      st=>`${F(st).su?`Vous n'avez pas le temps d'en dire plus. Le cocher n'a pas attendu qu'on descende lui dire non : il est monté jusqu'à la tente, et il jette son manteau dans la neige.`:`Flavie ne partira pas. Le cocher le comprend avant qu'elle ouvre la bouche. Il descend du traîneau et jette son manteau dans la neige.`} Dessous, une cotte de mailles, le sceau de la cour, et deux choses à la ceinture : un fer à marquer, et un éteignoir d'argent gros comme le poing.`,
+      st=>`${F(st).su?`Vous n'avez pas le temps d'en dire plus. Le cocher n'a pas attendu qu'on descende lui dire non : il est monté jusqu'à la tente, et il jette son manteau dans la neige.`:`Maëlle ne partira pas. Le cocher le comprend avant qu'elle ouvre la bouche. Il descend du traîneau et jette son manteau dans la neige.`} Dessous, une cotte de mailles, le sceau de la cour, et deux choses à la ceinture : un fer à marquer, et un éteignoir d'argent gros comme le poing.`,
       st=>`« La cour n'invite pas, sorcière. Elle ordonne. Elle veut ce que t'as trouvé dans ces pierres, et celle qui sait le lire. Tu viens marquée ou pas marquée : ça, c'est toi qui choisis. » C'est un chasseur de sorcières. Il tire son épée sans se presser, comme un homme qui a fait ça souvent.${F(st).passe?` Sur la route, une vieille colporteuse a arrêté sa charrette pour regarder. Elle vous reconnaît : vous êtes celui qui n'avait pas le temps. Elle remonte son châle sur son épaule, et elle ne lève pas le petit doigt.`:``}`],
      choix:[
       {t:`Siffler vers la route : une charrette pleine de casseroles monte justement la côte.`,va:'agathe',si:st=>F(st).aide},
-      {t:`Vous mettre entre lui et Flavie.`,va:'duel'},
+      {t:`Vous mettre entre lui et Maëlle.`,va:'duel'},
       {t:`Vous écarter : « C'est une sorcière, bonhomme. Bonne chance. »`,va:'sorciere'},
       {t:`Lancer ZAP sur son épée, pendant qu'il ne regarde qu'elle.`,va:'duel',cout:2,f:{zapChasseur:1}},
       {t:`Montrer la bague de l'impératrice : elle porte le sceau impérial.`,va:'sceau',si:a('bague')}]},
-    sceau:{texte:[st=>`${F(st).auCou?`Flavie tire sur le lacet de son col. La bague de l'impératrice sort de sous sa chemise et brille dans l'aube.`:`Vous levez la main. La bague de l'impératrice brille dans l'aube.`} Le chasseur s'arrête net. Il connaît ce sceau : c'est celui de la maison impériale, le vieux, celui d'avant les chasseurs. Il met un genou dans la neige, à contrecœur. Sa main n'a pas lâché l'épée. « Qui porte cet anneau parle pour l'impératrice. »`],
+    sceau:{texte:[st=>`${F(st).auCou?`Maëlle tire sur le lacet de son col. La bague de l'impératrice sort de sous sa chemise et brille dans l'aube.`:`Vous levez la main. La bague de l'impératrice brille dans l'aube.`} Le chasseur s'arrête net. Il connaît ce sceau : c'est celui de la maison impériale, le vieux, celui d'avant les chasseurs. Il met un genou dans la neige, à contrecœur. Sa main n'a pas lâché l'épée. « Qui porte cet anneau parle pour l'impératrice. »`],
      choix:[
       {t:`« Alors l'impératrice dit : cette femme reste où elle veut. »`,va:'f_coeur'},
-      {t:`Vous tourner vers Flavie : « C'est toi qu'il écoute. Dis-lui ce que tu veux, toi. »`,va:'f_coeur',f:plus(1)}]},
+      {t:`Vous tourner vers Maëlle : « C'est toi qu'il écoute. Dis-lui ce que tu veux, toi. »`,va:'f_coeur',f:plus(1)}]},
     agathe:{img:'colporteuse',f:{poele:1},texte:[
-      `La charrette d'Agathe monte la côte dans un vacarme de ferraille et s'arrête en travers de la route, devant les chevaux du traîneau. Il ne repartira pas par là. La vieille colporteuse descend, sans se presser. Elle regarde l'épée, le fer à marquer, Flavie, vous. « Encore pressé pour une femme, toi ? »`,
-      st=>`Le chasseur plisse les yeux. « Je te connais, la vieille. » « Ça me surprendrait pas. » Agathe écarte son châle. Sur son épaule maigre, une brûlure ronde, vieille de cinquante ans, avec le sceau de la cour au milieu.${F(st).marqueVue?` Celle que vous avez vue dans la côte.`:``} « J'avais vingt ans. J'ai dit non, moi aussi. Ils étaient trois. Il m'est resté un sort, un seul : mon vin d'épices. » Elle se tourne vers Flavie. « Regarde ben, ma belle. C'est ça, leur invitation. »`,
+      `La charrette d'Agathe monte la côte dans un vacarme de ferraille et s'arrête en travers de la route, devant les chevaux du traîneau. Il ne repartira pas par là. La vieille colporteuse descend, sans se presser. Elle regarde l'épée, le fer à marquer, Maëlle, vous. « Encore pressé pour une femme, toi ? »`,
+      st=>`Le chasseur plisse les yeux. « Je te connais, la vieille. » « Ça me surprendrait pas. » Agathe écarte son châle. Sur son épaule maigre, une brûlure ronde, vieille de cinquante ans, avec le sceau de la cour au milieu.${F(st).marqueVue?` Celle que vous avez vue dans la côte.`:``} « J'avais vingt ans. J'ai dit non, moi aussi. Ils étaient trois. Il m'est resté un sort, un seul : mon vin d'épices. » Elle se tourne vers Maëlle. « Regarde ben, ma belle. C'est ça, leur invitation. »`,
       `Le chasseur lève son épée sur elle. Agathe ne recule pas. Elle décroche sa plus grosse poêle et vous la lance. « Tiens. C'est du bon fer. Ça arrête une lame, pis ça casse une mâchoire. »`],
      choix:[
       {t:`Attraper la poêle et vous battre devant les deux femmes.`,va:'duelPoele'},
@@ -1049,16 +1051,16 @@ window.LIVRE_FALARDEAU={adulte:true,
       {t:`Reculer : une sorcière en colère, c'est assez pour un homme.`,va:'sorciere'}]},
     marque:{img:'colporteuse',texte:[
       `« Un éteignoir. Ça mouche les sorts comme des chandelles. » Agathe ne quitte pas le chasseur des yeux. « Tant qu'il l'a au poing, ta blonde vaut pas plus qu'une lavandière. Sans, c'est juste un gars avec une épée devant une sorcière en maudit. » Sa voix baisse. « Pour moi, deux me tenaient. Le troisième avait l'éteignoir. »`,
-      `Le chasseur avance. Il a décroché l'éteignoir, et il le tient levé vers Flavie comme une lanterne.`],
+      `Le chasseur avance. Il a décroché l'éteignoir, et il le tient levé vers Maëlle comme une lanterne.`],
      choix:[
       {t:`Vous jeter sur le bras qui tient l'éteignoir.`,va:'tombe',test:'hab',rate:'duelPoele'},
       {t:`Renverser la charrette de casseroles dans la pente, sous ses bottes.`,va:'tombe',test:'cha',rate:'duelPoele'},
       {t:`Vous battre, la poêle au poing.`,va:'duelPoele'}]},
-    duelPoele:{combat:{nom:'Le chasseur de sorcières',hab:8,end:8,gagne:'vaincu',mort:`Le chasseur vous passe son épée au travers du corps, puis il se tourne vers la vieille. Agathe a encore le temps de lui cracher au visage. Flavie, on l'emmène à la cour, marquée.`},texte:[`La poêle pèse au bout de votre bras. Le premier coup d'épée sonne dessus comme sur une enclume, et vous le sentez jusque dans les dents. Agathe a lâché ses casseroles dans la pente : elles roulent sous les bottes du chasseur, et il jure. Ce n'est pas un duel de chevaliers. Personne, ici, n'est chevalier.`]},
+    duelPoele:{combat:{nom:'Le chasseur de sorcières',hab:8,end:8,gagne:'vaincu',mort:`Le chasseur vous passe son épée au travers du corps, puis il se tourne vers la vieille. Agathe a encore le temps de lui cracher au visage. Maëlle, on l'emmène à la cour, marquée.`},texte:[`La poêle pèse au bout de votre bras. Le premier coup d'épée sonne dessus comme sur une enclume, et vous le sentez jusque dans les dents. Agathe a lâché ses casseroles dans la pente : elles roulent sous les bottes du chasseur, et il jure. Ce n'est pas un duel de chevaliers. Personne, ici, n'est chevalier.`]},
     sorciere:{img:'flavie',texte:[
-      st=>F(st).appel?`Flavie dévale la pente, les cheveux défaits, les manches déjà retroussées. Elle a vu le fer à marquer. « Tasse-toi. »`:`${F(st).monteDeja?`Elle n'a pas à descendre : le chasseur monte déjà vers la tente, l'épée tirée, un éteignoir d'argent au poing. `:``}Flavie vous jette un regard surpris, puis ravi. Elle retrousse ses manches. « Enfin un homme qui me laisse travailler. »`,
+      st=>F(st).appel?`Maëlle dévale la pente, les cheveux défaits, les manches déjà retroussées. Elle a vu le fer à marquer. « Tasse-toi. »`:`${F(st).monteDeja?`Elle n'a pas à descendre : le chasseur monte déjà vers la tente, l'épée tirée, un éteignoir d'argent au poing. `:``}Maëlle vous jette un regard surpris, puis ravi. Elle retrousse ses manches. « Enfin un homme qui me laisse travailler. »`,
       `Son premier éclair part, superbe, et meurt à un pas du chasseur, avec un petit bruit de chandelle qu'on mouche. Il lève le poing : l'éteignoir d'argent fume un peu. « Tu penses que la cour envoie ses gens les mains vides ? » Le deuxième éclair s'éteint pareil.`,
-      `Il avance, le fer à marquer dans l'autre main. Flavie recule d'un pas. C'est la première fois que vous la voyez reculer.`],
+      `Il avance, le fer à marquer dans l'autre main. Maëlle recule d'un pas. C'est la première fois que vous la voyez reculer.`],
      choix:[
       {t:`Vous jeter sur le bras qui tient l'éteignoir.`,va:'tombe',test:'hab',rate:'duel'},
       {t:`Siffler Mia.`,va:'tombe',f:{mia7:1}},
@@ -1069,33 +1071,33 @@ window.LIVRE_FALARDEAU={adulte:true,
       `Vous le ramassez. Il est tiède. Il bourdonne contre votre paume, comme une guêpe sous un verre. Avec ça dans la poche, un homme n'aurait plus jamais peur de la colère d'une sorcière. D'aucune sorcière.`],
      choix:[
       {t:`Le lancer dans le ravin, le plus loin possible.`,va:'vaincu',f:et(plus(1),{foudre:1})},
-      {t:`Le lancer à Flavie : c'est à elle de savoir quoi en faire.`,va:'vaincu',f:et(plus(1),{foudre:1,aElle:1})},
+      {t:`Le lancer à Maëlle : c'est à elle de savoir quoi en faire.`,va:'vaincu',f:et(plus(1),{foudre:1,aElle:1})},
       {t:`Le glisser dans votre poche.`,va:'garder'}]},
-    garder:{texte:[`Vous le glissez dans votre poche. Flavie lève la main sur le chasseur. Son éclair meurt encore, à un pas de vous, cette fois. Elle regarde sa main. Elle regarde votre poche. Le chasseur aussi a compris, et il sourit. « Donne », dit Flavie.`],
+    garder:{texte:[`Vous le glissez dans votre poche. Maëlle lève la main sur le chasseur. Son éclair meurt encore, à un pas de vous, cette fois. Elle regarde sa main. Elle regarde votre poche. Le chasseur aussi a compris, et il sourit. « Donne », dit Maëlle.`],
      choix:[
       {t:`Le lui donner.`,va:'vaincu',f:et(plus(-1),{foudre:1,rendu:1})},
       {t:`« Non. Je m'en occupe, moi. »`,va:'duelEteint'}]},
-    duelEteint:{combat:{nom:'Le chasseur de sorcières',hab:9,end:8,gagne:'f_eteignoir',mort:`Le chasseur essuie son épée dans la neige, puis il fouille votre poche et reprend son éteignoir. Flavie n'a plus un sort pour se défendre. On l'emmène à la cour, marquée, et Mia court derrière le traîneau jusqu'au bout de la route.`},texte:[`Vous vous battez pour elle, avec dans la poche de quoi l'éteindre. Elle ne ramasse pas de pelle. Elle vous regarde faire.`]},
+    duelEteint:{combat:{nom:'Le chasseur de sorcières',hab:9,end:8,gagne:'f_eteignoir',mort:`Le chasseur essuie son épée dans la neige, puis il fouille votre poche et reprend son éteignoir. Maëlle n'a plus un sort pour se défendre. On l'emmène à la cour, marquée, et Mia court derrière le traîneau jusqu'au bout de la route.`},texte:[`Vous vous battez pour elle, avec dans la poche de quoi l'éteindre. Elle ne ramasse pas de pelle. Elle vous regarde faire.`]},
     f_eteignoir:{fin:'-',f:plus(-2),texte:[
-      `Le chasseur recule, une main sur le ventre, remonte sur son traîneau et fouette ses chevaux. Vous avez gagné. Flavie reste. Elle recoud votre arcade sans un mot, avec du fil à voile.`,
+      `Le chasseur recule, une main sur le ventre, remonte sur son traîneau et fouette ses chevaux. Vous avez gagné. Maëlle reste. Elle recoud votre arcade sans un mot, avec du fil à voile.`,
       `L'éteignoir est toujours dans votre poche, et elle le sait. « Tu vas le garder ? » Vous dites que c'est plus prudent, si la cour revient. Elle hoche la tête. À partir de ce soir-là, elle n'allume plus jamais une flamme au bout de son doigt quand vous êtes dans la tente. Elle dit que ça marche pas. Elle n'a pas essayé.`]},
     vaincu:{texte:[
-      st=>F(st).foudre?`${F(st).deux?`L'éteignoir boit votre éclair. Pas celui de Flavie, qui arrive en même temps.${F(st).promesse?` « T'avais promis, plus de ZAP ! » crie-t-elle. Pas sur les chasseurs.`:``}`:F(st).rendu?`Elle prend l'éteignoir sans vous regarder, et le laisse tomber dans la neige, derrière elle.`:`Sans son éteignoir, ce n'est plus qu'un homme avec une épée devant une sorcière en colère.`} Ce qui suit est court. Un éclair, un cri, une épée qui fond comme une chandelle, et la main qui la tenait avec. Ça sent la forge. Le chasseur tombe à genoux.`:`Le chasseur tombe à genoux dans la neige rougie. Son épée est à dix pas. Vous saignez aussi, et vous ne savez pas trop d'où.`,
+      st=>F(st).foudre?`${F(st).deux?`L'éteignoir boit votre éclair. Pas celui de Maëlle, qui arrive en même temps.${F(st).promesse?` « T'avais promis, plus de ZAP ! » crie-t-elle. Pas sur les chasseurs.`:``}`:F(st).rendu?`Elle prend l'éteignoir sans vous regarder, et le laisse tomber dans la neige, derrière elle.`:`Sans son éteignoir, ce n'est plus qu'un homme avec une épée devant une sorcière en colère.`} Ce qui suit est court. Un éclair, un cri, une épée qui fond comme une chandelle, et la main qui la tenait avec. Ça sent la forge. Le chasseur tombe à genoux.`:`Le chasseur tombe à genoux dans la neige rougie. Son épée est à dix pas. Vous saignez aussi, et vous ne savez pas trop d'où.`,
       st=>`Il se tient ${F(st).foudre?`le poignet`:`le ventre`}, et il vous regarde tous les deux sans baisser les yeux. « Si vous me laissez partir, la cour en enverra un autre. Si vous me tuez aussi. » Il a raison. C'est bien ça, le pire.${F(st).poele?` Agathe, assise sur le bord de sa charrette, bourre sa pipe. « Moi, j'ai mon idée. Mais c'est pas mon épaule, cette fois-ci. »`:``}`],
      choix:[
       {t:`Le renvoyer à la cour sur son traîneau, vivant, avec un message.`,va:'f_coeur',f:{epargne:1}},
       {t:`« C'est toi qu'il venait marquer. C'est à toi de décider. »`,va:'jugement',f:plus(1)},
       {t:`L'achever. Un chasseur mort ne revient pas.`,va:'f_sang'}]},
-    jugement:{img:'flavie',texte:[`Flavie ramasse le fer à marquer dans la neige. Elle souffle dessus. Il rougit, sans feu. Le chasseur comprend, et pour la première fois il a peur. « Combien t'en as marqué ? » demande-t-elle. Il ne répond pas. « Combien ? » Il dit un chiffre. C'est un gros chiffre. Elle approche le fer de son épaule.`],
+    jugement:{img:'flavie',texte:[`Maëlle ramasse le fer à marquer dans la neige. Elle souffle dessus. Il rougit, sans feu. Le chasseur comprend, et pour la première fois il a peur. « Combien t'en as marqué ? » demande-t-elle. Il ne répond pas. « Combien ? » Il dit un chiffre. C'est un gros chiffre. Elle approche le fer de son épaule.`],
      choix:[
       {t:`La laisser faire.`,va:'f_coeur',f:{signe:1}},
       {t:`Retenir son poignet. « Pas ça. Tu vaux mieux que leur fer. »`,va:'f_coeur',f:et(plus(1),{retenu:1,epargne:1})}]},
     f_sang:{fin:'-',f:plus(-1),texte:[
-      `Vous le faites. C'est vite fait, et ça ne ressemble à rien de ce qu'on raconte dans les auberges. Flavie ne dit rien. Elle vous aide à le coucher dans son traîneau, elle claque la croupe des chevaux, et le traîneau redescend vers la cour avec son mort.`,
+      `Vous le faites. C'est vite fait, et ça ne ressemble à rien de ce qu'on raconte dans les auberges. Maëlle ne dit rien. Elle vous aide à le coucher dans son traîneau, elle claque la croupe des chevaux, et le traîneau redescend vers la cour avec son mort.`,
       `« Il était à genoux », dit-elle enfin. Elle reste. Mais ce soir-là, elle se lave les mains longtemps dans la source, et elle ne vous demande pas de venir.`]},
-    duel:{combat:{nom:'Le chasseur de sorcières',hab:9,end:8,gagne:'vaincu',mort:`Le chasseur essuie son épée dans la neige. Flavie hurle. On l'emmène à la cour, et Mia court derrière le traîneau jusqu'au bout de la route.`},texte:[st=>F(st).surprise?`Il se retourne plus vite que prévu : c'est son métier. Là-haut, Flavie vous voit et dévale la pente en criant votre nom.`:F(st).zapChasseur?`Votre éclair lui arrache l'épée des mains, mais il sort une dague.${F(st).promesse?` « T'avais promis, plus de ZAP ! » crie Flavie. Pas sur les chasseurs.`:` Flavie vous crie de faire attention.`}`:`Il connaît son métier. Flavie ramasse une pelle, au cas où.`]},
+    duel:{combat:{nom:'Le chasseur de sorcières',hab:9,end:8,gagne:'vaincu',mort:`Le chasseur essuie son épée dans la neige. Maëlle hurle. On l'emmène à la cour, et Mia court derrière le traîneau jusqu'au bout de la route.`},texte:[st=>F(st).surprise?`Il se retourne plus vite que prévu : c'est son métier. Là-haut, Maëlle vous voit et dévale la pente en criant votre nom.`:F(st).zapChasseur?`Votre éclair lui arrache l'épée des mains, mais il sort une dague.${F(st).promesse?` « T'avais promis, plus de ZAP ! » crie Maëlle. Pas sur les chasseurs.`:` Maëlle vous crie de faire attention.`}`:`Il connaît son métier. Maëlle ramasse une pelle, au cas où.`]},
     f_coeur:{fin:'+',img:'couple',texte:[
-      st=>F(st).signe?`Vous la laissez faire. Le chasseur hurle. Ça sent le cuir et la chair. « Dis à la cour que c'est une sorcière qui t'a signé », dit Flavie. Sa voix ne tremble pas. Ses mains, après, un peu.`:F(st).retenu?`Elle vous regarde, furieuse. Puis sa main tremble. Elle jette le fer dans la source, où il siffle longtemps. « Maudit. Je déteste ça, quand t'as raison. »`:``,
+      st=>F(st).signe?`Vous la laissez faire. Le chasseur hurle. Ça sent le cuir et la chair. « Dis à la cour que c'est une sorcière qui t'a signé », dit Maëlle. Sa voix ne tremble pas. Ses mains, après, un peu.`:F(st).retenu?`Elle vous regarde, furieuse. Puis sa main tremble. Elle jette le fer dans la source, où il siffle longtemps. « Maudit. Je déteste ça, quand t'as raison. »`:``,
       st=>`Elle reste. ${F(st).signe?`Le chasseur repart couché dans son traîneau, l'épaule brûlée, avec`:F(st).epargne?`Le chasseur repart sur son traîneau, blanc comme la neige, avec`:`Elle renvoie le traîneau avec`} une lettre polie pour l'Empereur, et un post-scriptum qu'elle refuse de vous montrer.${F(st).poele?` La poêle d'Agathe reste accrochée au mât de la tente, sous le tableau. Elle sonne quand le vent se lève.`:``}${F(st).aElle?` L'éteignoir d'argent, elle l'a fondu pour en faire une cuillère. Elle brasse sa soupe avec.`:``}`,
       `L'aube se lève sur les ruines. La cour enverra quelqu'un d'autre, un jour : vous serez deux pour le recevoir. Il y aura d'autres disputes, d'autres silences, d'autres fers perdus en pleine nuit. Mais ce matin, vous avez choisi le cœur plutôt que l'orgueil, et c'est le seul sort qui compte vraiment.`],f:plus(1)},
     f_attendre:{fin:'+',texte:[`Elle vous embrasse, longtemps, devant le cocher qui regarde ailleurs. Le traîneau part. Le soir même, une écorce arrive sous votre porte, portée par un courrier de la cour : « Tu me manques déjà. Garde la tente au chaud. »`],f:{loin:1}},
@@ -1113,7 +1115,7 @@ window.LIVRE_FALARDEAU={adulte:true,
         st=>`Le givre brille sur les toits, la source chaude fume toute l'année, et les gens d'en bas montent aux ruines le soir pour regarder les aurores. ${st.f.partis?`Ils disent qu'une sorcière et un rôdeur y ont vécu, avec une chienne noire et blanche, et qu'ils reviendront. La lanterne de la tente reste allumée, on ne sait pas comment.`:st.f.loin?`Ils disent qu'un rôdeur y garde une tente au chaud pour une sorcière partie à la cour, et qu'elle lui écrit chaque semaine.`:`Ils disent qu'une sorcière et un rôdeur y vivent, avec une chienne noire et blanche. Ils disent qu'on les entend se chicaner, puis rire.`}`]},
     {min:5,titre:'Un soir à la fois',img:'img/zones/CIT024.webp',
      t:[`La ville est douce et claire. On s'y écrit des écorces pour un oui, pour un non, et on y répond vite.`,
-        st=>st.f.loin?`Vous et Flavie, vous vous choisissez encore, une écorce à la fois. Ce n'est pas un conte de fées. C'est mieux.`:`Vous et Flavie, vous vous choisissez encore, un soir à la fois. Ce n'est pas un conte de fées. C'est mieux.`]},
+        st=>st.f.loin?`Vous et Maëlle, vous vous choisissez encore, une écorce à la fois. Ce n'est pas un conte de fées. C'est mieux.`:`Vous et Maëlle, vous vous choisissez encore, un soir à la fois. Ce n'est pas un conte de fées. C'est mieux.`]},
     {min:3,titre:'La lanterne des ruines',img:'img/zones/CIT.webp',
      t:[`Il y a eu des orgueils, et il y a eu des pardons. Plus de pardons.`,
         st=>st.f.loin||st.f.partis?`Le soir, quelqu'un allume quand même la lanterne des ruines. Toute la ville connaît le signal, maintenant. Personne n'en rit.`:`Le soir, quand une lanterne clignote là-haut, dans les ruines, quelqu'un en bas répond tout de suite. Toute la ville connaît le signal, maintenant. Personne n'en rit.`]},
@@ -1133,12 +1135,12 @@ window.LIVRE_FALARDEAU={adulte:true,
      t:[`Vous avez eu raison sur tout, tout le temps. Il ne vous reste que ça.`,
         `La cloche s'est fendue. La source a gelé. Saint-David-de-Falardeau a oublié jusqu'au nom de la sorcière des ruines. Certains soirs, vous levez la main pour lancer BAS, juste pour entendre une voix. Vous la baissez. Il n'y a plus rien à répéter.`]}
   ],
-  /* ce qu'il advient de Flavie, selon ce que le héros a choisi avec elle */
+  /* ce qu'il advient de Maëlle, selon ce que le héros a choisi avec elle */
   epilogue:st=>{const a=st.f.flavie||0,loin=st.f.loin;
     if(st.f.partis)return a>=2?`La cabane de Saint-David-de-Falardeau est fermée, la clé chez Daria. On dit que le rôdeur et la sorcière reviendront au printemps. Daria balaie le perron, au cas où.`:`La cabane est fermée. Daria garde la clé. Elle ne sait pas pour combien de temps.`;
     if(a<=-3)return `Là-haut, dans les ruines, plus aucune lanterne ne brille. Certains soirs, Mia regarde longtemps vers la montagne.`;
     if(loin)return a>=2?`Chaque semaine, un courrier de la cour apporte une écorce sous votre porte. Trois mots, jamais plus. Ce sont toujours les mêmes, et c'est très bien.`:`Parfois, un courrier de la cour apporte une écorce. Pas souvent. Mia la renifle longtemps.`;
-    return a>=2?`Au pied des ruines, la lanterne de Flavie brille chaque soir. Elle vous attend, avec son sourire en coin. Mia court devant.`:`Flavie est restée. Ce n'est pas toujours facile. Mais la lanterne brille encore, là-haut.`},
+    return a>=2?`Au pied des ruines, la lanterne de Maëlle brille chaque soir. Elle vous attend, avec son sourire en coin. Mia court devant.`:`Maëlle est restée. Ce n'est pas toujours facile. Mais la lanterne brille encore, là-haut.`},
   mort:'img/zones/CIT.webp'
 };
 })();
