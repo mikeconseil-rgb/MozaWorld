@@ -11,7 +11,7 @@ Object.assign(MUS_AIRS,{
   cloche:{nom:'La Cloche sous la montagne',src:'air original du livre de Saint-David-de-Falardeau',cat:'original',ton:'D',mode:'min',bpm:60,u:2,bar:8,
     mel:'D4:4 A4:4|G4:2 F4:2 E4:4|F4:4 D4:2 E4:2|A3:8|D4:4 A4:4|Bb4:2 A4:2 G4:4|F4:2 E4:2 D4:2 C#4:2|D4:8|F4:4 C5:4|Bb4:2 A4:2 G4:4|A4:4 F4:2 G4:2|E4:8|D4:2 E4:2 F4:2 G4:2|A4:4 D5:4|Bb4:2 A4:2 G4:2 E4:2|D4:8',
     acc:'Dm|Gm A|Dm Bb|A|Dm|Gm|Dm A|Dm|F|Gm C|F Dm|A|Dm|Dm Bb|Gm A|Dm'},
-  flavie:{nom:'Flavie sous la lanterne',src:'air original du livre de Saint-David-de-Falardeau',cat:'original',ton:'F',mode:'maj',bpm:84,u:2,bar:6,
+  flavie:{nom:'Maëlle sous la lanterne',src:'air original du livre de Saint-David-de-Falardeau',cat:'original',ton:'F',mode:'maj',bpm:84,u:2,bar:6,
     mel:'C4:2 F4:2 A4:2|G4:4 F4:2|E4:2 G4:2 Bb4:2|A4:6|C4:2 F4:2 A4:2|C5:4 Bb4:2|A4:2 G4:2 E4:2|F4:6|D5:4 C5:2|Bb4:2 A4:2 G4:2|C5:4 A4:2|G4:6|C4:2 F4:2 A4:2|D5:4 C5:2|Bb4:2 G4:2 E4:2|F4:6',
     acc:'F|C|C7|F|F|Bb|C7|F|Bb|Gm|F|C|F|Bb|C7|F'},
   assaut:{nom:'L’Assaut',src:'air original du livre de Saint-David-de-Falardeau',cat:'original',ton:'A',mode:'min',bpm:152,u:2,bar:8,
@@ -30,7 +30,7 @@ const LIVRE_MUSIQUE={
   /* les ambiances : air, palier (taille de l'orchestre et pôle : + clair, − sombre), famille de rythme */
   amb:{
     ruines:{air:'cloche',lv:-2,type:'DON',dit:'les ruines, la cloche, le mystère'},
-    tente:{air:'greensleeves',lv:1,type:'RES',dit:'la tente de Flavie, la lanterne, la conversation'},
+    tente:{air:'greensleeves',lv:1,type:'RES',dit:'la tente de Maëlle, la lanterne, la conversation'},
     flavie:{air:'flavie',lv:3,type:'RES',dit:'la tendresse, l’amour, les fins heureuses de chapitre'},
     spleen:{air:'elise',lv:-1,type:'RES',dit:'la bouderie, l’orgueil, le regret'},
     dispute:{air:'toccata',lv:-3,type:'DON',dit:'la dispute qui éclate'},
@@ -64,7 +64,7 @@ const LIVRE_MUSIQUE={
      soir3:'tempete',immobile:'nuit',dire:'flavie',craque:'flavie',main:'danger',dehors:'mort',leve:'flavie',
      f_jeu:'aube',f_gagne:'flavie',f_fuir:'spleen',f_renvoi:'spleen',f_fier:'spleen'},
     /* 1. Le message */
-    {debut:'spleen',bas:'sort',bas2:'sort',f_bas:'sort',dariaFlavie:'village',sortir:'tempete',ruinesNuit:'ruines',f_frapper:'flavie',f_epier:'spleen',
+    {debut:'spleen',bas:'sort',bas2:'sort',f_bas:'sort',dariaMaëlle:'village',sortir:'tempete',ruinesNuit:'ruines',f_frapper:'flavie',f_epier:'spleen',
      attendre:'spleen',daria:'village',histoire:'village',boire:'village',
      gel:'mort',lantern:'ruines',f_orgueil:'spleen',repondre:'route',bois:'danger',carcajou:'combat',f_porte:'flavie',f_coeur:'flavie',f_ps:'spleen'},
     /* 2. La route */

@@ -77,7 +77,7 @@ const bruit=t=>/orchestre\.bin|URL scheme "file"|net::ERR|Failed to load resourc
   await B.p.click('[data-a="majeur"]').catch(()=>{});await B.p.waitForTimeout(300);
   ok('le livre demande d\'avoir 18 ans avant de s\'ouvrir',maj&&await B.p.evaluate(()=>!!document.querySelector('[data-a="commencer"]')).catch(()=>false));
   await B.p.click('[data-a="commencer"]').catch(()=>{});await B.p.waitForTimeout(300);
-  /* le prologue (parler à Flavie, demander Mia), puis le chapitre 1 : répondre tout de suite, attendre la réponse : fin de chapitre vers la Mémoire */
+  /* le prologue (parler à Maëlle, demander Mia), puis le chapitre 1 : répondre tout de suite, attendre la réponse : fin de chapitre vers la Mémoire */
   /* 15 déc. : entre les deux, « Le jeu des trois soirs » (hors niveau) se joue jusqu'au bout par le premier choix de chaque page */
   const sai=await B.p.evaluate(()=>{for(const k of [1,0])LIVRE.choisir(k);LIVRE.suivant();const d=LIVRE.etat().sc,j=!!document.querySelector('.envies i.on');for(let n=0;n<16;n++)LIVRE.choisir(0);const e=LIVRE.etat(),r=d+' '+j+' '+e.etat+' '+e.sc+' '+e.niv;LIVRE.suivant();for(const k of [0,0])LIVRE.choisir(k);return r}).catch(e=>String(e));
   ok('le jeu des trois soirs se joue jusqu\'au bout, avec ses deux jauges, sans toucher au niveau',sai==='retour true finch f_jeu 0',sai);

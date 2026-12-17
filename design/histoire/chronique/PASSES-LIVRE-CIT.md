@@ -135,3 +135,5 @@ Choix de l'utilisateur sur carte : « Une sorcière inventée ». Dans les notes
 - **La touche.** La lampe baisse sur les scènes de nuit : l'image tombe à la lueur des braises.
 
 État : 252 scènes, 395 choix, 12 combats. Sauvegarde en version 4 (une lecture en cours repart de la première page).
+
+**17 déc. 2026.** Sur carte, l'utilisateur choisit le prénom **Maëlle** : Flavie devient Maëlle partout où le joueur le lit.
