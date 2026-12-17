@@ -70,7 +70,7 @@ const choixDe=S=>(S.choix||[]).map((c,k)=>({c,k})).filter(o=>!o.c.si||o.c.si(st)
 
 /* ---------- les pages ---------- */
 function montrer(html,img,legende){
-  page.classList.remove('tourne','sombre','lampe');void page.offsetWidth;page.classList.add('tourne');
+  page.classList.remove('tourne','sombre');void page.offsetWidth;page.classList.add('tourne');
   page.innerHTML=(img?`<figure class="image"><img src="${img}" alt="">${legende?`<figcaption>${legende}</figcaption>`:''}</figure>`:'')+`<div class="texte">${html}</div>`;
   page.scrollTop=0;bruit('page');ambiance();
   const b=page.querySelectorAll('button');b.forEach(x=>x.addEventListener('click',()=>audio()));
@@ -150,7 +150,6 @@ function scene(neuve){ecran='scene';
   const lab=c=>c.t+(c.cout?` <small>(−${c.cout} Endurance)</small>`:'')+(c.test?` <small>(testez votre ${NOMS[c.test]})</small>`:'');
   montrer(`${tete}${paras(S.texte)}
     <div class="choix">${O.map((o,n)=>`<button class="b choix-b" data-k="${o.k}"><span class="n">${n+1}</span><span>${lab(o.c)}</span></button>`).join('')}${soins()}</div>`,img,leg);
-  if(S.lampe)page.classList.add('lampe'); /* v8 : la lampe baisse sur les scènes de nuit */
   page.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>choisir(+b.dataset.k));
   page.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>utiliser(b.dataset.o))}
 

@@ -122,3 +122,5 @@ L'utilisateur a répondu « Oui » à « voulez-vous aller plus loin ? ». Trois
 - **La source chaude (`vapeur`) et la nuit du chapitre 5 (`nuit`).** Même traitement : la source « garde pour elle » ce qui dure longtemps et fait du bruit ; la nuit du chapitre 5 est lente et grave, les yeux ouverts.
 
 Limite tenue : l'acte lui-même n'est pas décrit (une vraie personne, son visage, une page publique). La touche de la mise à jour : la lampe baisse sur ces trois scènes.
+
+**Retirée le soir même.** Ces trois récritures et la touche de la lampe ont été enlevées : Audrey est une vraie personne, son prénom et son visage sont sur la page. Le livre revient aux scènes de la v7. Une scène intime plus poussée demandera un personnage entièrement inventé.
