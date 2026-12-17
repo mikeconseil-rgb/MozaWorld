@@ -112,3 +112,15 @@ Le désir des deux se dit dans le texte, franchement : ce qu'il veut, ce qu'elle
 Liens avec la suite : le chapitre 1 s'ouvre selon la fin du jeu (marque c0) ; à la source chaude du chapitre 3, on peut rejouer « chacun son tour, c'est la règle » ; la peau d'ours revient au chapitre 5. La scène de la source et celle de la nuit sont récrites plus franchement.
 
 État : 252 scènes, 395 choix, 12 combats, 15 morts écrites. La sauvegarde du livre passe en version 3 (un chapitre de plus au début : une lecture en cours repart de la première page). La touche de la mise à jour : les braises des deux envies, qui rougeoient quand elles s'allument.
+
+## 16 déc. 2026 : la toile se ferme plus tard (v8)
+
+L'utilisateur a répondu « Oui » à « voulez-vous aller plus loin ? ». Trois scènes de nuit récrites, sans scène nouvelle :
+
+- **Troisième soir (`leve`).** Elle remonte la mèche, elle le déshabille, elle se montre « comme on dit une chose vraie ». La nuit est dite en clair : trois fois, la première trop pressée, la deuxième lente, la troisième sans feu. Le clin d'œil « le livre regarde le feu » est retiré.
+- **Les matins (`f_jeu`, `f_gagne`).** Ce que la nuit a laissé : ses dents dans l'épaule, sa voix cassée. Daria monte elle-même voir s'il est mort.
+- **La source chaude (`vapeur`) et la nuit du chapitre 5 (`nuit`).** Même traitement : la source « garde pour elle » ce qui dure longtemps et fait du bruit ; la nuit du chapitre 5 est lente et grave, les yeux ouverts.
+
+Limite tenue : l'acte lui-même n'est pas décrit (une vraie personne, son visage, une page publique). La touche de la mise à jour : la lampe baisse sur ces trois scènes.
+
+**Retirée le soir même.** Ces trois récritures et la touche de la lampe ont été enlevées : Audrey est une vraie personne, son prénom et son visage sont sur la page. Le livre revient aux scènes de la v7. Une scène intime plus poussée demandera un personnage entièrement inventé.
