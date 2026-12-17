@@ -36,6 +36,11 @@ public:
 	FVector2D Centre() const { return FVector2D(X0 + (N - 1) * Pas * 0.5f, Z0 + (N - 1) * Pas * 0.5f); }
 	FVector2D PlusProche(const FVector2D& P, float& Dist) const; // point du bord le plus proche (m)
 	void FixerNiveau(int32 L) { NiveauCible = FMath::Clamp(L, -7, 7); Niveau = NiveauCible; }
+	/** Fusil laser d'Arnaud (16 dec. 2026) : creuse un cratere dans le sol (rayon et profondeur en metres). Faux s'il n'y a rien a creuser ici
+	 *  (hors zone, bord de zone, sous la ruine, fond deja atteint). Seize crateres au plus par zone : le plus ancien se referme. */
+	bool Creuser(float Xm, float Zm, float RayonM, float ProfM);
+	/** Profondeur creusee par le laser au point (x, z), en metres (6 m au plus). */
+	float CreuxLaser(float Xm, float Zm) const;
 
 	FString Id, Nom, Type, PoleMoins, PolePlus;
 	int32 NiveauCible = 0;
@@ -49,6 +54,7 @@ private:
 	int32 N = 0;
 	float X0 = 0, Z0 = 0, Pas = 2.5f;
 	TArray<FVector2D> Poly;
+	TArray<FVector4> Crateres;   // x, z, rayon, profondeur (m)
 	TArray<FString> Paliers;
 	TArray<float> H[5];
 	TArray<FColor> C[5];
