@@ -53,12 +53,15 @@ def tex(nom):
 # Bruits communs (fonctions dans une structure : astuce habituelle des noeuds Custom)
 BRUIT = r"""
 struct MzN {
-  float h(float2 p) { p = frac(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return frac(p.x * p.y); }
-  float2 h2(float2 p) { return float2(h(p), h(p + 19.19)); }
+  // hachage entier exact (appele sur des points entiers) : l'ancien hachage flottant, reordonne par le compilateur,
+  // donnait deux valeurs differentes au meme coin vu de deux cases voisines, d'ou des carres dans tous les bruits
+  uint hu(int2 q, uint s) { uint n = uint(q.x) * 1597334677u ^ uint(q.y) * 3812015801u ^ s * 2654435769u; n ^= n >> 16; n *= 0x7feb352du; n ^= n >> 15; n *= 0x846ca68bu; n ^= n >> 16; return n; }
+  float h(float2 p) { return float(hu(int2(round(p)), 0u) >> 8) * (1.0 / 16777216.0); }
+  float2 h2(float2 p) { int2 q = int2(round(p)); return float2(float(hu(q, 1u) >> 8), float(hu(q, 2u) >> 8)) * (1.0 / 16777216.0); }
   float n(float2 p) { float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
     return lerp(lerp(h(i), h(i + float2(1, 0)), f.x), lerp(h(i + float2(0, 1)), h(i + float2(1, 1)), f.x), f.y); }
   float fbm(float2 p) { float s = 0, a = 0.5; for (int k = 0; k < 5; k++) { s += a * n(p); p = p * 2.03 + float2(17.1, 9.3); a *= 0.5; } return s; }
-  float h3(float3 p) { p = frac(p * 0.1031); p += dot(p, p.zyx + 31.32); return frac((p.x + p.y) * p.z); }
+  float h3(float3 p) { int3 q = int3(round(p)); return float(hu(q.xy, uint(q.z + 4096) * 7919u + 3u) >> 8) * (1.0 / 16777216.0); }
   float n3(float3 p) { float3 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
     return lerp(lerp(lerp(h3(i), h3(i + float3(1, 0, 0)), f.x), lerp(h3(i + float3(0, 1, 0)), h3(i + float3(1, 1, 0)), f.x), f.y),
                 lerp(lerp(h3(i + float3(0, 0, 1)), h3(i + float3(1, 0, 1)), f.x), lerp(h3(i + float3(0, 1, 1)), h3(i + float3(1, 1, 1)), f.x), f.y), f.z); }
@@ -143,13 +146,10 @@ wpo = custom(m, -250, 450, ["UV", "W", "T"], r"""
 float r = length(W); float amp = 4.0 + 7.0 * (1 - smoothstep(0.55, 1.0, r));
 return float3(0, 0, amp * (sin(UV.x * 0.45 - T * 0.7) * 0.6 + sin(UV.y * 0.7 + UV.x * 0.21 + T * 0.53) * 0.4));""")
 relier(wpo, UV=uv0, W=uv1, T=tm)
-# non eclaire : un materiau eclaire recevait sa propre lueur par le cache de surface de Lumen, capture par pages a des instants
-# differents, d'ou des carres ou le motif etait decale. La croute garde sa teinte par l'emissif.
-m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
-cr = scal(m, "Croute", 1.6, 0, 250)
-mc = expr(m, unreal.MaterialExpressionMultiply, 0, 150); lib.connect_material_expressions(cb, "", mc, "A"); lib.connect_material_expressions(cr, "", mc, "B")
-ad = expr(m, unreal.MaterialExpressionAdd, 150, 0); lib.connect_material_expressions(emi, "", ad, "A"); lib.connect_material_expressions(mc, "", ad, "B")
-lib.connect_material_property(ad, "", P.MP_EMISSIVE_COLOR)
+# calcul en pleine precision : en demi-precision, les bruits (hachage de grandes coordonnees) se figeaient par carres
+m.set_editor_property("float_precision_mode", unreal.MaterialFloatPrecisionMode.MFPM_FULL)
+lib.connect_material_property(emi, "", P.MP_EMISSIVE_COLOR); lib.connect_material_property(cb, "", P.MP_BASE_COLOR)
+lib.connect_material_property(expr(m, unreal.MaterialExpressionConstant, -250, 600, r=0.92), "", P.MP_ROUGHNESS)
 lib.connect_material_property(wpo, "", P.MP_WORLD_POSITION_OFFSET)
 finir(m, "M_MzLave")
 

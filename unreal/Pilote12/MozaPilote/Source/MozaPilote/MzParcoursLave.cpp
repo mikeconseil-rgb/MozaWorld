@@ -268,7 +268,7 @@ void AMzParcoursLave::Fete(float Dt, AMzMarcheur* M)
 		static const FLinearColor Palette[] = { FLinearColor(1.f, 0.75f, 0.25f), FLinearColor(1.f, 0.15f, 0.05f), FLinearColor(1.f, 0.2f, 0.7f), FLinearColor(0.2f, 0.7f, 1.f), FLinearColor(0.35f, 1.f, 0.3f), FLinearColor(1.f, 1.f, 0.9f), FLinearColor(0.7f, 0.3f, 1.f) };
 		const FVector C(LEN + 120.f + FMath::FRand() * 50.f, (FMath::FRand() - 0.5f) * 220.f, 25.f + FMath::FRand() * 70.f);
 		const FLinearColor Co = Palette[FMath::RandRange(0, 6)];
-		Gerbe(C, 34, Co, 10.f + FMath::FRand() * 8.f, 3.f, 2.0f);
+		Gerbe(C, 60, Co, 10.f + FMath::FRand() * 8.f, 3.f, 2.0f);
 		if (Eclair) { Eclair->SetRelativeLocation(FVector(C.X, -C.Y, C.Z) * 100.f); Eclair->SetLightColor(Co); EclairE = 1.f; }
 	}
 	if (F > 38.f) { TempsFete = 0; Lettres->ClearInstances(); LettresPosees = 0; Chutes = 0; }

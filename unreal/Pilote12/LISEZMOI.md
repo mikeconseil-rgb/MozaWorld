@@ -167,21 +167,32 @@ Demandes : « Sinon sur les deux versions. Merci d'ajouter ce personnage Arnaud 
 - Captures : `captures/arnaud/` (face, trois quarts, dos, changement de héros, tir, cratère).
 - Reste faible : les membres restent des tubes (silhouette de jouet en bois) ; vu de loin, le tir reste petit à l'écran ; le bourrelet du cratère se voit peu en plein jour.
 
-### Passe graphique du parcours de lave (17 déc., EN COURS)
+### Passe graphique du parcours de lave (17 déc.)
 
-Demande : « améliore les graphique du parcours au max ». Même tracé, mêmes collisions ; travail arrêté le soir (extinction de ZEUS), à reprendre.
+Demande : « améliore les graphique du parcours au max ». Même tracé, mêmes collisions.
 
-- Nouveau fichier `MzParcoursLaveDecor.cpp` : orgues basaltiques en colonnes hexagonales sur les plateformes (le maillage d'origine garde la collision), rochers `boulder_01` sur les rives et dehors, portique arrondi (poteaux ronds sur socles, linteau courbe, lanternes allumées), braseros à l'arrivée, lumières du lac, braises qui montent, fumées, traînées et lumières des boules de feu, gerbe et lumière du geyser, éclair et éclaboussure à la chute, volume de post-traitement et brume basse locale au-dessus de la lave.
-- `Scripts/mz_lave.py` crée maintenant `M_MzTeinte`, `M_MzLave`, `M_MzBasalte` (roche triplanaire et lueur près de la lave), `M_MzFeu`, `M_MzBoule`, `M_MzEtincelle`, `M_MzFumeeLave`.
-- Héros arrondi, bras en V en l'air, écharpe. Lettres ARNAUD en feu avec étincelles, feux d'artifice en couleurs.
-- Option d'essai `-MzLaveSur=<u>` : héros posé sur la plateforme la plus proche. Options de diagnostic : `-MzRocheGain=`, `-MzRocheLueur=`, `-MzRocheDz=`, `-MzSansBrume`, `-MzSansFumee`.
-- Scripts de capture : `Scripts/mz_lave_tout.ps1` (vérifie qu'aucune autre compilation ne tourne, compile, lance mz_lave.py, captures) et `Scripts/mz_lave_captures.ps1`.
-- Captures : `captures/lave/avant/` (avant la passe), `captures/lave/controle/` (Saint-David et Givrecloche avant, pour la non-régression), `captures/lave/en-cours/` (état du soir).
-
-État des lots : 1 lave (fait, sauf un défaut) ; 2 lumières (fait) ; 3 basalte, orgues, rochers (fait, réglé en 4 tours) ; 4 effets (faits ; la fumée reste peu visible) ; 5 portique et braseros (faits) ; 6 ambiance locale (faite) ; 7 lettres et feux d'artifice (faits ; les feux d'artifice se voient mal en plein jour) ; 8 héros (fait).
-
-Reste à faire :
-1. **Carrés sur la lave** : le motif est décalé par carrés de quelques mètres. Ce ne sont ni les UV, ni la double face, ni la brume, ni la fumée. Hypothèse : la lave, éclairée, reçoit sa propre lueur par le cache de surface de Lumen. Le correctif (matériau non éclairé, croûte dans l'émissif, face du dessus seulement) est écrit mais **pas encore essayé** : `M_MzLave.uasset` committé est l'ancienne version, il faut relancer `mz_lave.py` puis vérifier les vues b et c.
-2. Fumée plus visible, feux d'artifice plus vifs, héros moins orangé pendant la fête.
-3. Robot `-MzLaveRobot` (doit dire REUSSI), mesure `-MzMesure` (au moins 45 i/s), Saint-David et Givrecloche identiques à `controle/`.
-4. Planches avant/après en JPEG de 1920 px, captures finales dans `captures/lave/`, retirer les options de diagnostic.
+- `MzParcoursLaveDecor.cpp` ajoute le décor :
+  - orgues basaltiques en colonnes hexagonales sur les plateformes (le maillage d'origine garde la collision) ;
+  - rochers `boulder_01` sur les rives et dehors (dehors, sans lueur) ;
+  - portique arrondi : poteaux ronds sur socles, linteau courbe, lanternes allumées ;
+  - braseros à l'arrivée ;
+  - lumières du lac, braises qui montent, fumées ;
+  - traînées et lumières des boules de feu, gerbe et lumière du geyser, éclair et éclaboussure à la chute ;
+  - volume de post-traitement et brume basse au-dessus de la lave (le ciel ailleurs ne change pas).
+- `Scripts/mz_lave.py` crée `M_MzTeinte`, `M_MzLave`, `M_MzBasalte` (roche triplanaire, lueur près de la lave), `M_MzFeu`, `M_MzBoule`, `M_MzEtincelle` et `M_MzFumeeLave`. **À relancer après toute modification** :
+  `UnrealEditor-Cmd.exe MozaPilote.uproject -run=pythonscript -script=Scripts/mz_lave.py -unattended -nosplash -AllowCommandletRendering`
+- Lave : coulée lente, plaques de croûte inégales, fissures rouge sombre → orange, jaune seulement au cœur, houle, bord incandescent, tourbillon en spirale vers un creux sombre.
+- **Carrés dans la lave, corrigé** : les bruits utilisaient un hachage en virgule flottante. Le compilateur le réordonnait, si bien que le même coin, vu de deux cases voisines, donnait deux valeurs différentes, d'où des carrés où le motif sautait. Tous les bruits du script utilisent maintenant un hachage entier exact.
+- Héros arrondi, bras en V en l'air, écharpe. Lettres ARNAUD en feu avec étincelles ; feux d'artifice plus gros et plus lumineux (lisibles en plein jour).
+- Option d'essai `-MzLaveSur=<u>` : le héros est posé sur la plateforme la plus proche.
+- Scripts : `Scripts/mz_lave_tout.ps1` (vérifie qu'aucune autre compilation ne tourne, compile, lance mz_lave.py, captures) et `Scripts/mz_lave_captures.ps1`.
+- Contrôles du 17 déc. :
+  - robot `REUSSI` (53,6 s, 0 chute) ;
+  - 55,1 images/s au départ (pire image 21 ms) et 62,7 au-dessus du tourbillon, en 1920x1080 ;
+  - Saint-David et Givrecloche identiques aux références (`captures/lave/controle/`, écart moyen 1,2 sur 255).
+- Captures : `captures/lave/` (après), `captures/lave/avant/`, et planches avant/après en 1920 px dans `captures/lave/planches/`.
+- Reste faible :
+  - les orgues des plateformes sont un peu claires et régulières ;
+  - la fumée reste discrète ;
+  - le héros est fait de formes simples ;
+  - vue de très haut, la lave est chargée en fissures.

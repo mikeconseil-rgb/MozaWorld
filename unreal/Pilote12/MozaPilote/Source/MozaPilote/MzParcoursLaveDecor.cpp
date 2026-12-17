@@ -28,8 +28,7 @@ UMaterialInstanceDynamic* AMzParcoursLave::Roche(const FLinearColor& Coul, float
 {
 	if (!MatBasalte) return nullptr;
 	UMaterialInstanceDynamic* D = UMaterialInstanceDynamic::Create(MatBasalte, this);
-	float Gd = 1.f; FParse::Value(FCommandLine::Get(), TEXT("MzRocheGain="), Gd); float Ld = -1.f; FParse::Value(FCommandLine::Get(), TEXT("MzRocheLueur="), Ld); if (Ld >= 0.f) D->SetScalarParameterValue(TEXT("Lueur"), Ld);   // essais de reglage
-	D->SetVectorParameterValue(TEXT("Teinte"), Coul * Gd); D->SetScalarParameterValue(TEXT("Chaleur"), Chaleur);
+	D->SetVectorParameterValue(TEXT("Teinte"), Coul); D->SetScalarParameterValue(TEXT("Chaleur"), Chaleur);
 	D->SetScalarParameterValue(TEXT("Rugosite"), Rugosite); D->SetScalarParameterValue(TEXT("Metal"), Metal);
 	D->SetScalarParameterValue(TEXT("Desature"), Desature); D->SetScalarParameterValue(TEXT("Echelle"), Echelle);
 	D->SetScalarParameterValue(TEXT("LaveZ"), Ly * 100.f);
@@ -42,7 +41,7 @@ UMaterialInstanceDynamic* AMzParcoursLave::Roche(const FLinearColor& Coul, float
 	Roches.Add(D); return D;
 }
 
-void AMzParcoursLave::MajLaveZ() { float Dz = 0.f; FParse::Value(FCommandLine::Get(), TEXT("MzRocheDz="), Dz); for (UMaterialInstanceDynamic* D : Roches) if (D) D->SetScalarParameterValue(TEXT("LaveZ"), Ly * 100.f + Dz); UE_LOG(LogTemp, Display, TEXT("MozaPilote lave : LaveZ %.0f cm, acteur %s"), Ly * 100.f, *GetActorLocation().ToString()); }
+void AMzParcoursLave::MajLaveZ() { for (UMaterialInstanceDynamic* D : Roches) if (D) D->SetScalarParameterValue(TEXT("LaveZ"), Ly * 100.f); }
 
 void AMzParcoursLave::MajHabit(const FPlat& P) const { if (P.Habit) P.Habit->SetRelativeLocation(FVector(P.U, -P.V, P.Top) * 100.f); }
 
@@ -97,8 +96,8 @@ void AMzParcoursLave::Gerbe(const FVector& Pos, int32 Nombre, const FLinearColor
 	{
 		FEtincelle& E = Gerbes[i]; if (E.Vie > 0.f) continue;
 		n++; E.P = Pos; E.V = FMath::VRand() * Vitesse * (0.5f + FMath::FRand() * 0.5f) + FVector(0, 0, Montee); E.Vie = E.Vie0 = Vie * (0.7f + FMath::FRand() * 0.6f);
-		E.Taille = Vitesse > 8.f ? 0.9f : 0.28f;
-		Etincelles->SetCustomDataValue(i, 0, Co.R); Etincelles->SetCustomDataValue(i, 1, Co.G); Etincelles->SetCustomDataValue(i, 2, Co.B); Etincelles->SetCustomDataValue(i, 3, 40.f);
+		const bool bArtifice = Vitesse > 8.f; E.Taille = bArtifice ? 1.4f : 0.28f;   // feux d'artifice : plus gros et bien plus lumineux, lisibles en plein jour
+		Etincelles->SetCustomDataValue(i, 0, Co.R); Etincelles->SetCustomDataValue(i, 1, Co.G); Etincelles->SetCustomDataValue(i, 2, Co.B); Etincelles->SetCustomDataValue(i, 3, bArtifice ? 160.f : 40.f);
 	}
 	if (n) Etincelles->MarkRenderStateDirty();
 }
@@ -209,7 +208,7 @@ void AMzParcoursLave::ConstruireDecor()
 		UStaticMeshComponent* Br = Forme(Boule, FVector(Uc, V, 5.95f), FVector(2.05f, 2.05f, 0.4f), FLinearColor::Black, 0.f, false); Br->SetMaterial(0, BouleFeu(10.f)); Br->SetCastShadow(false);
 		if (Flammes.IsValidIndex(k)) { Flammes[k]->SetRelativeLocation(FVector(Uc, -V, 7.f) * 100.f); Flammes[k]->SetMaterial(0, FeuA(5.f)); }
 		for (int32 f = 0; f < 3; f++) { UStaticMeshComponent* Fl = Forme(Cone, FVector(Uc + (f - 1) * 0.45f, V + (f == 1 ? 0.4f : -0.3f), 6.7f), FVector(1.1f, 1.1f, 1.6f), FLinearColor::Black, 0.f, false); Fl->SetMaterial(0, FeuA(4.f, FLinearColor(1.f, 0.8f, 0.6f), 2.8f)); Fl->SetCastShadow(false); FlammesFeu.Add(Fl); }
-		LumFeux.Add(Lumiere(FVector(Uc, V, 8.5f), 350.f, FLinearColor(1.f, 0.5f, 0.16f), 22.f));
+		LumFeux.Add(Lumiere(FVector(Uc, V, 8.5f), 200.f, FLinearColor(1.f, 0.5f, 0.16f), 22.f));
 	}
 
 	// ---- feu : geyser, boules, lettres, etincelles
@@ -235,7 +234,7 @@ void AMzParcoursLave::ConstruireDecor()
 		Traine = NewObject<UInstancedStaticMeshComponent>(this); Traine->SetMobility(EComponentMobility::Movable); Traine->SetStaticMesh(Boule); Traine->SetupAttachment(RootComponent); Traine->RegisterComponent();
 		Traine->SetCollisionEnabled(ECollisionEnabled::NoCollision); Traine->SetCastShadow(false); Traine->SetMaterial(0, BouleFeu(7.f));
 		for (int32 i = 0; i < 2 * 14; i++) Traine->AddInstance(FTransform(FRotator::ZeroRotator, FVector(0, 0, -100000.f), FVector(0.01f)));
-		if (MatFumee && !FParse::Param(FCommandLine::Get(), TEXT("MzSansFumee")))
+		if (MatFumee)
 		{
 			Fumees = NewObject<UInstancedStaticMeshComponent>(this); Fumees->SetMobility(EComponentMobility::Movable); Fumees->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane")));
 			Fumees->SetupAttachment(RootComponent); Fumees->RegisterComponent(); Fumees->SetCollisionEnabled(ECollisionEnabled::NoCollision); Fumees->SetCastShadow(false); Fumees->SetNumCustomDataFloats(2);
@@ -258,7 +257,7 @@ void AMzParcoursLave::ConstruireDecor()
 		S.bOverride_ColorSaturation = true; S.ColorSaturation = FVector4(1.f, 1.f, 1.f, 1.08f);
 		S.bOverride_VignetteIntensity = true; S.VignetteIntensity = 0.5f;
 		S.bOverride_SceneFringeIntensity = true; S.SceneFringeIntensity = 0.6f;
-		if (!FParse::Param(FCommandLine::Get(), TEXT("MzSansBrume"))) {
+		{
 		ULocalFogVolumeComponent* F = NewObject<ULocalFogVolumeComponent>(this); F->SetupAttachment(RootComponent); F->RegisterComponent();
 		const float Base = ULocalFogVolumeComponent::GetBaseVolumeSize();
 		F->SetRelativeLocation(FVector(D_LEN * 0.5f - 4.f, 0.f, 0.f) * 100.f); F->SetRelativeScale3D(FVector((D_LEN * 0.5f + 4.f) * 100.f / Base, (D_LARG + 3.f) * 100.f / Base, 900.f / Base));
@@ -274,7 +273,7 @@ void AMzParcoursLave::AnimerDecor(float Dt, AMzMarcheur* M)
 	const FTransform A = GetActorTransform();
 	// lumieres de la lave : scintillement lent
 	for (int32 i = 0; i < LumLave.Num(); i++) LumLave[i]->SetIntensity(900.f * (0.85f + 0.15f * FMath::Sin(T * (1.3f + i * 0.17f) + i)));
-	for (int32 i = 0; i < LumFeux.Num(); i++) LumFeux[i]->SetIntensity((i < 2 ? 120.f : 350.f) * (0.8f + 0.2f * FMath::Sin(T * 11.f + i * 2.1f) * FMath::Sin(T * 7.3f + i)));
+	for (int32 i = 0; i < LumFeux.Num(); i++) LumFeux[i]->SetIntensity((i < 2 ? 120.f : 200.f) * (0.8f + 0.2f * FMath::Sin(T * 11.f + i * 2.1f) * FMath::Sin(T * 7.3f + i)));
 	for (int32 i = 0; i < FlammesFeu.Num(); i++) FlammesFeu[i]->SetRelativeScale3D(FVector(1.1f * (1.f + 0.25f * FMath::Sin(T * 10.f + i * 1.7f)), 1.1f * (1.f + 0.25f * FMath::Cos(T * 9.f + i)), 1.6f * (1.f + 0.35f * FMath::Sin(T * 8.f + i * 2.3f))));
 	// geyser : coeur de feu, lumiere, gerbe a la retombee
 	if (Geyser && GeyserCoeur)
@@ -347,5 +346,5 @@ void AMzParcoursLave::AnimerDecor(float Dt, AMzMarcheur* M)
 		Fumees->BatchUpdateInstancesTransforms(0, Tf, true, true, true);
 	}
 	// eclair des feux d'artifice et des chutes
-	if (Eclair) { EclairE = FMath::Max(0.f, EclairE - Dt * 3.5f); Eclair->SetIntensity(EclairE * EclairE * 20000.f); }
+	if (Eclair) { EclairE = FMath::Max(0.f, EclairE - Dt * 3.5f); Eclair->SetIntensity(EclairE * EclairE * 8000.f); }
 }

@@ -11,6 +11,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Engine/World.h"
+#include "Engine/Engine.h"
 #include "UnrealClient.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
