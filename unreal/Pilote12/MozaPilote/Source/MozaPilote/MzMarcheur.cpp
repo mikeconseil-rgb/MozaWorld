@@ -312,7 +312,7 @@ void AMzMarcheur::MajMaillage(float Dt, float VitesseSol)
 	bSolAvant = bAuSol; TempsSolM += Dt; TempsAirM += Dt;
 	int32 A; bool bBoucle = true; float Vit = 1.f;
 	if (Fete > 0.f) A = 7;
-	else if (!bAuSol) { if (TempsAirM < 0.27f && VitZ > 0.f) { A = 3; bBoucle = false; } else A = 4; }
+	else if (!bAuSol) { if (TempsAirM < 0.27f && VitZ > 0.f) { A = 3; bBoucle = false; } else { A = 4; bBoucle = false; } }   // en l'air : groupe puis jambes tendues, la fin est tenue
 	else if (TempsSolM < 0.4f) { A = 5; bBoucle = false; }
 	else if (bArnaud && Vise > 0.f) A = 6;
 	else if (VitesseSol > 4.5f) { A = 2; Vit = FMath::Clamp(VitesseSol / 6.f, 0.7f, 1.8f) * (bArnaud ? 1.25f : 1.f); }
@@ -502,11 +502,12 @@ corps:
 	const FVector Pied = GetActorLocation() - FVector(0, 0, OEIL); const FVector Dp = Pied - DernierPied; DernierPied = Pied;
 	if (FVector2D(Dp.X, Dp.Y).Size() > 60.f * Dt) LacetCorps = FMath::RadiansToDegrees(FMath::Atan2(Dp.Y, Dp.X));
 	{	// -MzOrbite=<deg> : portrait, la camera tourne autour du heros (0 = de face, 180 = de dos) a -MzDistCam du corps, a hauteur de poitrine
-		static float Orb = -999.f; static bool bLu = false; if (!bLu) { bLu = true; FParse::Value(FCommandLine::Get(), TEXT("MzOrbite="), Orb); }
+		// -MzGrosPlan=<cm> : camera a cette distance, visee sur le visage (le corps reste affiche : DistCam garde sa valeur)
+		static float Orb = -999.f, GP = -1.f; static bool bLu = false; if (!bLu) { bLu = true; FParse::Value(FCommandLine::Get(), TEXT("MzOrbite="), Orb); FParse::Value(FCommandLine::Get(), TEXT("MzGrosPlan="), GP); }
 		if (Orb > -900.f)
 		{
-			LacetCorps = Lacet; const float Ht = bArnaud ? 62.f : 95.f, Dc = DistCam * (bArnaud ? 0.8f : 1.f);
-			const FVector Pd = GetActorLocation() - FVector(0, 0, OEIL), Vise3 = Pd + FVector(0, 0, Ht), Cp = Vise3 + FRotator(0, Lacet + Orb, 0).Vector() * Dc + FVector(0, 0, Dc * 0.12f);
+			LacetCorps = Lacet; const float Ht = GP > 0.f ? (bArnaud ? 112.f : 167.f) : (bArnaud ? 62.f : 95.f), Dc = (GP > 0.f ? GP : DistCam) * (bArnaud ? 0.8f : 1.f);
+			const FVector Pd = GetActorLocation() - FVector(0, 0, OEIL), Vise3 = Pd + FVector(0, 0, Ht), Cp = Vise3 + FRotator(0, Lacet + Orb, 0).Vector() * Dc + FVector(0, 0, GP > 0.f ? 0.f : Dc * 0.12f);
 			Camera->SetWorldLocationAndRotation(Cp, (Vise3 - Cp).Rotation());
 		}
 	}

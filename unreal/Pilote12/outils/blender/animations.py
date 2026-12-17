@@ -27,10 +27,23 @@ def cle(arm, image):
         pb.keyframe_insert("rotation_quaternion", frame=image)
         if pb.name == "bassin": pb.keyframe_insert("location", frame=image)
 
+# vent dans l'echarpe selon l'action (0 : elle pend, 1 : elle flotte a l'horizontale)
+VENT = {"repos": 0.06, "marche": 0.3, "course": 0.85, "saut_elan": 0.4, "saut_air": 0.75, "saut_reception": 0.5, "visee": 0.1, "joie": 0.6}
+
+def echarpe(vent, t):
+    """Queue de l'echarpe : levee vers l'arriere par le vent (X positif = vers l'arriere), qui ondule."""
+    out = {}
+    for i in range(3):
+        ond = math.sin(t * 2 * math.pi * (2 if vent > 0.5 else 1) - i * 1.2)
+        out[f"echarpe_{i + 1}"] = [("X", vent * (55 if i == 0 else 14) + (4 + 10 * vent) * ond), ("Y", (3 + 6 * vent) * math.sin(t * 2 * math.pi - i))]
+    return out
+
 def action(arm, nom, cles):
     act = bpy.data.actions.new(nom); act.use_fake_user = True
     arm.animation_data_create(); arm.animation_data.action = act
+    a_echarpe = "echarpe_1" in arm.pose.bones; duree = max(1, cles[-1][0] - cles[0][0])
     for image, pose in cles:
+        if a_echarpe: pose = fusion(pose, echarpe(VENT.get(nom, 0.2), (image - cles[0][0]) / duree))
         appliquer_pose(arm, pose); cle(arm, image)
     act.frame_range = (cles[0][0], cles[-1][0])
     return act
@@ -55,10 +68,16 @@ def tout(arm, P):
     bras_bas = {"bras_g": [("Y", 20)], "bras_d": [("Y", -20)]}          # du A au repos : bras le long du corps
     # ---- repos : respiration
     def repos(t):
-        s = math.sin(t * 2 * math.pi)
-        return fusion(bras_bas, {"poitrine": [("X", -1.5 * s)], "tete": [("X", 1.0 * s), ("Z", 2 * math.sin(t * math.pi * 2 + 1))],
-                                  "avantbras_g": [("X", -8)], "avantbras_d": [("X", -8)], "_dep": (0, 0, 0.004 * k * s)})
-    action(arm, "repos", [(i * 15, repos(i / 4)) for i in range(5)])
+        s = math.sin(t * 2 * math.pi * 2)            # deux respirations par boucle de 4 s
+        p = math.sin(t * 2 * math.pi)                # le poids passe d'une jambe a l'autre
+        return fusion(bras_bas, {"poitrine": [("X", -3.0 * s)], "colonne": [("Y", 1.5 * p)], "cou": [("X", 1.5 * s)],
+                                  "clavicule_g": [("Y", -2.5 * s)], "clavicule_d": [("Y", 2.5 * s)],
+                                  "tete": [("X", 1.5 * s), ("Z", 4 * math.sin(t * math.pi * 2 + 1)), ("Y", -1.5 * p)],
+                                  "bras_g": [("X", 3 * p), ("Y", 1.5 * s)], "bras_d": [("X", -3 * p), ("Y", -1.5 * s)],
+                                  "avantbras_g": [("X", -10 - 3 * s)], "avantbras_d": [("X", -10 + 3 * s)],
+                                  "cuisse_g": [("Y", 2 * p)], "cuisse_d": [("Y", 2 * p)], "jambe_g": [("X", 3 + 3 * max(0, -p))], "jambe_d": [("X", 3 + 3 * max(0, p))],
+                                  "_dep": (0.006 * k * p, 0, 0.006 * k * s - 0.004 * k)})
+    action(arm, "repos", [(i * 10, repos(i / 12)) for i in range(13)])
     # ---- marche et course : demi-cycle puis son miroir
     def pas(phase, ampl_c, ampl_g, ampl_b, coude, penche, rebond, tors):
         c = math.cos(phase * 2 * math.pi); s = math.sin(phase * 2 * math.pi)
@@ -82,14 +101,19 @@ def tout(arm, P):
     detente = fusion(bras_bas, {"cuisse_g": [("X", 5)], "cuisse_d": [("X", 5)], "jambe_g": [("X", 5)], "jambe_d": [("X", 5)],
                                  "pied_g": [("X", 35)], "pied_d": [("X", 35)], "colonne": [("X", -5)],
                                  "bras_g": [("X", -120), ("Y", -10)], "bras_d": [("X", -120), ("Y", 10)], "_dep": (0, 0, 0.02 * k)})
-    def air(t):
-        s = math.sin(t * 2 * math.pi)
-        return fusion(bras_bas, {"cuisse_g": [("X", -50 - 8 * s)], "cuisse_d": [("X", -20 + 8 * s)], "jambe_g": [("X", 70)], "jambe_d": [("X", 45)],
-                                  "bras_g": [("Y", -55 - 6 * s), ("X", -20)], "bras_d": [("Y", 55 + 6 * s), ("X", -20)],
-                                  "avantbras_g": [("X", -30)], "avantbras_d": [("X", -30)], "colonne": [("X", 6)], "tete": [("X", -6)]})
+    groupe = {"cuisse_g": [("X", -95)], "cuisse_d": [("X", -88)], "jambe_g": [("X", 120)], "jambe_d": [("X", 115)],
+              "pied_g": [("X", 20)], "pied_d": [("X", 20)],
+              "bras_g": [("X", -55), ("Y", -25)], "bras_d": [("X", -55), ("Y", 25)], "avantbras_g": [("X", -70)], "avantbras_d": [("X", -70)],
+              "colonne": [("X", 22)], "poitrine": [("X", 8)], "tete": [("X", -18)], "_dep": (0, 0, 0.10 * k)}
+    tendu = {"cuisse_g": [("X", -18)], "cuisse_d": [("X", 4)], "jambe_g": [("X", 12)], "jambe_d": [("X", 6)],
+             "pied_g": [("X", 25)], "pied_d": [("X", 25)],
+             "bras_g": [("Y", -75), ("X", -15)], "bras_d": [("Y", 75), ("X", -15)], "avantbras_g": [("X", -15)], "avantbras_d": [("X", -15)],
+             "colonne": [("X", -4)], "tete": [("X", 4)], "_dep": (0, 0, 0.0)}
+    def air(t):   # pour la reception : jambes tendues
+        return tendu
     action(arm, "saut_elan", [(0, repos(0)), (4, accroupi), (8, detente)])
-    action(arm, "saut_air", [(i * 10, air(i / 2)) for i in range(3)])
-    action(arm, "saut_reception", [(0, air(0)), (3, accroupi), (12, repos(0))])
+    action(arm, "saut_air", [(0, detente), (7, groupe), (16, groupe), (28, tendu), (34, tendu)])
+    action(arm, "saut_reception", [(0, tendu), (3, accroupi), (12, repos(0))])
     # ---- visee a deux mains : le fusil devant, bras tendus, main gauche sous la droite
     def visee(t):
         s = math.sin(t * 2 * math.pi)
