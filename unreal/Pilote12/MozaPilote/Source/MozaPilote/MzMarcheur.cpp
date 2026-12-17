@@ -644,6 +644,7 @@ void AMzMarcheur::Tick(float Dt)
 		PP.bOverride_IndirectLightingIntensity = true; PP.IndirectLightingIntensity = FMath::Lerp(1.f, 0.06f, Sous);
 		PP.bOverride_AutoExposureMaxBrightness = Sous > 0.01f; PP.AutoExposureMaxBrightness = FMath::Lerp(20.f, 1.2f, Sous);
 		PP.bOverride_AutoExposureMinBrightness = Sous > 0.01f; PP.AutoExposureMinBrightness = FMath::Lerp(0.03f, 0.6f, Sous);
+		PP.bOverride_AutoExposureBias = BiaisExpo != 0.f; PP.AutoExposureBias = BiaisExpo;   // fete du parcours de lave
 		Camera->PostProcessBlendWeight = 1.f;
 	}
 	if (bFixe) return;

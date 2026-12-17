@@ -211,7 +211,11 @@ Demandes : « Sinon sur les deux versions. Merci d'ajouter ce personnage Arnaud 
   - les héros restent faits de formes simples, et la frange d'Arnaud fait des mèches rondes plutôt que droites ;
   - la brume de chaleur ne se voit guère sur une image fixe ;
   - de loin, les flancs des plateformes restent éclairés par la lave ;
-  - à la fête, le héros reste un peu doré par le soleil couchant.
+- Retouche de la fête :
+  - Cause : le héros rougi virait à l'orange doré. Il saute en plein soleil couchant devant un sol sombre, et l'exposition automatique le surexposait, ce qui fait passer le rouge à l'orange et le brun à l'ocre. Ce n'était ni les lettres, ni les braseros, ni l'éclair : l'essai pièce par pièce l'a montré.
+  - Correctif : pendant la fête, la caméra du héros baisse l'exposition de 1,3 cran (`BiaisExpo`), et les feux d'artifice n'allument plus d'éclair de lumière.
+  - Contrôles : robot `REUSSI` (53,6 s, 0 chute), 53,3 images/s au départ.
+  - Planche : `captures/lave/planches/200-d-fete-arnaud.jpg`.
 
 ### Passe « 200 % » : héros, laser, cratère, plateformes (17 déc.)
 
