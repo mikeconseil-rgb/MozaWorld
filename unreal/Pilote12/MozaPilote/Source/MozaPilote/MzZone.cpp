@@ -299,9 +299,13 @@ void AMzZone::Reconstruire(bool bPremier)
 	{
 		const int32 q = Pixels[s], i = q % NF, j = q / NF;
 		float Zs = Anneau[s] ? 0.f : HQ(i, j);
+		const float Cr = (Crateres.Num() && !Anneau[s]) ? CreuxLaser(PosXY[s].X, PosXY[s].Y) : 0.f;   // crateres du fusil laser
+		Zs -= Cr;
 		if (Creux.Num() && Creux[s] && Zs < SolCath + 1.5f) Zs = SolCath - 22.f; // sous les cryptes, cache par le socle
 		Pos[s] = FVector(PosXY[s].X * 100.f, PosXY[s].Y * 100.f, Zs * 100.f);
-		Nor[s] = FVector(HQ(i - 1, j) - HQ(i + 1, j), HQ(i, j - 1) - HQ(i, j + 1), 2 * PasF).GetSafeNormal();
+		FVector Pente(HQ(i - 1, j) - HQ(i + 1, j), HQ(i, j - 1) - HQ(i, j + 1), 2 * PasF);
+		if (Cr != 0.f) { const FVector2D& Pc = PosXY[s]; Pente.X += CreuxLaser(Pc.X + PasF, Pc.Y) - CreuxLaser(Pc.X - PasF, Pc.Y); Pente.Y += CreuxLaser(Pc.X, Pc.Y + PasF) - CreuxLaser(Pc.X, Pc.Y - PasF); }
+		Nor[s] = Pente.GetSafeNormal();
 		const int32 ci = FMath::Min(i / Sub, N - 2), cj = FMath::Min(j / Sub, N - 2); const float fu = float(i - ci * Sub) / Sub, fv = float(j - cj * Sub) / Sub;
 		float R = 0, G = 0, Bl = 0;
 		for (int32 c = 0; c < 4; c++)
@@ -310,6 +314,18 @@ void AMzZone::Reconstruire(bool bPremier)
 			const FColor& a = C[A][p]; const FColor& b = C[B][p];
 			R += w * FMath::Lerp<float>(a.R, b.R, K); G += w * FMath::Lerp<float>(a.G, b.G, K); Bl += w * FMath::Lerp<float>(a.B, b.B, K);
 		}
+		if (Cr > 0.f) { const float f = 1.f - 0.82f * FMath::Clamp(Cr / 1.2f, 0.f, 1.f); R *= f; G *= f; Bl *= f; }
+		if (Crateres.Num() && !Anneau[s])
+		{	// anneau brule autour du bourrelet, strie de trainees rayonnantes
+			float Br = 0.f;
+			for (const FVector4& Q : Crateres)
+			{
+				const float dx = PosXY[s].X - float(Q.X), dy = PosXY[s].Y - float(Q.Y), d = FMath::Sqrt(dx * dx + dy * dy) / float(Q.Z);
+				if (d > 1.3f && d < 2.6f) { const float Raie = FMath::Pow(FMath::Abs(FMath::Sin(FMath::Atan2(dy, dx) * 5.5f + float(Q.X))), 4.f); Br = FMath::Max(Br, (1.f - FMath::Abs(d - 1.95f) / 0.65f) * (0.45f + 0.55f * Raie)); }
+			}
+			if (Br > 0.f) { const float f = 1.f - 0.7f * FMath::Clamp(Br, 0.f, 1.f); R *= f; G *= f; Bl *= f; }
+		}
+		if (Cr < 0.f) { const float f = 1.f + 0.45f * FMath::Clamp(-Cr / 0.8f, 0.f, 1.f); R = FMath::Min(R * f, 255.f); G = FMath::Min(G * f, 255.f); Bl = FMath::Min(Bl * f, 255.f); }   // terre fraiche rejetee, plus claire   // sol noirci au fond du cratere
 		Col[s] = FColor(uint8(R), uint8(G), uint8(Bl), AlphaNiveau);
 		UV[s] = FVector2D(PosXY[s].X / 4.f, PosXY[s].Y / 4.f);
 	}
@@ -383,7 +399,33 @@ float AMzZone::Hauteur(float X, float Z) const
 	const float u = FMath::Clamp((X - X0) / Pas, 0.f, N - 1.001f), v = FMath::Clamp((Z - Z0) / Pas, 0.f, N - 1.001f);
 	const int32 i = int32(u), j = int32(v); const float fu = u - i, fv = v - j;
 	auto HP = [&](int32 a, int32 b) { const int32 p = b * N + a; return FMath::Lerp(H[A][p], H[B][p], K); };
-	return FMath::Lerp(FMath::Lerp(HP(i, j), HP(i + 1, j), fu), FMath::Lerp(HP(i, j + 1), HP(i + 1, j + 1), fu), fv);
+	const float Hh = FMath::Lerp(FMath::Lerp(HP(i, j), HP(i + 1, j), fu), FMath::Lerp(HP(i, j + 1), HP(i + 1, j + 1), fu), fv);
+	return Crateres.Num() ? Hh - CreuxLaser(X, Z) : Hh;
+}
+
+// Crateres du fusil laser d'Arnaud : une cuvette lisse par tir, retiree du relief (maillage et hauteur du marcheur).
+float AMzZone::CreuxLaser(float X, float Z) const
+{
+	float S = 0;
+	for (const FVector4& Cr : Crateres)
+	{
+		const float dx = float(Cr.X) - X, dz = float(Cr.Y) - Z, r = float(Cr.Z), d2 = dx * dx + dz * dz;
+		if (d2 < r * r) { const float k = 1.f - d2 / (r * r); S += float(Cr.W) * k * k; }
+		else if (d2 < r * r * 2.25f) { const float e = (FMath::Sqrt(d2) - r) / (0.5f * r); S -= float(Cr.W) * 0.34f * FMath::Sin(PI * e); }   // bourrelet de terre rejetee autour
+	}
+	return FMath::Clamp(S, -1.5f, 6.f);
+}
+bool AMzZone::Creuser(float Xm, float Zm, float RayonM, float ProfM)
+{
+	if (N == 0 || !Contient(Xm, Zm)) return false;
+	const float Ici = Hauteur(Xm, Zm);
+	if (SolIgnore(Xm, Zm, Ici) || SousTerre(Xm, Zm, Ici)) return false;
+	float Dist = 0; PlusProche(FVector2D(Xm, Zm), Dist); if (Dist < RayonM + 6.f) return false;   // pas au bord de la zone
+	if (CreuxLaser(Xm, Zm) >= 5.9f) return false;
+	if (Crateres.Num() >= 16) Crateres.RemoveAt(0);
+	Crateres.Add(FVector4(Xm, Zm, RayonM, ProfM));
+	Reconstruire(false);
+	return true;
 }
 
 FMzAmbiance AMzZone::Ambiance() const { int32 A, B; float K; Echantillons(Niveau, A, B, K); return FMzAmbiance::Melange(Amb[A], Amb[B], K); }

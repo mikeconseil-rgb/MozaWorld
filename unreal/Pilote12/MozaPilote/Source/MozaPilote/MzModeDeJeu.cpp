@@ -223,6 +223,6 @@ void AMzModeDeJeu::Tick(float Dt)
 	{
 		GEngine->AddOnScreenDebugMessage(1, 0.f, FColor::White, FString::Printf(TEXT("%s   (%s)   niveau %+d   %s / %s"), *Z->Nom, *Z->Type, Z->NiveauCible, *Z->PoleMoins, *Z->PolePlus));
 		GEngine->AddOnScreenDebugMessage(2, 0.f, FColor(220, 210, 180), Z->TextePalier());
-		GEngine->AddOnScreenDebugMessage(3, 0.f, FColor(150, 150, 150), TEXT("ZQSD ou WASD : marcher   Maj : courir   Espace : sauter (x2, x3 en l'air)   V : vue   L : parcours de lave   F : voler   Page precedente / suivante : niveau   Echap : quitter"));
+		GEngine->AddOnScreenDebugMessage(3, 0.f, FColor(150, 150, 150), TEXT("ZQSD ou WASD : marcher   Maj : courir   Espace : sauter (x2, x3 en l'air)   V : vue   H : Arnaud   E ou clic : laser   L : parcours de lave   F : voler   Page precedente / suivante : niveau   Echap : quitter"));
 	}
 }

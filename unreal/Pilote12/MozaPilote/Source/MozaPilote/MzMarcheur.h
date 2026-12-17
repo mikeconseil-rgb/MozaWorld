@@ -28,6 +28,11 @@ public:
 	void Pousser(const FVector& DeltaCm);          // entraine par une plateforme mobile
 	void Feter(float Duree) { Fete = Duree; }      // sauts de joie
 	bool EnVol() const { return bVol || bFixe; }
+	// ---- Arnaud, deuxieme heros (16 dec. 2026) : touche H ; il saute plus haut et tire au fusil laser (clic gauche, E, ou Y de la manette) ----
+	bool EstArnaud() const { return bArnaud; }
+	void ChoisirHeros(bool bA);
+	/** Fusil laser d'Arnaud : rayon, explosion, cratere dans le sol libre. */
+	void Tirer();
 	// pilotage par le robot d'essai du parcours
 	bool bRobot = false, bRobotSaut = false; float RobotLacet = 0, RobotAv = 0;
 private:
@@ -38,6 +43,31 @@ private:
 	UPROPERTY() TArray<class USceneComponent*> Membres; // jambe G, jambe D, bras G, bras D (pivots)
 	UPROPERTY() TArray<class USceneComponent*> Echarpe; // trois pivots en chaine, derriere le cou
 	void ConstruireCorps();
+	void ConstruireArnaud();
+	void MajLaser(float Dt);
+	UPROPERTY() class USceneComponent* BassinA = nullptr;            // le corps d'Arnaud, a cote de celui du heros (un seul visible)
+	UPROPERTY() TArray<class USceneComponent*> MembresA;             // jambe G, jambe D, bras G, bras D (le fusil est au bras droit)
+	UPROPERTY() TArray<class USceneComponent*> Plis;                 // genou G, genou D, coude G, coude D du heros
+	UPROPERTY() TArray<class USceneComponent*> PlisA;                // idem pour Arnaud
+	UPROPERTY() class UStaticMeshComponent* LaserCoeur = nullptr;    // coeur blanc du rayon, dans le halo colore
+	UPROPERTY() class UStaticMeshComponent* LaserFlash = nullptr;    // eclair a la bouche du fusil
+	UPROPERTY() class UPointLightComponent* LaserLigne = nullptr;    // lumiere du rayon sur le sol
+	UPROPERTY() TArray<class UStaticMeshComponent*> Fentes;          // fissures rougeoyantes autour du cratere
+	UPROPERTY() class UMaterialInstanceDynamic* FenteMat = nullptr;
+	float Secousse = 0, FenteT = 99;
+	UPROPERTY() class UStaticMeshComponent* LaserRayon = nullptr;
+	UPROPERTY() class UStaticMeshComponent* LaserBoule = nullptr;
+	UPROPERTY() TArray<class UStaticMeshComponent*> LaserEclats;
+	UPROPERTY() class UPointLightComponent* LaserLueur = nullptr;
+	TArray<FVector> EclatsV; FVector ExploLieu = FVector::ZeroVector;
+	// explosion plus riche : etincelles de couleur et braises (instances), fumee (panneaux tournes vers la camera), onde de feu au sol
+	UPROPERTY() class UInstancedStaticMeshComponent* ExploEtin = nullptr;
+	UPROPERTY() class UInstancedStaticMeshComponent* ExploFum = nullptr;
+	UPROPERTY() class UStaticMeshComponent* ExploOnde = nullptr;
+	UPROPERTY() class UMaterialInstanceDynamic* OndeMat = nullptr;
+	TArray<FVector> EtP, EtV; TArray<float> EtVie, EtVie0, EtTaille; TArray<bool> EtBraise;
+	TArray<FVector> FuP; TArray<float> FuT0, FuTaille; bool bExploTrou = false;
+	bool bArnaud = false, bH = false; float Recharge = 0, Vise = 0, RayonT = 0, ExploT = 9, EssaiT = 0;
 	void MajVue(float Dt, float VitesseSol);
 	bool bTroisieme = true, bV = false, bEspace = false; float DistCam = 520.f, DistVue = 520.f, Foulee = 0, Culbute = 0, CulbuteTours = 1, LacetCorps = 0, Fete = 0;
 	int32 SautsRestants = 0; FVector DernierPied = FVector::ZeroVector;

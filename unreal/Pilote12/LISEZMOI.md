@@ -147,21 +147,159 @@ Demandes : « Ajoute le saut/double saut/triple saut. Ensuite ajoute un parcours
 
 - Compilé et essayé sur ZEUS le 17 déc. : compile sans erreur ; robot `REUSSI` en 53,6 s sans chute ; 45,7 i/s au départ (1920x1080, 3e personne). Captures : `captures/lave/`. Corrections : `M_MzTeinte` doit servir aux instances (sinon lettres et étincelles noires en jeu), le A du prénom avait une case de trop, les lettres sont descendues (base à 24 m) pour être vues en entier depuis l'arrivée, le robot passe pendant la seconde où la boule de feu est sous la lave. `-MzLaveVue` fige la caméra (pas de chute dans la lave) ; `-MzTangage=<deg>` règle sa pente (-35 par défaut).
 
-### Passe graphique du parcours de lave (17 déc., EN COURS)
+### Arnaud, deuxième héros (écrit le 16 déc. au soir, compilé et essayé sur ZEUS le 17 déc.)
 
-Demande : « améliore les graphique du parcours au max ». Même tracé, mêmes collisions ; travail arrêté le soir (extinction de ZEUS), à reprendre.
+Demandes : « Sinon sur les deux versions. Merci d'ajouter ce personnage Arnaud », « Fait de lui un héros. Il saute plus haut », « Et donne lui un fusil laser qui fait des gros trous et des explosions ». La version web l'a en 2.60.
+- `MzMarcheur` : `ConstruireArnaud` (garçon à frange châtain, chemise grise, bretelles rayées, pantalon noir, fusil laser jouet au bras droit), `ChoisirHeros` : touche **H** (ou LB) pour changer de héros, `-MzArnaud` pour commencer avec lui. Les photos de référence ne sont pas dans le dépôt.
+- Saut : élan × 1,2 (`SAUT_ARNAUD`). Mesuré en jeu (`-MzSautEssai=<1..3>`, chaque saut au sommet du précédent) : Arnaud 3,86 m pour un saut et 11,26 m pour trois ; le héros 7,77 m pour trois.
+- Fusil laser : `Tirer` (clic gauche, **E**, ou Y de la manette), `MajLaser`. Rayon, boule de feu (`M_MzBoule`), onde de feu au sol (`M_MzFeu`), 72 étincelles de six couleurs, fumée (`M_MzFumeeLave`), éclair, éclats de roche ; dans un cratère, un tiers des étincelles reste au fond en braises qui s'éteignent en 5 à 9 s. `-MzLaserEssai` : il tire tout seul à 5, 7, 9 s...
+- Cratères : `AMzZone::Creuser` et `CreuxLaser` retirent une cuvette du relief (maillage, couleur noircie, hauteur du marcheur). 16 cratères au plus par zone, 6 m de fond au plus. Pas de cratère près d'un objet à collision (ruine, parcours de lave), ni au bord de la zone.
+- Cratères : un bourrelet de terre rejetée entoure la cuvette, le fond est noirci.
+- Essais du 17 déc. :
+  - compilé (une variable qui en masquait une autre, corrigée) ;
+  - un seul corps visible après trois changements de héros (`-MzBascule`) ;
+  - cratère creusé dans le sable près du parcours de lave, aucun dans la cuve ;
+  - 59,8 images/s en tirant toutes les 2 s, pire image 19,2 ms : la reconstruction du sol ne fait pas sauter d'image ;
+  - robot du parcours de lave `REUSSI` (53,6 s, 0 chute) ;
+  - Saint-David et Givrecloche identiques aux références (écart moyen 1,2 sur 255).
+- Trois tours de critique ont fait grossir sa tête (un sixième de la taille) et lui ont donné de grands yeux, des sourcils, une frange qui couvre le haut du front, une chemise vraiment grise, des bretelles à rayures franches et des jambes plus épaisses.
+- Options d'essai : `-MzOrbite=<deg>` et `-MzDistCam=<cm>` (portrait), `-MzVueTir` (caméra cadrée sur le tir), `-MzCapDepart=<deg>`, `-MzTourne=<deg>`, `-MzDuree=<s>`, `-MzBascule`, `-MzSautEssai=<n>`. Script : `Scripts/mz_arnaud_captures.ps1`.
+- Captures : `captures/arnaud/` (face, trois quarts, dos, changement de héros, tir, cratère).
+- Reste faible : les membres restent des tubes (silhouette de jouet en bois) ; vu de loin, le tir reste petit à l'écran ; le bourrelet du cratère se voit peu en plein jour.
 
-- Nouveau fichier `MzParcoursLaveDecor.cpp` : orgues basaltiques en colonnes hexagonales sur les plateformes (le maillage d'origine garde la collision), rochers `boulder_01` sur les rives et dehors, portique arrondi (poteaux ronds sur socles, linteau courbe, lanternes allumées), braseros à l'arrivée, lumières du lac, braises qui montent, fumées, traînées et lumières des boules de feu, gerbe et lumière du geyser, éclair et éclaboussure à la chute, volume de post-traitement et brume basse locale au-dessus de la lave.
-- `Scripts/mz_lave.py` crée maintenant `M_MzTeinte`, `M_MzLave`, `M_MzBasalte` (roche triplanaire et lueur près de la lave), `M_MzFeu`, `M_MzBoule`, `M_MzEtincelle`, `M_MzFumeeLave`.
-- Héros arrondi, bras en V en l'air, écharpe. Lettres ARNAUD en feu avec étincelles, feux d'artifice en couleurs.
-- Option d'essai `-MzLaveSur=<u>` : héros posé sur la plateforme la plus proche. Options de diagnostic : `-MzRocheGain=`, `-MzRocheLueur=`, `-MzRocheDz=`, `-MzSansBrume`, `-MzSansFumee`.
-- Scripts de capture : `Scripts/mz_lave_tout.ps1` (vérifie qu'aucune autre compilation ne tourne, compile, lance mz_lave.py, captures) et `Scripts/mz_lave_captures.ps1`.
-- Captures : `captures/lave/avant/` (avant la passe), `captures/lave/controle/` (Saint-David et Givrecloche avant, pour la non-régression), `captures/lave/en-cours/` (état du soir).
+### Passe « 200 % », deuxième tour (17 déc.)
 
-État des lots : 1 lave (fait, sauf un défaut) ; 2 lumières (fait) ; 3 basalte, orgues, rochers (fait, réglé en 4 tours) ; 4 effets (faits ; la fumée reste peu visible) ; 5 portique et braseros (faits) ; 6 ambiance locale (faite) ; 7 lettres et feux d'artifice (faits ; les feux d'artifice se voient mal en plein jour) ; 8 héros (fait).
+**Défauts corrigés**
+- **Rectangle quadrillé orange** sur le sable près du départ : c'était la nappe de lave placée sous les orgues d'une plateforme posée sur le sable, qui se voyait à travers les joints. Désormais, la nappe et les éboulis du pied ne sont mis que sous les plateformes situées dans la cuve de lave.
+- **Héros doré à la fête** :
+  - les lettres ARNAUD et les étincelles ne participent plus à l'éclairage global (`bAffectDynamicIndirectLighting`) ;
+  - l'éclair est plus bref et moins fort ;
+  - la gerbe d'arrivée est plus légère ;
+  - il n'y a plus d'étincelles d'atterrissage sur le départ et l'arrivée.
+- **Voile de fumée** : la fumée vient maintenant de 7 évents fixes de la lave. Elle forme des panaches clairs (gris 0,42) de 44 bouffées qui montent vite et se dissipent ; la lueur n'est plus qu'à leur base.
 
-Reste à faire :
-1. **Carrés sur la lave** : le motif est décalé par carrés de quelques mètres. Ce ne sont ni les UV, ni la double face, ni la brume, ni la fumée. Hypothèse : la lave, éclairée, reçoit sa propre lueur par le cache de surface de Lumen. Le correctif (matériau non éclairé, croûte dans l'émissif, face du dessus seulement) est écrit mais **pas encore essayé** : `M_MzLave.uasset` committé est l'ancienne version, il faut relancer `mz_lave.py` puis vérifier les vues b et c.
-2. Fumée plus visible, feux d'artifice plus vifs, héros moins orangé pendant la fête.
-3. Robot `-MzLaveRobot` (doit dire REUSSI), mesure `-MzMesure` (au moins 45 i/s), Saint-David et Givrecloche identiques à `controle/`.
-4. Planches avant/après en JPEG de 1920 px, captures finales dans `captures/lave/`, retirer les options de diagnostic.
+**Poussé plus loin**
+- **Plateformes** :
+  - flancs en basalte quasi noir (albédo 0,016), dont la lueur est réduite au pied ;
+  - colonnes du bord de 45 cm plus basses à 30 cm plus hautes, avec des sommets cassés ;
+  - éboulis hexagonaux au pied, dont la croûte rougeoie et plonge dans la lave ;
+  - trois familles le long du parcours : orgues serrées, grandes dalles, blocs penchés ;
+  - collision et positions inchangées.
+- **Héros** :
+  - Arnaud : frange en mèches droites, volume du dessus, tempes, creux des oreilles, pointes du col de chemise, ceinture et boucle, plis du pantalon ;
+  - héros d'origine : blancs des yeux, sourcils, bouche, mèches, col ;
+  - léger éclairage de contour (paramètre `Contour` de `M_MzTeinte`, à 0 par défaut pour le reste du jeu).
+- **Brume de chaleur** : `M_MzChaleur` est une nappe à réfraction seule, 70 cm au-dessus de la lave. Elle déforme surtout ce qu'on voit en regardant à l'horizontale.
+- **Rayon laser** : sa largeur grandit avec la distance à la caméra, au-delà de 25 m.
+
+**Contrôles et captures**
+- Captures en action : `captures/arnaud/action/` (course, sommet du saut, saut de joie, pour les deux héros).
+- Planches `200-*` refaites, avec l'« avant » du commit 22d10e7.
+- Contrôles :
+  - compilation réussie ;
+  - robot `REUSSI` (53,6 s, 0 chute) ;
+  - en 1920x1080 : 53,9 images/s au départ (pire image 21,7 ms), 62,1 au tourbillon, 57,4 en tirant au laser ;
+  - Saint-David et Givrecloche identiques aux références (écart moyen 1,21 et 1,08 sur 255, 0,04 % de pixels au-delà de 30).
+- Trois tours de critique :
+  1. Critique de cinéma : un amas d'étincelles dorées enveloppait le héros à la fête (étincelles d'atterrissage). Elles ne sont plus émises sur le départ ni sur l'arrivée, ni pendant la fête.
+  2. Directeur artistique : une traînée d'éboulis rougeoyants courait sur le sable. C'était la même plateforme posée sur le sable, source du rectangle orange. La nappe et les éboulis sont limités à la cuve.
+  3. Joueur qui découvre : la gerbe d'arrivée dorait encore le héros. Elle passe de 50 à 12 étincelles, et la lueur des lettres baisse.
+- Planches :
+  - `captures/arnaud/planches/200-en-action.jpg` : course, sommet du saut, saut de joie, visée à deux mains ;
+  - `captures/lave/planches/200-plateformes-vue-large.jpg` et `200-plateformes-gros-plan.jpg`.
+- Reste faible :
+  - les héros restent faits de formes simples, et la frange d'Arnaud fait des mèches rondes plutôt que droites ;
+  - la brume de chaleur ne se voit guère sur une image fixe ;
+  - de loin, les flancs des plateformes restent éclairés par la lave ;
+  - à la fête, le héros reste un peu doré par le soleil couchant.
+
+### Passe « 200 % » : héros, laser, cratère, plateformes (17 déc.)
+
+Demande : « Améliore tout à 200 % », puis « Et ses plateformes aussi ». Unreal seulement ; tracé, tailles utiles et collisions inchangés.
+
+- **Les deux héros** (`MzMarcheur.cpp`) :
+  - bras et jambes en deux segments effilés, articulés aux genoux et aux coudes (`Plis`, `PlisA`) ;
+  - hanches et épaules rondes, poitrine modelée, mains avec pouce ;
+  - bottes à semelle pour le héros, gros souliers à bout rond, semelle blanche et lacets pour Arnaud.
+- **Animation** :
+  - à la marche et à la course, la jambe qui revient plie le genou et les coudes plient ;
+  - en l'air, les jambes se replient à la montée et se tendent pour la réception ;
+  - saut de joie à l'arrivée, bras tendus ;
+  - pose de visée : le fusil est tenu à deux mains, la main gauche sous le canon.
+- **Fusil d'Arnaud** : plus gros et plus coloré (aileron rose, viseur jaune).
+- **Laser** :
+  - rayon épais : halo bleu et cœur blanc ;
+  - éclair à la bouche du fusil ;
+  - lumière qui éclaire le sol le long du tir ;
+  - boule de feu et lueur plus fortes ;
+  - colonne de fumée de 22 bouffées qui reste 6 s ;
+  - léger tremblement de caméra.
+- **Cratère** :
+  - bourrelet plus haut et plus clair ;
+  - anneau brûlé strié de traînées autour ;
+  - dix fissures rayonnantes qui rougeoient puis s'éteignent en 9 s ;
+  - braises au fond (déjà là).
+- **Plateformes** (`MzParcoursLaveDecor.cpp`) :
+  - flancs en basalte noir ;
+  - dessus plus clair et plus chaud, pour voir où se poser ;
+  - joints plus larges où rougeoie une nappe de lave cachée sous les colonnes ;
+  - colonnes du bord à sommet cassé en biais ;
+  - les pierres qui s'enfoncent et celles de la ronde tanguent à peine (seulement l'habit : la collision reste plate) ;
+  - à l'atterrissage, la plateforme s'enfonce un peu et lâche une gerbe de braises.
+- **Lave** :
+  - moins de petites plaques, donc moins de fissures vues de haut ;
+  - fumée plus dense, avec 96 bouffées ;
+  - lumières du lac adoucies.
+- **Fête** :
+  - bouquet final de 25 à 30 s (gerbes toutes les 0,1 s, plus hautes) ;
+  - paillettes d'or sur les lettres ARNAUD une fois écrites ;
+  - 640 étincelles possibles.
+- **Essai** `-MzBascule` : il change de héros en le mêlant à V (vue) et F (vol). Un seul corps reste visible. `ChoisirHeros` cache aussi tout de suite l'autre corps.
+- **Contrôles du 17 déc.** :
+  - compilation réussie ;
+  - robot `REUSSI` (53,6 s, 0 chute) ;
+  - en 1920x1080 : 55,0 images/s au départ (pire image 21 ms), 61,4 au tourbillon, 57,7 en tirant au laser ;
+  - Saint-David et Givrecloche identiques aux références (écart moyen 1,2 sur 255).
+- **Trois tours de critique** :
+  1. Critique de cinéma : la nappe des joints débordait en disque orange et le rayon était trop fin et blanc. La nappe est réduite et cachée, le rayon élargi avec un halo bleu saturé.
+  2. Directeur artistique : les fissures du cratère étaient invisibles (matière de flamme trop faible sur un objet plat). Elles passent en matière émissive opaque, plus larges, posées sur l'anneau brûlé et inclinées comme le sol.
+  3. Joueur qui découvre : les fissures s'éteignaient dès le tir suivant. Elles ont maintenant leur propre minuterie et rougeoient 9 s ; la nappe est réduite encore pour ne plus déborder.
+- **Captures** :
+  - `captures/arnaud/` : face, trois-quarts, héros, bascule, visée, tir, cratère ;
+  - `captures/lave/` ;
+  - planches avant/après (avant = commit 22d10e7), en 1920 px, préfixées `200-`, dans `captures/lave/planches/` (dont `200-plateformes-gros-plan.jpg`) et `captures/arnaud/planches/`.
+- **Reste faible** :
+  - les héros restent faits de formes simples (boules étirées) ; pas de vrai maillage sculpté ni de squelette ;
+  - pas de brume de chaleur qui déforme l'image ;
+  - pendant la fête, le héros reste doré à cause de la lumière des lettres ;
+  - de loin, le rayon reste mince.
+
+### Passe graphique du parcours de lave (17 déc.)
+
+Demande : « améliore les graphique du parcours au max ». Même tracé, mêmes collisions.
+
+- `MzParcoursLaveDecor.cpp` ajoute le décor :
+  - orgues basaltiques en colonnes hexagonales sur les plateformes (le maillage d'origine garde la collision) ;
+  - rochers `boulder_01` sur les rives et dehors (dehors, sans lueur) ;
+  - portique arrondi : poteaux ronds sur socles, linteau courbe, lanternes allumées ;
+  - braseros à l'arrivée ;
+  - lumières du lac, braises qui montent, fumées ;
+  - traînées et lumières des boules de feu, gerbe et lumière du geyser, éclair et éclaboussure à la chute ;
+  - volume de post-traitement et brume basse au-dessus de la lave (le ciel ailleurs ne change pas).
+- `Scripts/mz_lave.py` crée `M_MzTeinte`, `M_MzLave`, `M_MzBasalte` (roche triplanaire, lueur près de la lave), `M_MzFeu`, `M_MzBoule`, `M_MzEtincelle` et `M_MzFumeeLave`. **À relancer après toute modification** :
+  `UnrealEditor-Cmd.exe MozaPilote.uproject -run=pythonscript -script=Scripts/mz_lave.py -unattended -nosplash -AllowCommandletRendering`
+- Lave : coulée lente, plaques de croûte inégales, fissures rouge sombre → orange, jaune seulement au cœur, houle, bord incandescent, tourbillon en spirale vers un creux sombre.
+- **Carrés dans la lave, corrigé** : les bruits utilisaient un hachage en virgule flottante. Le compilateur le réordonnait, si bien que le même coin, vu de deux cases voisines, donnait deux valeurs différentes, d'où des carrés où le motif sautait. Tous les bruits du script utilisent maintenant un hachage entier exact.
+- Héros arrondi, bras en V en l'air, écharpe. Lettres ARNAUD en feu avec étincelles ; feux d'artifice plus gros et plus lumineux (lisibles en plein jour).
+- Option d'essai `-MzLaveSur=<u>` : le héros est posé sur la plateforme la plus proche.
+- Scripts : `Scripts/mz_lave_tout.ps1` (vérifie qu'aucune autre compilation ne tourne, compile, lance mz_lave.py, captures) et `Scripts/mz_lave_captures.ps1`.
+- Contrôles du 17 déc. :
+  - robot `REUSSI` (53,6 s, 0 chute) ;
+  - 55,1 images/s au départ (pire image 21 ms) et 62,7 au-dessus du tourbillon, en 1920x1080 ;
+  - Saint-David et Givrecloche identiques aux références (`captures/lave/controle/`, écart moyen 1,2 sur 255).
+- Captures : `captures/lave/` (après), `captures/lave/avant/`, et planches avant/après en 1920 px dans `captures/lave/planches/`.
+- Reste faible :
+  - les orgues des plateformes sont un peu claires et régulières ;
+  - la fumée reste discrète ;
+  - le héros est fait de formes simples ;
+  - vue de très haut, la lave est chargée en fissures.
