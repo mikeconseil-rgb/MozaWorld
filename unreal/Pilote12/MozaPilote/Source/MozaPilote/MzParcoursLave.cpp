@@ -154,7 +154,13 @@ void AMzParcoursLave::ConstruireLave()
 	Lave->CreateMeshSection(0, P, Tr, N, A, B, TArray<FVector2D>(), TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), false);
 	Lave->SetCollisionEnabled(ECollisionEnabled::NoCollision); Lave->SetCastShadow(false);
 	UMaterialInterface* Ml = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzLave.M_MzLave"));
-	if (Ml) Lave->SetMaterial(0, Ml); else if (Feu) Lave->SetMaterial(0, Feu);
+	if (Ml)
+	{
+		auto* Coulee = UMaterialInstanceDynamic::Create(Ml, this);
+		Coulee->SetScalarParameterValue(TEXT("Eclat"), 1.35f);
+		Lave->SetMaterial(0, Coulee);
+	}
+	else if (Feu) Lave->SetMaterial(0, Feu);
 }
 
 void AMzParcoursLave::Construire(AMzZone* Zo)
@@ -187,7 +193,7 @@ void AMzParcoursLave::Construire(AMzZone* Zo)
 	iTour = Plats.Num(); Pave(47.5f, 0.f, 3.f, 3.f, 13.7f, -3.f, Basalte);
 	// des pastilles de braise sur le flanc de chaque marche : une, deux, trois = le nombre de sauts
 	for (int32 m = 0; m < 3; m++) for (int32 k = 0; k <= m; k++) { const float U = m == 0 ? 31.f : m == 1 ? 39.f : 47.5f, D = m == 2 ? 3.f : 2.6f, Top = m == 0 ? 3.1f : m == 1 ? 7.2f : 13.7f;
-		Forme(Boule, FVector(U - D - 0.05f, (k - m * 0.5f) * 1.1f, Top - 0.8f), FVector(0.3f, 0.7f, 0.7f), FeuC, 12.f, false); }
+		Forme(Boule, FVector(U - D - 0.05f, (k - m * 0.5f) * 1.1f, Top - 0.8f), FVector(0.3f, 0.7f, 0.7f), FeuC, 1.85f, false); }
 	// 3. deux dalles qui glissent d'un bord a l'autre
 	Pave(57.f, 0.f, 2.6f, 2.6f, 10.5f, 9.7f, Or, 0.1f).Genre = 1; Plats.Last().Phase = 0.f;
 	Pave(66.f, 0.f, 2.6f, 2.6f, 7.5f, 6.7f, Or, 0.1f).Genre = 1; Plats.Last().Phase = 1.f;
@@ -358,6 +364,7 @@ void AMzParcoursLave::Tick(float Dt)
 	const FVector Pied = M->PiedsM(); float U, V; Local(Pied, U, V);
 	if (U < -80.f || U > LEN + 80.f || FMath::Abs(V) > 110.f) { if (TempsFete > 0.f) { TempsFete = 0; M->BiaisExpo = 0.f; Lettres->ClearInstances(); LettresPosees = 0; } return; }
 	const bool bDedans = U > 5.f && U < LEN - 13.f && FMath::Abs(V) < LARG;
+	bSurGue = U < 23.f;
 	bProche = U > -12.f && U < LEN + 12.f && FMath::Abs(V) < LARG + 6.f;
 	if (!bParti && TempsFete <= 0.f && bDedans && U < 20.f) { bParti = true; Chrono = 0; bPorteTour = bPorteRonde = false; }
 	if (bParti) { Chrono += Dt; if (bDedans) { if (U > 47.5f) bPorteTour = true; if (U > TOUR_U) bPorteRonde = true; } }
@@ -441,7 +448,7 @@ FString AMzParcoursLave::Consigne() const
 {
 	if (TempsMsg > 0.f) return Message;
 	if (TempsFete > 0.f) return TEXT("Traversée réussie !");
-	if (!bParti) return TEXT("Rejoignez les deux flammes en traversant le lac.");
+	if (!bParti || bSurGue) return TEXT("Sautez sur les trois îlots, puis gravissez la tour.");
 	if (!bPorteTour) return TEXT("Franchissez les marches avec le triple saut.");
 	return bPorteRonde ? TEXT("Visez la plateforme entre les deux flammes.") : TEXT("Passez le tourbillon en évitant le geyser.");
 }

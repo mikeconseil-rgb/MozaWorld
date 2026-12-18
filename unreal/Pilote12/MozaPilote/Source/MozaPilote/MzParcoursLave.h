@@ -27,6 +27,7 @@ bool Proche() const { return bProche; }
 	FString Consigne() const;
 private:
 	bool bProche = false;
+	bool bSurGue = false;
 	FString Message;
 	struct FPlat { UStaticMeshComponent* C = nullptr; USceneComponent* Habit = nullptr; float U = 0, V = 0, Top = 0, Haut = 1, Rayon = 2; int32 Genre = 0; float Phase = 0, E = 0, Choc = 0; };
 	// Genre : 0 fixe, 1 dalle qui glisse, 2 pierre qui s'enfonce, 3 pierre de la ronde

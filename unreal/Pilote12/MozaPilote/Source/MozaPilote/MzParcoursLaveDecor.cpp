@@ -2,6 +2,7 @@
 // collisions des plateformes) reste celui de MzParcoursLave.cpp : ici on cache les volumes simples sous des orgues de basalte,
 // on borde la cuve de rochers, on fait eclairer la lave, on ajoute braises, fumees, portique, braseros et l'ambiance locale.
 #include "MzParcoursLave.h"
+#include "MzEtendard.h"
 #include "MzMarcheur.h"
 #include "MzZone.h"
 #include "Components/StaticMeshComponent.h"
@@ -63,7 +64,8 @@ void AMzParcoursLave::Habiller(FPlat& P, bool bRond, float DemiU, float DemiV, f
 	TArray<FVector> V, V1, V3; TArray<int32> Tr, Tr1, Tr3; TArray<FVector> N, N1, N3;
 	// trois familles le long du parcours : 0 orgues serrees, 1 grandes dalles, 2 blocs penches (les grandes plateformes restent en orgues)
 	const bool bGrandP = Taille > 0.9f, bDansLave = P.U > 5.f && P.U < D_LEN - 13.f && FMath::Abs(P.V) < D_LARG - 1.f; const int32 Fam = bGrandP ? 0 : (Graine / 17) % 3;   // nappe et eboulis seulement dans la cuve (pas sur le sable)
-	const float S = Taille * (Fam == 1 ? 1.55f : Fam == 2 ? 1.2f : 1.f), Jeu = Fam == 1 ? 0.06f : 0.045f, Fond = -(P.Haut + 2.5f);
+	const bool bGue = bRond && bDansLave && P.U < 30.f;
+	const float S = bGue ? P.Rayon / 4.45f : Taille * (Fam == 1 ? 1.55f : Fam == 2 ? 1.2f : 1.f), Jeu = Fam == 1 ? 0.06f : 0.045f, Fond = -(P.Haut + 2.5f);
 	const float Rmax = bRond ? P.Rayon : 0.f;
 	auto Quad = [&](const FVector& A, const FVector& B, const FVector& C, const FVector& D, bool bDessus = false)
 	{	// A B C D dans le sens trigonometrique vu de l'exterieur
@@ -79,7 +81,7 @@ void AMzParcoursLave::Habiller(FPlat& P, bool bRond, float DemiU, float DemiV, f
 		if (bRond) Bord = Rmax - (FMath::Sqrt(X * X + Y * Y) + S * 0.9f);
 		else Bord = FMath::Min(DemiU - (FMath::Abs(X) + S), DemiV - (FMath::Abs(Y) + S * 0.87f));
 		if (Bord < -0.12f) continue;
-		const bool bAuBord = Bord < S * 0.9f;
+		const bool bAuBord = !bGue && Bord < S * 0.9f;
 		// bord non praticable : colonnes de 45 cm plus basses a 30 cm plus hautes ; dessus a peine decales (dalles : plats)
 		const float Haut = bAuBord ? R.FRandRange(-0.45f, 0.3f) : (Fam == 1 ? -R.FRand() * 0.02f : -R.FRand() * R.FRand() * 0.07f);
 		const bool bCasse = bAuBord && R.FRand() < 0.6f; const FVector2D Pc(R.FRandRange(-1.f, 1.f), R.FRandRange(-1.f, 1.f));   // sommet casse en biais (seulement au bord, la ou l'on ne se pose pas)
@@ -102,6 +104,19 @@ void AMzParcoursLave::Habiller(FPlat& P, bool bRond, float DemiU, float DemiV, f
 	M->CreateMeshSection(1, V1, Tr1, N1, TArray<FVector2D>(), TArray<FVector2D>(), TArray<FVector2D>(), TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), false);
 	if (Mat) M->SetMaterial(0, Mat);
 	M->SetMaterial(1, HabitDessus ? HabitDessus : Mat);
+	if (bGue)
+	{
+		// La pierre bleue reprend la texture des orgues avec des veines plus fines.
+		auto* PierreBleue = Roche(FLinearColor(0.022f,0.36f,0.44f),0.f,0.94f,0.f,TEXT("rock_face_03"),0.95f,1.12f);
+		PierreBleue->SetScalarParameterValue(TEXT("Lueur"),0.f);
+		M->SetMaterial(1, PierreBleue);
+	}
+	else if (!bRond && bDansLave && P.U < 50.f && Teinte)
+	{
+		// Marquer la lèvre des marches à la hauteur exacte de la collision.
+		const FVector Centre(P.U-DemiU+0.11f,P.V,P.Top-0.06f);
+		Forme(Cube,Centre,FVector(0.24f,DemiV*1.6f,0.14f),FLinearColor(0.055f,0.42f,0.52f),0.32f,false);
+	}
 	if (HabitPied && !bGrandP && bDansLave)   // les grandes plateformes reposent sur le sable : pas d eboulis dans la lave
 	{	// pied de la plateforme : eboulis de basalte qui plongent dans la lave, croute rougeoyante (la lave est a -Top dans l'habit)
 		const int32 Nb = bRond ? FMath::Max(8, int32(Rmax * 5.f)) : FMath::Max(10, int32((DemiU + DemiV) * 3.f));
@@ -167,7 +182,7 @@ void AMzParcoursLave::ConstruireDecor()
 	UMaterialInstanceDynamic* BasalteChaud = Roche(FLinearColor(0.016f, 0.014f, 0.014f), 1.4f, 0.85f, 0.f, TEXT("rock_face_03"));
 	Basalte->SetScalarParameterValue(TEXT("Lueur"), 0.2f); BasalteChaud->SetScalarParameterValue(TEXT("Lueur"), 0.25f);
 	{ UMaterialInstanceDynamic* Pied = Roche(FLinearColor(0.02f, 0.016f, 0.015f), 1.8f, 0.85f, 0.f, TEXT("rock_face_03")); Pied->SetScalarParameterValue(TEXT("Lueur"), 0.9f); HabitPied = Pied; }
-	HabitDessus = Roche(FLinearColor(0.085f, 0.07f, 0.06f), 0.f, 0.7f, 0.f, TEXT("rock_face_03"), 0.7f, 0.6f); if (UMaterialInstanceDynamic* Dd = Cast<UMaterialInstanceDynamic>(HabitDessus)) Dd->SetScalarParameterValue(TEXT("Lueur"), 0.f);                         // dessus poli par les pas, plus clair et chaud
+	HabitDessus = Roche(FLinearColor(0.076f, 0.098f, 0.115f), 0.f, 0.94f, 0.f, TEXT("rock_face_03"), 0.7f, 0.6f); if (UMaterialInstanceDynamic* Dd = Cast<UMaterialInstanceDynamic>(HabitDessus)) Dd->SetScalarParameterValue(TEXT("Lueur"), 0.f);                         // dessus poli par les pas, mat, distinct des flancs
 	if (MatFeu) { UMaterialInstanceDynamic* F = UMaterialInstanceDynamic::Create(MatFeu, this); F->SetVectorParameterValue(TEXT("Couleur"), FLinearColor(1.f, 0.28f, 0.03f)); F->SetScalarParameterValue(TEXT("Intensite"), 6.f); HabitFente = F; }
 	UMaterialInstanceDynamic* Paroi = Roche(FLinearColor(0.07f, 0.066f, 0.063f), 0.f, 0.9f, 0.f, TEXT("rock_wall_08"), 0.8f, 0.25f);
 	UMaterialInstanceDynamic* Or = Roche(FLinearColor(0.95f, 0.62f, 0.2f), 0.f, 0.42f, 0.5f, TEXT("rock_face_03"), 1.f, 0.8f);
@@ -207,6 +222,22 @@ void AMzParcoursLave::ConstruireDecor()
 			if (R.FRand() < 0.45f) { const float Vv = c * (D_LARG + 4.5f + R.FRand() * 9.f), l = 2.f + R.FRand() * 4.f; Poser(R.FRand() < 0.12f ? Chauds : Coulees, U, Vv, SolH(U, Vv) + 0.1f, FVector(l, l * 0.6f, 0.35f + R.FRand() * 0.3f)); }
 			if (R.FRand() < 0.25f) { const float Vv = c * (D_LARG + 3.f + R.FRand() * 5.f), l = 1.f + R.FRand() * 1.8f; Poser(Dehors, U, Vv, SolH(U, Vv) + l * 0.25f, FVector(l, l, l * 0.8f)); }
 		}
+		// Les deux rives ne culminent pas au même endroit. Réutiliser le lot
+		// de roches sèches, en laissant les escaliers et le gué dégagés.
+		for (int32 Cote : {-1, 1})
+		{
+			for (float U = -12.f; U < D_LEN + 15.f; U += R.FRandRange(4.f,8.f))
+			{
+				const float V = Cote * (D_LARG + R.FRandRange(14.f,24.f));
+				const float Crete = 0.5f + 0.5f * FMath::Sin(U * 0.081f + Cote * 1.7f);
+				const float H = (8.f + Crete * 26.f) * R.FRandRange(0.7f,1.24f);
+				const float Base = SolH(U,V);
+				const FVector Echelle = FVector(19.f, 17.f, H * 2.f) * K;
+				const FRotator Rot(R.FRandRange(-9.f,9.f),R.FRandRange(-180.f,180.f),Cote*8.f);
+				const FVector Centre = FVector(U,-V, Base + H*0.12f) * 100.f;
+				Dehors->AddInstance(FTransform(Rot,Centre-Rot.RotateVector(Bloc->GetBounds().Origin*Echelle),Echelle));
+			}
+		}
 	}
 
 	// ---- portique du depart : poteaux ronds sur socles, linteau courbe, lanternes
@@ -238,13 +269,22 @@ void AMzParcoursLave::ConstruireDecor()
 		const float Kl = Lan[0] ? 70.f / FMath::Max(1.f, Lan[0]->GetBounds().BoxExtent.Z * 2.f) : 1.f;
 		for (float V : { -2.4f, 2.4f })
 		{
-			for (UStaticMesh* Ms : Lan) if (Ms) { UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this); C->SetMobility(EComponentMobility::Movable); C->SetStaticMesh(Ms); C->SetupAttachment(RootComponent); C->RegisterComponent();
+			for (UStaticMesh* Ms : Lan) if (Ms && Lan[0]) { UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this); C->SetMobility(EComponentMobility::Movable); C->SetStaticMesh(Ms); C->SetupAttachment(RootComponent); C->RegisterComponent();
 				C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->SetRelativeLocation(FVector(5.f, -V, 5.55f) * 100.f - FVector(0, 0, Lan[0]->GetBounds().Origin.Z * Kl)); C->SetRelativeScale3D(FVector(Kl)); Pieces.Add(C); }
-			UStaticMeshComponent* G = Forme(Boule, FVector(5.f, V, 5.9f), FVector(0.22f, 0.22f, 0.3f), FLinearColor(1.f, 0.55f, 0.2f), 6.f, false); G->SetCastShadow(false);
-			LumFeux.Add(Lumiere(FVector(5.f, V, 5.0f), 120.f, FLinearColor(1.f, 0.62f, 0.32f), 14.f));
+			UStaticMeshComponent* G = Forme(Boule, FVector(5.f, V, 5.55f), FVector(0.16f, 0.16f, 0.25f), FLinearColor(1.f, 0.35f, 0.08f), 1.2f, false); G->SetCastShadow(false);
+			LumFeux.Add(Lumiere(FVector(5.f, V, 5.0f), 0.85f, FLinearColor(1.f, 0.62f, 0.32f), 14.f));
 			Forme(Cylindre, FVector(5.f, V, 6.25f), FVector(0.03f, 0.03f, 0.3f), FLinearColor(0.05f, 0.04f, 0.03f), 0.f, false);
 		}
 	}
+
+	FMzEtendards Bannieres;
+	for (float V : {-4.f,4.f})
+	{
+		Bannieres.Ajouter(FVector(4.49f,V,6.62f), FVector::RightVector, 1.18f, FColor(10,35,49));
+		for (float H : {2.26f,3.95f,6.77f})
+			Forme(Cylindre, FVector(5.f,V,H), FVector(1.04f,1.04f,0.13f), FLinearColor::Black, 0.f, false)->SetMaterial(0,Or);
+	}
+	Bannieres.Poser(this, LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzCouleur.M_MzCouleur")));
 
 	// ---- braseros de l'arrivee
 	for (int32 k = 0; k < 2; k++)
@@ -308,11 +348,12 @@ void AMzParcoursLave::ConstruireDecor()
 		UPostProcessComponent* Pp = NewObject<UPostProcessComponent>(this); Pp->SetupAttachment(B); Pp->RegisterComponent();
 		Pp->bUnbound = false; Pp->BlendRadius = 2500.f; Pp->Priority = 5.f; Pp->BlendWeight = 1.f;
 		FPostProcessSettings& S = Pp->Settings;
-		S.bOverride_BloomIntensity = true; S.BloomIntensity = 1.15f;
-		S.bOverride_ColorGain = true; S.ColorGain = FVector4(1.03f, 0.99f, 0.94f, 1.f);
-		S.bOverride_ColorSaturation = true; S.ColorSaturation = FVector4(1.f, 1.f, 1.f, 1.08f);
-		S.bOverride_VignetteIntensity = true; S.VignetteIntensity = 0.5f;
-		S.bOverride_SceneFringeIntensity = true; S.SceneFringeIntensity = 0.6f;
+		S.bOverride_BloomIntensity = true; S.BloomIntensity = 0.26f;
+		S.bOverride_AutoExposureBias = true; S.AutoExposureBias = -0.92f;
+		S.bOverride_ColorGain = true; S.ColorGain = FVector4(0.97f, 1.f, 1.05f, 1.f);
+		S.bOverride_ColorSaturation = true; S.ColorSaturation = FVector4(1.f, 1.f, 1.f, 0.96f);
+		S.bOverride_VignetteIntensity = true; S.VignetteIntensity = 0.32f;
+		S.bOverride_SceneFringeIntensity = true; S.SceneFringeIntensity = 0.f;
 		{
 		ULocalFogVolumeComponent* F = NewObject<ULocalFogVolumeComponent>(this); F->SetupAttachment(RootComponent); F->RegisterComponent();
 		const float Base = ULocalFogVolumeComponent::GetBaseVolumeSize();
@@ -336,7 +377,7 @@ void AMzParcoursLave::AnimerDecor(float Dt, AMzMarcheur* M)
 	}
 	for (FPlat& P : Plats) if (P.Habit) { if (P.Choc > 0.f) P.Choc = FMath::Max(0.f, P.Choc - Dt * 2.5f); MajHabit(P); }
 	for (int32 i = 0; i < LumLave.Num(); i++) LumLave[i]->SetIntensity(520.f * (0.85f + 0.15f * FMath::Sin(T * (1.3f + i * 0.17f) + i)));
-	for (int32 i = 0; i < LumFeux.Num(); i++) LumFeux[i]->SetIntensity((i < 2 ? 120.f : 200.f) * (0.8f + 0.2f * FMath::Sin(T * 11.f + i * 2.1f) * FMath::Sin(T * 7.3f + i)));
+	for (int32 i = 0; i < LumFeux.Num(); i++) LumFeux[i]->SetIntensity((i < 2 ? 0.85f : 200.f) * (0.8f + 0.2f * FMath::Sin(T * 11.f + i * 2.1f) * FMath::Sin(T * 7.3f + i)));
 	for (int32 i = 0; i < FlammesFeu.Num(); i++) FlammesFeu[i]->SetRelativeScale3D(FVector(1.1f * (1.f + 0.25f * FMath::Sin(T * 10.f + i * 1.7f)), 1.1f * (1.f + 0.25f * FMath::Cos(T * 9.f + i)), 1.6f * (1.f + 0.35f * FMath::Sin(T * 8.f + i * 2.3f))));
 	// geyser : coeur de feu, lumiere, gerbe a la retombee
 	if (Geyser && GeyserCoeur)

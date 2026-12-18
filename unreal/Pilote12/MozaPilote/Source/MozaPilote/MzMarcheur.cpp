@@ -567,7 +567,7 @@ corps:
 void AMzMarcheur::BeginPlay()
 {
 	Super::BeginPlay();
-	SetActorLocation(FVector(0, 9000, 3000)); // pres du centre de Saint-David-de-Falardeau
+	Teleporter(FVector(0, 90, 30), 0.f); // pres du centre de Saint-David-de-Falardeau
 	ConstruireCorps(); if (!FParse::Param(FCommandLine::Get(), TEXT("MzHerosFormes"))) { ConstruireMaillages(); bMaillage = Maillages.Num() == 2 && Maillages[0]->GetSkeletalMeshAsset() != nullptr; }
 	// heros faits dans Blender par defaut ; -MzHerosFormes : les anciens en formes simples
 	if (FParse::Param(FCommandLine::Get(), TEXT("MzArnaud"))) ChoisirHeros(true); FParse::Value(FCommandLine::Get(), TEXT("MzDistCam="), DistCam); Corps->SetVisibility(false, true); Tangage = -12.f;

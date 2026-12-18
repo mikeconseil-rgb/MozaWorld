@@ -3,6 +3,7 @@
 // enneigés, cairns aux points de vue. Le plan (rayon, porte, village, collines, chemins) vient de Donnees/CIT/plan.json,
 // ecrit par outils/relief_CIT.py ; la foret suit Donnees/CIT/foret.png. Tout ce qu'on touche a une collision.
 #include "MzZone.h"
+#include "MzEtendard.h"
 #include "ProceduralMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/CollisionProfile.h"
@@ -213,6 +214,15 @@ void AMzZone::HabillerCIT()
 			{
 				const float s = Rs.FRandRange(g0 - 1.f, g1 + 1.f), o = Rs.FRandRange(2.5f, 8.f) * (Rs.FRand() < 0.65f ? 1.f : -1.f), t = Rs.FRandRange(0.4f, 1.2f);
 				const FVector2D P = A0 + D * s + Ext * o; const FRotator Ro(Rs.FRandRange(-20.f, 20.f), Rs.FRandRange(0.f, 360.f), Rs.FRandRange(-20.f, 20.f));
+				// Éclats autour des blocs maçonnés, sans modifier leur collision.
+				for (int32 Eclat = 0; Eclat < 4; ++Eclat)
+				{
+					const FVector2D Q = P + Pol(t * (0.75f + Eclat*0.24f), Ro.Yaw + 137.f * Eclat);
+					if (Q.Size() > Re + 5.f) continue;
+					const float Taille = t * (0.15f + 0.12f*Eclat);
+					Sculpter(TEXT("boulder_01"), FVector(Q,Hauteur(Q.X,Q.Y)+Taille*0.09f),
+						FVector(D,0), FVector(1.5f,1.f,0.89f)*Taille, Ro.Roll*Eclat);
+				}
 				B.bCol = t > 0.7f; B.BoxV(FVector(P.X, P.Y, Hauteur(P.X, P.Y) + t * 0.3f), Ro.RotateVector(FVector(t, 0, 0)), Ro.RotateVector(FVector(0, t * 0.7f, 0)), Ro.RotateVector(FVector(0, 0, t * 0.5f))); B.bCol = true;
 			}
 			B.Cur = 1; B.Coul = C_BOIS2;
@@ -544,6 +554,69 @@ void AMzZone::HabillerCIT()
 		B.Cur = 0; B.Coul = FColor::White;
 	}
 
+	// Promenade de la brèche à la porte, assises posées sur la butte.
+	{
+		B.bCol = false;
+		B.bVis = true;
+		FRandomStream Pavage(145);
+		const float Rayon = Re + 7.4f;
+		auto PointPave = [&](float D, float E, float Hausse)
+		{
+			const FVector2D P = Pol(Rayon + E, 90.f - FMath::RadiansToDegrees(D / Rayon));
+			return FVector(P, Hauteur(P.X,P.Y) + Hausse);
+		};
+		const float Fin = Rayon * FMath::DegreesToRadians(90.f - PorteCIT);
+		B.Cur = 5;
+		B.Coul = FColor(134,151,166);
+		for (int32 Rang = -2; Rang <= 2; ++Rang)
+		{
+			for (float D = -9.f; D < Fin; )
+			{
+				const float Longueur = Pavage.FRandRange(0.68f, 1.35f);
+				const float E = Rang * 0.71f, Rehausse = Pavage.FRandRange(0.012f, 0.027f);
+				const float L = 0.34f - (FMath::Abs(Rang) == 2 ? Pavage.FRandRange(0.f,0.14f) : 0.f);
+				const float F = D + Longueur - 0.033f;
+				if (FMath::Abs(Rang) != 2 || Pavage.FRand() > 0.29f)
+				{
+					const FVector Coins[] = {PointPave(D,E-L,Rehausse), PointPave(F,E-L,Rehausse),
+						PointPave(F,E+L,Rehausse), PointPave(D,E+L,Rehausse)};
+					B.Quad(Coins[0],Coins[1],Coins[2],Coins[3]);
+					const FVector Epaisseur(0,0,0.16f);
+					for (int32 J = 0; J < 4; ++J)
+					{
+						const FVector& Deb = Coins[J];
+						const FVector& Bout = Coins[(J+1)%4];
+						B.Quad(Deb,Deb - Epaisseur,Bout-Epaisseur,Bout);
+					}
+				}
+				D += Longueur;
+			}
+		}
+		FMzEtendards Bannieres;
+		for (int32 I = 0; I * 6.f < Fin - 3.f; ++I)
+		{
+			const FVector Pied = PointPave(I * 6.f + 3.f, 2.85f, 0.f);
+			const FVector Radial = FVector(Pied.X,Pied.Y,0).GetSafeNormal();
+			B.Cur = 0;
+			B.Coul = FColor::White;
+			B.Tronc(8,Pied-FVector(0,0,0.24f),0.36f,Pied.Z+0.62f,0.25f);
+			B.Cur = 1;
+			B.Coul = FColor(171,95,25);
+			B.Tronc(8,Pied+FVector(0,0,0.62f),0.29f,Pied.Z+0.71f,0.29f);
+			if (I % 5 != 2) continue;
+			const FVector Tete = Pied + FVector(0,0,4.8f);
+			B.Coul = C_BOIS;
+			B.Poutre(Pied,Tete+FVector(0,0,0.28f),0.15f,0.15f);
+			B.Poutre(Tete-Radial*1.95f,Tete+Radial*0.26f,0.10f,0.10f);
+			Bannieres.Ajouter(Tete-Radial*0.98f, Radial, 1.52f, FColor(9,46,71));
+			B.Cur = 2;
+			B.Tronc(8,Tete+FVector(0,0,0.18f),0.12f,Tete.Z+0.49f,0.045f);
+		}
+		Bannieres.Poser(this, Bois);
+		B.bCol = true;
+		B.Coul = FColor::White;
+	}
+
 	// composant principal : pierre, bois, braises ; collision a part (invisible), comme a Givrecloche
 	auto NouveauComp = [this](bool bCollision) { UProceduralMeshComponent* G = NewObject<UProceduralMeshComponent>(this); G->SetupAttachment(RootComponent); G->bUseAsyncCooking = false;
 		if (bCollision) { G->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName); G->SetVisibility(false); G->SetHiddenInGame(true); G->SetCastShadow(false); } else G->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -601,7 +674,9 @@ void AMzZone::HabillerCIT()
 			if (!LoupsCIT.IsZero() && FVector2D::Distance(FVector2D(jx, jy), LoupsCIT) < 26.f) continue; // la cote aux loups est une clairiere : on les voit guetter
 			if (!MaraisCIT.IsZero() && FVector2D::Distance(FVector2D(jx, jy), MaraisCIT) < MaraisR + 3.f) continue; // pas d'arbre dans le marais
 			const bool bGrand = CreuxCIT.Num() > 1 && DistLigne(FVector2D(jx, jy), CreuxCIT) < 22.f; // grands pins du chemin des bucherons
-			const float h = Hauteur(jx, jy), Ht = (bGrand ? 21.f : 8.f) + 9.f * Hache(jx * 1.3f, jy * 0.4f), r = 0.18f + 0.025f * Ht, Rot = 360.f * Hache(jx, jy * 2.f);
+			const float Bosquet = FMath::PerlinNoise2D(FVector2D(jx, jy) * 0.024f);
+			if (!bGrand && Bosquet < -0.23f) continue;
+			const float h = Hauteur(jx, jy), Ht = (bGrand ? 21.f : 9.f + Bosquet * 13.f) + 10.f * Hache(jx * 1.3f, jy * 0.4f), r = 0.18f + 0.025f * Ht, Rot = 360.f * Hache(jx, jy * 2.f);
 			if (bSapins)
 			{
 				PoserSapin(jx, jy, h - 0.25f, Ht, Rot, Hache(jx * 1.3f, jy * 0.7f));
