@@ -44,9 +44,9 @@ void ALzModeLutrin::BeginPlay()
 	if (APostProcessVolume* PP = W->SpawnActor<APostProcessVolume>())
 	{
 		PP->bUnbound = true; FPostProcessSettings& S = PP->Settings;
-		S.bOverride_BloomIntensity = true; S.BloomIntensity = 1.1f;
+		S.bOverride_BloomIntensity = true; S.BloomIntensity = .24f;
 		S.bOverride_VignetteIntensity = true; S.VignetteIntensity = .55f;
-		S.bOverride_AutoExposureMinBrightness = true; S.AutoExposureMinBrightness = -1.f;
+		S.bOverride_AutoExposureMinBrightness = true; S.AutoExposureMinBrightness = 1.15f;
 		S.bOverride_AutoExposureMaxBrightness = true; S.AutoExposureMaxBrightness = 3.f;
 		S.bOverride_DepthOfFieldFocalDistance = false;
 	}

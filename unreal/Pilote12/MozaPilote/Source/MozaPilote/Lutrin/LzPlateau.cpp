@@ -81,6 +81,13 @@ void ALzPlateau::Construire(const FLzPartie& P)
 	};
 	for (UInstancedStaticMeshComponent* E : Etain) if (E) E->DestroyComponent(); Etain.Reset();
 	for (const TCHAR* F : Formes) Etain.Add(Nouvel(F, MatEtain));
+	// Trois finitions par forme : étain, bronze patiné et laiton.
+	for (const FLinearColor& Ton : {FLinearColor(.19f,.32f,.31f), FLinearColor(1.f,.55f,.16f)})
+	{
+		UMaterialInstanceDynamic* Alliage = UMaterialInstanceDynamic::Create(MatEtain, this);
+		if (Alliage) Alliage->SetVectorParameterValue(TEXT("Teinte"), Ton);
+		for (const TCHAR* F : Formes) Etain.Add(Nouvel(F, Alliage));
+	}
 	for (UInstancedStaticMeshComponent* E : Betes) if (E) E->DestroyComponent(); Betes.Reset();
 	for (int32 n = 0; n < P.Joueurs.Num(); n++)
 	{
@@ -136,7 +143,7 @@ void ALzPlateau::Mettre(const FLzPartie& P)
 		{
 			if (FVector::CrossProduct(b - a, c - a).Z < 0) Swap(b, c);
 			const FVector nn = FVector::CrossProduct(b - a, c - a).GetSafeNormal(); const int32 k0 = V.Num();
-			const FColor Co = CouleurSommet(Teinte * (.92f + .16f * Var), Eclat);
+			const FColor Co = CouleurSommet(Teinte * (.78f + .14f * Var), Eclat * .48f);
 			V.Add(a); V.Add(b); V.Add(c); for (int32 j = 0; j < 3; j++) { N.Add(nn); C.Add(Co); UV.Add(FVector2D(Phase, Var)); }
 			I.Add(k0); I.Add(k0 + 2); I.Add(k0 + 1);   // sens horaire pour Unreal
 		};
@@ -181,7 +188,7 @@ void ALzPlateau::Ruban(TArray<FVector>& V, TArray<int32>& I, TArray<FVector>& N,
 {
 	const FVector D = (B - A).GetSafeNormal2D(); const FVector Cote = FVector(-D.Y, D.X, 0) * Larg * .5f; const int32 k = V.Num();
 	V.Add(A - Cote); V.Add(B - Cote); V.Add(B + Cote); V.Add(A + Cote);
-	for (int32 j = 0; j < 4; j++) { N.Add(FVector::UpVector); C.Add(CouleurSommet(Col, Eclat)); }
+	for (int32 j = 0; j < 4; j++) { N.Add(FVector::UpVector); C.Add(CouleurSommet(Col, Eclat * .52f)); }
 	// face tournée vers le haut, quel que soit le sens du segment
 	if (FVector::CrossProduct(V[k + 1] - V[k], V[k + 2] - V[k]).Z < 0) { I.Append({ k, k + 1, k + 2, k, k + 2, k + 3 }); }
 	else { I.Append({ k, k + 2, k + 1, k, k + 3, k + 2 }); }
@@ -374,14 +381,14 @@ void ALzPlateau::Lumieres(const FLzPartie& P)
 /* Les bâtiments d'étain, par type de tuile, sur les tuiles prises (6 déc. : « voir les Antres, puis les petits monstres en route »). */
 void ALzPlateau::Batiments(const FLzPartie& P)
 {
-	if (Etain.Num() < 4) return;
-	TArray<FTransform> X[4];
+	if (Etain.Num() != 12 || P.Own.Num() != P.T.Num() || P.Niv.Num() != P.T.Num()) return;
+	TArray<FTransform> X[12];
 	auto Piece = [&](int32 F, const FVector& Base, float s, const FVector& Pos, const FVector& Taille, const FRotator& R = FRotator::ZeroRotator)
 	{ X[F].Add(FTransform(R, Base + Pos * s, Taille * s / 100.f)); };
 	for (int32 i = 0; i < P.T.Num(); i++)
 	{
-		if (P.Own[i] < 0) continue;
-		const FLzTuile& t = P.T[i]; const float s = FMath::Clamp(t.R * .55f, 60.f, 170.f) * (t.Type == TEXT("ANT") ? 1.35f : 1.f);
+		if (P.Own[i] < 0 || P.T[i].bMort) continue;
+		const FLzTuile& t = P.T[i]; const float s = t.R * (t.Type == TEXT("ANT") ? .50f : .38f);
 		const FVector B = Monde(t.C, Sommets[i] * .82f);
 		const FString& Ty = t.Type;
 		if (Ty == TEXT("ANT"))      // l'Antre : un tertre et trois crocs de pierre
@@ -409,8 +416,169 @@ void ALzPlateau::Batiments(const FLzPartie& P)
 		{
 			for (int32 k = 0; k < 4; k++) { const float a = k * 1.7f; Piece(2, B, s, FVector(FMath::Cos(a) * .18f * (k > 0), FMath::Sin(a) * .18f * (k > 0), .3f), FVector(.16f, .16f, k ? .45f : .75f), FRotator(k ? 20.f : 0.f, a * 57.f, 0)); }
 		}
+		// Le type reste au centre en étain. La cité se construit derrière lui dans
+		// le rayon inscrit, côté amont (+X). Liserés et fanaux restent dégagés.
+		const int32 Niveau = FMath::Abs(P.Niv[i]);
+		if (!Niveau) continue;
+		const FString& Peuple = P.Niv[i] < 0 ? t.Moins : t.Plus;
+		const float Unite = t.R;
+		const FVector Origine = Monde(t.C, Sommets[i] + .01f * Unite);
+		auto Forme = [&](int32 Modele, FVector Centre, FVector Dimensions, FRotator Rotation = FRotator::ZeroRotator)
+		{
+			Piece(Modele, Origine, Unite, Centre * 1.075, Dimensions * 1.075, Rotation);
+		};
+		// La longueur de la poutre est son axe X local, y compris sur les rampes.
+		auto Poutre = [&](FVector Debut, FVector Fin, float Section, bool bOr = false)
+		{
+			const FVector Delta = Fin - Debut;
+			Forme(bOr ? 8 : 4, (Debut + Fin) * .5, FVector(Delta.Size(), Section, Section), Delta.Rotation());
+		};
+		auto Mat = [&](float Xp, float Yp, float Hauteur)
+		{
+			Forme(5, {Xp,Yp,Hauteur*.5f}, {.058,.058,Hauteur});
+		};
+		auto Fanal = [&](float Xp, float Yp, float Hauteur)
+		{
+			Forme(11, {Xp,Yp,Hauteur}, {.13,.13,.16});
+		};
+		if (Peuple == TEXT("Glace")) // Dérive : patins, maison de feutre, mât de sonde et fanaux
+		{
+			for (int32 Cote : {-1,1})
+			{
+				const float A = .48f + Cote*.105f;
+				Forme(4, {A,0,.095}, {.065,.84,.19});
+				Poutre({A,.4,.12}, {A,.53,.26}, .065f, true);
+			}
+			if (Niveau >= 2) Forme(0, {.48,0,.3}, {.3,.68,.25});
+			if (Niveau >= 3) Forme(7, {.48,0,.43}, {.37,.8,.22});
+			if (Niveau >= 4) Forme(8, {.33,-.15,.29}, {.16,.19,.24});
+			if (Niveau >= 5) Forme(4, {.12,.46,.19}, {.76,.15,.075});
+			if (Niveau >= 6) { Mat(.45f,-.42f,.92f); Fanal(.45f,-.42f,.92f); }
+			if (Niveau >= 7)
+			{
+				Mat(.45f,.42f,1.18f);
+				Poutre({.45,.42,1.13},{.45,.13,1.13},.052f,true);
+				Fanal(.45f,.13f,1.04f);
+				Poutre({.45,-.42,.87},{.45,.42,1.13},.026f);
+			}
+		}
+		else if (Peuple == TEXT("Feu")) // Forges : four, gueule, cheminée et pont roulant
+		{
+			Forme(7, {.47,-.19,.24}, {.45,.48,.52});
+			if (Niveau >= 2) Forme(9, {.47,-.19,.4}, {.4,.4,.085});
+			if (Niveau >= 3) Forme(5, {.47,-.19,.62}, {.21,.21,.39});
+			if (Niveau >= 4) Forme(8, {.1,-.46,.16}, {.66,.13,.12}, FRotator(11,25,0));
+			if (Niveau >= 5) { Forme(1, {.49,.28,.16}, {.35,.35,.3}); Forme(5, {.49,.28,.32}, {.24,.24,.05}); }
+			if (Niveau >= 6)
+			{
+				for (int32 Cote : {-1,1}) Forme(4, {.39,Cote*.52,.54}, {.1,.1,1.08});
+				Forme(8, {.39,0,1.08}, {.16,1.21,.11});
+			}
+			if (Niveau >= 7)
+			{
+				Poutre({.39,.28,1.08},{.39,.28,.73},.055f);
+				Forme(10, {.39,.28,.64}, {.32,.32,.27});
+			}
+		}
+		else if (Peuple == TEXT("Pierre")) // Arpenteurs : col en gradins, pesée puis balance
+		{
+			for (int32 Marche=0; Marche<4; ++Marche)
+			{
+				const float H = .13f + .082f * Marche;
+				Forme(4, {.46,-.44+.15*Marche,H*.5}, {.34,.155,H});
+			}
+			if (Niveau >= 2) Forme(0, {.46,.23,.21}, {.36,.4,.42});
+			if (Niveau >= 3) Forme(4, {.46,.23,.51}, {.42,.49,.18});
+			if (Niveau >= 4) Forme(8, {.46,.23,.76}, {.09,.09,.36});
+			if (Niveau >= 5) Forme(4, {.44,-.47,.48}, {.14,.15,.76});
+			if (Niveau >= 6) Poutre({.44,-.54,.85},{.46,.52,.98},.055f,true);
+			if (Niveau >= 7)
+			{
+				for (int32 Cote : {-1,1})
+				{
+					const float A = .28f*Cote;
+					Poutre({.45,A,.92+.035*Cote},{.45,A,.69},.028f,true);
+					Forme(9, {.45,A,.67}, {.26,.26,.056});
+				}
+			}
+		}
+		else if (Peuple == TEXT("Vent")) // Rames : rampe, hangar ouvert, coque et cordage
+		{
+			Forme(4, {.43,0,.24}, {.38,1.08,.09}, FRotator(0,0,-16));
+			if (Niveau >= 2) for (int32 Cote : {-1,1}) Mat(.46f+Cote*.14f,.44f,.41f);
+			if (Niveau >= 3) for (int32 Cote : {-1,1}) Mat(.46f+Cote*.14f,-.34f,.59f);
+			if (Niveau >= 4) Forme(7, {.46,-.06,.62}, {.43,.88,.34}, FRotator(0,0,9));
+			if (Niveau >= 5) Poutre({.46,-.53,.87},{.46,.45,.66},.077f,true);
+			if (Niveau >= 6) { Mat(.45f,-.16f,1.14f); Poutre({.45,-.16,1.14},{.42,.55,.4},.034f,true); }
+			if (Niveau >= 7)
+			{
+				Poutre({.1,-.16,1.02},{.68,-.16,1.02},.065f);
+				Forme(8, {.25,-.16,1.16}, {.34,.055,.24}, FRotator(15,0,0));
+			}
+		}
+		else if (Peuple == TEXT("Eau")) // Éclusiers : estacade puis roue de vanne ajourée
+		{
+			for (int32 Cote : {-1,1})
+			{
+				Mat(.35f,.39f*Cote,.35f);
+				Mat(.56f,.39f*Cote,.35f);
+			}
+			if (Niveau >= 2) Forme(4, {.45,0,.35}, {.36,1.02,.09});
+			if (Niveau >= 3) Forme(0, {.45,-.28,.54}, {.32,.36,.34});
+			if (Niveau >= 4) Forme(4, {.45,-.28,.75}, {.42,.48,.1}, FRotator(-19,0,0));
+			if (Niveau >= 5) { Mat(.48f,.22f,.7f); Poutre({.28,.22,.66},{.58,.22,.66},.09f,true); }
+			if (Niveau >= 6)
+			{
+				const FVector Axe(.31,.22,.66);
+				for (int32 K=0; K<8; ++K)
+				{
+					const float A = K * PI / 4.f;
+					const FVector Bord = Axe + FVector(0,.27*FMath::Cos(A),.27*FMath::Sin(A));
+					const FVector Suivant = Axe + FVector(0,.27*FMath::Cos(A+PI/4),.27*FMath::Sin(A+PI/4));
+					Poutre(Bord,Suivant,.053f,true);
+					if (!(K%2)) Poutre(Axe,Bord,.042f);
+				}
+			}
+			if (Niveau >= 7) Forme(8, {.11,-.49,.25}, {.73,.19,.09}, FRotator(22,0,0));
+		}
+		else if (Peuple == TEXT("Sève")) // Héritiers : greffe sur souche, serre, pont et graines
+		{
+			// Vue plongeante : la ramure se lit en éventail dès le premier rang.
+			Forme(5,{.41,0,.26},{.14,.14,.52});
+			for(int S:{-1,1}){
+				Poutre({.41,0,.25},{.4,.28*S,.58},.083f,true);
+				Forme(7,{.4,.32*S,.65},{.23,.43,.16},FRotator(0,S*27.,S*29.));
+				Poutre({.41,0,.1},{.22,.23*S,.025},.068f);
+			}
+			Forme(11,{.41,0,.65},{.24,.31,.29});
+			if(Niveau>=2)for(int S:{-1,1}){
+				Poutre({.4,.22*S,.54},{.21,.39*S,.35},.047f);
+				Fanal(.21f,.39f*S,.31f);
+			}
+			if(Niveau>=3){
+				Poutre({.41,0,.5},{.62,0,.91},.1f);
+				Forme(7,{.62,0,.96},{.29,.42,.22});
+			}
+			if(Niveau>=4)for(int S:{-1,1}){
+				Poutre({.43,.17*S,.46},{.57,.37*S,.85},.082f);
+				Forme(7,{.57,.37*S,.85},{.22,.36,.16},FRotator(0,S*48.,0));
+			}
+			if(Niveau>=5){
+				Poutre({.39,.27,.51},{.12,.48,.46},.092f);
+				Poutre({.12,.48,.46},{-.24,.44,.24},.092f);
+				Forme(5,{-.24,.44,.15},{.12,.12,.3});
+			}
+			if(Niveau>=6)for(int S:{-1,1}){
+				Poutre({.55,0,.79},{.37,S*.21,1.08},.075f,true);
+				Fanal(.37f,S*.21f,1.08f);
+			}
+			if(Niveau>=7){
+				Poutre({.62,0,.9},{.45,0,1.32},.12f);
+				Forme(11,{.45,0,1.33},{.34,.37,.22});
+			}
+		}
 	}
-	for (int32 F = 0; F < 4; F++) { Etain[F]->ClearInstances(); if (X[F].Num()) Etain[F]->AddInstances(X[F], false); }
+	for (int32 F = 0; F < 12; F++) { Etain[F]->ClearInstances(); if (X[F].Num()) Etain[F]->AddInstances(X[F], false); }
 }
 
 void ALzPlateau::PlacerBetes(const FLzPartie& P, bool)

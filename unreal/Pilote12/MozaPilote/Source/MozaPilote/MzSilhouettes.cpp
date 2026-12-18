@@ -373,8 +373,12 @@ struct FAtelier
 	}
 };
 
+#include "MzFaune.inl"
+#include "MzQuartier.inl"
+
 void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 {
+	Peupler(Zone,Sol,bPremier);
 	const FString& Code=Zone.Id;
 	if (Code==TEXT("CIT") || Code==TEXT("MAR")) return;
 

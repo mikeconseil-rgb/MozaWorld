@@ -116,7 +116,8 @@ void AMzHUD::DrawHUD()
 	if (!bAide) return;
 
 	const float X = W-500;
-	Bloc(X, 30, 468, 506);
+	Bloc(X, 30, 468, 534);
+	Texte(TEXT("F5   Quartier local    /    F6   Quartier suivant"), X+20, 524, 18, 428, Or);
 	Texte(TEXT("Ascensions   F2  Gramir   /   F3  Teoco   /   F4  Zima"), X+20, 495, 18, 428, Or);
 	Texte(TEXT("COMMANDES     /     CLAVIER ET MANETTE"), X+20, 50, 19, 428, Or);
 	const TCHAR* Actions[] = { TEXT("Marcher"), TEXT("Courir"), TEXT("Sauter   ×3"), TEXT("Changer de vue"), TEXT("Changer de héros"), TEXT("Viser"), TEXT("Charger, lâcher"), TEXT("Vol"), TEXT("Monter / descendre"), TEXT("Niveau de zone"), TEXT("Départ du lac"), TEXT("Quitter") };

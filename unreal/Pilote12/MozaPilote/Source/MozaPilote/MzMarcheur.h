@@ -111,6 +111,16 @@ private:
 	int32 VueAtelier = INDEX_NONE;
 	bool bPlanche = false;
 	bool bEssaiSaute = false;
+	struct FTissuPeuple
+	{
+		TWeakObjectPtr<class UMaterialInstanceDynamic> Matiere;
+		FLinearColor Origine;
+		bool bBord;
+	};
+	TArray<FTissuPeuple> TissusPeuple;
+	UPROPERTY() class UProceduralMeshComponent* Capelines[2] = {};
+	FString PeuplePorte;
+	void HabillerPeuple(const FString& Peuple);
 	void ConstruireMaillages(); void MajMaillage(float Dt, float VitesseSol, const FVector& DeltaSol);
 	UPROPERTY() class USceneComponent* BassinA = nullptr;            // le corps d'Arnaud, a cote de celui du heros (un seul visible)
 	UPROPERTY() TArray<class USceneComponent*> MembresA;             // jambe G, jambe D, bras G, bras D (le fusil est au bras droit)

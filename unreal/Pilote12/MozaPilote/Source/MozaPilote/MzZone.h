@@ -42,6 +42,8 @@ public:
 	/** Profondeur creusee par le laser au point (x, z), en metres (6 m au plus). */
 	float CreuxLaser(float Xm, float Zm) const;
 
+	FVector2D PlacePeuple = FVector2D::ZeroVector;
+	UPROPERTY(Transient) TArray<UProceduralMeshComponent*> Edifices;
 	FString Id, Nom, Type, PoleMoins, PolePlus;
 	FString FactionMoins, FactionPlus, Recit;
 	int32 PalierVisible() const { return FMath::RoundToInt(Niveau); }

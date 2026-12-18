@@ -17,6 +17,32 @@ Les noms visibles sont distincts des clés de mana. Les ordres reprennent le voc
 
 Après modification de la source, lancer `node tv/tools/peuples.cjs`, `node tv/tools/lutrin-zones.js` et `sh tv/build.sh`. Recompiler Unreal si l’inclusion C++ change. Le contrôle de cohérence vérifie les ordres du Web et la concordance du fichier généré. Les chroniques longues sont lisibles dans le menu Web et l’atlas. Le menu Unreal présente le territoire et la devise.
 
+## Explorer les six peuples dans Unreal
+
+Dans MozaPilote, **F5** conduit à l’entrée du quartier local et **F6** au suivant. **Page précédente** augmente le niveau et **Page suivante** le réduit. **H** change de héros. En traversant zéro, le quartier disparaît et la tenue d’origine revient. Chaque versant suit sa propre faction. L’Ombre reste un état du Lutrin.
+
+| Peuple | Marque du chantier | Gardien au troisième rang | Drap et bordure |
+| --- | --- | --- | --- |
+| Maisons de la Dérive | Maisons surélevées, galerie couverte | Ours | Indigo et bleu pâle |
+| Forges franches | Fours cerclés, cloches de cuivre | Phénix | Rouge et charbon |
+| Arpenteurs du Roy | Gradins de pierre, viaduc | Ogre | Ardoise et grège |
+| Éclusiers du Sel | Biefs, roues à aubes, écluse | Crabe | Marine et turquoise |
+| Rames hautes | Coques suspendues, voiles | Fée | Violet et lilas |
+| Héritiers du Bois | Ramures, feuillage pendant | Ent | Vert profond et mousse |
+
+La porte annonce le premier rang. Le logis et ses deux ateliers, le gardien, le beffroi, la seconde construction, puis la passerelle avec escalier s’ajoutent aux rangs 2 à 6. Au septième, le chantier interprète la chronique locale. À Givrecloche la cloche fendue domine la foire. À Zima la cage du treuil porte sa charge de pierres. Au Récif de Cezo les Éclusiers tendent leurs filets au quatrième rang. À l’Exarchat, la roue de teinture déploie ses tentures de pourpre au septième. À Balo le verre de foudre entoure le beffroi. Les gardiens restent décoratifs. Les ailes, les fanaux, les pinces et les bras pivotent indépendamment du corps. Le Lutrin Unreal utilise des miniatures instanciées pour les tuiles occupées hors Ombre.
+
+### Contrôle des deux versants
+
+Ajouter les arguments suivants au lancement de MozaPilote avec UnrealEditor en mode jeu. Choisir un dossier de sortie existant.
+
+- `-game -MzZone=ANT -MzNiveau=7 -MzCible=quartier -MzVue=sol -MzCap=90 -MzRecul=24 -MzTroisieme -MzArnaud` pour visiter les Éclusiers.
+- `-game -MzCapture=C:/Rendus/Chroniques.png -MzQuinze -MzQuartiers -abslog=C:/Rendus/Chroniques.log` pour enregistrer les quinze niveaux de chaque zone.
+- `-game -MzCapture=C:/Rendus/Habit.png -MzCostumes -MzTroisieme` pour les vues de face et de dos des deux héros.
+- `-game -MzCapture=C:/Rendus/Faune.png -MzAtlas -MzFaune -MzBattements` pour les plans rapprochés des gardiens et des emplacements neutres. L’option `-MzBattements` enregistre aussi la pose précédente de chaque gardien.
+
+Depuis la racine du dépôt, lancer `node unreal/Pilote12/outils/revue-peuples.cjs C:/Rendus/Chroniques C:/Rendus/Chroniques.log C:/Rendus/Habit C:/Rendus/Faune`. Les deux derniers arguments ajoutent les tenues puis les portraits au rang 7. Les omettre pour contrôler uniquement les quartiers. Garder la page HTML obtenue à côté de ses captures. Le programme vérifie les fichiers, les factions, les rangs construits et les trois parties de chaque gardien. Examiner ensuite les appuis, la silhouette, les passages et la lisibilité de chaque changement à l’écran.
+
 ## Repères pour les auteurs
 
 Ces peuples et leurs légendes sont des inventions pour MozaWorld. Chaque emprunt a une portée précise.

@@ -505,6 +505,8 @@ void AMzMarcheur::ConstruireArnaud()
 }
 // ---- heros faits dans Blender (outils/blender, importes par Scripts/mz_heros.py) : maillage a squelette et 8 animations par heros.
 // Ils remplacent les heros en formes simples (gardes en secours, touche M) : meme physique, memes collisions, memes hauteurs de saut ; seul l'habillage change.
+#include "MzTenues.inl"
+
 void AMzMarcheur::ConstruireMaillages()
 {
 	if (Maillages.Num()) return;
@@ -634,6 +636,8 @@ void AMzMarcheur::ConstruireMaillages()
 				D->SetScalarParameterValue(TEXT("Rugosite"),.18f);
 			}
 			Tenue->SetMaterialByName(Slot,D);
+			if (Slot==TEXT("Grenat") || Slot==TEXT("Garance") || Slot==TEXT("Ardoise") || Slot==TEXT("Petrole") || Slot==TEXT("Safran"))
+				TissusPeuple.Add(FTissuPeuple{D,Ton,Slot==TEXT("Garance") || Slot==TEXT("Safran")});
 		}
 		// Les volumes de base et les pièces rapportées partagent le même
 		// traitement. Les cartes d'origine restent intactes sur le disque.
@@ -659,6 +663,8 @@ void AMzMarcheur::ConstruireMaillages()
 			Drap->SetScalarParameterValue(TEXT("Emissif"),Slot == TEXT("Peau") ? .165f : Slot == TEXT("ChemiseGrise") ? .067f : .023f);
 			if (Slot == TEXT("Peau")) Drap->SetScalarParameterValue(TEXT("Peau"),1.f);
 			S->SetMaterialByName(Slot,Drap);
+			if (Slot==TEXT("CombinaisonRouge") || Slot==TEXT("ChemiseGrise") || Slot==TEXT("EcharpeJaune"))
+				TissusPeuple.Add(FTissuPeuple{Drap,Palette.FindRef(*Teinte),Slot==TEXT("EcharpeJaune")});
 		}
 		Maillages.Add(S);
 		for (int32 a = 0; a < 8; a++)
@@ -1509,6 +1515,12 @@ void AMzMarcheur::Tick(float Dt)
 	APlayerController* PC = Cast<APlayerController>(GetController());
 	AMzModeDeJeu* Mode = GetWorld()->GetAuthGameMode<AMzModeDeJeu>();
 	if (!PC || !Mode) return;
+	if (bMaillage)
+	{
+		const FVector Pied=PiedsM();
+		const AMzZone* Terre=Mode->ZoneEn(Pied.X,Pied.Y);
+		HabillerPeuple(Terre ? Terre->FactionActive() : FString(TEXT("Neutre")));
+	}
 	Temps += Dt; Dt = FMath::Min(Dt, 0.05f);
 	if (!bPret && Mode->Zones.Num() > 0)
 	{
@@ -1562,7 +1574,7 @@ void AMzMarcheur::Tick(float Dt)
 					continue;
 				}
 				const bool bVueHaute = Vue != TEXT("sol"); float Recul = bVueHaute ? 330.f : 70.f; FParse::Value(FCommandLine::Get(), TEXT("MzRecul="), Recul);
-				FString Cible; FParse::Value(FCommandLine::Get(), TEXT("MzCible="), Cible); const FVector2D Ce = Cible == TEXT("sommet") ? Zo->Sommet : Zo->Coeur; const FVector Dir = FRotator(0, Cap, 0).Vector();
+				FString Cible; FParse::Value(FCommandLine::Get(), TEXT("MzCible="), Cible); const FVector2D Ce = Cible == TEXT("quartier") ? Zo->PlacePeuple : Cible == TEXT("sommet") ? Zo->Sommet : Zo->Coeur; const FVector Dir = FRotator(0, Cap, 0).Vector();
 				const float Xm = Ce.X - Dir.X * Recul, Zm = Ce.Y - Dir.Y * Recul;
 				Lacet = Cap; Tangage = bVueHaute ? -22.f : 4.f; FParse::Value(FCommandLine::Get(), TEXT("MzTangage="), Tangage); bVol = bVueHaute; Altitude = 150; FParse::Value(FCommandLine::Get(), TEXT("MzAlt="), Altitude);
 				float AltCible = 0; // -MzAltCible : hauteur de la camera par rapport au sol de la cible (vue haute)
@@ -1603,7 +1615,8 @@ void AMzMarcheur::Tick(float Dt)
 			else if (Phase==1)
 			{
 				FVector Vue;
-				const TCHAR* Angle = Site->Id==TEXT("CIT") ? TEXT("porte") : Site->Id==TEXT("MAR") ? TEXT("nef") : TEXT("embleme");
+				const TCHAR* Angle = FParse::Param(FCommandLine::Get(),TEXT("MzQuartiers")) ? TEXT("quartier") :
+					FParse::Param(FCommandLine::Get(),TEXT("MzFaune")) ? TEXT("faune") : Site->Id==TEXT("CIT") ? TEXT("porte") : Site->Id==TEXT("MAR") ? TEXT("nef") : TEXT("embleme");
 				if (!Site->Lieu(Angle,Vue,Lacet,Tangage))
 				{
 					UE_LOG(LogTemp,Error,TEXT("Vue absente : %s"),*Site->Id);
@@ -1617,13 +1630,61 @@ void AMzMarcheur::Tick(float Dt)
 			else
 			{
 				const FString Nom=FPaths::ChangeExtension(Capture,TEXT(""))+FString::Printf(TEXT("_%s_%d.png"),*Site->Id,Site->NiveauCible);
-				FScreenshotRequest::RequestScreenshot(Nom,false,false);
-				Prochaine=Temps+.15f;
+				const bool Paire=Phase==2 && Site->NiveauCible!=0 && FParse::Param(FCommandLine::Get(),TEXT("MzBattements")) && FParse::Param(FCommandLine::Get(),TEXT("MzFaune"));
+    if(Paire)
+    {
+     FScreenshotRequest::RequestScreenshot(FPaths::ChangeExtension(Nom,TEXT(""))+TEXT("_avant.png"),false,false);
+     Prochaine=Temps+.41f;
+     Phase=3;
+     return;
+    }
+    FScreenshotRequest::RequestScreenshot(Nom,false,false);
+    Prochaine=Temps+.15f;
 				++Index; Phase=0;
 			}
 			return;
 		}
 		// Série de contrôle à pas fixe avec -benchmark -fps=30 -MzRafale.
+		// Atelier reproductible : les deux héros dans les six cultures et à zéro.
+		static const bool bCostumes=FParse::Param(FCommandLine::Get(),TEXT("MzCostumes"));
+		if (bCostumes)
+		{
+			static int32 Pose=0;
+			static bool bPlace=false;
+			static float Echeance=1.f;
+			const TCHAR* Cartes[]={TEXT("CIT"),TEXT("DON"),TEXT("ANT"),TEXT("ANT"),TEXT("RES"),TEXT("RES"),TEXT("CIT")};
+			const int32 Degres[]={7,7,-7,7,7,-7,0};
+			const int32 Ligne=Pose/4;
+			if (Ligne>=int32(UE_ARRAY_COUNT(Cartes)))
+			{
+				if (!FScreenshotRequest::IsScreenshotRequested()) UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
+				return;
+			}
+			if (Temps>Echeance && !FScreenshotRequest::IsScreenshotRequested())
+			{
+				if (!bPlace)
+				{
+					AMzZone* Site=nullptr;
+					for (AMzZone* Candidat : Mode->Zones) if(Candidat->Id==Cartes[Ligne]) Site=Candidat;
+					if (!Site) { UE_LOG(LogTemp,Error,TEXT("Site de tenue absent")); ++Pose; return; }
+					if (Mode->ZoneAmbiance && Mode->ZoneAmbiance!=Site) Mode->ZoneAmbiance->FixerNiveau(0);
+					Site->FixerNiveau(Degres[Ligne]);
+					Mode->ZoneAmbiance=Site;
+					ChoisirHeros(Pose%4>=2);
+					bTroisieme=true;
+					const FVector2D Point=Site->PlacePeuple-FVector2D(0,23.);
+					Teleporter(FVector(Point,Site->Hauteur(Point.X,Point.Y)),90.f);
+					Portrait=Pose%2?164.f:24.f;
+					bPlace=true;
+					Echeance=Temps+(Pose%4?.72f:2.65f);
+				}
+				else
+				{
+					FScreenshotRequest::RequestScreenshot(FPaths::ChangeExtension(Capture,TEXT(""))+FString::Printf(TEXT("_%02d.png"),Pose),false,false);
+					++Pose; bPlace=false; Echeance=Temps+.12f;
+				}
+			}
+		}
 		static const bool bRafale = FParse::Param(FCommandLine::Get(),TEXT("MzRafale"));
 		if (bRafale && Temps >= 5.8f && Temps < 8.6f)
 		{
@@ -1647,7 +1708,7 @@ void AMzMarcheur::Tick(float Dt)
 				FScreenshotRequest::RequestScreenshot(Nom,false,false);
 			}
 		}
-		if (!bPlanche && !bRafale && !bPris && Temps > Duree - 2.f) { bPris = true; FScreenshotRequest::RequestScreenshot(Capture, false, false); }
+		if (!bCostumes && !bPlanche && !bRafale && !bPris && Temps > Duree - 2.f) { bPris = true; FScreenshotRequest::RequestScreenshot(Capture, false, false); }
 		// -MzMesure : moyenne des images de 9 a 17 s (apres chargement et capture), pire image, dans Saved/MzFps.txt
 		static const bool bMesure = FParse::Param(FCommandLine::Get(), TEXT("MzMesure")); static double SommeDt = 0; static int32 NbImg = 0; static float PireDt = 0;
 		if (bMesure && Temps > 9.f && Temps < 17.f) { SommeDt += FApp::GetDeltaTime(); NbImg++; PireDt = FMath::Max(PireDt, float(FApp::GetDeltaTime())); }
@@ -1656,7 +1717,7 @@ void AMzMarcheur::Tick(float Dt)
 			FFileHelper::SaveStringToFile(FString::Printf(TEXT("%.1f i/s en moyenne, pire image %.1f ms, %d images\n"), NbImg / SommeDt, PireDt * 1000.f, NbImg), *(FPaths::ProjectSavedDir() / TEXT("MzFps.txt")));
 			UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false); return;
 		}
-		if (Temps > Duree && !bMesure) { UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false); return; }
+		if (Temps > Duree && !bMesure && !bCostumes) { UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false); return; }
 	}
 	// sous terre (cryptes, grottes) : la lumiere du ciel fuit a travers les maillages proceduraux (pas de champ de distance) ;
 	// on coupe l'eclairage indirect et on borne l'exposition : sombre, mais les braseros, les lueurs et la glace restent lisibles
@@ -1683,6 +1744,17 @@ void AMzMarcheur::Tick(float Dt)
 	// Accès aux ascensions du pilote depuis n'importe quel territoire.
 	if (Capture.IsEmpty() && !bRobot && Fete<=0.f)
 	{
+		const bool bSuivant=PC->WasInputKeyJustPressed(EKeys::F6);
+		if ((bSuivant || PC->WasInputKeyJustPressed(EKeys::F5)) && !Mode->Zones.IsEmpty())
+		{
+			const FVector Base=PiedsM();
+			const int32 Ici=Mode->Zones.IndexOfByKey(Mode->ZoneEn(Base.X,Base.Y));
+			const int32 Choix=bSuivant ? (Ici+1)%Mode->Zones.Num() : FMath::Max(0,Ici);
+			const AMzZone* Quartier=Mode->Zones[Choix];
+			const FVector2D Point=Quartier->PlacePeuple-FVector2D(0,24.);
+			Teleporter(FVector(Point,Quartier->Hauteur(Point.X,Point.Y)),90.f);
+			Tangage=5.f;
+		}
 		const TCHAR* Destination=PC->WasInputKeyJustPressed(EKeys::F2)?TEXT("RES212"):
 			PC->WasInputKeyJustPressed(EKeys::F3)?TEXT("RES079"):
 			PC->WasInputKeyJustPressed(EKeys::F4)?TEXT("RES345"):nullptr;

@@ -2055,6 +2055,9 @@ void AMzZone::HabillerCIT()
 		// pose un sapin dont le pied est en (x, y, z) metres, haut de Ht metres
 		auto PoserSapin = [&](float x, float y, float z, float Ht, float Yaw, float Sel, bool bJeune = false)
 		{
+			// Garder dégagées les maisons sur patins et la voie qui mène à la porte.
+			if (FVector2D::Distance(FVector2D(x,y),PlacePeuple)<31. ||
+				(FMath::Abs(x-PlacePeuple.X)<20. && y<PlacePeuple.Y && y>PlacePeuple.Y-55.)) return;
 			const int32 k = FMath::Clamp(int32(Sel * 3.f), 0, 2); const float Ec2 = Ht / HautSapins[k]; const FRotator R(0, Yaw, 0);
 			// Devant le transept, ménager des fenêtres entre les cimes.
 			// Les ramifications se détachent mieux sans les masques superposés.

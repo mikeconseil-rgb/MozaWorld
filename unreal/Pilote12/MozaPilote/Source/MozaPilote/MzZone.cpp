@@ -270,6 +270,24 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 		Creux.SetNumZeroed(Pixels.Num());
 		for (int32 s = 0; s < Pixels.Num(); s++) Creux[s] = DansCreux(PosXY[s].X, PosXY[s].Y) ? 1 : 0;
 	}
+	// Terrasse étroite du quartier, raccordée aux hauteurs du biome par un talus.
+	// Le sol du marcheur et le maillage lisent les mêmes cinq grilles.
+	PlacePeuple=MzSilhouettes::Clairiere(*this);
+	for(int32 Etape=0;Etape<5;++Etape)
+	{
+		float Assise=-1.e8f;
+		for(int32 U=-5;U<=5;++U) for(int32 V=-6;V<=5;++V)
+			Assise=FMath::Max(Assise,HauteurPalier(Etape,PlacePeuple.X+U*5.,PlacePeuple.Y+V*5.));
+		for(int32 Ligne=0;Ligne<N;++Ligne) for(int32 Colonne=0;Colonne<N;++Colonne)
+		{
+			const double DX=X0+Colonne*Pas-PlacePeuple.X,DY=Z0+Ligne*Pas-PlacePeuple.Y;
+			if (FMath::Abs(DX)>52. || FMath::Abs(DY)>52.) continue;
+			const double D=FMath::Sqrt(DX*DX+DY*DY);
+			const float Poids=1.f-FMath::SmoothStep(28.f,49.f,float(D));
+			float& Valeur=H[Etape][Ligne*N+Colonne];
+			Valeur=FMath::Lerp(Valeur,Assise+float(.022*DY+.13*FMath::Sin(DX*.34)),Poids);
+		}
+	}
 	Reconstruire(true);
 	if (Mat) Sol->SetMaterial(0, Mat);
 	if (Id == TEXT("MAR")) { Habiller(); Reconstruire(false); }
@@ -332,6 +350,17 @@ void AMzZone::Reconstruire(bool bPremier)
 		}
 	}
 	auto HQ = [&](int32 i, int32 j) { return HF[FMath::Clamp(j, 0, NF - 1) * NF + FMath::Clamp(i, 0, NF - 1)]; };
+	// Chaque bâtiment ouvre son propre sentier dans la couleur du relief.
+	// Les points d'arrivée sont ceux de l'atelier, y compris après permutation.
+	const FString& PeupleSol=Niveau<0.f?FactionMoins:FactionPlus;
+	const float Intensite=FMath::Abs(Niveau);
+	const bool Forge=PeupleSol==TEXT("Feu"), Glace=PeupleSol==TEXT("Glace");
+	const FColor Terre=Forge?FColor(80,53,47):Glace?FColor(95,122,148):
+		PeupleSol==TEXT("Eau")?FColor(78,101,83):PeupleSol==TEXT("Sève")?FColor(108,123,60):
+		PeupleSol==TEXT("Vent")?FColor(191,132,77):FColor(155,124,110);
+	FVector2D Arrivees[7];
+	const int NbVoies=FMath::Clamp(FMath::CeilToInt(Intensite),0,7);
+	for(int V=0;V<NbVoies;++V)Arrivees[V]=MzSilhouettes::Implantation(PeupleSol,V+1);
 	const uint8 AlphaNiveau = uint8(FMath::Clamp((Niveau + 7.f) / 14.f, 0.f, 1.f) * 255.f); // le materiau lit le niveau dans l'alpha
 	for (int32 s = 0; s < NS; s++)
 	{
@@ -351,6 +380,27 @@ void AMzZone::Reconstruire(bool bPremier)
 			const int32 p = (cj + (c >> 1)) * N + ci + (c & 1); const float w = ((c & 1) ? fu : 1 - fu) * ((c >> 1) ? fv : 1 - fv);
 			const FColor& a = C[A][p]; const FColor& b = C[B][p];
 			R += w * FMath::Lerp<float>(a.R, b.R, K); G += w * FMath::Lerp<float>(a.G, b.G, K); Bl += w * FMath::Lerp<float>(a.B, b.B, K);
+		}
+		if (NbVoies && !Anneau[s] && FMath::Abs(PosXY[s].X-PlacePeuple.X)<33. && FMath::Abs(PosXY[s].Y-PlacePeuple.Y)<36.)
+		{
+			const FVector2D Piste(PosXY[s].X-PlacePeuple.X,PosXY[s].Y-PlacePeuple.Y);
+			const double Grain=FMath::Sin(Piste.X*2.17+Piste.Y*.73)*FMath::Cos(Piste.Y*1.77);
+			float Trace=0.f,Suie=0.f;
+			for(int V=0;V<NbVoies;++V){
+				const FVector2D D=V==0?FVector2D(0,-29):V==1||V==2?Arrivees[0]:FVector2D(0,-3);
+				const FVector2D E=V==0?FVector2D(0,-3):Arrivees[V], DE=E-D;
+				const double T=FMath::Clamp(FVector2D::DotProduct(Piste-D,DE)/FMath::Max(1.,DE.SizeSquared()),0.,1.);
+				const float Distance=float((Piste-D-DE*T).Size()+.39*Grain);
+				const float Force=FMath::SmoothStep(0.f,1.f,Intensite-V);
+				Trace=FMath::Max(Trace,Force*(1.f-FMath::SmoothStep(1.15f,3.25f,Distance)));
+				const float Rayon=V==0||V==2?3.f:6.f;
+				Suie=FMath::Max(Suie,Force*(1.f-FMath::SmoothStep(Rayon*.52f,Rayon+2.4f,float((Piste-Arrivees[V]).Size()+Grain))));
+			}
+			const float Poids=.83f*FMath::Max(Trace,Suie);
+			const float Ton=(1.f+.13f*float(Grain))*(1.f-Suie*(Forge?.56f:.28f));
+			R=FMath::Lerp(R,Terre.R*Ton,Poids);
+			G=FMath::Lerp(G,Terre.G*Ton,Poids);
+			Bl=FMath::Lerp(Bl,Terre.B*Ton,Poids);
 		}
 		if (Cr > 0.f) { const float f = 1.f - 0.82f * FMath::Clamp(Cr / 1.2f, 0.f, 1.f); R *= f; G *= f; Bl *= f; }
 		if (Crateres.Num() && !Anneau[s])
@@ -421,6 +471,7 @@ void AMzZone::Reconstruire(bool bPremier)
 void AMzZone::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	MzSilhouettes::AnimerFaune(*this,GetWorld()->GetTimeSeconds());
 	if (N == 0) return;
 	if (FeuFollet) AnimerFeuFollet(Dt);
 	Niveau = FMath::FInterpConstantTo(Niveau, float(NiveauCible), Dt, 1.2f);
@@ -857,6 +908,17 @@ void AMzZone::PreparerGrottes(const TArray<float>& Bord)
 
 bool AMzZone::Lieu(const FString& NomL, FVector& PosM, float& Cap, float& Tangage) const
 {
+	if (NomL==TEXT("quartier") || NomL==TEXT("faune"))
+	{
+		const bool Detail=NomL==TEXT("faune");
+		const FVector2D P=PlacePeuple+(Detail?FVector2D(7,-8):FVector2D(0,2));
+		const FVector2D V=P+(Detail?FVector2D(3,-12.5):FVector2D(15,-52));
+		const double Base=Hauteur(P.X,P.Y);
+		PosM=FVector(V,FMath::Max(Base+(Detail?3.4:22.),Hauteur(V.X,V.Y)+3.));
+		const FRotator Regard=(FVector(P,Base+(Detail?3.1:10.))-PosM).Rotation();
+		Cap=Regard.Yaw; Tangage=Regard.Pitch;
+		return true;
+	}
 	if (Id == TEXT("CIT")) return LieuCIT(NomL, PosM, Cap, Tangage);
 	if (NomL==TEXT("sentier") && (Id==TEXT("RES212") || Id==TEXT("RES079") || Id==TEXT("RES345")))
 	{
