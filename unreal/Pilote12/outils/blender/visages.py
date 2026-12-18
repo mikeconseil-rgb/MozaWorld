@@ -181,9 +181,9 @@ def fabriquer(p, enfant, corde, boule, nappe, paupieres, effort, regard, cheveux
               [.004,.023,.004],'Derme')
 
         # Paupières arrondies, commissures au même niveau.
-        interieur, exterieur = (.151,.567) if enfant else (.184,.577)
+        interieur, exterieur = (.173,.545) if enfant else (.208,.553)
         large = exterieur-interieur
-        hauteur = .149 if enfant else .132
+        hauteur = .133 if enfant else .116
         def oeil(t):
             arc = max(0,sin(pi*t))**.51
             ligne = -.079 - .004*(t-.5) + .005*s*arc
@@ -193,7 +193,7 @@ def fabriquer(p, enfant, corde, boule, nappe, paupieres, effort, regard, cheveux
         aplat(s*interieur,s*exterieur,oeil,'IvoireOeil',.011,26,9,paupiere=True)
         iris = s*(.357 if enfant else .382) - .008
         zi = -.078 + .005*s
-        r = .116 if enfant else .102
+        r = .105 if enfant else .091
         ovale(iris,zi,r,1.31*r,'Encre',.021,cadre)
         ovale(iris,zi-.025,.84*r,1.01*r,'Ambre' if enfant else 'Lagon',.028,cadre)
         ovale(iris,zi+.016,.51*r,.94*r,'Encre',.035,cadre)
@@ -357,7 +357,7 @@ def fabriquer(p, enfant, corde, boule, nappe, paupieres, effort, regard, cheveux
         def barbe(u,t):
             a=abs(u)
             haut=-.662+.451*a**2.5-.071*exp(-((a-.29)/.16)**2)+.011*sin(19*u)
-            bas=-1.181+.585*a**2.16+.012*sin(8*u)
+            bas=-1.155+.559*a**2.72+.012*sin(8*u)
             x=.806*u
             attache=face(x,haut,.018)
             pli=.018*sin(21*u+1.8*t)+.009*cos(48*u-2*t)
@@ -373,10 +373,14 @@ def fabriquer(p, enfant, corde, boule, nappe, paupieres, effort, regard, cheveux
             def fil(k):
                 t=t0+(t1-t0)*k
                 milieu=u*(1-.082*k)-.022*k+.017*sin(5*t+16*u)
-                ep=.002+largeur*max(0,4*k*(1-k))**.35*(1+.12*sin(9*k+13*u))
+                ep=.002+.65*largeur*max(0,4*k*(1-k))**.82*(1+.12*sin(9*k+13*u))
                 return [barbe(milieu+d*ep,t)+V((0,-relief,-relief*t))
                         for d in (-1,-.5,0,.5,1)]
-            feuille([fil(k) for k in pas(15)],ton,encre=True)
+            feuille([fil(k) for k in pas(15)],ton,encre=False)
+        for i in range(33):
+            u=(i-16)*.055
+            faisceau(u,.009+.006*cos(i*2.38),.09+.078*sin(i*5),.79+.14*sin(i*3.7),
+                     'ArgentGris' if i%3 else 'Meche',.023)
         # Des mèches brunes subsistent entre le bouc et les favoris.
         for u,w,debut,fin in [(-.594,.062,.08,.71),(-.478,.029,.29,.85),
                               (.429,.037,.11,.59),(.548,.074,.15,.79)]:

@@ -6,6 +6,7 @@
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
 #include "GameFramework/PlayerController.h"
+#include "InputCoreTypes.h"
 
 static const FLinearColor OR(0.93f, 0.78f, 0.48f), ENCRE(0.86f, 0.82f, 0.74f), PALE(0.55f, 0.52f, 0.47f);
 
@@ -112,7 +113,12 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 			// vue rapprochée : le nom des zones, et la réserve de nos Antres et Donjons
 			for (int32 i = 0; i < P.T.Num(); i++)
 			{
-				if (P.T[i].bMort) continue; FVector2D S; if (!Ecran(i, 30.f, S)) continue;
+				FVector2D S; if (!Ecran(i, 30.f, S)) continue;
+				if (P.T[i].bMort)
+				{
+					if (P.PeutPurifier(i)) Texte(TEXT("Purifier"), S.X, S.Y + 20 * E, FLinearColor(.91f,.7f,1.f), .87f, true);
+					continue;
+				}
 				Texte(P.T[i].Nom, S.X, S.Y + 20 * E, FLinearColor(ENCRE.R, ENCRE.G, ENCRE.B, .9f), .75f, true);
 				if (P.Own[i] == Hu && (P.T[i].Type == TEXT("ANT") || P.T[i].Type == TEXT("DON"))) { const int32* St = P.Stock.Find(i); Texte(FString::Printf(TEXT("réserve %d"), St ? *St : 0), S.X, S.Y + 40 * E, OR, .7f, true); }
 			}
@@ -154,8 +160,8 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 		Texte(t.Nom, X + 20 * E, y, OR, 1.15f, false, GEngine->GetLargeFont()); y += 44 * E;
 		Texte(Lz::NomType(t.Type) + (t.Biome.IsEmpty() ? FString() : TEXT("  ·  ") + t.Biome), X + 20 * E, y, PALE, .85f); y += 30 * E;
 		const FString Fz = P.FacZone(P.Sel);
-		FString Zone = t.bMort ? FString(TEXT("Zone d'Ombre, détruite")) : Fz == TEXT("Neutre")
-			? FString::Printf(TEXT("Zone neutre, niveau 0 (terne)  ·  %s / %s"), *Lz::NomFaction(t.Plus), *Lz::NomFaction(t.Moins))
+		FString Zone = t.bMort ? FString(TEXT("L'Ombre · faction sauvage")) : Fz == TEXT("Neutre")
+			? FString::Printf(TEXT("− %s    ·    0 Neutre    ·    + %s"), *t.Moins, *t.Plus)
 			: FString::Printf(TEXT("%s, niveau %+d"), *Lz::NomFaction(Fz), Nv);
 		DrawRect(Lz::Couleur(Fz), X + 20 * E, y + 5 * E, 12 * E, 12 * E); Texte(Zone, X + 40 * E, y, ENCRE, .85f); y += 28 * E;
 		// l'autre pôle : la faction vers laquelle la tuile se retourne si son niveau passe de l'autre côté de 0
@@ -177,12 +183,19 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 		}
 		const FString Tenue = o >= 0 ? TEXT("Tenue par ") + Lz::NomFaction(P.Joueurs[o].K) : o == -1 ? (P.Accessible(P.Sel, Hu) ? FString(TEXT("Libre, à portée de votre royaume")) : FString(TEXT("Libre, hors de portée"))) : FString(TEXT("Morte"));
 		if (o >= 0) DrawRect(Lz::Couleur(P.Joueurs[o].K), X + 20 * E, y + 5 * E, 12 * E, 12 * E);
-		Texte(Tenue, X + 40 * E, y, ENCRE, .85f); y += 30 * E;
+		if (t.bMort)
+		{
+			const bool bVoisine = t.V.ContainsByPredicate([&P, Hu](int32 Voisine) { return P.Own.IsValidIndex(Voisine) && P.Own[Voisine] == Hu; });
+			Texte(bVoisine ? TEXT("À la frontière de votre royaume") : TEXT("Hors de portée de votre royaume"), X + 20 * E, y, ENCRE, .85f);
+		}
+		else Texte(Tenue, X + 40 * E, y, ENCRE, .85f);
+		y += 30 * E;
 		{
 			const FString Ed = P.EtatDonjon(P.Sel);
 			if (!Ed.IsEmpty()) { Texte(TEXT("État : ") + Ed, X + 20 * E, y, FLinearColor(.6f, .8f, 1.f), .78f); y += 26 * E; }
 		}
-		Texte(FString::Printf(TEXT("Force de la tuile %d"), P.ForceTuile(P.Sel)), X + 20 * E, y, PALE, .8f);
+		if (t.bMort) Texte(TEXT("Purification à la place des prises du tour"), X + 20 * E, y, PALE, .8f);
+		else Texte(FString::Printf(TEXT("Force de la tuile %d"), P.ForceTuile(P.Sel)), X + 20 * E, y, PALE, .8f);
 		if (t.Type == TEXT("CIT") && Fz != TEXT("Neutre") && !t.bMort) Texte(FString::Printf(TEXT("Commandement : %s, +1 force aux bêtes, +1 défense"), *Lz::NomFaction(Fz)), X + 20 * E, y + 22 * E, OR, .75f);
 		y += 48 * E;
 		for (int32 k = 0; k < A.Num(); k++)
@@ -195,6 +208,48 @@ void ALzHud::Jeu(ALzModeLutrin* M)
 		{
 			Texte(P.Mode == TEXT("soutiens") ? TEXT("Touchez la tuile à soutenir ou à attaquer") : TEXT("Touchez la tuile qui attaque"), X + 20 * E, y, OR, .85f); y += 30 * E;
 			BoutonTexte(TEXT("annuler"), TEXT("Annuler (Échap)"), X + 20 * E, y, 200 * E, 32 * E, false);
+		}
+		if (const FLzChronique* Fiche = t.bMort ? nullptr : P.Chroniques.Find(t.Id))
+		{
+			Texte(TEXT("Maintenir C pour lire la chronique"), X+18*E, Y+H+5*E, OR, .87f);
+			if (PlayerOwner && PlayerOwner->IsInputKeyDown(EKeys::C))
+			{
+				const float Large = FMath::Min(840.f * E, Canvas->ClipX - 60.f * E);
+				const float Gauche = (Canvas->ClipX - Large) * .5f;
+				const float Haut = 108.f * E;
+				Panneau(Gauche, Haut, Large, Canvas->ClipY - 220.f * E, .99f);
+				const float Marge = 28.f * E;
+				const float Colonne = Large - 2.f * Marge;
+				float LigneY = Haut + Marge;
+				auto Paragraphe = [&](const FString& Corps, const FLinearColor& Couleur)
+				{
+					TArray<FString> Mots;
+					Corps.ParseIntoArrayWS(Mots);
+					FString Ligne;
+					auto Ecrire = [&]() {
+						Texte(Ligne, Gauche + Marge, LigneY, Couleur, .97f);
+						LigneY += 27.f * E;
+					};
+					for (const FString& Mot : Mots)
+					{
+						if (!Ligne.IsEmpty() && Largeur(Ligne + TEXT(" ") + Mot, .97f) > Colonne)
+						{
+							Ecrire();
+							Ligne.Reset();
+						}
+						if (!Ligne.IsEmpty()) Ligne += TEXT(" ");
+						Ligne += Mot;
+					}
+					if (!Ligne.IsEmpty()) Ecrire();
+					LigneY += 10.f * E;
+				};
+				Paragraphe(Fiche->Nom, OR);
+				if (Fiche->Paliers.Num()==5)
+					Paragraphe(Fiche->Paliers[Nv<=-6?0:Nv<0?1:Nv==0?2:Nv<6?3:4], OR);
+				TArray<FString> Paragraphes;
+				Fiche->Recit.ParseIntoArrayLines(Paragraphes, true);
+				for (const FString& Corps : Paragraphes) Paragraphe(Corps, ENCRE);
+			}
 		}
 	}
 	// fin du tour et aide

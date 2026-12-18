@@ -82,7 +82,7 @@ zone *= 1.0-0.78*smoothstep(2400.0,10500.0,z);
 // Laisser de l'air dans les blancs froids, où un seuil franc
 // amplifierait les petits écarts de l'éclairage indirect en mouvement.
 float neige = smoothstep(.33,.52,y)*smoothstep(.07,.20,rgb.b-rgb.r);
-float valeur = lerp(y,bande,(.69-.37*neige)*zone);
+float valeur = lerp(y,bande,(.62-.31*neige)*zone*lerp(.36,1.,smoothstep(110.,365.,z)));
 float chaud = smoothstep(0.025,0.32,rgb.r-rgb.b);
 float lumiere = smoothstep(0.48,0.94,y);
 float3 froid = float3(0.72,0.84,1.03);
@@ -103,6 +103,9 @@ float3 azur = float3(.31,.44,.67);
 float3 horizon = lerp(azur,float3(.76,.48,.33),smoothstep(-.11,.17,rgb.r-rgb.b));
 float3 nuages = lerp(lavis*.63, horizon*y + (rgb-y)*.62, .78);
 lavis = lerp(lavis,nuages,ciel*(1.-.76*pigment));
+// Perspective atmosphérique : séparer les crêtes du plan jouable.
+float air = smoothstep(12200.,48000.,z)*(1.-smoothstep(56000.,112000.,z));
+lavis = lerp(lavis,horizon*.62,air*.41);
 float3 resultRGB = lerp(saturate(lavis),encre,trait);
 // Deux lectures le long du trait pour adoucir les escaliers des détails
 // éloignés. On évite de lisser le visage et les contours de mouvement.

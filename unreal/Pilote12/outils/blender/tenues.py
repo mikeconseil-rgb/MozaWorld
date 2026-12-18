@@ -97,6 +97,8 @@ def construire(enfant):
     for s in (-1,1):
         # Sacoche de selle. Soufflet elliptique, rabat arrondi cousu d'une pièce.
         centre = s*.147*k
+        # Le rabat gauche est rapiécé, le droit conserve sa teinte fauve.
+        teinte='Fauve' if s==-1 else ('Petrole' if enfant else 'Ecaille')
         def tour_poche(dz,l,h):
             return [V((centre+k*l*cos(a),k*(-.084+h*sin(a)),taille+dz*k))
                     for a in [i*pi/20 for i in range(40)]]
@@ -107,8 +109,13 @@ def construire(enfant):
             a=q*1.17
             return V((centre+.059*k*sin(a),(-.084-(.044+.012*sin(t*2.22))*cos(a))*k,
                       taille-k*(.018+(.088-.026*q*q)*t)))
-        nappe([[rabat(i/14,t/8) for i in range(-14,15)] for t in range(9)],'Fauve','bassin',False)
+        nappe([[rabat(i/14,t/8) for i in range(-14,15)] for t in range(9)],teinte,'bassin',False)
         corde([rabat(i/14,.96)+V((0,-.0025*k,0)) for i in range(-14,15)],.0023*k,'Cuir','bassin')
+        if s==1:
+            for i in range(4):
+                u=-.76+i*.125
+                corde([rabat(u,.45+.04*i)+V((0,-.003*k,0)),
+                       rabat(u+.08,.57+.04*i)+V((0,-.003*k,0))],.0014*k,'Laiton','bassin')
         boule(rabat(0,.7)+V((0,-.002*k,0)),(.010*k,.006*k,.010*k),'Orfin','bassin')
     # Basques fendues du Voyageur. Le haut tient sous la ceinture,
     # le bas accompagne chaque cuisse au lieu de traverser le genou.
@@ -154,16 +161,17 @@ def construire(enfant):
         corde([(-.001,-.124,taille-.015),(.024,-.124,taille-.015)],.0027,'Orfin','bassin')
         for s in (-1,1):
             boite((s*.042,-.104,taille-.014),(.012,.011,.062),'Fauve','bassin',.003)
+    # Relever le patron sur le corps avant de découper les pièces rapportées.
+    from mathutils.bvhtree import BVHTree
+    patron=heros.corps(p,{},'arnaud' if enfant else 'origine')
+    surface=BVHTree.FromObject(patron,bpy.context.evaluated_depsgraph_get())
+    bpy.data.objects.remove(patron,do_unlink=True)
+    def devant(x,z,retrait):
+        hit=surface.ray_cast(V((x,-1,z)),V((0,1,0)))[0]
+        return V((x,(hit.y if hit is not None else -.09*k)-retrait,z))
     if enfant:
         # La chemise et les cinq rayures appartiennent au corps de base.
         # Reprendre son patron pour plaquer les pointes et les pinces.
-        from mathutils.bvhtree import BVHTree
-        patron=heros.corps(p,{},'arnaud')
-        surface=BVHTree.FromObject(patron,bpy.context.evaluated_depsgraph_get())
-        bpy.data.objects.remove(patron,do_unlink=True)
-        def devant(x,z,retrait):
-            hit=surface.ray_cast(V((x,-1,z)),V((0,1,0)))[0]
-            return V((x,(hit.y if hit is not None else -.06)-retrait,z))
         def nacre(point):
             boule(point,(.0055,.0028,.0055),'IvoireOeil','poitrine')
         # Pied de col jusqu'au plastron, en suivant la courbe de l'encolure.
@@ -189,6 +197,22 @@ def construire(enfant):
             if s==1:
                 rosace(a.x,a.y-.006,a.z-.012,.010,'poitrine',-1)
             boite(a+V((0,-.004,-.004)),(.030,.003,.002),'Laiton','poitrine',.001)
+        # Fichu de voyage passé sous le col, noué du côté du bras libre.
+        # La pointe porte la marque brodée de deux oiseaux de passage.
+        def fichu(u,t):
+            x=.049*u*(1-.94*t)+.025*t+.004*sin(pi*t)
+            z=.939+.013*u-(.084+.011*u)*t-.007*cos(3*u)*(1-t)
+            relief=.011+.009*sin(pi*t)+.004*cos(8*u+t*3)*(1-t)
+            return devant(x,z,relief)
+        nappe([[fichu(j/16,i/24) for j in range(-16,17)] for i in range(25)],
+              'Petrole','poitrine',False)
+        for bord in (-.89,.89):
+            corde([fichu(bord,i/23)+V((0,-.002,0)) for i in range(23)],
+                  .0014,'Laiton','poitrine')
+        for u,t,l in [(-.12,.36,.57),(.16,.54,.40)]:
+            corde([fichu(u+l*v,t+.066*cos(pi*v))+V((0,-.0026,0))
+                   for v in [j/8 for j in range(-8,9)]],
+                  [.0006+.0011*sin(pi*i/16) for i in range(17)],'Safran','poitrine')
         # Une courte languette safran cousue à l'arrière du sac, animée au vent.
         pan_debut=len(pieces)
         def languette(u,t):
@@ -197,28 +221,66 @@ def construire(enfant):
         nappe([[languette(j/4,i/14) for j in range(-4,5)] for i in range(15)],
               'Safran','poitrine',False)
     else:
+        # La bandoulière part de la broche et rejoint la sacoche droite.
+        # Les trois os du torse l'accompagnent en flexion.
+        debut=len(pieces)
+        def sangle(u,t):
+            x=.112-.247*t+.018*sin(pi*t)+.019*u
+            z=1.414-.343*t-.014*u
+            return devant(x,z,.014+.004*cos(1.44*u)+.003*sin(t*7))
+        nappe([[sangle(j/6,i/40) for j in range(-6,7)] for i in range(41)],
+              'Cuir','poitrine',False)
+        for u in (-.92,.92):
+            corde([sangle(u,i/40)+V((0,-.001,0)) for i in range(41)],.0025,'Fauve','poitrine')
+        # Deux passants de bronze, un cuir de renfort et une couture usée.
+        nappe([[sangle(j/6,.355+.226*i/16)+V((0,-.004,0)) for j in range(-6,7)]
+               for i in range(17)],'Fauve','poitrine',False)
+        for t in (.37,.566):
+            corde([sangle(u,t)+V((0,-.007,0)) for u in [j/10 for j in range(-11,12)]],
+                  .0037,'Laiton','poitrine')
+        for t in (.413,.522):
+            boule(sangle(0,t)+V((0,-.007,0)),(.005,.003,.005),'Orfin','poitrine')
+        for j in range(6):
+            t=.635+.038*j
+            corde([sangle(-.67,t+d)+V((0,-.0025,0)) for d in (0,.019)],.0016,'Cendre','poitrine')
+        for ob in pieces[debut:]:
+            bas=ob.vertex_groups.new(name='bassin')
+            milieu=ob.vertex_groups.new(name='colonne')
+            for v in ob.data.vertices:
+                b=min(1,max(0,(1.18-v.co.z)/.105))
+                h=min(1,max(0,(v.co.z-1.22)/.139))
+                bas.add([v.index],b,'REPLACE')
+                milieu.add([v.index],1-b-h,'REPLACE')
+                ob.vertex_groups['poitrine'].add([v.index],h,'REPLACE')
         # Col souple en biais : plusieurs plis tendus vers le nœud.
         foulard='Vermillon'
         def drape(a,t):
-            r=.096+.043*t+.017*sin(pi*t)+.006*cos(3*a+t*2)
+            creux=t-.51+.145*cos(a-.31)
+            r=(.096+.043*t+.017*sin(pi*t)+.006*cos(3*a+t*2)
+               +.011*math.exp(-((creux+.105)/.124)**2)
+               -.004*math.exp(-(creux/.074)**2)+.006*cos(6*a-3*t)*t)
             return V((k*r*cos(a),k*(.009+r*1.02*sin(a)),
                       p['cou0']+k*(.047-.113*t+.029*cos(a+.45)+.017*sin(2*a+t)+t*.028*sin(a))))
         def collerette(t):
             return [drape(i*pi/32,t) for i in range(64)]
         nappe([collerette(i/12) for i in range(13)],foulard,'poitrine')
-        for t in (.38,.80):
-            pl=[drape(i*pi/32,t+.1*cos(i*pi/32+t*3)) for i in range(65)]
-            corde(pl,[k*(.002+.003*sin(i*pi/32+.2)**2) for i in range(65)],
-                  'Garance','poitrine')
+        # Retour du drap sombre sous le pli rouge, effilé vers le dos.
+        def retour(a,q):
+            t=.51-.145*cos(a-.31)+q*(.162-.086*sin(a))
+            return drape(a,t)+.004*V((cos(a),sin(a),0))
+        nappe([[retour(i*pi/32,j/7) for i in range(64)] for j in range(8)],'Garance','poitrine')
+        corde([retour(i*pi/32,.98) for i in range(65)],.0022,'Grenat','poitrine')
         # Le pan au vent est effilé, et s'évase à l'opposé de la main armée.
         def ruban(u,t):
+            # Deux pointes d'inégale longueur, ourlet élimé.
+            t=t-(.16*math.exp(-((u+.17)/.24)**2)+.045*(1-u))*t**6
             h=.045*(1-.36*t)
             return V((k*(.086+.31*t+.04*sin(pi*t)-.03*u*t*t),
-                      k*(.097+.210*t+.078*sin(pi*t)+.019*u*cos(t*5)),
+                      k*(.097+.210*t+.078*sin(pi*t)+.019*u*cos(t*5)+.009*sin(4*u+2*t)),
                       p['cou0']+k*(-.031-.126*t-.056*sin(pi*t)+h*u+.041*t*t*u)))
         pan_debut=len(pieces)
         nappe([[ruban(j/6,i/26) for j in range(-6,7)] for i in range(27)],foulard,'poitrine',False)
-        corde([ruban(-.8,i/32)+V((0,.002*k,0)) for i in range(33)],.0028*k,'IvoireOeil','poitrine')
+        corde([ruban(-.8,i/32)+V((0,.002*k,0)) for i in range(33)],.0028*k,'Laiton','poitrine')
     tissus={}
     flexion,detente={},{}
     def mobile(debut,genre):
@@ -227,7 +289,9 @@ def construire(enfant):
                 tissus[tuple(round(c,6) for c in v.co)]=genre
     mobile(pan_debut,'pan')
     if not enfant:
-        rosace(.112,-.128,1.411,.034,'poitrine',-1)
+        ancre=sangle(0,.01)
+        boule(ancre+V((0,-.007,0)),(.036,.012,.036),'Ecaille','poitrine')
+        rosace(ancre.x,ancre.y-.019,ancre.z,.034,'poitrine',-1)
     for s,nom in [(1,'g'),(-1,'d')]:
         bras='bras_'+nom
         ep=p['ep_'+nom]
@@ -270,6 +334,21 @@ def construire(enfant):
         profil_manche.extend([(.84,.078,.028),(.94,.068,.012),(.97,.053,.009)])
         nappe([manche(*q,drape=True) for q in profil_manche],
               'Brume' if enfant else 'Grenat',bras)
+        if enfant and nom=='g':
+            # Reprise en sergé sur le bras libre. Le morceau est découpé
+            # directement dans les anneaux de la manche pour garder le pli.
+            lignes=[]
+            for j in range(11,19):
+                ligne=manche(*profil_manche[j],drape=True)
+                morceau=[]
+                for i in range(3,11):
+                    a=i*pi/20
+                    n=V((-d.z*cos(a),-sin(a),d.x*cos(a)))
+                    morceau.append(ligne[i]+.003*n)
+                lignes.append(morceau)
+            nappe(lignes,'Ardoise',bras,False)
+            for j in (1,3,5):
+                corde([lignes[j][1]+V((0,-.002,0)),lignes[j+1][2]+V((0,-.002,0))],.0012,'Safran',bras)
         # Bande de laine retournée au coude et manche de dessous.
         nappe([manche(*q) for q in [(.8,.079,.026),(.82,.084,.027),(.9,.082,.025),(.93,.069,.021)]],
               'Ardoise' if enfant else 'Garance',bras)
@@ -336,10 +415,23 @@ def construire(enfant):
         # Manteau plissé, doublure sombre et broderie en relief.
         def cape(u,t):
             largeur=.202+.174*t+.036*sin(pi*t)
-            return V((u*largeur+.087*t*t,.145+.259*t-.073*u*u+.021*sin(4*pi*u+.7*t)*(.25+t),1.433-t*(.998-.12*u*u*t-.15*u*t)-.019*cos(5*pi*u)*t*t))
+            # Des plis naissent près de la broche et s'ouvrent en éventail.
+            ondulation=.023*sin(4*pi*u+.7*t)+.009*sin(7*pi*u-2.2*t)
+            usure=sum(h*math.exp(-((u-x)/w)**2) for x,w,h in
+                      [(-.81,.041,.046),(-.56,.03,.027),(.32,.045,.066),(.79,.032,.036)])
+            return V((u*largeur+.087*t*t-.034*sin(3*u)*t,
+                      .145+.259*t-.073*u*u+ondulation*(.25+t),
+                      1.433-t*(.998-.12*u*u*t-.15*u*t)-.019*cos(5*pi*u)*t*t+usure*t**8))
         def pan(a,b,m):
             nappe([[cape(j/52,a+(b-a)*i/36) for j in range(-52,53)] for i in range(37)],m,'colonne',False)
         pan(0,1,'Garance')
+        # Parement sombre cousu à gauche, à l'abri du grand soleil brodé.
+        def parement(u,t):
+            bord=-.89+.090*t+.026*sin(4*t)
+            return cape(-.966+u*(bord+.966),t)+V((0,.006,0))
+        nappe([[parement(j/9,i/44) for j in range(10)] for i in range(45)],
+              'Grenat','colonne',False)
+        corde([parement(.99,i/48)+V((0,.003,0)) for i in range(49)],.003,'Fauve','colonne')
         def broder(points, epaisseur, matiere):
             # Interpoler dans le patron avant de suivre les plis du manteau.
             ligne=[]
@@ -348,13 +440,13 @@ def construire(enfant):
                 for j in range(n):
                     ligne.append(cape(ua+(ub-ua)*j/n,ta+(tb-ta)*j/n))
             ligne.append(cape(*points[-1]))
-            corde([q+V((0,epaisseur*1.38+.001,0)) for q in ligne],epaisseur,matiere,'colonne')
+            corde([q+V((0,epaisseur*1.38+.004,0)) for q in ligne],epaisseur,matiere,'colonne')
         for t in [.932]:
             broder([(-1,t),(1,t)],.004,'Orfin')
         for s in [-1,1]:
             broder([(s*.967,0),(s*.967,1)],.006,'Laiton')
             for j in range(4):
-                u=s*(.12+.22*j)
+                u=s*(.12+.196*j)
                 broder([(u,.79),(u+.08,.852),(u,.9),(u-.08,.852),(u,.79)],.004,'Orfin')
         def motif(a,r):
             return (.56*r*sin(a),.431+.17*r*cos(a))
@@ -383,6 +475,11 @@ def construire(enfant):
             boule(poche(x,.6)+V((0,.026,0)),(.012,.006,.012),'Laiton',dos)
         boule((0,.203,.905),(.049,.012,.049),'Ecaille',dos)
         rosace(0,.216,.905,.046,dos)
+        # Même vol brodé au dos du sac, côté opposé à la baguette.
+        for t,x in ((.205,.57),(.307,.66)):
+            corde([rabat_sac(x+.178*v,t+.066*cos(v*pi))+V((0,.004,0))
+                   for v in [j/8 for j in range(-8,9)]],
+                  [.0008+.0018*sin(pi*i/16) for i in range(17)],'Safran',dos)
         # La baguette est prise dans deux passants de la poche latérale.
         for t in (.24,.73):
             bx,by,bz=-.13-.05*t,.117+.015*t,.76+.195*t

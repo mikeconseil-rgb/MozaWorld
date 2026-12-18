@@ -43,6 +43,9 @@ public:
 	float CreuxLaser(float Xm, float Zm) const;
 
 	FString Id, Nom, Type, PoleMoins, PolePlus;
+	FString FactionMoins, FactionPlus, Recit;
+	int32 PalierVisible() const { return FMath::RoundToInt(Niveau); }
+	FString FactionActive() const;
 	int32 NiveauCible = 0;
 	float Niveau = 0;
 

@@ -137,6 +137,240 @@ struct FAtelier
 			P=Q;
 		}
 	}
+	// Cerclage ajouré. Les poutres rayonnent dans le plan U,V de la roue.
+	void Roue(FVector Centre, FVector U, FVector V, double R, FColor Fer, FColor Bague)
+	{
+		for (int32 J=0; J<16; ++J)
+		{
+			const double A=J*PI/8.;
+			const FVector D=U*FMath::Cos(A)+V*FMath::Sin(A);
+			const FVector T=V*FMath::Cos(A)-U*FMath::Sin(A);
+			const FVector P=Centre+D*R;
+			Tige(P,Centre+(D*.92387953+T*.38268343)*R,.066*R,.066*R,J%4?Fer:Bague,4);
+			if (J%2==0) Tige(Centre,P,.065*R,.033*R,Fer,4);
+		}
+	}
+
+	// Panneaux de toile cintrés, visibles des deux côtés du mât.
+	void Panneau(FVector A,FVector B,FVector C,FVector D,FColor Toile)
+	{
+		Face(A,B,C,Toile); Face(A,C,D,Toile);
+		Face(A,C,B,Toile); Face(A,D,C,Toile);
+	}
+
+	// Mise à l'échelle isotrope autour d'un ancrage en mètres. La variante
+	// endormie est enfouie sans supprimer de face ni inverser les normales.
+	void Emerger(int32 Debut, FVector Ancre, double Progression)
+	{
+		const double K=.002+.998*Progression;
+		const FVector Pivot=(Origine+Ancre)*100.;
+		const FVector Descente(0,0,160.*(1.-Progression));
+		for (int32 I=Debut;I<Points.Num();++I)
+			Points[I]=Pivot+(Points[I]-Pivot)*K-Descente;
+	}
+
+	void Ensabler(int32 Debut, double Intensite)
+	{
+		const double K=1.-.81*Intensite;
+		for (int32 I=Debut; I<Points.Num(); ++I)
+		{
+			FVector& P=Points[I];
+			P.Z=Origine.Z*100.+(P.Z-Origine.Z*100.)*K-190.*Intensite;
+			FVector& N=Normales[I];
+			N.Z/=K;
+			N.Normalize();
+		}
+	}
+
+	// Motifs indépendants des identifiants, du signe et de la faction.
+	// L'appelant choisit le site et fournit une intensité continue de 0 à 1.
+	void VouteVivante(const AMzZone& Zone, double Deploiement)
+	{
+		const FVector Haut(0,0,1);
+		const auto SolLocal=[&](double XSol,double YSol) {
+			return FVector(XSol,YSol,Zone.Hauteur(Origine.X+XSol,Origine.Y+YSol)-Origine.Z);
+		};
+		const FVector X(1,0,0);
+		const auto Rayon=[](double A) {return FVector(FMath::Cos(A),FMath::Sin(A),0);};
+		const FColor BoisNoir(54,36,45), Ecorce(98,64,49), Mousse(74,119,52), Fougere(131,159,65);
+		const FVector Souches[]={FVector(-2,-31,24),FVector(18,-13,41),FVector(35,12,29),
+			FVector(5,22,33),FVector(-13,36,17),FVector(54,-35,30),FVector(58,33,28)};
+		for (int32 I=0; I<7; ++I)
+		{
+			const int32 Debut=Points.Num();
+			const FVector P=SolLocal(Souches[I].X,Souches[I].Y);
+			const double HTronc=Souches[I].Z;
+			const FVector D=Rayon(1.65*I+.4);
+			const FVector Coude=P+Haut*HTronc*.41+D*5;
+			const FVector Cime=P+Haut*HTronc*.76-D*2.7;
+			Tige(P-Haut*4,Coude,6.1,3.67,BoisNoir,8);
+			Tige(Coude,Cime,3.93,2.51,Ecorce,7);
+			for (int32 J=0; J<6; ++J)
+			{
+				const FVector F=Rayon(I*.71+J*PI/3.), T(-F.Y,F.X,0);
+				const FVector B=Coude+F*(6+J%3*2.1)-Haut*(4+J%2);
+				const FVector Racine=SolLocal(P.X+F.X*12,P.Y+F.Y*12);
+				Tige(Coude,B,2.4,1.57,Ecorce,5);
+				Tige(B,Racine-Haut*3,1.66,.84,BoisNoir,5);
+				const FVector G=Cime+F*(7+J%3*2.3)+Haut*(1.5+J);
+				Tige(Cime-Haut*3.6,G,1.8,.53,Ecorce,5);
+				Amande(G-Haut*2,G+F*2+Haut*(6+J%2),6.8,5.5,J,J%2?Mousse:FColor(32,76,58),7);
+				for (int32 K=-1; K<=1; ++K)
+				{
+					const FVector Bout=G+F*(6+K)+T*(K*3.3)-Haut*(1+K);
+					Feuille(G+Haut*2,Bout,T*1.61,Haut*3.3,K?Mousse:Fougere);
+				}
+				if (J%2==0) Tenture(G,G-Haut*(7+I%3*3.2)+T*2,T*.32,F*1.7,Mousse);
+			}
+			const FVector Nid=Coude-X*6+Haut*2;
+			Amande(Nid-Haut*6,Nid+Haut*4,4.3,4.1,I,Ecorce,10);
+			Tige(Nid-Haut,Nid+Haut*.49,4.24,4.16,FColor(232,153,47),10);
+			Tige(Nid+Haut*.6,Nid+Haut*5.4,5.43,.61,Mousse,9);
+			Tige(Nid+Haut*4.9,Cime,.37,.37,BoisNoir,4);
+			Emerger(Debut,P,Deploiement);
+		}
+	}
+	void PortAerien(const AMzZone& Zone, double Deploiement)
+	{
+		const FVector Haut(0,0,1);
+		const auto SolLocal=[&](double XSol,double YSol) {
+			return FVector(XSol,YSol,Zone.Hauteur(Origine.X+XSol,Origine.Y+YSol)-Origine.Z);
+		};
+		const FVector X(1,0,0), Y(0,1,0);
+		const FColor Vert(44,119,113), Fonte(51,62,71), Oxyde(167,70,33), Toile(225,178,104), Or(255,196,74);
+		const auto Rayon=[](double A) {return FVector(FMath::Cos(A),FMath::Sin(A),0);};
+		const FVector Amarrages[]={FVector(-1,-36,26),FVector(47,-8,41),FVector(14,38,24)};
+		for (int32 I=0; I<3; ++I)
+		{
+			const int32 Debut=Points.Num();
+			const FVector P=SolLocal(Amarrages[I].X,Amarrages[I].Y);
+			const FVector A=P+Haut*Amarrages[I].Z+X*(8+4*I);
+			const FVector D=Rayon(.74+I*.39), T(-D.Y,D.X,0);
+			const double R=I==1 ? 8.7 : 5.48;
+			const auto Enveloppe=[&](double U,double Angle){
+				const double RayonLocal=R*FMath::Sqrt(1.-.989*U*U)*(1.+U*.18);
+				return A+D*(R*2.24*U)+(T*FMath::Cos(Angle)+Haut*FMath::Sin(Angle))*RayonLocal;
+			};
+			for (int32 J=0; J<10; ++J) for (int32 K=0; K<9; ++K)
+			{
+				const double A0=J*PI*.2, A1=(J+1)*PI*.2;
+				const double U=2.*K/9.-1., V=2.*(K+1)/9.-1.;
+				const FVector P0=Enveloppe(U,A0), P1=Enveloppe(U,A1);
+				Panneau(P0,P1,Enveloppe(V,A1),Enveloppe(V,A0),K==6?Vert:K==2?Oxyde:J%3?Toile:FColor(245,217,167));
+				if (K==2||K==6) Tige(P0,P1,.18,.18,Fonte,3);
+			}
+			const FVector Nacelle=A-Haut*(R+4.);
+			Dalle(Nacelle,D*(R*.7),T*1.7,Haut*1.26,Fonte);
+			Dalle(Nacelle+Haut*.64,D*(R*.72),T*1.79,Haut*.31,Or);
+			for (int32 J : {-1,1})
+			{
+				Tige(Nacelle+D*(J*R*.6),A+D*(J*R*1.18),.19,.13,Fonte,4);
+				Feuille(A-D*R,A-D*R*2.9+T*(J*R),D*(R*.28)+T*(J*R*.71),Haut*.67,Oxyde);
+				Tenture(Nacelle+D*(J*R*.57),P+Y*(J*3),Y*.19,-Haut*4,Fonte,7);
+			}
+			Feuille(A-D*R*1.47,A-D*R*2.6+Haut*R,Haut*(R*.63),T*.37,Vert);
+			Emerger(Debut,P,Deploiement);
+		}
+	}
+	void ArchesGlace(const AMzZone& Zone, double Deploiement)
+	{
+		const FVector Haut(0,0,1);
+		const auto SolLocal=[&](double XSol,double YSol) {
+			return FVector(XSol,YSol,Zone.Hauteur(Origine.X+XSol,Origine.Y+YSol)-Origine.Z);
+		};
+		const auto Rayon=[](double A) {return FVector(FMath::Cos(A),FMath::Sin(A),0);};
+		const FColor Glacier(74,146,189), Lait(198,229,235), Abysse(25,63,103);
+		const FVector Y(0,1,0);
+		const FVector Tours[]={FVector(0,-25,23),FVector(13,-12,34),FVector(12,12,43),FVector(1,25,26),FVector(27,31,17)};
+		for (int32 I=0; I<5; ++I)
+		{
+			const int32 Debut=Points.Num();
+			const FVector P=SolLocal(Tours[I].X,Tours[I].Y);
+			const double Hauteur= Tours[I].Z;
+			const FVector C=P+Haut*Hauteur*.56;
+			Tige(P-Haut*6,C,6.7,4.26,Abysse,6);
+			Tige(C,C+Haut*1.64,6.1,6.73,Lait,6);
+			Tige(C+Haut*1.62,P+Haut*Hauteur,6.8,.36,Glacier,6);
+			for (int32 J=0; J<7; ++J)
+			{
+				const FVector D=Rayon(I+.8976*J);
+				const FVector B=SolLocal(P.X+D.X*6,P.Y+D.Y*6);
+				const FVector Pointe=C+D*4.6+Haut*(J%3*2.2);
+				Tige(B-Haut*4,Pointe,1.7,.6,Glacier,4);
+				Tige(Pointe,Pointe+Haut*5,1.05,.05,Lait,4);
+				const FVector F=SolLocal(P.X+D.X*11,P.Y+D.Y*11);
+				Amande(F-Haut*4,F+D*(2.5+J%3)+Haut*(4+J%4*2.),3.4,2.55,J,J%3?Glacier:Lait,5);
+			}
+			Emerger(Debut,P,Deploiement);
+		}
+		for (int32 I=0; I<3; ++I)
+		{
+			const int32 Debut=Points.Num();
+			const FVector P=SolLocal(10.-I*11.,0);
+			const double R=11.-I;
+			for (int32 J=0; J<16; ++J)
+			{
+				const double A=J*PI/16., B=(J+1)*PI/16.;
+				const FVector L=P+Y*(R*FMath::Cos(A))+Haut*(R*FMath::Sin(A)*1.74);
+				const FVector D=P+Y*(R*FMath::Cos(B))+Haut*(R*FMath::Sin(B)*1.74);
+				Tige(L,D,1.64,1.64,J%4?Glacier:Lait,5);
+				Tige(L,L-Haut*(1+J%4*.74),.74,.04,Lait,4);
+			}
+			for (int32 S : {-1,1}) Tige(P+Y*(R*S)-Haut*5,P+Y*(R*S)+Haut*4,2.5,1.68,Abysse,6);
+			Emerger(Debut,P,Deploiement);
+		}
+	}
+	void FonderieSolaire(const AMzZone& Zone, double Deploiement)
+	{
+		const FVector Haut(0,0,1);
+		const auto SolLocal=[&](double XSol,double YSol) {
+			return FVector(XSol,YSol,Zone.Hauteur(Origine.X+XSol,Origine.Y+YSol)-Origine.Z);
+		};
+		const FColor Coque(156,75,42);
+		const FVector X(1,0,0), Y(0,1,0);
+		const auto Rayon=[](double A) {return FVector(FMath::Cos(A),FMath::Sin(A),0);};
+		const FColor Cendre(55,34,40), Lave(245,55,12), Four(255,171,42);
+		const FVector Forges[]={FVector(16,-27,21),FVector(29,-16,28),FVector(34,32,19)};
+		for (int32 I=0; I<3; ++I)
+		{
+			const int32 Debut=Points.Num();
+			const FVector P=SolLocal(Forges[I].X,Forges[I].Y);
+			const FVector Bouche=P+Haut*Forges[I].Z;
+			Tige(P-Haut*6,Bouche,6.2,3.35,Cendre,9);
+			for (int32 K=0; K<4; ++K)
+			{
+				const FVector C=Bouche-Haut*(K*3.76);
+				Tige(C,C+Haut*1.33,4.04+.49*K,4.23+.51*K,K%2?Coque:Lave,9);
+			}
+			for (int32 J=0; J<9; ++J)
+			{
+				const FVector D=Rayon(.69813*J);
+				const FVector A=Bouche+D*(1+.6*(J%3));
+				const FVector B=A+Haut*(3+J%4)+X*1.7;
+				Tige(A,B,1.38,.65,J%2?Four:Lave,5);
+				Tige(B,B-D*1.35+X*1.6+Haut*(1.7+J%5),.67,.06,J%2?Lave:Four,4);
+				Amande(B+Haut*5,B+Haut*6.14,.32,.29,J,Four,4);
+			}
+			Emerger(Debut,P,Deploiement);
+		}
+		const int32 DebutSoleil=Points.Num();
+		const FVector Foyer=SolLocal(32,3), Soleil=Foyer+Haut*29;
+		for (int32 J : {-1,1})
+		{
+			const FVector P=SolLocal(32,3+J*16);
+			Tige(P-5*Haut,Soleil+Y*(J*13),4.84,2.71,Cendre,6);
+			Tige(Soleil+Y*(J*13),Soleil+Y*(J*14)+Haut*10,3,.18,Coque,5);
+		}
+		for (int32 K=0; K<24; ++K)
+		{
+			const double A=K*PI/12., B=(K+1)*PI/12.;
+			const FVector D=Y*FMath::Cos(A)+Haut*FMath::Sin(A), T=Y*FMath::Cos(B)+Haut*FMath::Sin(B);
+			Tige(Soleil+D*10,Soleil+T*10,1.7,1.7,K%3?Four:Lave,5);
+			Tige(Soleil+D*7.91,Soleil+T*7.91,.5,.5,Cendre,4);
+			Tige(Soleil+D*11,Soleil+D*(K%2?14.:17.5),1.25,.08,K%2?Coque:Four,4);
+		}
+		Emerger(DebutSoleil,Foyer,Deploiement);
+	}
 };
 
 void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
@@ -165,12 +399,16 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 	const FVector Haut(0,0,1);
 	const auto Rayon=[](double A) {return FVector(FMath::Cos(A),FMath::Sin(A),0);};
 
+	#include "MzQuatre.inl"
+	#include "MzPoles.inl"
+
 	if (Code==TEXT("DON"))
 	{
 		// Le Puits des Neuf Édits. Les sanctuaires en encorbellement émergent
 		// des flancs du cratère. Le dernier, à revers céladon, domine le défilé.
-		const FColor Tuile=Nuance(FColor(63,34,53),FColor(38,114,106));
-		const FColor Laque=Nuance(FColor(126,41,40),FColor(203,56,26));
+		const FColor Tuile=Nuance(FColor(59,90,126),FColor(177,40,22));
+		const FColor Email=Nuance(FColor(125,188,231),FColor(244,105,16));
+		const FColor Laque=Nuance(FColor(40,65,115),FColor(203,56,26));
 		const FColor Soufre=Nuance(Bronze,FColor(255,211,58));
 		FVector Seuils[9];
 		for (int32 I=0; I<9; ++I)
@@ -184,7 +422,7 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 			const double L=I==8?1.36:.83+.13*(I%3);
 			Seuils[I]=B-D*(5*L);
 			M.Dalle(B,D*(5.4*L),T*(6.4*L),Haut*.82,Encre);
-			M.Dalle(B+Haut*.98,D*(5.7*L),T*(6.7*L),Haut*.23,Jade);
+			M.Dalle(B+Haut*.98,D*(5.7*L),T*(6.7*L),Haut*.23,Email);
 			for (int32 J : {-1,1})
 			{
 				const FVector Bas=P+T*(J*3.2*L)-Haut*6, Q=B+T*(J*4.5*L);
@@ -201,17 +439,19 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 			M.Dalle(B+Haut*(8.6*L),D*(4.3*L),T*(6.4*L),Haut*.75,Tuile);
 			M.Dalle(B+Haut*(9.8*L),D*(2.9*L),T*(5.8*L),Haut*.6,Tuile);
 			M.Dalle(B+Haut*(10.7*L),D*.59,T*(6.9*L),Haut*.4,Or);
-			M.Dalle(B+Haut*(5.7*L),D*.43,T*(2.4*L),Haut*(2.1*L),I==8?Jade:Bronze);
+			M.Dalle(B+Haut*(5.7*L),D*.43,T*(2.4*L),Haut*(2.1*L),I==8?Email:Bronze);
 			for (int32 J=-1; J<=1; ++J)
 				M.Dalle(B+Haut*(5.7*L)+T*(J*1.1*L)-D*.52,D*.16,T*.18,Haut*(1.4-.36*FMath::Abs(J)),Or);
 
 			const FVector Jet=B-D*8+T*2;
+			const int32 DebutJets=M.Points.Num();
 			for (int32 J=0; J<3; ++J)
 			{
-				const FVector Sommet=Jet-D*(2+J)+T*(J-1)*2+Haut*(1+Eveil*2+Essor*(I%4+1)+Eclat*(16-4*J));
-				M.Tige(Jet-Haut*(H+6),Sommet,1.1,.27,J==1?Soufre:Feu,4);
+				const FVector Sommet=Jet-D*(2+J)+T*(J-1)*2+Haut*(1+Eveil*2+Essor*(I%4+1)+Eclat*(30+I%3*4-8*J));
+				M.Tige(Jet-Haut*(H+6),Sommet,1.15+Eclat,.27+.31*Eclat,J==1?Soufre:Feu,4);
 				M.Amande(Sommet+Haut*.71,Sommet+Haut*(1.7+Eclat*J),.4,.34,A,Soufre,4);
 			}
+			M.Emerger(DebutJets,P,FMath::Clamp(double(Zone.Niveau)/7.,0.,1.));
 		}
 		for (int32 I=0; I<9; ++I)
 		{
@@ -570,8 +810,8 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 		const FColor Corail=Nuance(FColor(70,45,79),FColor(244,103,75));
 		const FColor Chair=Nuance(FColor(116,82,107),FColor(255,187,112));
 		const FColor Eau=Nuance(FColor(29,44,61),FColor(35,133,159));
-		const FVector Massifs[]={FVector(-23,-22,.52),FVector(12,-29,.88),FVector(-6,-13,1.02),
-			FVector(14,4,1.34),FVector(-15,17,.63),FVector(9,31,.85),FVector(-28,5,.32)};
+		const FVector Massifs[]={FVector(-23,-22,.52),FVector(12,-29,.88),FVector(-11,-23,1.02),
+			FVector(15,17,1.34),FVector(-15,17,.63),FVector(9,31,.85),FVector(-28,5,.32)};
 		for (int32 I=0; I<7; ++I)
 		{
 			const FVector SiteCorail=Massifs[I];
@@ -706,47 +946,148 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 	}
 	else if (Code==TEXT("RES212"))
 	{
-		// Gramir : les girouettes de la steppe, à trois longues pales.
-		for (int32 I=-1; I<=1; ++I)
-		{
-			const FVector P=SolLocal(I<0 ? 7. : I>0 ? 19. : -1., I<0 ? -26. : I>0 ? 19. : 0.);
-			// Socle de moulin à galeries, couvert d'ardoises.
-			M.Tige(P-Haut*2,P+Haut*4,4.4,3.1,Nuance(Bronze,FColor(177,121,69)),9);
-			for (int32 J=0;J<3;++J)
-				M.Tige(P+Haut*(4.+J),P+Haut*(5.1+J),4.4-.81*J,3.1-.81*J,J==2?Or:Encre,9);
-			for (int32 J=0;J<14;++J)
+		const int32 DebutUsine=M.Points.Num();
+		// Gramir : la roue tombée, le moulin des contremaîtres et le beffroi
+		// du vent. Le chantier s'étend à l'est du passage des sept sauts.
+		const FVector X(1,0,0), Y(0,1,0);
+		const FColor Fonte=Nuance(FColor(43,35,47),FColor(51,62,71));
+		const FColor Oxyde=Nuance(FColor(84,39,35),FColor(167,70,33));
+		const FColor Toile=Nuance(FColor(96,67,62),FColor(225,178,104));
+		const FColor Pierre=Nuance(FColor(77,61,66),FColor(163,135,100));
+		const FColor Vert=Nuance(FColor(48,51,58),FColor(44,119,113));
+
+		// Les pales sont des châssis en bois. À la panne les lattes de toile
+		// se ramassent sur la nervure, les deux dernières pendent.
+		const auto Rotor=[&](FVector Moyeu,FVector Avant,double R,int32 Bras,double Phase,bool bRompue) {
+			const FVector Travers(-Avant.Y,Avant.X,0);
+			M.Tige(Moyeu-Avant*2,Moyeu+Avant*.84,1.16,.88,Fonte,8);
+			M.Tige(Moyeu+Avant*.8,Moyeu+Avant*1.44,.99,.44,Or,8);
+			for (int32 J=0; J<Bras; ++J)
 			{
-				const FVector D=Rayon(J*PI/7.);
-				M.Tige(P+D*3.3+Haut*3.3,P+D*4.8+Haut*4.1,.18,.11,Bronze);
-			}
-			const FVector Q=P+Haut*(14+4*Eveil+6*Essor-4*FMath::Abs(I)+2.7*I);
-			M.Tige(P-2*Haut,Q,1.2,.58,Bronze);
-			M.Tige(Q-FVector(2,0,0),Q+FVector(2,0,0),1.1,1.1,Or,8);
-			for (int32 J=0; J<3; ++J)
-			{
-				const double A=I*.6+J*2.*PI/3.+Essor*.9;
-				const FVector D(0,FMath::Sin(A),FMath::Cos(A));
-				const FVector B=Q-FVector(1.4,0,0);
-				const double Longueur=4+3*Eveil+Eclat*3;
-				const FVector Cote(0,D.Z,-D.Y);
-				M.Tige(B,B+D*Longueur,.28,.18,Encre,6);
-				for (int32 K=1;K<=8;++K)
+				const double A=Phase+J*2.*PI/Bras;
+				const FVector D=Haut*FMath::Cos(A)+Travers*FMath::Sin(A);
+				const FVector T=Travers*FMath::Cos(A)-Haut*FMath::Sin(A);
+				const double L=R*(bRompue && J%2==0 ? .27+.12*J : 1.);
+				const double W=(.072+.091*Eveil+.061*Essor+.034*Eclat)*L;
+				M.Tige(Moyeu,Moyeu+D*L,.35,.15,Fonte,5);
+				const auto Lisiere=[&](int32 K){
+					const double U=K/7.;
+					const double Chute=(1.-Eveil*.84)*(K>5?K-5:0)*.31;
+					const double Largeur=W*(.46+.57*U)*(bRompue && K==6 ? .23 : 1.);
+					return Moyeu+D*(L*(.24+.74*U))+T*Largeur+Avant*(.26+.32*U)-Haut*Chute;
+				};
+				for (int32 K=0; K<7; ++K)
 				{
-					const FVector L=B+D*(Longueur*(.20+.1*K));
-					const FVector R=L+Cote*(.44+K*.21+Eclat*.75)-D*.65;
-					M.Tige(L,R,.10,.056,K==8?Or:Bronze,4);
-					const FVector V=D*(Longueur*.102);
-					const FColor Toile=K==7 ? Or : J==0?Nuance(Bronze,FColor(237,169,88)):Jade;
-					M.Face(L,R,R-V,Toile); M.Face(L,R-V,L-V,Toile);
-					M.Face(L,R-V,R,Toile); M.Face(L,L-V,R-V,Toile);
+					const FVector A0=Moyeu+D*(L*(.24+.74*K/7.)), B0=A0+D*(L*.74/7.);
+					const FVector A1=Lisiere(K), B1=Lisiere(K+1);
+					M.Panneau(A0,A1,B1,B0,K==5?Or:J%3==0?Oxyde:Toile);
+					M.Tige(A0,A1,.078,.054,Bronze,3);
+					if (K%2==0) M.Tige(A1,B1,.081,.07,Fonte,3);
 				}
 			}
+		};
+
+		// À gauche, le fût s'est ouvert. Le train d'engrenages est couché
+		// sur le ballast, à côté des éclats de sa couronne maçonnée.
+		const FVector Ruine=SolLocal(-3,-26);
+		M.Tige(Ruine-Haut*2,Ruine+Haut*2.8,5.9,4.88,Pierre,10);
+		for (int32 J=0; J<13; ++J)
+		{
+			const double A=-2.41+J*.414;
+			const FVector D=Rayon(A), T(-D.Y,D.X,0);
+			const double H=1.8+4.2*(1.+FMath::Cos(A))+.83*FMath::Sin(A*7)+Essor*2;
+			const FVector P=Ruine+D*4.1+Haut*2.44;
+			M.Dalle(P+Haut*(H*.5),D*.73,T*.89,Haut*(H*.5),J%4?Pierre:Bronze);
+			M.Dalle(P+Haut*H,D*.91,T*.94,Haut*.24,Fonte);
 		}
+		const FVector Epave=SolLocal(-9,-31)+Haut*2.41;
+		const FVector U(.38,0,.925), V(0,1,0);
+		M.Roue(Epave,U,V,4.37,Oxyde,Or);
+		M.Tige(Epave,Epave+FVector(-3,0,1.23),.88,.52,Fonte,8);
+		const FVector Brisure=Ruine+Haut*(8+Eveil*3.4)+Y*2;
+		M.Tige(Ruine,Brisure,1.39,.57,Bronze,7);
+		Rotor(Brisure-X*1.4,-X,6.3,4,.84,true);
+
+		// La halle basse et ses chaudières protègent le pied du moulin actif.
+		const FVector Halle=SolLocal(6,-6);
+		const double H=5.8+Eveil*1.9;
+		M.Dalle(Halle+Haut*(H*.5-1),X*5.5,Y*7.2,Haut*(H*.5+1),Pierre);
+		for (int32 J=-2; J<=2; ++J)
+		{
+			const FVector P=Halle-X*5.57+Y*(J*2.69);
+			M.Dalle(P+Haut*(H*.53),X*.14,Y*.89,Haut*(J==0?H*.5:H*.28),Encre);
+			if (J!=0) for (int32 K : {-1,1})
+				M.Dalle(P-X*.17+Y*(K*.31)+Haut*(H*.53),X*.09,Y*.2,Haut*(H*.25),K>0?Or:Vert);
+			M.Dalle(P+Y*1.19+Haut*(H*.5),X*.39,Y*.15,Haut*(H*.5),Bronze);
+		}
+		for (int32 Signe : {-1,1})
+			M.Dalle(Halle+Haut*(H+1.2)+X*(Signe*3.1),X*3.3-Haut*(1.33*Signe),Y*7.8,Haut*.31,Fonte);
+		for (int32 J=0; J<2; ++J)
+		{
+			const FVector P=Halle+FVector(1+J*3,-7.6,0);
+			const FVector Q=P+Haut*(10+4*J+2*Essor);
+			M.Tige(P-Haut,Q,1.84,1.02,Oxyde,8);
+			for (int32 K=0; K<3; ++K)
+				M.Tige(Q-Haut*(1.24*K),Q-Haut*(1.24*K-.38),1.32,1.32,Fonte,8);
+		}
+		const FVector Pied=SolLocal(10,2);
+		const double Sommet=13.+5*Eveil+4*Essor+4*Eclat;
+		const FVector Axe=Pied+Haut*Sommet;
+		M.Tige(Pied-Haut*1.67,Axe,5.2,2.65,Pierre,12);
+		M.Tige(Axe,Axe+Haut*3.42,4.2,.82,Vert,12);
+		M.Tige(Axe+Haut*3.4,Axe+Haut*6.17,.56,.11,Or,6);
+		for (int32 K=0; K<3; ++K)
+		{
+			const FVector P=Pied+Haut*(Sommet*(.43+.23*K));
+			const double R=4.9-.55*K;
+			M.Tige(P,P+Haut*.57,R,R+.08,Fonte,12);
+			for (int32 J=0; J<9; ++J)
+			{
+				const FVector D=Rayon(J*2.*PI/9.);
+				M.Tige(P+D*(R-.97)-Haut*2,P+D*R,.23,.142,Bronze,4);
+			}
+		}
+		const FVector Vent=Rayon(PI-.21);
+		M.Tige(Axe-Vent*3,Axe+Vent*6,1.46,.8,Fonte,8);
+		M.Roue(Axe+Vent*4.54,FVector(-Vent.Y,Vent.X,0),Haut,3.12,Oxyde,Or);
+		Rotor(Axe+Vent*5.86,Vent,8.6+2.6*Eveil+3.9*Eclat,4,.62+.12*Essor,false);
+
+		// À l'est, la tour de pompage se redresse sur quatre fermes en croix.
+		const FVector BaseTour=SolLocal(19,29);
+		const double HauteurTour=10+6*Eveil+6*Essor+9*Eclat;
+		const FVector Tete=BaseTour+Haut*HauteurTour+Y*(4-3*Essor);
+		for (int32 J=0; J<4; ++J)
+		{
+			const FVector D=Rayon(.49+J*PI*.5), T(-D.Y,D.X,0);
+			const FVector P=SolLocal(BaseTour.X+D.X*5.4,BaseTour.Y+D.Y*5.4);
+			const FVector Q=Tete+D*1.76;
+			M.Tige(P-Haut*1.2,Q,.66,.31,Fonte,5);
+			M.Tige(P-Haut*2,P+Haut*2.7,1.67,1.24,Pierre,6);
+			for (int32 K=0; K<4; ++K)
+			{
+				const double A=K*.25, B=(K+1)*.25;
+				const FVector L=BaseTour+T*5.4, R=Tete+T*1.76;
+				M.Tige(P+(Q-P)*A,L+(R-L)*B,.17,.13,Oxyde,4);
+				M.Tige(P+(Q-P)*B,L+(R-L)*A,.17,.13,Oxyde,4);
+			}
+		}
+		M.Tige(Tete-Haut*1.4,Tete,3.33,3.57,Fonte,8);
+		M.Tige(Tete,Tete+3*Haut,2.45,2.21,Oxyde,8);
+		M.Tige(Tete+3*Haut,Tete+5*Haut,3.1,.74,Vert,8);
+		const FVector Direction=Rayon(PI+.57);
+		const FVector Arbre=Tete+Haut*1.68;
+		M.Tige(Arbre-Direction*5,Arbre+Direction*4.6,.48,.49,Fonte);
+		Rotor(Arbre+Direction*4.5,Direction,4.8+Eveil+Eclat*3.1,7,.1,false);
+		M.Tenture(Tete-Haut*1.3,Axe-Haut*3.4,Haut*.14,-Haut*3.4,Encre,9);
+		const double Retrait=FMath::Clamp(-double(Zone.Niveau)/7.,0.,1.);
+		M.Ensabler(DebutUsine,Retrait);
+		M.VouteVivante(Zone,Retrait);
+		M.PortAerien(Zone,FMath::Clamp(double(Zone.Niveau)/7.,0.,1.));
 	}
 	else if (Code==TEXT("ANT120"))
 	{
-		// La source de Maulu se referme en aiguilles de glace ou s'ouvre en brasier.
-		const FColor Cristal=Nuance(FColor(109,199,244),FColor(248,75,19));
+		// La source de Maulu se referme en aiguilles de glace ou éclot sous la garde du Cercle des Racines.
+		const FColor Cristal=Nuance(FColor(109,199,244),FColor(69,160,65));
 		for (int32 I=0; I<10; ++I)
 		{
 			const FVector D=Rayon(I*PI/5.);
@@ -760,7 +1101,7 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 				const FVector T=A+D*(Longueur*(.31+.83*Essor))+Haut*(Longueur+3*Eclat);
 				const FVector Milieu=(A+T)*.5;
 				M.Tige(A-4*Haut,Milieu,1.34,1.56,K%2 ? Cristal:Jade,5);
-				M.Tige(Milieu,T,1.56,.035,Nuance(FColor(129,210,255),K%2?Or:Feu),5);
+				M.Tige(Milieu,T,1.56,.035,Nuance(FColor(129,210,255),K%2?Or:FColor(149,209,72)),5);
 			}
 			const FVector B=P+Haut*(10+Eveil*4+I%2*4)+D*(Essor*14-7);
 			M.Tige(P-3*Haut,B,2.7,1.3,Cristal,4);
@@ -801,46 +1142,135 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 	}
 	else if (Code==TEXT("RES227"))
 	{
-		// Balo : voiles de collecte, la toile se déploie entre les mâts.
-		const FColor Voile=Nuance(FColor(91,53,49),FColor(227,156,71));
-		for (int32 I=-1; I<=1; ++I)
+		const int32 DebutFlotte=M.Points.Num();
+		// Balo. Le vent a vidé le bassin. Les couples de la première nef
+		// restent à nu, la seconde est sur tins, la troisième porte les filets.
+		const FColor Poix=Nuance(FColor(34,27,40),FColor(49,42,52));
+		const FColor Coque=Nuance(FColor(89,44,35),FColor(156,75,42));
+		const FColor Chanvre=Nuance(FColor(128,91,65),FColor(235,190,109));
+		const FColor Indigo=Nuance(FColor(49,46,69),FColor(24,82,115));
+		const FColor Safran=Nuance(FColor(124,56,42),FColor(231,120,40));
+		const FVector Sites[]={FVector(-5,-24,-.55),FVector(-6,1,.53),FVector(15,17,-.28)};
+		for (int32 I=0; I<3; ++I)
 		{
-			const FVector P=SolLocal(I<0 ? 6. : I>0 ? 11. : -4., I<0 ? -20. : I>0 ? 17. : 2.);
-			// Le sable recouvre les quilles des trois nefs de Balo.
-			for (int32 J=0; J<5; ++J)
+			const bool bEpave=I==0, bNavire=I==2;
+			const FVector P=SolLocal(Sites[I].X,Sites[I].Y);
+			const FVector Long=Rayon(PI*.5+Sites[I].Z), Bord(-Long.Y,Long.X,0);
+			const double L=bNavire?14.:bEpave?10.3:9.;
+			const double Large=bNavire?4.72:bEpave?3.8:3.37;
+			const double H=bNavire?6.1:bEpave?3.6:4.45;
+			const double Gite=bEpave? .61:bNavire?-.13*(1.-Essor):.053;
+			const FVector Z=Haut*FMath::Cos(Gite)+Bord*FMath::Sin(Gite);
+			const FVector Y=Bord*FMath::Cos(Gite)-Haut*FMath::Sin(Gite);
+			const FVector Quille=P-Haut*(bEpave?2.4:1.41-.64*Eveil);
+			const auto Couple=[&](double U,double V,double Signe){
+				const double Evasement=.065+.96*FMath::Pow(FMath::Max(0.,1.-U*U),.68);
+				return Quille+Long*(L*U*(.78+.22*V))+Y*(Signe*Large*Evasement*(.18+.82*FMath::Sin(V*PI*.49)))
+					+Z*(H*(V+.36*U*U+.095*U*U*U));
+			};
+			for (int32 K=0; K<12; ++K)
 			{
-				const FVector L=P+Haut*(J*.72);
-				M.Tige(L-Haut*2,L+Haut*.75,2+J*.58,2.6+J*.58,J==4 ? Or : Encre,8);
+				const double U=K/6.-1., V=(K+1)/6.-1.;
+				for (int32 Signe : {-1,1})
+				{
+					const FVector A=Couple(U,1,Signe), B=Couple(V,1,Signe);
+					const FVector Talon=Couple(U,.53,Signe);
+					M.Tige(Couple(U,0,Signe),Talon,.26,.21,Poix,4);
+					M.Tige(Talon,A+Z*(bEpave? .44+.44*(K%4):.32),.24,.15,Bronze,4);
+					if (!bEpave || K%3==0 || K>9) M.Tige(A,B,.19,.19,bNavire?Or:Bronze,4);
+					for (int32 J=0; J<4; ++J)
+					{
+						if (bEpave && J>0 && (K*3+J+Signe)%5<3) continue;
+						const double Bas=J*.25, HautBord=Bas+.245;
+						const FColor Ton=J==3?Indigo:J==0?Poix:(J+K)%4?Coque:Bronze;
+						M.Panneau(Couple(U,Bas,Signe),Couple(V,Bas,Signe),Couple(V,HautBord,Signe),Couple(U,HautBord,Signe),Ton);
+					}
+					if (K%3==1)
+					{
+						const FVector Ber=Talon+Bord*(Signe*1.7);
+						M.Tige(SolLocal(Ber.X,Ber.Y)-Haut,Talon,.46,.28,Poix,4);
+					}
+				}
+				if (!bEpave) M.Panneau(Couple(U,.96,-1),Couple(V,.96,-1),Couple(V,.96,1),Couple(U,.96,1),K%3?Bronze:Coque);
 			}
-			const FVector B=P+Haut*(13+6*Eveil+Essor*7-4*I*I-2*I);
-			M.Tige(P-2*Haut,B+Haut*1.3,.66,.3,Encre);
-			M.Tige(B,B+Haut*2,.72,.06,Or);
-			const FVector Bas=P+Haut*4;
-			for (int32 K=0; K<15; ++K)
+			const FVector Pont=Quille+Z*H;
+			const FVector Proue=Couple(1,1,1);
+			M.Tige(Proue-Long*2.21-Z,Proue+Long*4.5+Z*1.35,.5,.14,Bronze,5);
+			if (bEpave)
 			{
-				const double T=K/15.;
-				const auto Bord=[&](double U) {
-					return FMath::Lerp(Bas,B,U)+FVector((-4+3*I)*FMath::Sin(PI*U),-2-(10+5*Essor-I*2)*FMath::Sin(PI*.93*U),2*U);
-				};
-				const FVector A=FMath::Lerp(Bas,B,T), C=FMath::Lerp(Bas,B,T+1./15.);
-				const FVector D=Bord(T), E=Bord(T+1./15.);
-				const FColor Teinte=(K==2 || K==12) ? Or : Nuance(FColor(74,49,65),FColor(24,95,124));
-				M.Face(A,D,E,Teinte); M.Face(A,E,C,Teinte);
-				M.Face(A,E,D,Teinte); M.Face(A,C,E,Teinte);
-				M.Tige(D,E,.12,.12,Or,4);
-				if (K%3==1) M.Tige(A,D,.10,.07,Bronze,4);
+				// Mât arraché, cordage noyé et haillon pris sur la dernière vergue.
+				const FVector Bris=Pont+Z*(5+Eveil)+Long*2.6;
+				const FVector Chute=SolLocal(Proue.X+5,Proue.Y+2)+Haut*.76;
+				M.Tige(Quille,Bris,.75,.46,Poix,7);
+				M.Tige(Bris,Chute,.48,.26,Bronze);
+				M.Tenture(Bris,Chute,-Z*1.6,Y*1.36,Safran,7);
+				for (int32 J=0; J<7; ++J)
+				{
+					const FVector R=Bris+(Chute-Bris)*(J/7.)-Z*1.6+Y*(1.36*4.*J*(7-J)/49.);
+					M.Feuille(R,R+Y*.69-Haut*(1.2+.65*(J%3)),Long*.64,Y*.21,Chanvre);
+				}
+				continue;
 			}
-			for (int32 Signe : {-1,1})
-				M.Tige(B,SolLocal(P.X+8*Signe,P.Y+6*Signe),.10,.085,Bronze,4);
-			const FVector Pointe=Bas+FVector(-3,4+9*Essor,1+Eclat*5);
-			const FVector Pli=(B+Pointe+Bas)/3.+FVector(-1-2*Eclat,0,0);
-			for (const FVector& V : {B,Bas,Pointe})
+			const FVector Abri=Pont-Long*(.56*L);
+			M.Dalle(Abri+Z*1.31,Long*2.34,Y*2.38,Z*1.61,Poix);
+			M.Dalle(Abri+Z*3.05,Long*3.17,Y*2.74,Z*.24,Coque);
+			for (int32 J=-2; J<=2; ++J)
+				M.Dalle(Abri+Z*1.64+Y*2.418+Long*(J*.83),Long*.28,Y*.11,Z*.58,J%2?Or:Indigo);
+			if (!bNavire)
 			{
-				const FVector W=V==B?Bas:V==Bas?Pointe:B;
-				M.Face(V,W,Pli,Voile); M.Face(W,V,Pli,Voile);
-				M.Tige(V,W,.12,.12,Or,4);
+				// La grue de radoub : flèche en porte-à-faux et palan à rayons.
+				const FVector Pivot=Pont+Long*1.8, Tete=Pivot+Haut*(7+Eveil*2+Essor*3.9);
+				const FVector Fleche=Tete+Long*6.72+Haut*(1.6+Eclat*3.)+Y*2.;
+				M.Tige(Quille+Long*1.8,Tete+Haut*1.15,.75,.53,Poix,7);
+				M.Tige(Tete-Long*3,Fleche,.56,.21,Coque,5);
+				M.Tige(Tete-Haut*4.21,Fleche-Long*2,.32,.23,Bronze,4);
+				M.Roue(Pivot+Haut*2.91+Y*.87,Long,Z,2.4,Poix,Or);
+				M.Tenture(Tete+Haut,Fleche,Haut*.16,-Haut*.38,Chanvre);
+				M.Tenture(Tete,Abri+Haut*3.36,Y*2.8,-Haut*1.51,Safran,7);
+				const FVector Charge=Fleche-Haut*(4.32+Essor*2.6);
+				M.Tige(Fleche,Charge,.12,.12,Poix,4);
+				M.Dalle(Charge-Haut*1.02,Long*1.18,Bord*.85,Haut,Coque);
+				for (int32 S : {-1,1}) M.Dalle(Charge-Haut+Long*(S*.88),Long*.09,Bord*.91,Haut*1.08,Poix);
+				continue;
+			}
+			// Grande nef : deux mâts de hauteurs différentes. Les lés se gonflent
+			// entre les vergues et se replient contre le mât aux niveaux bas.
+			for (int32 J=0; J<2; ++J)
+			{
+				const double Taille=(J==0?1.:.65);
+				const FVector Pied=Pont+Long*(J==0?-2.3:6.9);
+				const double HMat=(13+5*Eveil+5*Essor+5*Eclat)*Taille;
+				const FVector Tete=Pied+Z*HMat;
+				M.Tige(Pied-Z*H,Tete+Z*1.8,.59,.19,Poix,7);
+				M.Tige(Tete-Z*1.66,Tete-Z*.64,.77,1.4,Or,8);
+				M.Tenture(Tete+Z*1.44,Tete-Long*(6*Taille)+Z*.35,-Z*1.12,Y*1.23,J?Or:Safran,7);
+				for (int32 K : {-1,1}) M.Tige(Tete,Couple(J? .61:-.38,1,K),.1,.076,Chanvre,3);
+				const FVector Vergue=(Long*.83+Y*(J? .94:-.42)).GetSafeNormal();
+				for (int32 K=0; K<(J?2:3); ++K)
+				{
+					const double Pas=HMat/(J?2.66:3.6);
+					const FVector CentreVoile=Pied+Z*(HMat-2.1-K*Pas);
+					const double Largeur=(4.6+1.53*K)*Taille;
+					M.Tige(CentreVoile-Vergue*Largeur,CentreVoile+Vergue*Largeur,.18,.18,Bronze,4);
+					const auto Toile=[&](double U,double V){
+						const double Gonfle=(.23+.35*Eveil+.31*Essor+.11*Eclat);
+						return CentreVoile+Vergue*(U*Largeur*(.96-.14*V))
+							-Z*(V*Pas*Gonfle*(.91-.16*U*U))
+							+Y*(Gonfle*Pas*.37*FMath::Sin(V*PI)*(1-.63*U*U));
+					};
+					for (int32 Fuseau=0; Fuseau<6; ++Fuseau) for (int32 N=0; N<4; ++N)
+					{
+						const double A=Fuseau/3.-1., B=(Fuseau+1)/3.-1., C=N*.25, D=C+.25;
+						const FColor Ton=N==3?Or:(Fuseau==2||Fuseau==3)&&K==1?Safran:Indigo;
+						M.Panneau(Toile(A,C),Toile(B,C),Toile(B,D),Toile(A,D),Ton);
+					}
+				}
 			}
 		}
+		const double Retrait=FMath::Clamp(-double(Zone.Niveau)/7.,0.,1.);
+		M.Ensabler(DebutFlotte,Retrait);
+		M.ArchesGlace(Zone,Retrait);
+		M.FonderieSolaire(Zone,FMath::Clamp(double(Zone.Niveau)/7.,0.,1.));
 	}
 	else return;
 
@@ -853,7 +1283,7 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 		const FColor Base=bSteppe ? Nuance(FColor(71,33,37),FColor(54,97,73)) :
 			bSource ? Nuance(FColor(72,110,152),FColor(129,63,49)) :
 			bDunes ? Nuance(FColor(100,49,46),FColor(188,94,43)) : Nuance(Encre,FColor(75,93,110));
-		const FColor Pointe=bSource?Nuance(FColor(179,229,253),FColor(252,137,49)):
+		const FColor Pointe=bSource?Nuance(FColor(179,229,253),FColor(167,205,46)):
 			Nuance(FColor(126,77,57),FColor(242,193,78));
 		for (int32 I=0;I<34;++I)
 		{
@@ -885,20 +1315,56 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 		}
 		if (bSteppe || bDunes)
 		{
-			// La piste serpente le long des machines. Des fanions suivent
-			// le vent dominant et marquent le chemin vers les hauteurs.
-			for (int32 I=0; I<45; ++I)
+			// Piste commune aux trois chantiers : bandes continues, deux ornières,
+			// accotements en déblai et signalisation visible depuis l'entrée.
+			const FColor Sillon=bSteppe?FColor(62,44,39):FColor(111,54,36);
+			const FColor SolClair=bSteppe?Nuance(FColor(153,126,86),FColor(182,132,74)):
+				Nuance(FColor(132,195,213),FColor(136,62,29));
+			const auto Trace=[&](double Y){
+				return bSteppe ? -9.8+1.71*FMath::Sin(.14*Y)+.84*FMath::Cos(.26*Y)
+					: -18.1+2.4*FMath::Sin(.141*Y)+.96*FMath::Cos(.21*Y);
+			};
+			const auto Piste=[&](double Y,double L) {
+				return SolLocal(Trace(Y)+L,Y)+Haut*.129;
+			};
+			for (int32 I=0; I<89; ++I)
 			{
-				const double Y=I*2.-44., X=-9.+5*FMath::Sin(.115*Y+.6);
-				const FVector P=SolLocal(X,Y);
-				M.Amande(P-Haut*.62,P+Haut*.24,2.4,1.65,.35*FMath::Cos(Y*.08),I%3?Base:Bronze);
-				if (I%5==1)
+				const double Y=I-44.;
+				const double Bandes[]={-2.45,-1.26,-.93,.93,1.26,2.45};
+				for (int32 J=0; J<5; ++J)
 				{
-					const FVector A=SolLocal(X+2.8,Y);
-					const FVector B=A+Haut*(2.6+Essor*1.4);
-					M.Tige(A-Haut,B,.14,.085,Encre);
-					M.Tenture(B,B+FVector(.75,2.25,-.65),-Haut*.64,FVector(.25,.12,-.22),I%2?Jade:Or);
-					M.Tige(B,B+Haut*.38,.16,.035,Or,5);
+					const FColor Ton=(J%2)?Sillon:SolClair;
+					const FVector A=Piste(Y,Bandes[J]), B=Piste(Y+1,Bandes[J]);
+					const FVector C=Piste(Y,Bandes[J+1]), D=Piste(Y+1,Bandes[J+1]);
+					M.Face(A,B,C,Ton); M.Face(B,D,C,Ton);
+				}
+				if (I%3==1)
+				{
+					const double Cote=I%2?1.:-1.;
+					const FVector P=Piste(Y,Cote*(2.84+1.33*FMath::Sin(.37*I)*FMath::Sin(.37*I)));
+					M.Bloc(P-Haut*.17,.39+.29*FMath::Cos(I*2.4),I*.8,I%2?Base:Bronze);
+				}
+				if (I%13==3)
+				{
+					const FVector P=Piste(Y,-3.08), B=P+Haut*(2.9+Essor*1.14);
+					M.Tige(P-Haut,B,.21,.12,Encre,5);
+					M.Tenture(B,B+FVector(.42,2.48,-.78),-Haut*.85,FVector(-.65,.16,-.34),I%2?Jade:Or);
+					M.Amande(B,B+Haut*.71,.28,.28,I,Pointe,5);
+				}
+			}
+			// Éclats de charpente, tôles et courroies, groupés autour des
+			// assises. On garde toute la largeur de la voie et les appuis.
+			for (int32 I=0; I<6; ++I)
+			{
+				const double Y=-33.+I*12.7;
+				const double X=Trace(Y)+6.4+1.9*FMath::Sin(I*2.4);
+				for (int32 J=0; J<9; ++J)
+				{
+					const FVector D=Rayon(J*2.4+I*.64), T(-D.Y,D.X,0);
+					const double L=.71+J*.31;
+					const FVector P=SolLocal(X+D.X*L,Y+D.Y*L);
+					if (J%3==0) M.Bloc(P,.68+.36*FMath::Cos(J*3.+I),I*.53+J,Base);
+					else M.Dalle(P+Haut*.2,D*(.51+.13*J)+Haut*(.1+.27*(J%2)),T*.21,Haut*.16,J%2?Bronze:Encre);
 				}
 			}
 		}
@@ -987,7 +1453,8 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 		Decor->SetCanEverAffectNavigation(false);
 		Decor->SetCastShadow(true);
 		Decor->SetCullDistance(65000.f);
-		UMaterialInterface* Mat=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/MozaPilote/M_MzCouleur.M_MzCouleur"));
+		UMaterialInterface* Mat=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/MozaPilote/M_Gravure.M_Gravure"));
+		if (!Mat) Mat=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/MozaPilote/M_MzCouleur.M_MzCouleur"));
 		Decor->SetMaterial(0,Mat ? Mat : Sol->GetMaterial(0));
 		Decor->CreateMeshSection(0,M.Points,M.Indices,M.Normales,TArray<FVector2D>(),M.Couleurs,TArray<FProcMeshTangent>(),false);
 		Decor->RegisterComponent();

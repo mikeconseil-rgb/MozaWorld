@@ -1,13 +1,6 @@
-/* MozaWorld 2.46 : les factions (25 nov., demande de l'utilisateur : « assigner à chaque zone une faction, alignée sur les manas,
-   plus une » ; puis « une interface sur la carte pour voir les factions, chaque zone avec la couleur et le sigle de la faction »).
-   Noms, couleurs et sigles acceptés le 24 nov. au soir (« 1 ok ») ; voisinages proposés, PROVISOIRES.
-   - Six factions de mana : une zone appartient à la faction de son mana (champ mana de la carte, 925 zones, environ 150 par mana).
-   - Une septième, l'Ombre : le monde sauvage. Elle tient les zones d'ombre détruites du générateur de mondes (d.ombre ou mod 'OMB').
-   - Décision de l'utilisateur (24 nov. au soir, Toronto : « 1 ok. 2 parfait 3.a 4 a ») : faction FIXE, d'après le mana de la zone
-     (pas de bascule à l'Ombre au palier 7) ; affichage sur la carte d'abord ; « on va ajouter tout un gameplay autour » (après le 28).
-   - Voisinages (pour le générateur de mondes) : roue Feu, Pierre, Vent, Glace, Eau, Sève. Même faction : attirance forte ;
-     voisines sur la roue : alliées ; opposées sur la roue : JAMAIS en contact (Feu-Glace, Pierre-Eau, Vent-Sève) ; l'Ombre touche tout.
-   Affichage seulement : aucune règle de jeu ne lit la faction (gel des nouveaux systèmes jusqu'au 28 nov.). */
+/* Le mana décrit le biome et reste fixe. Sur la carte, le niveau d'exploration
+   détermine la faction active. Les deux pôles viennent du même catalogue que
+   le lutrin. Le propriétaire du territoire et les niveaux du plateau restent indépendants. */
 const FACTIONS={
   Feu:   {k:'Feu',   nom:'Les Braisiers',          mana:'Feu',   col:'#e0643a',dev:'Conquérants et forgerons'},
   Pierre:{k:'Pierre',nom:'L\'Ordre du Socle',      mana:'Pierre',col:'#b9a27a',dev:'Bâtisseurs et légistes'},
@@ -20,13 +13,31 @@ const FACTION_ROUE=['Feu','Pierre','Vent','Glace','Eau','Sève'];
 /* mana des cinq zones d'origine (mêmes valeurs que monde-anime.js) */
 const FACTION_MANA_ORIG={CIT:'Glace',DON:'Feu',ANT:'Eau',MAR:'Glace',RES:'Vent'};
 function factionMana(Z){const d=Z&&Z.d;if(d&&d.mana&&FACTIONS[d.mana])return d.mana;return FACTION_MANA_ORIG[Z&&Z.id]||'Pierre'}
-function factionDe(Zid){const Z=typeof Zid==='string'?((typeof ZWB!=='undefined'&&ZWB[Zid])||(typeof ZB!=='undefined'&&ZB[Zid])):Zid;if(!Z)return null;
-  const d=Z.d||{},mod=Z.mod||d.mod||Z.id;
-  if(d.ombre||mod==='OMB')return FACTIONS.Ombre;
-  return FACTIONS[factionMana(Z)]}
-/* lien entre deux factions : 'meme', 'allie', 'neutre', 'oppose' (jamais en contact), ou 'ombre' */
-function factionLien(a,b){a=a&&a.k||a;b=b&&b.k||b;if(a===b)return'meme';if(a==='Ombre'||b==='Ombre')return'ombre';
-  const i=FACTION_ROUE.indexOf(a),j=FACTION_ROUE.indexOf(b),d=Math.abs(i-j)%6,e=Math.min(d,6-d);return e===1?'allie':e===3?'oppose':'neutre'}
+// Neutre est un état de la zone, hors de la roue des six factions de mana.
+const FACTION_NEUTRE={k:'Neutre',nom:'Neutre',mana:null,col:'#d2cabc'};
+function factionDe(Zid){
+  const Z=typeof Zid==='string'?((typeof ZWB!=='undefined'&&ZWB[Zid])||(typeof ZB!=='undefined'&&ZB[Zid])):Zid;
+  if(!Z)return null;
+  const d=Z.d||{};
+  if(d.ombre||Z.mod==='OMB'||d.mod==='OMB')return FACTIONS.Ombre;
+  const niveau=S.lv[Z.id]||0;
+  if(!niveau)return FACTION_NEUTRE;
+  const paire=window.MZ_POLES_MONDES?.[window.MONDE_GEN?.id]?.[Z.id];
+  if(paire)return FACTIONS[paire[niveau>0?0:1]];
+  const fiche=window.LUTRIN_ZONES[Z.id];
+  if(!fiche)return null;
+  return FACTIONS[fiche[niveau>0?3:4]]||null;
+}
+/* Le générateur s'appuie sur le mana. Les factions actives peuvent devenir opposées en jeu. */
+function factionLien(a,b){
+  a=a&&a.k||a;b=b&&b.k||b;
+  if(a==='Neutre'||b==='Neutre')return 'neutre';
+  if(a===b)return 'meme';
+  if(a==='Ombre'||b==='Ombre')return 'ombre';
+  const i=FACTION_ROUE.indexOf(a),j=FACTION_ROUE.indexOf(b);
+  if(i<0||j<0)return 'neutre';
+  const d=Math.abs(i-j),e=Math.min(d,6-d);
+  return e===1?'allie':e===3?'oppose':'neutre'}
 const factionsOpposees=(a,b)=>factionLien(a,b)==='oppose';
 /* sigle de faction, dessiné au trait (pas de police : les symboles manquent sur la Xbox) */
 function sigleFaction(c,k,x,y,r,fill,stroke){c.save();c.translate(x,y);c.lineJoin='round';c.lineCap='round';c.beginPath();
@@ -37,6 +48,7 @@ function sigleFaction(c,k,x,y,r,fill,stroke){c.save();c.translate(x,y);c.lineJoi
     const bx=ca*r*.55,by=sa*r*.55;c.moveTo(bx,by);c.lineTo(bx+Math.cos(a+.7)*r*.3,by+Math.sin(a+.7)*r*.3);c.moveTo(bx,by);c.lineTo(bx+Math.cos(a-.7)*r*.3,by+Math.sin(a-.7)*r*.3)}}
   else if(k==='Eau'){c.moveTo(0,-r);c.bezierCurveTo(r*.25,-r*.4,r*.8,0,r*.8,r*.35);c.arc(0,r*.35,r*.8,0,PI);c.bezierCurveTo(-r*.8,0,-r*.25,-r*.4,0,-r);c.closePath()}
   else if(k==='Sève'){c.moveTo(0,-r);c.quadraticCurveTo(r*1.05,0,0,r);c.quadraticCurveTo(-r*1.05,0,0,-r);c.moveTo(0,-r*.7);c.lineTo(0,r*1.05)}
+  else if(k==='Neutre'){c.arc(0,0,r*.78,0,TAU);c.moveTo(r*.47,0);c.arc(0,0,r*.47,0,TAU,true)}
   else{c.arc(0,0,r*.9,0,TAU);c.moveTo(r*.85,-r*.1);c.arc(r*.3,-r*.1,r*.55,0,TAU,true)}   /* Ombre : éclipse */
   const trait=k==='Glace'||k==='Vent';
   if(stroke){c.lineWidth=Math.max(1.5,r*(trait?.5:.38));c.strokeStyle=stroke;c.stroke()}

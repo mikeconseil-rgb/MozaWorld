@@ -53,6 +53,9 @@ void ALzModeLutrin::BeginPlay()
 	// les mondes exportés du web (unreal/Pilote12/Donnees/lutrin, outils/exporter-lutrin.js)
 	DossierMondes = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("../Donnees/lutrin"));
 	if (!FPaths::DirectoryExists(DossierMondes)) DossierMondes = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("Donnees/lutrin"));
+	// Les anciens indices de tuiles restent accessibles avec -LzHistorique.
+	if (!FParse::Param(FCommandLine::Get(), TEXT("LzHistorique")))
+		DossierMondes = DossierMondes / TEXT("actuel");
 	FString Texte; TSharedPtr<FJsonObject> R;
 	if (FFileHelper::LoadFileToString(Texte, *(DossierMondes / TEXT("mondes.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Texte), R) && R.IsValid())
 		for (const TSharedPtr<FJsonValue>& V : R->GetArrayField(TEXT("mondes"))) Mondes.Add(V->AsString());
@@ -118,6 +121,13 @@ void ALzModeLutrin::Bouton(const FString& Id)
 	{
 		const FString A = Id.Mid(4);
 		if (A == TEXT("voir") && Partie.T.IsValidIndex(Partie.Sel)) { if (ALzTitan* Ti = Titan()) { const FVector2D c = Partie.T[Partie.Sel].C; Ti->Viser(FVector2D(-c.Y, c.X), 1300.f); } }
+		else if (A == TEXT("purifier") && Partie.PeutPurifier(Partie.Sel))
+		{
+			Partie.FaireAction(A);
+			Message = TEXT("Ombre dissipée · tuile libre et neutre · niveau 0");
+			AgeMessage = 0.f;
+			LzSon::Jouer(this, LzSon::Prise, .74f, 1.52f);
+		}
 		else Partie.FaireAction(A);
 	}
 }

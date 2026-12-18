@@ -1577,20 +1577,25 @@ void AMzMarcheur::Tick(float Dt)
 		// -MzAtlas : même caméra par site aux trois états, dans un seul processus.
 		// Deux phases laissent le terrain, puis l'exposition, se stabiliser.
 		static const bool bAtlas = FParse::Param(FCommandLine::Get(),TEXT("MzAtlas"));
-		if (bAtlas)
+		static const bool bComplet=FParse::Param(FCommandLine::Get(),TEXT("MzQuinze"));
+		if (bAtlas || bComplet)
 		{
 			static int32 Index = 0, Phase = 0;
 			static float Prochaine = 2.f;
 			if (Temps < Prochaine || FScreenshotRequest::IsScreenshotRequested()) return;
-			if (Index/3 >= Mode->Zones.Num())
+			const int32 Nb=bComplet ? 15 : 3;
+			if (Index/Nb >= Mode->Zones.Num())
 			{
 				UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
 				return;
 			}
-			AMzZone* Site = Mode->Zones[Index/3];
+			AMzZone* Site = Mode->Zones[Index/Nb];
 			if (Phase==0)
 			{
-				Site->FixerNiveau((Index%3-1)*7);
+				// Ne pas laisser les phénomènes du site précédent contaminer la série suivante.
+				if (Index>0 && Index%Nb==0) Mode->Zones[Index/Nb-1]->FixerNiveau(0);
+				Site->FixerNiveau(bComplet ? Index%Nb-7 : (Index%3-1)*7);
+				UE_LOG(LogTemp,Display,TEXT("FACTION %s %d %s"),*Site->Id,Site->PalierVisible(),*Site->FactionActive());
 				Mode->ZoneAmbiance = Site;
 				Prochaine = Temps+.16f;
 				Phase=1;
@@ -1606,7 +1611,7 @@ void AMzMarcheur::Tick(float Dt)
 				}
 				bVol=false; bFixe=true;
 				SetActorLocationAndRotation(Vue*100.f,FRotator(Tangage,Lacet,0));
-				Prochaine=Temps+1.65f;
+				Prochaine=Temps+(bComplet && Index%Nb ? .39f : 1.65f);
 				Phase=2;
 			}
 			else

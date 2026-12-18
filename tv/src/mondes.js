@@ -14,13 +14,15 @@ const MONDE=(()=>{const W=typeof window!=='undefined'&&window.MONDE_GEN;if(!W||!
     const anc=CARTE_PLUS.slice(0,16).map(d=>d.id),vu=new Set(),L=[];
     const TN={CIT:'Citadelle',DON:'Donjon',RES:'Ressource',ANT:'Antre',MAR:'Assemblée'};
     /* les 16 zones de la 2.0 restent en tête (core.js les construit toujours dans la région d'origine) */
+    let purifiees=new Set();
+    try{purifiees=new Set(JSON.parse(localStorage.getItem('mz-purifiees-'+W.id)||'[]'))}catch(_){}
     const T={};for(const t of W.tuiles)T[t.id]=t;
     for(const id of anc)if(T[id]){L.push(Object.assign({},par[id],{poly:T[id].p}));vu.add(id)}
     const roy={},dep=[];
     for(const t of W.tuiles){if(t.r!==undefined){roy[t.id]=t.r;if(t.r===0)dep.push(t.id)}
       if(ORIG[t.id]||vu.has(t.id))continue;vu.add(t.id);
       if(t.m){L.push({id:t.id,sz:t.id,mod:t.m,type:TN[t.m],biome:'Cité en ruines',mana:'Pierre',culture:'Gothique',pm:'Cendre',pp:'Cendre',
-        nom:'Zone d\'ombre détruite',poly:t.p,pret:false,ombre:true});continue}
+        nom:purifiees.has(t.id)?'Terre purifiée':'Zone d\'ombre détruite',poly:t.p,pret:purifiees.has(t.id),purifiee:purifiees.has(t.id),ombre:!purifiees.has(t.id)});continue}
       const d=par[t.id];if(d)L.push(Object.assign({},d,{poly:t.p}))}
     if(L.length<100||!dep.length)return null;
     CARTE_PLUS.length=0;for(const d of L)CARTE_PLUS.push(d);

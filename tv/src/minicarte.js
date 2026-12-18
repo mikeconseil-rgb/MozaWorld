@@ -171,9 +171,10 @@ let MB=null;function bornes(){if(MB)return MB;let a=1e9,b=-1e9,c=1e9,d=-1e9;for(
 function legende(){const L=[];
   if(K.col===2&&typeof FACTIONS!=='undefined'){   /* 2.46 : légende des factions, avec le nombre de zones de chacune */
     const n={};for(const Z of MONDE()){const f=factionDe(Z);if(f)n[f.k]=(n[f.k]||0)+1}
-    for(const k in FACTIONS)L.push(`<span><canvas width="24" height="24" data-f="${k}"></canvas><b style="color:${FACTIONS[k].col}">${FACTIONS[k].nom}</b> ${n[k]||0}</span>`);
+    const etats={...FACTIONS,Neutre:FACTION_NEUTRE};
+    for(const k in etats)L.push(`<span><canvas width="24" height="24" data-f="${k}"></canvas><b style="color:${etats[k].col}">${etats[k].nom}</b> ${n[k]||0}</span>`);
     L.push(`<span style="color:${OR}">▢ à vous</span>`);
-    leg.innerHTML='<div class="lg2">'+L.join('')+'</div>';leg.querySelectorAll('canvas').forEach(c=>{const x=c.getContext('2d'),k=c.dataset.f;sigleFaction(x,k,12,12,9,FACTIONS[k].col,'#0b0a0d')});return}
+    leg.innerHTML='<div class="lg2">'+L.join('')+'</div>';leg.querySelectorAll('canvas').forEach(c=>{const x=c.getContext('2d'),k=c.dataset.f;sigleFaction(x,k,12,12,9,etats[k].col,'#0b0a0d')});return}
   for(const t in TYPES)L.push(`<span><canvas width="24" height="24" data-t="${t}"></canvas>${TYPES[t].n}</span>`);
   L.push(`<span style="color:${OR}">▢ à vous</span>`);
   if(K.col)L.push(`<span><b style="color:${MINUS}">−7</b> … <b style="color:${PLUS}">+7</b> niveaux</span>`);
@@ -207,7 +208,12 @@ function majFiche(){const Z=K.vise;let h='';
     const d=Math.hypot(Z.c[0]-P.x,Z.c[1]-P.z),dist=d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1).replace('.',',')+' km';
     const L=[];
     L.push(`Niveau <i class="${cl}">${sgn(l)||'0'}</i> · ${poleNom(Z)}`);
-    const fa=typeof factionDe==='function'&&factionDe(Z);if(fa)L.push(`Faction : <b style="color:${fa.col}">${fa.nom}</b>`);
+    const fa=factionDe(Z);
+    if(fa){
+      L.push(`Faction : <b style="color:${fa.col}">${fa.nom}</b>`);
+      const poles=window.LUTRIN_ZONES[Z.id];
+      if(fa===FACTION_NEUTRE&&poles)L.push(`Pôles · + ${poles[3]} / − ${poles[4]}`);
+    }
     L.push(own?`<span class="o">⚑ À vous</span>`:mais?`<span style="color:${mais.col}">${mais.bl} ${mais.nom}</span>`:S.emp&&S.emp[Z.id]?'Sauvage · votre empreinte':'Sauvage');
     if(Z.d&&Z.d.pret===false)L.push('<span class="r">Pas encore écrite</span> : sa Pierre dort');
     else if(Z.alt&&restLeft(Z)>0)L.push('Pierre au repos : '+fmt(restLeft(Z)));
@@ -217,7 +223,8 @@ function majFiche(){const Z=K.vise;let h='';
     L.push(curZ&&curZ.id===Z.id?'Vous êtes ici':'À '+dist);
     h=`<div class="ty">${t.n}${I.sur&&I.sur.indexOf('·')>0?' · '+I.sur.split('·').slice(1).join('·').trim():''}</div><div class="nm">${I.nom||Z.id}</div><div class="li">${L.join('<br>')}</div>`+
       (curZ&&curZ.id===Z.id?'':`<div class="go">${typeof PAD!=='undefined'&&PAD.on?'<b>A</b>':'<b>Entrée</b>'} voyager ${ZB[Z.id]&&Z.alt?'jusqu\'à sa Pierre':'(la mosaïque se recompose)'}</div>`)}
-  if(h!==ficheKey){ficheKey=h;fiche.innerHTML=h}}
+  if(h!==ficheKey){ficheKey=h;fiche.innerHTML=h;
+    if(Z&&!Z.d?.ombre)window.mzAjouterChronique?.(fiche,Z.id,niv(Z))}}
 /* ===== 2.28 : la carte enluminée (22 nov., « une carte mosaïque plus belle où chaque royaume est bien dessiné ») =====
    Le monde sauvage reste une mosaïque sombre et chaotique, gravée de son entrelacs Girih en bronze pâle.
    Chaque royaume (le vôtre, en or ; chaque maison rivale, à ses couleurs) se lit comme une région nette :
@@ -268,7 +275,7 @@ function royaumes(c,vis,s,ox,oz,joint,mini){
     c.restore()}}
 /* 2.46 : frontières entre factions (trait sombre), en rouge là où deux factions opposées se touchent */
 function frontieresFactions(c,vis,s,ox,oz){const A=aretes(),E=[],X=[],w=Math.max(1.5,Math.min(5,s*6));
-  for(const Z of vis){const f=factionDe(Z);for(const e of A.get(Z.id)||[]){if(!e.nb||e.nb.id<Z.id)continue;const g=factionDe(e.nb);if(!f||!g||f===g)continue;(factionsOpposees(f,g)?X:E).push(e)}}
+  for(const Z of vis){const f=factionDe(Z);for(const e of A.get(Z.id)||[]){if(!e.nb||e.nb.id<Z.id)continue;const g=factionDe(e.nb);if(!f||!g||f===g||f===FACTION_NEUTRE||g===FACTION_NEUTRE)continue;(factionsOpposees(f,g)?X:E).push(e)}}
   const trace=(L,lw,st)=>{if(!L.length)return;c.beginPath();for(const e of L){c.moveTo((e.a[0]+ox)*s,(e.a[1]+oz)*s);c.lineTo((e.b[0]+ox)*s,(e.b[1]+oz)*s)}c.lineWidth=lw;c.strokeStyle=st;c.stroke()};
   c.lineCap='round';trace(E,w*1.6,'rgba(8,6,4,.9)');trace(E,w*.45,'rgba(239,231,214,.45)');trace(X,w*1.8,'rgba(8,6,4,.9)');trace(X,w*.8,'rgba(255,90,70,.85)')}
 /* 2.47 (25 nov., les remparts dans le jeu) : sur la carte, la frontière devient un rempart dessiné comme dans le monde :

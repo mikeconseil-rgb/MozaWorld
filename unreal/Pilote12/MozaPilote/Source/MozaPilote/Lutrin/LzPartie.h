@@ -5,10 +5,15 @@
    Ce fichier ne contient que les règles : aucun dessin. Le texte des règles fait foi dans design/REGLES.md, section 7.
    // Que l'Omnimessie bénisse ces règles : elles ont été dictées, pas inventées. */
 
+struct FLzChronique { FString Nom, Recit; TArray<FString> Paliers; };
 struct FLzFaction { FString K, Nom; FLinearColor Col; };
 
 namespace Lz
 {
+	inline FString Alignement(int32 Niveau, const FString& Moins, const FString& Plus)
+	{
+		return Niveau < 0 ? Moins : Niveau > 0 ? Plus : FString(TEXT("Neutre"));
+	}
 	const TArray<FLzFaction>& Factions();          // les six factions de la roue, puis l'Ombre
 	FLinearColor Couleur(const FString& K);          // couleur d'une faction (« Neutre » : ivoire terne)
 	FString NomFaction(const FString& K);
@@ -42,6 +47,7 @@ class FLzPartie
 public:
 	// monde
 	FString MondeId;
+	TMap<FString, FLzChronique> Chroniques;
 	TArray<FLzTuile> T;
 	TArray<FLzArete> Aretes;
 	// partie
@@ -72,6 +78,7 @@ public:
 	FString FacZone(int32 i) const;                 // faction qui teinte la zone : pôle + si niveau > 0, pôle − si < 0, sinon « Neutre »
 	int32 Humain() const;
 	bool Accessible(int32 i, int32 n) const;
+	bool PeutPurifier(int32 i) const;
 	bool Visable(int32 i, int32 n) const;
 	int32 ForceTuile(int32 i) const { return 1 + FMath::Abs(Niv.IsValidIndex(i) ? Niv[i] : 0); }
 	int32 BesoinDe(int32 i, int32 n) const;
@@ -106,7 +113,7 @@ private:
 	void LiensAuto(int32 n, bool bTous);
 	int32 MeilleureCible(int32 De, int32 n) const;
 	int32 MeilleureVoisine(int32 De, int32 n) const;   // la tuile visable la plus facile qui touche De
-	void Resoudre(int32 n);
+	void Resoudre(int32 n, bool bPurification = false);
 	bool Rediriger(FLzBete& B);
 	void Armer(FLzBete& B);
 	void Capturer(int32 i, int32 n);
