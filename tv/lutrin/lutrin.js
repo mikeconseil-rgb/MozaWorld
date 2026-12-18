@@ -12,15 +12,20 @@ const NS='http://www.w3.org/2000/svg';
 const ZI=window.LUTRIN_ZONES||{};
 const BANQUE=(typeof MONDES_BANQUE!=='undefined'?MONDES_BANQUE:[]);
 const FAC={
-  Feu:   {k:'Feu',   nom:'Les Braisiers',          col:'#e0643a',dev:'Conquérants et forgerons'},
-  Pierre:{k:'Pierre',nom:'L\'Ordre du Socle',      col:'#c4407e',dev:'Bâtisseurs et légistes'},
-  Vent:  {k:'Vent',  nom:'La Compagnie des Vents', col:'#b9a6f0',dev:'Nomades et éclaireurs'},
-  Glace: {k:'Glace', nom:'La Veille Blanche',      col:'#8fd0f5',dev:'Gardiens des serments'},
-  Eau:   {k:'Eau',   nom:'La Ligue des Marées',    col:'#2f8fd0',dev:'Marchands navigateurs'},
-  Sève:  {k:'Sève',  nom:'Le Cercle des Racines',  col:'#62b544',dev:'Éleveurs de bêtes'},
+  ...Object.fromEntries(Object.entries(window.MZ_PEUPLES).map(([k,p])=>[k,{...p,k,mana:k,col:({Feu:'#e0643a',Pierre:'#c4407e',Vent:'#b9a6f0',Glace:'#8fd0f5',Eau:'#2f8fd0','Sève':'#62b544'})[k]}])),
   Ombre: {k:'Ombre', nom:'L\'Ombre',               col:'#7a4a9a',dev:'Le monde sauvage'}};
 const ROUE=['Feu','Pierre','Vent','Glace','Eau','Sève'];
 /* 28 nov. (« je veux voir aussi les factions par un code couleur ou icône ») : un sigle par faction, blanc sur sa couleur */
+// Silhouettes des habitats, réservées au choix du peuple. Le sigle de jeu reste celui du plateau.
+const HABITAT={
+ Glace:'M5 29H87L94 23M12 35H79L86 29M21 29V17L39 9L56 17V29M26 17H51M35 29V21H42V29M59 29V19L69 14L80 19V29M68 14V4L80 7L68 10M10 38H33M51 38H72',
+ Feu:'M7 34H89M14 34Q12 22 24 16V5H34V16Q45 23 44 34M22 34V29A7 7 0 0 1 36 29V34M49 34V17L61 12V5H68V15L80 10V34M54 23H76M54 28H76M21 9H37M13 24H43',
+ Pierre:'M6 36H90M13 36V27H22V21H31V15H40V9H55V36M61 36V19H71V26H82V36M10 8L85 16M16 5V23M81 9V23M45 15H50M45 21H50M45 27H50',
+ Vent:'M7 21Q44 34 89 13Q80 32 48 33Q20 34 7 21ZM18 21L47 6L78 15M47 6V24M29 17V24M65 13V20M12 37H58M22 32V37M34 34V37M68 6H81M79 9H92',
+ Eau:'M6 36Q13 31 20 36T34 36T48 36T62 36T76 36T90 36M12 31V14H82V31M8 14L26 5H70L87 14M21 14V29M75 14V29M39 22A9 9 0 1 0 57 22A9 9 0 1 0 39 22M48 13V31M39 22H57M60 22H75M21 22H36',
+ Sève:'M5 33Q50 20 91 33M17 29V19Q22 5 42 11V26M26 27V17L34 10M46 37V3M53 37V4M53 15Q76 5 83 22V30M62 13L72 22V28M17 20H42M53 22H83M35 38L46 30M53 30L63 38'
+}
+const habitat=k=>`<svg aria-hidden="true" viewBox="0 0 96 42" style="display:block;width:76px;height:33px;margin:auto;color:var(--c)" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="${HABITAT[k]}"/></svg>`
 const SIGLE={
   Feu:   {f:'M0 -.85C.35 -.4 .6 -.15 .55 .25C.5 .65 .2 .85 0 .85C-.2 .85 -.5 .65 -.55 .25C-.6 -.1 -.35 -.3 -.2 -.55C-.1 -.25 0 -.2 .1 -.15C.15 -.4 .1 -.6 0 -.85Z'},
   Pierre:{f:'M-.62 .72H.62V.36H-.62ZM-.46 .24H.46V-.12H-.46ZM-.3 -.24H.3V-.6H-.3Z'},
@@ -797,17 +802,17 @@ function purificationPossible(i,n){
   return !S.mode&&!S.fini&&S.tour===n&&S.joueurs[n]&&!S.joueurs[n].ia&&T[i]?.mort&&S.own[i]===-2
     &&T[i].v.some(v=>S.own[v]===n&&!T[v].mort)
 }
-function actionsDe(i){const n=humain(),t=T[i],o=S.own[i],ty=t.info[1],L=S.liens[n]||{},A=[],nom=k=>T[k].info[0];if(t.mort){
-    if(purificationPossible(i,n))A.push({id:'purifier',t:'Purifier l’Ombre',s:'Fin du tour sans attaque. La tuile redevient libre au niveau 0.'});
+function actionsDe(i){const n=humain(),t=T[i],o=S.own[i],ty=t.info[1],L=S.liens[n]||{},A=[],nom=k=>T[k].info[0],ordres=FAC[S.joueurs[n]?.k||S.choixFac].ordres;if(t.mort){
+    if(purificationPossible(i,n))A.push({id:'purifier',t:ordres.purifier,s:'Fin du tour sans attaque. La tuile redevient libre au niveau 0.'});
     return A
   }
   if(o===n)for(const v of t.v)if(purificationPossible(v,n))A.push({id:'ombre-'+v,t:'Viser l’Ombre de '+nom(v),s:'Voir la tuile avant de purifier'})
   const cur=L[i]!=null?(relie(i,L[i],n)?'à présent : '+nom(L[i]):'⚠ ligne coupée vers '+nom(L[i])):'⚠ rien pour l\'instant',
     ici=(S.betes||[]).filter(b=>b.pos===i&&b.n===n).length,enRoute=(S.betes||[]).filter(b=>b.n===n&&b.vers===i).length;
-  if(o===n&&ty==='ANT'){A.push({id:'envoi',t:'Envoyer les créatures vers…',s:cur});A.push({id:'voir',t:'Voir les créatures',s:`réserve ${S.stock[i]||0} sur ${COUT_BETE} · ${ici} ici`})}
-  else if(o===n&&ty==='DON'){A.push({id:'envoi',t:'Attaquer avec les bêtes armées…',s:cur});A.push({id:'voir',t:'Voir les créatures',s:`${S.stock[i]||0} arme${(S.stock[i]||0)>1?'s':''} · ${ici} ici`})}
-  else if(o===n&&ty==='RES')A.push({id:'envoi',t:'Nourrir un Antre ou un Donjon…',s:cur});
-  else if(o!==n&&visable(i,n))A.push({id:'attaque',t:'Attaquer cette tuile…',s:`force demandée ${besoinDe(i,n)}${enRoute?` · ${enRoute} en route`:''}`});
+  if(o===n&&ty==='ANT'){A.push({id:'envoi',t:ordres.ANT+'…',s:'Envoyer les créatures · '+cur});A.push({id:'voir',t:'Voir les créatures',s:`réserve ${S.stock[i]||0} sur ${COUT_BETE} · ${ici} ici`})}
+  else if(o===n&&ty==='DON'){A.push({id:'envoi',t:ordres.DON+'…',s:'Attaque armée · '+cur});A.push({id:'voir',t:'Voir les créatures',s:`${S.stock[i]||0} arme${(S.stock[i]||0)>1?'s':''} · ${ici} ici`})}
+  else if(o===n&&ty==='RES')A.push({id:'envoi',t:ordres.RES+'…',s:'Antre ou Donjon · '+cur});
+  else if(o!==n&&visable(i,n))A.push({id:'attaque',t:ordres.attaque+'…',s:`force demandée ${besoinDe(i,n)}${enRoute?` · ${enRoute} en route`:''}`});
   if(t.livre&&o===n)A.unshift({id:'livre',t:'📖 Lire le livre de '+t.info[0],s:'un livre dont vous êtes le héros'});
   A.push({id:'aller',t:'✧ Voyager ici',s:''});
   /* 13 déc. (utilisateur : « Pour la démo. Je veux un contrôle pour changer le niveau ») : deux boutons en bas de la liste, et Page haut / Page bas au clavier */
@@ -1342,14 +1347,34 @@ function menu(){if(svg.classList.contains('territoires'))basculerCarte(false);S.
   const choix=(cle,val,lab,act)=>`<button class="btn${act?' choisi':''}" data-${cle}="${val}">${lab}</button>`;
   voile.innerHTML=`<div class="carton"><h1>Le lutrin</h1><p>Chaque faction part de sa fleur. À tour de rôle, vos Antres font naître des bêtes, vos Donjons les arment et les envoient prendre une tuile qui touche votre royaume. Tracez vos liens de soutien en mode Soutiens. À la fin, la plus grande mosaïque gagne.</p>
   <h2>La rosace</h2><div class="rangee large">${ROSACES.map(r=>choix('r',r[0],r[1],r[0]===S.rosace)).join('')}</div>
-  <h2>Votre faction</h2><div class="medaillons">${ROUE.map(k=>`<button class="medaillon${k===S.choixFac?' choisi':''}" data-f="${k}" style="--c:${FAC[k].col}">${sigleSVG(k,'sigle grand')}<b>${FAC[k].nom}</b><i class="cit-dep">Citadelle : ${nomCourt(citDepart(k))}</i><small>${FAC[k].dev}</small></button>`).join('')}</div>
+  <h2>Votre faction</h2><div class="medaillons">${ROUE.map(k=>`<button class="medaillon${k===S.choixFac?' choisi':''}" data-f="${k}" style="--c:${FAC[k].col}">${habitat(k)}<b>${FAC[k].nom}</b><i class="cit-dep">Citadelle : ${nomCourt(citDepart(k))}</i><small>${FAC[k].dev}</small></button>`).join('')}</div>
+  <details id="peuple" style="max-width:46rem;margin:.45em auto;text-align:left;line-height:1.4">
+    <summary style="cursor:pointer;color:#f0ce88"></summary><div style="max-height:32vh;overflow:auto;touch-action:pan-y;padding:.4rem"></div>
+  </details>
   <div class="deux"><div><h2>Rivales</h2><div class="rangee">${[1,2,3,4].map(n=>choix('n',n,n,n===S.nbRivaux)).join('')}</div></div>
   <div><h2>Durée</h2><div class="rangee">${[[10,'10 tours'],[20,'20'],[0,'Sans fin']].map(d=>choix('d',d[0],d[1],d[0]===S.duree)).join('')}</div></div></div>
   <div class="modes"><button class="btn principal" id="b-go"><span class="tch">A</span>Commencer</button><button id="b-conquete" class="btn">Conquête Girih · 10 tours</button></div>
   <div class="aide">Pincez pour zoomer, glissez pour vous déplacer. Sélectionnez une tuile pour consulter les ordres. Reliez un Antre à un Donjon, puis le Donjon à une cible.</div></div>`;
   voile.classList.remove('cache');
   const groupe=(sel,f)=>voile.querySelectorAll(sel).forEach(b=>b.onclick=()=>{audio();f(b);voile.querySelectorAll(sel).forEach(x=>x.classList.toggle('choisi',x===b));son('tic')});
-  groupe('[data-f]',b=>{S.choixFac=b.dataset.f;audio();son('prise',ROUE.indexOf(S.choixFac))});/* touche du 13 déc. : chaque faction sonne sa note quand on la choisit */groupe('[data-n]',b=>S.nbRivaux=+b.dataset.n);groupe('[data-d]',b=>S.duree=+b.dataset.d);groupe('[data-r]',b=>S.rosace=b.dataset.r);
+  const peuple=()=>{
+    const p=FAC[S.choixFac],cadre=voile.querySelector('#peuple')
+    for(const b of voile.querySelectorAll('[data-f]'))b.setAttribute('aria-pressed',String(b.dataset.f===S.choixFac))
+    cadre.querySelector('summary').textContent=p.terre+' · Lire la chronique'
+    const corps=cadre.querySelector('div')
+    corps.replaceChildren()
+    for(const [titre,texte] of [['Chronique',p.recit],['Conflit actuel',p.choix],['Architecture',p.batiment]]){
+      const rubrique=document.createElement('strong')
+      rubrique.textContent=titre
+      corps.append(rubrique)
+      const paragraphe=document.createElement('p')
+      paragraphe.textContent=texte
+      corps.append(paragraphe)
+    }
+    corps.scrollTop=0
+  }
+  peuple()
+  groupe('[data-f]',b=>{S.choixFac=b.dataset.f;peuple();audio();son('prise',ROUE.indexOf(S.choixFac))});/* touche du 13 déc. : chaque faction sonne sa note quand on la choisit */groupe('[data-n]',b=>S.nbRivaux=+b.dataset.n);groupe('[data-d]',b=>S.duree=+b.dataset.d);groupe('[data-r]',b=>S.rosace=b.dataset.r);
   voile.querySelector('#b-go').onclick=()=>{audio();commencer()};
   voile.querySelector('#b-conquete').onclick=()=>location.href='conquete.html';
   focusMenu(voile.querySelector('#b-go'))}

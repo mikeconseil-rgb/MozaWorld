@@ -50,7 +50,8 @@ for(const t of tuiles){
   Z[t.id].splice(3,2,...t.choix);
 }
 const sortie=path.join(__dirname,'../lutrin/zones.js');
-const contenu='/* Généré par tv/tools/lutrin-zones.js : les fiches des zones (nom, type, biome, faction du pôle +, faction du pôle −, mots des pôles + et −). Ne pas modifier à la main. */\nwindow.LUTRIN_ZONES='+JSON.stringify(Z)+';\nwindow.LUTRIN_MANA_INITIAL='+JSON.stringify(origine)+';\n';
+const peuples=require('../src/peuples.json');
+const contenu='/* Généré par tv/tools/lutrin-zones.js : les fiches des zones (nom, type, biome, faction du pôle +, faction du pôle −, mots des pôles + et −). Ne pas modifier à la main. */\nwindow.LUTRIN_ZONES='+JSON.stringify(Z)+';\nwindow.LUTRIN_MANA_INITIAL='+JSON.stringify(origine)+';\nwindow.MZ_PEUPLES='+JSON.stringify(peuples)+';\n';
 if(process.argv.includes('--check')){
   if(!fs.existsSync(sortie)||fs.readFileSync(sortie,'utf8').replace(/\r\n/g,'\n')!==contenu)
     throw Error('Catalogue périmé. Relancer node tv/tools/lutrin-zones.js');

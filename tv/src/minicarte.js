@@ -211,8 +211,8 @@ function majFiche(){const Z=K.vise;let h='';
     const fa=factionDe(Z);
     if(fa){
       L.push(`Faction : <b style="color:${fa.col}">${fa.nom}</b>`);
-      const poles=window.LUTRIN_ZONES[Z.id];
-      if(fa===FACTION_NEUTRE&&poles)L.push(`Pôles · + ${poles[3]} / − ${poles[4]}`);
+      const poles=window.MZ_POLES_MONDES?.[window.MONDE_GEN?.id]?.[Z.id]||window.LUTRIN_ZONES[Z.id]?.slice(3,5);
+      if(fa===FACTION_NEUTRE&&poles)L.push(`Pôles · + ${FACTIONS[poles[0]].nom} / − ${FACTIONS[poles[1]].nom}`);
     }
     L.push(own?`<span class="o">⚑ À vous</span>`:mais?`<span style="color:${mais.col}">${mais.bl} ${mais.nom}</span>`:S.emp&&S.emp[Z.id]?'Sauvage · votre empreinte':'Sauvage');
     if(Z.d&&Z.d.pret===false)L.push('<span class="r">Pas encore écrite</span> : sa Pierre dort');

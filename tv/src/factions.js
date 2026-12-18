@@ -2,12 +2,7 @@
    détermine la faction active. Les deux pôles viennent du même catalogue que
    le lutrin. Le propriétaire du territoire et les niveaux du plateau restent indépendants. */
 const FACTIONS={
-  Feu:   {k:'Feu',   nom:'Les Braisiers',          mana:'Feu',   col:'#e0643a',dev:'Conquérants et forgerons'},
-  Pierre:{k:'Pierre',nom:'L\'Ordre du Socle',      mana:'Pierre',col:'#b9a27a',dev:'Bâtisseurs et légistes'},
-  Vent:  {k:'Vent',  nom:'La Compagnie des Vents', mana:'Vent',  col:'#cdbff0',dev:'Nomades et éclaireurs'},
-  Glace: {k:'Glace', nom:'La Veille Blanche',      mana:'Glace', col:'#9fd3f2',dev:'Gardiens des serments'},
-  Eau:   {k:'Eau',   nom:'La Ligue des Marées',    mana:'Eau',   col:'#3a96c4',dev:'Marchands navigateurs'},
-  Sève:  {k:'Sève',  nom:'Le Cercle des Racines',  mana:'Sève',  col:'#6cb54c',dev:'Éleveurs de bêtes'},
+  ...Object.fromEntries(Object.entries(window.MZ_PEUPLES).map(([k,p])=>[k,{...p,k,mana:k,col:({Feu:'#e0643a',Pierre:'#b9a27a',Vent:'#cdbff0',Glace:'#9fd3f2',Eau:'#3a96c4','Sève':'#6cb54c'})[k]}])),
   Ombre: {k:'Ombre', nom:'L\'Ombre',               mana:null,    col:'#8a5aa8',dev:'Le monde sauvage'}};
 const FACTION_ROUE=['Feu','Pierre','Vent','Glace','Eau','Sève'];
 /* mana des cinq zones d'origine (mêmes valeurs que monde-anime.js) */

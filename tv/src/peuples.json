@@ -1,0 +1,92 @@
+{
+  "Glace": {
+    "nom": "Les Maisons de la Dérive",
+    "dev": "Le toit suit la fissure.",
+    "terre": "Banquise du détroit des Veuves",
+    "recit": "Chez les Maisons, le premier son du matin est celui d’une perche contre la glace. On écoute longtemps avant de dételer. L’hiver de la Grande Rupture, Éline Vair coupa les amarres du quartier des malades. On vit ses lanternes diminuer au large. Les juges la condamnèrent en son absence. Au dégel, les malades revinrent avec elle. Les maisons restées au port avaient sombré.",
+    "choix": "Vingt-trois hivers plus tard, la faille passe sous le grenier commun. Éline veut le répartir entre les convois. Son fils exige qu’on garde une réserve pour les familles qui reviennent à pied. Sous la glace, on entend déjà les chiens qui les accompagnaient. Ils sont morts au départ.",
+    "batiment": "Maisons basses posées sur des patins, vestibules de feutre indigo et fanaux ambrés. Les passerelles se replient le long des façades. Au loin, les mâts de sonde dessinent une forêt qui se déplace.",
+    "ordres": {
+      "RES": "Ravitailler par traîneau",
+      "ANT": "Atteler les bêtes de piste",
+      "DON": "Lancer les bêtes sur la glace",
+      "attaque": "Attaquer par la faille",
+      "purifier": "Purifier au son des sondes"
+    }
+  },
+  "Feu": {
+    "nom": "Les Forges franches",
+    "dev": "Nul ne possède le dernier four.",
+    "terre": "Fonderies des hautes vallées",
+    "recit": "Quand le détroit céda, les fours de Sainte-Orme ne reçurent plus de minerai. Rose Bérubé, ancienne détenue devenue fondeuse, fit descendre les cloches des villages pour couler des crampons de sauvetage. Depuis, chaque pièce sonne à l’heure où un disparu aurait dû rentrer. Les ouvriers ont racheté les fours avec le prix de ces reliques.",
+    "choix": "Cette nuit, un crampon a frappé trois coups brefs, puis le matricule de Rose. C’est le code des galeries. Quelqu’un, sous le bagne, demande une relève. Faire rouvrir les puits suspendrait les pensions de cent familles tenues pour veuves.",
+    "batiment": "Fours ventrus sous des combles de tôle rabattue, coulées d’émail rouge et ponts roulants. Les moules des cloches forment des puits noirs sous les places.",
+    "ordres": {
+      "RES": "Ravitailler par les monte-charges",
+      "ANT": "Convoyer les bêtes au fer",
+      "DON": "Lâcher les bêtes cuirassées",
+      "attaque": "Attaquer sous la cloche",
+      "purifier": "Purifier à la coulée franche"
+    }
+  },
+  "Pierre": {
+    "nom": "Les Arpenteurs du Roy",
+    "dev": "Une borne peut condamner un village.",
+    "terre": "Cols de schiste et chemins de portage",
+    "recit": "Au poste de traite, deux familles devaient témoigner pour qu’un chemin devienne public. Après la Rupture, le greffier Anselme Côte grava les témoignages dans la roche. Le lendemain, les routes se déplacèrent pour épouser ses cartes. On accourut de très loin pour faire reconnaître des terres, puis pour faire disparaître celles des voisins.",
+    "choix": "Le Roy est mort sans héritier. Anselme détient le dernier blanc de la charte. Les porteurs réclament un passage libre jusqu’au détroit. Les villages du col y voient la première route d’une armée.",
+    "batiment": "Maisons de pesée en schiste sec, escaliers taillés dans la paroi et fils de laiton tendus au-dessus du vide. Les bornes portent les noms de témoins rayés au burin.",
+    "ordres": {
+      "RES": "Ravitailler par le portage",
+      "ANT": "Guider les bêtes aux bornes",
+      "DON": "Lancer les bêtes du col",
+      "attaque": "Attaquer par le défilé",
+      "purifier": "Purifier en levant le ban"
+    }
+  },
+  "Vent": {
+    "nom": "Les Rames hautes",
+    "dev": "Toujours une place pour le retour.",
+    "terre": "Chantiers suspendus des caps",
+    "recit": "Au premier réveillon après la Rupture, six ouvriers rentrèrent au village en canot par-dessus les sapins. Ils avaient juré au passeur de laisser un banc vide. À l’arrivée, une femme trempée y était assise. Elle donna le nom de son mari, dont on célébrait les secondes noces dans la maison d’en face.",
+    "choix": "Chaque traversée ramène désormais un absent. La capitaine Aline Côté refuse de vendre le dernier banc. Son équipage a déjà encaissé le passage d’un enfant malade qui ne survivra pas au voyage par le col.",
+    "batiment": "Hangars sans mur côté ravin, coques renversées en guise de toit et rampes au-dessus des sapins. Les cordages de chanvre vibrent longtemps avant l’arrivée d’une nef.",
+    "ordres": {
+      "RES": "Ravitailler en canot volant",
+      "ANT": "Embarquer les bêtes",
+      "DON": "Larguer les bêtes du ciel",
+      "attaque": "Attaquer à contrevent",
+      "purifier": "Purifier au dernier passage"
+    }
+  },
+  "Eau": {
+    "nom": "Les Éclusiers du Sel",
+    "dev": "Qui ouvre la vanne répond des noyés.",
+    "terre": "Estuaire aux quais noyés",
+    "recit": "Le soir de la Rupture, Margot Lestage ouvrit la grande écluse pour laisser entrer les embarcations de secours. La marée emporta le faubourg des tanneurs. Depuis, les veuves du quartier siègent au conseil des vannes. Elles seules peuvent donner le signal de la crue et chacune porte une clef différente.",
+    "choix": "Une coque frappe sous la ville à marée basse. Des voix récitent les noms des tanneurs. Ouvrir maintenant dégagerait le chenal et salerait pour dix ans les puits du delta.",
+    "batiment": "Bâtisses sur pilotis goudronnés, escaliers couverts de sel et roues de vanne en cuivre vert. Les salles du conseil s’ouvrent sous la ligne des hautes eaux.",
+    "ordres": {
+      "RES": "Ravitailler par barge",
+      "ANT": "Faire passer les bêtes au bac",
+      "DON": "Débarquer les bêtes armées",
+      "attaque": "Attaquer à marée basse",
+      "purifier": "Purifier en ouvrant les vannes"
+    }
+  },
+  "Sève": {
+    "nom": "Les Héritiers du Bois",
+    "dev": "Toute coupe laisse un témoin.",
+    "terre": "Forêts de traverse et jardins de souche",
+    "recit": "À la fonte des glaces, les familles de la traverse greffèrent des rameaux de leurs vergers perdus sur les souches du chantier. Chaque fruit rendit un souvenir. Noé Picard vit sa mère revendre aux Forges les madriers promis aux radeaux des Éclusiers. Ce soir-là, il garda le silence. Au matin, ses bottes avaient laissé des traces de loup dans la neige.",
+    "choix": "Le tribunal veut saisir la récolte pour instruire le procès de la Rupture. Les jardiniers savent que les fruits perdent leur mémoire après une bouchée. Qui choisira ce que les témoins auront le droit de goûter ?",
+    "batiment": "Longues serres de verre fumé greffées aux troncs, passerelles en bois courbé et réserves de graines dans les souches. Sur chaque souche, on grave désormais la marque de celui à qui le bois est dû.",
+    "ordres": {
+      "RES": "Ravitailler depuis les vergers",
+      "ANT": "Mener les bêtes sous couvert",
+      "DON": "Lâcher les bêtes de lisière",
+      "attaque": "Attaquer par les ramures",
+      "purifier": "Purifier par la greffe"
+    }
+  }
+}

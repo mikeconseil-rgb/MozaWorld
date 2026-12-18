@@ -7,6 +7,7 @@ const lire=f=>fs.readFileSync(path.join(racine,f),'utf8').replace(/\r\n/g,'\n')
 const json=f=>JSON.parse(lire(base+f+'.json'))
 const src=f=>lire('tv/src/'+f+'.js')
 const charger=(texte,variable)=>vm.runInNewContext(texte+'\n;'+variable,{window:{}})
+const peuples=JSON.parse(lire('tv/src/peuples.json'))
 const zones=charger(lire('tv/lutrin/zones.js'),'window.LUTRIN_ZONES')
 const fiches=charger(src('zones-fiches'),'FICHES')
 const carte=charger(src('carte'),'CARTE_PLUS')
@@ -144,7 +145,7 @@ vm.runInNewContext('{'+extrait,{Z,F:{pal:['moins','plus']}})
 assert.equal(Z.info.pal.join(),'moins,moins,neutre,plus,plus','Fiche à deux paliers')
 const option=process.argv.indexOf('--html')
 if(option>=0){
- const rapport=lire('tv/tools/revue-zones.html').replace('/*DONNEES*/',()=>JSON.stringify({lignes,mondes,manques,sauvages}).replaceAll('<','\\u003c'))
+ const rapport=lire('tv/tools/revue-zones.html').replace('/*DONNEES*/',()=>JSON.stringify({lignes,mondes,manques,sauvages,peuples}).replaceAll('<','\\u003c'))
  fs.writeFileSync(process.argv[option+1],rapport)
 }
 if(process.argv.includes('--strict')){

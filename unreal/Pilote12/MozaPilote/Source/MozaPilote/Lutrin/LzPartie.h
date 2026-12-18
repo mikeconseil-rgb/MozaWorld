@@ -6,7 +6,7 @@
    // Que l'Omnimessie bénisse ces règles : elles ont été dictées, pas inventées. */
 
 struct FLzChronique { FString Nom, Recit; TArray<FString> Paliers; };
-struct FLzFaction { FString K, Nom; FLinearColor Col; };
+struct FLzFaction { FString K, Nom; FLinearColor Col; FString Devise, Ressource, Antre, Donjon, Attaque, Purifier; };
 
 namespace Lz
 {

@@ -15,13 +15,8 @@ static FLinearColor Hex(const TCHAR* H) { return FLinearColor::FromSRGBColor(FCo
 const TArray<FLzFaction>& Lz::Factions()
 {
 	static const TArray<FLzFaction> F = {
-		{ TEXT("Feu"),    TEXT("Les Braisiers"),          Hex(TEXT("e0643a")) },
-		{ TEXT("Pierre"), TEXT("L'Ordre du Socle"),       Hex(TEXT("c4407e")) },
-		{ TEXT("Vent"),   TEXT("La Compagnie des Vents"), Hex(TEXT("b9a6f0")) },
-		{ TEXT("Glace"),  TEXT("La Veille Blanche"),      Hex(TEXT("8fd0f5")) },
-		{ TEXT("Eau"),    TEXT("La Ligue des Marées"),    Hex(TEXT("2f8fd0")) },
-		{ TEXT("Sève"),   TEXT("Le Cercle des Racines"),  Hex(TEXT("62b544")) },
-		{ TEXT("Ombre"),  TEXT("L'Ombre"),                Hex(TEXT("7a4a9a")) } };
+#include "LzPeuples.inl"
+		{ TEXT("Ombre"),  TEXT("L'Ombre"),                Hex(TEXT("7a4a9a")), {}, {}, {}, {}, {}, {} } };
 	return F;
 }
 FLinearColor Lz::Couleur(const FString& K)
@@ -319,9 +314,12 @@ TArray<int32> FLzPartie::CitadellesAMonter() const
 TArray<FLzAction> FLzPartie::ActionsDe(int32 i) const
 {
 	TArray<FLzAction> A; if (!T.IsValidIndex(i) || Joueurs.Num() == 0) return A;
+	const int32 Joueur = Humain();
+	if (!Joueurs.IsValidIndex(Joueur)) return A;
+	const FLzFaction* Peuple = Lz::Factions().FindByPredicate([&](const FLzFaction& F) { return F.K == Joueurs[Joueur].K; });
 	if (T[i].bMort)
 	{
-		if (PeutPurifier(i)) A.Add({ TEXT("purifier"), TEXT("Purifier et finir le tour"), TEXT("Libre au niveau 0 · aucune prise ce tour") });
+		if (PeutPurifier(i)) A.Add({ TEXT("purifier"), Peuple ? Peuple->Purifier : FString(TEXT("Purifier")), TEXT("Fin du tour sans attaque · libre au niveau 0") });
 		return A;
 	}
 	const int32 n = Humain(), o = Own[i]; const FString& ty = T[i].Type; const TMap<int32, int32>& L = Liens[n];
@@ -329,10 +327,10 @@ TArray<FLzAction> FLzPartie::ActionsDe(int32 i) const
 	const FString Etat = Cur ? (Relie(i, *Cur, n) ? TEXT("à présent : ") + T[*Cur].Nom : TEXT("ligne coupée vers ") + T[*Cur].Nom) : FString(TEXT("rien pour l'instant"));
 	int32 Ici = 0, EnRoute = 0; for (const FLzBete& b : Betes) { if (b.Pos == i && b.N == n) Ici++; if (b.N == n && b.Vers == i) EnRoute++; }
 	const int32* S = Stock.Find(i); const int32 St = S ? *S : 0;
-	if (o == n && ty == TEXT("ANT")) { A.Add({ TEXT("envoi"), TEXT("Envoyer les créatures vers…"), Etat }); A.Add({ TEXT("voir"), TEXT("Voir les créatures"), FString::Printf(TEXT("réserve %d sur %d · %d ici"), St, COUT_BETE, Ici) }); }
-	else if (o == n && ty == TEXT("DON")) { A.Add({ TEXT("envoi"), TEXT("Attaquer avec les bêtes armées…"), Etat }); A.Add({ TEXT("voir"), TEXT("Voir les créatures"), FString::Printf(TEXT("%d arme%s · %d ici"), St, St > 1 ? TEXT("s") : TEXT(""), Ici) }); }
-	else if (o == n && ty == TEXT("RES")) A.Add({ TEXT("envoi"), TEXT("Nourrir un Antre ou un Donjon…"), Etat });
-	else if (o != n && Visable(i, n)) A.Add({ TEXT("attaque"), TEXT("Attaquer cette tuile…"), FString::Printf(TEXT("force demandée %d%s"), BesoinDe(i, n), EnRoute ? *FString::Printf(TEXT(" · %d en route"), EnRoute) : TEXT("")) });
+	if (o == n && ty == TEXT("ANT")) { A.Add({ TEXT("envoi"), Peuple ? Peuple->Antre : FString(TEXT("Envoyer les créatures")), Etat }); A.Add({ TEXT("voir"), TEXT("Voir les créatures"), FString::Printf(TEXT("réserve %d sur %d · %d ici"), St, COUT_BETE, Ici) }); }
+	else if (o == n && ty == TEXT("DON")) { A.Add({ TEXT("envoi"), Peuple ? Peuple->Donjon : FString(TEXT("Attaquer avec les bêtes")), Etat }); A.Add({ TEXT("voir"), TEXT("Voir les créatures"), FString::Printf(TEXT("%d arme%s · %d ici"), St, St > 1 ? TEXT("s") : TEXT(""), Ici) }); }
+	else if (o == n && ty == TEXT("RES")) A.Add({ TEXT("envoi"), Peuple ? Peuple->Ressource : FString(TEXT("Ravitailler")), Etat });
+	else if (o != n && Visable(i, n)) A.Add({ TEXT("attaque"), Peuple ? Peuple->Attaque : FString(TEXT("Attaquer")), FString::Printf(TEXT("force demandée %d%s"), BesoinDe(i, n), EnRoute ? *FString::Printf(TEXT(" · %d en route"), EnRoute) : TEXT("")) });
 	return A;
 }
 

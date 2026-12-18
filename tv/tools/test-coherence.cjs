@@ -31,6 +31,25 @@ function verifier(nom,paires){
  }
 }
 verifier('Catalogue',Object.values(ZI).map(f=>f.slice(3,5)))
+// Les intitulés suivent le peuple du joueur même si la tuile change de pôle.
+const peuples=JSON.parse(lire('tv/src/peuples.json'))
+const etat={own:[0,0,0,-1,-2],liens:[{}],stock:{},joueurs:[{}],tour:0}
+const decor=['RES','ANT','DON','CIT','OMB'].map((ty,i)=>({i,info:['',ty],v:i>=3?[0]:[],mort:i===4}))
+const menu=vm.runInNewContext(bloc('const FAC=', 'const ROUE=')+'\n'+
+ lutrin.split('\n').find(l=>l.startsWith('const visable='))+'\n'+
+ bloc('function purificationPossible(', 'function finChoix(')+'\n;actionsDe',
+ {window,S:etat,T:decor,humain:()=>0,developpementPossible:()=>false,besoinDe:()=>1,COUT_BETE:2})
+for(const k of roue){
+ const p=peuples[k]
+ assert.equal(window.FACTIONS[k].nom,p.nom)
+ etat.joueurs[0].k=k
+ for(const [i,ordre] of ['RES','ANT','DON','attaque','purifier'].entries()){
+  const premier=menu(i)[0]
+  assert.equal(premier.id,i<3?'envoi':ordre,k+' '+ordre)
+  assert.equal(premier.t.replace(/…$/,''),p.ordres[ordre],k+' '+ordre)
+ }
+}
+console.log('30 ordres du Lutrin et six noms de peuples conformes')
 const pilotes=JSON.parse(lire(base+'zones.json')).zones
 for(const z of pilotes){
  const c=window.MZ_CHRONIQUES[z.id]

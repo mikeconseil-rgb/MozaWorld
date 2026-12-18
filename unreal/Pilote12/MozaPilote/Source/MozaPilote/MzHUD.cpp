@@ -62,8 +62,8 @@ void AMzHUD::DrawHUD()
 		const int32 Actuel=Zone->PalierVisible();
 		const FString Active=Zone->FactionActive();
 		FString Statut = Actuel==0 ?
-			FString::Printf(TEXT("− %s    ·    0 Neutre    ·    + %s"),*Zone->FactionMoins,*Zone->FactionPlus) :
-			FString::Printf(TEXT("%+d   %s   ·   %s"),Actuel,*Active,*Lz::NomFaction(Active));
+			FString::Printf(TEXT("− %s    ·    0 Neutre    ·    + %s"),*Lz::NomFaction(Zone->FactionMoins),*Lz::NomFaction(Zone->FactionPlus)) :
+			FString::Printf(TEXT("%+d   %s"),Actuel,*Lz::NomFaction(Active));
 		if (Actuel!=Zone->NiveauCible)
 			Statut += Zone->NiveauCible ? FString::Printf(TEXT("   →   %+d"),Zone->NiveauCible) : TEXT("   →   0");
 		Texte(Statut,50,43,18,430,Ivoire);
@@ -129,7 +129,7 @@ void AMzHUD::DrawHUD()
 	}
 	if (Zone)
 	{
-		Texte(FString::Printf(TEXT("− %s  (%s)     /     + %s  (%s)"),*Zone->FactionMoins,*Zone->PoleMoins,*Zone->FactionPlus,*Zone->PolePlus), X+20,430,18,428,Or);
+		Texte(FString::Printf(TEXT("− %s  (%s)     /     + %s  (%s)"),*Lz::NomFaction(Zone->FactionMoins),*Zone->PoleMoins,*Lz::NomFaction(Zone->FactionPlus),*Zone->PolePlus), X+20,430,18,428,Or);
 		Bloc(32,142,560,466);
 		Texte(Zone->Type.ToUpper()+TEXT("    /    CHRONIQUE"),50,158,18,522,Or);
 		TArray<FString> Paragraphes;
