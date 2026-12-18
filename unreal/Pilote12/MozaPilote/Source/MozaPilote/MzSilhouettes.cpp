@@ -406,8 +406,9 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 	{
 		// Le Puits des Neuf Édits. Les sanctuaires en encorbellement émergent
 		// des flancs du cratère. Le dernier, à revers céladon, domine le défilé.
-		const FColor Tuile=Nuance(FColor(63,34,53),FColor(38,114,106));
-		const FColor Laque=Nuance(FColor(126,41,40),FColor(203,56,26));
+		const FColor Tuile=Nuance(FColor(59,90,126),FColor(177,40,22));
+		const FColor Email=Nuance(FColor(125,188,231),FColor(244,105,16));
+		const FColor Laque=Nuance(FColor(40,65,115),FColor(203,56,26));
 		const FColor Soufre=Nuance(Bronze,FColor(255,211,58));
 		FVector Seuils[9];
 		for (int32 I=0; I<9; ++I)
@@ -421,7 +422,7 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 			const double L=I==8?1.36:.83+.13*(I%3);
 			Seuils[I]=B-D*(5*L);
 			M.Dalle(B,D*(5.4*L),T*(6.4*L),Haut*.82,Encre);
-			M.Dalle(B+Haut*.98,D*(5.7*L),T*(6.7*L),Haut*.23,Jade);
+			M.Dalle(B+Haut*.98,D*(5.7*L),T*(6.7*L),Haut*.23,Email);
 			for (int32 J : {-1,1})
 			{
 				const FVector Bas=P+T*(J*3.2*L)-Haut*6, Q=B+T*(J*4.5*L);
@@ -438,7 +439,7 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 			M.Dalle(B+Haut*(8.6*L),D*(4.3*L),T*(6.4*L),Haut*.75,Tuile);
 			M.Dalle(B+Haut*(9.8*L),D*(2.9*L),T*(5.8*L),Haut*.6,Tuile);
 			M.Dalle(B+Haut*(10.7*L),D*.59,T*(6.9*L),Haut*.4,Or);
-			M.Dalle(B+Haut*(5.7*L),D*.43,T*(2.4*L),Haut*(2.1*L),I==8?Jade:Bronze);
+			M.Dalle(B+Haut*(5.7*L),D*.43,T*(2.4*L),Haut*(2.1*L),I==8?Email:Bronze);
 			for (int32 J=-1; J<=1; ++J)
 				M.Dalle(B+Haut*(5.7*L)+T*(J*1.1*L)-D*.52,D*.16,T*.18,Haut*(1.4-.36*FMath::Abs(J)),Or);
 
@@ -446,8 +447,8 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 			const int32 DebutJets=M.Points.Num();
 			for (int32 J=0; J<3; ++J)
 			{
-				const FVector Sommet=Jet-D*(2+J)+T*(J-1)*2+Haut*(1+Eveil*2+Essor*(I%4+1)+Eclat*(16-4*J));
-				M.Tige(Jet-Haut*(H+6),Sommet,1.1,.27,J==1?Soufre:Feu,4);
+				const FVector Sommet=Jet-D*(2+J)+T*(J-1)*2+Haut*(1+Eveil*2+Essor*(I%4+1)+Eclat*(30+I%3*4-8*J));
+				M.Tige(Jet-Haut*(H+6),Sommet,1.15+Eclat,.27+.31*Eclat,J==1?Soufre:Feu,4);
 				M.Amande(Sommet+Haut*.71,Sommet+Haut*(1.7+Eclat*J),.4,.34,A,Soufre,4);
 			}
 			M.Emerger(DebutJets,P,FMath::Clamp(double(Zone.Niveau)/7.,0.,1.));
