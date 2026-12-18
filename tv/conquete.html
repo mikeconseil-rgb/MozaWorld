@@ -11,11 +11,20 @@ section{background:repeating-radial-gradient(circle,#69799412 0 1px,transparent 
 .place .rim{stroke-dasharray:4 3}.land{animation:place .34s ease-out}
 @keyframes place{0%{opacity:.3;transform:translateY(-18px) scale(1.15)}100%{opacity:1;transform:none}}
 @media(max-width:800px){.stats{order:4;width:100%;justify-content:space-between}header>div:first-child{flex:1 1 160px}h1{font-size:1.2rem}.legend{line-height:1.5}svg{min-height:270px;height:40vh}#end{position:static}header>div:first-child small{font-size:.6rem;letter-spacing:.06em}header>div:first-child h1{font-size:1.08rem}#reset,#undo{font-size:.76rem;padding:9px 6px}aside{overflow:visible}}
+.tools{display:flex;align-items:center;justify-content:center;gap:12px;margin:9px 0 2px}
+.tools button{padding:7px 12px;font-size:.87rem;background:#0e1b27;color:#b4ece2}
+#colony{touch-action:none;cursor:grab}
+#forecast{font-size:.86rem;color:#ffdda7}
+#ghost{position:fixed;transform:translate(-50%,-130%);padding:7px 13px;z-index:8;background:#aaf4d5;color:#132936;border-radius:18px;pointer-events:none;font-weight:bold}
+.possible .rim{stroke:#8fe8c3;stroke-width:2}
+.snap .rim{fill:#2baf91;stroke:#ffecab;stroke-width:4}
+@media(min-width:801px){aside{padding:16px;gap:10px}svg{max-height:61vh}.bar{margin:10px 0}}
+@media(max-width:800px){.tools button{padding:8px;font-size:.8rem}}
 </style><main><header><div><small><a href="lutrin.html">← Le lutrin</a>　/　Conquête</small><h1>La passe de verre</h1></div><div id="stats" aria-live="polite" class="stats"></div><button id="undo">Annuler</button><button id="reset">Rejouer</button></header>
 <div class="bar"><b id="turn"></b><span>Reliez 10 territoires ou prenez l’avantage après 10 tours.</span></div>
-<div class="board"><section><svg id="map" viewBox="0 0 554 492" aria-label="Carte tactique de vingt et un territoires"></svg><div class="legend"><span class="sea">◆ Votre royaume</span>　 <span class="fire">▲ Les Braisiers</span>　 ◇ Libre　 ·　 Nombre = défense</div></section>
-<aside><div><small id="owner"></small><h2 id="name"></h2><p id="desc"></p></div><div id="actions"></div><div class="status" id="message" aria-live="polite"></div><button id="threat"></button><button id="end" class="go">Résoudre le tour</button></aside></div>
-<details open><summary>Comment jouer</summary><p>Choisissez une tuile turquoise libre et bâtissez. Une carrière donne un minerai par tour. Un Antre envoie une recrue par tour au Donjon. Chaque Donjon fournit un point de force. Un convoi convertit un minerai en un point de force pour la prochaine attaque. Les bâtiments doivent rester reliés à la Citadelle par vos terres.</p><p>Choisissez une frontière voisine pour lancer un assaut. La force de base vaut une recrue plus vos Donjons actifs. Ajoutez des convois si nécessaire. Une victoire coûte une recrue et ouvre un emplacement. Une fortification coûte un minerai et ajoute deux points de défense. En cas d’égalité, l’assaillant gagne. Une seule construction et un seul assaut par tour. Les Citadelles sont imprenables.</p><p>Le triangle rouge désigne la prochaine offensive adverse. Une attaque adverse repoussée use la défense de la cible d’un point. Le rival suit la cible annoncée, même si vous venez de la prendre. La partie dure au plus dix tours. Si les deux camps dépassent le seuil ensemble, le plus grand territoire relié gagne. La victoire se calcule sur les terres reliées à la capitale. Les losanges vides peuvent accueillir une tuile de colonie. Posez-en une sur une frontière reliée pour un minerai. Elle compte comme construction. Les Braisiers peuvent aussi les occuper.</p><p>Manette Xbox · croix pour viser, A pour choisir puis confirmer, B pour revenir au plateau, X pour annuler. Utilisez la souris, le tactile ou les flèches du clavier sur la carte. Tab et Entrée permettent d’activer les commandes. La partie est enregistrée sur cet appareil quand le stockage est disponible.</p></details>
+<div class="board"><section><div class="tools"><button id="colony"></button><button id="front"></button></div><div id="ghost" hidden></div><svg id="map" viewBox="0 0 554 492" aria-label="Carte tactique de vingt et un territoires"></svg><div class="legend"><span class="sea">◆ Votre royaume</span>　 <span class="fire">▲ Les Braisiers</span>　 ◇ Libre　 ·　 Nombre = défense</div></section>
+<aside><div><small id="owner"></small><h2 id="name"></h2><p id="desc"></p></div><div id="actions"></div><div class="status" id="message" aria-live="polite"></div><button id="threat"></button><div id="forecast" aria-live="polite"></div><button id="end" class="go">Résoudre le tour</button></aside></div>
+<details open><summary>Comment jouer</summary><p>Choisissez une tuile turquoise libre et bâtissez. Une carrière donne un minerai par tour. Un Antre envoie une recrue par tour au Donjon. Chaque Donjon fournit un point de force. Un convoi convertit un minerai en un point de force pour la prochaine attaque. Les bâtiments doivent rester reliés à la Citadelle par vos terres.</p><p>Choisissez une frontière voisine pour lancer un assaut. La force de base vaut une recrue plus vos Donjons actifs. Ajoutez des convois si nécessaire. Une victoire coûte une recrue et ouvre un emplacement. Une fortification coûte un minerai et ajoute deux points de défense. En cas d’égalité, l’assaillant gagne. Une seule construction et un seul assaut par tour. Les Citadelles sont imprenables.</p><p>Le triangle rouge désigne la prochaine offensive adverse. Une attaque adverse repoussée use la défense de la cible d’un point. Le rival suit la cible annoncée, même si vous venez de la prendre. La partie dure au plus dix tours. Si les deux camps dépassent le seuil ensemble, le plus grand territoire relié gagne. La victoire se calcule sur les terres reliées à la capitale. Glissez le bouton Colonie sur un losange lumineux ou sélectionnez-le pour parcourir les emplacements. Le bouton Front suivant parcourt les cibles militaires. Les losanges vides peuvent accueillir une tuile de colonie. Posez-en une sur une frontière reliée pour un minerai. Elle compte comme construction. Les Braisiers peuvent aussi les occuper.</p><p>Manette Xbox · croix pour viser, A pour choisir puis confirmer, B pour revenir au plateau, X pour annuler. Utilisez la souris, le tactile ou les flèches du clavier sur la carte. Tab et Entrée permettent d’activer les commandes. La partie est enregistrée sur cet appareil quand le stockage est disponible.</p></details>
 <details><summary>Journal des ordres</summary><ol class="log" id="log"></ol></details></main>
 <script>
 const $=id=>document.getElementById(id), names=['Le Col des cornes','La Source','Le Pic rouge','Bois des lanternes','Les Trois Ponts','Le Gué','Le Four','Saint-David','Les Pâtures','La Passe','Les Terrasses','Le Bastion','La Taïga','Le Moulin','Les Écluses','La Forge','La Cloche','Les Marais','Le Cap'];
@@ -48,7 +57,7 @@ function route(home,target){
 let a,t,sel,ore,army,bonus,used,built,enemy,done,msg,focusMap;
 
 const adj=(u,v)=>u!==v&&u.verts.filter(p=>v.verts.includes(p)).length===2;
-function linked(p){let seen=[a[p===1?7:11]];for(let u of seen)for(let v of a)if(v.p===p&&adj(u,v)&&!seen.includes(v))seen.push(v);return seen}
+function linked(p,tiles=a){let seen=[tiles[p===1?7:11]];for(let u of seen)for(let v of tiles)if(v.p===p&&adj(u,v)&&!seen.includes(v))seen.push(v);return seen}
 const border=(v,p)=>linked(p).some(u=>adj(u,v)),count=b=>linked(1).filter(v=>v.b===b).length,power=()=>1+count('Donjon')+bonus;
 function say(s){msg=s;let li=document.createElement('li');li.textContent='Tour '+t+' · '+s;$('log').prepend(li)}
 function plan(){enemy=a.filter(v=>v.p!==2&&v.b!=='Citadelle'&&border(v,2)).sort((u,v)=>v.p-u.p||u.d-v.d||Math.abs(u.r)-Math.abs(v.r))[0]}
@@ -57,6 +66,99 @@ function tile(i,verts){let x=verts.reduce((n,p)=>n+p[0],0)/verts.length,y=verts.
 names[19]='La Digue';names[20]='Les Landes';tile(9,inner);let ids=[11,10,15,12,7,8,3,4,5,6],ed=[14,16,17,18,19,20,2,0,1,13];
 for(let j=0;j<10;j++){let n=(j+1)%10;tile(ids[j],[inner[j],inner[n],outer[n],tips[j],outer[j]]);tile(ed[j],[outer[j],tips[j],ends[j],tips[(j+9)%10]])}
 t=1;sel=4;ore=3;army=2;bonus=0;used=built=done=false;$('log').replaceChildren();plan();say('Les Trois Ponts demandent 3 de force. Envoyez un minerai au Donjon puis lancez l’assaut.');if(resume){try{restore(JSON.parse(localStorage.getItem(key)))}catch{storage=false}}draw()}
+
+
+// Le calcul de la riposte sert au panneau de prévision et à la résolution.
+function bilan(){
+ const tiles=a.map(u=>({...u}))
+ const target=enemy&&tiles[enemy.i],force=2+Math.floor(t/4)
+ const lost=target&&target.d<=force
+ if(target){
+  if(lost)Object.assign(target,{p:2,b:'Terrain',d:3})
+  else target.d=Math.max(1,target.d-1)
+ }
+ const home=linked(1,tiles),us=home.length,them=linked(2,tiles).length
+ const final=t>=10||us>=10||them>=10
+ const yieldOf=b=>final?0:home.filter(u=>u.b===b).length
+ return {target,lost,force,us,them,final,m:yieldOf('Carrière'),r:yieldOf('Antre')}
+}
+function places(){
+ return a.filter(u=>!u.p&&u.verts.length===4&&border(u,1))
+}
+function aim(i){
+ sel=i
+ draw()
+ $('map').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+}
+function colonise(){
+ const v=a[sel]
+ if(done||built||ore<1||!places().includes(v))return
+ ore--;built=true;placed=v.i;v.p=1;v.d=2
+ say('Colonie établie · '+names[sel]+'. Construction possible au prochain tour.')
+}
+function tactical(){
+ const next=bilan(),spots=places()
+ $('forecast').textContent=done?'Score final · '+nextScore():('Fin du tour · ◆ '+next.us+' / ▲ '+next.them+(next.final?' · fin de partie':' · +'+next.m+' minerai · +'+next.r+' troupe'+(next.r>1?'s':'')))
+ $('colony').disabled=done||built||!ore||!spots.length
+ $('colony').textContent=built?'Construction faite':!ore?'Aucun minerai':!spots.length?'Aucune place':'◇ Colonie · '+spots.length+' site'+(spots.length>1?'s':'')
+ $('front').disabled=done||used||!army
+ $('front').textContent=used?'Assaut lancé':!army?'Aucune troupe':'⚔ Front suivant'
+ for(const v of spots){
+   const cell=$('map').querySelector('[data-i="'+v.i+'"]')
+   if(!$('colony').disabled)cell.classList.add('possible')
+ }
+ if(!done&&enemy){
+   $('threat').textContent='▲ '+names[enemy.i]+' · '+next.force+' contre '+enemy.d+' · '+(next.lost?'prise adverse prévue':'résistera')+' ↗'
+ }
+}
+function nextScore(){return '◆ '+linked(1).length+' / ▲ '+linked(2).length}
+function cycle(options){
+ if(options.length)aim(options[(options.indexOf(a[sel])+1)%options.length].i)
+}
+$('front').onclick=()=>cycle(a.filter(v=>v.p!==1&&v.b!=='Citadelle'&&(v.p||v.verts.length!==4)&&border(v,1)))
+$('colony').onclick=()=>cycle(places())
+// Souris et tactile partagent les mêmes cibles que le bouton de pose.
+let drag=null
+const token=$('colony')
+token.onpointerdown=e=>{
+ if(e.button!==0||token.disabled||drag)return
+ token.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+}
+function hover(e){
+ if(!drag||drag.id!==e.pointerId)return
+ if(!drag.active&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return
+ drag.active=true
+ const cell=document.elementFromPoint(e.clientX,e.clientY)?.closest('.possible')
+ document.querySelector('.snap')?.classList.remove('snap')
+ cell?.classList.add('snap')
+ const ghost=$('ghost')
+ ghost.hidden=false
+ ghost.style.left=e.clientX+'px'
+ ghost.style.top=e.clientY+'px'
+ ghost.textContent=cell?names[cell.dataset.i]+' · 1 minerai':'◇'
+ return cell
+}
+token.onpointermove=hover
+function release(e){
+ if(!drag||drag.id!==e.pointerId)return
+ const cell=e.type==='pointerup'?hover(e):null
+ if(drag.active){
+  token.addEventListener('click',cancelClick,{capture:true,once:true})
+  setTimeout(()=>token.removeEventListener('click',cancelClick,true),300)
+ }
+ drag=null
+ $('ghost').hidden=true
+ document.querySelector('.snap')?.classList.remove('snap')
+ if(cell){
+   historyStack.push(snapshot())
+   sel=Number(cell.dataset.i)
+   colonise()
+   draw()
+ }
+}
+function cancelClick(e){e.preventDefault();e.stopImmediatePropagation()}
+token.onpointerup=token.onpointercancel=token.onlostpointercapture=release
 
 function draw(){let v=a[sel],home=linked(1),away=linked(2),atk=2+Math.floor(t/4),valid=v.p!==1&&border(v,1)&&v.b!=='Citadelle',ok=home.includes(v),slot=valid&&v.p===0&&v.verts.length===4;
 save();$('undo').disabled=!historyStack.length||done;
@@ -69,21 +171,27 @@ placed=null;
 if(valid&&!done){let path=route(home,v);$('map').insertAdjacentHTML('beforeend','<path class="order" fill="none" opacity=".82" stroke-linejoin="round" pointer-events="none" d="M'+path.map((u,i)=>{let w=path[i+1]||path[i-1];return [u.x+(w.x-u.x)*.27,u.y+(w.y-u.y)*.27].join(' ')}).join('L')+'" stroke="#ffe3a6" stroke-width="2.5"/>')}
 $('owner').textContent=['Terre libre','Votre royaume','Les Braisiers'][v.p]+' · '+v.b;$('name').textContent=names[sel];$('message').textContent=msg+(storage?'':' · Sauvegarde indisponible.');
 $('threat').hidden=!enemy||done
-$('threat').textContent=enemy?'▲ '+names[enemy.i]+' · '+atk+' contre '+enemy.d+' · '+(atk>=enemy.d?'prise adverse prévue':'résistera')+' ↗':''
+tactical()
 $('threat').onclick=()=>{sel=enemy.i;draw();$('map').querySelector('[aria-pressed=true]').focus()}
 $('end').disabled=done;$('end').textContent=done?'Partie terminée':'Résoudre le tour'+(bonus?' · convoi inutilisé':'');$('actions').replaceChildren();function action(label,enabled,fn){let b=document.createElement('button');b.textContent=label;b.disabled=!enabled||done;b.onclick=()=>{if(!b.isConnected)return;historyStack.push(snapshot());fn();draw()};$('actions').append(b)}
 $('desc').textContent=valid?'Force '+power()+' contre '+v.d+' · '+(power()>=v.d?'prise possible':'il manque '+(v.d-power()))+'. 1 recrue + '+count('Donjon')+' de garnison + '+bonus+' de convoi.':v.b==='Citadelle'?'Capitale imprenable.':ok?'Défense '+v.d+' · relié à Saint-David.':v.p===1?'Isolé. Reconnectez les terres.':'Hors de portée. Prenez une tuile voisine.';
 if(slot){
  $('desc').textContent='Emplacement libre · losange Girih. La pose étend votre royaume sans engager de troupe.'
- action(built?'Construction déjà faite':'Poser le losange · 1 minerai',!built&&ore>0,()=>{ore--;built=true;placed=v.i;v.p=1;v.d=2;say('Colonie établie · '+names[sel]+'. Construction possible au prochain tour.')})
+ action(built?'Construction déjà faite':'Poser le losange · 1 minerai',!built&&ore>0,colonise)
 }else if(valid){
 action('Envoyer 1 minerai · +1 force',ore>0&&!used&&army>0&&power()<v.d&&count('Donjon')>0,()=>{ore--;bonus++;say('Convoi reçu au Donjon. Force disponible pour le prochain assaut de ce tour, '+power()+'.')});
 action(used?'Assaut déjà lancé':!army?'Aucune recrue':power()<v.d?'Force insuffisante':'Lancer l’assaut · 1 recrue',!used&&army>0&&power()>=v.d,()=>{let d=v.d,f=power();placed=v.i;v.p=1;v.b='Terrain';v.d=2;army--;used=true;bonus=0;say('Territoire conquis · '+names[sel]+'. '+f+' contre '+d+'. '+(built?'Construction déjà utilisée.':v===enemy?'Fortifiez avant la riposte.':'Vous pouvez y bâtir.'))})}
 if(ok&&v.b!=='Citadelle'){if(v.b==='Terrain')for(let [b,e] of [['Carrière','+1 minerai'],['Antre','+1 troupe'],['Donjon','+1 force']])action(b+' · '+e+' (2 minerais)',!built&&ore>=2,()=>{placed=v.i;v.b=b;ore-=2;built=true;say(b+' en service. '+e+'.')});
 action(built?'Construction déjà faite':'Fortifier · +2 défense (1 minerai)',!built&&ore>0,()=>{v.d+=2;ore--;built=true;say('Rempart élevé. Défense '+v.d+'.')})}
-$('end').onclick=()=>{historyStack=[];let s='';if(enemy){s=(enemy.d<=atk?'Prise des Braisiers · ':'Défense réussie · ')+names[enemy.i]+'.';if(enemy.d<=atk){enemy.p=2;enemy.b='Terrain';enemy.d=3}else enemy.d=Math.max(1,enemy.d-1)}let us=linked(1).length,them=linked(2).length;
-if(t>=10||us>=10||them>=10){done=true;say(s+' '+(us===them?'Égalité':us>them?'Victoire':'Défaite')+' · '+us+' à '+them+'.');draw();return}
-let m=count('Carrière'),r=count('Antre');ore+=m;army+=r;bonus=0;used=built=false;t++;plan();say(s+' Récolte de '+m+' minerai(s), '+r+' recrue(s).');draw()}}
+$('end').onclick=()=>{historyStack=[]
+ const {target,lost,us,them,m,r,final}=bilan()
+ let s=''
+ if(target){
+  s=(lost?'Prise des Braisiers · ':'Défense réussie · ')+names[target.i]+'.'
+  Object.assign(enemy,{p:target.p,d:target.d,b:target.b})
+ }
+if(final){done=true;say(s+' '+(us===them?'Égalité':us>them?'Victoire':'Défaite')+' · '+us+' à '+them+'.');draw();return}
+ore+=m;army+=r;bonus=0;used=built=false;t++;plan();say(s+' Récolte de '+m+' minerai(s), '+r+' recrue(s).');draw()}}
 $('map').onclick=e=>{let el=e.target.closest('.cell');if(el){sel=+el.dataset.i;draw()}};
 $('map').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();(document.querySelector('#actions button:enabled')||$('end')).focus();return}let dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!dir)return;e.preventDefault();let u=a[sel];let dest=a.filter(v=>adj(u,v)).map(v=>[v,(v.x-u.x)*dir[0]+(v.y-u.y)*dir[1]]).sort((a,b)=>b[1]-a[1])[0];if(dest[1]>1){sel=dest[0].i;draw();$('map').querySelector('[tabindex="0"]').focus()}};
 function rosette(){
@@ -100,7 +208,7 @@ function poll(){
   const down=pad.buttons.map(b=>b.pressed)
   const once=i=>down[i]&&!previous[i]
   const cell=$('map').querySelector('[aria-pressed=true]')
-  const actions=[...document.querySelectorAll('#actions button:enabled,#threat:not([hidden]),#end:enabled,#undo:enabled,#reset')]
+  const actions=[...document.querySelectorAll('#actions button:enabled,#threat:not([hidden]),#end:enabled'),...document.querySelectorAll('.tools button:enabled'),...document.querySelectorAll('#undo:enabled,#reset')]
   const current=actions.indexOf(document.activeElement)
   const key=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].find((_,i)=>once(12+i))
   if(key){
