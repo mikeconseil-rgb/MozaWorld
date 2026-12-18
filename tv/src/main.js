@@ -32,7 +32,7 @@ const ZONES_DEP=(()=>{const org=['CIT','DON','RES','ANT','MAR'],V=typeof VOISINE
 const ESTDEP=new Set(ZONES_DEP);
 const BORD_DEP=new Set((typeof ZW!=='undefined'?ZW:ZN).filter(Z=>!ESTDEP.has(Z.id)&&((typeof VOISINES_MONDE!=='undefined'?VOISINES_MONDE[Z.id]:[])||[]).some(v=>ESTDEP.has(v))).map(Z=>Z.id));
 function nivDep(graine){const o={};for(const Z of (typeof ZW!=='undefined'?ZW:ZN)){const res=(Z.mod||Z.id)==='RES',h1=hash(Z.c[0]*.01+graine,Z.c[1]*.01),h2=hash(Z.c[1]*.013,Z.c[0]*.017+graine*1.7),sg=h1<.5?-1:1;
-  o[Z.id]=estOmbre(Z)?-7:ESTDEP.has(Z.id)?0:res?Math.floor(h2*4):BORD_DEP.has(Z.id)?6*sg:(2+Math.floor(h2*6))*sg}return o}
+  o[Z.id]=estOmbre(Z)?-7:(Z.d?.purifiee||ESTDEP.has(Z.id))?0:res?Math.floor(h2*4):BORD_DEP.has(Z.id)?6*sg:(2+Math.floor(h2*6))*sg}return o}
 let NIV_DEP=nivDep(0);
 const departPris=()=>ZONES_DEP.filter(id=>S.own[id]).length;
 const royaumeEtabli=()=>departPris()>=ZONES_DEP.length;
@@ -43,6 +43,15 @@ try{const j=JSON.parse(localStorage.getItem('mz-tv-1')||'null');if(j&&j.lv){Obje
 NIV_DEP=nivDep(S.graine||0);
 /* 2.0 : une partie de la 1.9 ne connaît pas les nouvelles tuiles */
 for(const id of IDS){if(S.lv[id]===undefined)S.lv[id]=NIV_DEP[id]||0;if(S.own[id]===undefined)S.own[id]=false;if(S.emp[id]===undefined)S.emp[id]=false;if(S.rest[id]===undefined)S.rest[id]=0}
+// Une ancienne sauvegarde peut encore contenir le -7 de l'Ombre sauvage.
+// Préserver toute progression d'exploration acquise depuis la libération.
+function reprendrePurifications(zones,etat){
+  for(const z of zones){
+    const id=z.id
+    if(z.d?.purifiee && etat.lv[id]===-7 && !etat.own[id] && !etat.emp[id] && !etat.act[id])etat.lv[id]=0
+  }
+}
+reprendrePurifications(typeof ZW!=='undefined'?ZW:ZN,S)
 /* Parties enregistrées avant le combat : les zones déjà à vous comptent comme activées */
 for(const id of IDS)if(S.act[id]===undefined)S.act[id]=!!S.own[id];
 /* 18 nov. : territoire de départ donné au joueur, niveau 1, pôle au hasard par zone */

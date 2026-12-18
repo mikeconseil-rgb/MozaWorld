@@ -343,7 +343,11 @@ void ALzPlateau::Lumieres(const FLzPartie& P)
 			Ruban(V, I, N, C, Monde(t.C, Z) + FVector(FMath::Cos(a0), FMath::Sin(a0), 0) * R, Monde(t.C, Z) + FVector(FMath::Cos(a1), FMath::Sin(a1), 0) * R, 7.f, FLinearColor(.55f, .75f, 1.f), .55f);
 		}
 	}
-	if (P.T.IsValidIndex(Survol) && Survol != P.Sel) Contour(V, I, N, C, P.T[Survol], .97f, 3.f, 6.f, FLinearColor(1.f, .92f, .75f), .35f);
+	// Les ombres à portée ont un filet lilas, même sans sélection.
+	for (int32 q = 0; q < P.T.Num(); ++q)
+		if (P.T[q].bMort && P.PeutPurifier(q))
+			Contour(V, I, N, C, P.T[q], .85f, 13.f, 7.f, FLinearColor(.76f, .39f, 1.f), .86f);
+	if (P.T.IsValidIndex(Survol) && Survol != P.Sel) Contour(V, I, N, C, P.T[Survol], .97f, P.T[Survol].bMort ? 14.f : 3.f, 6.f, FLinearColor(1.f, .92f, .75f), .35f);
 	if (P.T.IsValidIndex(P.Sel)) Contour(V, I, N, C, P.T[P.Sel], 1.0f, Sommets[P.Sel] * .5f + 6.f, 14.f, FLinearColor(1.f, .85f, .5f), 1.f);
 	// nos Antres sans ordre : un double anneau ambré qui clignote (Tick) au-dessus de la tuile ;
 	// nos Antres au niveau 0 (à développer) : trois chevrons vert pâle, fixes, qui montent au-dessus du fanal

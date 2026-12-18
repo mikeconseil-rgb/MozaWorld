@@ -18,7 +18,8 @@ namespace
 
 	struct FBat
 	{
-		FSec S[8]; FSec SC; int32 Cur = 0; FTransform Tr = FTransform::Identity; FColor Coul = FColor::White; bool bCol = false, bVis = true;
+		// 4..7 : première manifestation. 8..13 : Glace II à VII. 14..19 : Feu II à VII.
+		FSec S[20]; FSec SC; int32 Cur = 0; FTransform Tr = FTransform::Identity; FColor Coul = FColor::White; bool bCol = false, bVis = true;
 
 		static void Ajout(FSec& s, const FVector& a, const FVector& b, const FVector& c, const FColor& Co)
 		{
@@ -561,15 +562,42 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 				B.Poutre(CableNef(Maillon/6.f),CableNef((Maillon+1)/6.f),.06f,.06f);
 			B.Coul=C_BRONZE;
 			if(RiveNef>0) B.Poutre(ClefNef,CableNef(1.f),.082f,.082f);
-			// Mémoire : des cierges suspendus entre les stalactites bleues.
+			// Les six degrés suivants transforment les piles en orgues de
+			// glace ou en cheminées noircies. L'axe de circulation reste libre.
+			for(int32 RangNef=0;RangNef<6;++RangNef)
+			{
+				const float ProfilNef=Brise(TraveeNef+RangNef*.83f,RiveNef);
+				const float VersantNef=RangNef%2==0 ? 1.f : -1.f;
+				const float LargeNef=VersantNef*(.61f+.48f*(RangNef/2));
+				const FVector FutNef=BaseNef+FVector(LargeNef,-RiveNef*.53f,-.09f);
+				const float HauteurFut=2.3f+.76f*RangNef+1.81f*ProfilNef;
+				B.Cur=8+RangNef;
+				B.Coul=FColor(43,119,179);
+				B.Tronc(6,FutNef,.42f,HauteurFut*.64f,.26f,23.f);
+				B.Coul=FColor(143,219,255);
+				B.Tronc(6,FutNef+HAUT*(HauteurFut*.64f+.09f),.26f,HauteurFut,.008f,23.f);
+				B.Cur=14+RangNef;
+				B.Coul=FColor(24,13,11);
+				B.Tronc(8,FutNef,.375f,HauteurFut,.236f,22.5f);
+				B.Coul=FColor(212,46,7);
+				for(float BagueFut : {.22f,.85f,.95f})
+				{
+					const float HCollier=HauteurFut*BagueFut;
+					B.Tronc(8,FutNef+HAUT*(HCollier+.09f),.396f-.12f*BagueFut,HCollier+.144f,.396f-.12f*BagueFut,22.5f);
+				}
+				B.Coul=FColor(236,81,10);
+				B.Tronc(5,FutNef+HAUT*(HauteurFut+.09f),.186f,HauteurFut+.37f+.64f*ProfilNef,.005f,17.f);
+			}
+			// Glace : des cierges suspendus entre les stalactites bleues.
 			for(int32 DentGlace=0;DentGlace<9;++DentGlace)
 			{
 				const float GivreNef=Brise(DentGlace+.26f*TraveeNef,RiveNef*3.f);
 				const FVector DepartGlace=FMath::Lerp(Accroche,ClefNef,DentGlace/9.f);
-				B.Cur=4; B.Coul=FColor(80,153,209);
+				B.Cur=DentGlace%3==0 ? 4 : 8+(DentGlace-1)*2/3;
+				B.Coul=FColor(80,153,209);
 				B.Tronc(5,DepartGlace-HAUT*(.7f+3.1f*GivreNef),.006f,DepartGlace.Z,.121f+.24f*GivreNef,18.f);
 			}
-			// Oubli : bannières des fondeurs brûlées et éventrées.
+			// Feu : bannières des fondeurs brûlées et éventrées.
 			for(int32 Lambeau=0;Lambeau<9;++Lambeau)
 			{
 				auto DrapNef=[&](int32 Ourlet,float BasDrap)
@@ -614,11 +642,27 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 			B.Cur=4; B.Coul=FColor(107,178,213);
 			B.Tronc(5,DentLustre-HAUT*(.4f+1.42f*Brise(DentNef,TraveeNef)),.005f,DentLustre.Z,.155f,18.f);
 		}
-		if(TraveeNef%2==0)
+		// Au septième degré, les couronnes se referment autour de la
+		// nef. Côté Feu, des chaînes retiennent les cuves secondaires.
+		for(int32 FlancNef : {-1,1})
 		{
-			B.Cur=6; B.Coul=FColor(11,8,7);
+			for(int32 DentVoute=0;DentVoute<12;++DentVoute)
+			{
+				auto NervureNef=[&](int32 NumeroNef)
+				{
+					const float TArc=NumeroNef/12.f;
+					return FVector(AxeNef,FlancNef*3.45f*(1.f-TArc*TArc),2.29f+TArc*5.38f);
+				};
+				B.Cur=13; B.Coul=FColor(139,208,239);
+				B.Poutre(NervureNef(DentVoute),NervureNef(DentVoute+1),.223f,.193f);
+			}
+			B.Cur=19; B.Coul=FColor(21,12,8);
+			B.Poutre(PivotNef+FVector(0,FlancNef,0),FVector(AxeNef,FlancNef*3.47f,3.95f),.114f,.118f);
+		}
+		{
+			B.Cur=TraveeNef%2==0 ? 6 : 19; B.Coul=FColor(11,8,7);
 			B.Tronc(10,PivotNef-HAUT*1.48f,.74f,PivotNef.Z,1.2f,18.f);
-			B.Cur=7;
+			B.Cur=TraveeNef%2==0 ? 7 : 19; B.Coul=FColor(255,68,4);
 			B.Tronc(10,PivotNef-HAUT*1.39f,.823f,PivotNef.Z-1.24f,.884f,18.f);
 		}
 	}
@@ -879,7 +923,7 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 		}
 	}
 	B.Cur = 2; for (int32 c = -1; c <= 1; c += 2) B.Tronc(8, FVector(-41.5f, c * 13.5f, 70.f), 0.9f, 73.5f, 0.3f, 0.f);
-	for (int32 s = 0; s < 8; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), B.S[s].C, TArray<FProcMeshTangent>(), false);
+	for (int32 s = 0; s < 20; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), B.S[s].C, TArray<FProcMeshTangent>(), false);
 	if (Col) { Col->CreateMeshSection(0, B.SC.P, B.SC.T, B.SC.N, TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), true); MzCollisionFraiche(Col); }
 	UE_LOG(LogTemp, Display, TEXT("MozaPilote : ruine de la cathedrale, %d triangles visibles, %d de collision"), (B.S[0].T.Num() + B.S[1].T.Num() + B.S[2].T.Num() + B.S[3].T.Num()) / 3, B.SC.T.Num() / 3);
 }

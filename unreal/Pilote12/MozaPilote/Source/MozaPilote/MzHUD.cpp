@@ -1,4 +1,5 @@
 #include "MzHUD.h"
+#include "Lutrin/LzPartie.h"
 #include "MzModeDeJeu.h"
 #include "MzMarcheur.h"
 #include "MzParcoursLave.h"
@@ -18,6 +19,7 @@ void AMzHUD::DrawHUD()
 	if (!Mode || !M) return;
 
 	const bool bAppui = PlayerOwner->IsInputKeyDown(EKeys::F1) || PlayerOwner->IsInputKeyDown(EKeys::Gamepad_Special_Right);
+	if (FParse::Param(FCommandLine::Get(),TEXT("MzAide"))) bAide=true;
 	if (bAppui && !bBouton) bAide = !bAide;
 	bBouton = bAppui;
 
@@ -57,11 +59,18 @@ void AMzHUD::DrawHUD()
 	}
 	else if (Zone)
 	{
-		Texte(FString::Printf(TEXT("%s     /     NIVEAU  %+d"), *Zone->Type.ToUpper(), Zone->NiveauCible), 50, 43, 17, 430, Or);
+		const int32 Actuel=Zone->PalierVisible();
+		const FString Active=Zone->FactionActive();
+		FString Statut = Actuel==0 ?
+			FString::Printf(TEXT("− %s    ·    0 Neutre    ·    + %s"),*Zone->FactionMoins,*Zone->FactionPlus) :
+			FString::Printf(TEXT("%+d   %s   ·   %s"),Actuel,*Active,*Lz::NomFaction(Active));
+		if (Actuel!=Zone->NiveauCible)
+			Statut += Zone->NiveauCible ? FString::Printf(TEXT("   →   %+d"),Zone->NiveauCible) : TEXT("   →   0");
+		Texte(Statut,50,43,18,430,Ivoire);
 		Texte(Zone->Nom, 50, 69, 26, 430, Ivoire);
 		// Les quinze paliers suivent la transformation réelle de la zone.
 		for (int32 I = -7; I <= 7; ++I)
-			DrawRect(I == FMath::RoundToInt(Zone->Niveau) ? Or : FLinearColor(1,1,1,0.24f), (50+29*(I+7))*K, 106*K, 23*K, 3*K);
+			DrawRect(I == Actuel ? Ivoire : I == 0 ? Or : Lz::Couleur(I<0 ? Zone->FactionMoins : Zone->FactionPlus)*.66f, (50+29*(I+7))*K, 106*K, 23*K, 3*K);
 	}
 	else
 	{
@@ -70,7 +79,7 @@ void AMzHUD::DrawHUD()
 	}
 
 	Bloc(32, H-74, 292, 44);
-	Texte(M->EstArnaud() ? TEXT("ARNAUD") : TEXT("VOYAGEUR"), 48, H-62, 18, 110, Or);
+	Texte(M->EstArnaud() ? TEXT("ARNAUD") : TEXT("MICHAËL"), 48, H-62, 18, 110, Or);
 	if (M->EnVol()) Texte(TEXT("VOL"), 174, H-62, 18, 125, Ivoire);
 	else
 	{
@@ -120,7 +129,33 @@ void AMzHUD::DrawHUD()
 	}
 	if (Zone)
 	{
-		Texte(Zone->PoleMoins + TEXT("    /    ") + Zone->PolePlus, X+20, 430, 18, 428, Or);
+		Texte(FString::Printf(TEXT("− %s  (%s)     /     + %s  (%s)"),*Zone->FactionMoins,*Zone->PoleMoins,*Zone->FactionPlus,*Zone->PolePlus), X+20,430,18,428,Or);
+		Bloc(32,142,560,466);
+		Texte(Zone->Type.ToUpper()+TEXT("    /    CHRONIQUE"),50,158,18,522,Or);
+		TArray<FString> Paragraphes;
+		Zone->Recit.ParseIntoArrayLines(Paragraphes,true);
+		float Y=193;
+		for (const FString& Paragraphe : Paragraphes)
+		{
+			TArray<FString> Mots;
+			Paragraphe.ParseIntoArrayWS(Mots);
+			FString Ligne;
+			for (const FString& Mot : Mots)
+			{
+				const FString Suite=Ligne.IsEmpty()?Mot:Ligne+TEXT(" ")+Mot;
+				float Large=0,Hauteur=0;
+				GetTextSize(Suite,Large,Hauteur,Police,1.f);
+				if (!Ligne.IsEmpty() && Large*16.f>522.f*Hauteur)
+				{
+					Texte(Ligne,50,Y,16,522,Ivoire);
+					Y+=19;
+					Ligne=Mot;
+				}
+				else Ligne=Suite;
+			}
+			Texte(Ligne,50,Y,16,522,Ivoire);
+			Y+=27;
+		}
 		Texte(Zone->TextePalier(), X+20, 458, 18, 428, Ivoire);
 	}
 }

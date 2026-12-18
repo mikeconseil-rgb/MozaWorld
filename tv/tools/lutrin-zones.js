@@ -1,13 +1,13 @@
 /* Génère tv/lutrin/zones.js : les fiches des zones pour le lutrin. Usage : node tv/tools/lutrin-zones.js
-   Champs : [nom, type, biome, mana (faction du pôle +), faction du pôle −, mot du pôle +, mot du pôle −].
+   Champs : [nom, type, biome, faction du pôle +, faction du pôle −, mot du pôle +, mot du pôle −].
    28 nov. (utilisateur) : « Chaque zone doit avoir une faction pour son plus et une pour son moins », puis, pour le moins :
-   « Je veux une faction opposée mais qui tire avec le background ». Le pôle + garde la faction du mana (24 nov.). Pour le pôle −,
+   « Je veux une faction opposée mais qui tire avec le background ». Avant équilibrage le pôle + suit le mana (24 nov.). Pour le pôle −,
    on prend une faction qui n'est ni la sienne ni une alliée (l'opposée sur la roue, ou l'une des deux à deux crans), celle dont les
    mots ressortent le plus dans le fond de la zone : le mot de son pôle −, ses paliers négatifs, son récit, son biome. À égalité ou sans
    indice, l'opposée stricte (Feu-Glace, Pierre-Eau, Vent-Sève). */
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'../src/carte.js'),'utf8');
-const C=JSON.parse(src.match(/const CARTE_PLUS=(\[.*?\]);\n/s)[1]);
+const C=JSON.parse(src.match(/const CARTE_PLUS=(\[.*?\]);\r?\n/s)[1]);
 const fsrc=fs.readFileSync(path.join(__dirname,'../src/zones-fiches.js'),'utf8');
 const FICHES=JSON.parse(fsrc.match(/const FICHES=(\{.*?\});?\s*\n/s)[1]);
 const ROUE=['Feu','Pierre','Vent','Glace','Eau','Sève'];
@@ -32,5 +32,19 @@ const Z={CIT:['Saint-David-de-Falardeau','CIT','Cité fortifiée','Glace','Feu',
 const stat={};
 for(const d of C){const F=FICHES[d.id]||{},m=moins(d.id,d);Z[d.id]=[d.nom,d.mod,d.biome,d.mana,m,F.pp||d.pp||'',F.pm||d.pm||''];
   const i=ROUE.indexOf(d.mana);if(m)stat[m===ROUE[(i+3)%6]?'opposee':'deux crans']=(stat[m===ROUE[(i+3)%6]?'opposee':'deux crans']||0)+1}
-fs.writeFileSync(path.join(__dirname,'../lutrin/zones.js'),'/* Généré par tv/tools/lutrin-zones.js : les fiches des zones (nom, type, biome, faction du pôle +, faction du pôle −, mots des pôles + et −). Ne pas modifier à la main. */\nwindow.LUTRIN_ZONES='+JSON.stringify(Z)+';\n');
-console.log(Object.keys(Z).length,'zones',stat);
+// Conserver le mana géographique pour les fleurs des mondes générés.
+const initial=Object.fromEntries(Object.entries(Z).map(([id,r])=>[id,r[3]]));
+const tuiles=Object.entries(Z).map(([id,info])=>({id,info,roy:-1,mort:false,choix:info.slice(3,5)}));
+require('./equilibre.cjs')(tuiles);
+const origine={};
+for(const t of tuiles){
+  if(initial[t.id]!==t.choix[0])origine[t.id]=initial[t.id];
+  Z[t.id].splice(3,2,...t.choix);
+}
+const sortie=path.join(__dirname,'../lutrin/zones.js');
+const contenu='/* Généré par tv/tools/lutrin-zones.js : les fiches des zones (nom, type, biome, faction du pôle +, faction du pôle −, mots des pôles + et −). Ne pas modifier à la main. */\nwindow.LUTRIN_ZONES='+JSON.stringify(Z)+';\nwindow.LUTRIN_MANA_INITIAL='+JSON.stringify(origine)+';\n';
+if(process.argv.includes('--check')){
+  if(!fs.existsSync(sortie)||fs.readFileSync(sortie,'utf8').replace(/\r\n/g,'\n')!==contenu)
+    throw Error('Catalogue périmé. Relancer node tv/tools/lutrin-zones.js');
+}else fs.writeFileSync(sortie,contenu);
+console.log(Object.keys(Z).length,'zones, choix narratifs avant équilibrage',stat);

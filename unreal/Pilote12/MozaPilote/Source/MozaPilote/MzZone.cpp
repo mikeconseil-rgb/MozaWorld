@@ -1,4 +1,5 @@
 #include "MzZone.h"
+#include "Lutrin/LzPartie.h"
 #include "ProceduralMeshComponent.h"
 #include "IImageWrapper.h"
 #include "IImageWrapperModule.h"
@@ -25,7 +26,7 @@ static const int32 NIVEAUX[5] = { -7, -4, 0, 4, 7 };
 // manteau de neige laisse reparaître les fourneaux de la nef.
 static int32 PhaseGivrecloche(float Valeur)
 {
-	return Valeur>=3.5f ? 1 : (Valeur<=-3.5f ? -1 : 0);
+	return FMath::Clamp(FMath::RoundToInt(Valeur),-7,7);
 }
 static void HabillerGivrecloche(UProceduralMeshComponent* Nef, float Valeur)
 {
@@ -34,6 +35,13 @@ static void HabillerGivrecloche(UProceduralMeshComponent* Nef, float Valeur)
 	Nef->SetMeshSectionVisible(5,Phase>0);
 	Nef->SetMeshSectionVisible(6,Phase<0);
 	Nef->SetMeshSectionVisible(7,Phase<0);
+	// Les couronnes et les fourneaux signent le premier palier.
+	// Les six suivants s'ajoutent dans les deux sens, y compris au retour à zéro.
+	for(int32 Palier=2;Palier<=7;++Palier)
+	{
+		Nef->SetMeshSectionVisible(6+Palier,Phase>=Palier);
+		Nef->SetMeshSectionVisible(12+Palier,Phase<=-Palier);
+	}
 }
 static const float LARGEUR_BORD = 55.f; // metres : rampe vers la hauteur 0 au bord de chaque zone
 static const TCHAR* SUFFIXES[5] = { TEXT("m7"), TEXT("m4"), TEXT("p0"), TEXT("p4"), TEXT("p7") };
@@ -54,6 +62,11 @@ static bool LirePng(const FString& Fichier, ERGBFormat Format, int32 Bits, TArra
 	IImageWrapperModule& Module = FModuleManager::LoadModuleChecked<IImageWrapperModule>(TEXT("ImageWrapper"));
 	TSharedPtr<IImageWrapper> Image = Module.CreateImageWrapper(EImageFormat::PNG);
 	if (!Image.IsValid() || !Image->SetCompressed(Donnees.GetData(), Donnees.Num()) || !Image->GetRaw(Format, Bits, Brut)) { UE_LOG(LogTemp, Error, TEXT("MozaPilote : PNG illisible %s"), *Fichier); return false; }
+	if (Image->GetHeight()!=Image->GetWidth())
+	{
+		UE_LOG(LogTemp, Error, TEXT("Grille non carrée %s"), *Fichier);
+		return false;
+	}
 	Largeur = Image->GetWidth();
 	return true;
 }
@@ -78,6 +91,15 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 {
 	Id = Fiche->GetStringField(TEXT("id")); Nom = Fiche->GetStringField(TEXT("nom")); Type = Fiche->GetStringField(TEXT("type"));
 	Fiche->TryGetStringField(TEXT("pole_moins"), PoleMoins); Fiche->TryGetStringField(TEXT("pole_plus"), PolePlus);
+	Fiche->TryGetStringField(TEXT("recit"), Recit);
+	if (!Fiche->TryGetStringField(TEXT("faction_moins"),FactionMoins) ||
+		!Fiche->TryGetStringField(TEXT("faction_plus"),FactionPlus) ||
+		FactionMoins==FactionPlus || !Lz::Factions().ContainsByPredicate([&](const FLzFaction& F){return F.K==FactionMoins;}) ||
+		!Lz::Factions().ContainsByPredicate([&](const FLzFaction& F){return F.K==FactionPlus;}))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Pôles absents ou invalides pour %s"), *Id);
+		return false;
+	}
 	N = Fiche->GetIntegerField(TEXT("n")); X0 = Fiche->GetNumberField(TEXT("x0")); Z0 = Fiche->GetNumberField(TEXT("z0")); Pas = PasM;
 	for (const TSharedPtr<FJsonValue>& P : Fiche->GetArrayField(TEXT("poly"))) { const auto& A = P->AsArray(); Poly.Add(FVector2D(A[0]->AsNumber(), A[1]->AsNumber())); }
 	const TArray<TSharedPtr<FJsonValue>>* Pal;
@@ -453,11 +475,16 @@ bool AMzZone::Creuser(float Xm, float Zm, float RayonM, float ProfM)
 
 FMzAmbiance AMzZone::Ambiance() const { int32 A, B; float K; Echantillons(Niveau, A, B, K); return FMzAmbiance::Melange(Amb[A], Amb[B], K); }
 
+FString AMzZone::FactionActive() const
+{
+	return Lz::Alignement(PalierVisible(),FactionMoins,FactionPlus);
+}
+
 FString AMzZone::TextePalier() const
 {
 	if (Paliers.Num() < 5) return FString();
-	const int32 L = NiveauCible;
-	return Paliers[L <= -6 ? 0 : L <= -2 ? 1 : L <= 1 ? 2 : L <= 5 ? 3 : 4];
+	const int32 L = PalierVisible();
+	return Paliers[L <= -6 ? 0 : L < 0 ? 1 : L == 0 ? 2 : L <= 5 ? 3 : 4];
 }
 
 
@@ -559,7 +586,10 @@ void AMzZone::Habiller()
 		if (UMaterialInterface* V = Matiere(TEXT("M_MzVitrail"))) { K->SetMaterial(1, V); VitrailDyn = K->CreateDynamicMaterialInstance(1, V); } else if (Lanterne) K->SetMaterial(1, Lanterne);
 		if (Lanterne) K->SetMaterial(2, Lanterne);
 		if (UMaterialInterface* MS = Matiere(TEXT("M_MzSol")))
+		{
 			for(int32 SectionNef : {3,4,6}) K->SetMaterial(SectionNef,MS);
+			for(int32 SectionNef=8;SectionNef<20;++SectionNef) K->SetMaterial(SectionNef,MS);
+		}
 		if (Lanterne) for(int32 SectionNef : {5,7}) K->SetMaterial(SectionNef,Lanterne);
 		for (const FVector& P : Info.Braseros) AjouterLumiere(LocalVersMonde(P), FLinearColor(1.f, 0.48f, 0.16f), 45.f, 17.f, false);
 		for (const FVector& P : Info.Lueurs) AjouterLumiere(LocalVersMonde(P), FLinearColor(1.f, 0.55f, 0.25f), 5.f, 12.f, false);

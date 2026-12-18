@@ -443,12 +443,14 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 				M.Dalle(B+Haut*(5.7*L)+T*(J*1.1*L)-D*.52,D*.16,T*.18,Haut*(1.4-.36*FMath::Abs(J)),Or);
 
 			const FVector Jet=B-D*8+T*2;
+			const int32 DebutJets=M.Points.Num();
 			for (int32 J=0; J<3; ++J)
 			{
 				const FVector Sommet=Jet-D*(2+J)+T*(J-1)*2+Haut*(1+Eveil*2+Essor*(I%4+1)+Eclat*(16-4*J));
 				M.Tige(Jet-Haut*(H+6),Sommet,1.1,.27,J==1?Soufre:Feu,4);
 				M.Amande(Sommet+Haut*.71,Sommet+Haut*(1.7+Eclat*J),.4,.34,A,Soufre,4);
 			}
+			M.Emerger(DebutJets,P,FMath::Clamp(double(Zone.Niveau)/7.,0.,1.));
 		}
 		for (int32 I=0; I<9; ++I)
 		{
@@ -1076,15 +1078,15 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 		M.Tige(Arbre-Direction*5,Arbre+Direction*4.6,.48,.49,Fonte);
 		Rotor(Arbre+Direction*4.5,Direction,4.8+Eveil+Eclat*3.1,7,.1,false);
 		M.Tenture(Tete-Haut*1.3,Axe-Haut*3.4,Haut*.14,-Haut*3.4,Encre,9);
-		const double Retrait=FMath::SmoothStep(1.,7.,-double(Zone.Niveau));
+		const double Retrait=FMath::Clamp(-double(Zone.Niveau)/7.,0.,1.);
 		M.Ensabler(DebutUsine,Retrait);
 		M.VouteVivante(Zone,Retrait);
-		M.PortAerien(Zone,Eclat);
+		M.PortAerien(Zone,FMath::Clamp(double(Zone.Niveau)/7.,0.,1.));
 	}
 	else if (Code==TEXT("ANT120"))
 	{
-		// La source de Maulu se referme en aiguilles de glace ou s'ouvre en brasier.
-		const FColor Cristal=Nuance(FColor(109,199,244),FColor(248,75,19));
+		// La source de Maulu se referme en aiguilles de glace ou éclot sous la garde du Cercle des Racines.
+		const FColor Cristal=Nuance(FColor(109,199,244),FColor(69,160,65));
 		for (int32 I=0; I<10; ++I)
 		{
 			const FVector D=Rayon(I*PI/5.);
@@ -1098,7 +1100,7 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 				const FVector T=A+D*(Longueur*(.31+.83*Essor))+Haut*(Longueur+3*Eclat);
 				const FVector Milieu=(A+T)*.5;
 				M.Tige(A-4*Haut,Milieu,1.34,1.56,K%2 ? Cristal:Jade,5);
-				M.Tige(Milieu,T,1.56,.035,Nuance(FColor(129,210,255),K%2?Or:Feu),5);
+				M.Tige(Milieu,T,1.56,.035,Nuance(FColor(129,210,255),K%2?Or:FColor(149,209,72)),5);
 			}
 			const FVector B=P+Haut*(10+Eveil*4+I%2*4)+D*(Essor*14-7);
 			M.Tige(P-3*Haut,B,2.7,1.3,Cristal,4);
@@ -1264,10 +1266,10 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 				}
 			}
 		}
-		const double Retrait=FMath::SmoothStep(1.,7.,-double(Zone.Niveau));
+		const double Retrait=FMath::Clamp(-double(Zone.Niveau)/7.,0.,1.);
 		M.Ensabler(DebutFlotte,Retrait);
 		M.ArchesGlace(Zone,Retrait);
-		M.FonderieSolaire(Zone,Eclat);
+		M.FonderieSolaire(Zone,FMath::Clamp(double(Zone.Niveau)/7.,0.,1.));
 	}
 	else return;
 
@@ -1280,7 +1282,7 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 		const FColor Base=bSteppe ? Nuance(FColor(71,33,37),FColor(54,97,73)) :
 			bSource ? Nuance(FColor(72,110,152),FColor(129,63,49)) :
 			bDunes ? Nuance(FColor(100,49,46),FColor(188,94,43)) : Nuance(Encre,FColor(75,93,110));
-		const FColor Pointe=bSource?Nuance(FColor(179,229,253),FColor(252,137,49)):
+		const FColor Pointe=bSource?Nuance(FColor(179,229,253),FColor(167,205,46)):
 			Nuance(FColor(126,77,57),FColor(242,193,78));
 		for (int32 I=0;I<34;++I)
 		{

@@ -477,6 +477,8 @@ void AMzZone::HabillerCIT()
 						B.Coul=OrFin;
 						B.Poutre(Portail(CotePorte*5.24f+Bout*1.3f,10.94f,.024f),Portail(CotePorte*5.24f+Bout*1.3f,10.94f,.69f),.165f,.165f);
 					}
+					// La potence subsiste au neutre. Les couleurs sont hissées
+					// dès la première veille, puis retirées en repassant par zéro.
 					for(int32 J=0;J<20;++J)
 					{
 						const float U=J*.1f-1.f, W=U+.1f;
@@ -484,7 +486,10 @@ void AMzZone::HabillerCIT()
 						{
 							const float T0=K/16.f,T1=(K+1)/16.f;
 							if(K>=13 && (J==5 || (CotePorte<0 && J==15))) continue;
-							B.Coul=J==0 || J==19 || K==14 ? Laiton : (K==15 ? Nuit : Azur);
+							const bool Galon=J==0 || J==19 || K==14;
+							B.Cur=13; B.Coul=Galon ? Lin(.64f,.9f,1.f) : (K==15 ? Nuit : Lin(.018f,.244f,.49f));
+							B.Quad(DrapPorte(U,T1),DrapPorte(W,T1),DrapPorte(W,T0),DrapPorte(U,T0));
+							B.Cur=20; B.Coul=Galon ? Lin(.97f,.29f,.016f) : (K==15 ? Nuit : Lin(.482f,.021f,.006f));
 							B.Quad(DrapPorte(U,T1),DrapPorte(W,T1),DrapPorte(W,T0),DrapPorte(U,T0));
 						}
 					}
@@ -495,8 +500,10 @@ void AMzZone::HabillerCIT()
 							const float AngleDrap=K*PI/4.f;
 							return DrapPorte(.68f*FMath::Cos(AngleDrap),.32f+.14f*FMath::Sin(AngleDrap))+FVector(Ext*.06f,0);
 						};
-						B.Coul=OrFin;
-						B.Poutre(RayonDrape(J),RayonDrape(J+2),.085f,.085f);
+						B.Cur=13; B.Coul=Lin(.81f,.97f,1.f);
+						if(J<4) B.Poutre(RayonDrape(J),RayonDrape(J+4),.097f,.097f);
+						B.Cur=20; B.Coul=OrFin;
+						B.Poutre(RayonDrape(J),RayonDrape(J+2),.097f,.097f);
 					}
 				}
 				// Girih décagonal. Deux couronnes croisées sur émail bleu nuit.
@@ -540,6 +547,21 @@ void AMzZone::HabillerCIT()
 						const float PorteeGivre=Degre<2 ? 7.25f+2.f*Degre : 8.1f-.89f*Degre;
 						const float ReculAile=Degre<2 ? -.76f : -3.f;
 						const FVector Racine=Portail(Ancrage,HauteurAile-.21f,ReculAile);
+						B.Cur=13+Degre; B.Coul=GivreVerre;
+						// La glace se répand aussi au ras du chemin. Les
+						// deux rangs restent au-delà des montants du passage.
+						const FVector PiedEtat=Portail(Ancrage,.01f,Degre<2 ? .86f : -1.36f);
+						for(int32 PointeEtat=-1;PointeEtat<=1;++PointeEtat)
+						{
+							const FVector AttacheEtat=PiedEtat+FVector(D*(.54f*PointeEtat),-.31f);
+							const float TailleEtat=1.2f+.27f*Degre+1.78f*Hache(Ancrage,PointeEtat);
+							B.Cur=13+Degre; B.Coul=PointeEtat==0 ? Craie : GivreVerre;
+							B.Tronc(6,AttacheEtat,.48f,AttacheEtat.Z+TailleEtat,.027f,Az);
+							B.Cur=20+Degre; B.Coul=Charbon;
+							B.Tronc(6,AttacheEtat,.425f,AttacheEtat.Z+TailleEtat*.6f,.265f,Az);
+							B.Coul=Lin(.951f,.149f,.008f);
+							B.Tronc(6,AttacheEtat+FVector(0,0,TailleEtat*.6f),.268f,AttacheEtat.Z+TailleEtat,.01f,Az);
+						}
 						B.Cur=13+Degre; B.Coul=GivreVerre;
 						B.Tronc(8,Racine,.818f,Racine.Z+PorteeGivre*.61f,.328f,Az);
 						B.Coul=Craie;
@@ -1510,7 +1532,6 @@ void AMzZone::HabillerCIT()
 				TracePatte(.055f,Signe*.021f,.025f,.018f);
 			}
 		}
-		FMzEtendards Bannieres;
 		for (int32 I = 0; I * 6.f < Fin - 3.f; ++I)
 		{
 			const FVector Pied = PointPave(I * 6.f + 3.f, 2.85f, 0.f);
@@ -1568,7 +1589,15 @@ void AMzZone::HabillerCIT()
 			B.Coul = C_BOIS;
 			B.Poutre(Pied,Tete+FVector(0,0,0.28f),0.15f,0.15f);
 			B.Poutre(Tete-Radial*1.95f,Tete+Radial*0.26f,0.10f,0.10f);
-			Bannieres.Ajouter(Tete-Radial*0.98f, Radial, 1.52f, FColor(9,46,71));
+			for(int32 CouleurVeille : {13,20})
+			{
+				B.Cur=CouleurVeille;
+				B.Coul=CouleurVeille==13 ? Lin(.034f,.325f,.516f) : Lin(.531f,.038f,.009f);
+				const FVector HampeA=Tete-Radial*1.74f,HampeB=Tete-Radial*.22f;
+				const FVector QueueA=HampeA-FVector(0,0,2.17),QueueB=HampeB-FVector(0,0,1.62);
+				B.Quad(HampeA,HampeB,QueueB,QueueA);
+				B.Quad(QueueA,QueueB,HampeB,HampeA);
+			}
 			B.Cur = 2;
 			B.Tronc(8,Tete+FVector(0,0,0.18f),0.12f,Tete.Z+0.49f,0.045f);
 		}
@@ -1741,7 +1770,6 @@ void AMzZone::HabillerCIT()
 				B.Box(Relief(X,5.49f,.22f),FVector(.037f,.027f,.052f),Angle);
 			}
 		}
-		Bannieres.Poser(this, Bois);
 		B.bCol = true;
 		B.Coul = FColor::White;
 	}

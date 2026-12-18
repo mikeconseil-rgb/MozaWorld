@@ -4,8 +4,8 @@
    effets de verre, de magie, de synergie » ; « un gameplay pensé Pixel Pro » ; puis, après l'essai : « je veux les cartes générées avec
    les rosaces » et « ajoute un zoom convaincant ».
    Le plateau est un monde de la banque (tv/mondes, rosaces des royaumes) : chaque faction part de sa fleur, le cœur et le monde
-   sauvage sont libres, les zones d'ombre détruites sont mortes. À tour de rôle, chaque faction prend une tuile libre.
-   Rien n'est écrit dans la sauvegarde du jeu (seulement le réglage du son, dans « lutrin-son »). */
+   sauvage sont libres. Une Ombre au contact peut être purifiée en renonçant aux combats du tour.
+   Partie locale dans « lutrin-partie ». L'exploration lit les réveils de chaque monde. */
 (function(){
 'use strict';
 const NS='http://www.w3.org/2000/svg';
@@ -82,12 +82,12 @@ function preparer(){
   const tr=portrait?(q=>[-q[1],q[0]]):(q=>[q[0],q[1]]);
   M.tuiles.forEach((d,i)=>{const p=d.p.map(tr);let x=0,y=0;p.forEach(q=>{x+=q[0];y+=q[1]});const c=[x/p.length,y/p.length];
     let r=1e9;for(let k=0;k<p.length;k++)r=Math.min(r,distSeg(c,p[k],p[(k+1)%p.length]));
-    const inf=ZI[d.id]||ZI[d.id.replace(/\d+$/,'')]||['Zone',d.m||'RES','',''];
+    const inf=(ZI[d.id]||ZI[d.id.replace(/\d+$/,'')]||['Zone',d.m||'RES','','']).slice();
     /* 28 nov. (« le statut de faction de la zone : soit neutre, avec les deux choix possibles de faction, soit la faction, soit l'Ombre »,
        « chaque zone doit avoir une faction pour son plus et une pour son moins », « une faction opposée mais qui tire avec le background ») :
-       pôle + = la faction de son mana ; pôle − = une faction non alliée choisie d'après le fond de la zone (tv/tools/lutrin-zones.js). */
-    const mana=FAC[inf[3]]&&inf[3]!=='Ombre'?inf[3]:ROUE[h(d.id)%6],im=ROUE.indexOf(mana),moins=FAC[inf[4]]&&inf[4]!==mana?inf[4]:ROUE[(im+3)%6];
-    T.push({i,id:d.id,p,c,r,v:[],roy:d.r,mort:!!d.m,info:inf,choix:[mana,moins],poles:[inf[5]||'',inf[6]||'']})});
+       pôle + issu du mana avant équilibrage ; pôle − = une faction non alliée choisie d'après le fond de la zone (tv/tools/lutrin-zones.js). */
+    const mana=FAC[inf[3]]&&inf[3]!=='Ombre'?inf[3]:ROUE[h(d.id)%6],im=ROUE.indexOf(mana),moins=FAC[inf[4]]&&inf[4]!=='Ombre'&&inf[4]!==mana?inf[4]:ROUE[(im+3)%6];
+    T.push({i,id:d.id,p,c,r,v:[],roy:d.r,mort:!!d.m,info:inf,choix:window.MZ_POLES_MONDES?.[M.id]?.[d.id]?.slice()||[mana,moins],poles:[inf[5]||'',inf[6]||'']})});
   const key=q=>Math.round(q[0])+','+Math.round(q[1]),E={};
   T.forEach(t=>{for(let k=0;k<t.p.length;k++){const a=t.p[k],b=t.p[(k+1)%t.p.length],ka=key(a),kb=key(b),e=ka<kb?ka+'|'+kb:kb+'|'+ka;(E[e]=E[e]||[]).push({i:t.i,a,b})}});
   for(const e in E){const l=E[e];if(l.length===2&&l[0].i!==l[1].i){ARETES.push({a:l[0].i,b:l[1].i,p1:l[0].a,p2:l[0].b});T[l[0].i].v.push(l[1].i);T[l[1].i].v.push(l[0].i)}}
@@ -107,7 +107,7 @@ function placerFleurs(perm){if(Array.isArray(perm))T.forEach(t=>{if(t.roy!==unde
      et les pôles de Saint-David-de-Falardeau (Mémoire + Glace, Oubli − Feu), et ouvre son livre dont vous êtes le héros (tv/livre.html). */
   const c=T.find(t=>t.roy===0&&t.info[1]==='CIT'&&!t.mort),id=citDepart(S.choixFac),z=ZI[id];if(!c||!z)return;
   if(id==='CIT'){c.info=ZI.CIT.slice();c.info[5]='Mémoire';c.info[6]='Oubli';c.choix=['Glace','Feu'];c.poles=['Mémoire','Oubli'];c.livre='CIT';return}
-  c.info=z.slice();c.choix=[z[3],FAC[z[4]]&&z[4]!==z[3]?z[4]:ROUE[(ROUE.indexOf(z[3])+3)%6]];c.poles=[z[5]||'',z[6]||''];delete c.livre}
+  c.chronique=id;c.info=z.slice();c.choix=[z[3],FAC[z[4]]&&z[4]!==z[3]?z[4]:ROUE[(ROUE.indexOf(z[3])+3)%6]];c.poles=[z[5]||'',z[6]||''];delete c.livre}
 /* 13 déc. (utilisateur, carte « Nom au menu de départ ») : chaque faction a sa Citadelle de départ, nommée au menu ; Glace garde
    Saint-David-de-Falardeau et son livre, les autres prennent la première Citadelle de leur faction dans les fiches des zones. */
 function citDepart(k){if(k==='Glace'&&ZI.CIT)return 'CIT';for(const id in ZI)if(ZI[id][1]==='CIT'&&ZI[id][3]===k&&id!=='CIT')return id;return 'CIT'}
@@ -151,6 +151,8 @@ const el=(n,a,par)=>{const e=document.createElementNS(NS,n);for(const k in a)e.s
 const svg=document.getElementById('plateau'),calque=document.getElementById('calque'),vif=document.getElementById('vif'),vue=document.getElementById('vue');
 let G={};
 function dessiner(){
+  // Le propriétaire sauvegardé fait foi après reprise et rotation de l'écran.
+  for(const t of T)if(t.mort||t.reveil){t.mort=S.own[t.i]===-2;t.reveil=!t.mort}
   svg.innerHTML='';calque.innerHTML='';vif.innerHTML='';
   const defs=el('defs',{},svg);
   /* 28 nov. (« 1. Alvéoles dans le bois », « les alvéoles c'est bien ; mais les tuiles en elles-mêmes, je n'aime pas l'effet »,
@@ -169,11 +171,7 @@ function dessiner(){
   G.flots=el('g',{},vif);G.bat=el('g',{class:'bat'},vif);G.curseur=el('g',{},vif);G.etin=el('g',{},vif);G.figure=el('g',{},vif);G.figs=el('g',{class:'figs'},vif);G.betes=el('g',{class:'betes'},vif);G.monde=el('g',{class:'monde'},vif);DEJA.monde=null;
   T.forEach(t=>{
     t.verre=el('polygon',{points:pts(t.p),'data-i':t.i,class:'verre',fill:'url(#g-creux)'},G.verres);t.plK=null;t.platK=undefined;t.plat=t.pion=null;t.forme=forme(t);
-    if(!t.mort){const s=Math.min(46,t.r*.42);
-      t.icone=el('path',{d:tp(ICONE[t.info[1]]||ICONE.RES,s,t.c[0],t.c[1]),class:'icone libre',style:`stroke-width:${(s*.13).toFixed(1)}`},G.icones)}
-    else el('path',{d:fissure(t),class:'fissure'},G.icones);
-    // vue rapprochée : le nom de la zone sous son icône
-    if(!t.mort&&t.r>100){const f0=Math.min(30,t.r*.15),fs=Math.max(f0*.72,Math.min(f0,1.7*t.r/(.5*t.info[0].length)));/* boucle 5 : un nom long rapetisse pour tenir dans sa tuile *//* 14 déc. : la Citadelle du livre a son nom doré, qui respire lentement. Que l'Omnimessie garde cette lueur. */el('text',{class:t.livre?'nom-zone nom-livre':'nom-zone',x:t.c[0].toFixed(0),y:(t.c[1]+t.r*.72).toFixed(0),'font-size':fs.toFixed(1)},G.details).textContent=t.info[0]}});
+    decorTuile(t)});
   // les plombs : un seul tracé pour tout le vitrail, bien plus léger qu'un polygone par tuile
   let dP='';ARETES.forEach(a=>{dP+=`M${a.p1[0].toFixed(0)} ${a.p1[1].toFixed(0)}L${a.p2[0].toFixed(0)} ${a.p2[1].toFixed(0)}`});
   let dB='';const vu=new Set(ARETES.map(a=>a.a<a.b?a.a+'_'+a.b:a.b+'_'+a.a));
@@ -185,6 +183,16 @@ function dessiner(){
   let dF='';ARETES.forEach(a=>{const ra=T[a.a].roy,rb=T[a.b].roy;if(ra!==rb&&(ra!==undefined||rb!==undefined))dF+=`M${a.p1[0].toFixed(0)} ${a.p1[1].toFixed(0)}L${a.p2[0].toFixed(0)} ${a.p2[1].toFixed(0)}`});
   el('path',{d:dF,class:'fleur-or halo'},G.fleurs);el('path',{d:dF,class:'fleur-or'},G.fleurs);
   poserFigurine();majTout()}
+function decorTuile(t){
+  t.fissure?.remove();
+  if(t.mort){t.fissure=el('path',{d:fissure(t),class:'fissure'},G.icones);return}
+  const s=Math.min(46,t.r*.42);
+  t.icone=el('path',{d:tp(ICONE[t.info[1]]||ICONE.RES,s,t.c[0],t.c[1]),class:'icone libre',style:`stroke-width:${(s*.13).toFixed(1)}`},G.icones)
+  if(t.r>100){
+    const f0=Math.min(30,t.r*.15),fs=Math.max(f0*.72,Math.min(f0,1.7*t.r/(.5*t.info[0].length)))
+    el('text',{class:t.livre?'nom-zone nom-livre':'nom-zone',x:t.c[0].toFixed(0),y:(t.c[1]+t.r*.72).toFixed(0),'font-size':fs.toFixed(1)},G.details).textContent=t.info[0]
+  }
+}
 
 /* ---------- la figurine : vous, là où vous étiez dans l'exploration ----------
    À votre image, comme le héros du jeu (2.51) : longs cheveux bruns à raie au milieu, lunettes rondes, barbe grise au menton,
@@ -263,7 +271,11 @@ function retourLivre(){let R=null;try{R=JSON.parse(lire('mz-livre-retour')||'nul
   setTimeout(()=>{eclat(i);if(!R.avant&&S.niv[i]&&S.own[i]===humain())sacre(i);else son('pose')},500)}
 
 /* ---------- la partie du lutrin reste en mémoire (pour revenir après l'exploration) ---------- */
-function sauver(){if(!S.joueurs.length||S.fini)return;try{localStorage.setItem('lutrin-partie',JSON.stringify({monde:S.monde,own:S.own,niv:S.niv,joueurs:S.joueurs,tour:S.tour,tourNum:S.tourNum,duree:S.duree,sel:S.sel,perm:S.perm,choixFac:S.choixFac,nbRivaux:S.nbRivaux,rosace:S.rosace,liens:S.liens,betes:S.betes,stock:S.stock,bilan:S.bilan}))}catch(e){}}
+function publierReveils(){
+  const ids=T.filter(t=>t.reveil&&!t.mort).map(t=>t.id);
+  try{localStorage.setItem('mz-purifiees-'+S.monde,JSON.stringify(ids))}catch(e){}
+}
+function sauver(){if(!S.joueurs.length||S.fini)return;publierReveils();try{localStorage.setItem('lutrin-partie',JSON.stringify({monde:S.monde,own:S.own,niv:S.niv,joueurs:S.joueurs,tour:S.tour,tourNum:S.tourNum,duree:S.duree,sel:S.sel,perm:S.perm,choixFac:S.choixFac,nbRivaux:S.nbRivaux,rosace:S.rosace,liens:S.liens,betes:S.betes,stock:S.stock,bilan:S.bilan}))}catch(e){}}
 function oublier(){try{localStorage.removeItem('lutrin-partie')}catch(e){}}
 function reprendre(){let P=null;try{P=JSON.parse(lire('lutrin-partie')||'null')}catch(e){}
   if(!P||!P.monde||!Array.isArray(P.own)||!Array.isArray(P.joueurs))return false;
@@ -271,7 +283,7 @@ function reprendre(){let P=null;try{P=JSON.parse(lire('lutrin-partie')||'null')}
   chargerMonde(P.monde,()=>{preparer();S.choixFac=P.choixFac||S.choixFac;placerFleurs(P.perm);S.perm=P.perm;if(T.length!==P.own.length){oublier();menu();return}
     Object.assign(S,{monde:P.monde,own:P.own,niv:Array.isArray(P.niv)&&P.niv.length===T.length?P.niv:T.map(tirerNiv),joueurs:P.joueurs,tour:P.tour||0,tourNum:P.tourNum||1,duree:P.duree,sel:P.sel>=0?P.sel:-1,choixFac:P.choixFac||S.choixFac,nbRivaux:P.nbRivaux||S.nbRivaux,rosace:P.rosace||S.rosace,liens:P.liens,betes:P.betes||[],stock:P.stock||{},bilan:P.bilan||null,fini:false});
     if(!Array.isArray(S.liens)||S.liens.length!==S.joueurs.length)initBetes();idBete=S.betes.reduce((m,b)=>Math.max(m,b.id||0),0);S.mode=null;
-    dessiner();taille();voile.classList.add('cache');
+    dessiner();publierReveils();taille();voile.classList.add('cache');
     if(S.iciVrai)vueIci(false);else vueFleur(0,false);
     CMD=null;retourLivre();
     if(S.joueurs[S.tour]&&S.joueurs[S.tour].ia)setTimeout(jouerIA,700)});
@@ -380,7 +392,7 @@ const tuileSous=(x,y)=>{const m=ecranVersMonde(x,y),u=cam.w/pxW,n=S.joueurs.leng
     const H=Math.max(150,t.r*1.05),d=Math.hypot(m[0]-t.c[0],m[1]-(t.c[1]+Math.max(t.r*.4,H*.34)-H*.4));if(d<bd){bd=d;best=t.i}}
   if(best>=0)return best;
   const c=document.elementsFromPoint(x,y).find(q=>q.dataset&&q.dataset.i!==undefined);if(c)return +c.dataset.i;
-  bd=1e9;for(const t of T){if(t.mort)continue;const d=Math.hypot(m[0]-t.c[0],m[1]-t.c[1])-t.r;if(d<bd){bd=d;best=t.i}}
+  bd=1e9;for(const t of T){const d=Math.hypot(m[0]-t.c[0],m[1]-t.c[1])-t.r;if(d<bd){bd=d;best=t.i}}
   return bd<18*u?best:-1};
 const poseOk=()=>{vibre(18);son('pose')};const vibre=ms=>{if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};let tLong=0,dTap={t:0,x:0,y:0};
 const LIANT=i=>i>=0&&S.joueurs.length&&S.own[i]===humain()&&['RES','ANT','DON'].includes(T[i].info[1]);
@@ -423,7 +435,7 @@ vue.addEventListener('dblclick',e=>e.preventDefault());
    l'émail garde la faction de la zone, le cadre et le sceau disent le royaume. */
 /* pour le test (28 nov.) : « toutes les zones niveau 3, + ou − au hasard », puis « une zone sur 6 » au niveau 0 (neutre) */
 const tirerNiv=t=>t.mort?0:Math.random()<1/6?0:(Math.random()<.5?3:-3);
-function facZone(t,o){const n=S.niv?S.niv[t.i]||0:0;if(n>0)return t.choix[0];if(n<0)return t.choix[1];return 'Neutre'}   // prise ou non, la faction de la zone ne change pas
+function facZone(t,o){if(t.mort)return 'Ombre';const n=S.niv?S.niv[t.i]||0:0;if(n>0)return t.choix[0];if(n<0)return t.choix[1];return 'Neutre'}   // prise ou non, la faction de la zone ne change pas
 /* 13 déc. (utilisateur : « il faut aussi voir quelle est l'autre faction. Ça permet de jouer à retourner les tuiles ») : chaque tuile
    qui penche vers une faction porte, en haut à gauche, une pastille à la couleur de l'autre, celle qu'elle prendrait une fois retournée. */
 function majEnvers(){if(!G.envers)return;const D={};
@@ -697,9 +709,9 @@ function majFiche(){actualiserBilan();
     const vois=t.v.map(v=>S.own[v]),libres=vois.filter(o=>o===-1).length,amies=vois.filter(o=>o===0).length;
     const n=S.niv?S.niv[t.i]||0:0,[ca,cb]=t.choix||[];
     const fz=facZone(t,o),pz=n>0?t.poles[0]:n<0?t.poles[1]:'',niv=n?' '+(n>0?'+':'−')+Math.abs(n):'',roy=o>=0?S.joueurs[o].k:null;
-    const etat=t.mort?`${sigleSVG('Ombre')}L'Ombre, le monde sauvage : personne ne la prend`
+    const etat=t.mort?`${sigleSVG('Ombre')}Ombre sauvage · Purifiez depuis une tuile voisine de votre royaume.`
       :o<0?(n?`${sigleSVG(fz)}${FAC[fz].nom}${niv}${pz?' ('+pz+')':''} · à l'envers : ${sigleSVG(n>0?cb:ca)}${FAC[n>0?cb:ca].nom} · libre`
-        :`Neutre · + ${sigleSVG(ca)}${FAC[ca].nom}${t.poles[0]?' ('+t.poles[0]+')':''} · − ${sigleSVG(cb)}${FAC[cb].nom}${t.poles[1]?' ('+t.poles[1]+')':''}`)
+        :`Neutre · libre · + ${sigleSVG(ca)}${FAC[ca].nom}${t.poles[0]?' ('+t.poles[0]+')':''} · − ${sigleSVG(cb)}${FAC[cb].nom}${t.poles[1]?' ('+t.poles[1]+')':''}`)
       :`${fz==='Neutre'?`Neutre · + ${sigleSVG(ca)}${FAC[ca].nom} · − ${sigleSVG(cb)}${FAC[cb].nom}`:sigleSVG(fz)+FAC[fz].nom+niv+' · à l\'envers : '+sigleSVG(n>0?cb:ca)+FAC[n>0?cb:ca].nom} · royaume : ${o===0?'à vous':sigleSVG(roy)+FAC[roy].nom}${estDepart(T[S.sel],o)?'':' · tuile ajoutée'}`;
     const ici=S.sel===S.ici?' · <span class="ici-txt">'+(S.iciVrai?'vous étiez ici':'vous êtes ici')+'</span>':'';
     h=`<div class="nom">${t.mort?'Zone d\'ombre (l\'Ombre)':inf[0]}</div><div class="quoi">${TYPES[inf[1]]||''}${inf[2]&&!t.mort?' · '+inf[2]:''}</div><div class="etat">${etat}${ici}</div>`}
@@ -737,6 +749,7 @@ function majFiche(){actualiserBilan();
     <div class="ligne"><button id="b-ordres" class="btn petit" ${!monTour||pick?"disabled":""}>Ordres</button><button class="btn petit" id="b-menu" aria-label="Nouvelle partie"><span class="tch">≡</span>↻</button>
     <button class="btn petit" id="b-son" aria-label="Son">${S.son?'♪':'♪̸'}</button></div></div>`;
   f.innerHTML=h;f.classList.toggle('pick',pick);
+  if(S.sel>=0&&!T[S.sel].mort){const t=T[S.sel];window.mzAjouterChronique?.(f.querySelector('.quoi'),t.livre||t.chronique||t.id,S.niv?.[S.sel]||0)}
   f.querySelector('#b-prendre').onclick=()=>prendreSel('doigt');
   f.querySelector('#b-ordres').onclick=ouvrirOrdres;f.querySelector('#b-menu').onclick=()=>menu();
   f.querySelectorAll('.choix-b').forEach(b=>b.onclick=()=>{audio();faireAction(b.dataset.a)});
@@ -780,7 +793,15 @@ function cibles(mode=S.mode,origine=mode==='sources'?S.vers:S.lienDe){const n=hu
     for(const q of T){if(S.own[q.i]!==n||q.mort||!lienOk(q.i,v,n)||!relie(q.i,v,n))continue;const f=q.info[1]==='ANT'?forceBete(q.i,null):forceDon(q.i,n);R.push([q.i,f+'/'+b,f>=b])}}
   return R}
 function developpementPossible(i,n){return !S.fini&&S.tour===n&&S.own[i]===n&&!T[i].mort&&(PQ.get('demo')==='1'||S.joueurs[n].chantier!==S.tourNum)}
-function actionsDe(i){const n=humain(),t=T[i],o=S.own[i],ty=t.info[1],L=S.liens[n]||{},A=[],nom=k=>T[k].info[0];if(t.mort)return A;
+function purificationPossible(i,n){
+  return !S.mode&&!S.fini&&S.tour===n&&S.joueurs[n]&&!S.joueurs[n].ia&&T[i]?.mort&&S.own[i]===-2
+    &&T[i].v.some(v=>S.own[v]===n&&!T[v].mort)
+}
+function actionsDe(i){const n=humain(),t=T[i],o=S.own[i],ty=t.info[1],L=S.liens[n]||{},A=[],nom=k=>T[k].info[0];if(t.mort){
+    if(purificationPossible(i,n))A.push({id:'purifier',t:'Purifier l’Ombre',s:'Fin du tour sans attaque. La tuile redevient libre au niveau 0.'});
+    return A
+  }
+  if(o===n)for(const v of t.v)if(purificationPossible(v,n))A.push({id:'ombre-'+v,t:'Viser l’Ombre de '+nom(v),s:'Voir la tuile avant de purifier'})
   const cur=L[i]!=null?(relie(i,L[i],n)?'à présent : '+nom(L[i]):'⚠ ligne coupée vers '+nom(L[i])):'⚠ rien pour l\'instant',
     ici=(S.betes||[]).filter(b=>b.pos===i&&b.n===n).length,enRoute=(S.betes||[]).filter(b=>b.n===n&&b.vers===i).length;
   if(o===n&&ty==='ANT'){A.push({id:'envoi',t:'Envoyer les créatures vers…',s:cur});A.push({id:'voir',t:'Voir les créatures',s:`réserve ${S.stock[i]||0} sur ${COUT_BETE} · ${ici} ici`})}
@@ -794,6 +815,20 @@ function actionsDe(i){const n=humain(),t=T[i],o=S.own[i],ty=t.info[1],L=S.liens[
   return A}
 function finChoix(){S.mode=null;S.lienDe=null;S.vers=null;S.choix1=false;S.refus='';majLiensSoutien();majCurseur();majFiche()}
 function faireAction(id){if(svg.classList.contains('territoires')&&(id==='envoi'||id==='attaque'))basculerCarte(false);const i=S.sel;if(i<0)return;const t=T[i],j=S.joueurs[S.tour],moi=!S.fini&&j&&!j.ia;
+  if(typeof id==='string'&&id.startsWith('ombre-')){
+    const v=Number(id.slice(6));
+    if(!t.mort&&S.own[i]===humain()&&t.v.includes(v)&&purificationPossible(v,humain()))viser(v);
+    return
+  }
+  if(id==='purifier'){
+    if(!purificationPossible(i,humain()))return;
+    S.bilan=debutBilan();S.bilan.purification=i;
+    resoudre(S.tour,true);
+    t.mort=false;t.reveil=true;S.own[i]=-1;S.niv[i]=0;CMD=null;
+    decorTuile(t);majTuile(i);majBatiments();majLiens(true);poseOk();etincelles(t,'#fff6d8');
+    if(S.duree&&S.tourNum===S.duree)publierReveils();
+    tourSuivant();return
+  }
   if(id==='aller'){aller(i);return}
   if(id==='livre'){lireLivre(i);return}
   if(id==='nivp'||id==='nivm'){if(!moi||!developpementPossible(i,S.tour))return;const v=Math.max(-7,Math.min(7,(S.niv[i]||0)+(id==='nivp'?1:-1)));if(v===(S.niv[i]||0))return;const avant=commande(humain());j.chantier=S.tourNum;S.niv[i]=v;CMD=null;if(!avant&&commande(humain()))setTimeout(()=>sacre(i),60);const L=S.liens[humain()];if(L&&L[i]!=null&&!lienOk(i,L[i],humain()))delete L[i];son('clic');sauver();majTout();eclat(i);return}
@@ -1004,7 +1039,7 @@ function developperIA(n){
   S.niv[i]+=S.niv[i]<0?-1:1;
   S.joueurs[n].chantier=S.tourNum;CMD=null;return i
 }
-function resoudre(n){const bilan=S.bilan&&n===humain()?S.bilan:null;const L=S.liens[n],pris=[],perdus=[];
+function resoudre(n,sansAttaque=false){const bilan=S.bilan&&n===humain()?S.bilan:null;const L=S.liens[n],pris=[],perdus=[];
   for(const k in L){const de=+k,v=L[k];if(S.own[de]!==n||!lienOk(de,v,n)){delete L[k];perdus.push(de);continue}
     if(T[de].info[1]==='RES'&&S.niv[de]&&relie(de,v,n)){S.stock[v]=(S.stock[v]||0)+1;if(bilan)bilan.apports++}}
   // une cible prise (par vous ou un rival) : l'Antre ou le Donjon vise de lui-même la tuile la plus facile à côté (provisoire)
@@ -1023,6 +1058,8 @@ function resoudre(n){const bilan=S.bilan&&n===humain()?S.bilan:null;const L=S.li
     if(!visable(b.vers,n)&&!(S.own[b.vers]===n&&T[b.vers].info[1]==='DON')&&!rediriger(b)){if(bilan)bilan.coupures.push(b.pos);b.mort=true;return false}
     const nx=b.ch[0];
     if(S.own[nx]!==n&&nx!==b.vers){if(bilan)bilan.coupures.push(b.pos);b.mort=true;return false}  // le chemin est coupé
+    // Pendant une purification, les bêtes gardent leur ordre au seuil du combat.
+    if(sansAttaque&&S.own[nx]!==n)return false;
     b.ch.shift();b.pos=nx;
     if(!b.ch.length){if(nx===b.vers&&visable(nx,n)){const force=forceDe(b),defense=besoinDe(nx,n);
       if(bilan)bilan.combats.push({i:nx,force,defense});
@@ -1584,6 +1621,7 @@ function remplirOrdres(message=''){
       bouton(row,'Voir',()=>montrer(i))
     }
     element(liste,'h3','Frontières');
+    if(b.purification!=null)ligne(b.purification,T[b.purification].info[0],'Ombre purifiée · niveau 0 à la libération','possible');
     if(!b.combats.length&&!b.pertes.length)element(liste,'p','Aucun combat sur vos frontières pendant ce tour.');
     for(const c of b.combats){
       const gagne=c.force>=c.defense;

@@ -2,7 +2,24 @@
 // translation, déploiement et changement de teinte, jamais par retrait de faces.
 {
 	const FVector EstQ(1,0,0), NordQ(0,1,0);
-	const double VieQ=(Eveil+Essor+Eclat)/3.;
+	// tv/lutrin/zones.js donne le mana positif puis le négatif.
+	// Un premier relief à ±1, sans résidu du camp opposé au niveau zéro.
+	const auto ForceQ=[](double NiveauQ)
+	{
+		const double T=FMath::Clamp(NiveauQ/7.,0.,1.);
+		return T*(1.75-.75*T);
+	};
+	const double MoinsQ=ForceQ(-Zone.Niveau), PlusQ=ForceQ(Zone.Niveau);
+	const double VieQ=.5+.5*(PlusQ-MoinsQ);
+	const auto TonQ=[&](FColor BaseQ,FColor BasQ,FColor HautQ)
+	{
+		const FColor CibleQ=Zone.Niveau<0?BasQ:HautQ;
+		return FMath::Lerp(FLinearColor::FromSRGBColor(BaseQ),FLinearColor::FromSRGBColor(CibleQ),
+			float(PlusQ+MoinsQ)).ToFColor(true);
+	};
+	const FColor CristalQ(115,183,218), GivreQ(207,238,247);
+	const FColor BraiseQ(247,72,21), CoeurQ(255,180,49);
+	const FColor SucQ(162,206,52), PalmeQ(28,113,69);
 	const FColor OsQ=Nuance(FColor(108,95,91),FColor(249,219,157));
 	const FColor NuitQ(23,29,38);
 	const auto PierreQ=[&](FVector P,double X,double Y,double Z,FColor Ton)
@@ -20,9 +37,9 @@
 	{
 		// Récif de Cezo, conteur B. La loggia de la pesée est prise entre
 		// deux bancs de corail. À marée basse la balance se remet d'aplomb.
-		const FColor Verre=Nuance(FColor(27,43,62),FColor(29,131,172));
-		const FColor Brique=Nuance(FColor(73,46,51),FColor(193,80,52));
-		const FColor Marbre=Nuance(FColor(69,66,82),FColor(232,196,160));
+		const FColor Verre=TonQ(FColor(65,91,101),FColor(93,68,58),FColor(37,189,211));
+		const FColor Brique=TonQ(FColor(161,79,49),FColor(72,52,42),FColor(37,105,144));
+		const FColor Marbre=TonQ(FColor(187,161,124),FColor(123,96,74),FColor(202,239,228));
 		// Le récif est fendu. Deux sondes centrales peuvent tomber dans la même faille.
 		double Crete=0.;
 		for(int X=-2;X<=10;X+=2) for(int Y=-24;Y<=24;Y+=2)
@@ -99,9 +116,9 @@
 	{
 		// Kobor, conteur A. La loge du recensement est bâtie derrière le
 		// Coffre. Deux pans de peaux noircies se séparent sur le registre.
-		const FColor Bois=Nuance(FColor(50,32,34),FColor(197,117,62));
-		const FColor Neige=Nuance(FColor(78,93,110),FColor(213,236,244));
-		const FColor Ardoise=Nuance(FColor(29,29,43),FColor(69,126,158));
+		const FColor Bois=TonQ(FColor(155,94,60),FColor(82,41,33),FColor(108,154,174));
+		const FColor Neige=TonQ(FColor(132,109,88),BraiseQ,GivreQ);
+		const FColor Ardoise=TonQ(FColor(61,68,77),FColor(56,29,27),CristalQ);
 		const FVector Loge=SolLocal(15,0);
 		for (int32 I=-1; I<=1; ++I)
 		{
@@ -130,7 +147,7 @@
 				{
 					const double T=(J+.5)/8.;
 					const FVector P=Bord+(Sommet-Bord)*T-EstQ*2.22;
-					M.Tige(P,P-Haut*(.49+.93*(J%3)+1.1*(1.-Eveil)),.22,.018,Neige,4);
+					M.Tige(P,P-Haut*(.23+(.95+1.14*(J%3))*PlusQ),.22,.018,Neige,4);
 					// Tympan de planches sous les chevrons.
 					const FVector Q=P+EstQ*1.28;
 					M.Tige(Q,Q-Haut*((Sommet.Z-Bord.Z)*T+.6),.081*R,.081*R,Bois,4);
@@ -165,9 +182,9 @@
 	{
 		// Maulu, conteur C. Les portes de l'enclos de pierres sèches
 		// changent de garde. Un seul linteau se dresse entièrement à la fois.
-		const FColor Seve=Nuance(FColor(31,68,65),FColor(105,167,68));
-		const FColor Terre=Nuance(FColor(48,51,70),FColor(150,76,46));
-		const FColor Givre(140,206,231);
+		const FColor Seve=TonQ(FColor(105,94,62),CristalQ,SucQ);
+		const FColor Terre=TonQ(FColor(147,96,68),FColor(62,108,143),PalmeQ);
+		const FColor Givre=TonQ(OsQ,GivreQ,OsQ);
 		const double R=35.;
 		for (int32 I=0; I<64; ++I)
 		{
@@ -189,13 +206,14 @@
 				M.Tige(P-Haut*2,Noeud+Haut*2,.51,.31,Bronze,5);
 				for (int32 J=-2; J<=2; ++J)
 					M.Feuille(Noeud,Noeud+(D*(2.+J*.51)+T*(J*1.7)+Haut*(4.6-.61*J*J))*(.39+VieQ),
-						T*.69,D*.76,J%2?Seve:Jade);
+						T*.69,D*.76,J%2?Seve:Terre);
 			}
 		}
 		for (int32 S : {-1,1})
 		{
 			const double Ouvre=S<0?1.-VieQ:VieQ;
-			const FColor Animal=S<0?Givre:Feu;
+			// « Feu » nomme le chacal dans la chronique. Le mana reste Sève.
+			const FColor Animal=S<0?Givre:Seve;
 			const FVector D=Rayon(21.*PI*S/32.), T(-D.Y,D.X,0);
 			const FVector P=SolLocal(D.X*R,D.Y*R);
 			const FVector B=P+Haut*(5.6+14.8*Ouvre);
@@ -234,7 +252,7 @@
 				{
 					const FVector Bout=Racine+T*(J*3.22)+Haut*(5.61+Ouvre*2.);
 					M.Feuille(Racine-Haut*1.53,Bout,T*2.49,D*2.25,NuitQ);
-					M.Feuille(Racine+D*1.51,Bout-Haut*1.7+D*1.39,T*1.21,D*.76,Feu);
+					M.Feuille(Racine+D*1.51,Bout-Haut*1.7+D*1.39,T*1.21,D*.76,Seve);
 				}
 			}
 			// La herse de racines se retire dans le linteau actif.
@@ -250,9 +268,10 @@
 	{
 		// Zima, conteur D. La procession regarde vers l'est, en retrait du
 		// sentier des orgues. Un rang d'argile cuite par génération de bêtes.
-		const FColor Ocre=Nuance(FColor(70,38,51),FColor(178,65,33));
-		const FColor Argile=Nuance(FColor(61,36,43),FColor(207,119,54));
-		const FColor Peau=Nuance(FColor(49,27,36),FColor(146,45,27));
+		const FColor Ocre=TonQ(FColor(127,68,46),FColor(56,87,123),FColor(178,65,33));
+		const FColor Argile=TonQ(FColor(155,94,60),CristalQ,FColor(207,119,54));
+		const FColor Peau=TonQ(FColor(92,57,36),FColor(43,62,90),FColor(146,45,27));
+		const FColor Veine=TonQ(Bronze,GivreQ,CoeurQ);
 		for (int32 I=-2; I<=2; ++I)
 		{
 			const double Y=I*14., X=-23.+I*I*2.7;
@@ -266,7 +285,7 @@
 				const double D=Largeur*(1.42-.046*J);
 				const FVector A=P+Haut*(H*J/7.);
 				M.Tige(A,A+Haut*(H*.128),D,D-.29,J%2?Ocre:Argile,9);
-				M.Tige(A+Haut*(H*.129),A+Haut*(H*.141),D-.29,D-.26,J%3?Bronze:Feu,9);
+				M.Tige(A+Haut*(H*.129),A+Haut*(H*.141),D-.29,D-.26,J%3?Ocre:Veine,9);
 			}
 			// Peau bombée sur une armature en bois. Les deux rangées
 			// de lacets sont attachées au même profil que le cuir.
@@ -307,51 +326,105 @@
 		}
 	}
 
-	// Le territoire reprend les abords à -7. Les bases ne bougent pas :
-	// à +7 les arêtes se résorbent en affleurements au pied des ouvrages.
+	// Une même emprise au sol, deux silhouettes indépendantes. Emerger
+	// replie la variante inactive sous son point d'ancrage sans changer
+	// les indices du maillage. Le sentier de Zima reste au centre.
 	if (Code==TEXT("RES122") || Code==TEXT("DON045") || Code==TEXT("ANT120") || Code==TEXT("RES345"))
 	{
-		const bool Mer=Code==TEXT("RES122"), Gel=Code==TEXT("DON045"), Source=Code==TEXT("ANT120");
-		const double Emprise=1.-.69*Eveil-.31*Essor;
-		const FColor Lame=Mer?FColor(29,78,105):Gel?FColor(90,141,192):Source?FColor(34,62,53):NuitQ;
-		const FColor Arete=Mer?FColor(144,210,210):Gel?FColor(178,220,242):Source?Jade:Feu;
+		const bool CezoQ=Code==TEXT("RES122"), KoborQ=Code==TEXT("DON045"), MauluQ=Code==TEXT("ANT120");
+		const bool ZimaQ=Code==TEXT("RES345");
 		for (int32 S : {-1,1})
 		{
-			for (int32 I=0; I<9; ++I)
+			for (int32 I=0; I<7; ++I)
 			{
 				const double Ond=FMath::Sin(I*2.14+S*.43);
-				const double X=(Mer || Gel || Source)?-29.+I*6.:-19.+I*5.;
-				const double Y=S*((Source?41.:Mer?29.:Gel?21.:33.)+Ond*2.7);
-				const FVector Ancrage=SolLocal(X,Y);
-				const FVector Dir=Rayon(-S*(1.55+.22*Ond)), Large(-Dir.Y,Dir.X,0);
-				const double H=(16.+6.*Ond+.69*I)*(Emprise+.034);
-				const FVector A=Ancrage-Haut*2.;
-				const FVector B=Ancrage+Haut*(.53*H)+Dir*(H*(Gel?.24:-.13));
-				const FVector C=B+Haut*(.36*H)+Dir*(H*(Gel?.14:.19));
-				const FVector D=C+Haut*(.15*H)+Dir*(H*(Gel?.07:.39));
-				const double Ep=1.16+Emprise*(1.45+.36*Ond);
-				M.Tige(A,B,Ep*1.41,Ep,Lame,6);
-				M.Tige(B,C,Ep*1.03,Ep*.66,Lame,6);
-				M.Tige(C,D,Ep*.68,.056,Arete,5);
-				if (Mer)
+				const double X=ZimaQ?-18.+I*6.:-23.+I*6.5;
+				const double Y=S*((MauluQ?39.:CezoQ?27.:KoborQ?18.:30.)+Ond*2.7);
+				const FVector P=SolLocal(X,Y);
+				const FVector D=Rayon(-S*(1.55+.22*Ond)), T(-D.Y,D.X,0);
+				const double H=13.+5.*Ond+1.36*I;
+				const FVector A=P-Haut*2.;
+				// Pierre à Cezo. Piliers de grès effondrés, marches de
+				// tailles différentes, faille de quartz entre deux strates.
+				if (CezoQ)
 				{
-					// Écume retombant entre les doigts de la vague.
-					M.Feuille(C,D+Large*2.91,Large*1.36,Haut*(.48+Emprise),Arete);
-					M.Tenture(B,C,Large*3.96,Dir*(.21+.66*Emprise),Lame,3);
+					const int32 DebutRoche=M.Points.Num();
+					const FVector F=P+Haut*(H*.57)+D*1.1;
+					M.Tige(A,F,4.75,3.52,FColor(93,63,51),6);
+					M.Tige(F,F+Haut*.41,3.58,3.49,FColor(221,185,122),6);
+					M.Tige(F+Haut*.41,F+Haut*(H*.31)+D*2.2,3.56,2.74,FColor(138,94,68),6);
+					M.Bloc(F+Haut*(H*.31)+D*2.2,2.59,I*1.23,FColor(92,71,62));
+					M.Emerger(DebutRoche,P,MoinsQ);
+
+					// Eau. Un rouleau de lagune recourbé et son écume,
+					// moins hauts devant la façade que derrière le quai.
+					const int32 DebutEau=M.Points.Num();
+					auto Vague=[&](double U,double V)
+					{
+						const double Angle=U*PI*1.18;
+						return P+T*(V*3.61)+D*((.61-FMath::Sin(Angle))*.32*H)
+							+Haut*((1.-FMath::Cos(Angle))*.315*H-1.5+.81*V);
+					};
+					for (int32 J=0; J<9; ++J)
+					{
+						const double U=J/9., V=(J+1)/9.;
+						M.Panneau(Vague(U,-1),Vague(U,1),Vague(V,1),Vague(V,-1),
+							J<4?FColor(19,69,110):J<8?FColor(28,159,181):GivreQ);
+					}
+					for (int32 J=-1; J<=1; ++J)
+					{
+						const FVector Creux=Vague(1,J*.83);
+						M.Amande(Creux,Creux+Haut*(1.46+J*.62)+D*1.65,.46,.64,I,GivreQ,5);
+					}
+					M.Emerger(DebutEau,P,PlusQ);
 				}
-				else if (Source)
+				// Glace. À Kobor le gel fait rempart. À Zima et Maulu
+				// les lames se referment sur le territoire à niveau négatif.
+				if (!CezoQ)
 				{
-					M.Feuille(B,B+Large*3.53+Haut*(.51*H),Dir*1.49,-Large*1.22,Arete);
-					M.Feuille(C,C-Large*2.18+Haut*(.31*H),Dir*1.09,Large*.77,Lame);
+					const int32 DebutGel=M.Points.Num();
+					const FVector Pic=P+Haut*H+D*(H*(KoborQ?.13:.32));
+					const FVector Epaule=A+(Pic-A)*.76;
+					M.Tige(A,Epaule,3.66,2.39,FColor(58,113,161),5);
+					M.Tige(Epaule,Pic,2.42,.042,GivreQ,5);
+					M.Amande(A,Pic-T*3.53-Haut*3.25,2.61,2.18,I,CristalQ,5);
+					M.Amande(A+D*1.59,Epaule+T*3.4-D*.68,1.85,1.74,I+.7,GivreQ,4);
+					M.Emerger(DebutGel,P,KoborQ?PlusQ:MoinsQ);
 				}
-				else if (Gel)
+				if (KoborQ || ZimaQ)
 				{
-					M.Amande(A,Ancrage-Large*2.4+Haut*(H*.75),Ep*.79,Ep*.66,I,Arete,5);
+					const int32 DebutFeu=M.Points.Num();
+					const FVector Brasier=P+Haut*(KoborQ?2.4:4.9);
+					M.Tige(A,Brasier,3.43,2.6,NuitQ,7);
+					M.Tige(Brasier-Haut*.34,Brasier+Haut*.09,2.71,2.78,CoeurQ,7);
+					// Langues incurvées en trois plans, avec cœur jaune.
+					for (int32 J=-1; J<=1; ++J)
+					{
+						const FVector Racine=Brasier+T*(1.56*J);
+						const FVector Milieu=Racine+Haut*(H*.41)+D*(1.42+J);
+						const FVector Pointe=Milieu+Haut*(H*(J?.21:.49))+T*(2.53*Ond)-D*2.21;
+						M.Tige(Racine,Milieu,1.43,1.09,BraiseQ,5);
+						M.Tige(Milieu,Pointe,1.11,.041,FColor(189,44,24),5);
+						M.Feuille(Racine+D*1.36,Milieu+D*1.18+Haut*1.9,T*1.14,D*.72,CoeurQ);
+					}
+					M.Emerger(DebutFeu,P,KoborQ?MoinsQ:PlusQ);
 				}
-				else
+				if (MauluQ)
 				{
-					M.Tige(A+Dir*Ep,B+Dir*(Ep*.99),.36,.18,Feu,4);
-					M.Amande(B,C+Large*(Ep*.81),Ep*.92,Ep*.75,I,Bronze,5);
+					const int32 DebutSeve=M.Points.Num();
+					const FVector Coude=P+Haut*(H*.42)-D*1.8;
+					const FVector Couronne=Coude+Haut*(H*.38)+D*3.6;
+					M.Tige(A,Coude,2.21,1.36,FColor(74,66,38),7);
+					M.Tige(Coude,Couronne,1.39,.82,PalmeQ,6);
+					for (int32 J=0; J<9; ++J)
+					{
+						const FVector U=Rayon(I*.79+J*2.4), V(-U.Y,U.X,0);
+						const FVector Bout=Couronne+U*(6.7-.41*(J%3))+Haut*(5.-1.06*J);
+						M.Feuille(Couronne,Bout,V*(1.9+.3*(J%3)),Haut*2.26,J%3?PalmeQ:SucQ);
+						M.Tige(Couronne,Couronne+(Bout-Couronne)*.42+Haut*2.26,.19,.09,SucQ,4);
+					}
+					M.Amande(Couronne,Couronne+Haut*5.5,1.34,1.78,I,SucQ,7);
+					M.Emerger(DebutSeve,P,PlusQ);
 				}
 			}
 		}
