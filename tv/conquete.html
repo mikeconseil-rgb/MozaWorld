@@ -20,11 +20,20 @@ section{background:repeating-radial-gradient(circle,#69799412 0 1px,transparent 
 .snap .rim{fill:#2baf91;stroke:#ffecab;stroke-width:4}
 @media(min-width:801px){aside{padding:16px;gap:10px}svg{max-height:61vh}.bar{margin:10px 0}}
 @media(max-width:800px){.tools button{padding:8px;font-size:.8rem}}
+@media(max-width:800px){
+ main{padding:6px 8px}header{gap:3px;padding-bottom:4px}header>div:first-child h1{display:none}
+ #stats span{padding:1px 3px}.stats{font-size:13px}.bar{margin:4px 0;gap:0;font-size:12px}.bar span{font-size:11px}
+ .board{gap:5px}section svg{height:clamp(240px,32dvh,335px);min-height:0}.tools{margin:4px 0;gap:5px}
+ .tools button{padding:6px}.legend{font-size:11px;padding-bottom:4px}aside{padding:9px;gap:6px}
+ aside h2{font-size:19px;margin:0}#owner{font-size:10px;display:block}#desc{font-size:13px}
+ #actions{gap:5px;grid-template-columns:1fr 1fr}#actions button,#threat,#end{padding:7px 9px;font-size:13px;min-height:39px}
+ #forecast{font-size:12px}.status{font-size:12px;padding:6px 9px}
+}
 </style><main><header><div><small><a href="lutrin.html">← Le lutrin</a>　/　Conquête</small><h1>La passe de verre</h1></div><div id="stats" aria-live="polite" class="stats"></div><button id="undo">Annuler</button><button id="reset">Rejouer</button></header>
 <div class="bar"><b id="turn"></b><span>Reliez 10 territoires ou prenez l’avantage après 10 tours.</span></div>
 <div class="board"><section><div class="tools"><button id="colony"></button><button id="front"></button></div><div id="ghost" hidden></div><svg id="map" viewBox="0 0 554 492" aria-label="Carte tactique de vingt et un territoires"></svg><div class="legend"><span class="sea">◆ Votre royaume</span>　 <span class="fire">▲ Les Braisiers</span>　 ◇ Libre　 ·　 Nombre = défense</div></section>
 <aside><div><small id="owner"></small><h2 id="name"></h2><p id="desc"></p></div><div id="actions"></div><div class="status" id="message" aria-live="polite"></div><button id="threat"></button><div id="forecast" aria-live="polite"></div><button id="end" class="go">Résoudre le tour</button></aside></div>
-<details open><summary>Comment jouer</summary><p>Choisissez une tuile turquoise libre et bâtissez. Une carrière donne un minerai par tour. Un Antre envoie une recrue par tour au Donjon. Chaque Donjon fournit un point de force. Un convoi convertit un minerai en un point de force pour la prochaine attaque. Les bâtiments doivent rester reliés à la Citadelle par vos terres.</p><p>Choisissez une frontière voisine pour lancer un assaut. La force de base vaut une recrue plus vos Donjons actifs. Ajoutez des convois si nécessaire. Une victoire coûte une recrue et ouvre un emplacement. Une fortification coûte un minerai et ajoute deux points de défense. En cas d’égalité, l’assaillant gagne. Une seule construction et un seul assaut par tour. Les Citadelles sont imprenables.</p><p>Le triangle rouge désigne la prochaine offensive adverse. Une attaque adverse repoussée use la défense de la cible d’un point. Le rival suit la cible annoncée, même si vous venez de la prendre. La partie dure au plus dix tours. Si les deux camps dépassent le seuil ensemble, le plus grand territoire relié gagne. La victoire se calcule sur les terres reliées à la capitale. Glissez le bouton Colonie sur un losange lumineux ou sélectionnez-le pour parcourir les emplacements. Le bouton Front suivant parcourt les cibles militaires. Les losanges vides peuvent accueillir une tuile de colonie. Posez-en une sur une frontière reliée pour un minerai. Elle compte comme construction. Les Braisiers peuvent aussi les occuper.</p><p>Manette Xbox · croix pour viser, A pour choisir puis confirmer, B pour revenir au plateau, X pour annuler. Utilisez la souris, le tactile ou les flèches du clavier sur la carte. Tab et Entrée permettent d’activer les commandes. La partie est enregistrée sur cet appareil quand le stockage est disponible.</p></details>
+<details open><summary>Comment jouer</summary><p>Choisissez une tuile turquoise libre et bâtissez. Une carrière donne un minerai par tour. Un Antre envoie une recrue par tour au Donjon. Chaque Donjon fournit un point de force. Un convoi convertit un minerai en un point de force pour la prochaine attaque. Les bâtiments doivent rester reliés à la Citadelle par vos terres.</p><p>Choisissez une frontière voisine pour lancer un assaut. La force de base vaut une recrue plus vos Donjons actifs. Ajoutez des convois si nécessaire. Une victoire coûte une recrue et ouvre un emplacement. Une fortification coûte un minerai et ajoute deux points de défense. En cas d’égalité, l’assaillant gagne. Une seule construction et un seul assaut par tour. Les Citadelles sont imprenables.</p><p>Prendre ou isoler le Donjon adverse réduit sa force d’un point. Le triangle rouge désigne la prochaine offensive adverse. Une attaque adverse repoussée use la défense de la cible d’un point. Le rival suit la cible annoncée, même si vous venez de la prendre. La partie dure au plus dix tours. Si les deux camps dépassent le seuil ensemble, le plus grand territoire relié gagne. La victoire se calcule sur les terres reliées à la capitale. Glissez le bouton Colonie sur un losange lumineux ou sélectionnez-le pour parcourir les emplacements. Le bouton Front suivant parcourt les cibles militaires. Les losanges vides peuvent accueillir une tuile de colonie. Posez-en une sur une frontière reliée pour un minerai. Elle compte comme construction. Les Braisiers peuvent aussi les occuper.</p><p>Manette Xbox · croix pour viser, A pour choisir puis confirmer, B pour revenir au plateau, X pour annuler. Utilisez la souris, le tactile ou les flèches du clavier sur la carte. Tab et Entrée permettent d’activer les commandes. La partie est enregistrée sur cet appareil quand le stockage est disponible.</p></details>
 <details><summary>Journal des ordres</summary><ol class="log" id="log"></ol></details></main>
 <script>
 const $=id=>document.getElementById(id), names=['Le Col des cornes','La Source','Le Pic rouge','Bois des lanternes','Les Trois Ponts','Le Gué','Le Four','Saint-David','Les Pâtures','La Passe','Les Terrasses','Le Bastion','La Taïga','Le Moulin','Les Écluses','La Forge','La Cloche','Les Marais','Le Cap'];
@@ -59,7 +68,7 @@ let a,t,sel,ore,army,bonus,used,built,enemy,done,msg,focusMap;
 const adj=(u,v)=>u!==v&&u.verts.filter(p=>v.verts.includes(p)).length===2;
 function linked(p,tiles=a){let seen=[tiles[p===1?7:11]];for(let u of seen)for(let v of tiles)if(v.p===p&&adj(u,v)&&!seen.includes(v))seen.push(v);return seen}
 const border=(v,p)=>linked(p).some(u=>adj(u,v)),count=b=>linked(1).filter(v=>v.b===b).length,power=()=>1+count('Donjon')+bonus;
-function say(s){msg=s;let li=document.createElement('li');li.textContent='Tour '+t+' · '+s;$('log').prepend(li)}
+function say(s,tour=t){msg=tour===t?s:'Bilan T'+tour+' · '+s;let li=document.createElement('li');li.textContent='Tour '+tour+' · '+s;$('log').prepend(li)}
 function plan(){enemy=a.filter(v=>v.p!==2&&v.b!=='Citadelle'&&border(v,2)).sort((u,v)=>v.p-u.p||u.d-v.d||Math.abs(u.r)-Math.abs(v.r))[0]}
 function reset(resume=false){historyStack=[];a=[];const ring=(r,shift)=>Array.from({length:10},(_,j)=>[r*Math.cos((j+shift)*Math.PI/5),r*Math.sin((j+shift)*Math.PI/5)]),inner=ring(116,0),outer=ring(187.692,.0),tips=ring(220.65,.5),ends=ring(232.0,0);
 function tile(i,verts){let x=verts.reduce((n,p)=>n+p[0],0)/verts.length,y=verts.reduce((n,p)=>n+p[1],0)/verts.length,p=[3,7,8,12].includes(i)?1:[6,10,11,15].includes(i)?2:0;a[i]={i,r:y,q:x,x:277+x,y:246+y,verts,b:({3:'Carrière',7:'Citadelle',8:'Donjon',11:'Citadelle',12:'Antre',15:'Donjon'})[i]||'Terrain',p,d:p?3:2+i%3,poly:k=>verts.map(([xx,yy])=>[(xx-x)*k/57,(yy-y)*k/57].join(',')).join(' ')}}
@@ -71,7 +80,7 @@ t=1;sel=4;ore=3;army=2;bonus=0;used=built=done=false;$('log').replaceChildren();
 // Le calcul de la riposte sert au panneau de prévision et à la résolution.
 function bilan(){
  const tiles=a.map(u=>({...u}))
- const target=enemy&&tiles[enemy.i],force=2+Math.floor(t/4)
+ const target=enemy&&tiles[enemy.i],force=1+Number(linked(2).some(v=>v.b==='Donjon'))+Math.floor(t/4)
  const lost=target&&target.d<=force
  if(target){
   if(lost)Object.assign(target,{p:2,b:'Terrain',d:3})
@@ -108,7 +117,7 @@ function tactical(){
    if(!$('colony').disabled)cell.classList.add('possible')
  }
  if(!done&&enemy){
-   $('threat').textContent='▲ '+names[enemy.i]+' · '+next.force+' contre '+enemy.d+' · '+(next.lost?'prise adverse prévue':'résistera')+' ↗'
+   $('threat').textContent='▲ T'+t+' · '+names[enemy.i]+' · '+next.force+' contre '+enemy.d+' · '+(next.lost?'prise adverse prévue':'résistera')+' ↗'
  }
 }
 function nextScore(){return '◆ '+linked(1).length+' / ▲ '+linked(2).length}
@@ -191,7 +200,7 @@ $('end').onclick=()=>{historyStack=[]
   Object.assign(enemy,{p:target.p,d:target.d,b:target.b})
  }
 if(final){done=true;say(s+' '+(us===them?'Égalité':us>them?'Victoire':'Défaite')+' · '+us+' à '+them+'.');draw();return}
-ore+=m;army+=r;bonus=0;used=built=false;t++;plan();say(s+' Récolte de '+m+' minerai(s), '+r+' recrue(s).');draw()}}
+ore+=m;army+=r;bonus=0;used=built=false;t++;plan();say(s+' +'+m+' minerai'+(m>1?'s':'')+' · +'+r+' recrue'+(r>1?'s':''),t-1);draw()}}
 $('map').onclick=e=>{let el=e.target.closest('.cell');if(el){sel=+el.dataset.i;draw()}};
 $('map').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();(document.querySelector('#actions button:enabled')||$('end')).focus();return}let dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!dir)return;e.preventDefault();let u=a[sel];let dest=a.filter(v=>adj(u,v)).map(v=>[v,(v.x-u.x)*dir[0]+(v.y-u.y)*dir[1]]).sort((a,b)=>b[1]-a[1])[0];if(dest[1]>1){sel=dest[0].i;draw();$('map').querySelector('[tabindex="0"]').focus()}};
 function rosette(){

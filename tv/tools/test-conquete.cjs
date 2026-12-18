@@ -42,6 +42,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  await p.setViewportSize({width:390,height:844})
 
  assert.equal(await p.evaluate(()=>document.body.scrollWidth),390)
+ for(const id of ['#threat','#forecast','#end']){
+  const box=await p.locator(id).boundingBox()
+  assert(box.y>=0&&box.y+box.height<=844,id+' hors écran '+JSON.stringify(box))
+ }
  for(let i=0;i<9&&await p.isEnabled('#end');i++)await p.click('#end')
  console.log(await p.innerText('#message'))
  assert(await p.isDisabled('#end'))

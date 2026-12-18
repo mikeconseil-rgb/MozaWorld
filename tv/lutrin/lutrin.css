@@ -575,3 +575,9 @@ svg .curseur.halo{stroke:#160e0b;stroke-width:16;opacity:.8}
 #ordres p{margin:0 0 10px;color:#d1c4b6}
 #terres #z-bilan{color:#9feacd;border-color:#629787}
 @media(max-width:700px){#ordres .rubriques.avec-bilan{grid-template-columns:1fr 1fr}#ordres .avec-bilan button:last-child{grid-column:1/-1}#ordres .chiffres{grid-template-columns:1fr 1fr}}
+
+#plateau.territoires ~ #vif .curseur:not(.halo){fill:#ffe890;fill-opacity:.38;stroke:#fff4c3;stroke-dasharray:none;stroke-width:3;vector-effect:non-scaling-stroke}
+#plateau.territoires ~ #vif .curseur.halo{stroke-width:6;vector-effect:non-scaling-stroke}
+#ordres .suite-ordres{color:#ffe2a1;font:600 13px system-ui;white-space:nowrap}
+#ordres .pied{min-height:20px}
+#ordres .destinations{scrollbar-gutter:stable}

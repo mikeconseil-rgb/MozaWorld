@@ -9,6 +9,23 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  await p.click('[data-n="1"]')
  await p.click('#b-go')
  await p.waitForSelector('#voile.cache',{state:'attached'})
+ // Un seul chantier, réservé au propriétaire, y compris après rechargement.
+ const choisir=owner=>p.evaluate(owner=>{
+   const {S,T,viser}=LUTRIN,i=T.find(t=>S.own[t.i]===owner&&!t.mort&&S.niv[t.i]<7).i
+   viser(i);return {i,v:S.niv[i]}
+ },owner)
+ const niveau=i=>p.evaluate(i=>LUTRIN.S.niv[i],i)
+ const rival=await choisir(1)
+ await p.keyboard.press('PageUp')
+ assert.equal(await niveau(rival.i),rival.v)
+ const tuile=await choisir(0)
+ await p.keyboard.press('PageUp')
+ assert.equal(await niveau(tuile.i),tuile.v+1)
+ await p.reload()
+ await p.waitForFunction(()=>window.LUTRIN?.S.own.length>0&&!LUTRIN.S.fini)
+ await p.evaluate(i=>LUTRIN.viser(i),tuile.i)
+ await p.keyboard.press('PageDown')
+ assert.equal(await niveau(tuile.i),tuile.v+1)
  for(let i=1;i<=10;i++){
   const old=await p.evaluate(()=>LUTRIN.S.own.filter(x=>x===0).length)
   await p.click('#b-prendre')
