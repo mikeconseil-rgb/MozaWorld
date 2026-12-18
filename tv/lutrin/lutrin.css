@@ -504,3 +504,8 @@ svg.loin ~ #calque .envers{display:none}
   .carton .rangee{flex-wrap:wrap}
   .carton .rangee .btn{padding-inline:9px}
 }
+
+.modes{grid-area:depart;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;position:sticky;bottom:0;background:#170d06;padding:5px;z-index:3}
+.modes #b-go,.modes #b-conquete{margin:0;position:static;width:auto;flex:1 1 215px;min-height:44px;box-shadow:none}
+.modes #b-conquete{border-color:#86ccb7;color:#b8f4e3;background:linear-gradient(#225248,#0c2825)}
+.modes #b-conquete.focus,.modes #b-conquete:focus-visible{outline:3px solid #ffdb92}

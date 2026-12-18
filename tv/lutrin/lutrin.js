@@ -1204,17 +1204,27 @@ function menu(){S.fini=true;voile.classList.remove('fin');
   <h2>Votre faction</h2><div class="medaillons">${ROUE.map(k=>`<button class="medaillon${k===S.choixFac?' choisi':''}" data-f="${k}" style="--c:${FAC[k].col}">${sigleSVG(k,'sigle grand')}<b>${FAC[k].nom}</b><i class="cit-dep">Citadelle : ${nomCourt(citDepart(k))}</i><small>${FAC[k].dev}</small></button>`).join('')}</div>
   <div class="deux"><div><h2>Rivales</h2><div class="rangee">${[1,2,3,4].map(n=>choix('n',n,n,n===S.nbRivaux)).join('')}</div></div>
   <div><h2>Durée</h2><div class="rangee">${[[10,'10 tours'],[20,'20'],[0,'Sans fin']].map(d=>choix('d',d[0],d[1],d[0]===S.duree)).join('')}</div></div></div>
-  <button class="btn principal" id="b-go"><span class="tch">A</span>Commencer</button>
+  <div class="modes"><button class="btn principal" id="b-go"><span class="tch">A</span>Commencer</button><button id="b-conquete" class="btn">Conquête Girih · 10 tours</button></div>
   <div class="aide">Pincez pour zoomer, glissez pour vous déplacer. Sélectionnez une tuile pour consulter les ordres. Reliez un Antre à un Donjon, puis le Donjon à une cible.</div></div>`;
   voile.classList.remove('cache');
   const groupe=(sel,f)=>voile.querySelectorAll(sel).forEach(b=>b.onclick=()=>{audio();f(b);voile.querySelectorAll(sel).forEach(x=>x.classList.toggle('choisi',x===b));son('tic')});
   groupe('[data-f]',b=>{S.choixFac=b.dataset.f;audio();son('prise',ROUE.indexOf(S.choixFac))});/* touche du 13 déc. : chaque faction sonne sa note quand on la choisit */groupe('[data-n]',b=>S.nbRivaux=+b.dataset.n);groupe('[data-d]',b=>S.duree=+b.dataset.d);groupe('[data-r]',b=>S.rosace=b.dataset.r);
   voile.querySelector('#b-go').onclick=()=>{audio();commencer()};
+  voile.querySelector('#b-conquete').onclick=()=>location.href='conquete.html';
   focusMenu(voile.querySelector('#b-go'))}
 function commencer(){const id=choisirMondeId();if(!id){alerte('Aucun monde dans la banque.');return}
   voile.innerHTML='<div class="carton"><h1>…</h1><p>Le maître verrier assemble la rosace.</p></div>';
-  oublier();
   chargerMonde(id,()=>{S.monde=id;preparer();
+    const disponibles=facFleurs();
+    if(!disponibles.includes(S.choixFac)){
+      menu();
+      const info=voile.querySelector('.aide');
+      info.style.display='block';info.setAttribute('role','alert');
+      info.textContent='Faction absente. Choisissez '+disponibles.map(k=>FAC[k].nom).join(', ')+' ou changez de rosace.';
+      info.scrollIntoView({block:'nearest'});
+      return;
+    }
+    oublier();
     // Mécanicus : que l'Omnimessie range chaque faction dans sa fleur.
     const P=tirerFleurs();S.perm=P.perm;placerFleurs(P.perm);
     const libres=ROUE.filter(k=>k!==S.choixFac&&!P.facs.includes(k)).sort(()=>Math.random()-.5),facs=P.facs.slice(1).concat(libres);
