@@ -382,7 +382,18 @@ void AMzZone::HabillerCIT()
 			for (int32 c = -1; c <= 1; c += 2)
 			{
 				const FVector2D P = A0 + D * (m + c * 5.f) + Ext * 3.8f; B.BoxZ(P, Hp - 2.f, Hp + 12.f, 2.4f, 1.75f, Az); // en avant de la face exterieure : le chemin de ronde reste libre
-				for (int32 k = -1; k <= 1; k++) B.BoxZ(P + D * (k * 1.6f) + Ext * 1.3f, Hp + 12.f, Hp + 13.4f, 0.5f, 0.4f, Az);
+				for (int32 k = -1; k <= 1; k++)
+				{
+					const FVector2D MerlonPorte=P+D*(k*1.6f)+Ext*1.3f;
+					B.bVis=false;
+					B.BoxZ(MerlonPorte,Hp+12.f,Hp+13.4f,.5f,.4f,Az);
+					B.bVis=true; B.bCol=false;
+					const int32 LitsPorte=c>0 ? 4+k : (k==1 ? 1 : 2);
+					for(int32 LitPorte=0;LitPorte<LitsPorte;++LitPorte)
+						B.BoxZ(MerlonPorte+D*(.047f*LitPorte*c),Hp+12.f+.387f*LitPorte,Hp+12.375f+.387f*LitPorte,
+							.58f-.036f*LitPorte,.46f,Az+LitPorte*2.f*c);
+					B.bCol=true;
+				}
 			}
 			B.BoxZ(A0 + D * m + Ext * 3.8f, Hp + 5.4f, Hp + 12.f, 2.7f, 1.7f, Az); // voute du passage
 			// Portail du village. L'ogive est un tympan rapporté au-dessus du
@@ -455,7 +466,9 @@ void AMzZone::HabillerCIT()
 					{
 						const float Pli=.109f*FMath::Sin(6.f*U+.86f*Tissu+CotePorte);
 						return Portail(CotePorte*5.24f+1.08f*U+.15f*Tissu*Tissu,
-							10.93f-Tissu*(6.78f+1.08f*FMath::Abs(U)),.53f+Pli+.11f*Tissu);
+							10.93f-Tissu*(6.78f+1.08f*FMath::Abs(U))+Tissu*Tissu*Tissu*
+								(.35f*Hache(FMath::RoundToFloat(10.f*U),CotePorte)+
+								(CotePorte<0 ? 1.28f*FMath::Max(0.f,.93f-U) : 0.f)),.53f+Pli+.11f*Tissu);
 					};
 					B.Coul=C_FER;
 					B.Poutre(Portail(CotePorte*5.24f-1.45f,10.94f,.54f),Portail(CotePorte*5.24f+1.45f,10.94f,.54f),.16f,.16f);
@@ -470,7 +483,8 @@ void AMzZone::HabillerCIT()
 						for(int32 K=0;K<16;++K)
 						{
 							const float T0=K/16.f,T1=(K+1)/16.f;
-							B.Coul=J==0 || J==19 || K==14 ? OrFin : (K==15 ? Nuit : Azur);
+							if(K>=13 && (J==5 || (CotePorte<0 && J==15))) continue;
+							B.Coul=J==0 || J==19 || K==14 ? Laiton : (K==15 ? Nuit : Azur);
 							B.Quad(DrapPorte(U,T1),DrapPorte(W,T1),DrapPorte(W,T0),DrapPorte(U,T0));
 						}
 					}
@@ -507,6 +521,89 @@ void AMzZone::HabillerCIT()
 				for(int32 J=0;J<20;J+=2)
 					B.Tri(Portail(0,9.94f,.57f),Blason(J+2,.36f,.55f),Blason(J,.36f,.55f));
 
+				// Les sept veilles transforment le front de la porte. Le cadran
+				// suspendu témoigne des quarante jours d'attente au col. À
+				// l'opposé, le treuil arraché n'a laissé que ses chaînes.
+				const FColor GivreVerre=Lin(.39f,.692f,.93f), Craie=Lin(.755f,.841f,.96f);
+				const FColor Charbon=Lin(.028f,.017f,.013f), Fonte=Lin(.224f,.044f,.016f);
+				auto Cadran=[&](int32 K,float R,float Prof)
+				{
+					const float AngleCadran=PI*K/20.f;
+					return Portail(R*FMath::Sin(AngleCadran),17.08f+R*FMath::Cos(AngleCadran),Prof);
+				};
+				for(int32 Degre=0;Degre<7;++Degre)
+				{
+					for(int32 SensPorte : {-1,1})
+					{
+						const float Ancrage=(4.24f+Degre*1.96f)*SensPorte;
+						const float HauteurAile=Degre<2 ? 12.f : 8.3f;
+						const float PorteeGivre=Degre<2 ? 7.25f+2.f*Degre : 8.1f-.89f*Degre;
+						const float ReculAile=Degre<2 ? -.76f : -3.f;
+						const FVector Racine=Portail(Ancrage,HauteurAile-.21f,ReculAile);
+						B.Cur=13+Degre; B.Coul=GivreVerre;
+						B.Tronc(8,Racine,.818f,Racine.Z+PorteeGivre*.61f,.328f,Az);
+						B.Coul=Craie;
+						B.Tronc(8,Racine+FVector(0,0,PorteeGivre*.61f),.389f,Racine.Z+PorteeGivre,.0f,Az);
+						B.Coul=OrFin;
+						B.Tronc(8,Racine+FVector(0,0,PorteeGivre*.57f),.48f,Racine.Z+PorteeGivre*.61f,.48f,Az);
+						if(Degre>0)
+						{
+							const float AncienSommet=Degre==1 ? 18.44f : (Degre==2 ? 19.77f : HauteurAile+PorteeGivre+.34f);
+							const FVector VersCentre=Portail(Ancrage-1.96f*SensPorte,AncienSommet,Degre<3 ? -.76f : -3.f);
+							B.Coul=Craie;
+							B.Poutre(Racine+FVector(0,0,PorteeGivre*.21f),VersCentre,.35f,.32f);
+						}
+						// Les câbles du contrepoids cèdent un par un.
+						B.Cur=20+Degre;
+						const float TailleFer=3.4f+Hache(Degre,SensPorte)*7.53f;
+						const FVector PointeFer=Racine+FVector(D*(.83f*SensPorte+2.9f*Hache(SensPorte,Degre)),TailleFer);
+						B.Coul=Charbon;
+						B.Poutre(Racine,PointeFer,.547f,.61f);
+						B.Poutre(Racine+FVector(D*1.16,0),FMath::Lerp(Racine,PointeFer,.72f),.27f,.26f);
+						B.Coul=Fonte;
+						B.Poutre(PointeFer-FVector(D*1.52,1.42),PointeFer+FVector(D*1.45,-.68),.25f,.31f);
+						const float CoteChaine=SensPorte*(Degre<2 ? 3.89f : FMath::Abs(Ancrage)-.46f);
+						const FVector Poids=Portail(CoteChaine,
+							HauteurAile-(2.4f+5.f*Hache(SensPorte+2,Degre)),ReculAile+1.62f);
+						B.Coul=Charbon;
+						B.Poutre(PointeFer,Poids,.09f,.09f);
+						B.Tronc(6,Poids,.35f,Poids.Z+.94f,.21f,Az);
+						B.Coul=Fonte;
+						B.Tronc(6,Poids+FVector(0,0,.157),.391f,Poids.Z+.28f,.376f,Az);
+						if(Degre>=2)
+						{
+							B.Coul=Charbon;
+							const FVector AncreMur=Portail(Ancrage,HauteurAile,-2.31f);
+							B.Poutre(Racine,AncreMur,.41f,.41f);
+							for(int32 Loque=0;Loque<5;++Loque)
+							{
+								const FVector CoinLoque=AncreMur+FVector(D*((Loque-2)*.29f),0);
+								B.Coul=Loque==0 ? Fonte : Charbon;
+								B.Poutre(CoinLoque,CoinLoque-FVector(D*.35,3.32f+3.21f*Hache(Loque,Ancrage)),.268f,.232f);
+							}
+						}
+					}
+				}
+				B.Cur=16;
+				for(int32 DentHeure=0;DentHeure<40;++DentHeure)
+				{
+					B.Coul=Craie;
+					B.Poutre(Cadran(DentHeure,4.33f,-.71f),Cadran(DentHeure+1,4.33f,-.71f),.36f,.254f);
+					B.Coul=OrFin;
+					B.Poutre(Cadran(DentHeure,4.03f,-.47f),Cadran(DentHeure+1,4.03f,-.47f),.195f,.125f);
+					B.Poutre(Cadran(DentHeure,4.01f,-.47f),Cadran(DentHeure,DentHeure%4==0 ? 3.41f : 3.78f,-.47f),.109f,.118f);
+					if(DentHeure%4==0)
+					{
+						B.Coul=GivreVerre;
+						B.Poutre(Cadran(DentHeure,3.48f,-.58f),Cadran(DentHeure+12,3.48f,-.58f),.158f,.202f);
+					}
+				}
+				B.Coul=OrFin;
+				B.Poutre(Cadran(0,0,-.39f),Cadran(5,3.53f,-.39f),.14f,.179f);
+				B.Poutre(Cadran(0,0,-.39f),Cadran(33,2.33f,-.39f),.18f,.227f);
+				B.Box(Cadran(0,0,-.4f),FVector(.33,.27,.33),Az);
+				B.Coul=GivreVerre;
+				B.Poutre(Cadran(0,0,-.69f),Cadran(20,4.24f,-.69f),.21f,.21f);
 				// De la porte au premier méandre de la piste. Le vent y laisse
 				// apparaître les deux bandes polies par les patins des traîneaux.
 				auto Approche=[&](float Avance,float CotePiste,float Hausse)
@@ -804,7 +901,7 @@ void AMzZone::HabillerCIT()
 			MonteesCIT.Add(i);
 		}
 	}
-	// tours : base pleine jusqu'au chemin de ronde, salle ouverte sur quatre piliers qu'on traverse, plate-forme a merlons ou toit de bardeaux
+	// Tours de guet, beffrois de levage et charpentes brisées.
 	for (int32 i = 0; i < 10; i++)
 	{
 		const float Az = PorteCIT + 18.f + 36.f * i; const FVector2D P = V[i], Rad = Pol(1.f, Az), Tg(-Rad.Y, Rad.X);
@@ -871,9 +968,119 @@ void AMzZone::HabillerCIT()
 		}
 		else
 		{
-			B.Cur = 1; B.Coul = C_BARDEAU; B.bCol = false;
-			B.Tronc(4, FVector(P.X, P.Y, Hp + H_TOUR), TOUR * 1.55f, Hp + H_TOUR + 7.f, 0.f, Az + 45.f); // toit en pavillon
-			B.bCol = true;
+			// Beffrois de levage de la vieille fonderie. Une des deux cages
+			// du portail s'est affaissée. Sur l'autre, la poulie est restée
+			// prisonnière des étriers après la chute de la cloche.
+			B.bCol=false;
+			const bool Debout=i==9 || i==1 || i==6;
+			const float FlecheFer=Debout ? (i==9 ? 7.5f : 5.1f) : 2.8f;
+			const FColor FerNoir=Lin(.041f,.036f,.033f), Rouille=Lin(.328f,.134f,.038f);
+			auto ForgeTour=[&](float FaceTour,float LargeTour,float Elev)
+			{
+				return FVector(P+Rad*FaceTour+Tg*LargeTour,Hp+H_TOUR+Elev);
+			};
+			// Les contreforts débordent des assises sans mordre sur la ronde.
+			for(int32 BordTour : {-1,1})
+			{
+				const float LargePile=BordTour*4.09f;
+				for(int32 AssiseTour=0;AssiseTour<13;++AssiseTour)
+				{
+					const float EpTour=1.4f-AssiseTour*.077f;
+					const float TeinteTour=.23f+.14f*Hache(AssiseTour+1,i+BordTour*7);
+					B.Cur=6; B.Coul=Lin(TeinteTour,TeinteTour*.91f,TeinteTour*.84f);
+					B.Box(ForgeTour(4.99f+EpTour*.46f,LargePile,-14.8f+AssiseTour*.982f),
+						FVector(EpTour*.55f,.74f-.019f*AssiseTour,.482f),Az);
+					if(AssiseTour%4==2)
+					{
+						B.Coul=Lin(.415f,.378f,.315f);
+						B.Box(ForgeTour(5.f+EpTour*.48f,LargePile,-14.36f+AssiseTour*.982f),
+							FVector(EpTour*.59f,.84f-.019f*AssiseTour,.102f),Az);
+					}
+				}
+				B.Cur=1; B.Coul=FerNoir;
+				B.Poutre(ForgeTour(5.23f,LargePile,-3.37f),ForgeTour(5.23f,LargePile,-.38f),.27f,.32f);
+				// Demi-ogives sous le plancher du treuil, avec cintres rouillés.
+				for(int32 SegmentFer=0;SegmentFer<8;++SegmentFer)
+				{
+					auto CintreTour=[&](float Progression)
+					{
+						return ForgeTour(5.14f,BordTour*3.17f*(1.f-Progression*Progression),-4.32f+Progression*3.36f);
+					};
+					const FVector ArceauA=CintreTour(.125f*SegmentFer);
+					const FVector ArceauB=CintreTour(.125f*(SegmentFer+1));
+					B.Cur=6; B.Coul=Lin(.34f,.307f,.261f);
+					B.Poutre(ArceauA,ArceauB,.49f,.385f);
+					B.Cur=1; B.Coul=Rouille;
+					B.Poutre(ArceauA+FVector(Rad*.26,0),ArceauB+FVector(Rad*.26,0),.071f,.083f);
+				}
+				// Crénelage fracturé, avec des lits de pierre encore en porte-à-faux.
+				for(int32 DentTour=0;DentTour<9;++DentTour)
+				{
+					const int32 NombreLits=1+int32(Hache(i*17.f+DentTour,BordTour)*4.94f);
+					for(int32 LitTour=0;LitTour<NombreLits;++LitTour)
+					{
+						const float ErosionTour=Hache(LitTour*31.f+DentTour,BordTour+12.f*i);
+						B.Cur=6; B.Coul=Lin(.21f+.16f*ErosionTour,.195f+.13f*ErosionTour,.18f+.11f*ErosionTour);
+						B.Box(ForgeTour(BordTour*4.95f,(DentTour-4)*1.148f,.22f+.446f*LitTour),
+							FVector(.48,.564f-.067f*ErosionTour,.214),Az+(LitTour==NombreLits-1 ? ErosionTour*9.f-4.f : 0.f));
+					}
+				}
+				B.Cur=1; B.Coul=FerNoir;
+				for(int32 PanTour : {-1,1})
+				{
+					const float SommetFer=Debout ? FlecheFer : (BordTour>0 ? 4.87f : 1.85f)+PanTour*.51f;
+					const FVector AxeFer=ForgeTour(PanTour*2.24f,BordTour*2.96f,SommetFer);
+					B.Poutre(ForgeTour(PanTour*2.24f,BordTour*3.58f,0),AxeFer,.454f,.49f);
+					B.Poutre(ForgeTour(PanTour*3.6f,BordTour*4.27f,.19f),AxeFer-FVector(0,0,.48),.23f,.31f);
+					B.Coul=Rouille;
+					B.Box(AxeFer-FVector(0,0,.34),FVector(.316,.33,.125),Az);
+					B.Coul=FerNoir;
+					if(Debout)
+					{
+						const FVector FaiteTour=ForgeTour(PanTour*2.24f,0,FlecheFer+1.68f);
+						B.Poutre(AxeFer,FaiteTour,.32f,.36f);
+						B.Poutre(ForgeTour(PanTour*2.24f,BordTour*3.16f,FlecheFer-1.72f),FaiteTour,.17f,.22f);
+					}
+				}
+			}
+			B.Cur=1; B.Coul=FerNoir;
+			if(Debout)
+			{
+				B.Poutre(ForgeTour(-2.73f,0,FlecheFer+1.63f),ForgeTour(2.73f,0,FlecheFer+1.63f),.35f,.38f);
+				B.Poutre(ForgeTour(-2.93f,0,FlecheFer*.55f),ForgeTour(2.93f,0,FlecheFer*.55f),.54f,.54f);
+				for(int32 FlancTour : {-1,1})
+				{
+					B.Poutre(ForgeTour(FlancTour*2.24f,-3.52f,FlecheFer*.55f),ForgeTour(FlancTour*2.24f,3.52f,FlecheFer*.55f),.52f,.45f);
+					B.Poutre(ForgeTour(-2.48f,FlancTour*2.96f,FlecheFer),ForgeTour(2.48f,FlancTour*2.96f,FlecheFer),.45f,.42f);
+				}
+				auto Jante=[&](int32 Numero,float RayonRoue)
+				{
+					const float ThetaTour=PI*Numero/16.f;
+					return ForgeTour(2.66f,FMath::Cos(ThetaTour)*RayonRoue,FlecheFer*.55f+FMath::Sin(ThetaTour)*RayonRoue);
+				};
+				for(int32 DentFer=0;DentFer<32;++DentFer)
+				{
+					B.Coul=Rouille; B.Poutre(Jante(DentFer,2.28f),Jante(DentFer+1,2.28f),.29f,.28f);
+					B.Coul=FerNoir; B.Poutre(Jante(DentFer,1.96f),Jante(DentFer+1,1.96f),.17f,.125f);
+					if(DentFer%4==0) B.Poutre(Jante(DentFer,0),Jante(DentFer,2.23f),.28f,.206f);
+					if(DentFer%2==0) B.Poutre(Jante(DentFer,2.28f),Jante(DentFer,2.63f),.22f,.23f);
+				}
+				B.Coul=Rouille; B.Box(Jante(0,0),FVector(.386,.397,.397),Az);
+				Signal(ForgeTour(5.81f,0,-2.19f),Rad,i==9);
+			}
+			else
+			{
+				// Deux fermes rompues s'appuient sur le noyau de maçonnerie.
+				for(int32 Chevron=0;Chevron<4;++Chevron)
+				{
+					const float ProfTour=2.6f-Chevron*1.73f;
+					B.Coul=Chevron%2 ? C_BOIS : FerNoir;
+					B.Poutre(ForgeTour(ProfTour,-3.58f,.28f),ForgeTour(ProfTour,3.87f,4.56f+Chevron*.21f),.339f,.427f);
+				}
+				B.Poutre(ForgeTour(-3.36f,2.93f,4.45f),ForgeTour(3.31f,2.93f,4.1f),.55f,.52f);
+				B.Poutre(ForgeTour(2.77f,-3.41f,1.32f),ForgeTour(-2.76f,-4.11f,2.03f),.36f,.38f);
+			}
+			B.bCol=true;
 		}
 	}
 	// lumieres de la porte et de la cour

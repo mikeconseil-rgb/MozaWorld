@@ -20,6 +20,21 @@
 #include "Misc/Paths.h"
 
 static const int32 NIVEAUX[5] = { -7, -4, 0, 4, 7 };
+
+// Décor de Givrecloche : le verre et les cierges gèlent, ou le
+// manteau de neige laisse reparaître les fourneaux de la nef.
+static int32 PhaseGivrecloche(float Valeur)
+{
+	return Valeur>=3.5f ? 1 : (Valeur<=-3.5f ? -1 : 0);
+}
+static void HabillerGivrecloche(UProceduralMeshComponent* Nef, float Valeur)
+{
+	const int32 Phase=PhaseGivrecloche(Valeur);
+	Nef->SetMeshSectionVisible(4,Phase>0);
+	Nef->SetMeshSectionVisible(5,Phase>0);
+	Nef->SetMeshSectionVisible(6,Phase<0);
+	Nef->SetMeshSectionVisible(7,Phase<0);
+}
 static const float LARGEUR_BORD = 55.f; // metres : rampe vers la hauteur 0 au bord de chaque zone
 static const TCHAR* SUFFIXES[5] = { TEXT("m7"), TEXT("m4"), TEXT("p0"), TEXT("p4"), TEXT("p7") };
 
@@ -343,8 +358,14 @@ void AMzZone::Reconstruire(bool bPremier)
 		Sol->CreateMeshSection(0, Pos, Tri, Nor, UV, Col, Tan, false);
 	}
 	else Sol->UpdateMeshSection(0, Pos, Nor, UV, Col, Tan);
-	// vitraux : presque tout est brise et sombre a -7, davantage de panneaux tiennent vers +7 (mais la casse reste)
-	if (AuroreDyn) AuroreDyn->SetScalarParameterValue(TEXT("Force"), FMath::Clamp((Niveau - 1.5f) / 5.5f, 0.f, 1.f));
+	if(PhaseGivrecloche(NiveauConstruit)!=PhaseGivrecloche(Niveau))
+	{
+		TInlineComponentArray<UProceduralMeshComponent*> PiecesNef;
+		GetComponents(PiecesNef);
+		for(UProceduralMeshComponent* Nef : PiecesNef)
+			if(Nef->ComponentHasTag(TEXT("NefGivrecloche"))) HabillerGivrecloche(Nef,Niveau);
+	}
+	if (AuroreDyn) AuroreDyn->SetScalarParameterValue(TEXT("Force"), .53f * FMath::Clamp((Niveau - 1.5f) / 5.5f, 0.f, 1.f));
 	if (AuroreComp) AuroreComp->SetVisibility(Niveau > 1.5f);
 	if (BoisDyn) { BoisDyn->SetScalarParameterValue(TEXT("Cendre"), FMath::Clamp((-Niveau - 0.5f) / 6.f, 0.f, 1.f)); BoisDyn->SetScalarParameterValue(TEXT("Givre"), FMath::Clamp((Niveau - 0.5f) / 6.f, 0.f, 1.f)); }
 	if (VitrailDyn) VitrailDyn->SetScalarParameterValue(TEXT("Casse"), FMath::Lerp(0.9f, 0.12f, FMath::Clamp((Niveau + 7.f) / 14.f, 0.f, 1.f)));
@@ -472,6 +493,8 @@ void AMzZone::Habiller()
 		KC->RegisterComponent(); KC->SetWorldLocationAndRotation(FVector(Ce.X, Ce.Y, SolCath) * 100.f, FRotator(0, AzFacade + 180.f, 0)); KC->SetWorldScale3D(FVector(1.5f));
 		FMzRuine Info;
 		MzConstruireCathedrale(K, KC, Info);
+		K->ComponentTags.Add(TEXT("NefGivrecloche"));
+		HabillerGivrecloche(K,Niveau);
 		if (FParse::Param(FCommandLine::Get(), TEXT("MzVoirKC"))) { KC->SetVisibility(true); KC->SetHiddenInGame(false); K->SetVisibility(false); if (UMaterialInterface* Mv = Matiere(TEXT("M_MzLanterne"))) KC->SetMaterial(0, Mv); } // depannage : on voit la collision a la place de la ruine
 		{ FString Sd; if (FParse::Value(FCommandLine::Get(), TEXT("MzSonde="), Sd)) // depannage : carte des hauteurs de la collision (x0_y0_x1_y1_pas, repere local)
 		{
@@ -535,7 +558,9 @@ void AMzZone::Habiller()
 		}
 		if (UMaterialInterface* V = Matiere(TEXT("M_MzVitrail"))) { K->SetMaterial(1, V); VitrailDyn = K->CreateDynamicMaterialInstance(1, V); } else if (Lanterne) K->SetMaterial(1, Lanterne);
 		if (Lanterne) K->SetMaterial(2, Lanterne);
-		if (UMaterialInterface* MS = Matiere(TEXT("M_MzSol"))) K->SetMaterial(3, MS);
+		if (UMaterialInterface* MS = Matiere(TEXT("M_MzSol")))
+			for(int32 SectionNef : {3,4,6}) K->SetMaterial(SectionNef,MS);
+		if (Lanterne) for(int32 SectionNef : {5,7}) K->SetMaterial(SectionNef,Lanterne);
 		for (const FVector& P : Info.Braseros) AjouterLumiere(LocalVersMonde(P), FLinearColor(1.f, 0.48f, 0.16f), 45.f, 17.f, false);
 		for (const FVector& P : Info.Lueurs) AjouterLumiere(LocalVersMonde(P), FLinearColor(1.f, 0.55f, 0.25f), 5.f, 12.f, false);
 	}
@@ -820,7 +845,7 @@ bool AMzZone::Lieu(const FString& NomL, FVector& PosM, float& Cap, float& Tangag
 		const FVector2D P=MzSilhouettes::Site(*this);
 		const bool bPuits=Id==TEXT("DON");
 		const bool bEst=Id==TEXT("RES345");
-		const float Recul=bPuits ? 104.f : 69.f;
+		const float Recul=bPuits ? 104.f : Id==TEXT("RES") ? 88.f : 69.f;
 		float HMax=Hauteur(P.X,P.Y);
 		for (int32 I=-4; I<=4; ++I) for (int32 J=-4; J<=4; ++J)
 			HMax=FMath::Max(HMax,Hauteur(P.X+I*10.f,P.Y+J*10.f));
@@ -828,7 +853,7 @@ bool AMzZone::Lieu(const FString& NomL, FVector& PosM, float& Cap, float& Tangag
 		const float Alt=FMath::Max(HMax+18.f,Hauteur(XCamera,P.Y)+7.f);
 		PosM=FVector(XCamera,P.Y,Alt);
 		Cap=bEst?180.f:0.f;
-		const float Vise=bPuits ? HMax+5.f : Hauteur(P.X,P.Y)+12.f;
+		const float Vise=bPuits ? HMax+5.f : Id==TEXT("RES122") ? HMax+9.f : Hauteur(P.X,P.Y)+12.f;
 		Tangage=FMath::RadiansToDegrees(FMath::Atan2(Vise-Alt,Recul));
 		return true;
 	}

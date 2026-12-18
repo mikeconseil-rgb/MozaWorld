@@ -1590,6 +1590,8 @@ void AMzMarcheur::Tick(float Dt)
 			AMzZone* Site = Mode->Zones[Index/3];
 			if (Phase==0)
 			{
+				// Ne pas laisser les phénomènes du site précédent contaminer la série suivante.
+				if (Index>0 && Index%3==0) Mode->Zones[Index/3-1]->FixerNiveau(0);
 				Site->FixerNiveau((Index%3-1)*7);
 				Mode->ZoneAmbiance = Site;
 				Prochaine = Temps+.16f;
