@@ -37,6 +37,7 @@ public:
 	bool bRobot = false, bRobotSaut = false; float RobotLacet = 0, RobotAv = 0;
 	float BiaisExpo = 0.f;   // correction d'exposition imposee par le decor (fete du parcours de lave)
 private:
+	float ReculReel = 0.f;
 	UPROPERTY() class UCameraComponent* Camera;
 	UPROPERTY() class USceneComponent* Oeil;
 	UPROPERTY() class USceneComponent* Corps;

@@ -19,6 +19,7 @@ public:
 	bool SolIgnore(float Xm, float Zm, float PiedM) const { const AMzZone* Zo = ZoneEn(Xm, Zm); return Zo && Zo->SolIgnore(Xm, Zm, PiedM); }
 
 	UPROPERTY() TArray<AMzZone*> Zones;
+	UPROPERTY() class AMzParcoursLave* Parcours = nullptr;
 	/** Zone dont on impose l'ambiance (captures automatiques vues de l'exterieur de la zone). */
 	UPROPERTY() AMzZone* ZoneAmbiance = nullptr;
 private:

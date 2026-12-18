@@ -2,7 +2,25 @@
 
 Demande de l'utilisateur du 12 déc. 2026 : « je voudrais créer un pilote avec unreal. pourrais tu créer un 12 de zones vers unreal ? »
 
-État au 12 déc. : données exportées depuis la version web. Rien n'a encore tourné dans Unreal, qui n'est pas installé sur ZEUS (ni dans `C:\Program Files\Epic Games`, ni sur `D:` ou `E:`, où l'on ne trouve que Fortnite côté Epic).
+## Jouer sous Windows avec Unreal Engine 5.9
+
+Depuis le dossier `MozaPilote`, ouvrir PowerShell et lancer la première commande pour compiler le projet C++ et explorer les zones. Fermer le jeu avant de recompiler.
+
+```powershell
+.\Scripts\mz_exploration.ps1 -Compiler
+.\Scripts\mz_exploration.ps1 -Mode Lave
+.\Scripts\mz_exploration.ps1 -Mode Robot
+```
+
+Le lanceur cherche le moteur dans les dossiers Epic Games de l’utilisateur et de Program Files. Pour une installation personnalisée, ajouter `-Unreal "D:\Epic Games\UE_5.9"`.
+
+**F1 ou Menu** affiche les commandes, les pôles et le texte du palier. La jauge sous le nom du territoire suit son évolution entre −7 et +7. Les trois marques près du nom du héros indiquent les sauts disponibles.
+
+**L ou croix droite** ramène au départ du parcours de lave et remet le chrono à zéro. Les chutes restent comptabilisées pendant les nouvelles tentatives. Le chrono démarre en entrant sur le lac. Le mode Robot traverse le parcours sans rendu à pas fixe de 1/60 s et vérifie le journal `Saved/MzLave.txt`. Il ne mesure pas les performances graphiques.
+
+Pour vérifier les commandes, incliner légèrement le stick gauche, puis à fond et en diagonale. Tester le retour de caméra en longeant un mur. Sur le lac, faire une chute puis repartir, vérifier les sauts et le chrono, puis essayer L en pleine course. L’option `-MzSansTexte` masque l’interface pour les captures.
+
+## Historique du prototype
 
 ## Les douze zones (choix de Claude)
 Le territoire de départ du monde classique : douze zones voisines, qui couvrent les cinq types.

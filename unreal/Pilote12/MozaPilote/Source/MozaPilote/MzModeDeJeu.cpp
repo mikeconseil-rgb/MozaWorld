@@ -1,4 +1,5 @@
 #include "MzModeDeJeu.h"
+#include "MzHUD.h"
 #include "MzMarcheur.h"
 #include "MzParcoursLave.h"
 #include "Engine/DirectionalLight.h"
@@ -28,6 +29,7 @@
 AMzModeDeJeu::AMzModeDeJeu()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	HUDClass = AMzHUD::StaticClass();
 	DefaultPawnClass = AMzMarcheur::StaticClass();
 }
 
@@ -98,7 +100,7 @@ void AMzModeDeJeu::BeginPlay()
 		if (Z->Charger(Dossier, V->AsObject(), Pas, HMin, HMax)) Zones.Add(Z); else Z->Destroy();
 	}
 	UE_LOG(LogTemp, Display, TEXT("MozaPilote : %d zones chargees depuis %s"), Zones.Num(), *Dossier);
-	AMzParcoursLave::Installer(this);   // le parcours de lave du Canyon de Zima (16 dec.)
+	Parcours = AMzParcoursLave::Installer(this);   // le parcours de lave du Canyon de Zima (16 dec.)
 	ConstruireLointain();
 }
 
@@ -218,11 +220,5 @@ void AMzModeDeJeu::Tick(float Dt)
 			S.bOverride_ColorGain = true; S.ColorGain = FVector4(FMath::Lerp(FMath::Lerp(1.f, 0.9f, kp), 1.12f, km), FMath::Lerp(1.f, 0.88f, km), FMath::Lerp(FMath::Lerp(1.f, 1.1f, kp), 0.8f, km), 1.f);
 			S.bOverride_AutoExposureBias = true; S.AutoExposureBias = FMath::Lerp(FMath::Lerp(0.f, -0.4f, kp), -0.3f, km);
 		}
-	}
-	if (GEngine && !FParse::Param(FCommandLine::Get(), TEXT("MzSansTexte")))
-	{
-		GEngine->AddOnScreenDebugMessage(1, 0.f, FColor::White, FString::Printf(TEXT("%s   (%s)   niveau %+d   %s / %s"), *Z->Nom, *Z->Type, Z->NiveauCible, *Z->PoleMoins, *Z->PolePlus));
-		GEngine->AddOnScreenDebugMessage(2, 0.f, FColor(220, 210, 180), Z->TextePalier());
-		GEngine->AddOnScreenDebugMessage(3, 0.f, FColor(150, 150, 150), TEXT("ZQSD ou WASD : marcher   Maj : courir   Espace : sauter (x2, x3 en l'air)   V : vue   H : Arnaud   E ou clic : laser   L : parcours de lave   F : voler   Page precedente / suivante : niveau   Echap : quitter"));
 	}
 }

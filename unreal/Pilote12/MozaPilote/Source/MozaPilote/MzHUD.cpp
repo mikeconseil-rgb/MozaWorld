@@ -1,0 +1,100 @@
+#include "MzHUD.h"
+#include "MzModeDeJeu.h"
+#include "MzMarcheur.h"
+#include "MzParcoursLave.h"
+#include "Engine/Canvas.h"
+#include "Engine/Engine.h"
+#include "GameFramework/PlayerController.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+
+void AMzHUD::DrawHUD()
+{
+	Super::DrawHUD();
+	static const bool bMuet = FParse::Param(FCommandLine::Get(), TEXT("MzSansTexte"));
+	if (bMuet || !Canvas || !PlayerOwner || !GEngine) return;
+	auto* Mode = GetWorld()->GetAuthGameMode<AMzModeDeJeu>();
+	auto* M = Cast<AMzMarcheur>(PlayerOwner->GetPawn());
+	if (!Mode || !M) return;
+
+	const bool bAppui = PlayerOwner->IsInputKeyDown(EKeys::F1) || PlayerOwner->IsInputKeyDown(EKeys::Gamepad_Special_Right);
+	if (bAppui && !bBouton) bAide = !bAide;
+	bBouton = bAppui;
+
+	const FVector P = M->GetActorLocation();
+	auto* Zone = Mode->ZoneAmbiance ? Mode->ZoneAmbiance : Mode->ZoneEn(P.X / 100.f, P.Y / 100.f);
+	auto* Lave = Mode->Parcours;
+	const bool bLac = IsValid(Lave) && Lave->Proche();
+	const float K = FMath::Min(Canvas->ClipX / 1280.f, Canvas->ClipY / 720.f);
+	if (K <= 0.f) return;
+	const float W = Canvas->ClipX / K, H = Canvas->ClipY / K;
+	const FLinearColor Nuit(0.007f, 0.016f, 0.025f, 0.86f), Ivoire(1.f, 0.94f, 0.79f);
+	const FLinearColor Or = bLac ? FLinearColor(1.f, 0.38f, 0.09f) : FLinearColor(0.93f, 0.64f, 0.23f);
+	auto Bloc = [&](float X, float Y, float L, float Haut)
+	{
+		DrawRect(Nuit, X*K, Y*K, L*K, Haut*K);
+		DrawRect(Or, X*K, Y*K, 3*K, Haut*K);
+	};
+	UFont* Police = GEngine->GetLargeFont();
+	auto Texte = [&](const FString& Ligne, float X, float Y, float Taille, float Max, FLinearColor Couleur)
+	{
+		float L = 0.f, Haut = 0.f;
+		GetTextSize(Ligne, L, Haut, Police, 1.f);
+		if (L <= 0.f || Haut <= 0.f) return;
+		DrawText(Ligne, Couleur, X*K, Y*K, Police, K * FMath::Min(Taille/Haut, Max/L));
+	};
+
+	Bloc(32, 30, 468, 86);
+	if (bLac)
+	{
+		const int32 Sec = FMath::FloorToInt(Lave->TempsCourse());
+		Texte(TEXT("CANYON DE ZIMA     /     PARCOURS DE LAVE"), 50, 43, 17, 430, Or);
+		Texte(FString::Printf(TEXT("%02d:%02d     /     Chutes  %d"), Sec/60, Sec%60, Lave->NbChutes()), 50, 68, 28, 430, Ivoire);
+		Bloc(W/2-264, H-74, 540, 44);
+		Texte(Lave->Consigne(), W/2-248, H-63, 21, 508, Ivoire);
+	}
+	else if (Zone)
+	{
+		Texte(FString::Printf(TEXT("%s     /     NIVEAU  %+d"), *Zone->Type.ToUpper(), Zone->NiveauCible), 50, 43, 17, 430, Or);
+		Texte(Zone->Nom, 50, 69, 26, 430, Ivoire);
+		// Les quinze paliers suivent la transformation réelle de la zone.
+		for (int32 I = -7; I <= 7; ++I)
+			DrawRect(I == FMath::RoundToInt(Zone->Niveau) ? Or : FLinearColor(1,1,1,0.24f), (50+29*(I+7))*K, 106*K, 23*K, 3*K);
+	}
+	else
+	{
+		Texte(TEXT("EXPLORATION"), 50, 43, 17, 430, Or);
+		Texte(TEXT("Hors des douze territoires"), 50, 69, 26, 430, Ivoire);
+	}
+
+	Bloc(32, H-74, 292, 44);
+	Texte(M->EstArnaud() ? TEXT("ARNAUD") : TEXT("VOYAGEUR"), 48, H-62, 18, 110, Or);
+	if (M->EnVol()) Texte(TEXT("VOL"), 174, H-62, 18, 125, Ivoire);
+	else
+	{
+		Texte(TEXT("SAUTS"), 174, H-62, 17, 64, Ivoire);
+		const int32 Reserve = M->AuSol() ? 3 : M->SautsEnReserve();
+		for (int32 I = 0; I < 3; ++I)
+			DrawRect(I < Reserve ? Or : FLinearColor(1,1,1,0.23f), (246+21*I)*K, (H-58)*K, 14*K, 12*K);
+	}
+	Bloc(W-266, H-74, 234, 44);
+	Texte(bAide ? TEXT("F1  /  Menu     Fermer") : TEXT("F1  /  Menu     Commandes"), W-250, H-62, 18, 204, Ivoire);
+	if (!bAide) return;
+
+	const float X = W-500;
+	Bloc(X, 30, 468, 464);
+	Texte(TEXT("COMMANDES     /     CLAVIER ET MANETTE"), X+20, 50, 19, 428, Or);
+	const TCHAR* Actions[] = { TEXT("Marcher"), TEXT("Courir"), TEXT("Sauter   ×3"), TEXT("Changer de vue"), TEXT("Changer de héros"), TEXT("Laser d’Arnaud"), TEXT("Vol"), TEXT("Monter / descendre"), TEXT("Niveau de zone"), TEXT("Départ du lac"), TEXT("Quitter") };
+	const TCHAR* Touches[] = { TEXT("ZQSD ou WASD  /  stick G"), TEXT("Maj  /  RT"), TEXT("Espace  /  A"), TEXT("V  /  clic stick D"), TEXT("H  /  LB"), TEXT("E ou clic  /  Y"), TEXT("F  /  croix gauche"), TEXT("Espace et Ctrl  /  A et B"), TEXT("Page haut, bas  /  croix haut, bas"), TEXT("L  /  croix droite"), TEXT("Échap") };
+	static_assert(UE_ARRAY_COUNT(Actions) == UE_ARRAY_COUNT(Touches));
+	for (int32 I = 0; I < UE_ARRAY_COUNT(Actions); ++I)
+	{
+		Texte(Actions[I], X+20, 88+I*30, 18, 158, Ivoire);
+		Texte(Touches[I], X+190, 88+I*30, 18, 260, Or);
+	}
+	if (Zone)
+	{
+		Texte(Zone->PoleMoins + TEXT("    /    ") + Zone->PolePlus, X+20, 430, 18, 428, Or);
+		Texte(Zone->TextePalier(), X+20, 458, 18, 428, Ivoire);
+	}
+}

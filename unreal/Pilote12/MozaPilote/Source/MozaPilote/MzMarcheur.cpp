@@ -127,7 +127,7 @@ void AMzMarcheur::ConstruireCorps()
 FVector AMzMarcheur::PiedsM() const { const FVector L = GetActorLocation(); return FVector(L.X, L.Y, L.Z - OEIL) / 100.f; }
 void AMzMarcheur::Teleporter(const FVector& PiedM, float LacetDeg)
 {
-	Lacet = LacetDeg; Tangage = -12.f; VitZ = 0; bAuSol = true; bVol = false; SautsRestants = 2; Culbute = 0; SolComp = nullptr;
+	LacetCorps = Lacet = LacetDeg; Tangage = -12.f; VitZ = 0; bAuSol = true; bVol = false; SautsRestants = 2; Culbute = 0; SolComp = nullptr;
 	SetActorLocationAndRotation(PiedM * 100.f + FVector(0, 0, OEIL), FRotator(Tangage, Lacet, 0)); DernierPied = PiedM * 100.f;
 }
 void AMzMarcheur::Pousser(const FVector& DeltaCm) { SetActorLocation(GetActorLocation() + DeltaCm); DernierPied += DeltaCm; }
@@ -478,7 +478,9 @@ void AMzMarcheur::MajVue(float Dt, float VitesseSol)
 	{
 		const FVector O = GetActorLocation(), But = O + GetActorRotation().RotateVector(FVector(-D, 0, 45.f));
 		FHitResult H; FCollisionQueryParams Q(SCENE_QUERY_STAT(MzCam), false, this);
-		if (GetWorld()->SweepSingleByChannel(H, O, But, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(18.f), Q)) D *= FMath::Max(H.Time - 0.02f, 0.05f);
+		if (GetWorld()->SweepSingleByChannel(H, O, But, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(18.f), Q)) D *= FMath::Max(H.Time - 0.02f, 0.f);
+		// Rentrer immédiatement contre un obstacle, reculer progressivement en le quittant.
+		D = FMath::Min(D, FMath::FInterpTo(ReculReel, D, Dt, 12.f));
 		if (AMzModeDeJeu* Mode = GetWorld()->GetAuthGameMode<AMzModeDeJeu>())
 		{	// ni sous le relief
 			FVector C = O + GetActorRotation().RotateVector(FVector(-D, 0, 45.f * D / FMath::Max(DistVue, 1.f))); const float T = Mode->Hauteur(C.X / 100.f, C.Y / 100.f) * 100.f + 40.f;
@@ -488,12 +490,13 @@ void AMzMarcheur::MajVue(float Dt, float VitesseSol)
 	}
 	else Camera->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
 corps:
+	ReculReel = D;
 	if (Secousse > 0.f) { Secousse = FMath::Max(0.f, Secousse - Dt); const float A = Secousse * Secousse * 14.f; Camera->AddRelativeRotation(FRotator(FMath::Sin(Temps * 61.f) * A, FMath::Sin(Temps * 47.f + 1.f) * A, 0)); }   // leger tremblement au tir
-	Corps->SetVisibility(bCorps && DistVue > 120.f, true);
-	if (BassinA) { const bool bVu = bCorps && DistVue > 120.f; Bassin->SetVisibility(bVu && !bArnaud, true); BassinA->SetVisibility(bVu && bArnaud, true); }   // un seul des deux heros
+	Corps->SetVisibility(bCorps && D > 120.f, true);
+	if (BassinA) { const bool bVu = bCorps && D > 120.f; Bassin->SetVisibility(bVu && !bArnaud, true); BassinA->SetVisibility(bVu && bArnaud, true); }   // un seul des deux heros
 	if (Maillages.Num() == 2)
 	{	// heros faits dans Blender : ils remplacent l'habillage quand l'option est active
-		const bool bVu = bCorps && DistVue > 120.f;
+		const bool bVu = bCorps && D > 120.f;
 		if (bMaillage) { Bassin->SetVisibility(false, true); if (BassinA) BassinA->SetVisibility(false, true); }
 		for (int32 i = 0; i < 2; i++) Maillages[i]->SetVisibility(bMaillage && bVu && i == (bArnaud ? 1 : 0));
 	}
@@ -568,7 +571,6 @@ void AMzMarcheur::BeginPlay()
 	ConstruireCorps(); if (!FParse::Param(FCommandLine::Get(), TEXT("MzHerosFormes"))) { ConstruireMaillages(); bMaillage = Maillages.Num() == 2 && Maillages[0]->GetSkeletalMeshAsset() != nullptr; }
 	// heros faits dans Blender par defaut ; -MzHerosFormes : les anciens en formes simples
 	if (FParse::Param(FCommandLine::Get(), TEXT("MzArnaud"))) ChoisirHeros(true); FParse::Value(FCommandLine::Get(), TEXT("MzDistCam="), DistCam); Corps->SetVisibility(false, true); Tangage = -12.f;
-	if (APlayerController* PC = Cast<APlayerController>(GetController())) { PC->SetInputMode(FInputModeGameOnly()); PC->bShowMouseCursor = false; }
 }
 
 void AMzMarcheur::Noter(const FString& Ligne)
@@ -583,7 +585,7 @@ void AMzMarcheur::Noter(const FString& Ligne)
 void AMzMarcheur::Marcher(float Dt, float Av, float Co, float Vitesse, AMzModeDeJeu* Mode)
 {
 	UWorld* W = GetWorld(); const FVector Cam = GetActorLocation(); float Pied = Cam.Z - OEIL;
-	FVector Dep = FRotator(0, Lacet, 0).RotateVector(FVector(Av, Co, 0)).GetSafeNormal() * Vitesse * 100.f * Dt;
+	FVector Dep = FRotator(0, Lacet, 0).RotateVector(FVector(Av, Co, 0)).GetClampedToMaxSize(1.f) * Vitesse * 100.f * Dt;
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(MzMarche), false, this);
 	const FCollisionShape Caps = FCollisionShape::MakeCapsule(35.f, 60.f); const float Dz = MARCHE + 60.f + 1.f; // bas de la capsule au-dessus de la marche
 	FVector2D P(Cam.X, Cam.Y);
@@ -642,6 +644,8 @@ void AMzMarcheur::Tick(float Dt)
 		//   -MzRecul=<m> -MzTangage=<deg> -MzAlt=<m> -MzCible=sommet -MzAltCible=<m> : cadrages particuliers
 		//   -MzLieu=<nom> : lieu nomme de la zone (nef, galerie, crypte, grotte_glace...), camera fixe
 		//   -MzTrajet=<nom> -MzVitesse=<x> : parcours d'essai a pied, journal dans Saved/MzTrajet.txt
+		PC->SetInputMode(FInputModeGameOnly());
+		PC->bShowMouseCursor = false;
 		bPret = true;
 		{ float CapD = 0; FString SansZ; if (!FParse::Value(FCommandLine::Get(), TEXT("MzZone="), SansZ) && FParse::Value(FCommandLine::Get(), TEXT("MzCapDepart="), CapD)) Lacet = CapD; }   // -MzCapDepart=<deg> : direction du regard au depart (essais du laser)
 		FString IdZ, Vue, NomLieu, NomTrajet; int32 Niv = 0; float Cap = 0;
@@ -753,13 +757,21 @@ void AMzMarcheur::Tick(float Dt)
 	}
 	float dx = 0, dy = 0; PC->GetInputMouseDelta(dx, dy);
 	// manette : stick droit = camera, stick gauche = marcher, A = sauter, gachette droite = courir
-	auto Axe = [PC](const FKey& K) { const float v = PC->GetInputAnalogKeyState(K); return FMath::Abs(v) < 0.18f ? 0.f : v; };
-	dx += Axe(EKeys::Gamepad_RightX) * 70.f * Dt; dy += Axe(EKeys::Gamepad_RightY) * 45.f * Dt;
+	auto Stick = [PC](const FKey& X, const FKey& Y)
+	{
+		const FVector2D V(PC->GetInputAnalogKeyState(X), PC->GetInputAnalogKeyState(Y));
+		const double Rayon = V.Size();
+		// Zone morte circulaire, puis toute la course utile de 0 à 1.
+		return Rayon <= 0.18 ? FVector2D::ZeroVector : V * (FMath::Min(1.0, (Rayon - 0.18) / 0.82) / Rayon);
+	};
+	const FVector2D VueStick = Stick(EKeys::Gamepad_RightX, EKeys::Gamepad_RightY);
+	const FVector2D MarcheStick = Stick(EKeys::Gamepad_LeftX, EKeys::Gamepad_LeftY);
+	dx += VueStick.X * 70.f * Dt; dy += VueStick.Y * 45.f * Dt;
 	Lacet += dx * 2.2f; Tangage = FMath::Clamp(Tangage + dy * 2.2f, -85.f, 85.f);
-	Av = (T(EKeys::W) || T(EKeys::Z) || T(EKeys::Up) ? 1.f : 0.f) - (T(EKeys::S) || T(EKeys::Down) ? 1.f : 0.f) + Axe(EKeys::Gamepad_LeftY);
-	Co = (T(EKeys::D) || T(EKeys::Right) ? 1.f : 0.f) - (T(EKeys::A) || T(EKeys::Q) || T(EKeys::Left) ? 1.f : 0.f) + Axe(EKeys::Gamepad_LeftX);
+	Av = (T(EKeys::W) || T(EKeys::Z) || T(EKeys::Up) ? 1.f : 0.f) - (T(EKeys::S) || T(EKeys::Down) ? 1.f : 0.f) + MarcheStick.Y;
+	Co = (T(EKeys::D) || T(EKeys::Right) ? 1.f : 0.f) - (T(EKeys::A) || T(EKeys::Q) || T(EKeys::Left) ? 1.f : 0.f) + MarcheStick.X;
 	bVite = bVite || PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis) > 0.3f;
-	{ const bool v = T(EKeys::V); if (v && !bV) bTroisieme = !bTroisieme; bV = v; }
+	{ const bool v = T(EKeys::V) || T(EKeys::Gamepad_RightThumbstick); if (v && !bV) bTroisieme = !bTroisieme; bV = v; }
 	// H (ou LB) : changer de heros ; clic gauche, E ou Y : le fusil laser d'Arnaud. -MzArnaud : commencer avec lui ; -MzLaserEssai : il tire tout seul (captures)
 	{ const bool hk = T(EKeys::H) || T(EKeys::Gamepad_LeftShoulder); if (hk && !bH) ChoisirHeros(!bArnaud); bH = hk; }
 	// M : heros faits dans Blender (defaut) ou anciens heros en formes simples (secours)
@@ -791,22 +803,23 @@ void AMzMarcheur::Tick(float Dt)
 			else if (bActif) { ZMax = FMath::Max(ZMax, Pz); if (VitZ <= 0.f && Fait < NbS && SautsRestants > 0) { Sauter(); Fait++; } }
 		}
 	}
-	const bool f = T(EKeys::F); if (f && !bF) { bVol = !bVol; if (bVol) Altitude = 60; else VitZ = 0; } bF = f;
+	const bool f = T(EKeys::F) || T(EKeys::Gamepad_DPad_Left); if (f && !bF) { bVol = !bVol; if (bVol) Altitude = 60; else VitZ = 0; } bF = f;
 	const float Vitesse = (bVol ? 60.f : 5.f) * (bVite ? 3.f : 1.f); // metres par seconde
 	FVector L = GetActorLocation();
 	if (bVol)
 	{
-		L += FRotator(0, Lacet, 0).RotateVector(FVector(Av, Co, 0)).GetSafeNormal() * Vitesse * 100.f * Dt;
-		Altitude = FMath::Clamp(Altitude + ((T(EKeys::SpaceBar) ? 1.f : 0.f) - (T(EKeys::LeftControl) ? 1.f : 0.f)) * 40.f * Dt, 2.f, 600.f);
+		L += FRotator(0, Lacet, 0).RotateVector(FVector(Av, Co, 0)).GetClampedToMaxSize(1.f) * Vitesse * 100.f * Dt;
+		Altitude = FMath::Clamp(Altitude + ((bSaut ? 1.f : 0.f) - ((T(EKeys::LeftControl) || T(EKeys::Gamepad_FaceButton_Right)) ? 1.f : 0.f)) * 40.f * Dt, 2.f, 600.f);
 		const float Sol = Mode->Hauteur(L.X / 100.f, L.Y / 100.f);
 		L.Z = FMath::FInterpTo(L.Z, (Sol + Altitude) * 100.f, Dt, 10.f);
 		SetActorLocationAndRotation(L, FRotator(Tangage, Lacet, 0));
 	}
 	else Marcher(Dt, Av, Co, Vitesse, Mode);
-	MajVue(Dt, (Av != 0.f || Co != 0.f) ? Vitesse : 0.f);
+	const float VitesseReelle = Dt > SMALL_NUMBER ? FVector::Dist2D(L, GetActorLocation()) / (100.f * Dt) : 0.f;
+	MajVue(Dt, FMath::Min(VitesseReelle, Vitesse));
 	L = GetActorLocation();
 	// niveau de la zone ou l'on se trouve
-	const bool h = T(EKeys::PageUp), b = T(EKeys::PageDown);
+	const bool h = T(EKeys::PageUp) || T(EKeys::Gamepad_DPad_Up), b = T(EKeys::PageDown) || T(EKeys::Gamepad_DPad_Down);
 	if (AMzZone* Z = Mode->ZoneEn(L.X / 100.f, L.Y / 100.f)) { if (h && !bHaut) Z->ChangerNiveau(+1); if (b && !bBas) Z->ChangerNiveau(-1); }
 	bHaut = h; bBas = b;
 	if (T(EKeys::Escape)) UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false);

@@ -21,7 +21,13 @@ public:
 	virtual void Tick(float Dt) override;
 	/** Cree le parcours dans la zone RES345 du mode de jeu (rien si la zone manque). */
 	static AMzParcoursLave* Installer(AMzModeDeJeu* Mode);
+bool Proche() const { return bProche; }
+	float TempsCourse() const { return Chrono; }
+	int32 NbChutes() const { return Chutes; }
+	FString Consigne() const;
 private:
+	bool bProche = false;
+	FString Message;
 	struct FPlat { UStaticMeshComponent* C = nullptr; USceneComponent* Habit = nullptr; float U = 0, V = 0, Top = 0, Haut = 1, Rayon = 2; int32 Genre = 0; float Phase = 0, E = 0, Choc = 0; };
 	// Genre : 0 fixe, 1 dalle qui glisse, 2 pierre qui s'enfonce, 3 pierre de la ronde
 	void Construire(AMzZone* Zo);
@@ -86,7 +92,7 @@ private:
 	TArray<FPlat> Plats; int32 iTour = -1, iArrivee = -1, iDepart = -1; TArray<int32> Ronde;
 	float X0 = 0, Z0 = 0, Sa = 0, Ca = 1, Ly = 0, T = 0, GeyserH = 0;
 	// partie
-	bool bParti = false, bVu = false, bPorteTour = false, bPorteRonde = false, bL = false, bDemarre = false;
+	bool bParti = false, bPorteTour = false, bPorteRonde = false, bL = false, bDemarre = false;
 	float Chrono = 0, TempsFete = 0, TempsMsg = 0; int32 Chutes = 0, LettresPosees = 0;
 	TArray<FTransform> CasesLettres;
 	struct FEtincelle { FVector P, V; float Vie = 0, Vie0 = 1, Taille = 1; };
