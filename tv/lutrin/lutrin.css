@@ -529,3 +529,37 @@ svg.loin ~ #calque .envers{display:none}
 #fiche #b-ordres{flex:1;background:#163e38;border:1px solid #75b49d;color:#bcf3db;font:600 15px system-ui;min-width:67px;padding:4px 6px}
 @media(max-width:650px){#ordres{padding:14px;gap:8px}#ordres .rubriques{grid-template-columns:1fr 1fr}#ordres button{padding:8px;font-size:14px}#ordres h2{font-size:21px}#ordres .pied small{display:none}}
 @media(orientation:portrait){#fiche .actions{gap:4px}#fiche .actions .ligne{gap:4px}#fiche #b-prendre{min-width:0;font-size:15px;padding-inline:5px}}
+
+/* Vitrail et lecture de la souveraineté */
+.entrelacs{fill:none;stroke:#fff1be;stroke-width:3.2;stroke-linejoin:round;opacity:.37;pointer-events:none}
+svg.pres .entrelacs{opacity:.54;stroke-width:2.2}
+.plaque .pl-bord{stroke-width:3}
+svg:not(.pres) .pl-dessus{fill:var(--verre)}
+svg .icone.libre{fill:#261b16;stroke:#d1ae78;stroke-opacity:.86}
+svg .inaccessible{fill:#39383f;fill-opacity:.48}
+svg .accessible{fill:#d19f50;fill-opacity:.18}
+svg .curseur:not(.halo){stroke:#fff3ab;stroke-width:9}
+svg .curseur.halo{stroke:#160e0b;stroke-width:16;opacity:.8}
+.front-carte{display:none;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.front-carte.libre{stroke:#fff0be}
+.front-carte.rival{stroke:#ff774c}
+#plateau.territoires .plat{display:inline}
+#plateau.territoires .plaques,#plateau.territoires .sceaux,#plateau.territoires .icones,
+#plateau.territoires ~ #calque .effet,#plateau.territoires ~ #calque .envers,
+#plateau.territoires ~ #vif .bat,#plateau.territoires ~ #vif .figs{display:none}
+#plateau.territoires ~ #calque .front-carte{display:inline}
+#plateau.territoires ~ #calque .accessible,#plateau.territoires ~ #calque .accessible-halo{display:none}
+#plateau.territoires .plat polygon{stroke:#160e0aba;stroke-width:6}
+#terres{position:absolute;left:12px;bottom:12px;z-index:4;display:flex;align-items:center;gap:8px;pointer-events:none;max-width:calc(100% - 84px)}
+#terres button,#legende-terres{background:#18120fee;border:1px solid #b48a48;color:#f7e5c0;font:600 14px/1.25 system-ui;border-radius:12px;padding:10px 13px}
+#terres button{pointer-events:auto;cursor:pointer;min-height:44px}
+#terres button[aria-pressed=true]{background:#f2cf89;color:#2e1a0c}
+#legende-terres strong{color:#ff946e}
+@media(max-width:620px){#terres{flex-direction:column-reverse;align-items:flex-start}#terres button,#legende-terres{font-size:12px;padding:7px 9px}}
+@media(max-height:470px){#terres{bottom:5px}}
+
+#plateau.territoires ~ #calque .sout{display:none}
+#plateau.territoires ~ #calque .front-carte.rival{stroke:#ff674d}
+#vif .bat-corps{fill:#dfcba2}
+#vif .bat-libre{fill:#201e21;stroke:#a38762}
+#vif .bat-braise{fill:#ff813f}

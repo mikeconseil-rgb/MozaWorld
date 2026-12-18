@@ -449,12 +449,64 @@ const couleurPlaque=k=>k==='Ombre'?'#3a2250':k==='Neutre'?'#b9ab8c':FAC[k].col;
 const TEINTE_PL={};
 function teintePl(k){if(TEINTE_PL[k])return TEINTE_PL[k];const c=couleurPlaque(k);
   return TEINTE_PL[k]={clair:mix(c,'#ffffff',.45),moyen:mix(c,'#000000',.08),sombre:mix(c,'#000000',.45),tranche:mix(c,'#000000',.62),bord:mix(c,'#000000',.65)}}
+// Filets émaillés. Le motif suit les arêtes d'origine, même sur un nœud concave.
+function entrelacs(t){
+  const p=t.p,xy=([x,y])=>Math.round(x)+' '+Math.round(y);
+  const point=(a,b,f)=>[a[0]+f*(b[0]-a[0]),a[1]+f*(b[1]-a[1])];
+  const ins=(q,s)=>point(t.c,q,s);
+  const m=p.map((q,i)=>point(q,p[(i+1)%p.length],.5));
+  let d='';
+  for(let i=0;i<p.length;i++){
+    const a=m[(i+p.length-1)%p.length],b=m[i],v=p[i];
+    d+='M'+xy(ins(a,.74))+'L'+xy(ins(point(a,v,.63),.69))+'L'+
+      xy(ins(v,.51))+'L'+xy(ins(point(b,v,.63),.69))+'L'+xy(ins(b,.74));
+  }
+  if(p.length===10){
+    for(let j=0;j<2;j++)d+='M'+Array.from({length:5},(_,i)=>xy(ins(p[(j+4*i)%10],.68))).join('L')+'Z'
+  }
+  return d
+}
+// Le mode territorial conserve les contours physiques et les commandes du plateau.
+let cadrageGestion=null;
+function basculerCarte(recentrer=true){
+  if(!BB||S.fini)return;
+  const actif=svg.classList.toggle('territoires');
+  const bouton=document.getElementById('z-terres');
+  bouton.setAttribute('aria-pressed',String(actif));
+  bouton.textContent=actif?'Vue des tuiles':'Territoires';
+  document.getElementById('legende-terres').hidden=!actif;
+  if(actif){
+    cadrageGestion={cx:cam.cx,cy:cam.cy,w:cam.w,portrait:S.portrait,monde:S.monde};
+    vueTout(true)
+  }else if(recentrer&&cadrageGestion){
+    const c=cadrageGestion;
+    if(c.monde===S.monde&&c.portrait===S.portrait)viserCam(c.cx,c.cy,c.w);
+    else vueFleur(humain(),true)
+  }
+}
+function dessinerFronts(px){
+  let conflits='',libres='';
+  const moi=humain();
+  for(const {a,b,p1,p2} of ARETES){
+    const x=S.own[a],y=S.own[b];
+    if(x===y||x!==moi&&y!==moi)continue;
+    const autre=x===moi?y:x;
+    if(autre< -1)continue;
+    const d='M'+p1.join(' ')+'L'+p2.join(' ');
+    if(autre>=0)conflits+=d;else libres+=d
+  }
+  for(const [d,classe] of [[libres,'libre'],[conflits,'rival']]){
+    if(!d)continue;
+    el('path',{d,class:'front-carte '+classe,'stroke-dasharray':classe==='rival'?(px*7)+' '+(px*5):'none','stroke-width':Math.max(5,px*(classe==='libre'?2.3:4.3))},G.liens)
+  }
+}
 function plaque(t,k,roy){const cle=k&&k+'|'+(roy||'');if(t.plK===cle)return;t.plK=cle;if(t.pl){t.pl.remove();t.pl=null}if(!k)return;
   const d=t.forme,c=teintePl(k),g=el('g',{class:'plaque',style:'--c:'+mix(couleurPlaque(k),'#20140c',.2)},null);
   el('path',{d:d.ombre,class:'pl-ombre'},g);el('path',{d:d.tranche,fill:c.tranche},g);
   el('path',{d:d.clair+d.moyen+d.sombre,fill:c.moyen},g);el('path',{d:d.clair,fill:c.clair,class:'pl-face'},g);el('path',{d:d.sombre,fill:c.sombre,class:'pl-face'},g);
-  el('polygon',{points:d.I,fill:`url(#g-${k})`,class:'pl-dessus'},g);
+  el('polygon',{points:d.I,fill:`url(#g-${k})`,class:'pl-dessus',style:'--verre:url(#g-'+k+')'},g);
   el('polygon',{points:d.I,class:'pl-craquele'},g);                    // le léger craquelé de raku, sur le dessus seulement
+  if(roy)el('path',{d:entrelacs(t),class:'entrelacs'},g);
   if(d.reflet)el('path',{d:d.reflet,class:'pl-reflet','stroke-width':d.rw},g);
   el('polygon',{points:d.P,class:'pl-bord',stroke:c.bord},g);
   if(roy)el('polygon',{points:d.P,class:'pl-royaume',stroke:FAC[roy].col},g);   // le cadre à la couleur du royaume qui la tient
@@ -546,6 +598,7 @@ function majLiens(force){const px=(rendu.w||cam.w)/pxW,cle=(loin?'L':'')+S.own.j
     el('path',{d:tr[k],class:'royaume-ombre','stroke-width':Math.max(16,7*px).toFixed(1)},G.liens);
     // boucle 2 : créneaux (tirets) pour ne pas se confondre avec le contour plein de la synergie
     const w=Math.max(10,4.5*px);el('path',{d:tr[k],class:'royaume-trait',stroke:c,'stroke-width':w.toFixed(1),'stroke-dasharray':`${(w*1.7).toFixed(0)} ${(w*1.1).toFixed(0)}`},G.liens)}
+  dessinerFronts(px);
   // de loin, on garde le plateau plat et lisible (statut des royaumes) : pas d'effets de groupe
   if(loin)return;
   const pile=new Map(),voileFait=new Set();
@@ -721,7 +774,7 @@ function actionsDe(i){const n=humain(),t=T[i],o=S.own[i],ty=t.info[1],L=S.liens[
   if(!S.fini){const v=S.niv[i]||0;const pf=f=>`<i class="pf" style="background:${FAC[f]?FAC[f].col:'#888'}"></i>`;if(v<7)A.push({id:'nivp',t:'▲ Niveau',s:`${pf(t.choix[0])}${v} → ${v+1}`});if(v>-7)A.push({id:'nivm',t:'▼ Niveau',s:`${pf(t.choix[1])}${v} → ${v-1}`})}
   return A}
 function finChoix(){S.mode=null;S.lienDe=null;S.vers=null;S.choix1=false;S.refus='';majLiensSoutien();majCurseur();majFiche()}
-function faireAction(id){const i=S.sel;if(i<0)return;const t=T[i],j=S.joueurs[S.tour],moi=!S.fini&&j&&!j.ia;
+function faireAction(id){if(svg.classList.contains('territoires')&&(id==='envoi'||id==='attaque'))basculerCarte(false);const i=S.sel;if(i<0)return;const t=T[i],j=S.joueurs[S.tour],moi=!S.fini&&j&&!j.ia;
   if(id==='aller'){aller(i);return}
   if(id==='livre'){lireLivre(i);return}
   if(id==='nivp'||id==='nivm'){if(t.mort||S.fini)return;const v=Math.max(-7,Math.min(7,(S.niv[i]||0)+(id==='nivp'?1:-1)));if(v===(S.niv[i]||0))return;const avant=commande(humain());S.niv[i]=v;CMD=null;if(!avant&&commande(humain()))setTimeout(()=>sacre(i),60);const L=S.liens[humain()];if(L&&L[i]!=null&&!lienOk(i,L[i],humain()))delete L[i];son('clic');sauver();majTout();eclat(i);return}
@@ -1043,13 +1096,25 @@ const BAT={
     sombre:'M-.22-.4H-.06V-.08H-.22ZM.06-.4H.22V-.08H.06Z',vif:'',fonce:'M0-.8L.44-.5V-.4H0ZM.28-.4H.34V-.08H.28ZM0-.4H.06V-.08H0Z'},
   CIT:{corps:'M-.46 0V-.62H-.4V-.7H-.33V-.62H-.27V-.7H-.2V-.62H-.14V-.36H-.07V-.44H0V-.36H.07V-.44H.14V-.62H.2V-.7H.27V-.62H.33V-.7H.4V-.62H.46V0Z',
     sombre:'M-.09 0V-.17A.09 .09 0 0 1 .09-.17V0ZM-.32-.36V-.46H-.28V-.36ZM.28-.36V-.46H.32V-.36Z',vif:'',fonce:'M.14 0V-.62H.2V-.7H.27V-.62H.33V-.7H.4V-.62H.46V0Z'}};
+// Deux tracés supplémentaires pour toutes les tuiles occupées, indépendamment du nombre de bâtiments.
+const GARNITURE={
+  CIT:['M-.47-.59L-.3-.87L-.13-.59ZM.13-.59L.3-.87L.47-.59ZM-.17-.33L0-.54L.17-.33ZM-.44-.04H-.13V0H-.44ZM.13-.04H.44V0H.13Z',
+       'M-.47-.6H-.13V-.56H-.47ZM.13-.6H.47V-.56H.13ZM0-.48L.04-.4L0-.35L-.04-.4ZM-.37-.28H-.32V-.2H-.37ZM.32-.28H.37V-.2H.32Z'],
+  DON:['M-.2-.56H.2V-.46H-.2ZM-.24-.09H.24V0H-.24Z','M-.25-.63H.25V-.59H-.25ZM-.2-.49H.2V-.46H-.2Z'],
+  ANT:['M-.46 0L-.31-.42L0-.64L.32-.4L.46 0L.27 0L.2-.32L0-.45L-.2-.32L-.27 0Z','M0-.63L.07-.54L0-.47L-.07-.54ZM-.36-.07L-.31-.24L-.31-.07ZM.36-.07L.31-.24L.31-.07Z'],
+  RES:['M0-.84L.18-.5L.14 0H0ZM-.26-.52L-.14-.29L-.16 0H-.26ZM.27-.44L.4-.26L.36 0H.27Z','M-.14-.49L0-.55L.14-.49L0-.44Z'],
+  MAR:['M-.44-.5L0-.8L.44-.5Z','M-.46-.51H.46V-.45H-.46ZM0-.72L.05-.63L0-.57L-.05-.63Z']
+};
 const BAT_OK=new URLSearchParams(location.search).get('batiments')!=='0';
 let tBat=0;const batSale=()=>{clearTimeout(tBat);tBat=setTimeout(majBatiments,60)};
 function majBatiments(){if(!G.bat||!BAT_OK)return;if(!S.joueurs.length){G.bat.innerHTML='';DEJA.bat=null;return}
   if(pareil('bat',T.length+'|'+S.own.join(',')+'|'+T.map(t=>S.stock&&S.stock[t.i]||'').join(','))&&G.bat.firstChild)return;G.bat.innerHTML='';
-  const D={corps:'',sombre:'',vif:'',fonce:'',ombre:''},libre={corps:'',sombre:''},roy=S.joueurs.map(()=>''),drap=S.joueurs.map(()=>''),anneau={ANT:'',DON:''},g=G.bat;let perles='',braise='';
+  const D={corps:'',sombre:'',vif:'',fonce:'',ombre:'',toit:'',or:''},libre={corps:'',sombre:''},roy=S.joueurs.map(()=>''),drap=S.joueurs.map(()=>''),anneau={ANT:'',DON:''},g=G.bat;let perles='',braise='';
   for(const t of T){if(t.mort)continue;const B=BAT[t.info[1]]||BAT.RES,o=S.own[t.i],ty=t.info[1],vedette=ty==='ANT'||ty==='DON',H=vedette?Math.max(150,t.r*1.05):ty==='CIT'?t.r*.95:Math.max(50,t.r*.66),x=t.c[0],y=t.c[1]+Math.max(t.r*.4,H*.34);
-    if(o>=0){for(const k of ['corps','sombre','vif','fonce'])if(B[k])D[k]+=trans(B[k],H,x,y);D.ombre+=trans('M-.3 .04A.5 .14 0 1 0 .7 .04A.5 .14 0 1 0-.3 .04Z',H,x,y);
+    if(o>=0){
+      const detail=GARNITURE[ty];
+      if(detail){D.toit+=trans(detail[0],H,x,y);D.or+=trans(detail[1],H,x,y)}
+      for(const k of ['corps','sombre','vif','fonce'])if(B[k])D[k]+=trans(B[k],H,x,y);D.ombre+=trans('M-.3 .04A.5 .14 0 1 0 .7 .04A.5 .14 0 1 0-.3 .04Z',H,x,y);
       roy[o]+=trans('M-.5 0A.5 .13 0 1 0 .5 0A.5 .13 0 1 0-.5 0Z',H,x,y);
       if(vedette)anneau[ty]+=trans('M-.62 .01A.62 .17 0 1 0 .62 .01A.62 .17 0 1 0-.62 .01Z',H,x,y);
       if(ty==='ANT')braise+=trans('M-.12 0V-.15A.12 .14 0 0 1 .12-.15V0Z',H,x,y);else if(ty==='DON')drap[o]+=trans('M-.012-.8V-1.04L.22-.96L.012-.89V-.8Z',H,x,y);
@@ -1063,6 +1128,8 @@ function majBatiments(){if(!G.bat||!BAT_OK)return;if(!S.joueurs.length){G.bat.in
   roy.forEach((d,n)=>{if(d)el('path',{d,fill:mix(FAC[S.joueurs[n].k].col,'#000000',.25),stroke:'#101315',class:'bat-socle'},g)});
   if(D.corps){el('path',{d:D.corps,class:'bat-corps'},g);el('path',{d:D.fonce,fill:'#000','fill-opacity':'.28'},g);
     if(D.sombre)el('path',{d:D.sombre,fill:'#1d2226'},g);if(D.vif)el('path',{d:D.vif,fill:'#fff6c8'},g)}
+  if(D.toit)el('path',{d:D.toit,fill:'#324555',stroke:'#142531','stroke-width':2,'stroke-linejoin':'round'},g);
+  if(D.or)el('path',{d:D.or,fill:'#ffe0a0'},g);
   if(braise)el('path',{d:braise,class:'bat-braise'},g);if(D.vif)el('path',{d:D.vif,fill:'#fff6c8'},g);
   drap.forEach((d,n)=>{if(d)el('path',{d,fill:FAC[S.joueurs[n].k].col,class:'bat-drap'},g)});
   if(perles)el('path',{d:perles,class:'bat-perle'},g);
@@ -1197,7 +1264,7 @@ const L_FIG=()=>window.LUTRIN&&window.LUTRIN.poserFig;
 /* ---------- menu et fin ---------- */
 const voile=document.getElementById('voile');
 function alerte(m){voile.innerHTML=`<div class="carton"><h1>Oups</h1><p>${m}</p></div>`;voile.classList.remove('cache')}
-function menu(){S.fini=true;voile.classList.remove('fin');
+function menu(){if(svg.classList.contains('territoires'))basculerCarte(false);S.fini=true;voile.classList.remove('fin');
   const choix=(cle,val,lab,act)=>`<button class="btn${act?' choisi':''}" data-${cle}="${val}">${lab}</button>`;
   voile.innerHTML=`<div class="carton"><h1>Le lutrin</h1><p>Chaque faction part de sa fleur. À tour de rôle, vos Antres font naître des bêtes, vos Donjons les arment et les envoient prendre une tuile qui touche votre royaume. Tracez vos liens de soutien en mode Soutiens. À la fin, la plus grande mosaïque gagne.</p>
   <h2>La rosace</h2><div class="rangee large">${ROSACES.map(r=>choix('r',r[0],r[1],r[0]===S.rosace)).join('')}</div>
@@ -1253,7 +1320,10 @@ function plusGrand(n){const vu=new Set();let best=0;
 /* ---------- boutons de zoom ---------- */
 function boutonsZoom(){const z=document.createElement('div');z.id='zoom';
   z.innerHTML=`<button class="rond" id="z-plus" aria-label="Zoomer">+</button><div id="zoom-niveau"><i></i></div><button class="rond" id="z-moins" aria-label="Dézoomer">−</button><button class="rond" id="z-vue" aria-label="Vue">◎</button>`;
-  document.getElementById('scene').appendChild(z);
+  const terres=document.createElement('div');terres.id='terres';
+  terres.innerHTML='<button id="z-terres" aria-pressed="false" title="Territoires (T ou RB)">Territoires</button><span id="legende-terres" hidden>▬ Terre libre　<strong>┅ Front rival</strong></span>';
+  terres.querySelector('button').onclick=basculerCarte;
+  document.getElementById('scene').append(z,terres);
   z.querySelector('#z-plus').onclick=()=>zoomEn(.55,null,null,true);z.querySelector('#z-moins').onclick=()=>zoomEn(1.8,null,null,true);
   z.querySelector('#z-vue').onclick=()=>{if(cam.w>wMax()*.8)vueFleur(0,true);else vueTout(true)}}
 
@@ -1312,7 +1382,8 @@ addEventListener('keydown',e=>{const k=e.key;
     return
   }
   if(k.toLowerCase()==='o'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){ouvrirOrdres();return}
-  if(e.target.closest?.('#fiche button')&&(k==='Enter'||k===' '))return;
+  if(k.toLowerCase()==='t'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&voile.classList.contains('cache')){basculerCarte();return}
+  if(e.target.closest?.('#fiche button,#terres button,#zoom button')&&(k==='Enter'||k===' '))return;
   if(k==='ArrowLeft')bouger(-1,0);else if(k==='ArrowRight')bouger(1,0);else if(k==='ArrowUp')bouger(0,-1);else if(k==='ArrowDown')bouger(0,1);
   else if(k==='Enter'||k===' ')valider();else if(k==='Escape')menu();else if(k==='+'||k==='=')zoomEn(.6,null,null,true);else if(k==='-')zoomEn(1.7,null,null,true);else if(k==='PageUp')faireAction('nivp');else if(k==='PageDown')faireAction('nivm');else return;
   document.body.classList.add('manette');if(focus)focus.classList.add('focus');e.preventDefault()});
@@ -1321,7 +1392,7 @@ function manette(){const gp=[...(navigator.getGamepads?navigator.getGamepads():[
   const b=i=>gp.buttons[i]&&gp.buttons[i].pressed,ax=gp.axes[0]||0,ay=gp.axes[1]||0,now=performance.now();
   let dx=(b(15)?1:0)-(b(14)?1:0)||(Math.abs(ax)>.55?Math.sign(ax):0),dy=(b(13)?1:0)-(b(12)?1:0)||(Math.abs(ay)>.55?Math.sign(ay):0);
   const appui=i=>{const p=b(i),r=p&&!prec[i];prec[i]=p;return r};
-  const lb=appui(4);
+  const lb=appui(4),rb=appui(5);
   if(carnet.open){
     const ok=appui(0),back=appui(1);
     appui(2);appui(3);appui(9);
@@ -1329,6 +1400,7 @@ function manette(){const gp=[...(navigator.getGamepads?navigator.getGamepads():[
     if(back||lb)retourCarnet();else if(ok&&carnet.contains(document.activeElement))document.activeElement.click();
     return
   }
+  if(rb&&voile.classList.contains('cache'))basculerCarte();
   if(lb&&peutOrdonner()){ouvrirOrdres();return}
   if(dx||dy){if(now>rep){document.body.classList.add('manette');if(focus)focus.classList.add('focus');bouger(dx,dy);rep=now+(prec.dir?160:300);prec.dir=1}}else{prec.dir=0;rep=0}
   const rx=gp.axes[2]||0,ry=gp.axes[3]||0;if(Math.abs(rx)>.2||Math.abs(ry)>.2){cible.actif=false;cam.cx+=rx*cam.w*.02;cam.cy+=ry*cam.w*.02;appliquer()}
@@ -1407,7 +1479,7 @@ function remplirOrdres(message=''){
   const liste=element(carnet,'div','','destinations');
   const bas=element(carnet,'div','','pied');
   function montrer(i){
-    carnet.close();viser(i);
+    carnet.close();if(svg.classList.contains('territoires'))basculerCarte(false);viser(i);
     viserCam(...T[i].c,Math.max(wMin(),Math.min(cam.w,pxW*3)))
   }
   function assigner(de,vers){

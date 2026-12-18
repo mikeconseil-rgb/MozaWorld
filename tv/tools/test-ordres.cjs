@@ -10,6 +10,17 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  await p.waitForTimeout(1800)
 
 
+ assert(await p.locator('.entrelacs').count()>0)
+ await p.click('#z-terres')
+ assert(await p.locator('#plateau.territoires').count())
+ assert(await p.locator('.front-carte.libre').first().isVisible())
+ await p.waitForTimeout(1300);
+ await p.keyboard.press('t');await p.waitForTimeout(900)
+ await p.click('#z-plus')
+ await p.waitForTimeout(800)
+
+ await p.click('#z-moins')
+ await p.waitForTimeout(800)
  await p.click('#b-ordres')
 
  const state=()=>p.evaluate(()=>JSON.stringify(LUTRIN.S.liens[0]))
@@ -72,6 +83,21 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  await p.waitForFunction(()=>LUTRIN.S.tourNum===2&&LUTRIN.S.tour===0,null,{timeout:20000})
  await p.click('#b-ordres')
 
+ await p.keyboard.press('Escape')
+ // Cas isolé en mémoire uniquement. Vérifier l'apparition et le retrait du front.
+ const savedOrders=await state()
+ const target=await p.evaluate(()=>{
+   const {T,S,majTout}=LUTRIN
+   const tile=T.find(q=>!q.mort&&S.own[q.i]===-1&&q.v.some(i=>S.own[i]===0))
+   S.own[tile.i]=1;majTout()
+   return tile.i
+ })
+ await p.keyboard.press('t')
+ assert(await p.locator('.front-carte.rival').isVisible())
+ const old=await p.locator('.front-carte.rival').getAttribute('d')
+ await p.evaluate(i=>{LUTRIN.S.own[i]=-1;LUTRIN.majTout()},target)
+ assert.notEqual(await p.locator('.front-carte.rival').count()?await p.locator('.front-carte.rival').getAttribute('d'):'',old)
+ assert.equal(await state(),savedOrders)
  console.log('ordres OK',errors)
  assert.deepEqual(errors,[])
  }finally{await b.close()}})()
