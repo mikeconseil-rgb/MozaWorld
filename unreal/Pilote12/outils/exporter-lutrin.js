@@ -14,7 +14,6 @@ const FAC=new Set([...ROUE,'Ombre']);
 const h=s=>{let x=0;for(const ch of s)x=(x*31+ch.charCodeAt(0))>>>0;return x};
 function distSeg(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1;let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L;t=Math.max(0,Math.min(1,t));
   return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
-// L'ancien catalogue reste disponible en lançant Unreal avec -LzHistorique.
 const verifier=process.argv.includes('--check');
 if(!verifier)fs.mkdirSync(DEST,{recursive:true});
 function produire(nom,objet){
@@ -35,13 +34,14 @@ for(const b of BANQUE){
     const inf=(ZI[d.id]||ZI[d.id.replace(/\d+$/,'')]||['Zone',d.m||'RES','','']).slice();
     const mana=FAC.has(inf[3])&&inf[3]!=='Ombre'?inf[3]:ROUE[h(d.id)%6],im=ROUE.indexOf(mana),moins=FAC.has(inf[4])&&inf[4]!==mana?inf[4]:ROUE[(im+3)%6];
     return{i,id:d.id,p,c,r,v:[],roy:d.r===undefined?-1:d.r,mort:!!d.m,info:inf,choix:[mana,moins]}});
-  // garantirDepart (30 nov., « 1 ») : chaque fleur de départ a au moins un Antre et un Donjon
+  // Refuser une carte incomplète au lieu de déguiser une ressource en Donjon.
   const fleurs={};T.forEach(t=>{if(t.roy>=0&&!t.mort)(fleurs[t.roy]=fleurs[t.roy]||[]).push(t)});
-  for(const r in fleurs){const F=fleurs[r];let cx=0,cy=0;F.forEach(t=>{cx+=t.c[0];cy+=t.c[1]});cx/=F.length;cy/=F.length;
-    const dd=t=>(t.c[0]-cx)**2+(t.c[1]-cy)**2;
-    for(const ty of ['ANT','DON']){if(F.some(t=>t.info[1]===ty))continue;
-      const pris=F.filter(t=>t.info[1]==='RES').sort((a,b)=>dd(a)-dd(b))[1]||F.filter(t=>t.info[1]==='MAR').sort((a,b)=>dd(a)-dd(b))[0]||F.filter(t=>t.info[1]==='RES').sort((a,b)=>dd(a)-dd(b))[0];
-      if(pris)pris.info[1]=ty}}
+  for(let r=0;r<M.fleurs.length;r++){
+    for(const [type,cotes] of Object.entries({CIT:10,ANT:6,DON:5})){
+      if(!fleurs[r]?.some(t=>t.info[1]===type&&t.p.length===cotes))
+        throw Error(M.id+' royaume '+r+' : '+type+' absent ou forme incorrecte');
+    }
+  }
   // La faction de la fleur et sa première Citadelle sont fixées avant le tirage du joueur.
   for(const F of Object.values(fleurs)){
     for(const t of F)t.choix[0]=window.LUTRIN_MANA_INITIAL[t.id]||t.choix[0];

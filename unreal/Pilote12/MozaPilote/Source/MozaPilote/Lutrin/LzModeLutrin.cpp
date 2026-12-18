@@ -51,11 +51,8 @@ void ALzModeLutrin::BeginPlay()
 		S.bOverride_DepthOfFieldFocalDistance = false;
 	}
 	// les mondes exportés du web (unreal/Pilote12/Donnees/lutrin, outils/exporter-lutrin.js)
-	DossierMondes = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("../Donnees/lutrin"));
-	if (!FPaths::DirectoryExists(DossierMondes)) DossierMondes = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("Donnees/lutrin"));
-	// Les anciens indices de tuiles restent accessibles avec -LzHistorique.
-	if (!FParse::Param(FCommandLine::Get(), TEXT("LzHistorique")))
-		DossierMondes = DossierMondes / TEXT("actuel");
+	DossierMondes = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("../Donnees/lutrin/actuel"));
+	if (!FPaths::DirectoryExists(DossierMondes)) DossierMondes = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("Donnees/lutrin/actuel"));
 	FString Texte; TSharedPtr<FJsonObject> R;
 	if (FFileHelper::LoadFileToString(Texte, *(DossierMondes / TEXT("mondes.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Texte), R) && R.IsValid())
 		for (const TSharedPtr<FJsonValue>& V : R->GetArrayField(TEXT("mondes"))) Mondes.Add(V->AsString());

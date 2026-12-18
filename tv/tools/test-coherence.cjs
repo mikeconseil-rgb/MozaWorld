@@ -41,17 +41,41 @@ for(const z of pilotes){
 }
 let total=0,cas=0
 const ids=monde('mondes').mondes
+const banque=run(lire('tv/src/mondes-banque.js')+'\n;MONDES_BANQUE')
+assert.equal(ids.length,22,'Nombre de mondes du Lutrin')
+assert.equal(banque.map(m=>m.id).join(),ids.join(),'Ordre Web / Unreal')
+for(const [d,ext] of [['tv/mondes/','.js'],[dir,'.json']]){
+ const fichiers=fs.readdirSync(d).filter(f=>f.endsWith(ext)&&f!=='mondes.json')
+ assert.deepEqual(fichiers.sort(),ids.map(id=>id+ext).sort(),'Cartes absentes ou hors catalogue dans '+d)
+}
+function verifierTerritoire(id,ue,r){
+ const terrain=new Set(ue.flatMap((t,i)=>r<0||t.roy===r?[i]:[]))
+ const ref=id+(r<0?' plateau':' royaume '+r)
+ assert(terrain.size,ref+' vide')
+ const vus=new Set([terrain.values().next().value])
+ for(const i of vus)for(const j of ue[i].v)if(terrain.has(j))vus.add(j)
+ assert.equal(vus.size,terrain.size,ref+' discontinu')
+}
 for(const id of ids){
  run(lire('tv/mondes/'+id+'.js'))
  const ue=monde(id).tuiles
  run('preparer()')
  assert.equal(ctx.T.length,ue.length)
+ const fiche=banque.find(m=>m.id===id)
+ assert.equal(fiche.tuiles,ue.length,id+' nombre de tuiles')
+ assert.equal(ctx.formesFausses().join(),'',id+' formes incorrectes')
+ assert(!ctx.T.some(t=>t.sansType),id+' bâtiment absent')
+ assert.equal(Object.values(ctx.facFleurs()).join(),fiche.facs.join(),id+' factions de départ')
+ assert.equal(new Set(fiche.facs).size,5,id+' factions distinctes')
+ for(let r=-1;r<5;r++)verifierTerritoire(id,ue,r)
  verifier(id+' brut',ue.filter(t=>!t.mort).map(t=>[t.plus,t.moins]))
  verifier(id+' réveil',ctx.T.filter(t=>!t.mort).map(t=>t.choix))
  for(const t of ctx.T){
    total++
    const u=ue[t.i],ref=id+' '+t.id
    assert.equal(t.id,u.id,ref)
+   assert.equal(t.roy??-1,u.roy,ref+' royaume')
+   assert.equal([...t.v].sort().join(),[...u.v].sort().join(),ref+' voisins')
    assert.equal(t.info[1],u.type,ref)
    assert.equal(t.choix.join('/'),u.plus+'/'+u.moins,ref)
    assert.equal(!!(t.mort||t.reveil),u.mort,ref)

@@ -49,7 +49,7 @@ bool FLzPartie::Charger(const FString& Fichier)
 {
 	FString Texte; TSharedPtr<FJsonObject> R;
 	if (!FFileHelper::LoadFileToString(Texte, *Fichier) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Texte), R) || !R.IsValid()) return false;
-	// Même fichier que le pilote, pour le catalogue actuel et le catalogue historique.
+	// Même fichier que le pilote, pour les chroniques des zones.
 	Chroniques.Reset();
 	FString Racine = FPaths::GetPath(Fichier);
 	if (FPaths::GetCleanFilename(Racine) == TEXT("actuel")) Racine = FPaths::GetPath(Racine);
@@ -541,6 +541,37 @@ bool FLzPartie::JouerIA(bool bAussiHumain)
 }
 
 #if WITH_DEV_AUTOMATION_TESTS
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLzTestCatalogue, "MozaPilote.Lutrin.Catalogue",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLzTestCatalogue::RunTest(const FString&)
+{
+	const FString Dossier = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("../Donnees/lutrin/actuel"));
+	FString Texte;
+	TSharedPtr<FJsonObject> Index;
+	TArray<FString> Ids;
+	if (!FFileHelper::LoadFileToString(Texte, *(Dossier / TEXT("mondes.json"))) ||
+		!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Texte), Index) ||
+		!Index.IsValid() || !Index->TryGetStringArrayField(TEXT("mondes"), Ids)) return false;
+	TestEqual(TEXT("Nombre de mondes"), Ids.Num(), 22);
+	for (const FString& Id : Ids)
+	{
+		FLzPartie Partie;
+		if (!TestTrue(Id, Partie.Charger(Dossier / (Id + TEXT(".json"))))) continue;
+		FRandomStream Alea(1213);
+		Partie.Commencer(TEXT("Glace"), 4, 20, Alea);
+		TestEqual(Id, Partie.MondeId, Id);
+		TestEqual(Id, Partie.Own.Num(), Partie.T.Num());
+		for (int32 Royaume = 0; Royaume < 5; ++Royaume)
+		{
+			TestTrue(FString::Printf(TEXT("%s Donjon %d"), *Id, Royaume),
+				Partie.T.ContainsByPredicate([Royaume](const FLzTuile& Tuile) {
+					return Tuile.Roy == Royaume && !Tuile.bMort && Tuile.Type == TEXT("DON") && Tuile.P.Num() == 5;
+				}));
+		}
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLzTestPurification, "MozaPilote.Lutrin.Purification",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FLzTestPurification::RunTest(const FString&)
