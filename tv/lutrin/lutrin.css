@@ -563,3 +563,6 @@ svg .curseur.halo{stroke:#160e0b;stroke-width:16;opacity:.8}
 #vif .bat-corps{fill:#dfcba2}
 #vif .bat-libre{fill:#201e21;stroke:#a38762}
 #vif .bat-braise{fill:#ff813f}
+
+.trajet-ordre{fill:none;stroke:#fff1a6;stroke-width:3;stroke-dasharray:8 6;vector-effect:non-scaling-stroke;pointer-events:none;stroke-linejoin:round}
+.trajet-ordre.fond{stroke:#1f1310;stroke-width:6;stroke-dasharray:none}

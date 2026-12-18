@@ -21,7 +21,34 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
 
  await p.click('#z-moins')
  await p.waitForTimeout(800)
- await p.click('#b-ordres')
+ const move=await p.evaluate(()=>{
+ const {S,T}=LUTRIN
+ const pos=t=>{
+   const m=document.querySelector('#plateau').getScreenCTM()
+   const {x,y}=new DOMPoint(...t.c).matrixTransform(m)
+   return [x,y]
+ }
+ for(const t of T){
+  if(S.own[t.i]!==0||t.info[1]!=='ANT')continue
+  const q=T.find(u=>S.own[u.i]===0&&u.info[1]==='DON')
+  if(!q)continue
+  const points=[pos(t),pos(q)]
+  if(points.every(([x,y])=>x>55&&x<980&&y>100&&y<660))return points
+ }
+})
+assert(move)
+const linksBefore=await p.evaluate(()=>JSON.stringify(LUTRIN.S.liens))
+await p.mouse.move(...move[0])
+await p.mouse.down()
+await p.waitForTimeout(520)
+await p.mouse.move(...move[1],{steps:6})
+assert(await p.locator('.trajet-ordre').count())
+
+await p.evaluate(()=>document.querySelector('#vue').dispatchEvent(new PointerEvent('pointercancel',{pointerId:1})))
+await p.mouse.up()
+assert.equal(await p.evaluate(()=>JSON.stringify(LUTRIN.S.liens)),linksBefore)
+assert.equal(await p.locator('.trajet-ordre').count(),0)
+await p.click('#b-ordres')
 
  const state=()=>p.evaluate(()=>JSON.stringify(LUTRIN.S.liens[0]))
  const before=await state()

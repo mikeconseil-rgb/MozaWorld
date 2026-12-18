@@ -358,8 +358,8 @@ vue.addEventListener('pointerdown',e=>{audio();vue.setPointerCapture(e.pointerId
     // mode Soutiens (« 5b ») : glisser d'une de vos Ressources, Antres ou Donjons vers la tuile à soutenir trace le lien
     if(S.mode==='soutiens'){const i=tuileSous(e.clientX,e.clientY);if(LIANT(i))geste.lien=i}
     // appui long sur une de vos Ressources, Antres ou Donjons : le lien se trace tout de suite, sans passer par le bouton Soutiens
-    else{const g=geste,x=e.clientX,y=e.clientY,j=S.joueurs[S.tour];clearTimeout(tLong);if(j&&!j.ia&&!S.fini)tLong=setTimeout(()=>{if(geste!==g||g.bouge||doigts.size!==1)return;
-      const i=tuileSous(x,y);if(!LIANT(i))return;g.lien=i;g.tempo=true;g.bouge=true;S.mode='soutiens';S.lienDe=i;S.sel=i;vibre(14);majLiensSoutien();majCurseur();majFiche()},380)}}
+    else{const g=geste,x=e.clientX,y=e.clientY,j=S.joueurs[S.tour];clearTimeout(tLong);if(j&&!j.ia&&!S.fini&&!S.mode&&!svg.classList.contains('territoires'))tLong=setTimeout(()=>{if(geste!==g||g.bouge||doigts.size!==1)return;
+      const i=tuileSous(x,y);if(!LIANT(i))return;g.lien=i;g.tempo=true;g.selectionAvant=S.sel;g.bouge=true;S.mode='soutiens';S.lienDe=i;S.sel=i;vibre(14);majLiensSoutien();majCurseur();majFiche()},380)}}
   else if(doigts.size===2){clearTimeout(tLong);if(geste&&geste.tempo){S.mode=null;S.lienDe=null;majLiensSoutien();majCurseur();majFiche()}const [a,b]=[...doigts.values()];geste={type:'pince',d0:Math.hypot(a.x-b.x,a.y-b.y),w0:cam.w,m0:ecranVersMonde((a.x+b.x)/2,(a.y+b.y)/2)}}
   e.preventDefault()});
 vue.addEventListener('pointermove',e=>{const d=doigts.get(e.pointerId);if(!d||!geste)return;const px=d.x,py=d.y,pt=d.t;d.x=e.clientX;d.y=e.clientY;d.t=performance.now();
@@ -369,7 +369,7 @@ vue.addEventListener('pointermove',e=>{const d=doigts.get(e.pointerId);if(!d||!g
     cam.cx=geste.m0[0]-((mx-r.left)/r.width-.5)*cam.w;cam.cy=geste.m0[1]-((my-r.top)/r.height-.5)*h;appliquer();return}
   if(doigts.size!==1)return;
   const dx=e.clientX-geste.x0,dy=e.clientY-geste.y0;if(!geste.bouge&&Math.hypot(dx,dy)>12){geste.bouge=true;clearTimeout(tLong)}
-  if(geste.lien!=null){if(geste.bouge){const i=tuileSous(e.clientX,e.clientY);if(i>=0&&i!==S.sel){S.lienDe=geste.lien;S.sel=i;majCurseur()}}return}
+  if(geste.lien!=null){if(geste.bouge){const i=tuileSous(e.clientX,e.clientY);if(i>=0&&i!==S.sel){S.lienDe=geste.lien;S.sel=i;majCurseur();majFiche();tracerTrajet(geste.lien,i)}}return}
   if(geste.bouge){const u=cam.w/r.width;cam.cx=geste.cx-dx*u;cam.cy=geste.cy-dy*u;
     const dt=Math.max(1,d.t-pt);elan.vx=(e.clientX-px)/dt;elan.vy=(e.clientY-py)/dt;appliquer()}});
 /* 6 déc. (« 1 » : commandes au doigt) : le doigt est plus gros qu'une petite tuile. Un Antre ou un Donjon du joueur s'attrape par
@@ -384,9 +384,27 @@ const tuileSous=(x,y)=>{const m=ecranVersMonde(x,y),u=cam.w/pxW,n=S.joueurs.leng
   return bd<18*u?best:-1};
 const poseOk=()=>{vibre(18);son('pose')};const vibre=ms=>{if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};let tLong=0,dTap={t:0,x:0,y:0};
 const LIANT=i=>i>=0&&S.joueurs.length&&S.own[i]===humain()&&['RES','ANT','DON'].includes(T[i].info[1]);
+function tracerTrajet(de,vers){
+  if(de===vers)return;
+  const n=humain(),route=lienOk(de,vers,n)&&chemin(de,vers,n);
+  if(!route)return;
+  const d='M'+[de,...route].map(i=>T[i].c.join(' ')).join('L');
+  el('path',{d,class:'trajet-ordre fond'},G.curseur);
+  el('path',{d,class:'trajet-ordre'},G.curseur)
+}
+function annulerGeste(e){
+  if(!doigts.has(e.pointerId))return;
+  clearTimeout(tLong);doigts.clear();elan.vx=elan.vy=0;
+  const g=geste;geste=null;
+  if(g?.lien!=null){
+    S.sel=g.selectionAvant??g.lien;
+    if(g.tempo)finChoix();
+    else{majCurseur();majFiche()}
+  }
+}
 function lacher(e){const d=doigts.get(e.pointerId);if(!d)return;doigts.delete(e.pointerId);clearTimeout(tLong);
   if(geste&&geste.lien!=null&&geste.bouge){const i=tuileSous(e.clientX,e.clientY),n=humain();S.lienDe=null;S.choix1=false;if(geste.tempo)S.mode=null;
-    if(i>=0&&i!==geste.lien){if(poserLien(geste.lien,i,n))poseOk();else son('tic');viser(i,true)}majLiensSoutien();majCurseur();majFiche();geste=null;doigts.clear();return}
+    if(i>=0&&i!==geste.lien&&!S.fini&&S.tour===n){if(S.liens[n][geste.lien]===i||poserLien(geste.lien,i,n))poseOk();else son('refus');viser(i,true)}majLiensSoutien();majCurseur();majFiche();geste=null;doigts.clear();return}
   if(geste&&geste.type==='tap'&&!geste.bouge&&performance.now()-geste.t0<500){
     elan.vx=elan.vy=0;const maint=performance.now(),dbl=maint-dTap.t<320&&Math.hypot(e.clientX-dTap.x,e.clientY-dTap.y)<34;dTap={t:dbl?0:maint,x:e.clientX,y:e.clientY};
     // deux touchers rapides au même endroit : on se rapproche de ce point
@@ -394,7 +412,7 @@ function lacher(e){const d=doigts.get(e.pointerId);if(!d)return;doigts.delete(e.
     else{const i=tuileSous(e.clientX,e.clientY);if(i>=0)toucher(i,e.clientX,e.clientY)}}
   if(geste&&geste.type==='pince'&&doigts.size===1){const [a]=[...doigts.values()];geste={type:'tap',x0:a.x,y0:a.y,cx:cam.cx,cy:cam.cy,t0:0,bouge:true}}
   else if(!doigts.size){if(geste&&geste.type==='pince')elan.vx=elan.vy=0;geste=null}}
-vue.addEventListener('pointerup',lacher);vue.addEventListener('pointercancel',lacher);
+vue.addEventListener('pointerup',lacher);vue.addEventListener('pointercancel',annulerGeste);vue.addEventListener('lostpointercapture',annulerGeste);
 vue.addEventListener('wheel',e=>{e.preventDefault();zoomEn(Math.pow(1.0018,e.deltaY),e.clientX,e.clientY,false)},{passive:false});
 vue.addEventListener('dblclick',e=>e.preventDefault());
 
