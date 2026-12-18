@@ -663,11 +663,11 @@ function majFiche(){
       return `<li><i style="background:${FAC[j.k].col}"></i><span><b>${nb>1?nb+' '+(CREA[ty]||CREA.polype).pl:(CREA[ty]||CREA.polype).nom} · force ${f}</b>${+ar?' · armé'+((CREA[ty]||{}).f?'e':'')+(nb>1?'s':''):''}<small>${quoi}${+d?` · arrive dans ${d} tour${+d>1?'s':''}`:''}</small></span></li>`});
     if(li.length)liste=liste.replace(/<\/div>$/,`<ul class="creatures">${li.slice(0,4).join('')}${li.length>4?`<li class="plus">et ${li.length-4} autre${li.length>5?'s':''} groupe${li.length>5?'s':''}</li>`:''}</ul></div>`)}
   h+=liste+`<div class="actions"><button class="btn principal" id="b-prendre" ${monTour?'':'disabled'}><span class="tch">A</span>${!monTour?'Patientez…':pick?(XBOX?'Choisir':'Annuler'):'Fin du tour'}</button>
-    <div class="ligne"><button class="btn petit" id="b-menu" aria-label="Nouvelle partie"><span class="tch">≡</span>↻</button>
+    <div class="ligne"><button id="b-ordres" class="btn petit" ${!monTour||pick?"disabled":""}>Ordres</button><button class="btn petit" id="b-menu" aria-label="Nouvelle partie"><span class="tch">≡</span>↻</button>
     <button class="btn petit" id="b-son" aria-label="Son">${S.son?'♪':'♪̸'}</button></div></div>`;
   f.innerHTML=h;f.classList.toggle('pick',pick);
   f.querySelector('#b-prendre').onclick=()=>prendreSel('doigt');
-  f.querySelector('#b-menu').onclick=()=>menu();
+  f.querySelector('#b-ordres').onclick=ouvrirOrdres;f.querySelector('#b-menu').onclick=()=>menu();
   f.querySelectorAll('.choix-b').forEach(b=>b.onclick=()=>{audio();faireAction(b.dataset.a)});
   f.querySelector('#b-son').onclick=()=>{S.son=!S.son;try{localStorage.setItem('lutrin-son',S.son?'1':'0')}catch(e){}majFiche()}}
 
@@ -699,13 +699,13 @@ const forceDon=(d,n)=>{
   for(const k in L)if(L[k]===d&&T[+k].info[1]==='ANT'&&S.own[+k]===n&&relie(+k,d,n))m=Math.max(m,forceBete(+k,d));
   return m};
 // les tuiles à toucher pendant un choix, avec leur étiquette : [tuile, texte, bon ou non]
-function cibles(){const n=humain(),R=[];
-  if(S.mode==='soutiens'&&S.lienDe!=null){const de=S.lienDe,a=T[de].info[1];
+function cibles(mode=S.mode,origine=mode==='sources'?S.vers:S.lienDe){const n=humain(),R=[];
+  if(mode==='soutiens'&&origine!=null){const de=origine,a=T[de].info[1];
     for(const q of T){if(q.mort||q.i===de||!lienOk(de,q.i,n)||!relie(de,q.i,n))continue;
       if(a==='RES')R.push([q.i,S.niv[de]?'+1':'+0',!!S.niv[de]]);
       else if(S.own[q.i]===n)R.push([q.i,'+'+gainArmement(typeBete(de),q.i),true]);
       else{const f=a==='ANT'?forceBete(de,null):forceDon(de,n),b=besoinDe(q.i,n);R.push([q.i,f+'/'+b,f>=b])}}}
-  else if(S.mode==='sources'&&S.vers!=null){const v=S.vers,b=besoinDe(v,n);
+  else if(mode==='sources'&&origine!=null){const v=origine,b=besoinDe(v,n);
     for(const q of T){if(S.own[q.i]!==n||q.mort||!lienOk(q.i,v,n)||!relie(q.i,v,n))continue;const f=q.info[1]==='ANT'?forceBete(q.i,null):forceDon(q.i,n);R.push([q.i,f+'/'+b,f>=b])}}
   return R}
 function actionsDe(i){const n=humain(),t=T[i],o=S.own[i],ty=t.info[1],L=S.liens[n]||{},A=[],nom=k=>T[k].info[0];if(t.mort)return A;
@@ -1306,6 +1306,13 @@ function menuBouger(dx,dy){if(voile.classList.contains('cache'))return;const L=[
     if(cos<.5)return;const s=d*(2-cos);if(s<bs){bs=s;best=b}});if(best){focusMenu(best);son('tic')}}
 function valider(){audio();if(!voile.classList.contains('cache')){if(focus)focus.click();return}prendreSel()}
 addEventListener('keydown',e=>{const k=e.key;
+  if(carnet.open){
+    if(k.toLowerCase()==='o'){carnet.close();return}
+    if(k.startsWith('Arrow')){e.preventDefault();naviguerCarnet(k==='ArrowLeft'||k==='ArrowUp'?-1:1)}
+    return
+  }
+  if(k.toLowerCase()==='o'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){ouvrirOrdres();return}
+  if(e.target.closest?.('#fiche button')&&(k==='Enter'||k===' '))return;
   if(k==='ArrowLeft')bouger(-1,0);else if(k==='ArrowRight')bouger(1,0);else if(k==='ArrowUp')bouger(0,-1);else if(k==='ArrowDown')bouger(0,1);
   else if(k==='Enter'||k===' ')valider();else if(k==='Escape')menu();else if(k==='+'||k==='=')zoomEn(.6,null,null,true);else if(k==='-')zoomEn(1.7,null,null,true);else if(k==='PageUp')faireAction('nivp');else if(k==='PageDown')faireAction('nivm');else return;
   document.body.classList.add('manette');if(focus)focus.classList.add('focus');e.preventDefault()});
@@ -1313,16 +1320,155 @@ const prec={};let rep=0;
 function manette(){const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(g=>g);if(!gp)return;
   const b=i=>gp.buttons[i]&&gp.buttons[i].pressed,ax=gp.axes[0]||0,ay=gp.axes[1]||0,now=performance.now();
   let dx=(b(15)?1:0)-(b(14)?1:0)||(Math.abs(ax)>.55?Math.sign(ax):0),dy=(b(13)?1:0)-(b(12)?1:0)||(Math.abs(ay)>.55?Math.sign(ay):0);
+  const appui=i=>{const p=b(i),r=p&&!prec[i];prec[i]=p;return r};
+  const lb=appui(4);
+  if(carnet.open){
+    const ok=appui(0),back=appui(1);
+    appui(2);appui(3);appui(9);
+    if(dx||dy){if(now>rep){naviguerCarnet(Math.sign(dy||dx));rep=now+190}}else rep=0;
+    if(back||lb)retourCarnet();else if(ok&&carnet.contains(document.activeElement))document.activeElement.click();
+    return
+  }
+  if(lb&&peutOrdonner()){ouvrirOrdres();return}
   if(dx||dy){if(now>rep){document.body.classList.add('manette');if(focus)focus.classList.add('focus');bouger(dx,dy);rep=now+(prec.dir?160:300);prec.dir=1}}else{prec.dir=0;rep=0}
   const rx=gp.axes[2]||0,ry=gp.axes[3]||0;if(Math.abs(rx)>.2||Math.abs(ry)>.2){cible.actif=false;cam.cx+=rx*cam.w*.02;cam.cy+=ry*cam.w*.02;appliquer()}
   const lt=gp.buttons[6]?gp.buttons[6].value:0,rt=gp.buttons[7]?gp.buttons[7].value:0;if(lt>.1||rt>.1){cible.actif=false;zoomEn(1+(lt-rt)*.035,null,null,false)}
-  const appui=i=>{const p=b(i),r=p&&!prec[i];prec[i]=p;return r};
+
   if(appui(0)){document.body.classList.add('manette');valider()}
   if(appui(1)&&voile.classList.contains('cache'))actionB();
   if(appui(2)&&BB){if(cam.w>wMax()*.8)vueFleur(0,true);else vueTout(true)}
   if(appui(3)&&voile.classList.contains('cache')&&S.sel>=0)aller(S.sel);
   if(appui(9))menu()}
 addEventListener('pointerdown',()=>{document.body.classList.remove('manette');if(focus)focus.classList.remove('focus')},true);
+
+/* Carnet des ordres. Le plateau et le carnet utilisent les mêmes cibles. */
+const carnet=document.createElement('dialog');
+carnet.id='ordres';
+carnet.setAttribute('aria-label','Ordres du royaume');
+document.body.append(carnet);
+let rubrique='RES',depart=null,retourOrdre=null;
+const peutOrdonner=()=>!S.fini&&S.joueurs.length&&S.tour===humain()&&!S.mode&&voile.classList.contains('cache');
+function ouvrirOrdres(){
+  if(!peutOrdonner()||carnet.open)return;
+  depart=null;
+  retourOrdre=null;
+  carnet.showModal();
+  remplirOrdres();
+}
+function retourCarnet(){
+  if(depart==null)carnet.close();
+  else{depart=null;remplirOrdres()}
+}
+carnet.oncancel=e=>{e.preventDefault();retourCarnet()};
+function naviguerCarnet(sens){
+  const liste=[...carnet.querySelectorAll('button:enabled')];
+  const index=liste.indexOf(document.activeElement);
+  liste[(index+sens+liste.length)%liste.length]?.focus();
+}
+function remplirOrdres(message=''){
+  const n=humain(),liens=S.liens[n],nom=i=>T[i].info[0];
+  const groupes={RES:[],ANT:[],DON:[],front:[]};
+  const titres={RES:'Ressources',ANT:'Antres',DON:'Donjons',front:'Frontières'};
+  const etat=i=>{
+    const v=liens[i];
+    if(v==null)return 'Sans ordre';
+    if(!lienOk(i,v,n)||!relie(i,v,n))return 'Ligne coupée';
+    return '→ '+nom(v)
+  };
+  for(const t of T){
+    if(t.mort)continue;
+    if(S.own[t.i]===n)groupes[t.info[1]]?.push(t.i);
+    else if(visable(t.i,n))groupes.front.push(t.i)
+  }
+  carnet.replaceChildren();
+  function element(parent,tag,texte,classe){
+    const e=document.createElement(tag);
+    if(classe)e.className=classe;
+    e.textContent=texte;parent.append(e);return e
+  }
+  function bouton(parent,texte,action,classe){
+    const b=element(parent,'button',texte,classe);b.onclick=action;return b
+  }
+  const haut=element(carnet,'div','','entete');
+  element(haut,'h2',depart==null?'Ordres du royaume':nom(depart));
+  bouton(haut,depart==null?'Fermer':'Retour',retourCarnet);
+  const onglets=element(carnet,'div','','rubriques');
+  for(const k of Object.keys(groupes)){
+    const b=bouton(onglets,titres[k]+' · '+groupes[k].length,()=>{
+      rubrique=k;depart=null;remplirOrdres()
+    });
+    b.setAttribute('aria-pressed',k===rubrique)
+  }
+  const info=element(carnet,'div',message||(
+    depart==null?({RES:'Nourrissez un Antre ou un Donjon.',ANT:'Envoyez les créatures au Donjon ou vers la frontière.',DON:'Choisissez un Donjon pour désigner sa cible.',front:'Choisissez la tuile à conquérir, puis son assaillant.'})[rubrique]:
+    rubrique==='front'?'Choisissez la provenance des troupes.':'Choisissez une destination. Le nouvel ordre remplace le précédent.'
+  ),'consigne');
+  info.setAttribute('role','status');
+  const liste=element(carnet,'div','','destinations');
+  const bas=element(carnet,'div','','pied');
+  function montrer(i){
+    carnet.close();viser(i);
+    viserCam(...T[i].c,Math.max(wMin(),Math.min(cam.w,pxW*3)))
+  }
+  function assigner(de,vers){
+    if(!peutOrdonner())return;
+    const avant=liens[de];
+    if(avant===vers)return;
+    if(!poserLien(de,vers,n))return;
+    retourOrdre={de,avant,vers};
+    depart=null;poseOk();majTout();
+    remplirOrdres(vers==null?'Ordre retiré · '+nom(de):nom(de)+' → '+nom(vers))
+  }
+  if(depart==null){
+    const priorite=i=>rubrique==='front'?besoinDe(i,n):Number(etat(i).startsWith('→'))*2+Number(!S.niv[i]);
+    for(const i of groupes[rubrique].sort((x,y)=>priorite(x)-priorite(y))){
+      const t=T[i],type=t.info[1],niveau=S.niv[i];
+      const detail=rubrique==='front'?'Défense '+besoinDe(i,n)+' · '+(S.own[i]<0?'Libre':FAC[S.joueurs[S.own[i]].k].nom):
+        (type==='RES'?(niveau?'+1 par tour':'Inactive au niveau 0'):
+         type==='ANT'?'Réserve '+(S.stock[i]||0)+' / '+COUT_BETE:
+         etatDonjon(i,n).armees+' armées ici')+' · '+etat(i);
+      const ligne=element(liste,'div','','ligne-ordre');
+      const choix=bouton(ligne,nom(i),()=>{depart=i;remplirOrdres()});
+      choix.dataset.zone=i;
+      element(choix,'small',detail);
+      bouton(ligne,'Voir',()=>montrer(i))
+    }
+  }else{
+    const inverse=rubrique==='front';
+    const options=cibles(inverse?'sources':'soutiens',depart).map(([i,val,ok])=>{
+      const de=inverse?i:depart,vers=inverse?depart:i;
+      return {i,val,ok,de,vers,longueur:chemin(de,vers,n).length}
+    });
+    const approvisionnement=new Map();
+    for(const [k,v] of Object.entries(liens)){
+      const i=+k;
+      if(T[i].info[1]==='RES'&&S.niv[i]&&lienOk(i,v,n)&&relie(i,v,n))
+        approvisionnement.set(v,(approvisionnement.get(v)||0)+1)
+    }
+    for(const {i,val,ok,de,vers,longueur} of options.sort((x,y)=>Number(y.ok)-Number(x.ok)||x.longueur-y.longueur)){
+      const ligne=element(liste,'div','','ligne-ordre');
+      const actif=liens[de]===vers;
+      const choix=bouton(ligne,nom(i),()=>assigner(de,vers),ok?'possible':'faible');
+      choix.dataset.cible=i;
+      choix.disabled=actif;
+      const type=T[i].info[1];
+      const effet=val.includes('/')?'Force '+val.replace('/',' contre '):rubrique==='RES'?
+        'Stock '+(S.stock[i]||0)+' · apport '+(approvisionnement.get(i)||0)+(actif?'':' → '+((approvisionnement.get(i)||0)+Number(val)))+'/tour':'Armement '+val;
+      const origine=inverse&&liens[de]!=null&&!actif?' · remplacera la liaison vers '+nom(liens[de]):'';
+      element(choix,'small',TYPES[type]+' · '+(actif?'En cours · ':'')+effet+' · '+longueur+' pas'+(ok?'':rubrique==='RES'?' · inactive':' · insuffisant')+origine);
+      bouton(ligne,'Voir',()=>montrer(i))
+    }
+    if(!inverse&&liens[depart]!=null)bouton(bas,'Retirer cet ordre',()=>assigner(depart,null))
+  }
+  if(!liste.children.length)element(liste,'p',depart==null?'Aucune tuile dans cette catégorie.':'Aucune liaison possible par les terres du royaume.');
+  if(retourOrdre)bouton(bas,'Annuler la modification',()=>{
+    const {de,avant}=retourOrdre;
+    if(avant==null)delete liens[de];else liens[de]=avant;
+    retourOrdre=null;depart=null;sauver();majTout();remplirOrdres('Ordre précédent rétabli.')
+  });
+  element(bas,'small','O ou LB · Ordres　 B ou Échap · Retour');
+  (liste.querySelector('button:enabled')||haut.querySelector('button')).focus()
+}
 
 /* ---------- départ ---------- */
 try{S.son=localStorage.getItem('lutrin-son')!=='0'}catch(e){}
