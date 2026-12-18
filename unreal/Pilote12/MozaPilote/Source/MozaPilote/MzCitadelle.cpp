@@ -612,6 +612,59 @@ void AMzZone::HabillerCIT()
 			B.Cur = 2;
 			B.Tronc(8,Tete+FVector(0,0,0.18f),0.12f,Tete.Z+0.49f,0.045f);
 		}
+		// Portes de veille sur les sections droites, au-delà des blocs de la brèche.
+		for (float D : {21.f, 78.f, 135.f, 192.f})
+		{
+			const FVector Centre = PointPave(D,0.f,0.f);
+			const FVector Radial = FVector(Centre.X,Centre.Y,0).GetSafeNormal();
+			const FVector Tangente(Radial.Y,-Radial.X,0);
+			auto Pos = [&](float E, float Av, float Z)
+			{
+				return Centre+Radial*E+Tangente*Av+FVector(0,0,Z);
+			};
+			const float Angle = Radial.Rotation().Yaw;
+			auto Cadre = [&](float E, float Z, float DX, float DY, float DZ)
+			{
+				B.Box(Pos(E,0,Z),FVector(DX,DY,DZ),Angle);
+			};
+			for (float Cote : {-1.f,1.f})
+			{
+				const float X = 3.27f*Cote;
+				B.Cur=0; B.Coul=FColor::White;
+				Cadre(X,2.22f,.48f,.63f,2.77f);
+				for (float Z : {.29f,1.f,4.72f,5.1f}) Cadre(X,Z,.67f,.79f,.16f);
+				B.Cur=3;
+				B.Poutre(Pos(X,0,3.13f),Pos(X*.38f,0,5.53f),.47f,.49f);
+				for (float T : {-1.f,1.f})
+				{
+					B.Cur=1; B.Coul=C_FER;
+					const FVector Lanterne = Pos(X,T*1.13f,3.45f);
+					B.Poutre(Pos(X,T*.48f,4.25f),Pos(X,T*1.34f,4.25f),.11f,.12f);
+					B.Poutre(Pos(X,T*1.13f,4.25f),Lanterne,.038f,.038f);
+					B.Tronc(6,Lanterne+FVector(0,0,.3),.34f,Lanterne.Z+.62f,.065f);
+					B.Tronc(6,Lanterne-FVector(0,0,.35),.18f,Lanterne.Z-.25f,.27f);
+					B.Cur=2;
+					B.Tronc(6,Lanterne-FVector(0,0,.25),.19f,Lanterne.Z+.31f,.22f);
+					B.Cur=1;
+					for (int32 J=0; J<6; ++J)
+					{
+						const FVector Offset(Pol(.22f,J*60.f),0);
+						B.Poutre(Lanterne+Offset-FVector(0,0,.27),Lanterne+Offset+FVector(0,0,.34),.036f,.036f);
+					}
+				}
+				B.Cur=4;
+				B.Poutre(Pos(0,0,7.8f),Pos(4.7f*Cote,0,5.36f),3.18f,.3f);
+				B.Cur=1; B.Coul=C_BOIS;
+				B.Poutre(Pos(0,-1.6f,7.74f),Pos(4.7f*Cote,-1.6f,5.3f),.22f,.21f);
+				B.Coul=Lin(.79f,.45f,.09f);
+				B.Poutre(Pos(0,-1.74f,7.74f),Pos(4.7f*Cote,-1.74f,5.3f),.065f,.062f);
+			}
+			B.Cur=3; B.Coul=FColor::White;
+			Cadre(0,5.45f,4.36f,.67f,.24f);
+			B.Cur=1; B.Coul=C_FER;
+			Cadre(0,6.46f,.14f,.17f,1.19f);
+			Bannieres.Ajouter(Pos(0,-1.83f,7.34f),Radial,1.01f,FColor(12,39,64));
+		}
 		Bannieres.Poser(this, Bois);
 		B.bCol = true;
 		B.Coul = FColor::White;
@@ -660,6 +713,20 @@ void AMzZone::HabillerCIT()
 			const FVector Eche(Ec2 * (0.9f + 0.2f * Hache(y, x)), Ec2 * (0.9f + 0.2f * Hache(x * 3.f, y)), Ec2);
 			Forets[k + (bJeune ? 3 : 0)]->AddInstance(FTransform(R, FVector(x, y, z) * 100.f - R.RotateVector(PiedSapin[k] * Eche), Eche), true);
 		};
+		// Lisière en contrebas du rempart, hors de la voie et du parvis.
+		if (bSapins)
+		{
+			FRandomStream Lisiere(827);
+			for (int32 I = 0; I < 65; ++I)
+			{
+				const float Angle = Lisiere.FRandRange(-43.f,121.f);
+				const FVector2D P = Pol(Lisiere.FRandRange(110.f,144.f), Angle);
+				bool SurPiste = false;
+				for (const auto& It : CheminsCIT) if (DistLigne(P,It)<6.f) SurPiste = true;
+				if (SurPiste) continue;
+				PoserSapin(P.X,P.Y,Hauteur(P.X,P.Y)-.32f,Lisiere.FRandRange(7.f,19.f),I*137.f,Lisiere.FRand());
+			}
+		}
 		const int32 NC = 8; TArray<FBloc> Ch; Ch.SetNum(NC * NC);
 		const float Ec = 6.2f; const float Ext = (N - 1) * Pas;
 		for (float y = Z0; y < Z0 + Ext; y += Ec) for (float x = X0; x < X0 + Ext; x += Ec)

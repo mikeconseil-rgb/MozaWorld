@@ -20,6 +20,30 @@ Le lanceur cherche le moteur dans les dossiers Epic Games de l’utilisateur et 
 
 Pour vérifier les commandes, incliner légèrement le stick gauche, puis à fond et en diagonale. Tester le retour de caméra en longeant un mur. Sur le lac, faire une chute puis repartir, vérifier les sauts et le chrono, puis essayer L en pleine course. L’option `-MzSansTexte` masque l’interface pour les captures.
 
+## Déplacements et laser
+
+Le Voyageur et Arnaud partagent les mêmes commandes. H ou LB permet de changer de personnage. F1 ou Menu affiche les commandes.
+
+| Action | Clavier et souris | Manette |
+|---|---|---|
+| Se déplacer | ZQSD, WASD ou flèches | Stick gauche |
+| Courir | Maj | RT |
+| Sauter, puis enchaîner jusqu’à deux sauts en l’air | Espace | A |
+| Viser avec Arnaud | Clic droit maintenu | LT |
+| Tirer avec Arnaud | Relâcher le clic gauche ou E | Relâcher RB ou Y |
+| Voler | F | Croix gauche |
+| Revenir au départ du lac | L | Croix droite |
+
+La vitesse au sol atteint 5 m/s et le sprint 8,8 m/s. La visée et la charge limitent la course à 2,6 m/s. L’élan reste orienté dans le monde si on tourne la caméra. Le freinage est plus fort au sol qu’en l’air. Un appui dans les 95 ms après avoir quitté un rebord conserve le saut initial. Si la réserve est épuisée, le jeu mémorise un appui pendant 120 ms avant l’atterrissage.
+
+Un clic bref déclenche une impulsion au relâchement. Maintenir pendant 0,85 s donne la pleine charge. Le trait sur la jauge marque 35 %, le seuil de déformation du terrain. La cible suit le réticule, avec un contrôle du trajet depuis l’arme pour les obstacles proches. Les bâtiments sont protégés par un test de proximité. Un impact trop proche du héros ou du bord de zone ne creuse pas. La récupération dure entre 0,19 et 0,70 s. Le tir ne blesse aucun personnage.
+
+## Sources des costumes
+
+Les tenues sont des maillages supplémentaires qui suivent les squelettes existants. Les fichiers Unreal prêts à jouer sont dans `Content/MozaPilote/Tenues`. La commande M permet de comparer avec les anciens personnages en formes simples.
+
+Pour régénérer ces ressources, lancer Blender en arrière-plan depuis `outils/blender` avec `--factory-startup --python tenues.py -- <dossier export absolu>`, puis répéter avec `visee.py`. Les scripts Unreal `Scripts/mz_tenues.py` et `Scripts/mz_visee.py` importent les FBX depuis `outils/blender/export`. Ils nécessitent les squelettes d’origine. Les joueurs peuvent utiliser directement les ressources compilées du dépôt.
+
 ## Historique du prototype
 
 ## Les douze zones (choix de Claude)

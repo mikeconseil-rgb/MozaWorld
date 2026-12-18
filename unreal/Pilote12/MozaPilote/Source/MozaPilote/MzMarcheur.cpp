@@ -29,8 +29,6 @@ static const float MARCHE = 45.f;     // plus haute marche franchie sans sauter 
 static const float PESANTEUR = 2400.f, SAUT1 = 1150.f, SAUT2 = 1050.f, SAUT3 = 1200.f;
 // Arnaud saute plus haut : elan x 1,2, comme sur le web (environ 3,6 m, 6,6 m et 10,5 m).
 static const float SAUT_ARNAUD = 1.2f;
-// Fusil laser : rayon du cratere et profondeur (m), temps entre deux tirs (s).
-static const float LASER_RAYON = 8.5f, LASER_PROF = 3.4f, LASER_RECHARGE = 0.45f;
 
 AMzMarcheur::AMzMarcheur()
 {
@@ -127,6 +125,7 @@ void AMzMarcheur::ConstruireCorps()
 FVector AMzMarcheur::PiedsM() const { const FVector L = GetActorLocation(); return FVector(L.X, L.Y, L.Z - OEIL) / 100.f; }
 void AMzMarcheur::Teleporter(const FVector& PiedM, float LacetDeg)
 {
+	Elan = FVector::ZeroVector; GraceBord = MemoireSaut = Charge = 0.f;
 	LacetCorps = Lacet = LacetDeg; Tangage = -12.f; VitZ = 0; bAuSol = true; bVol = false; SautsRestants = 2; Culbute = 0; SolComp = nullptr;
 	SetActorLocationAndRotation(PiedM * 100.f + FVector(0, 0, OEIL), FRotator(Tangage, Lacet, 0)); DernierPied = PiedM * 100.f;
 }
@@ -135,7 +134,7 @@ void AMzMarcheur::Sauter()
 {
 	if (bVol || bFixe) return;
 	const float K = bArnaud ? SAUT_ARNAUD : 1.f;
-	if (bAuSol) { VitZ = SAUT1 * K; bAuSol = false; SautsRestants = 2; SolComp = nullptr; }
+	if (bAuSol || GraceBord > 0.f) { GraceBord = 0.f; VitZ = SAUT1 * K; bAuSol = false; SautsRestants = 2; SolComp = nullptr; }
 	else if (SautsRestants > 0) { const bool bTriple = SautsRestants == 1; VitZ = (bTriple ? SAUT3 : SAUT2) * K; SautsRestants--; Culbute = 1.f; CulbuteTours = bTriple ? 2.f : 1.f; }
 }
 
@@ -258,8 +257,33 @@ void AMzMarcheur::ConstruireArnaud()
 	}
 	LaserBoule = Effet(Sph, FLinearColor(1.f, 0.55f, 0.1f), 45.f);
 	if (UMaterialInterface* Mb = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzBoule.M_MzBoule"))) LaserBoule->SetMaterial(0, Mb);   // boule de feu vivante
-	ExploOnde = Effet(Cyl, FLinearColor(1.f, 0.5f, 0.1f), 20.f);
-	if (UMaterialInterface* Mf = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzFeu.M_MzFeu"))) { OndeMat = UMaterialInstanceDynamic::Create(Mf, this); OndeMat->SetVectorParameterValue(TEXT("Couleur"), FLinearColor(1.f, 0.45f, 0.08f)); ExploOnde->SetMaterial(0, OndeMat); }
+	// Couronne de choc découpée en dix secteurs. Un seul matériau et un seul lot.
+	if (Base)
+	{
+		ExploOnde = NewObject<UProceduralMeshComponent>(this);
+		ExploOnde->SetupAttachment(RootComponent);
+		ExploOnde->SetAbsolute(true,true,true);
+		ExploOnde->SetCastShadow(false);
+		ExploOnde->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		ExploOnde->RegisterComponent();
+		ExploOnde->SetVisibility(false);
+		TArray<FVector> Points, Normales;
+		TArray<int32> Triangles;
+		for (int32 I = 0; I < 100; ++I)
+		{
+			if (I%10 == 9) continue;
+			const float A = 2.f*PI*I/100.f, B = 2.f*PI*(I+1)/100.f;
+			const FVector U(FMath::Cos(A),FMath::Sin(A),0), V(FMath::Cos(B),FMath::Sin(B),0);
+			const int32 J = Points.Num();
+			Points.Append({U*100.f,V*100.f,V*96.f,U*96.f});
+			for (int32 K=0; K<4; ++K) Normales.Add(FVector::UpVector);
+			Triangles.Append({J,J+1,J+2,J,J+2,J+3,J,J+2,J+1,J,J+3,J+2});
+		}
+		ExploOnde->CreateMeshSection(0,Points,Triangles,Normales,TArray<FVector2D>(),TArray<FColor>(),TArray<FProcMeshTangent>(),false);
+		OndeMat = UMaterialInstanceDynamic::Create(Base,this);
+		OndeMat->SetVectorParameterValue(TEXT("Couleur"),FLinearColor(.035f,.52f,.76f));
+		ExploOnde->SetMaterial(0,OndeMat);
+	}
 	auto Ism = [&](UStaticMesh* M, const TCHAR* Mat, int32 Nb, int32 NbData)
 	{
 		UInstancedStaticMeshComponent* I = NewObject<UInstancedStaticMeshComponent>(this); I->SetStaticMesh(M); I->SetupAttachment(RootComponent); I->SetMobility(EComponentMobility::Movable); I->RegisterComponent();
@@ -285,6 +309,7 @@ void AMzMarcheur::ConstruireMaillages()
 	if (Maillages.Num()) return;
 	PivotM = NewObject<USceneComponent>(this); PivotM->SetupAttachment(Corps); PivotM->RegisterComponent();
 	static const TCHAR* Noms[2][2] = { { TEXT("Origine"), TEXT("origine") }, { TEXT("Arnaud"), TEXT("arnaud") } };
+	ViseeMobile = LoadObject<UAnimSequence>(nullptr,TEXT("/Game/MozaPilote/Tenues/ViseeMobile.ViseeMobile"));
 	static const TCHAR* Anims[8] = { TEXT("repos"), TEXT("marche"), TEXT("course"), TEXT("saut_elan"), TEXT("saut_air"), TEXT("saut_reception"), TEXT("visee"), TEXT("joie") };
 	for (int32 h = 0; h < 2; h++)
 	{
@@ -294,6 +319,44 @@ void AMzMarcheur::ConstruireMaillages()
 		S->SetSkeletalMesh(Sm); S->SetCollisionEnabled(ECollisionEnabled::NoCollision); S->SetCastShadow(true);
 		S->SetRelativeLocation(FVector(0, 0, -95.f)); S->SetRelativeRotation(FRotator(0, -90.f, 0));   // Blender : le heros regarde vers -Y
 		S->SetAnimationMode(EAnimationMode::AnimationSingleNode); S->SetVisibility(false);
+		// Un second maillage lié à la pose existante, sans deuxième lecteur d'animation.
+		const FString Habit = FString(TEXT("Tenue")) + Noms[h][0];
+		auto* Tenue = NewObject<USkeletalMeshComponent>(this);
+		Tenue->SetupAttachment(S);
+		Tenue->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Tenue->RegisterComponent();
+		Tenue->SetSkeletalMesh(LoadObject<USkeletalMesh>(nullptr, *(FString(TEXT("/Game/MozaPilote/Tenues/")) + Habit + TEXT(".") + Habit)));
+		Tenue->SetLeaderPoseComponent(S);
+		Tenue->SetVisibility(false);
+		static const TMap<FName,FLinearColor> Palette = {
+			{TEXT("Indigo"),{0.018f,0.036f,0.089f}}, {TEXT("Petrole"),{0.014f,0.158f,0.18f}},
+			{TEXT("Cuir"),{0.095f,0.031f,0.014f}}, {TEXT("Fauve"),{0.35f,0.117f,0.036f}},
+			{TEXT("Laiton"),{0.52f,0.25f,0.054f}}, {TEXT("Orfin"),{0.86f,0.54f,0.14f}},
+			{TEXT("Grenat"),{0.44f,0.016f,0.026f}}, {TEXT("Safran"),{0.88f,0.28f,0.017f}},
+			{TEXT("Verre"),{0.008f,0.104f,0.15f}}, {TEXT("Cristal"),{0.04f,0.83f,1.f}}
+		};
+		auto* Base = LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/MozaPilote/M_MzTeinte.M_MzTeinte"));
+		if (Base) for (FName Slot : Tenue->GetMaterialSlotNames())
+		{
+			auto* D = UMaterialInstanceDynamic::Create(Base,Tenue);
+			D->SetVectorParameterValue(TEXT("Couleur"),Palette.FindRef(Slot));
+			D->SetScalarParameterValue(TEXT("Rugosite"),Slot == TEXT("Verre") ? 0.1f :
+				(Slot == TEXT("Laiton") || Slot == TEXT("Orfin")) ? 0.31f : 0.76f);
+			D->SetScalarParameterValue(TEXT("Contour"),0.14f);
+			if (Slot == TEXT("Cristal")) D->SetScalarParameterValue(TEXT("Emissif"),1.8f);
+			Tenue->SetMaterialByName(Slot,D);
+		}
+		// Conserver les cartes normales et l'occlusion des tissus d'origine.
+		for (FName Slot : S->GetMaterialSlotNames())
+		{
+			if (Slot == TEXT("EcharpeJaune"))
+			{
+				if (auto* Foulard = S->CreateDynamicMaterialInstance(S->GetMaterialIndex(Slot))) Foulard->SetVectorParameterValue(TEXT("Couleur"),Palette.FindRef(TEXT("Grenat")));
+			}
+			if (Slot != TEXT("CombinaisonRouge") && Slot != TEXT("ChemiseGrise")) continue;
+			if (auto* Tissu = S->CreateDynamicMaterialInstance(S->GetMaterialIndex(Slot)))
+				Tissu->SetVectorParameterValue(TEXT("Couleur"), h ? FLinearColor(.38f,.095f,.018f) : FLinearColor(.081f,.026f,.041f));
+		}
 		Maillages.Add(S);
 		for (int32 a = 0; a < 8; a++)
 		{
@@ -314,11 +377,20 @@ void AMzMarcheur::MajMaillage(float Dt, float VitesseSol)
 	if (Fete > 0.f) A = 7;
 	else if (!bAuSol) { if (TempsAirM < 0.27f && VitZ > 0.f) { A = 3; bBoucle = false; } else { A = 4; bBoucle = false; } }   // en l'air : groupe puis jambes tendues, la fin est tenue
 	else if (TempsSolM < 0.4f) { A = 5; bBoucle = false; }
-	else if (bArnaud && Vise > 0.f) A = 6;
+	else if (bArnaud && Vise > 0.f)
+	{
+		A = VitesseSol > .3f && ViseeMobile ? 8 : 6;
+		if (A == 8) Vit = FMath::Clamp(VitesseSol/1.85f,.65f,1.8f);
+	}
 	else if (VitesseSol > 4.5f) { A = 2; Vit = FMath::Clamp(VitesseSol / 6.f, 0.7f, 1.8f) * (bArnaud ? 1.25f : 1.f); }
 	else if (VitesseSol > 0.3f) { A = 1; Vit = FMath::Clamp(VitesseSol / 1.5f, 0.6f, 1.8f) * (bArnaud ? 1.25f : 1.f); }
 	else A = 0;
-	if ((A != AnimCour || h != HerosCour) && AnimsM.IsValidIndex(h * 8 + A) && AnimsM[h * 8 + A]) { S->PlayAnimation(AnimsM[h * 8 + A], bBoucle); AnimCour = A; HerosCour = h; }
+	UAnimSequence* Sequence = A == 8 ? ViseeMobile : AnimsM[h*8+A];
+	if ((A != AnimCour || h != HerosCour) && Sequence)
+	{
+		S->PlayAnimation(Sequence,bBoucle);
+		AnimCour = A; HerosCour = h;
+	}
 	S->SetPlayRate(Vit);
 	PivotM->SetRelativeRotation(FRotator(Culbute > 0.f ? -(1.f - Culbute) * 360.f * CulbuteTours : 0.f, 0, 0));
 }
@@ -326,48 +398,113 @@ void AMzMarcheur::MajMaillage(float Dt, float VitesseSol)
 void AMzMarcheur::ChoisirHeros(bool bA)
 {
 	if (bA && !BassinA) ConstruireArnaud();
+	Charge = 0.f; bPrecision = false;
 	bArnaud = bA && BassinA != nullptr; Culbute = 0.f; Vise = 0.f;
 	if (Bassin) Bassin->SetVisibility(!bArnaud, true); if (BassinA) BassinA->SetVisibility(bArnaud, true);   // un seul corps, tout de suite
 }
-// Le tir : le rayon part devant Arnaud et descend doucement ; sur le plat il touche le sol a une vingtaine de metres. Un mur ou une pierre l'arrete avant.
-// En terrain libre il creuse un cratere (AMzZone::Creuser) ; pres d'une construction il reste l'explosion. Un jouet : il ne blesse personne.
-void AMzMarcheur::Tirer()
+// Le réticule choisit la cible. Un second trajet part de l'épaule pour
+// arrêter le faisceau sur une paroi même si le canon la traverse.
+void AMzMarcheur::Tirer(float Puissance)
 {
 	if (!bArnaud || !LaserRayon || bVol || bFixe || Recharge > 0.f) return;
-	AMzModeDeJeu* Mode = GetWorld()->GetAuthGameMode<AMzModeDeJeu>(); if (!Mode) return;
-	Recharge = LASER_RECHARGE; Vise = 0.55f; LacetCorps = Lacet;
-	const FVector Dir = FRotator(0, Lacet, 0).Vector(), Pied = GetActorLocation() - FVector(0, 0, OEIL);
-	const FVector Dep = bMaillage ? Pied + Dir * 78.f + FVector(0, 0, 84.f) : Pied + Dir * 90.f + FVector(0, 0, 80.f);   // bouche du fusil (heros Blender : bras tendus, visee a deux mains)
-	FVector Fin = Dep; bool bSol = false, bObstacle = false;
-	for (float d = 100.f; d <= 7000.f; d += 75.f)
+	auto* Mode = GetWorld()->GetAuthGameMode<AMzModeDeJeu>();
+	if (!Mode) return;
+	const float Force = FMath::Clamp(Puissance,0.f,1.f);
+	RechargeMax = Recharge = 0.18f + 0.52f*Force;
+	Vise = 0.44f;
+	LacetCorps = Lacet;
+	const FVector Cam = Camera->GetComponentLocation();
+	const FVector Dir = Camera->GetForwardVector();
+	const FVector Epaule = GetActorLocation() - FVector(0,0,OEIL-83.f)
+		+ FRotator(0,Lacet,0).RotateVector(FVector(0,12.f,0));
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(MzLaser),false,this);
+	FVector NormaleImpact = FVector::UpVector;
+	auto Trace = [&](FVector A, FVector B, bool& Sol, bool& Obstacle)
 	{
-		Fin = Dep + Dir * d - FVector(0, 0, d * 0.045f);
-		const float T = Mode->Hauteur(Fin.X / 100.f, Fin.Y / 100.f) * 100.f;
-		if (T >= Fin.Z - 5.f && !Mode->SolIgnore(Fin.X / 100.f, Fin.Y / 100.f, Fin.Z / 100.f)) { Fin.Z = T; bSol = true; break; }
+		FHitResult H;
+		Obstacle = GetWorld()->LineTraceSingleByChannel(H,A,B,ECC_Visibility,Q);
+		if (Obstacle) { B = H.ImpactPoint; NormaleImpact = H.ImpactNormal; }
+		Sol = false;
+		auto SousSol = [&](const FVector& X)
+		{
+			const float U = X.X*.01f, V = X.Y*.01f;
+			return X.Z <= Mode->Hauteur(U,V)*100.f && !Mode->SolIgnore(U,V,X.Z*.01f);
+		};
+		const int32 N = FMath::Max(1,FMath::CeilToInt(FVector::Distance(A,B)/40.0));
+		FVector Precedent = A;
+		for (int32 I=1; I<=N; ++I)
+		{
+			FVector P = FMath::Lerp(A,B,double(I)/N);
+			if (SousSol(P))
+			{
+				for (int32 J=0; J<7; ++J)
+				{
+					const FVector Milieu = (Precedent+P)*0.5;
+					if (SousSol(Milieu)) P=Milieu; else Precedent=Milieu;
+				}
+				Sol = true; Obstacle = false; NormaleImpact = FVector::UpVector;
+				return P;
+			}
+			Precedent = P;
+		}
+		return B;
+	};
+	bool bSol=false, bObstacle=false;
+	const FVector Cible = Trace(Cam,Cam+Dir*10000.f,bSol,bObstacle);
+	const FVector Vers = (Cible-Epaule).GetSafeNormal();
+	FVector Fin = Trace(Epaule,Cible+Vers*2.f,bSol,bObstacle);
+	FVector Dep = Epaule + Vers*FMath::Min(73.0,FVector::Distance(Epaule,Fin)*0.5);
+	if (bMaillage && Maillages.IsValidIndex(1) && (AnimCour == 6 || AnimCour == 8) && FVector::Distance(Epaule,Fin)>100.f)
+	{
+		const FVector Main = Maillages[1]->GetSocketLocation(TEXT("main_d"));
+		const FVector Coude = Maillages[1]->GetSocketLocation(TEXT("avantbras_d"));
+		const FVector Canon = Main+(Main-Coude).GetSafeNormal()*26.f;
+		bool SolAvant = false, MurAvant = false;
+		const FVector Arret = Trace(Epaule,Canon,SolAvant,MurAvant);
+		if (SolAvant || MurAvant)
+		{
+			Dep = Epaule;
+			Fin = Arret;
+			bSol = SolAvant; bObstacle = MurAvant;
+		}
+		else
+		{
+			Dep = Canon;
+			Fin = Trace(Canon,Cible+(Cible-Canon).GetSafeNormal()*2.f,bSol,bObstacle);
+		}
 	}
-	FHitResult H; FCollisionQueryParams Q(SCENE_QUERY_STAT(MzLaser), false, this);
-	if (GetWorld()->LineTraceSingleByChannel(H, Dep, Fin, ECC_Visibility, Q)) { Fin = H.ImpactPoint; bObstacle = true; }
+	const float Rayon = 1.35f + 5.65f*Force*Force;
+	const float Profondeur = 0.28f + 2.22f*Force*Force;
 	bool bTrou = false;
-	if (bSol && !bObstacle && !GetWorld()->OverlapAnyTestByChannel(Fin + FVector(0, 0, 100.f), FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere((LASER_RAYON + 1.5f) * 100.f), Q))
-		if (AMzZone* Zo = Mode->ZoneEn(Fin.X / 100.f, Fin.Y / 100.f)) bTrou = Zo->Creuser(Fin.X / 100.f, Fin.Y / 100.f, LASER_RAYON, LASER_PROF);
+	if (bSol && Force >= 0.35f && FVector::Dist2D(Epaule,Fin) > (Rayon+1.f)*100.f &&
+		!GetWorld()->OverlapAnyTestByChannel(Fin+FVector(0,0,100.f), FQuat::Identity,ECC_Visibility,FCollisionShape::MakeSphere((Rayon+1.5f)*100.f),Q))
+		if (AMzZone* Zo = Mode->ZoneEn(Fin.X/100.f,Fin.Y/100.f))
+			bTrou = Zo->Creuser(Fin.X/100.f,Fin.Y/100.f,Rayon,Profondeur);
+	if (FParse::Param(FCommandLine::Get(),TEXT("MzLaserEssai")))
+		UE_LOG(LogTemp,Display,TEXT("Essai laser charge %.2f distance %.2f m sol %d obstacle %d cratere %d"),Force,FVector::Dist(Epaule,Fin)*.01,bSol,bObstacle,bTrou);
 	// le rayon : un cylindre tendu du canon au point touche
 	const FVector Axe = Fin - Dep; const float Lg = FMath::Max(Axe.Size(), 1.f);
-	LaserRayon->SetWorldLocation((Dep + Fin) * 0.5f); LaserRayon->SetWorldRotation(FRotationMatrix::MakeFromZ(Axe / Lg).Rotator()); LaserRayon->SetWorldScale3D(FVector(0.75f, 0.75f, Lg / 100.f)); LaserRayon->SetVisibility(true); RayonT = 0.3f;
-	LaserCoeur->SetWorldLocation((Dep + Fin) * 0.5f); LaserCoeur->SetWorldRotation(LaserRayon->GetComponentRotation()); LaserCoeur->SetWorldScale3D(FVector(0.22f, 0.22f, Lg / 100.f)); LaserCoeur->SetVisibility(true);
-	LaserFlash->SetWorldLocation(Dep); LaserFlash->SetWorldScale3D(FVector(0.9f)); LaserFlash->SetVisibility(true);
-	LaserLigne->SetWorldLocation((Dep + Fin) * 0.5f + FVector(0, 0, 60.f)); LaserLigne->SetWorldRotation(LaserRayon->GetComponentRotation() + FRotator(90.f, 0, 0)); LaserLigne->SetSourceLength(Lg); LaserLigne->SetIntensity(60000.f);
-	Secousse = 0.35f;
+	LaserRayon->SetWorldLocation((Dep + Fin) * 0.5f); LaserRayon->SetWorldRotation(FRotationMatrix::MakeFromZ(Axe / Lg).Rotator()); LaserRayon->SetWorldScale3D(FVector(0.065f, 0.065f, Lg / 100.f)); LaserRayon->SetVisibility(true); RayonT = 0.18f;
+	LaserCoeur->SetWorldLocation((Dep + Fin) * 0.5f); LaserCoeur->SetWorldRotation(LaserRayon->GetComponentRotation()); LaserCoeur->SetWorldScale3D(FVector(0.019f, 0.019f, Lg / 100.f)); LaserCoeur->SetVisibility(true);
+	LaserFlash->SetWorldLocation(Dep); LaserFlash->SetWorldScale3D(FVector(0.15f)); LaserFlash->SetVisibility(true);
+	LaserLigne->SetWorldLocation((Dep + Fin) * 0.5f + FVector(0, 0, 60.f)); LaserLigne->SetWorldRotation(LaserRayon->GetComponentRotation() + FRotator(90.f, 0, 0)); LaserLigne->SetSourceLength(Lg); LaserLigne->SetIntensity(940.f);
+	Secousse = 0.055f + Force*0.12f;
+	ForceImpact = 0.12f + 0.88f*Force;
+	if (!bSol && !bObstacle) return;
+	if (ExploOnde) ExploOnde->SetWorldLocationAndRotation(Fin+NormaleImpact*4.f,FRotationMatrix::MakeFromZ(NormaleImpact).Rotator());
 	// l'explosion
-	ExploLieu = Fin - FVector(0, 0, bTrou ? LASER_PROF * 50.f : 0.f); ExploT = 0.f;
-	LaserBoule->SetWorldLocation(ExploLieu + FVector(0, 0, 100.f)); LaserBoule->SetVisibility(true);
-	LaserLueur->SetWorldLocation(ExploLieu + FVector(0, 0, 250.f));
+	ExploLieu = Fin - FVector(0, 0, bTrou ? Profondeur * 50.f : 0.f); ExploT = 0.f;
+	LaserBoule->SetWorldLocation(ExploLieu + FVector(0, 0, 12.f)); LaserBoule->SetVisibility(bTrou);
+	LaserLueur->SetWorldLocation(ExploLieu + NormaleImpact*95.f);
+	LaserLueur->SetLightColor(bTrou ? FLinearColor(1.f,.43f,.12f) : FLinearColor(.09f,.58f,1.f));
 	bExploTrou = bTrou;
+	if (ExploFum) ExploFum->SetVisibility(bTrou);
 	if (FenteMat && bTrou)
 	{	// dans un cratere : une dizaine de fissures rayonnantes, posees sur le sol, qui rougeoient puis s'eteignent
 		for (int32 k = 0; k < Fentes.Num(); k++)
 		{
 			// du bourrelet vers l'exterieur, sur l'anneau brule ; inclinee comme le sol entre ses deux bouts
-			const float a = (k + FMath::FRand() * 0.6f) * 2.f * PI / Fentes.Num(), r0 = LASER_RAYON * 100.f * (1.25f + FMath::FRand() * 0.2f), Lf = LASER_RAYON * 100.f * (0.5f + FMath::FRand() * 0.7f);
+			const float a = (k + FMath::FRand() * 0.6f) * 2.f * PI / Fentes.Num(), r0 = Rayon * 100.f * (1.25f + FMath::FRand() * 0.2f), Lf = Rayon * 100.f * (0.5f + FMath::FRand() * 0.7f);
 			const FVector D(FMath::Cos(a), FMath::Sin(a), 0.f); const FVector A0 = Fin + D * r0, A1 = Fin + D * (r0 + Lf);
 			const float Z0 = Mode->Hauteur(A0.X / 100.f, A0.Y / 100.f) * 100.f + 8.f, Z1 = Mode->Hauteur(A1.X / 100.f, A1.Y / 100.f) * 100.f + 8.f;
 			const FVector Pa(A0.X, A0.Y, Z0), Pb(A1.X, A1.Y, Z1);
@@ -377,27 +514,27 @@ void AMzMarcheur::Tirer()
 	}
 	if (ExploEtin)
 	{	// etincelles de couleur (jouet de dessin anime) ; dans un cratere, un tiers reste au fond en braises qui s'eteignent
-		static const FLinearColor Pal[6] = { FLinearColor(0.2f, 0.9f, 1.f), FLinearColor(1.f, 0.55f, 0.08f), FLinearColor(1.f, 0.85f, 0.15f), FLinearColor(1.f, 0.2f, 0.7f), FLinearColor(0.4f, 1.f, 0.3f), FLinearColor(1.f, 0.3f, 0.05f) };
+		static const FLinearColor Pal[3] = { FLinearColor(.08f,.65f,1.f),FLinearColor(.23f,.9f,1.f),FLinearColor(1.f,.49f,.08f) };
 		for (int32 k = 0; k < EtP.Num(); k++)
 		{
 			const bool bBr = bTrou && k % 3 == 0; EtBraise[k] = bBr;
 			const float a = FMath::FRand() * 2.f * PI, r = FMath::FRand();
-			if (bBr) { EtP[k] = ExploLieu + FVector(FMath::Cos(a), FMath::Sin(a), 0) * r * LASER_RAYON * 45.f; EtV[k] = FVector::ZeroVector; EtVie0[k] = EtVie[k] = 5.f + FMath::FRand() * 4.f; EtTaille[k] = 0.3f + FMath::FRand() * 0.3f; }
-			else { const float v = 700.f + FMath::FRand() * 1500.f; EtP[k] = ExploLieu + FVector(0, 0, 120.f); EtV[k] = FVector(FMath::Cos(a) * v, FMath::Sin(a) * v, 600.f + FMath::FRand() * 1700.f); EtVie0[k] = EtVie[k] = 0.9f + FMath::FRand() * 1.1f; EtTaille[k] = 0.2f + FMath::FRand() * 0.18f; }
-			const FLinearColor Co = bBr ? FLinearColor(1.f, 0.28f, 0.04f) : Pal[k % 6];
-			ExploEtin->SetCustomDataValue(k, 0, Co.R); ExploEtin->SetCustomDataValue(k, 1, Co.G); ExploEtin->SetCustomDataValue(k, 2, Co.B); ExploEtin->SetCustomDataValue(k, 3, bBr ? 60.f : 80.f);
+			if (bBr) { EtP[k] = ExploLieu + FVector(FMath::Cos(a), FMath::Sin(a), 0) * r * Rayon * 45.f; EtV[k] = FVector::ZeroVector; EtVie0[k] = EtVie[k] = 5.f + FMath::FRand() * 4.f; EtTaille[k] = 0.3f + FMath::FRand() * 0.3f; }
+			else { const float v = (430.f + FMath::FRand()*860.f)*ForceImpact; EtP[k] = ExploLieu + FVector(0, 0, 14.f); EtV[k] = FVector(FMath::Cos(a) * v, FMath::Sin(a) * v, (400.f + FMath::FRand()*1150.f)*ForceImpact); EtVie0[k] = EtVie[k] = 0.9f + FMath::FRand() * 1.1f; EtTaille[k] = (0.013f + FMath::FRand() * 0.03f)*ForceImpact; }
+			const FLinearColor Co = bBr ? FLinearColor(1.f, 0.28f, 0.04f) : Pal[k % 3];
+			ExploEtin->SetCustomDataValue(k, 0, Co.R); ExploEtin->SetCustomDataValue(k, 1, Co.G); ExploEtin->SetCustomDataValue(k, 2, Co.B); ExploEtin->SetCustomDataValue(k, 3, bBr ? 16.f : 7.f);
 		}
 	}
 	for (int32 k = 0; k < FuP.Num(); k++)
 	{	// bouffees de fumee qui montent et s'elargissent, un peu decalees dans le temps
 		const float a = FMath::FRand() * 2.f * PI; FuP[k] = ExploLieu + FVector(FMath::Cos(a), FMath::Sin(a), 0) * FMath::FRand() * 350.f + FVector(0, 0, 150.f);
-		FuT0[k] = 0.1f + FMath::FRand() * 1.6f; FuTaille[k] = 5.f + FMath::FRand() * 4.f;
+		FuT0[k] = 0.1f + FMath::FRand() * 1.6f; FuTaille[k] = bTrou ? ForceImpact * (1.f + FMath::FRand()*2.f) : 0.f;
 		if (ExploFum) ExploFum->SetCustomDataValue(k, 1, FMath::FRand());
 	}
 	for (int32 k = 0; k < LaserEclats.Num(); k++)
 	{
 		const float a = FMath::FRand() * 2.f * PI, v = 500.f + FMath::FRand() * 900.f, t = 25.f + FMath::FRand() * 45.f;
-		LaserEclats[k]->SetWorldLocation(ExploLieu + FVector(0, 0, 60.f)); LaserEclats[k]->SetWorldScale3D(FVector(t / 100.f)); LaserEclats[k]->SetVisibility(bSol || bObstacle);
+		LaserEclats[k]->SetWorldLocation(ExploLieu + FVector(0, 0, 60.f)); LaserEclats[k]->SetWorldScale3D(FVector(t / 100.f)); LaserEclats[k]->SetVisibility(bTrou);
 		EclatsV[k] = FVector(FMath::Cos(a) * v, FMath::Sin(a) * v, 900.f + FMath::FRand() * 1000.f);
 	}
 }
@@ -408,11 +545,11 @@ void AMzMarcheur::MajLaser(float Dt)
 	if (!LaserRayon) return;
 	if (RayonT > 0.f)
 	{
-		RayonT -= Dt; const float k = FMath::Max(RayonT / 0.3f, 0.f); FVector S = LaserRayon->GetComponentScale();
+		RayonT -= Dt; const float k = FMath::Max(RayonT / 0.18f, 0.f); FVector S = LaserRayon->GetComponentScale();
 		const float Dc = FVector::Dist(Camera->GetComponentLocation(), LaserRayon->GetComponentLocation()) / 100.f, Lv = FMath::Max(1.f, Dc / 25.f);   // reste epais vu de loin
-		S.X = S.Y = 0.75f * Lv * k; LaserRayon->SetWorldScale3D(S);
-		S.X = S.Y = 0.22f * Lv * FMath::Sqrt(k); LaserCoeur->SetWorldScale3D(S); LaserLigne->SetIntensity(60000.f * k);
-		LaserFlash->SetWorldScale3D(FVector(0.4f + 1.6f * (1.f - k)) * k); LaserFlash->SetVisibility(k > 0.5f);
+		S.X = S.Y = (0.025f + 0.05f*ForceImpact) * Lv * k; LaserRayon->SetWorldScale3D(S);
+		S.X = S.Y = 0.019f * Lv * FMath::Sqrt(k); LaserCoeur->SetWorldScale3D(S); LaserLigne->SetIntensity(940.f * k);
+		LaserFlash->SetWorldScale3D(FVector(0.1f + 0.32f * (1.f - k)) * k); LaserFlash->SetVisibility(k > 0.5f);
 		if (RayonT <= 0.f) { LaserRayon->SetVisibility(false); LaserCoeur->SetVisibility(false); LaserFlash->SetVisibility(false); LaserLigne->SetIntensity(0.f); }
 	}
 	if (FenteMat && FenteT < 50.f) { FenteT += Dt; const float f = FMath::Clamp(1.f - FenteT / 9.f, 0.f, 1.f); FenteMat->SetScalarParameterValue(TEXT("Emissif"), 60.f * f * f * (0.85f + 0.15f * FMath::Sin(FenteT * 7.f))); if (f <= 0.f) { FenteT = 99.f; for (UStaticMeshComponent* F : Fentes) F->SetVisibility(false); } }
@@ -420,9 +557,15 @@ void AMzMarcheur::MajLaser(float Dt)
 	{
 		ExploT += Dt;
 		if (ExploOnde)
-		{	// onde de feu qui court au sol
-			const float o = ExploT / 0.5f; ExploOnde->SetVisibility(o < 1.f);
-			if (o < 1.f) { ExploOnde->SetWorldLocation(ExploLieu + FVector(0, 0, 40.f)); ExploOnde->SetWorldScale3D(FVector(2.f + o * 22.f, 2.f + o * 22.f, 0.6f * (1.f - o) + 0.05f)); if (OndeMat) OndeMat->SetScalarParameterValue(TEXT("Intensite"), 30.f * (1.f - o) * (1.f - o)); }
+		{
+			const float Phase = FMath::Min(1.f,ExploT/0.34f);
+			ExploOnde->SetVisibility(Phase < 1.f);
+			if (Phase < 1.f)
+			{
+				const float Echelle = (.21f + 1.75f*ForceImpact)*FMath::Sqrt(Phase);
+				ExploOnde->SetWorldScale3D(FVector(Echelle));
+				OndeMat->SetScalarParameterValue(TEXT("Emissif"), 2.4f*(1.f-Phase));
+			}
 		}
 		if (ExploEtin)
 		{
@@ -436,11 +579,14 @@ void AMzMarcheur::MajLaser(float Dt)
 					else if (AMzModeDeJeu* Md = GetWorld()->GetAuthGameMode<AMzModeDeJeu>()) EtP[k].Z = Md->Hauteur(EtP[k].X / 100.f, EtP[k].Y / 100.f) * 100.f + 8.f;   // posee au fond du cratere
 					const float f = EtVie[k] / EtVie0[k]; S = EtTaille[k] * (EtBraise[k] ? f * (0.75f + 0.25f * FMath::Sin(ExploT * 9.f + k)) : FMath::Sqrt(f));
 				}
-				Tf.Add(FTransform(FRotator::ZeroRotator, S > 0.f ? EtP[k] : FVector(0, 0, -1e6f), FVector(FMath::Max(S, 0.001f))));
+				const bool Trait = !EtBraise[k] && S > 0.f;
+				const float Ep = FMath::Max(S,0.001f);
+				Tf.Add(FTransform(Trait ? EtV[k].Rotation() : FRotator::ZeroRotator,
+					S > 0.f ? EtP[k] : FVector(0,0,-1e6f),FVector(Trait ? 5.f*Ep : Ep,Ep,Ep)));
 			}
 			ExploEtin->BatchUpdateInstancesTransforms(0, Tf, true, true, true);
 		}
-		if (ExploFum)
+		if (ExploFum && bExploTrou)
 		{
 			const FVector Cam = Camera->GetComponentLocation(); TArray<FTransform> Tf; Tf.Reserve(FuP.Num());
 			for (int32 k = 0; k < FuP.Num(); k++)
@@ -454,8 +600,8 @@ void AMzMarcheur::MajLaser(float Dt)
 			ExploFum->BatchUpdateInstancesTransforms(0, Tf, true, true, true);
 		}
 		const float a = FMath::Min(ExploT / 0.6f, 1.f);
-		LaserBoule->SetVisibility(ExploT < 0.6f); LaserBoule->SetWorldScale3D(FVector(1.f + a * 20.f) * (1.f - 0.6f * a * a));   // gonfle puis se retracte
-		LaserLueur->SetIntensity(ExploT < 0.8f ? 600000.f * (1.f - ExploT / 0.8f) : 0.f);
+		LaserBoule->SetVisibility(bExploTrou && ExploT < 0.6f); LaserBoule->SetWorldScale3D(FVector(0.2f + a * 3.f*ForceImpact) * (1.f - 0.6f * a * a));   // gonfle puis se retracte
+		LaserLueur->SetIntensity(ExploT < 0.8f ? 1100.f * ForceImpact * (1.f - ExploT / 0.8f) : 0.f);
 		AMzModeDeJeu* Mode = GetWorld()->GetAuthGameMode<AMzModeDeJeu>();
 		for (int32 k = 0; k < LaserEclats.Num(); k++)
 		{
@@ -472,38 +618,43 @@ void AMzMarcheur::MajVue(float Dt, float VitesseSol)
 {
 	static const bool bForce3 = FParse::Param(FCommandLine::Get(), TEXT("MzTroisieme"));   // -MzTroisieme : garder la troisieme personne pendant une capture
 	const bool bCorps = bTroisieme && !bFixe && !bVol && (Capture.IsEmpty() || bForce3);
-	DistVue = FMath::FInterpTo(DistVue, bCorps ? DistCam : 0.f, Dt, 8.f);
+	Zoom = FMath::FInterpTo(Zoom,bPrecision && !bVol ? 1.f : 0.f,Dt,13.f);
+	Camera->SetFieldOfView(85.f - Zoom*24.f);
+	const float Decalage = 58.f * Zoom;
+	const float HauteurVue = (bArnaud ? 4.f : 28.f) - Zoom*51.f;
+	DistVue = FMath::FInterpTo(DistVue, bCorps ? FMath::Lerp(DistCam,275.f,Zoom) : 0.f, Dt, 8.f);
 	float D = DistVue;
 	if (D > 5.f)
 	{
-		const FVector O = GetActorLocation(), But = O + GetActorRotation().RotateVector(FVector(-D, 0, 45.f));
+		const FVector O = GetActorLocation(), But = O + GetActorRotation().RotateVector(FVector(-D, Decalage, HauteurVue));
 		FHitResult H; FCollisionQueryParams Q(SCENE_QUERY_STAT(MzCam), false, this);
 		if (GetWorld()->SweepSingleByChannel(H, O, But, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(18.f), Q)) D *= FMath::Max(H.Time - 0.02f, 0.f);
 		// Rentrer immédiatement contre un obstacle, reculer progressivement en le quittant.
 		D = FMath::Min(D, FMath::FInterpTo(ReculReel, D, Dt, 12.f));
 		if (AMzModeDeJeu* Mode = GetWorld()->GetAuthGameMode<AMzModeDeJeu>())
 		{	// ni sous le relief
-			FVector C = O + GetActorRotation().RotateVector(FVector(-D, 0, 45.f * D / FMath::Max(DistVue, 1.f))); const float T = Mode->Hauteur(C.X / 100.f, C.Y / 100.f) * 100.f + 40.f;
+			FVector C = O + GetActorRotation().RotateVector(FVector(-D, Decalage * D / FMath::Max(DistVue,1.f), HauteurVue * D / FMath::Max(DistVue, 1.f))); const float T = Mode->Hauteur(C.X / 100.f, C.Y / 100.f) * 100.f + 40.f;
 			if (C.Z < T && !Mode->SousTerre(O.X / 100.f, O.Y / 100.f, (O.Z - OEIL) / 100.f)) { Camera->SetWorldLocation(FVector(C.X, C.Y, T)); Camera->SetWorldRotation((O - FVector(C.X, C.Y, T)).Rotation()); goto corps; }
 		}
-		Camera->SetRelativeLocationAndRotation(FVector(-D, 0, 45.f * D / FMath::Max(DistVue, 1.f)), FRotator::ZeroRotator);
+		Camera->SetRelativeLocationAndRotation(FVector(-D, Decalage * D / FMath::Max(DistVue,1.f), HauteurVue * D / FMath::Max(DistVue, 1.f)), FRotator::ZeroRotator);
 	}
 	else Camera->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
 corps:
 	ReculReel = D;
-	if (Secousse > 0.f) { Secousse = FMath::Max(0.f, Secousse - Dt); const float A = Secousse * Secousse * 14.f; Camera->AddRelativeRotation(FRotator(FMath::Sin(Temps * 61.f) * A, FMath::Sin(Temps * 47.f + 1.f) * A, 0)); }   // leger tremblement au tir
+	if (Secousse > 0.f) { Secousse = FMath::Max(0.f, Secousse - Dt); const float A = Secousse * Secousse * 5.f; Camera->AddRelativeRotation(FRotator(FMath::Sin(Temps * 61.f) * A, FMath::Sin(Temps * 47.f + 1.f) * A, 0)); }   // leger tremblement au tir
 	Corps->SetVisibility(bCorps && D > 120.f, true);
 	if (BassinA) { const bool bVu = bCorps && D > 120.f; Bassin->SetVisibility(bVu && !bArnaud, true); BassinA->SetVisibility(bVu && bArnaud, true); }   // un seul des deux heros
 	if (Maillages.Num() == 2)
 	{	// heros faits dans Blender : ils remplacent l'habillage quand l'option est active
 		const bool bVu = bCorps && D > 120.f;
 		if (bMaillage) { Bassin->SetVisibility(false, true); if (BassinA) BassinA->SetVisibility(false, true); }
-		for (int32 i = 0; i < 2; i++) Maillages[i]->SetVisibility(bMaillage && bVu && i == (bArnaud ? 1 : 0));
+		for (int32 i = 0; i < 2; i++) Maillages[i]->SetVisibility(bMaillage && bVu && i == (bArnaud ? 1 : 0), true);
 	}
 	if (!bCorps) return;
 	// le corps regarde ou il va ; foulee, bras, culbute des sauts
 	const FVector Pied = GetActorLocation() - FVector(0, 0, OEIL); const FVector Dp = Pied - DernierPied; DernierPied = Pied;
-	if (FVector2D(Dp.X, Dp.Y).Size() > 60.f * Dt) LacetCorps = FMath::RadiansToDegrees(FMath::Atan2(Dp.Y, Dp.X));
+	if (bArnaud && Vise > 0.f) LacetCorps = Lacet;
+	else if (FVector2D(Dp.X, Dp.Y).Size() > 60.f * Dt) LacetCorps = FMath::RadiansToDegrees(FMath::Atan2(Dp.Y, Dp.X));
 	{	// -MzOrbite=<deg> : portrait, la camera tourne autour du heros (0 = de face, 180 = de dos) a -MzDistCam du corps, a hauteur de poitrine
 		// -MzGrosPlan=<cm> : camera a cette distance, visee sur le visage (le corps reste affiche : DistCam garde sa valeur)
 		static float Orb = -999.f, GP = -1.f; static bool bLu = false; if (!bLu) { bLu = true; FParse::Value(FCommandLine::Get(), TEXT("MzOrbite="), Orb); FParse::Value(FCommandLine::Get(), TEXT("MzGrosPlan="), GP); }
@@ -776,18 +927,43 @@ void AMzMarcheur::Tick(float Dt)
 	{ const bool hk = T(EKeys::H) || T(EKeys::Gamepad_LeftShoulder); if (hk && !bH) ChoisirHeros(!bArnaud); bH = hk; }
 	// M : heros faits dans Blender (defaut) ou anciens heros en formes simples (secours)
 	{ const bool mk = T(EKeys::M); if (mk && !bMk) { ConstruireMaillages(); bMaillage = !bMaillage; AnimCour = -1; } bMk = mk; }
-	if (T(EKeys::LeftMouseButton) || T(EKeys::E) || T(EKeys::Gamepad_FaceButton_Top)) Tirer();
+	// L'essai emprunte le chemin de charge et de relâchement du joueur.
+	static const bool Essai = FParse::Param(FCommandLine::Get(),TEXT("MzLaserEssai"));
+	static const bool EssaiMobile = FParse::Param(FCommandLine::Get(),TEXT("MzMarcheVisee"));
+	if (EssaiMobile && Temps > 5.f && Temps < 7.6f) Co = 0.55f;
+	const bool EssaiAppui = Essai && Temps >= 6.f && FMath::Fmod(Temps-6.f,2.f)<1.f;
+	const bool ClicBref = PC->WasInputKeyJustPressed(EKeys::LeftMouseButton) || PC->WasInputKeyJustPressed(EKeys::E)
+		|| PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top) || PC->WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder)
+		|| (Essai && Temps >= 5.f && Temps-Dt < 5.f);
+	const bool bGachette = EssaiAppui || T(EKeys::LeftMouseButton) || T(EKeys::E) || T(EKeys::Gamepad_FaceButton_Top) || T(EKeys::Gamepad_RightShoulder);
+	const bool bArme = bArnaud && !bVol && !bFixe && Fete <= 0.f;
+	bPrecision = bArme && (T(EKeys::RightMouseButton) || FParse::Param(FCommandLine::Get(),TEXT("MzVisee")) || PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis) > 0.3f);
+	if (!bArme) Charge = 0.f;
+	if (bArme && bGachette && Recharge <= 0.f) Charge = FMath::Min(1.f, Charge + Dt/0.85f);
+	const bool bDeclencher = bArme && !bGachette && (Charge > 0.f || ClicBref) && Recharge <= 0.f;
+	const float Puissance = FMath::Max(Charge,0.055f);
+	if (!bGachette) Charge = 0.f;
+	if (bPrecision || Charge > 0.f || bDeclencher) Vise = 0.2f;
 	{ static float Tourne = 0.f; static bool bT = false; if (!bT && Temps > 3.5f) { bT = true; if (FParse::Value(FCommandLine::Get(), TEXT("MzTourne="), Tourne)) Lacet += Tourne; } }   // -MzTourne=<deg> : pivoter une fois place (essais)
 	{ static const bool bBasc = FParse::Param(FCommandLine::Get(), TEXT("MzBascule")); static int32 NbB = 0, Et = 0;   // -MzBascule : changements de heros (comme H) melanges a V et F
 	  if (bBasc && NbB < 3 && Temps > 4.f + NbB) { NbB++; ChoisirHeros(!bArnaud); }
 	  if (bBasc && Et == 0 && Temps > 4.5f) { Et = 1; bTroisieme = !bTroisieme; } if (bBasc && Et == 1 && Temps > 5.5f) { Et = 2; bVol = true; Altitude = 60; }
 	  if (bBasc && Et == 2 && Temps > 6.5f) { Et = 3; bVol = false; VitZ = 0; } if (bBasc && Et == 3 && Temps > 6.8f) { Et = 4; bTroisieme = !bTroisieme; } }
-	{ static const bool bEssai = FParse::Param(FCommandLine::Get(), TEXT("MzLaserEssai")); static float Prochain = 5.f; if (bEssai && bArnaud && Temps >= Prochain) { Prochain += 2.f; Recharge = 0.f; Tirer(); } }   // tirs a 5, 7, 9 s...
 	MajLaser(Dt);
 	bool bSaut = T(EKeys::SpaceBar) || T(EKeys::Gamepad_FaceButton_Bottom);
 	if (bRobot) { Lacet = RobotLacet; Av = RobotAv; Co = 0; bVite = false; bSaut = bRobotSaut; bRobotSaut = false; bEspace = false; }
 	if (Fete > 0.f) { Fete -= Dt; if (bAuSol && !bVol) { VitZ = 900.f + FMath::FRand() * 250.f; bAuSol = false; SautsRestants = 0; SolComp = nullptr; Culbute = 1.f; CulbuteTours = FMath::FRand() < 0.35f ? 2.f : 1.f; } }
-	else if (bSaut && !bEspace && !bVol) Sauter();
+	else if (!bVol)
+	{
+		GraceBord = FMath::Max(0.f,GraceBord-Dt);
+		MemoireSaut = FMath::Max(0.f,MemoireSaut-Dt);
+		if ((bSaut && !bEspace) || PC->WasInputKeyJustPressed(EKeys::SpaceBar) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom)) MemoireSaut = 0.12f;
+		if (MemoireSaut > 0.f && SautsDisponibles() > 0)
+		{
+			Sauter();
+			MemoireSaut = 0.f;
+		}
+	}
 	bEspace = bSaut;
 	{	// -MzSautEssai=<1..3> : sauts automatiques (le suivant au sommet du precedent), hauteur atteinte notee dans Saved/MzTrajet.txt
 		static int32 NbS = -1; static bool bActif = false; static float Pause = 0, Z0 = 0, ZMax = 0; static int32 Fait = 0;
@@ -803,24 +979,46 @@ void AMzMarcheur::Tick(float Dt)
 			else if (bActif) { ZMax = FMath::Max(ZMax, Pz); if (VitZ <= 0.f && Fait < NbS && SautsRestants > 0) { Sauter(); Fait++; } }
 		}
 	}
-	const bool f = T(EKeys::F) || T(EKeys::Gamepad_DPad_Left); if (f && !bF) { bVol = !bVol; if (bVol) Altitude = 60; else VitZ = 0; } bF = f;
-	const float Vitesse = (bVol ? 60.f : 5.f) * (bVite ? 3.f : 1.f); // metres par seconde
-	FVector L = GetActorLocation();
+	const bool f = T(EKeys::F) || T(EKeys::Gamepad_DPad_Left); if (f && !bF) { bVol = !bVol; Elan = FVector::ZeroVector; GraceBord = MemoireSaut = Charge = 0.f; bAuSol = false; VitZ = 0.f; if (bVol) Altitude = 60; } bF = f;
+	// Vitesses en m/s, accélération en m/s² dans le repère du monde.
+	// Tourner la caméra ne réoriente pas instantanément la vitesse en l'air.
+	const float Vitesse = bVol ? (bVite ? 125.f : 38.f) : (bPrecision || Charge > 0.f) ? 2.6f : bVite ? 8.8f : 5.f;
+	const FVector L = GetActorLocation();
+	const FRotator CapMouvement(0,Lacet,0);
+	const FVector Cible = CapMouvement.RotateVector(FVector(Av,Co,0)).GetClampedToMaxSize(1.f) * Vitesse;
+	const float Accel = bVol ? 175.f : bAuSol ? (Cible.IsNearlyZero() ? 54.f : 37.f) : 23.f;
+	Elan += (Cible-Elan).GetClampedToMaxSize(Accel*Dt);
 	if (bVol)
 	{
-		L += FRotator(0, Lacet, 0).RotateVector(FVector(Av, Co, 0)).GetClampedToMaxSize(1.f) * Vitesse * 100.f * Dt;
-		Altitude = FMath::Clamp(Altitude + ((bSaut ? 1.f : 0.f) - ((T(EKeys::LeftControl) || T(EKeys::Gamepad_FaceButton_Right)) ? 1.f : 0.f)) * 40.f * Dt, 2.f, 600.f);
-		const float Sol = Mode->Hauteur(L.X / 100.f, L.Y / 100.f);
-		L.Z = FMath::FInterpTo(L.Z, (Sol + Altitude) * 100.f, Dt, 10.f);
-		SetActorLocationAndRotation(L, FRotator(Tangage, Lacet, 0));
+		FVector Position = L + Elan * 100.f * Dt;
+		const float Vertical = (bSaut ? 1.f : 0.f) - ((T(EKeys::LeftControl) || T(EKeys::Gamepad_FaceButton_Right)) ? 1.f : 0.f);
+		Altitude = FMath::Clamp(Altitude + Vertical * 40.f * Dt, 2.f, 600.f);
+		const float Sol = Mode->Hauteur(Position.X / 100.f, Position.Y / 100.f);
+		Position.Z = FMath::FInterpTo(Position.Z, (Sol + Altitude) * 100.f, Dt, 10.f);
+		SetActorLocationAndRotation(Position, FRotator(Tangage, Lacet, 0));
 	}
-	else Marcher(Dt, Av, Co, Vitesse, Mode);
-	const float VitesseReelle = Dt > SMALL_NUMBER ? FVector::Dist2D(L, GetActorLocation()) / (100.f * Dt) : 0.f;
-	MajVue(Dt, FMath::Min(VitesseReelle, Vitesse));
-	L = GetActorLocation();
+	else
+	{
+		const FVector Local = CapMouvement.UnrotateVector(Elan);
+		const float Module = Elan.Size();
+		const bool bAvant = bAuSol;
+		if (Module > KINDA_SMALL_NUMBER) Marcher(Dt,Local.X/Module,Local.Y/Module,Module,Mode);
+		else Marcher(Dt,0,0,0,Mode);
+		if (bAvant && !bAuSol && VitZ <= 0.f) GraceBord = 0.095f;
+		if (Dt > SMALL_NUMBER)
+		{
+			// Supprimer la composante bloquée par un mur pour éviter le départ en trombe.
+			const FVector Delta = GetActorLocation()-L;
+			Elan = FVector(Delta.X,Delta.Y,0).GetClampedToMaxSize(Module*100.f*Dt)/(100.f*Dt);
+		}
+	}
+	const float VitesseReelle = Dt > SMALL_NUMBER ? FVector::Dist2D(L,GetActorLocation())/(100.f*Dt) : 0.f;
+	MajVue(Dt,FMath::Min(VitesseReelle,9.f));
+	if (bDeclencher) Tirer(Puissance);
+	const FVector Ici = GetActorLocation();
 	// niveau de la zone ou l'on se trouve
 	const bool h = T(EKeys::PageUp) || T(EKeys::Gamepad_DPad_Up), b = T(EKeys::PageDown) || T(EKeys::Gamepad_DPad_Down);
-	if (AMzZone* Z = Mode->ZoneEn(L.X / 100.f, L.Y / 100.f)) { if (h && !bHaut) Z->ChangerNiveau(+1); if (b && !bBas) Z->ChangerNiveau(-1); }
+	if (AMzZone* Z = Mode->ZoneEn(Ici.X / 100.f, Ici.Y / 100.f)) { if (h && !bHaut) Z->ChangerNiveau(+1); if (b && !bBas) Z->ChangerNiveau(-1); }
 	bHaut = h; bBas = b;
 	if (T(EKeys::Escape)) UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false);
 }

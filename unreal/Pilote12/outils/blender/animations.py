@@ -63,7 +63,7 @@ def fusion(*poses):
         for k, v in p.items(): out[k] = (out.get(k, []) + list(v)) if k != "_dep" else v
     return out
 
-def tout(arm, P):
+def tout(arm, P, visee_mobile=False):
     k = P["k"]
     bras_bas = {"bras_g": [("Y", 20)], "bras_d": [("Y", -20)]}          # du A au repos : bras le long du corps
     # ---- repos : respiration
@@ -123,6 +123,15 @@ def tout(arm, P):
                 "cuisse_g": [("X", -12)], "cuisse_d": [("X", 10)], "jambe_g": [("X", 12)], "jambe_d": [("X", 6)],
                 "_dep": (0, 0, -0.015 * k + 0.003 * k * s)}
     action(arm, "visee", [(i * 15, visee(i / 4)) for i in range(5)])
+    if visee_mobile:
+        def viser_en_marchant(t):
+            pose = visee(t)
+            pas_tir = pas(t, 31, 46, 0, 0, 0, .015, 0)
+            for n, valeur in pas_tir.items():
+                if n.startswith(("cuisse_", "jambe_", "pied_", "_dep")):
+                    pose[n] = valeur
+            return pose
+        action(arm, "ViseeMobile", [(i*3, viser_en_marchant(i/8)) for i in range(9)])
     # ---- joie : bras en V au-dessus de la tete, petits bonds, jambes repliees
     def joie(t):
         s = math.sin(t * 2 * math.pi); h = max(0.0, s)

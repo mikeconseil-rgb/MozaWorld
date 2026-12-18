@@ -32,12 +32,20 @@ public:
 	bool EstArnaud() const { return bArnaud; }
 	void ChoisirHeros(bool bA);
 	/** Fusil laser d'Arnaud : rayon, explosion, cratere dans le sol libre. */
-	void Tirer();
+	void Tirer(float Puissance);
+	float ChargeLaser() const { return Charge; }
+	float Refroidissement() const { return RechargeMax > 0 ? FMath::Max(0.f,Recharge/RechargeMax) : 0.f; }
+	bool Visee() const { return bPrecision; }
+	int32 SautsDisponibles() const { return (bAuSol || GraceBord > 0.f) ? 3 : SautsRestants; }
 	// pilotage par le robot d'essai du parcours
 	bool bRobot = false, bRobotSaut = false; float RobotLacet = 0, RobotAv = 0;
 	float BiaisExpo = 0.f;   // correction d'exposition imposee par le decor (fete du parcours de lave)
 private:
 	float ReculReel = 0.f;
+	FVector Elan = FVector::ZeroVector;
+	float GraceBord = 0.f, MemoireSaut = 0.f, Charge = 0.f, RechargeMax = 0.f, ForceImpact = 0.f;
+	bool bPrecision = false;
+	float Zoom = 0.f;
 	UPROPERTY() class UCameraComponent* Camera;
 	UPROPERTY() class USceneComponent* Oeil;
 	UPROPERTY() class USceneComponent* Corps;
@@ -50,6 +58,7 @@ private:
 	// heros faits dans Blender (defaut depuis le 17 dec.) ; touche M ou -MzHerosFormes : anciens heros en formes simples, en secours
 	UPROPERTY() class USceneComponent* PivotM = nullptr;
 	UPROPERTY() TArray<class USkeletalMeshComponent*> Maillages;   // 0 = heros d'origine, 1 = Arnaud
+	UPROPERTY() class UAnimSequence* ViseeMobile = nullptr;
 	UPROPERTY() TArray<class UAnimSequence*> AnimsM;               // 8 par heros : repos, marche, course, saut_elan, saut_air, saut_reception, visee, joie
 	bool bMaillage = false, bMk = false, bSolAvant = true; int32 AnimCour = -1, HerosCour = -1; float TempsAirM = 0, TempsSolM = 9;
 	void ConstruireMaillages(); void MajMaillage(float Dt, float VitesseSol);
@@ -71,7 +80,7 @@ private:
 	// explosion plus riche : etincelles de couleur et braises (instances), fumee (panneaux tournes vers la camera), onde de feu au sol
 	UPROPERTY() class UInstancedStaticMeshComponent* ExploEtin = nullptr;
 	UPROPERTY() class UInstancedStaticMeshComponent* ExploFum = nullptr;
-	UPROPERTY() class UStaticMeshComponent* ExploOnde = nullptr;
+	UPROPERTY() class UProceduralMeshComponent* ExploOnde = nullptr;
 	UPROPERTY() class UMaterialInstanceDynamic* OndeMat = nullptr;
 	TArray<FVector> EtP, EtV; TArray<float> EtVie, EtVie0, EtTaille; TArray<bool> EtBraise;
 	TArray<FVector> FuP; TArray<float> FuT0, FuTaille; bool bExploTrou = false;

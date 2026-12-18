@@ -73,24 +73,47 @@ void AMzHUD::DrawHUD()
 	else
 	{
 		Texte(TEXT("SAUTS"), 174, H-62, 17, 64, Ivoire);
-		const int32 Reserve = M->AuSol() ? 3 : M->SautsEnReserve();
+		const int32 Reserve = M->SautsDisponibles();
 		for (int32 I = 0; I < 3; ++I)
 			DrawRect(I < Reserve ? Or : FLinearColor(1,1,1,0.23f), (246+21*I)*K, (H-58)*K, 14*K, 12*K);
 	}
 	Bloc(W-266, H-74, 234, 44);
 	Texte(bAide ? TEXT("F1  /  Menu     Fermer") : TEXT("F1  /  Menu     Commandes"), W-250, H-62, 18, 204, Ivoire);
+	if (M->EstArnaud() && !M->EnVol())
+	{
+		const float Xc = W*0.5f, Yc = H*0.5f;
+		const float Charge = M->ChargeLaser(), Repos = M->Refroidissement();
+		const float R = (M->Visee() ? 8.f : 13.f) - 4.f*Charge;
+		const FLinearColor Cyan(0.07f,0.92f,1.f);
+		const FLinearColor Teinte = Repos > 0 ? Or : Charge > 0.f ? Cyan : Ivoire;
+		for (int32 I=0; I<4; ++I)
+		{
+			const float Dx = FMath::Cos(I*HALF_PI), Dy = FMath::Sin(I*HALF_PI);
+			for (int32 J=0; J<2; ++J)
+				DrawLine((Xc+Dx*R)*K,(Yc+Dy*R)*K,(Xc+Dx*(R+7))*K,(Yc+Dy*(R+7))*K,
+					J ? Teinte : Nuit,(J ? 2.f : 4.f)*K);
+		}
+		DrawRect(Nuit,(Xc-2)*K,(Yc-2)*K,4*K,4*K);
+		DrawRect(Teinte,(Xc-1)*K,(Yc-1)*K,2*K,2*K);
+		if (Charge > 0.f || Repos > 0.f)
+		{
+			DrawRect(Nuit,(Xc-42)*K,(Yc+28)*K,84*K,8*K);
+			DrawRect(Teinte,(Xc-40)*K,(Yc+30)*K,80*K*(Repos>0.f ? 1.f-Repos : Charge),4*K);
+			if (Charge>0.f) DrawRect(Ivoire,(Xc-13)*K,(Yc+27)*K,2*K,10*K);
+		}
+	}
 	if (!bAide) return;
 
 	const float X = W-500;
 	Bloc(X, 30, 468, 464);
 	Texte(TEXT("COMMANDES     /     CLAVIER ET MANETTE"), X+20, 50, 19, 428, Or);
-	const TCHAR* Actions[] = { TEXT("Marcher"), TEXT("Courir"), TEXT("Sauter   ×3"), TEXT("Changer de vue"), TEXT("Changer de héros"), TEXT("Laser d’Arnaud"), TEXT("Vol"), TEXT("Monter / descendre"), TEXT("Niveau de zone"), TEXT("Départ du lac"), TEXT("Quitter") };
-	const TCHAR* Touches[] = { TEXT("ZQSD ou WASD  /  stick G"), TEXT("Maj  /  RT"), TEXT("Espace  /  A"), TEXT("V  /  clic stick D"), TEXT("H  /  LB"), TEXT("E ou clic  /  Y"), TEXT("F  /  croix gauche"), TEXT("Espace et Ctrl  /  A et B"), TEXT("Page haut, bas  /  croix haut, bas"), TEXT("L  /  croix droite"), TEXT("Échap") };
+	const TCHAR* Actions[] = { TEXT("Marcher"), TEXT("Courir"), TEXT("Sauter   ×3"), TEXT("Changer de vue"), TEXT("Changer de héros"), TEXT("Viser"), TEXT("Charger, lâcher"), TEXT("Vol"), TEXT("Monter / descendre"), TEXT("Niveau de zone"), TEXT("Départ du lac"), TEXT("Quitter") };
+	const TCHAR* Touches[] = { TEXT("ZQSD ou WASD  /  stick G"), TEXT("Maj  /  RT"), TEXT("Espace  /  A"), TEXT("V  /  clic stick D"), TEXT("H  /  LB"), TEXT("Clic droit  /  LT"), TEXT("Clic ou E  /  RB ou Y"), TEXT("F  /  croix gauche"), TEXT("Espace et Ctrl  /  A et B"), TEXT("Page haut, bas  /  croix haut, bas"), TEXT("L  /  croix droite"), TEXT("Échap") };
 	static_assert(UE_ARRAY_COUNT(Actions) == UE_ARRAY_COUNT(Touches));
 	for (int32 I = 0; I < UE_ARRAY_COUNT(Actions); ++I)
 	{
-		Texte(Actions[I], X+20, 88+I*30, 18, 158, Ivoire);
-		Texte(Touches[I], X+190, 88+I*30, 18, 260, Or);
+		Texte(Actions[I], X+20, 88+I*27, 18, 158, Ivoire);
+		Texte(Touches[I], X+190, 88+I*27, 18, 260, Or);
 	}
 	if (Zone)
 	{

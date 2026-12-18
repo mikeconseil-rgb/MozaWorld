@@ -240,6 +240,96 @@ void AMzParcoursLave::ConstruireDecor()
 		}
 	}
 
+	// Ancienne fonderie. Les pièces décoratives sont regroupées par matériau.
+	// Le tablier et les arcs laissent libre la trajectoire des trois sauts.
+	auto Lot = [&](UStaticMesh* Mesh, UMaterialInterface* Mat)
+	{
+		auto* Inst = NewObject<UInstancedStaticMeshComponent>(this);
+		Inst->SetupAttachment(RootComponent);
+		Inst->SetMobility(EComponentMobility::Movable);
+		Inst->SetStaticMesh(Mesh);
+		Inst->SetMaterial(0,Mat);
+		Inst->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Inst->bAffectDistanceFieldLighting = false;
+		Inst->RegisterComponent();
+		return Inst;
+	};
+	auto* Mur = Lot(Cube,Paroi);
+	auto* Fer = Lot(Cube,Noir);
+	auto* Cuivre = Lot(Cube,Or);
+	auto* Volcan = Lot(Cylindre,Basalte);
+	auto* Filon = Lot(Cube,FeuA(1.45f,FLinearColor(1.f,.49f,.17f)));
+	Filon->SetCastShadow(false);
+	auto BlocForge = [](UInstancedStaticMeshComponent* C, FVector Centre, FVector Taille, FRotator Ang = FRotator::ZeroRotator)
+	{
+		C->AddInstance(FTransform(Ang,Centre*100.f,Taille));
+	};
+	auto Barre = [&](UInstancedStaticMeshComponent* C, FVector A, FVector B, float Ep, float Prof)
+	{
+		BlocForge(C,(A+B)*.5,FVector((B-A).Size()+.035f,Ep,Prof),FRotationMatrix::MakeFromX(B-A).Rotator());
+	};
+	// Deux aqueducs en pierre, un à demi effondré. Rochers aux pieds des piles.
+	for (int32 Signe : {-1,1})
+	{
+		const float Y = Signe*23.9f;
+		const float H = Signe<0 ? 10.f : 14.f;
+		for (int32 I=0; I<8; ++I)
+		{
+			const float X = 14.f+I*17.f;
+			const bool Ruine = Signe<0 && (I==3 || I==4);
+			const float Sommet = Ruine ? 5.f : H+8.f;
+			BlocForge(Mur,{X,Y,(Sommet-9.f)/2},{4.6f,4.7f,Sommet+9.f});
+			for (float Z : {1.2f,Sommet-1.f,Sommet})
+				BlocForge(Fer,{X,Y,Z},{5.3f,5.4f,.56f});
+			if (Ruine) continue;
+			BlocForge(Volcan,{X,Y,Sommet+2.f},{3.1f,3.1f,4.f});
+			BlocForge(Cuivre,{X,Y,Sommet+3.7f},{3.1f,3.1f,.22f});
+			BlocForge(Fer,{X,Y,Sommet+4.3f},{3.4f,3.4f,.9f});
+			// Coulées suspendues à des gargouilles de bronze.
+			if ((I+Signe)%3==0 || I==1)
+			{
+				BlocForge(Fer,{X,Y-Signe*3.7f,H},{2.7f,4.9f,1.7f});
+				BlocForge(Cuivre,{X,Y-Signe*6.1f,H},{2.95f,.42f,1.91f});
+				for (int32 J=-2; J<=2; ++J)
+				{
+					const float Dec = J*.41f;
+					Barre(Filon,{X+Dec,Y-Signe*6.42f,H+.3f},{X+Dec*1.43f,Y-Signe*7.65f,-.35f},.48f,.52f);
+				}
+			}
+			if (I==7 || (Signe<0 && I==2)) continue;
+			BlocForge(Mur,{X+8.5f,Y,H+7.f},{17.f,3.6f,1.8f});
+			BlocForge(Cuivre,{X+8.5f,Y,H+8.f},{17.f,3.9f,.16f});
+			for (int32 J=0; J<17; ++J)
+			{
+				const float A = PI*(J+.5f)/17.f;
+				BlocForge(Mur,{X+8.5f+6.7f*FMath::Cos(A),Y,H+6.7f*FMath::Sin(A)},
+					{1.32f,4.15f,1.62f},FRotator(FMath::RadiansToDegrees(A)-90.f,0,0));
+			}
+		}
+	}
+	// Roues solaires sur les deux rives. Le centre dégagé cadre la montée.
+	for (int32 Signe : {-1,1})
+	{
+		const FVector O(52.f,16.f*Signe,11.7f);
+		auto R = [&](int32 I,float Rayon)
+		{
+			const float A=PI*I/20.f;
+			return O+FVector(0,Rayon*FMath::Cos(A),Rayon*FMath::Sin(A));
+		};
+		for (int32 I=0; I<40; ++I)
+		{
+			Barre(Fer,R(I,7.f),R(I+1,7.f),.73f,.65f);
+			Barre(Cuivre,R(I,6.47f),R(I+1,6.47f),.2f,.24f);
+			Barre(Filon,R(I,2.5f),R(I+1,2.5f),.13f,.13f);
+			if (I%2==0) Barre(Cuivre,R(I,I%4 ? 3.f : 6.5f),R(I+2,I%4 ? 6.5f : 3.f),.29f,.27f);
+		}
+		for (int32 C : {-1,1})
+		{
+			BlocForge(Volcan,O+FVector(0,C*4.3f,-10.5f),{2.2f,2.2f,12.f});
+			BlocForge(Cuivre,O+FVector(0,C*4.3f,-5.3f),{2.4f,2.4f,.33f});
+		}
+	}
+
 	// ---- portique du depart : poteaux ronds sur socles, linteau courbe, lanternes
 	for (float V : { -4.f, 4.f })
 	{
