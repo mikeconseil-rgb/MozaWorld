@@ -34,3 +34,21 @@ sh tv/build.sh
 ```
 
 Le build lance node tv/tools/coherence.cjs. Ce contrôle sans écriture vérifie les fichiers assemblés, les paires, les types et les récits du pilote. Il compare les 15 niveaux des 20 121 positions du plateau, y compris l'Ombre, et les 13 875 états du catalogue web. Pour la purification, lancer aussi node tv/tools/test-purification.cjs avec Playwright et Edge. Le contrôle visuel et les essais en jeu restent nécessaires.
+
+## Revue narrative et artistique des zones
+
+Double-cliquer sur **Revue-zones.cmd** pour ouvrir l’atlas local, ou exécuter `node tv/tools/audit-zones.cjs --html Atlas.html`. Filtrer d’abord par monde, puis par faction et signe. Sans monde, la paire du catalogue fait foi. Dans une carte, le filtre utilise la paire de la tuile physique avant sélection du royaume, sans attribuer de faction à la tuile neutre. Les emplacements OMB comptent séparément.
+
+Le contrôle courant détecte une perte de fiche, une régression de cinq à deux paliers, un doublon de récit, un livre incomplet, une référence orpheline, une divergence du titre ou des thèmes du pilote, une géométrie ou un décor manquant. Il contrôle les en-têtes et dimensions des PNG du pilote, les empreintes des couleurs et reliefs, les ambiances et les recettes Web. La glace de CIT utilise un relief de base commun. RES a sa propre transformation dans mutations.js.
+
+**Référence de départ** — 925 zones, dont 578 à cinq paliers, 338 à deux et 9 sans fiche commune. Les livres, inscriptions et scénarios sont recensés séparément. CIT002 est absente des plateaux et 36 fiches restent hors catalogue. Après une correction, retirer l’identifiant résolu de la liste des lacunes dans `tv/tools/reference-zones.json`. Ajouter à la liste des acquis tout nouvel identifiant de livre, scénario ou inscription. Examiner ces changements en revue de code.
+
+Le mode `node tv/tools/audit-zones.cjs --strict` exige pour chaque zone cinq paliers distincts, un livre et des données pilote. C’est un seuil documentaire proposé pour cette revue. Il reste rouge tant que les trois éléments ne sont pas réunis partout. Le contrôle automatique ordinaire bloque les régressions par rapport à la référence.
+
+### Avis des trois critiques
+
+- **Récit** — Lire le livre et le récit dans le même dossier. Vérifier héros, ordre des événements, conséquences visibles et conflit présent. Un récit court et cinq descriptions ne constituent pas une chronique de plusieurs pages.
+- **Art** — Comparer des captures de −7 à +7 à cadrage fixe. Pour chaque cran, nommer le changement visible de silhouette, matière ou circulation. L’identité des factions reste à démontrer, en particulier la flèche négative commune à plusieurs types.
+- **Modes** — Comparer la même carte et la même tuile dans les deux Lutrins puis dans l’exploration. Les alias de Citadelle du joueur Web et le choix du royaume Unreal restent à harmoniser. Les contrôles des paires physiques ne valident pas cette permutation.
+
+Aucun score visuel ne découle de ces tests.

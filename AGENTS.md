@@ -10,3 +10,4 @@ Pour toute modification de tuile, d'histoire, de faction ou de statut, délégue
 - Régénérer dans l'ordre indiqué dans AUDIT-MODES.md. Ne pas éditer les exports à la main. Lancer node tv/tools/coherence.cjs avant chaque livraison. Les 22 mondes partagent le catalogue Web et Unreal. Les anciens index sont archivés dans Git (0a847fa).
 - Lancer node tv/tools/coherence.cjs et les tests concernés. Contrôler que l'écart entre factions ne dépasse pas une tuile au départ sur chaque signe et au cumul, hors Ombres. Documenter les écarts, le périmètre et les tests réellement exécutés.
 - Après un changement C++, compiler MozaPilote, tester le mode touché et contrôler les captures. Ne pas inclure les caches locaux ni les secrets dans Git.
+- Pour la revue des zones, consulter AUDIT-MODES.md et lancer Revue-zones.cmd. Vérifier les deux pôles dans chaque monde concerné. Garder distincts les contrôles automatiques et le verdict des trois critiques.

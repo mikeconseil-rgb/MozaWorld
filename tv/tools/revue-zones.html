@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MozaWorld · Revue des zones</title>
+<style>
+*{box-sizing:border-box}body{background:#101619;color:#e5e3dc;font:16px/1.52 system-ui;margin:0}main{max-width:1160px;margin:auto;padding:3vw}h1,h2{font-family:Georgia,serif;font-weight:400;margin:.3em 0}h1{font-size:clamp(2rem,5vw,4rem)}header,small,summary b{color:#d9b780;letter-spacing:.06em}p{max-width:80ch}label{font-size:.84rem;color:#b1c2c2}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:.75rem}select,input,button{width:100%;background:#1d292d;color:inherit;border:1px solid #475a5f;border-radius:4px;font:inherit;font-size:1rem;padding:.68rem}button,summary{cursor:pointer}button{width:auto}button:hover,summary:hover{background:#273538}details{border-top:1px solid #36454b}summary{padding:1rem 0;display:grid;grid-template-columns:6rem 2fr 1fr 1fr;gap:.5rem;align-items:center}summary span:last-child{color:#eabb98}article{background:#192328;padding:1.2rem}article p{font-family:Georgia,serif;font-size:1.1rem}footer{margin:2rem 0;color:#aabbbe}#compte{margin:1.4rem 0;display:block;color:#99d9cb}strong{color:#ace5d8}details[open] summary b:before{content:'− '}summary b:before{content:'+ '}@media(max-width:680px){summary{grid-template-columns:1fr 2fr}select,input{max-width:100%}}
+</style>
+<main><header>MOZAWORLD &nbsp; / &nbsp; REVUE ÉDITORIALE ET ARTISTIQUE</header>
+<h1>Atlas des zones</h1>
+<p>Choisissez un monde pour consulter ses factions effectives au départ, avant dissipation des Ombres. Le catalogue présente les paires de référence. Le niveau zéro reste neutre après purification.</p>
+<section>
+<label>Monde<select id="monde"><option value="">Catalogue</option></select></label>
+<label>Faction<select id="faction"><option value="">Toutes</option></select></label>
+<label>Pôle<select id="signe"><option value="">Les deux</option><option value="1">− Négatif</option><option value="0">+ Positif</option></select></label>
+<label>Critique<select id="crit"><option value="">Tous les dossiers</option><option value="abs">Sans fiche commune</option><option value="deux">Deux paliers</option><option value="cinq">Cinq paliers</option><option value="liv">Avec livre</option><option value="sans">Sans livre</option><option value="sc">Avec scénario</option><option value="ue">Pilote Unreal</option><option value="hors">Hors pilote</option><option value="var">Factions variables</option><option value="isol">Hors plateau</option></select></label>
+<label>Nom ou identifiant<input type="search" id="nom" placeholder="Kobor, RES167…"></label>
+</section>
+<output id="compte" aria-live="polite"></output><div id="liste"></div>
+<footer>Le repère désigne la couche de décor Web. Les données du pilote incluent des grilles de terrain et des ambiances. Leur présence ne valide ni la qualité de l’image ni les 15 rendus. Les emplacements sauvages OMB sont exclus des fiches culturelles.</footer>
+</main>
+<script>
+const {lignes,mondes,manques,sauvages}=/*DONNEES*/;
+const el=id=>document.getElementById(id)
+const add=(parent,tag,txt)=>{const n=document.createElement(tag);n.textContent=txt;parent.append(n);return n}
+for(const m of mondes)el('monde').add(new Option(m,m))
+for(const f of ['Eau','Feu','Glace','Pierre','Sève','Vent'])el('faction').add(new Option(f,f))
+const nettoyer=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+function afficher(){
+ const [m,f,s,c,n]=['monde','faction','signe','crit','nom'].map(k=>el(k).value)
+ const liste=el('liste');liste.replaceChildren()
+ let nb=0,a=0,b=0,u=0
+ for(const z of lignes){
+  const p=m?z.mondes[m]:[z.plus,z.moins]
+  if(!p||f&&!(s===''?p.slice(0,2).includes(f):p[s]===f)||!nettoyer(z.id+' '+z.nom).includes(nettoyer(n)))continue
+  const variable=new Set(Object.values(z.mondes).map(t=>t.slice(0,2).join())).size>1
+  if(c&&!({abs:!z.recit,deux:z.pal.length===2,cinq:z.pal.length===5,liv:z.pages,sans:!z.pages,sc:z.scene,ue:z.pilote,hors:!z.pilote,var:variable,isol:!Object.keys(z.mondes).length})[c])continue
+  nb++;if(!z.recit)a++;if(z.pal.length===2)b++;if(z.pilote)u++
+  const d=add(liste,'details',''),r=add(d,'summary','')
+  add(r,'b',z.id);add(r,'span',z.nom);add(r,'span','− '+p[1]+' / + '+p[0]);add(r,'span',z.pal.length?z.pal.length+' paliers':'Sans fiche')
+  d.ontoggle=()=>{
+   if(!d.open||d.childElementCount>1)return
+   const box=add(d,'article','')
+   add(box,'small',[z.genre,z.biome,z.culture,z.pilote?'Pilote Unreal':'Hors pilote',variable?'Paire variable':''].filter(Boolean).join(' · '))
+   add(box,'h2','Récit')
+   add(box,'p',z.recit||'Aucun récit dans les fiches et chroniques communes.')
+   add(box,'div',z.livre?z.livre+' · '+z.pages+' pages':'Aucun livre indexé')
+   if(z.ouvrage){
+    const livre=add(box,'details','')
+    add(livre,'summary','Lire le livre').style.display='block'
+    add(livre,'small',z.ouvrage.auteur)
+    for(const page of z.ouvrage.pages){add(livre,'h3',page.t);add(livre,'p',page.txt)}
+   }
+   if(z.scene)add(box,'div','Personnages du scénario · '+z.scene)
+   add(box,'h2','Direction artistique')
+   if(z.architecture)add(box,'div','Repère culturel · '+z.architecture)
+   add(box,'div',z.id==='RES'?'Décor spécifique des Chinampas':'Repères de type · − '+z.negatif+' / + '+z.repere)
+   add(box,'div','Thèmes · − '+(z.pm||'non renseigné')+' / + '+(z.pp||'non renseigné'))
+   if(z.pal.length!==5)add(box,'p','À compléter · descriptions propres aux cinq paliers')
+   z.pal.forEach((t,i)=>{add(box,'strong',(z.pal.length===2?['−','+']:['−7','−4','0','+4','+7'])[i]);add(box,'p',t)})
+  }
+ }
+ el('compte').textContent=nb+' zones · '+a+' sans fiche · '+b+' à deux paliers · '+u+' dans le pilote · '+(m?sauvages[m]:Object.values(sauvages).reduce((x,y)=>x+y,0))+' emplacements Ombre exclus'+(m?'':' sur les 22 cartes')
+ if(!nb)add(liste,'p','Aucune zone pour ces critères.')
+}
+document.querySelectorAll('select,input').forEach(n=>n.oninput=afficher)
+afficher()
+</script></html>

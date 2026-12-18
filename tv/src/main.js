@@ -332,7 +332,7 @@ function startMue(Z,lv){mode='mue';P.recadrer=true;mue={Z,t:0,dur:7,steps:[[.8,l
     back:toMonde,opts:[{l:'Continuer',ic:'◆',go:toMonde}]});mode='menu'}};
   toast(`Palier ${sgn(lv)} · ${lv>0?I_(Z).pp:lv<0?I_(Z).pm:'Équilibre'}`,Z.info.nom,palTxt(Z,lv));fanfare(lv)}
 const I_=Z=>Z.info;
-const palTxt=(Z,lv)=>Z.info.pal[lv<=-6?0:lv<=-2?1:lv<2?2:lv<6?3:4];
+const palTxt=(Z,lv)=>Z.info.pal[lv<=-6?0:lv<0?1:lv===0?2:lv<6?3:4];
 function stepMue(dt){const m=mue;m.t+=dt;
   while(m.i<m.steps.length&&m.t>=m.steps[m.i][0]){const s=m.steps[m.i];m.Z.lvT=s[1];if(s[2])toast(s[2],s[3],palTxt(m.Z,s[1]));m.i++}
   if(m.t>=m.dur){mue=null;m.end()}}

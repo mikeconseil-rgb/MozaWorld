@@ -32,6 +32,14 @@ const Z={CIT:['Saint-David-de-Falardeau','CIT','Cité fortifiée','Glace','Feu',
 const stat={};
 for(const d of C){const F=FICHES[d.id]||{},m=moins(d.id,d);Z[d.id]=[d.nom,d.mod,d.biome,d.mana,m,F.pp||d.pp||'',F.pm||d.pm||''];
   const i=ROUE.indexOf(d.mana);if(m)stat[m===ROUE[(i+3)%6]?'opposee':'deux crans']=(stat[m===ROUE[(i+3)%6]?'opposee':'deux crans']||0)+1}
+// Les thèmes littéraires et les noms viennent du pilote, sans toucher au mana ni aux factions.
+for(const zone of require('../../unreal/Pilote12/Donnees/zones.json').zones){
+  const fiche=Z[zone.id]
+  if(!fiche||fiche[1]!==zone.type)throw Error('Type du pilote incohérent '+zone.id)
+  fiche[0]=zone.nom
+  fiche[5]=zone.pole_plus
+  fiche[6]=zone.pole_moins
+}
 // Conserver le mana géographique pour les fleurs des mondes générés.
 const initial=Object.fromEntries(Object.entries(Z).map(([id,r])=>[id,r[3]]));
 const tuiles=Object.entries(Z).map(([id,info])=>({id,info,roy:-1,mort:false,choix:info.slice(3,5)}));
