@@ -263,13 +263,13 @@ function retourLivre(){let R=null;try{R=JSON.parse(lire('mz-livre-retour')||'nul
   setTimeout(()=>{eclat(i);if(!R.avant&&S.niv[i]&&S.own[i]===humain())sacre(i);else son('pose')},500)}
 
 /* ---------- la partie du lutrin reste en mémoire (pour revenir après l'exploration) ---------- */
-function sauver(){if(!S.joueurs.length||S.fini)return;try{localStorage.setItem('lutrin-partie',JSON.stringify({monde:S.monde,own:S.own,niv:S.niv,joueurs:S.joueurs,tour:S.tour,tourNum:S.tourNum,duree:S.duree,sel:S.sel,perm:S.perm,choixFac:S.choixFac,nbRivaux:S.nbRivaux,rosace:S.rosace,liens:S.liens,betes:S.betes,stock:S.stock}))}catch(e){}}
+function sauver(){if(!S.joueurs.length||S.fini)return;try{localStorage.setItem('lutrin-partie',JSON.stringify({monde:S.monde,own:S.own,niv:S.niv,joueurs:S.joueurs,tour:S.tour,tourNum:S.tourNum,duree:S.duree,sel:S.sel,perm:S.perm,choixFac:S.choixFac,nbRivaux:S.nbRivaux,rosace:S.rosace,liens:S.liens,betes:S.betes,stock:S.stock,bilan:S.bilan}))}catch(e){}}
 function oublier(){try{localStorage.removeItem('lutrin-partie')}catch(e){}}
 function reprendre(){let P=null;try{P=JSON.parse(lire('lutrin-partie')||'null')}catch(e){}
   if(!P||!P.monde||!Array.isArray(P.own)||!Array.isArray(P.joueurs))return false;
   voile.innerHTML='<div class="carton"><h1>…</h1><p>Le maître verrier remet la rosace en place.</p></div>';voile.classList.remove('cache');
   chargerMonde(P.monde,()=>{preparer();S.choixFac=P.choixFac||S.choixFac;placerFleurs(P.perm);S.perm=P.perm;if(T.length!==P.own.length){oublier();menu();return}
-    Object.assign(S,{monde:P.monde,own:P.own,niv:Array.isArray(P.niv)&&P.niv.length===T.length?P.niv:T.map(tirerNiv),joueurs:P.joueurs,tour:P.tour||0,tourNum:P.tourNum||1,duree:P.duree,sel:P.sel>=0?P.sel:-1,choixFac:P.choixFac||S.choixFac,nbRivaux:P.nbRivaux||S.nbRivaux,rosace:P.rosace||S.rosace,liens:P.liens,betes:P.betes||[],stock:P.stock||{},fini:false});
+    Object.assign(S,{monde:P.monde,own:P.own,niv:Array.isArray(P.niv)&&P.niv.length===T.length?P.niv:T.map(tirerNiv),joueurs:P.joueurs,tour:P.tour||0,tourNum:P.tourNum||1,duree:P.duree,sel:P.sel>=0?P.sel:-1,choixFac:P.choixFac||S.choixFac,nbRivaux:P.nbRivaux||S.nbRivaux,rosace:P.rosace||S.rosace,liens:P.liens,betes:P.betes||[],stock:P.stock||{},bilan:P.bilan||null,fini:false});
     if(!Array.isArray(S.liens)||S.liens.length!==S.joueurs.length)initBetes();idBete=S.betes.reduce((m,b)=>Math.max(m,b.id||0),0);S.mode=null;
     dessiner();taille();voile.classList.add('cache');
     if(S.iciVrai)vueIci(false);else vueFleur(0,false);
@@ -492,7 +492,7 @@ function basculerCarte(recentrer=true){
   const bouton=document.getElementById('z-terres');
   bouton.setAttribute('aria-pressed',String(actif));
   bouton.textContent=actif?'Vue des tuiles':'Territoires';
-  document.getElementById('legende-terres').hidden=!actif;
+  document.getElementById('legende-terres').hidden=!actif;actualiserBilan();
   if(actif){
     cadrageGestion={cx:cam.cx,cy:cam.cy,w:cam.w,portrait:S.portrait,monde:S.monde};
     vueTout(true)
@@ -690,7 +690,7 @@ function majBarre(){
   const j=S.joueurs[S.tour],dur=S.duree?` · tour ${Math.min(S.tourNum,S.duree)}/${S.duree}`:` · tour ${S.tourNum}`;
   tour.innerHTML=S.fini?'<span>Partie finie</span>':`<span class="pastille" style="--c:${FAC[j.k].col}"></span><span>${j.ia?'<b>'+FAC[j.k].nom+'</b> <span class="pense">choisit…</span>':'<b>À vous</b>'+dur+(commande(S.tour)?'':' · <span class="rappel">montez votre Citadelle</span>')}</span>`;
   sc.innerHTML=S.joueurs.map((p,n)=>`<span class="score${n===S.tour&&!S.fini?' actif':''}" style="--c:${FAC[p.k].col}" title="${FAC[p.k].nom}">${sigleSVG(p.k)}${compte(n)}</span>`).join('')}
-function majFiche(){
+function majFiche(){actualiserBilan();
   const f=document.getElementById('fiche');const j=S.joueurs[S.tour],monTour=!S.fini&&j&&!j.ia;let h='';
   if(S.sel<0){h=`<div class="nom">Le lutrin</div><div class="quoi">Touchez une tuile libre pour la viser.</div><div class="etat">&nbsp;</div>`}
   else{const t=T[S.sel],o=S.own[S.sel],inf=t.info;
@@ -909,7 +909,7 @@ function capturer(i,n){CMD=null;
 /* règle 3 : un tour ne se joue plus en prenant une tuile, mais en finissant son tour (les bêtes marchent) ; chacun peut donc
    toujours jouer, plus besoin de passer */
 function tourSuivant(){
-  S.tour=(S.tour+1)%S.joueurs.length;if(S.tour===0)S.tourNum++;
+  S.tour=(S.tour+1)%S.joueurs.length;if(S.tour===0){S.tourNum++;terminerBilan()}
   majAcces();majBetes(true);majLiensSoutien();batSale();majMonde();
   if(!S.own.some(o=>o===-1)||(S.duree&&S.tourNum>S.duree)){S.fini=true;oublier();majBarre();majFiche();setTimeout(fin,1300);return}
   majBarre();majFiche();majCurseur();sauver();
@@ -993,38 +993,42 @@ function meilleureCible(de,n){
   for(const i of bord){const t=T[i],s=besoinDe(i,n)*1e6+(T[de].c[0]-t.c[0])**2+(T[de].c[1]-t.c[1])**2;
     if(s<bs||(s===bs&&i<b)){bs=s;b=i}}
   return b}
-function resoudre(n){const L=S.liens[n],pris=[],perdus=[];
+function resoudre(n){const bilan=S.bilan&&n===humain()?S.bilan:null;const L=S.liens[n],pris=[],perdus=[];
   for(const k in L){const de=+k,v=L[k];if(S.own[de]!==n||!lienOk(de,v,n)){delete L[k];perdus.push(de);continue}
-    if(T[de].info[1]==='RES'&&S.niv[de]&&relie(de,v,n))S.stock[v]=(S.stock[v]||0)+1}
+    if(T[de].info[1]==='RES'&&S.niv[de]&&relie(de,v,n)){S.stock[v]=(S.stock[v]||0)+1;if(bilan)bilan.apports++}}
   // une cible prise (par vous ou un rival) : l'Antre ou le Donjon vise de lui-même la tuile la plus facile à côté (provisoire)
   for(const de of perdus)if(S.own[de]===n&&(T[de].info[1]==='DON'||T[de].info[1]==='ANT')){const c=T[de].info[1]==='ANT'&&T.some(t=>S.own[t.i]===n&&t.info[1]==='DON')?-1:meilleureCible(de,n);if(c>=0&&lienOk(de,c,n))L[de]=c}
   for(const k in L){const a=+k,v=L[k];if(T[a].info[1]!=='ANT'||(S.stock[a]||0)<COUT_BETE)continue;const ch=chemin(a,v,n);if(!ch)continue;
     const transfert=donjonAllie(v,n);if(!transfert&&!S.niv[a])continue;S.stock[a]-=COUT_BETE;
-    S.betes.push({id:++idBete,n,pos:a,ch,vers:v,transfert,force:transfert?forceTuile(a):Math.ceil(forceTuile(a)/2),arme:false,ne:true,type:typeBete(a)})}
+    if(bilan)bilan.naissances++;S.betes.push({id:++idBete,n,pos:a,ch,vers:v,transfert,force:transfert?forceTuile(a):Math.ceil(forceTuile(a)/2),arme:false,ne:true,type:typeBete(a)})}
   // un pas d'une bête ; renvoie vrai si elle peut encore avancer ce tour
   const unPas=b=>{
     // Le dernier maillon d'un transfert est allié, comme les maillons intermédiaires.
     // Le type protège aussi les Hobbits des sauvegardes antérieures à ce marqueur.
-    if(!b.arme&&(b.transfert||b.type==='hobbit')&&!donjonAllie(b.vers,n)){b.mort=true;return false}
+    if(!b.arme&&(b.transfert||b.type==='hobbit')&&!donjonAllie(b.vers,n)){if(bilan)bilan.coupures.push(b.pos);b.mort=true;return false}
     if(!b.ch.length){if(S.own[b.pos]===n&&T[b.pos].info[1]==='DON')armer(b);else if(!rediriger(b))b.mort=true;return false}
     // la tuile visée a été prise entre-temps : la bête cherche la tuile libre la plus facile à côté d'elle (provisoire)
-    if(!visable(b.vers,n)&&!(S.own[b.vers]===n&&T[b.vers].info[1]==='DON')&&!rediriger(b)){b.mort=true;return false}
+    if(!visable(b.vers,n)&&!(S.own[b.vers]===n&&T[b.vers].info[1]==='DON')&&!rediriger(b)){if(bilan)bilan.coupures.push(b.pos);b.mort=true;return false}
     const nx=b.ch[0];
-    if(S.own[nx]!==n&&nx!==b.vers){b.mort=true;return false}  // le chemin est coupé
+    if(S.own[nx]!==n&&nx!==b.vers){if(bilan)bilan.coupures.push(b.pos);b.mort=true;return false}  // le chemin est coupé
     b.ch.shift();b.pos=nx;
-    if(!b.ch.length){if(nx===b.vers&&visable(nx,n)){if(forceDe(b)>=besoinDe(nx,n)){pris.push(nx);if(S.own[nx]>=0)delete S.stock[nx];capturer(nx,n);if(S.joueurs.length&&n===humain())cri(b.type,.3)}b.mort=true}
+    if(!b.ch.length){if(nx===b.vers&&visable(nx,n)){const force=forceDe(b),defense=besoinDe(nx,n);
+      if(bilan)bilan.combats.push({i:nx,force,defense});
+      if(force>=defense){
+        if(S.bilan&&S.own[nx]===humain())S.bilan.pertes.push({i:nx,n,force,defense});
+        pris.push(nx);if(S.own[nx]>=0)delete S.stock[nx];capturer(nx,n);if(S.joueurs.length&&n===humain())cri(b.type,.3)}b.mort=true}
       else if(S.own[nx]===n&&T[nx].info[1]==='DON')armer(b);else if(S.own[nx]!==n)b.mort=true;return false}
     return true};
   for(const b of S.betes){if(b.n!==n)continue;if(b.ne){b.ne=false;continue}   // une bête née ce tour attend le suivant pour partir
     for(let k=0;k<PAS_BETE;k++)if(!unPas(b))break}
   S.betes=S.betes.filter(b=>!b.mort);return pris}
 function rediriger(b){const c=meilleureCible(b.pos,b.n);if(c<0)return false;const ch=chemin(b.pos,c,b.n);if(!ch||!ch.length)return false;b.ch=ch;b.vers=c;return true}
-function armer(b){const i=b.pos,n=b.n;if(!b.arme){arriveeDonjon(i,n,b.type);b.force+=gainArmement(b.type,i);
+function armer(b){const i=b.pos,n=b.n;if(!b.arme){if(S.bilan&&n===humain())S.bilan.armes++;arriveeDonjon(i,n,b.type);b.force+=gainArmement(b.type,i);
     if(b.type!=='hobbit')S.stock[i]=Math.max(0,(S.stock[i]||0)-BONUS_PRIS);
     b.arme=true;b.transfert=false}
   const v=S.liens[n][i];if(v!=null&&visable(v,n)){const ch=chemin(i,v,n);if(ch){b.ch=ch;b.vers=v}}}
-function finTour(){const j=S.joueurs[S.tour];if(S.fini||!j||j.ia)return;S.mode=null;resoudre(S.tour);tourSuivant()}
-function jouerIA(){if(S.fini)return;const n=S.tour;liensAuto(n,false);resoudre(n);tourSuivant()}
+function finTour(){const j=S.joueurs[S.tour];if(S.fini||!j||j.ia)return;S.mode=null;S.bilan=debutBilan();resoudre(S.tour);tourSuivant()}
+function jouerIA(){if(S.fini||!S.joueurs[S.tour]?.ia)return;const n=S.tour;liensAuto(n,false);resoudre(n);tourSuivant()}
 /* dessin : les liens du joueur (flèches) et les bêtes (figurines d'étain) */
 function fleche(de,vers,w){const A=T[de],Z=T[vers],dx=Z.c[0]-A.c[0],dy=Z.c[1]-A.c[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,
     x0=A.c[0]+ux*A.r*.3,y0=A.c[1]+uy*A.r*.3,x1=Z.c[0]-ux*Z.r*.38,y1=Z.c[1]-uy*Z.r*.38,hw=w*1.7,hl=w*2.6;
@@ -1317,7 +1321,7 @@ function commencer(){const id=choisirMondeId();if(!id){alerte('Aucun monde dans 
     S.own=T.map(t=>t.mort?-2:(t.roy!==undefined&&t.roy<S.joueurs.length?t.roy:-1));
     // 28 nov. (« pour le test, toutes les zones sont niveau 3, + ou − au hasard »)
     S.niv=T.map(tirerNiv);T.forEach(t=>{if(t.roy!==undefined&&t.info[1]==='CIT')S.niv[t.i]=0});CMD=null;initBetes();S.mode=null;
-    S.tour=0;S.tourNum=1;S.fini=false;
+    S.tour=0;S.tourNum=1;S.fini=false;S.bilan=null;
     // la tuile visée au départ : une tuile libre au bord de votre fleur
     const bord=T.filter(t=>S.own[t.i]===-1&&t.v.some(v=>S.own[v]===0));S.sel=bord.length?bord[0].i:-1;
     dessiner();taille();vueTout(false);voile.classList.add('cache');sauver();
@@ -1325,9 +1329,11 @@ function commencer(){const id=choisirMondeId();if(!id){alerte('Aucun monde dans 
 function fin(){
   const cl=S.joueurs.map((p,n)=>({p,n,c:compte(n),g:plusGrand(n)})).sort((a,b)=>b.g-a.g||b.c-a.c);
   const gagne=cl[0].n===0,nm=FAC[cl[0].p.k].nom;
-  voile.innerHTML=`<div class="carton"><h1>${gagne?'Victoire':'Partie finie'}</h1><p>${gagne?'Votre mosaïque est la plus grande.':nm+(nm.startsWith('Les ')?' tiennent':' tient')+' la plus grande mosaïque.'}</p>
+  const premiers=cl.filter(x=>x.g===cl[0].g&&x.c===cl[0].c);
+  const egalite=premiers.length>1;
+  voile.innerHTML=`<div class="carton"><h1>${egalite?'Égalité':gagne?'Victoire':'Partie finie'}</h1><p>${egalite?premiers.map(x=>FAC[x.p.k].nom).join(' et ')+' terminent à égalité.':gagne?'Votre mosaïque est la plus grande.':nm+(nm.startsWith('Les ')?' tiennent':' tient')+' la plus grande mosaïque.'}</p>
   <ol class="classement">${cl.map(x=>`<li style="--c:${FAC[x.p.k].col}">${sigleSVG(x.p.k)}<span>${x.n===0?'Vous · ':''}${FAC[x.p.k].nom}</span><small>${x.c} tuiles</small>&nbsp;<em>${x.g}</em></li>`).join('')}</ol>
-  <div class="aide">Le grand chiffre : le plus grand groupe de tuiles qui se touchent.</div>
+  <div class="aide">Le plus grand territoire relié gagne. Le nombre total de tuiles départage les groupes de même taille.</div>
   <button class="btn principal" id="b-encore"><span class="tch">A</span>Rejouer</button></div>`;
   voile.classList.add('fin');voile.classList.remove('cache');voile.querySelector('#b-encore').onclick=()=>{audio();menu()};
   vueTout(true);focusMenu(voile.querySelector('#b-encore'));son('fin')}
@@ -1339,8 +1345,8 @@ function plusGrand(n){const vu=new Set();let best=0;
 function boutonsZoom(){const z=document.createElement('div');z.id='zoom';
   z.innerHTML=`<button class="rond" id="z-plus" aria-label="Zoomer">+</button><div id="zoom-niveau"><i></i></div><button class="rond" id="z-moins" aria-label="Dézoomer">−</button><button class="rond" id="z-vue" aria-label="Vue">◎</button>`;
   const terres=document.createElement('div');terres.id='terres';
-  terres.innerHTML='<button id="z-terres" aria-pressed="false" title="Territoires (T ou RB)">Territoires</button><span id="legende-terres" hidden>▬ Terre libre　<strong>┅ Front rival</strong></span>';
-  terres.querySelector('button').onclick=basculerCarte;
+  terres.innerHTML='<button id="z-terres" aria-pressed="false" title="Territoires (T ou RB)">Territoires</button><button id="z-bilan" hidden>Bilan</button><span id="legende-terres" hidden>▬ Terre libre　<strong>┅ Front rival</strong></span>';
+  terres.querySelector('button').onclick=basculerCarte;terres.querySelector('#z-bilan').onclick=afficherBilan;
   document.getElementById('scene').append(z,terres);
   z.querySelector('#z-plus').onclick=()=>zoomEn(.55,null,null,true);z.querySelector('#z-moins').onclick=()=>zoomEn(1.8,null,null,true);
   z.querySelector('#z-vue').onclick=()=>{if(cam.w>wMax()*.8)vueFleur(0,true);else vueTout(true)}}
@@ -1438,8 +1444,39 @@ carnet.setAttribute('aria-label','Ordres du royaume');
 document.body.append(carnet);
 let rubrique='RES',depart=null,retourOrdre=null;
 const peutOrdonner=()=>!S.fini&&S.joueurs.length&&S.tour===humain()&&!S.mode&&voile.classList.contains('cache');
+// Conserver les faits du tour résolu, indépendamment des ordres du tour suivant.
+function debutBilan(){
+  return {tour:S.tourNum,apports:0,naissances:0,armes:0,combats:[],coupures:[],pertes:[],initial:plusGrand(humain())}
+}
+function terminerBilan(){
+  const b=S.bilan;
+  if(!b)return;
+  const n=humain();
+  b.groupe=plusGrand(n);
+  b.total=compte(n);
+  b.routes=S.betes.filter(u=>u.n===n).map(u=>({
+    pos:u.pos,vers:u.vers,force:forceDe(u),arme:u.arme,
+    reste:u.ch.length?Math.ceil(u.ch.length/Math.ceil(PAS_BETE)):0
+  }));
+}
+function actualiserBilan(){
+  const btn=document.getElementById('z-bilan'),b=S.bilan;
+  if(!btn)return;
+  btn.hidden=!b?.routes||!peutOrdonner()||svg.classList.contains('territoires');
+  if(!btn.hidden){
+    const prises=b.combats.filter(c=>c.force>=c.defense).length;
+    btn.textContent='Bilan · T'+b.tour+'　+'+prises+' / −'+b.pertes.length;
+    btn.setAttribute('aria-label','Bilan du tour '+b.tour+', '+prises+' conquêtes, '+b.pertes.length+' territoires perdus')
+  }
+}
+function afficherBilan(){
+  if(!S.bilan?.routes||!peutOrdonner())return;
+  rubrique='bilan';
+  ouvrirOrdres()
+}
 function ouvrirOrdres(){
   if(!peutOrdonner()||carnet.open)return;
+  if(rubrique==='bilan'&&!S.bilan?.routes)rubrique='RES';
   depart=null;
   retourOrdre=null;
   carnet.showModal();
@@ -1479,8 +1516,9 @@ function remplirOrdres(message=''){
   function bouton(parent,texte,action,classe){
     const b=element(parent,'button',texte,classe);b.onclick=action;return b
   }
+  if(rubrique==='bilan'&&!S.bilan?.routes)rubrique='RES';
   const haut=element(carnet,'div','','entete');
-  element(haut,'h2',depart==null?'Ordres du royaume':nom(depart));
+  element(haut,'h2',depart==null?(rubrique==='bilan'?'Bilan du royaume':'Ordres du royaume'):nom(depart));
   bouton(haut,depart==null?'Fermer':'Retour',retourCarnet);
   const onglets=element(carnet,'div','','rubriques');
   for(const k of Object.keys(groupes)){
@@ -1488,6 +1526,11 @@ function remplirOrdres(message=''){
       rubrique=k;depart=null;remplirOrdres()
     });
     b.setAttribute('aria-pressed',k===rubrique)
+  }
+  if(S.bilan?.routes){
+    onglets.classList.add('avec-bilan');
+    const b=bouton(onglets,'Bilan · T'+S.bilan.tour,()=>{rubrique='bilan';depart=null;remplirOrdres()});
+    b.setAttribute('aria-pressed',rubrique==='bilan')
   }
   const info=element(carnet,'div',message||(
     depart==null?({RES:'Nourrissez un Antre ou un Donjon.',ANT:'Envoyez les créatures au Donjon ou vers la frontière.',DON:'Choisissez un Donjon pour désigner sa cible.',front:'Choisissez la tuile à conquérir, puis son assaillant.'})[rubrique]:
@@ -1509,7 +1552,46 @@ function remplirOrdres(message=''){
     depart=null;poseOk();majTout();
     remplirOrdres(vers==null?'Ordre retiré · '+nom(de):nom(de)+' → '+nom(vers))
   }
-  if(depart==null){
+  if(rubrique==='bilan'&&S.bilan?.routes){
+    const b=S.bilan;
+    info.textContent='Tour '+b.tour+' · '+b.total+' tuiles · plus grand territoire relié '+b.initial+' → '+b.groupe;
+    const stats=element(liste,'div','','chiffres');
+    for(const [val,lib] of [[b.apports,'Ravitaillement'],[b.naissances,'Naissances'],[b.armes,'Armements'],[b.routes.length,'Créatures']]){
+      const item=element(stats,'div','');
+      element(item,'b',val);element(item,'small',lib)
+    }
+    function ligne(i,texte,detail,classe){
+      if(!T[i])return;
+      const row=element(liste,'div','','ligne-ordre');
+      const boutonLieu=bouton(row,texte,()=>montrer(i),classe);
+      element(boutonLieu,'small',detail);
+      bouton(row,'Voir',()=>montrer(i))
+    }
+    element(liste,'h3','Frontières');
+    if(!b.combats.length&&!b.pertes.length)element(liste,'p','Aucun combat sur vos frontières pendant ce tour.');
+    for(const c of b.combats){
+      const gagne=c.force>=c.defense;
+      ligne(c.i,(gagne?'Conquête · ':'Assaut repoussé · ')+nom(c.i),'Force '+c.force+' contre '+c.defense,gagne?'possible':'faible')
+    }
+    for(const p of b.pertes)ligne(p.i,'Perte · '+nom(p.i),FAC[S.joueurs[p.n].k].nom+' · force '+p.force+' contre '+p.defense,'faible');
+    for(const i of b.coupures)ligne(i,'Trajet interrompu · '+nom(i),'La créature n’a pas pu poursuivre son trajet.','faible');
+    element(liste,'h3','Troupes après la riposte');
+    if(!b.routes.length)element(liste,'p','Aucune créature sur le plateau. Vérifiez les apports aux Antres et leurs destinations.');
+    const formations=new Map();
+    for(const u of b.routes){
+      const cle=[u.pos,u.vers,u.arme,u.force,u.reste].join('/');
+      if(!formations.has(cle))formations.set(cle,{...u,nb:0});
+      formations.get(cle).nb++
+    }
+    const troupes=[...formations.values()].sort((x,y)=>x.reste-y.reste||y.nb-x.nb);
+    for(const u of troupes){
+      const ici=u.pos,vers=u.vers,texte=nom(ici)+(u.reste?' → '+nom(vers):' · En attente');
+      const nombre=u.nb>1?u.nb+' créatures':'1 créature';
+      const materiel=u.arme?'avec armes':'sans armes';
+      const delai=u.reste?u.reste+' tour'+(u.reste>1?'s':'')+' avant cette étape':'ordre à vérifier';
+      ligne(ici,texte,nombre+' · '+materiel+' · force individuelle '+u.force+' · '+delai,u.reste?'possible':'faible')
+    }
+  }else if(depart==null){
     const priorite=i=>rubrique==='front'?besoinDe(i,n):Number(etat(i).startsWith('→'))*2+Number(!S.niv[i]);
     for(const i of groupes[rubrique].sort((x,y)=>priorite(x)-priorite(y))){
       const t=T[i],type=t.info[1],niveau=S.niv[i];

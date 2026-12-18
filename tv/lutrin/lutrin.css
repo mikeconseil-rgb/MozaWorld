@@ -566,3 +566,12 @@ svg .curseur.halo{stroke:#160e0b;stroke-width:16;opacity:.8}
 
 .trajet-ordre{fill:none;stroke:#fff1a6;stroke-width:3;stroke-dasharray:8 6;vector-effect:non-scaling-stroke;pointer-events:none;stroke-linejoin:round}
 .trajet-ordre.fond{stroke:#1f1310;stroke-width:6;stroke-dasharray:none}
+
+#ordres .rubriques.avec-bilan{grid-template-columns:repeat(5,1fr)}
+#ordres .chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#ordres .chiffres div{padding:10px 4px;text-align:center;background:#100f13;border:1px solid #524336;border-radius:10px}
+#ordres .chiffres b{display:block;font-size:25px;color:#fcd991}
+#ordres h3{font:22px var(--titre);color:#f3ca83;margin:12px 0}
+#ordres p{margin:0 0 10px;color:#d1c4b6}
+#terres #z-bilan{color:#9feacd;border-color:#629787}
+@media(max-width:700px){#ordres .rubriques.avec-bilan{grid-template-columns:1fr 1fr}#ordres .avec-bilan button:last-child{grid-column:1/-1}#ordres .chiffres{grid-template-columns:1fr 1fr}}

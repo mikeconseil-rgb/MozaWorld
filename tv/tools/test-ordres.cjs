@@ -111,6 +111,18 @@ await p.click('#b-ordres')
  await p.click('#b-ordres')
 
  await p.keyboard.press('Escape')
+ await p.click('#z-bilan')
+ const report=await p.evaluate(()=>LUTRIN.S.bilan)
+ assert.equal(report.tour,1)
+ assert.equal(report.routes.length,await p.evaluate(()=>LUTRIN.S.betes.filter(b=>!b.n).length))
+ assert.equal(report.total,await p.evaluate(()=>LUTRIN.S.own.filter(n=>n===0).length))
+ assert.equal(report.naissances,report.routes.length)
+ assert.equal(report.apports,await p.evaluate(()=>Object.keys(LUTRIN.S.liens[0]).filter(i=>LUTRIN.T[i].info[1]==='RES'&&LUTRIN.S.niv[i]).length))
+ assert.equal(await p.locator('.chiffres b').count(),4)
+
+ await p.reload()
+ await p.waitForSelector('#voile.cache',{state:'attached'})
+ assert.deepEqual(await p.evaluate(()=>LUTRIN.S.bilan),report)
  // Cas isolé en mémoire uniquement. Vérifier l'apparition et le retrait du front.
  const savedOrders=await state()
  const target=await p.evaluate(()=>{
