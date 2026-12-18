@@ -34,6 +34,8 @@ La porte annonce le premier rang. Le logis et ses deux ateliers, le gardien, le 
 
 ### Contrôle des deux versants
 
+[Diagnostic des sept revues, lecture sans indice et essais prioritaires](DIAGNOSTIC-VISUEL.md)
+
 Ajouter les arguments suivants au lancement de MozaPilote avec UnrealEditor en mode jeu. Choisir un dossier de sortie existant.
 
 - `-game -MzZone=ANT -MzNiveau=7 -MzCible=quartier -MzVue=sol -MzCap=90 -MzRecul=24 -MzTroisieme -MzArnaud` pour visiter les Éclusiers.
