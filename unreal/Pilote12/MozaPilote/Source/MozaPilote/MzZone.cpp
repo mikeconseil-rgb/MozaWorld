@@ -10,6 +10,7 @@
 #include "Misc/Parse.h"
 #include "Misc/PackageName.h"
 #include "Components/StaticMeshComponent.h"
+#include "MzSilhouettes.h"
 #include "Engine/StaticMesh.h"
 #include "MzCathedrale.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -371,6 +372,7 @@ void AMzZone::Reconstruire(bool bPremier)
 		Etals[e]->SetWorldLocation(FVector(EtalsXY[e].X * 100.f, EtalsXY[e].Y * 100.f, (Hauteur(EtalsXY[e].X, EtalsXY[e].Y) + EtalsDz[e] + (EtalsToujours[e] ? 0.f : -1.4f * FMath::Clamp((-2.f - Niveau) / 2.f, 0.f, 1.f))) * 100.f)); // aux niveaux bas les etals sont a demi pris dans la glace
 		
 	}
+	MzSilhouettes::Dessiner(*this, Sol, bPremier);
 	NiveauConstruit = Niveau;
 }
 void AMzZone::Tick(float Dt)
@@ -801,6 +803,35 @@ void AMzZone::PreparerGrottes(const TArray<float>& Bord)
 bool AMzZone::Lieu(const FString& NomL, FVector& PosM, float& Cap, float& Tangage) const
 {
 	if (Id == TEXT("CIT")) return LieuCIT(NomL, PosM, Cap, Tangage);
+	if (NomL==TEXT("sentier") && (Id==TEXT("RES212") || Id==TEXT("RES079") || Id==TEXT("RES345")))
+	{
+		const FVector2D P=MzSilhouettes::Site(*this);
+		const bool bTemple=Id==TEXT("RES079"), bMoulin=Id==TEXT("RES212");
+		const FVector2D Debut=P+(bTemple?FVector2D(-11.5,0):bMoulin?FVector2D(-19,-13):FVector2D(26,-13));
+		const FVector2D Direction=(bTemple?FVector2D(3.9,1.45):bMoulin?FVector2D(2.7,4.25):FVector2D(-1.6,4.25)).GetSafeNormal();
+		const FVector2D Oeil=Debut-Direction*5.;
+		PosM=FVector(Oeil,Hauteur(Oeil.X,Oeil.Y)+1.7);
+		Cap=FMath::RadiansToDegrees(FMath::Atan2(Direction.Y,Direction.X));
+		Tangage=5.f;
+		return true;
+	}
+	if (Id != TEXT("MAR") && NomL == TEXT("embleme"))
+	{
+		const FVector2D P=MzSilhouettes::Site(*this);
+		const bool bPuits=Id==TEXT("DON");
+		const bool bEst=Id==TEXT("RES345");
+		const float Recul=bPuits ? 104.f : 69.f;
+		float HMax=Hauteur(P.X,P.Y);
+		for (int32 I=-4; I<=4; ++I) for (int32 J=-4; J<=4; ++J)
+			HMax=FMath::Max(HMax,Hauteur(P.X+I*10.f,P.Y+J*10.f));
+		const double XCamera=P.X+(bEst?Recul:-Recul);
+		const float Alt=FMath::Max(HMax+18.f,Hauteur(XCamera,P.Y)+7.f);
+		PosM=FVector(XCamera,P.Y,Alt);
+		Cap=bEst?180.f:0.f;
+		const float Vise=bPuits ? HMax+5.f : Hauteur(P.X,P.Y)+12.f;
+		Tangage=FMath::RadiansToDegrees(FMath::Atan2(Vise-Alt,Recul));
+		return true;
+	}
 	if (Id != TEXT("MAR")) return false;
 	struct FL { const TCHAR* N; FVector L; float Cap, Tg; };
 	static const FL Locaux[] = {

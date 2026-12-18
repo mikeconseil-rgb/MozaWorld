@@ -239,8 +239,10 @@ float3 haut = float3(0,0,1);
 float3 key = normalize(Vue*.52 + haut*.82 + cross(Vue,haut)*.49);
 float face = saturate(dot(n,Vue));
 float lumiere = dot(n,key);
-float penombre = smoothstep(.08,.115,lumiere);
-float clair = smoothstep(.60,.65,lumiere);
+// Filtrer les seuils selon la taille du pixel et la courbure de la manche.
+float largeur = clamp(.80*fwidth(lumiere),.025,.095) + .029*Peau;
+float penombre = smoothstep(.098-largeur,.098+largeur,lumiere);
+float clair = smoothstep(.625-largeur,.625+largeur,lumiere);
 float3 ombre = lerp(float3(.29,.26,.44),float3(.66,.42,.47),Peau);
 float3 ton = lerp(ombre,float3(.74,.75,.85),penombre);
 ton = lerp(ton,float3(1.14,1.04,.98),clair);
@@ -264,11 +266,12 @@ float3 haut = float3(0,0,1);
 float3 cle = normalize(Vue*.52 + haut*.82 + cross(Vue,haut)*.49);
 float face = saturate(dot(n,Vue));
 float jour = dot(n,cle);
-float cran = .54 + .43*smoothstep(.08,.115,jour) + .47*smoothstep(.60,.65,jour);
+float largeur = clamp(.80*fwidth(jour),.025,.095) + .029*Peau;
+float cran = .54 + .43*smoothstep(.098-largeur,.098+largeur,jour) + .47*smoothstep(.625-largeur,.625+largeur,jour);
 float bord = smoothstep(.10,.16,face)*(1.-smoothstep(.31,.40,face));
 float cote = smoothstep(.10,.53, dot(n, normalize(haut*.75-cross(Vue,haut))));
 float encre = smoothstep(.009,.055,max(Pigment.r,max(Pigment.g,Pigment.b)));
-float3 reflet = float3(.046,.065,.093)*bord*cote*encre;
+float3 reflet = lerp(float3(.036,.049,.075),float3(.083,.040,.024),Peau)*bord*cote*encre;
 return lerp(Pigment*(cran-1.)*Emission+reflet, float3(0,0,0),smoothstep(.18,.48,Emission));
 """)
     for nom, valeur in donnees:
@@ -286,4 +289,11 @@ return lerp(Pigment*(cran-1.)*Emission+reflet, float3(0,0,0),smoothstep(.18,.48,
     unreal.log("ATELIER_OK " + m.get_path_name())
 
 
-materiau(*cartes())
+if os.environ.get("MZ_GARDER_CARTES") == "1":
+    def carte(nom):
+        tx = unreal.load_asset(DEST + "/T_Atelier_" + nom)
+        assert tx, nom
+        return tx
+    materiau(carte("Masques"), [carte(n) for n in ("Tissu_N", "Cuir_N", "Forge_N")])
+else:
+    materiau(*cartes())

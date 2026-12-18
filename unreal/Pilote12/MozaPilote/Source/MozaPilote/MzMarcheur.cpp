@@ -575,13 +575,13 @@ void AMzMarcheur::ConstruireMaillages()
 		}
 		Tenue->SetVisibility(false);
 		static const TMap<FName,FLinearColor> Palette = {
-			{TEXT("Derme"),{.68f,.376f,.254f}}, {TEXT("OmbrePeau"),{.31f,.115f,.072f}},
+			{TEXT("Derme"),{.72f,.39f,.267f}}, {TEXT("OmbrePeau"),{.31f,.115f,.072f}},
 			{TEXT("Encre"),{.006f,.004f,.012f}}, {TEXT("IvoireOeil"),{.79f,.74f,.63f}},
 			{TEXT("RefletOeil"),{1.f,.97f,.85f}}, {TEXT("Ambre"),{.215f,.080f,.028f}},
 			{TEXT("Lagon"),{.092f,.157f,.18f}}, {TEXT("Racine"),{.021f,.011f,.018f}},
 			{TEXT("Meche"),{.071f,.028f,.019f}}, {TEXT("Chataigne"),{.168f,.060f,.025f}},
-			{TEXT("CuivreFin"),{.29f,.117f,.038f}}, {TEXT("Cendre"),{.12f,.125f,.155f}},
-			{TEXT("ArgentGris"),{.29f,.31f,.34f}}, {TEXT("Vermillon"),{.64f,.023f,.013f}},
+			{TEXT("CuivreFin"),{.29f,.117f,.038f}}, {TEXT("Cendre"),{.132f,.101f,.085f}},
+			{TEXT("ArgentGris"),{.352f,.297f,.242f}}, {TEXT("Vermillon"),{.64f,.023f,.013f}},
 			{TEXT("Brume"),{.356f,.356f,.371f}}, {TEXT("OcreBrule"),{.28f,.053f,.016f}},
 			{TEXT("Chambre"),{.025f,.59f,.93f}}, {TEXT("Gant"),{.126f,.051f,.036f}},
 			{TEXT("Laque"),{.52f,.019f,.019f}}, {TEXT("Garance"),{.165f,.007f,.023f}},
@@ -599,7 +599,7 @@ void AMzMarcheur::ConstruireMaillages()
 			FLinearColor Ton = Palette.FindRef(Slot);
 			if (h == 1 && Slot == TEXT("Meche")) Ton = FLinearColor(.124f,.045f,.018f);
 			if (h == 1 && Slot == TEXT("Chataigne")) Ton = FLinearColor(.215f,.081f,.028f);
-			if (h == 1 && Slot == TEXT("CuivreFin")) Ton = FLinearColor(.374f,.171f,.052f);
+			if (h == 1 && Slot == TEXT("CuivreFin")) Ton = FLinearColor(.279f,.125f,.049f);
 			D->SetVectorParameterValue(TEXT("Couleur"),Ton);
 			const bool Metal = Slot == TEXT("Laiton") || Slot == TEXT("Orfin");
 			const bool Laque = Slot == TEXT("Laque");
@@ -612,7 +612,7 @@ void AMzMarcheur::ConstruireMaillages()
 			};
 			const bool Visage = Dessin.Contains(Slot);
 			D->SetScalarParameterValue(TEXT("Metal"), Metal ? .48f : 0.f);
-			D->SetScalarParameterValue(TEXT("Grain"), Poli ? 0.f : Laque ? .12f : Visage ? 0.f : Metal ? .14f : Peau ? .15f : .22f);
+			D->SetScalarParameterValue(TEXT("Grain"), Poli ? 0.f : Laque ? .12f : Visage ? 0.f : Metal ? .14f : Peau ? .15f : .135f);
 			D->SetScalarParameterValue(TEXT("Trame"), (Metal || Peau || Poli || Visage || Laque) ? 0.f : 1.f);
 			D->SetScalarParameterValue(TEXT("Rugosite"), Poli ? .11f : Laque ? .32f : Metal ? .36f : Peau ? .49f : Visage ? .86f : .81f);
 			D->SetScalarParameterValue(TEXT("Contour"), Visage ? 0.f : .024f);
@@ -621,7 +621,7 @@ void AMzMarcheur::ConstruireMaillages()
 			const bool Barbe = Slot == TEXT("Cendre") || Slot == TEXT("ArgentGris");
 			const bool CuirSombre = Peau || Slot == TEXT("Ecaille");
 			if (Chair) D->SetScalarParameterValue(TEXT("Peau"),1.f);
-			D->SetScalarParameterValue(TEXT("Emissif"),Chair ? .165f : Barbe ? .086f :
+			D->SetScalarParameterValue(TEXT("Emissif"),Chair ? .212f : Barbe ? .124f :
 				Metal ? .074f : CuirSombre ? .135f : Visage ? .064f : Slot == TEXT("Brume") ? .067f : .014f);
 			if (Slot == TEXT("RefletOeil")) D->SetScalarParameterValue(TEXT("Emissif"),.7f);
 			if (Slot == TEXT("IvoireOeil")) D->SetScalarParameterValue(TEXT("Emissif"),.15f);
@@ -913,7 +913,12 @@ void AMzMarcheur::MajMaillage(float Dt, float VitesseSol, const FVector& DeltaSo
 	}
 	if (!YeuxM[H].IsNone()) Maillages[H]->SetMorphTarget(YeuxM[H],Clin);
 	if (!TissuM[H].IsNone()) Maillages[H]->SetMorphTarget(TissuM[H],SouffleM);
-	if (!ExpressionM[H].IsNone()) Maillages[H]->SetMorphTarget(ExpressionM[H],TensionM);
+	if (!ExpressionM[H].IsNone())
+	{
+		// L'expression se détend entre deux respirations, la visée reste prioritaire.
+		const float Respiration = .105f + .067f*FMath::Sin(Temps*1.84f) + .034f*FMath::Sin(Temps*3.73f);
+		Maillages[H]->SetMorphTarget(ExpressionM[H],A == 0 ? FMath::Lerp(Respiration,1.f,TensionM) : TensionM);
+	}
 	PivotM->SetRelativeRotation(FRotator(AngleCulbute,0,0));
 }
 
@@ -1526,6 +1531,16 @@ void AMzMarcheur::Tick(float Dt)
 			for (AMzZone* Zo : Mode->Zones) if (Zo->Id == IdZ)
 			{
 				if (FParse::Value(FCommandLine::Get(), TEXT("MzNiveau="), Niv)) Zo->FixerNiveau(Niv);
+				if (Vue==TEXT("sentier"))
+				{
+					FVector Debut; float Az=0,Inclinaison=0;
+					if (Zo->Lieu(TEXT("sentier"),Debut,Az,Inclinaison))
+					{
+						Teleporter(Debut-FVector(0,0,1.7),Az);
+						Tangage=Inclinaison;
+						continue;
+					}
+				}
 				if (!Capture.IsEmpty() || !NomTrajet.IsEmpty()) Mode->ZoneAmbiance = Zo;
 				// Comparaison Mémoire / Oubli au même point de départ jouable.
 				if (Vue == TEXT("depart")) continue;
@@ -1559,6 +1574,50 @@ void AMzMarcheur::Tick(float Dt)
 	if (!Capture.IsEmpty())
 	{
 		static float Duree = 10.f; static bool bDu = false; if (!bDu) { bDu = true; FParse::Value(FCommandLine::Get(), TEXT("MzDuree="), Duree); }   // -MzDuree=<s> : capture 2 s avant la fin
+		// -MzAtlas : même caméra par site aux trois états, dans un seul processus.
+		// Deux phases laissent le terrain, puis l'exposition, se stabiliser.
+		static const bool bAtlas = FParse::Param(FCommandLine::Get(),TEXT("MzAtlas"));
+		if (bAtlas)
+		{
+			static int32 Index = 0, Phase = 0;
+			static float Prochaine = 2.f;
+			if (Temps < Prochaine || FScreenshotRequest::IsScreenshotRequested()) return;
+			if (Index/3 >= Mode->Zones.Num())
+			{
+				UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
+				return;
+			}
+			AMzZone* Site = Mode->Zones[Index/3];
+			if (Phase==0)
+			{
+				Site->FixerNiveau((Index%3-1)*7);
+				Mode->ZoneAmbiance = Site;
+				Prochaine = Temps+.16f;
+				Phase=1;
+			}
+			else if (Phase==1)
+			{
+				FVector Vue;
+				const TCHAR* Angle = Site->Id==TEXT("CIT") ? TEXT("porte") : Site->Id==TEXT("MAR") ? TEXT("nef") : TEXT("embleme");
+				if (!Site->Lieu(Angle,Vue,Lacet,Tangage))
+				{
+					UE_LOG(LogTemp,Error,TEXT("Vue absente : %s"),*Site->Id);
+					++Index; Phase=0; return;
+				}
+				bVol=false; bFixe=true;
+				SetActorLocationAndRotation(Vue*100.f,FRotator(Tangage,Lacet,0));
+				Prochaine=Temps+1.65f;
+				Phase=2;
+			}
+			else
+			{
+				const FString Nom=FPaths::ChangeExtension(Capture,TEXT(""))+FString::Printf(TEXT("_%s_%d.png"),*Site->Id,Site->NiveauCible);
+				FScreenshotRequest::RequestScreenshot(Nom,false,false);
+				Prochaine=Temps+.15f;
+				++Index; Phase=0;
+			}
+			return;
+		}
 		// Série de contrôle à pas fixe avec -benchmark -fps=30 -MzRafale.
 		static const bool bRafale = FParse::Param(FCommandLine::Get(),TEXT("MzRafale"));
 		if (bRafale && Temps >= 5.8f && Temps < 8.6f)
@@ -1616,6 +1675,23 @@ void AMzMarcheur::Tick(float Dt)
 		Camera->PostProcessBlendWeight = 1.f;
 	}
 	if (bFixe) return;
+	// Accès aux ascensions du pilote depuis n'importe quel territoire.
+	if (Capture.IsEmpty() && !bRobot && Fete<=0.f)
+	{
+		const TCHAR* Destination=PC->WasInputKeyJustPressed(EKeys::F2)?TEXT("RES212"):
+			PC->WasInputKeyJustPressed(EKeys::F3)?TEXT("RES079"):
+			PC->WasInputKeyJustPressed(EKeys::F4)?TEXT("RES345"):nullptr;
+		if (Destination) for (AMzZone* Site : Mode->Zones)
+		{
+			FVector Debut; float Az=0,Inclinaison=0;
+			if (Site->Id==Destination && Site->Lieu(TEXT("sentier"),Debut,Az,Inclinaison))
+			{
+				Teleporter(Debut-FVector(0,0,1.7),Az);
+				Tangage=Inclinaison;
+				break;
+			}
+		}
+	}
 	auto T = [PC](const FKey& K) { return PC->IsInputKeyDown(K); };
 	float Av = 0, Co = 0; bool bVite = T(EKeys::LeftShift);
 	if (Etape > 0 && Etape < Trajet.Num())
@@ -1742,6 +1818,72 @@ void AMzMarcheur::Tick(float Dt)
 	  if (bBasc && Et == 2 && Temps > 6.5f) { Et = 3; bVol = false; VitZ = 0; } if (bBasc && Et == 3 && Temps > 6.8f) { Et = 4; bTroisieme = !bTroisieme; } }
 	MajLaser(Dt);
 	bool bSaut = T(EKeys::SpaceBar) || T(EKeys::Gamepad_FaceButton_Bottom);
+	// -MzTestAscensions -nullrhi -benchmark -fps=60. Seul le départ est
+	// téléporté. La réception doit toucher la bonne boîte avec les pieds.
+	static const bool bTesterSentiers=FParse::Param(FCommandLine::Get(),TEXT("MzTestAscensions"));
+	if (bTesterSentiers && Temps>2.f)
+	{
+		static const TCHAR* Codes[]={TEXT("RES212"),TEXT("RES079"),TEXT("RES345")};
+		static int32 ParcoursTest=0, ButTest=-2, Degre=-7;
+		static float DebutEtape=0.f;
+		bRobot=true;
+		if (ParcoursTest>=UE_ARRAY_COUNT(Codes))
+		{
+			UE_LOG(LogTemp,Display,TEXT("ASCENSIONS_OK 315 receptions"));
+			UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
+			return;
+		}
+		AMzZone* Site=nullptr;
+		for (AMzZone* Z : Mode->Zones) if (Z->Id==Codes[ParcoursTest]) Site=Z;
+		if (!Site || (ButTest>=0 && Temps-DebutEtape>6.f))
+		{
+			UE_LOG(LogTemp,Error,TEXT("ASCENSIONS_ECHEC %s niveau %d marche %d"),Codes[ParcoursTest],Degre,ButTest+1);
+			UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
+			return;
+		}
+		if (ButTest==-2)
+		{
+			Site->FixerNiveau(Degre);
+			DebutEtape=Temps;
+			ButTest=-1;
+			return;
+		}
+		if (ButTest==-1 && Temps-DebutEtape<.25f) return;
+		if (ButTest<0)
+		{
+			FVector Debut; float Az=0,Inclinaison=0;
+			if (!Site->Lieu(TEXT("sentier"),Debut,Az,Inclinaison))
+			{
+				UE_LOG(LogTemp,Error,TEXT("ASCENSIONS_ECHEC depart introuvable"));
+				UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
+				return;
+			}
+			Teleporter(Debut-FVector(0,0,1.7),Az);
+			RobotLacet=Az; RobotAv=0.f; ButTest=0; DebutEtape=Temps;
+			return;
+		}
+		const FName Cle(*FString::Printf(TEXT("MzMarche_%d"),ButTest));
+		if (bAuSol && SolComp && SolComp->GetOwner()==Site && SolComp->ComponentHasTag(Cle))
+		{
+			UE_LOG(LogTemp,Display,TEXT("ASCENSION %s niveau %d appui %d"),*Site->Id,Degre,ButTest+1);
+			DebutEtape=Temps;
+			if (++ButTest==7)
+			{
+				ButTest=-2;
+				if (++Degre>7) { Degre=-7; ++ParcoursTest; }
+			}
+			RobotAv=0.f;
+			return;
+		}
+		const auto Appuis=Site->GetComponentsByTag(UPrimitiveComponent::StaticClass(),Cle);
+		if (Appuis.Num()==1)
+		{
+			const FVector Delta=CastChecked<UPrimitiveComponent>(Appuis[0])->GetComponentLocation()-GetActorLocation();
+			RobotLacet=Delta.Rotation().Yaw;
+			RobotAv=FMath::Clamp(float(Delta.Size2D()/105.),0.f,1.f);
+			bRobotSaut=bAuSol && Temps-DebutEtape>.12f && Delta.Size2D()<405.f;
+		}
+	}
 	if (bRobot) { Lacet = RobotLacet; Av = RobotAv; Co = 0; bVite = false; bSaut = bRobotSaut; bRobotSaut = false; bEspace = false; }
 	if (Fete > 0.f) { Fete -= Dt; if (bAuSol && !bVol) { VitZ = 900.f + FMath::FRand() * 250.f; bAuSol = false; SautsRestants = 0; SolComp = nullptr; Culbute = 1.f; CulbuteTours = FMath::FRand() < 0.35f ? 2.f : 1.f; } }
 	else if (!bVol)

@@ -26,6 +26,9 @@ namespace
 	struct FSecC { TArray<FVector> P, N; TArray<int32> T; TArray<FColor> C; };
 	FColor Lin(float r, float g, float b) { return FColor(uint8(FMath::Clamp(r, 0.f, 1.f) * 255), uint8(FMath::Clamp(g, 0.f, 1.f) * 255), uint8(FMath::Clamp(b, 0.f, 1.f) * 255), 255); }
 	float Hache(float x, float y) { const float s = FMath::Sin(x * 127.1f + y * 311.7f) * 43758.5453f; return s - FMath::FloorToFloat(s); }
+	// À quatorze mètres du mur, la voie rejoint le premier segment
+	// du chemin du village. Même tracé pour le sol et la vue de contrôle.
+	float DeversPorte(float Avance) { return -.1f*FMath::Max(Avance-14.f,0.f); }
 
 	// constructeur : 3 sections visibles (0 pierre, 1 bois/arbres en couleurs de sommet, 2 braises), une de collision
 	struct FBloc
@@ -382,6 +385,236 @@ void AMzZone::HabillerCIT()
 				for (int32 k = -1; k <= 1; k++) B.BoxZ(P + D * (k * 1.6f) + Ext * 1.3f, Hp + 12.f, Hp + 13.4f, 0.5f, 0.4f, Az);
 			}
 			B.BoxZ(A0 + D * m + Ext * 3.8f, Hp + 5.4f, Hp + 12.f, 2.7f, 1.7f, Az); // voute du passage
+			// Portail du village. L'ogive est un tympan rapporté au-dessus du
+			// linteau. Le passage de 5,2 x 5,4 m et les créneaux restent libres.
+			{
+				B.bCol=false;
+				const FVector2D SeuilPorte=A0+D*m;
+				const FColor OrFin=Lin(.94f,.57f,.147f), Laiton=Lin(.54f,.259f,.063f);
+				const FColor Azur=Lin(.015f,.121f,.175f), Nuit=Lin(.011f,.033f,.055f);
+				auto Portail=[&](float U,float H,float Avance)
+				{
+					return FVector(SeuilPorte+D*U+Ext*(5.55f+Avance),Hp+H);
+				};
+				Parement(SeuilPorte-D*2.6f,D,Ext,5.2f,Hp+5.4f,Hp+12.f,5.5f,2357);
+				for(int32 CotePorte : {-1,1})
+				{
+					const float Milieu=CotePorte*5.f;
+					Parement(SeuilPorte+D*(Milieu-2.4f),D,Ext,4.8f,Hp-.55f,Hp+12.f,5.55f,2370+CotePorte);
+					Parement(SeuilPorte+Ext*2.05f,Ext,D*CotePorte,3.5f,Hp-.55f,Hp+12.f,7.4f,2380+CotePorte);
+					B.Cur=6;
+					B.Coul=Lin(.39f,.349f,.28f);
+					for(float HauteurBande : {.47f,11.74f})
+						B.Box(Portail(Milieu,HauteurBande,.11f),FVector(2.46,.26,.19),Az);
+					for(int32 J=0;J<9;++J)
+					{
+						const float Valeur=J%3==1 ? .46f : .38f;
+						B.Coul=Lin(Valeur,Valeur*.91f,Valeur*.78f);
+						B.Box(Portail(CotePorte*2.96f,.305f+.6f*J,.206f),FVector(.35,.225,.289),Az);
+					}
+					B.Box(Portail(CotePorte*3.12f,5.24f,.23f),FVector(.516,.39,.16),Az);
+					B.Cur=1; B.Coul=Laiton;
+					B.Poutre(Portail(CotePorte*2.69f,.28f,.46f),Portail(CotePorte*2.69f,5.16f,.46f),.11f,.11f);
+					// Claveaux rayonnants, avec deux filets de bronze et un fond d'ardoise.
+					auto Ogive=[&](float U,float Large,float Prof)
+					{
+						return Portail(CotePorte*(2.62f+Large)*(1.f-U*U),5.4f+(2.19f+Large)*U,Prof);
+					};
+					for(int32 J=0;J<10;++J)
+					{
+						const float U=J*.1f, W=U+.1f;
+						B.Cur=1; B.Coul=Nuit;
+						const FVector SommePortail=Portail(0,5.4f,.135f);
+						if(CotePorte>0) B.Tri(SommePortail,Ogive(U,.18f,.135f),Ogive(W,.18f,.135f));
+						else B.Tri(SommePortail,Ogive(W,.18f,.135f),Ogive(U,.18f,.135f));
+						B.Cur=6;
+						const float Nuance=.4f+.109f*Hache(J,CotePorte);
+						B.Coul=Lin(Nuance,Nuance*.91f,Nuance*.76f);
+						const float ReliefArc=.375f+.052f*Hache(CotePorte,J);
+						const FVector BasArc=Ogive(U+.002f,0,ReliefArc),HautArc=Ogive(W-.002f,0,ReliefArc);
+						const FVector DosBas=Ogive(U+.002f,.72f,ReliefArc),DosHaut=Ogive(W-.002f,.72f,ReliefArc);
+						const FVector FaceArc[]={BasArc,DosBas,DosHaut,HautArc};
+						const FVector ProfondeurArc=FVector(Ext,0)*(ReliefArc+.03f);
+						if(CotePorte>0) B.Quad(BasArc,DosBas,DosHaut,HautArc);
+						else B.Quad(HautArc,DosHaut,DosBas,BasArc);
+						for(int32 ChantArc=0;ChantArc<4;++ChantArc)
+						{
+							const FVector& OrigineArc=FaceArc[ChantArc];
+							const FVector& FinArc=FaceArc[(ChantArc+1)%4];
+							if(CotePorte>0) B.Quad(OrigineArc,OrigineArc-ProfondeurArc,FinArc-ProfondeurArc,FinArc);
+							else B.Quad(FinArc,FinArc-ProfondeurArc,OrigineArc-ProfondeurArc,OrigineArc);
+						}
+						B.Cur=1; B.Coul=Laiton;
+						B.Poutre(Ogive(U,.7f,.29f),Ogive(W,.7f,.29f),.37f,.14f);
+						B.Coul=OrFin;
+						B.Poutre(Ogive(U,.018f,.3f),Ogive(W,.018f,.3f),.34f,.105f);
+					}
+					// Deux pans de laine indigo. Les galons épousent les plis
+					// et remontent au milieu de la double queue d'hirondelle.
+					auto DrapPorte=[&](float U,float Tissu)
+					{
+						const float Pli=.109f*FMath::Sin(6.f*U+.86f*Tissu+CotePorte);
+						return Portail(CotePorte*5.24f+1.08f*U+.15f*Tissu*Tissu,
+							10.93f-Tissu*(6.78f+1.08f*FMath::Abs(U)),.53f+Pli+.11f*Tissu);
+					};
+					B.Coul=C_FER;
+					B.Poutre(Portail(CotePorte*5.24f-1.45f,10.94f,.54f),Portail(CotePorte*5.24f+1.45f,10.94f,.54f),.16f,.16f);
+					for(int32 Bout : {-1,1})
+					{
+						B.Coul=OrFin;
+						B.Poutre(Portail(CotePorte*5.24f+Bout*1.3f,10.94f,.024f),Portail(CotePorte*5.24f+Bout*1.3f,10.94f,.69f),.165f,.165f);
+					}
+					for(int32 J=0;J<20;++J)
+					{
+						const float U=J*.1f-1.f, W=U+.1f;
+						for(int32 K=0;K<16;++K)
+						{
+							const float T0=K/16.f,T1=(K+1)/16.f;
+							B.Coul=J==0 || J==19 || K==14 ? OrFin : (K==15 ? Nuit : Azur);
+							B.Quad(DrapPorte(U,T1),DrapPorte(W,T1),DrapPorte(W,T0),DrapPorte(U,T0));
+						}
+					}
+					for(int32 J=0;J<8;++J)
+					{
+						auto RayonDrape=[&](int32 K)
+						{
+							const float AngleDrap=K*PI/4.f;
+							return DrapPorte(.68f*FMath::Cos(AngleDrap),.32f+.14f*FMath::Sin(AngleDrap))+FVector(Ext*.06f,0);
+						};
+						B.Coul=OrFin;
+						B.Poutre(RayonDrape(J),RayonDrape(J+2),.085f,.085f);
+					}
+				}
+				// Girih décagonal. Deux couronnes croisées sur émail bleu nuit.
+				auto Blason=[&](int32 K,float R,float Prof)
+				{
+					const float Phase=PI*K/10.f;
+					return Portail(R*FMath::Sin(Phase),9.94f+R*FMath::Cos(Phase),Prof);
+				};
+				B.Cur=1;
+				for(int32 J=0;J<20;J+=2)
+				{
+					B.Coul=Nuit;
+					B.Tri(Portail(0,9.94f,.35f),Blason(J+2,1.64f,.35f),Blason(J,1.64f,.35f));
+					B.Coul=Laiton;
+					B.Poutre(Blason(J,1.64f,.25f),Blason(J+2,1.64f,.25f),.43f,.145f);
+					B.Coul=OrFin;
+					const float Entrelacs=J%4==0 ? .48f : .53f;
+					B.Poutre(Blason(J,1.39f,Entrelacs),Blason(J+6,1.39f,Entrelacs),.084f,.084f);
+					B.Poutre(Blason(J,.52f,.53f),Blason(J+2,.52f,.53f),.069f,.069f);
+				}
+				B.Cur=10; B.Coul=FColor::White;
+				for(int32 J=0;J<20;J+=2)
+					B.Tri(Portail(0,9.94f,.57f),Blason(J+2,.36f,.55f),Blason(J,.36f,.55f));
+
+				// De la porte au premier méandre de la piste. Le vent y laisse
+				// apparaître les deux bandes polies par les patins des traîneaux.
+				auto Approche=[&](float Avance,float CotePiste,float Hausse)
+				{
+					const float Devers=DeversPorte(Avance);
+					const FVector2D PtSol=SeuilPorte+Ext*Avance+D*(CotePiste+Devers);
+					return FVector(PtSol,Hauteur(PtSol.X,PtSol.Y)+Hausse);
+				};
+				FRandomStream UsurePorte(2777);
+				B.Cur=8;
+				for(int32 File=-2;File<=2;++File)
+				{
+					const float Ecart=.74f*File;
+					for(float DebutPave=2.f;DebutPave<46.f;)
+					{
+						const float FinPave=DebutPave+UsurePorte.FRandRange(.65f,1.08f);
+						const float Decapage=FMath::PerlinNoise2D(FVector2D(DebutPave*.29,File*.71+.46));
+						const float Couvert=(FMath::Abs(File)==1 ? -.48f : -.09f)+FMath::SmoothStep(25.f,47.f,DebutPave)*.55f;
+						if(Decapage>Couvert || DebutPave<7.f)
+						{
+							const float DemiPave=UsurePorte.FRandRange(.321f,.362f);
+							const float TeintePave=UsurePorte.FRandRange(.326f,.477f);
+							B.Coul=Lin(TeintePave*.9f,TeintePave,TeintePave*1.11f);
+							const float Saillie=DebutPave<9.f ? .029f : .039f;
+							const FVector TablePorte[]={
+								Approche(DebutPave,Ecart-DemiPave,Saillie),Approche(FinPave-.044f,Ecart-DemiPave,Saillie),
+								Approche(FinPave-.044f,Ecart+DemiPave,Saillie),Approche(DebutPave,Ecart+DemiPave,Saillie)};
+							B.Quad(TablePorte[0],TablePorte[1],TablePorte[2],TablePorte[3]);
+							for(int32 BordPave=0;BordPave<4;++BordPave)
+							{
+								const FVector Chute(0,0,.18);
+								const FVector& Premier=TablePorte[BordPave];
+								const FVector& Second=TablePorte[(BordPave+1)%4];
+								B.Quad(Premier,Premier-Chute,Second-Chute,Second);
+							}
+						}
+						DebutPave=FinPave;
+					}
+				}
+				// Neige repoussée par les patins le long des deux accotements.
+				// La sortie du chemin de ronde reste dégagée au pied du porche.
+				for(int32 Rive : {-1,1})
+				{
+					Nappe(152,12,[&](int32 Ligne,int32 Colonne,float& Albedo)
+					{
+						const float DistPorte=14.f+Ligne*.215f;
+						const float Travers=Colonne/6.f-1.f;
+						const float VaguePorte=FMath::PerlinNoise2D(FVector2D(DistPorte*.28,Rive*2.76));
+						const float GrainPorte=FMath::PerlinNoise2D(FVector2D(DistPorte*1.5,Travers*2.8+Rive*.35));
+						const float Talus=2.84f+.21f*VaguePorte+Travers*(1.18f+.22f*FMath::Sin(DistPorte*.65f+Rive));
+						const float Bordure=FMath::Square(1.f-Travers*Travers)*FMath::SmoothStep(0.f,11.f,float(FMath::Min(Ligne,152-Ligne)));
+						const float Accumulation=Bordure*(.21f+.26f*VaguePorte+.065f*GrainPorte+
+							.12f*FMath::Cos(DistPorte*.91f+2.f*Rive)+.07f*Rive)-.047f;
+						Albedo=.297f+.146f*FMath::SmoothStep(-.012f,.18f,Accumulation)+.029f*GrainPorte;
+						return Approche(DistPorte,Rive*Talus,Accumulation);
+					});
+				}
+				// Restes des clôtures à neige des bûcherons. Quelques travées
+				// abattues du côté du vent laissent apercevoir le versant nu.
+				FRandomStream CloturePorte(1557);
+				for(int32 PanBois=0;PanBois<3;++PanBois)
+				{
+					const int32 CoteBois=PanBois==1 ? -1 : 1;
+					const float Amorce=16.8f+PanBois*6.8f;
+					FVector PrecedentBois=FVector::ZeroVector;
+					for(int32 Potelet=0;Potelet<=4;++Potelet)
+					{
+						const float Abscisse=Amorce+Potelet*1.91f;
+						const float EcartBois=CoteBois*(4.24f+.17f*Potelet+.34f*PanBois);
+						const FVector BaseBois=Approche(Abscisse,EcartBois,0.f);
+						const FVector TeteBois=BaseBois+FVector(D*(CoteBois*CloturePorte.FRandRange(.02f,.26f)),
+							CloturePorte.FRandRange(.82f,1.19f));
+						B.Cur=1; B.Coul=C_BOIS;
+						B.Poutre(BaseBois-FVector(0,0,.16),TeteBois,.161f,.154f);
+						B.Cur=11; B.Coul=Lin(.38f,.402f,.461f);
+						B.Tronc(7,TeteBois-FVector(0,0,.022),.137f,TeteBois.Z+.094f,.064f,Az);
+						if(Potelet>0)
+						{
+							const bool Rompue=Potelet==PanBois+1;
+							const FVector TraverseA=PrecedentBois-FVector(0,0,.22);
+							const FVector TraverseB=Rompue ? BaseBois : TeteBois-FVector(0,0,.22);
+							B.Cur=1; B.Coul=C_BOIS2;
+							B.Poutre(TraverseA,TraverseB,.107f,.151f);
+							if(!Rompue)
+							{
+								B.Cur=11; B.Coul=Lin(.354f,.381f,.45f);
+								B.Poutre(TraverseA+FVector(0,0,.089),TraverseB+FVector(0,0,.089),.132f,.054f);
+							}
+						}
+						PrecedentBois=TeteBois;
+					}
+				}
+				for(int32 Relais=0;Relais<4;++Relais)
+					for(int32 Rive : {-1,1})
+					{
+						const FVector Piquet=Approche(18.f+Relais*8.4f,3.03f*Rive,0);
+						B.Cur=6; B.Coul=Lin(.27f,.25f,.23f);
+						B.Tronc(8,Piquet-FVector(0,0,.21),.32f,Piquet.Z+.64f,.205f,Az);
+						B.Cur=1; B.Coul=Laiton;
+						B.Tronc(8,Piquet+FVector(0,0,.61),.23f,Piquet.Z+.72f,.24f,Az);
+						B.Cur=(Relais%2==0)==(Rive>0) ? 10 : 1;
+						B.Coul=B.Cur==10 ? FColor::White : Azur;
+						B.Tronc(8,Piquet+FVector(0,0,.72),.16f,Piquet.Z+1.02f,.18f,Az);
+						B.Cur=1; B.Coul=C_FER;
+						B.Tronc(8,Piquet+FVector(0,0,1.01),.289f,Piquet.Z+1.27f,.045f,Az);
+					}
+				B.bCol=true;
+			}
 			// battants ouverts vers la cour, ferrures
 			B.Cur = 1; B.Coul = C_BOIS;
 			for (int32 c = -1; c <= 1; c += 2)
@@ -444,7 +677,7 @@ void AMzZone::HabillerCIT()
 				{
 					return CentreBloc+Ro.RotateVector(FVector(X,Y,Z)*t);
 				};
-				FVector Dessus[8], Assise[8], Epaule[8], Neve[8];
+				FVector Dessus[8], Assise[8], Epaule[8], Neve[8], Renflement[8], NormaleGivre[8];
 				const FVector2D Tranche[]={{-1,-.44},{-.74,-.7},{.7,-.7},{1,-.5},{1,.46},{.69,.7},{-.81,.7},{-1,.56}};
 				const FVector PointeHaute=LocalBloc(PointeX,0,.51f);
 				const FVector Verticale=Ro.RotateVector(FVector::UpVector);
@@ -458,8 +691,13 @@ void AMzZone::HabillerCIT()
 					const float R=Bris*Fracture.FRandRange(.71f,.97f);
 					const float Z=Claveau ? .48f : Fracture.FRandRange(.35f,.48f)*Bris;
 					Dessus[J]=LocalBloc(Coin.X*R,Y*R,Z);
-					const float Bord=FMath::Clamp(.75f+float(Coin.X)*Versant+Fracture.FRandRange(-.13f,.18f),.21f,1.04f);
-					Neve[J]=FMath::Lerp(PointeHaute,Dessus[J],Bord)-Verticale*.012;
+					// Sur la cassure, le vent dénude la pierre. La neige s'arrondit
+					// avant de rentrer dans la dalle sans laisser de chant vertical.
+					const float Bord=FMath::Clamp(.68f+float(Coin.X)*Versant+Fracture.FRandRange(-.16f,.18f),.26f,.98f);
+					const FVector RayonGivre=(Dessus[J]-PointeHaute)*Bord;
+					Neve[J]=PointeHaute+RayonGivre-Verticale*(.008f*t);
+					Renflement[J]=PointeHaute+.64*RayonGivre+Verticale*(t*(.023f+.047f*Bord)*Bris);
+					NormaleGivre[J]=(Verticale+.34*RayonGivre.GetSafeNormal()).GetSafeNormal();
 				}
 				for(int32 J=0;J<8;++J)
 				{
@@ -473,15 +711,15 @@ void AMzZone::HabillerCIT()
 					if(J>0 && J<7) B.Tri(Assise[0],Assise[Suiv],Assise[J]);
 					if(Givre)
 					{
-						B.Cur=7;
-						B.Coul=Lin(.86f,.89f,.96f);
-						B.Tri(PointeHaute+Verticale*(.115f*t),Neve[J],Neve[Suiv]);
-						B.S[7].N.Last(2)=Verticale;
-						for(int32 F=0;F<2;++F)
-						{
-							const FVector Direction=(Neve[F==0 ? Suiv : J]-PointeHaute).GetSafeNormal();
-							B.S[7].N.Last(F)=(Verticale+.36f*Direction).GetSafeNormal();
-						}
+						B.Cur=11;
+						B.Coul=Lin(.435f,.455f,.49f);
+						B.Tri(PointeHaute+Verticale*(.087f*t),Renflement[J],Renflement[Suiv]);
+						B.Quad(Renflement[J],Neve[J],Neve[Suiv],Renflement[Suiv]);
+						const FColor LisiereGivre=Lin(.282f,.302f,.337f);
+						GrilleNeige.N.Last(8)=Verticale;
+						for (int32 Decalage : {7,5,4,2}) GrilleNeige.N.Last(Decalage)=NormaleGivre[J];
+						for (int32 Decalage : {6,3,1,0}) GrilleNeige.N.Last(Decalage)=NormaleGivre[Suiv];
+						for (int32 Decalage : {4,3,1}) GrilleNeige.C.Last(Decalage)=LisiereGivre;
 					}
 				}
 				if(Claveau)
@@ -998,7 +1236,8 @@ void AMzZone::HabillerCIT()
 				const float Fondu=FMath::Clamp(FMath::Min(Ligne,Longueur-Ligne)*.07f,0.f,1.f);
 				const float Q=Colonne*.125f-1.f;
 				const float Axe=Cote*(2.91f+.16f*FMath::Sin(.97f*D)+.15f*FMath::Cos(1.88f*D));
-				const float E=Axe+Q*(.69f+.23f*Vague+.36f*Vent)+.055f*FMath::Sin(Q*5.f+D*1.34f);
+				const float Decoupe=FMath::PerlinNoise2D(FVector2D(D*1.44,Cote*4.13+Q*.58));
+				const float E=Axe+Q*(.69f+.23f*Vague+.36f*Vent+.22f*Decoupe)+.055f*FMath::Sin(Q*5.f+D*1.34f);
 				const float Profil=FMath::Square(1.f-Q*Q);
 				// La route découvre le sol gris là où le vent coupe la congère.
 				const float Souffle=FMath::PerlinNoise2D(FVector2D(D*.64+Q*.32,E*1.18));
@@ -1015,8 +1254,8 @@ void AMzZone::HabillerCIT()
 				// Au ras du sol, la neige se teinte de poussière. Le shader
 				// M_MzTex sature les valeurs supérieures à 1 / 2,2.
 				const float Sec=FMath::SmoothStep(-.018f,.113f,Somme);
-				const float Humide=Cote<0.f ? .318f : .376f;
-				Albedo=FMath::Lerp(Humide,.471f,Sec)+.031f*TraceVent+.024f*Poudre;
+				const float Humide=Cote<0.f ? .248f : .309f;
+				Albedo=FMath::Lerp(Humide,.462f,Sec)+.034f*TraceVent+.032f*Poudre;
 				return PointPave(D,E,Somme);
 			});
 		}
@@ -1587,8 +1826,11 @@ void AMzZone::HabillerCIT()
 			const float Proximite=FMath::SmoothStep(91.f,108.f,y)*(1.f-FMath::SmoothStep(125.f,150.f,y));
 			const float Fenetre=Proximite*FMath::SmoothStep(4.f,17.f,x)*(1.f-FMath::SmoothStep(48.f,74.f,x));
 			const float Eclaircie=Fenetre*(.31f+.66f*Hache(x*.147f,y*.173f));
-			const float Largeur=Ec2*(1.f-Eclaircie*.22f);
-			const FVector Eche(Largeur*(.9f+.2f*Hache(y,x)),Largeur*(.9f+.2f*Hache(x*3.f,y)),Ec2*(1.f-Eclaircie*.21f));
+			// Dégager le jour de l'ogive. Deux bouquets de part et d'autre
+			// conservent une silhouette pleine au lieu de fines branches superposées.
+			const float Trouee=Fenetre*(1.f-FMath::SmoothStep(3.f,13.f,FMath::Abs(x-32.f)));
+			const float Largeur=Ec2*(1.f-Eclaircie*.14f);
+			const FVector Eche(Largeur*(.9f+.2f*Hache(y,x)),Largeur*(.9f+.2f*Hache(x*3.f,y)),Ec2*(1.f-Eclaircie*.24f-Trouee*.38f));
 			Forets[k + (bJeune ? 3 : 0)]->AddInstance(FTransform(R, FVector(x, y, z) * 100.f - R.RotateVector(PiedSapin[k] * Eche), Eche), true);
 		};
 		// Lisière en contrebas du rempart, hors de la voie et du parvis.
@@ -1693,7 +1935,15 @@ bool AMzZone::LieuCIT(const FString& NomL, FVector& PosM, float& Cap, float& Tan
 	auto CapVers = [](const FVector2D& D) { return FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X)); };
 	auto Pose = [&](const FVector2D& P, float dz, const FVector2D& Cible, float Tg) { PosM = FVector(P.X, P.Y, Hauteur(P.X, P.Y) + dz); Cap = CapVers(Cible - P); Tangage = Tg; };
 	auto Vise = [&](const FVector2D& P, float dz, const FVector2D& Q, float zQ) { PosM = FVector(P.X, P.Y, Hauteur(P.X, P.Y) + dz); Cap = CapVers(Q - P); Tangage = FMath::RadiansToDegrees(FMath::Atan2(zQ - PosM.Z, FVector2D::Distance(P, Q))); };
-	if (NomL == TEXT("porte")) { const FVector2D P = Pol(Re + 48.f, PorteCIT + 10.f); Vise(P, 3.5f, Pol(Re, PorteCIT), Hp + 6.f); return true; }
+	if (NomL == TEXT("porte"))
+	{
+		const FVector2D VersVillage=Pol(1.f,PorteCIT), Lateral(-VersVillage.Y,VersVillage.X);
+		const FVector2D Seuil=VersVillage*(Re*FMath::Cos(PI/10.f));
+		const float Recul=42.f;
+		const FVector2D P=Seuil+VersVillage*Recul+Lateral*DeversPorte(Recul);
+		Vise(P,4.15f,Seuil+VersVillage*5.55f,Hp+4.82f);
+		return true;
+	}
 	if (NomL == TEXT("foret") && CheminsCIT.Num() > 1) { const TArray<FVector2D>& Cc = CheminsCIT[1]; const FVector2D P = Cc[2], Q = Cc[3]; Vise(P, 1.7f, Q, Hauteur(Q.X, Q.Y) + 7.f); return true; }
 	if (NomL == TEXT("ronde"))
 	{

@@ -1,6 +1,6 @@
 # Depuis le dossier MozaPilote : .\Scripts\mz_exploration.ps1 -Mode Robot
 param(
-    [ValidateSet('Exploration','Lave','Robot')]
+    [ValidateSet('Exploration','Lave','Robot','Ascensions')]
     [string]$Mode = 'Exploration',
     [string]$Unreal = $env:UE_ROOT,
     [switch]$Compiler
@@ -20,6 +20,22 @@ if ($Compiler) {
 }
 $Options = @(('"' + $Projet + '"'), '-game', '-nosplash')
 if ($Mode -eq 'Lave') { $Options += '-MzLave' }
+if ($Mode -eq 'Ascensions') {
+    $Journal = Join-Path (Split-Path $Projet) 'Saved/Logs/Ascensions.log'
+    $Debut = [datetime]::UtcNow
+    $Options += @('-MzTestAscensions','-nullrhi','-benchmark','-fps=60','-unattended','-nosound',('-abslog="' + $Journal + '"'))
+    $Test = Start-Process -FilePath $Editeur -ArgumentList $Options -WindowStyle Hidden -PassThru
+    if (!$Test.WaitForExit(240000)) { throw 'Délai dépassé. Vérifier le journal Ascensions.log.' }
+    if ($Test.ExitCode -ne 0 -or !(Test-Path $Journal) -or (Get-Item $Journal).LastWriteTimeUtc -lt $Debut) {
+        throw 'Essai interrompu ou journal absent.'
+    }
+    $Resultat = Get-Content -Raw $Journal
+    if ($Resultat -notmatch 'ASCENSIONS_OK' -or $Resultat -match 'ASCENSIONS_ECHEC') {
+        throw 'Réception manquée. Voir Saved/Logs/Ascensions.log.'
+    }
+    Select-String -Path $Journal -Pattern 'ASCENSIONS_OK' | ForEach-Object { $_.Line }
+    return
+}
 if ($Mode -ne 'Robot') {
     Start-Process -FilePath $Editeur -ArgumentList $Options
     return

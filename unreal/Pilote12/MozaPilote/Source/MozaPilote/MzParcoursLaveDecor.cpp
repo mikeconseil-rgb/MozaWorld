@@ -458,7 +458,9 @@ void AMzParcoursLave::ConstruireDecor()
 		const float Haut = Etage==0 ? 3.1f : (Etage==1 ? 7.2f : 13.7f);
 		const float Largeur = Etage==2 ? 4.8f : 4.16f;
 		BlocForge(Fer,{Avant-.006f,0,Haut-.19f},{.24f,Largeur+.16f,.19f});
-		BlocForge(Cuivre,{Avant-.14f,0,Haut-.16f},{.055f,Largeur+.21f,.053f});
+		BlocForge(Cuivre,{Avant-.14f,0,Haut-.16f},{.055f,Largeur+.21f,.075f});
+		// Liseré chaud limité à la largeur utile de la prise.
+		BlocForge(Filon,{Avant-.174f,0,Haut-.16f},{.021f,Largeur*.71f,.044f});
 		// Trois filets en gradins, avec des rivets sur la traverse.
 		for(int32 Bord : {-1,1})
 		{
@@ -483,7 +485,7 @@ void AMzParcoursLave::ConstruireDecor()
 			};
 			for (int32 I=0; I<16; ++I)
 			{
-				Barre(Cuivre,Point(I,1.f),Point(I+1,1.f),.035f,.035f);
+				Barre(Filon,Point(I,1.f),Point(I+1,1.f),.047f,.047f);
 				Barre(Cuivre,Point(I,.47f),Point(I+1,.47f),.033f,.046f);
 				Barre(Cuivre,Point(I,I%2==0?.88f:.54f),Point(I+1,I%2==0?.54f:.88f),.044f,.041f);
 			}
@@ -786,6 +788,10 @@ void AMzParcoursLave::ConstruireDecor()
 		}
 	}
 	// Roues solaires sur les deux rives. Le centre dégagé cadre la montée.
+	// Les rayons en bronze ancien se détachent de la pierre sans la
+	// brillance de l'or neuf des boucliers. Seuls les rivets restent polis.
+	auto* BronzeUse = Lot(Cube,Roche(FLinearColor(.235f,.101f,.035f),0.f,.74f,.29f,TEXT("rock_face_03"),.66f,1.05f));
+	BronzeUse->SetCastShadow(false);
 	for (int32 Signe : {-1,1})
 	{
 		const FVector O(45.4f,13.82f*Signe,11.46f);
@@ -800,10 +806,10 @@ void AMzParcoursLave::ConstruireDecor()
 			Barre(Email,R(I,6.76f)-FVector(.38f,0,0),R(I+1,6.76f)-FVector(.38f,0,0),.32f,.35f);
 			if(I%2==0)
 				BlocForge(Cuivre,R(I,6.79f)-FVector(.62f,0,0),{.18f,.23f,.23f},FRotator(0,0,45.f+9.f*I));
-			Barre(Cuivre,R(I,6.47f),R(I+1,6.47f),.2f,.24f);
+			Barre(BronzeUse,R(I,6.47f),R(I+1,6.47f),.2f,.24f);
 			Barre(Fer,R(I,2.77f),R(I+1,2.77f),.29f,.34f);
-			Barre(Filon,R(I,2.5f),R(I+1,2.5f),.13f,.13f);
-			if (I%2==0) Barre(Cuivre,R(I,I%4 ? 3.f : 6.5f),R(I+2,I%4 ? 6.5f : 3.f),.29f,.27f);
+			Barre(BronzeUse,R(I,2.55f),R(I+1,2.55f),.19f,.19f);
+			if (I%2==0) Barre(BronzeUse,R(I,I%4 ? 3.f : 6.5f),R(I+2,I%4 ? 6.5f : 3.f),.29f,.27f);
 		}
 		for (int32 C : {-1,1})
 		{
@@ -1034,9 +1040,9 @@ void AMzParcoursLave::AnimerDecor(float Dt, AMzMarcheur* M)
 				// Les évents du gué soufflent vers l'extérieur, sous les roues.
 				// Le panache du tourbillon peut monter au-dessus du bassin.
 				const bool Gue=E.X<49.f;
-				if(Gue) P.V.Y+=FMath::Sign(E.Y)*.44f;
-				P.Duree=Gue ? FMath::FRandRange(3.1f,4.5f) : FMath::FRandRange(5.f,8.f);
-				P.Taille=Gue ? FMath::FRandRange(1.19f,2.16f) : FMath::FRandRange(1.8f,3.4f);
+				if(Gue) P.V.Y+=FMath::Sign(E.Y)*.72f;
+				P.Duree=Gue ? FMath::FRandRange(2.6f,3.55f) : FMath::FRandRange(5.f,8.f);
+				P.Taille=Gue ? FMath::FRandRange(.74f,1.39f) : FMath::FRandRange(1.8f,3.4f);
 				P.Graine=FMath::FRand();
 				Fumees->SetCustomDataValue(i, 1, P.Graine);
 			}
@@ -1044,7 +1050,11 @@ void AMzParcoursLave::AnimerDecor(float Dt, AMzMarcheur* M)
 			Fumees->SetCustomDataValue(i, 0, P.Age);
 			const FVector Pw = A.TransformPosition(FVector(P.P.X, -P.P.Y, P.P.Z) * 100.f);
 			const FQuat Q = FRotationMatrix::MakeFromZ((Cam - Pw).GetSafeNormal()).ToQuat();
-			Tf.Add(FTransform(Q, Pw, FVector(P.Taille * (1.f + P.Age * 2.2f))));
+			const float TailleNuage=P.Taille*(1.f+P.Age*2.2f);
+			// Étirer les évents proches en filets, en ménageant des vides
+			// entre les volutes qui passent devant les piles d'aqueduc.
+			const float LargeurNuage=P.P.X<51.f ? .73f+.17f*P.Graine : 1.f;
+			Tf.Add(FTransform(Q,Pw,FVector(TailleNuage*LargeurNuage,TailleNuage,TailleNuage)));
 		}
 		Fumees->BatchUpdateInstancesTransforms(0, Tf, true, true, true);
 	}

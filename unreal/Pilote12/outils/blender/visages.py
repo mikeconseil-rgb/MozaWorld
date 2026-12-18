@@ -65,7 +65,7 @@ def fabriquer(p, enfant, corde, boule, nappe, paupieres, effort, regard, cheveux
         (1.01, .078, .025, .12, 0),
     ]
     if enfant:
-        profil = [(z + .052*max(0, -z-.4), x*(1.035+.178*exp(-((z+.797)/.218)**2)), f, b, n*.67)
+        profil = [(z + .119*max(0, -z-.4), x*(1.035+.255*exp(-((z+.912)/.213)**2)), f, b, n*.67)
                   for z,x,f,b,n in profil]
     else:
         profil=[(z, x*(1+.13*exp(-((z+.73)/.31)**2)),f,b,n*1.02) for z,x,f,b,n in profil]
@@ -134,8 +134,6 @@ def fabriquer(p, enfant, corde, boule, nappe, paupieres, effort, regard, cheveux
                     # Rapprocher les arcades au moment de viser.
                     z=q.z-.065+.11*abs(q.x)
                     cible=face(q.x*.967,z,.028)
-                elif expression=='dent':
-                    cible=face(q.x,-.56,-.018)
                 else:
                     z=-.548-.020*(q.x/.305)**2+.38*(q.z+.553)
                     cible=face(q.x*.80,z,.021)
@@ -185,17 +183,17 @@ def fabriquer(p, enfant, corde, boule, nappe, paupieres, effort, regard, cheveux
         # Paupières arrondies, commissures au même niveau.
         interieur, exterieur = (.151,.567) if enfant else (.184,.577)
         large = exterieur-interieur
-        hauteur = .138 if enfant else .114
+        hauteur = .149 if enfant else .132
         def oeil(t):
             arc = max(0,sin(pi*t))**.51
-            ligne = -.068 - .023*t + (.008*s if enfant else .006*s)*arc
-            return ligne - hauteur*.82*arc, ligne + hauteur*arc
+            ligne = -.079 - .004*(t-.5) + .005*s*arc
+            return ligne - hauteur*.89*arc, ligne + hauteur*arc
         def cadre(x):
             return oeil((abs(x)-interieur)/large)
         aplat(s*interieur,s*exterieur,oeil,'IvoireOeil',.011,26,9,paupiere=True)
         iris = s*(.357 if enfant else .382) - .008
-        zi = -.079 + (.014 if enfant else .007)*s
-        r = .111 if enfant else .095
+        zi = -.078 + .005*s
+        r = .116 if enfant else .102
         ovale(iris,zi,r,1.31*r,'Encre',.021,cadre)
         ovale(iris,zi-.025,.84*r,1.01*r,'Ambre' if enfant else 'Lagon',.028,cadre)
         ovale(iris,zi+.016,.51*r,.94*r,'Encre',.035,cadre)
@@ -210,8 +208,12 @@ def fabriquer(p, enfant, corde, boule, nappe, paupieres, effort, regard, cheveux
         aplat(s*interieur,s*exterieur,haut,'Encre',.05,26,2,paupiere=True)
         aplat(s*interieur,s*exterieur,bas,'Encre',.047,24,2,paupiere=True)
         def sourcil(t):
-            z = .115+.001*t+.075*sin(pi*t) + (.011*s if enfant else .015*s)
-            return z,z+.006+(.042 if enfant else .059)*sin((.12+.88*t)*pi)**.73
+            # Au centre, le bord supérieur de la monture atteint z=.234.
+            if enfant:
+                z = .132+.034*sin(pi*t)-.012*t+.006*s
+            else:
+                z = .246-.042*t**3+.053*sin(pi*t)+.007*s
+            return z,z+.006+(.038 if enfant else .052)*sin((.12+.88*t)*pi)**.73
         aplat(s*.097,s*.707,sourcil,'Meche',.025,21,2,expression='sourcil')
         # Traits courts sous l'orbite et contour inférieur de la narine.
         if enfant:
@@ -224,18 +226,17 @@ def fabriquer(p, enfant, corde, boule, nappe, paupieres, effort, regard, cheveux
         aplat(s*.025,s*.104,lambda t: (-.402+.029*t,-.4+.028*t+.017*sin(pi*t)),
               'OmbrePeau',.014,8,2)
 
-    # Bouche dessinée en coin. La réserve claire n'apparaît que sur le sourire.
+    # Sourire fermé, légèrement décalé, avec une lèvre inférieure suggérée.
     def sourire(t):
-        z = -.557 + (.055 if enfant else .033)*(2*t-1)**2 + (.006 if enfant else .023)*(t-.5)
-        return z-(.058 if enfant else .021)*sin(pi*t), z+.009+.012*sin(pi*t)
-    bouche = .308 if enfant else .298
+        if enfant:
+            z = -.544+.039*(2*t-1)**2+.009*(t-.5)
+            return z-.011*sin(pi*t), z+.004+.007*sin(pi*t)
+        z = -.557+.033*(2*t-1)**2+.023*(t-.5)
+        return z-.021*sin(pi*t), z+.009+.012*sin(pi*t)
+    bouche = .241 if enfant else .298
     aplat(-bouche,bouche,sourire,'Encre',.015,22,3,expression='bouche')
-    if enfant:
-        def eclat(t):
-            z = sourire(.14+.72*t)[1]-.012
-            return z-.047*sin(pi*t)**.63,z
-        aplat(-.72*bouche,.72*bouche,eclat,'IvoireOeil',.025,16,2,expression='dent')
-    aplat(-.106,.084,lambda t: (-.644+.018*t,-.644+.018*t+.016*sin(pi*t)),
+    levre = -.602 if enfant else -.644
+    aplat(-.092,.084,lambda t: (levre+.009*t,levre+.009*t+.012*sin(pi*t)),
           'OmbrePeau',.011,8,1)
 
     # Calotte sombre en retrait. L'implantation descend à la nuque et
@@ -306,21 +307,42 @@ def fabriquer(p, enfant, corde, boule, nappe, paupieres, effort, regard, cheveux
                   'Racine' if j%3 else 'Meche','Meche' if j%3 else 'Chataigne',.58)
 
     if enfant:
-        # Frange châtain, raie courte entre deux mèches et tempes arrondies.
-        # La ligne générale est horizontale, avec une pointe qui tombe à gauche.
-        for j in range(-7,8):
-            u=j/7
-            x=.85*u
-            z=[-.032,.10,.175,.271,.146,.273,.32,.244,.308,.292,.239,.273,.204,.096,-.054][j+7]
-            fin=x+.032*sin(j*4.9)-.018
-            y=-1.029+.51*x*x
-            meche([(-.088+.25*x,-.142,1.099,.076),
-                   (.58*x-.048,-.72+.21*x*x,.873,.144),
-                   (.92*x-.018,y+.028,.56,.13),
-                   (x,y,z+.10,.097),
-                   (fin,y+.014,z,.016)],
-                  (x*.85,-1,.18),'Chataigne' if j%3 else 'Meche',
-                  'CuivreFin' if j%3==1 else 'Chataigne',.39)
+        # Épis couchés à la naissance de la raie. La racine est prise
+        # dans la calotte et seules les extrémités décollent du crâne.
+        for x,y,dx,h,w in [(-.032,-.166,-.312,.047,.022),
+                           (-.069,-.249,-.211,.066,.014),
+                           (-.018,-.137,.189,.024,.017)]:
+            meche([(x,y,1.048,w),(x+.17*dx,y-.028,1.099,w),
+                   (x+.56*dx,y-.054,1.104+h,w*.65),
+                   (x+dx,y-.093,1.077+h*.34,.006)],
+                  (0,-1,.16),'Chataigne',None,.39)
+        # Trois groupes de mèches, de largeurs distinctes. La pointe
+        # glisse sur le front, avec des cheveux fins au bord de la raie.
+        frange = [
+            # axe, hauteur de pointe, déport, demi-largeur
+            (-.846,-.042,.009,.118),(-.745,.081,.031,.103),
+            (-.627,.194,.092,.125),(-.475,.243,.106,.137),
+            (-.363,.268,.077,.087),(-.236,.306,.111,.119),
+            (-.112,.214,.056,.102),(-.015,.193,.028,.065),
+            (.073,.295,-.031,.094),(.177,.349,.024,.103),
+            (.295,.316,.084,.129),(.438,.296,.112,.114),
+            (.563,.228,.091,.101),(.670,.158,.074,.089),
+            (.752,.071,.031,.108),(.846,-.038,.006,.119)]
+        for j,(x,z,dx,w) in enumerate(frange):
+            fin=x+dx
+            y=-.993+.48*x*x-.017*sin(j*2.3)
+            meche([(-.092+.24*x,-.142,1.089,.061),
+                   (.59*x-.071,-.686+.21*x*x,.878,.98*w),
+                   (.94*x-.027,y+.038,.558,1.08*w),
+                   (x+.41*dx,y,z+.094,.59*w),
+                   (fin,-.962+.48*fin*fin,z,.007)],
+                  (x*.85,-1,.18),'Meche' if j in (0,4,8,13,15) else 'Chataigne',
+                  'CuivreFin' if j in (3,6,11) else None,.255)
+        for x,z,dx in [(-.55,.157,.093),(-.18,.178,.091),(.012,.156,.037),(.40,.233,.133),(.713,.107,.067)]:
+            y=-1.034+.47*x*x
+            meche([(x-.074,y+.086,.645,.014),(x-.041,y,.462,.031),
+                   (x+.27*dx,y-.008,z+.092,.021),(x+dx,y+.018,z,.006)],
+                  (x*.75,-1,.11),'Meche',None,.24)
         for s in (-1,1):
             for j in range(4):
                 y=-.46+.145*j
@@ -330,32 +352,63 @@ def fabriquer(p, enfant, corde, boule, nappe, paupieres, effort, regard, cheveux
                        (.889*s,y+.04,-.092-.054*j,.008)],
                       (s,-.55,.06),'Meche' if j%2 else 'Chataigne','Chataigne',.38)
     else:
-        # Éventail de barbe poivre et sel. Les mèches démarrent haut sur
-        # la joue et se rejoignent sous le menton avec une pointe décalée.
-        for j in range(-6,7):
-            u = j/6
-            x = .699*u
-            debut = -.795+.413*abs(u)**2+.016*sin(1.8*j)
-            attache = face(x,debut,.009)
-            bout = -1.161+.50*abs(u)**2.4+.054*sin(j*2.7)
-            meche([(*attache,.025),(x*.986,attache.y-.026,debut-.097,.097),
-                   (x*.883,attache.y-.043,bout+.143,.084),
-                   (x*.85+.011,attache.y-.028,bout,.005)],
-                  (.9*u,-1,-.16),'Cendre' if abs(j)>3 or j==0 else 'Meche',
-                  'ArgentGris' if j%4 else None,.53)
-
-        # Moustache pleine, raccords du bouc et mèches grises aux tempes.
+        # La barbe suit la mandibule puis se replie sous le menton.
+        # Les favoris rejoignent les cheveux juste derrière la monture.
+        def barbe(u,t):
+            a=abs(u)
+            haut=-.662+.451*a**2.5-.071*exp(-((a-.29)/.16)**2)+.011*sin(19*u)
+            bas=-1.181+.585*a**2.16+.012*sin(8*u)
+            x=.806*u
+            attache=face(x,haut,.018)
+            pli=.018*sin(21*u+1.8*t)+.009*cos(48*u-2*t)
+            return V((x*(1-.135*t**3)+.009*t,
+                      attache.y-(.105+pli)*sin(pi*t)+.384*t**6,
+                      haut+(bas-haut)*t+.215*t**8))
+        # Même doublure fine pour les deux couches, afin que les poils
+        # argentés ne se retrouvent pas noyés dans le volume de base.
+        feuille([[barbe(u*2-1,t) for u in pas(88)] for t in pas(16)],'Cendre',encre=True)
+        # Reflets en aplats arrondis de longueurs irrégulières.
+        # Les mèches du menton convergent vers la gauche en se repliant.
+        def faisceau(u,largeur,t0,t1,ton,relief):
+            def fil(k):
+                t=t0+(t1-t0)*k
+                milieu=u*(1-.082*k)-.022*k+.017*sin(5*t+16*u)
+                ep=.002+largeur*max(0,4*k*(1-k))**.35*(1+.12*sin(9*k+13*u))
+                return [barbe(milieu+d*ep,t)+V((0,-relief,-relief*t))
+                        for d in (-1,-.5,0,.5,1)]
+            feuille([fil(k) for k in pas(15)],ton,encre=True)
+        # Des mèches brunes subsistent entre le bouc et les favoris.
+        for u,w,debut,fin in [(-.594,.062,.08,.71),(-.478,.029,.29,.85),
+                              (.429,.037,.11,.59),(.548,.074,.15,.79)]:
+            faisceau(u,w,debut,fin,'Meche',.014)
+        for u,w,debut,fin in [(-.913,.064,.08,.59),(-.801,.092,.18,.76),
+                              (-.671,.024,.36,.65),(-.373,.042,.31,.75),
+                              (-.263,.101,.15,.82),(-.089,.117,.25,.91),
+                              (.077,.083,.13,.73),(.204,.069,.21,.86),
+                              (.302,.051,.34,.78),(.396,.027,.21,.49),
+                              (.665,.053,.21,.75),(.767,.065,.11,.64),
+                              (.881,.083,.27,.79),(.947,.023,.07,.43)]:
+            faisceau(u,w,debut,fin,'ArgentGris',.022)
+        for j,u in enumerate((-.83,-.72,-.30,-.241,-.128,-.024,.093,.162,.309,.727,.898)):
+            faisceau(u,.011+.005*sin(j),.17+.11*cos(j),.63+.17*sin(j*4),'Cendre',.037)
         for s in (-1,1):
+            # La moustache épouse la lèvre, sans recouvrir la bouche.
             def moustache(t):
-                z=-.421-.027*t-.046*t**5
-                return z-.049+.024*t,z+.021+.016*sin(t*pi)
-            aplat(s*.003,s*.416,moustache,'Meche',.042,25,4)
-            for i in range(3):
-                aplat(s*(.022+.115*i),s*(.052+.115*i),
-                      lambda t: (-.428-.043*t,-.419-.041*t),'Cendre',.052,5,2)
-            meche([(*face(s*.35,-.474,.039),.052),(*face(s*.414,-.553,.045),.047),
-                   (*face(s*.398,-.705,.031),.051),(*face(s*.362,-.86,.034),.016)],
-                  (s*.55,-1,.04),'Meche','Cendre',.51)
+                z=-.418-.024*t-.051*t**5
+                return z-.062+.028*t,z+.027+.016*sin(t*pi)
+            aplat(s*.003,s*.423,moustache,'Cendre',.052,25,4)
+            for i in range(6):
+                x=.014+.062*i
+                def brin(t):
+                    z=-.408-.031*t-.021*i/5-.021*(i/5)**4
+                    return z-.015*sin(pi*t),z+.009*sin(pi*t)
+                aplat(s*x,s*(x+.086),brin,'Meche' if i in (1,4) else 'ArgentGris',.064,8,2)
+            meche([(*face(s*.348,-.464,.063),.055),(*face(s*.396,-.553,.061),.068),
+                   (*face(s*.401,-.684,.059),.083),(*face(s*.351,-.804,.062),.029)],
+                  (s*.55,-1,.04),'Cendre','ArgentGris',.56)
+            meche([(*face(s*.805,-.071,.013),.029),(*face(s*.789,-.242,.024),.065),
+                   (*face(s*.732,-.384,.057),.058),(*face(s*.679,-.475,.083),.012)],
+                  (s*.8,-1,.04),'Cendre','ArgentGris',.42)
         # Monture ovale en métal gris. La monture reste ouverte, afin que le
         # visage soit lisible même avec les reflets très lumineux du lac.
         for s in (-1,1):

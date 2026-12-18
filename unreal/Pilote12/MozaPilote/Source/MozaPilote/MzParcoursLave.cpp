@@ -231,6 +231,19 @@ void AMzParcoursLave::Construire(AMzZone* Zo)
 
 	// robot d'essai : l'ordre des plateformes a atteindre
 	bRobot = FParse::Param(FCommandLine::Get(), TEXT("MzLaveRobot"));
+	if (!bRobot)
+	{
+		FString Valeur;
+		if (FFileHelper::LoadFileToString(Valeur, *(FPaths::ProjectSavedDir() / TEXT("ZimaRecord.txt"))))
+		{
+			float Secondes = 0.f;
+			if (LexTryParseString(Secondes,*Valeur) && FMath::IsFinite(Secondes) && Secondes > 0.f)
+			{
+				MeilleurTemps = Secondes;
+				AllumerSceau();
+			}
+		}
+	}
 	if (bRobot) for (int32 i = 0; i < Plats.Num(); i++) { const FPlat& P = Plats[i]; if (i != iDepart && i != iArrivee && P.Haut < 30.f && P.U > 8.f && P.U < LEN - 14.f && (P.Genre != 3 || i == Ronde[0])) RobotOrdre.Add(i); }
 	RobotOrdre.Sort([this](const int32& A, const int32& B) { return Plats[A].U < Plats[B].U; });
 	// la ronde vient apres les pierres qui s'enfoncent, avant les pierres de sortie : son u de depart (91) la range bien
@@ -256,12 +269,40 @@ void AMzParcoursLave::Chute(AMzMarcheur* M, const TCHAR* Quoi)
 	}
 }
 
+// Deux soleils de verre sur la face intérieure des montants. Rien dans la voie de saut.
+void AMzParcoursLave::AllumerSceau()
+{
+	for (float V : {-4.f,4.f})
+	{
+		const FVector Centre(4.48f,V,3.34f);
+		for (int32 I=0; I<10; ++I)
+		{
+			const float A = I*36.f;
+			const FVector Pointe = FRotator(0,0,A).RotateVector(FVector(0,0,.32f));
+			Forme(Cube,Centre+FVector(0,-Pointe.Y,Pointe.Z),FVector(.06f,.071f,.32f),
+				FLinearColor(.94f,.42f,.08f),1.25f,false)->SetRelativeRotation(FRotator(0,0,A));
+		}
+		Forme(Cube,Centre,FVector(.085f,.23f,.23f),FLinearColor(.08f,.76f,1.f),1.9f,false)
+			->SetRelativeRotation(FRotator(0,0,45));
+	}
+}
+
 void AMzParcoursLave::Arriver(AMzMarcheur* M)
 {
 	bParti = false; TempsFete = 0.001f; LettresPosees = 0; Lettres->ClearInstances(); M->Feter(11.f);
 	const int32 S = FMath::FloorToInt(Chrono);
 	const FString Bilan = Chutes ? FString::Printf(TEXT("%d chute%s"), Chutes, Chutes > 1 ? TEXT("s") : TEXT("")) : FString(TEXT("sans une seule chute"));
 	Message = FString::Printf(TEXT("Traversée réussie en %d min %02d s, %s !"), S / 60, S % 60, *Bilan); TempsMsg = 9.f;
+	// Une capture de fête et le robot ne doivent jamais modifier le record du joueur.
+	if (!bRobot && bPorteTour && bPorteRonde && Chrono>0.f && (MeilleurTemps<=0.f || Chrono<MeilleurTemps))
+	{
+		const bool bPremier = MeilleurTemps<=0.f;
+		MeilleurTemps = Chrono;
+		if (bPremier) AllumerSceau();
+		Message += bPremier ? TEXT("  Sceaux de Zima allumés") : TEXT("  Nouveau record !");
+		if (!FFileHelper::SaveStringToFile(FString::SanitizeFloat(Chrono),*(FPaths::ProjectSavedDir() / TEXT("ZimaRecord.txt"))))
+			Message += TEXT(" (non enregistré)");
+	}
 	if (bRobot) Noter(FString::Printf(TEXT("ARRIVEE en %.1f s, %d chute(s)"), Chrono, Chutes));
 }
 
@@ -366,7 +407,12 @@ void AMzParcoursLave::Tick(float Dt)
 	bL = bTouche;
 	TempsMsg = FMath::Max(0.f, TempsMsg - Dt);
 	bProche = false;
-	if (M->EnVol()) return;
+	if (M->EnVol() || PC->WasInputKeyJustPressed(EKeys::F2) || PC->WasInputKeyJustPressed(EKeys::F3) || PC->WasInputKeyJustPressed(EKeys::F4))
+	{
+		bParti = bPorteTour = bPorteRonde = false;
+		Chrono = 0.f;
+		return;
+	}
 	const FVector Pied = M->PiedsM(); float U, V; Local(Pied, U, V);
 	if (U < -80.f || U > LEN + 80.f || FMath::Abs(V) > 110.f) { if (TempsFete > 0.f) { TempsFete = 0; M->BiaisExpo = 0.f; Lettres->ClearInstances(); LettresPosees = 0; } return; }
 	const bool bDedans = U > 5.f && U < LEN - 13.f && FMath::Abs(V) < LARG;

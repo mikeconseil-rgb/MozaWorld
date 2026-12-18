@@ -6,6 +6,7 @@ from math import sin, cos, pi
 import bpy, bmesh
 from mathutils import Vector as V, Matrix
 sys.path.insert(0, os.path.dirname(__file__))
+sys.dont_write_bytecode = True
 import heros, gants, visages
 
 def construire(enfant):
@@ -165,6 +166,11 @@ def construire(enfant):
             return V((x,(hit.y if hit is not None else -.06)-retrait,z))
         def nacre(point):
             boule(point,(.0055,.0028,.0055),'IvoireOeil','poitrine')
+        # Pied de col jusqu'au plastron, en suivant la courbe de l'encolure.
+        nappe([cercle(z,rx,ry,dy=.002,plis=.001) for z,rx,ry in [
+            (.946,.074,.064),(.959,.068,.061),(.971,.063,.057),
+            (.978,.059,.056),(.989,.056,.053),(.996,.055,.052),(.997,.046,.042)]],'Brume','poitrine')
+        col(.992,.056,.053,'Ardoise','poitrine',.0014,.002)
         nacre(devant(0,.959,.010))
         for s in (-1,1):
             def patte(u,t):
@@ -173,11 +179,15 @@ def construire(enfant):
                 return devant(s*x,z,.012+.003*sin(pi*u))
             nappe([[patte(j/8,i/10) for j in range(9)] for i in range(11)],
                   'Brume','poitrine',False)
+            corde([patte(.07,i/12)+V((0,-.0015,0)) for i in range(12)],
+                  .001,'Ardoise','poitrine')
             nacre(patte(.5,.77)+V((0,-.003,0)))
             # À la hauteur de la poitrine, le patron rayé se trouve à x=69 mm.
             x=s*(.046+.038*6/11)
             a=devant(x,.838,.009)
             boite(a,(.032,.009,.010),'Orfin','poitrine',.002)
+            if s==1:
+                rosace(a.x,a.y-.006,a.z-.012,.010,'poitrine',-1)
             boite(a+V((0,-.004,-.004)),(.030,.003,.002),'Laiton','poitrine',.001)
         # Une courte languette safran cousue à l'arrière du sac, animée au vent.
         pan_debut=len(pieces)
@@ -223,21 +233,43 @@ def construire(enfant):
         ep=p['ep_'+nom]
         d=p['dir_'+nom]
         po=p['po_'+nom]
-        # Manche ample d'une seule pièce, plis obliques resserrés au coude.
-        def manche(t,r,pli):
+        # La manche suit le deltoïde puis s'affine vers le biceps.
+        # Le pli en biais reste dans la surface du tissu. Il disparaît
+        # au dos plutôt que de dessiner un anneau autour du bras.
+        def manche(t,r,pli,drape=False):
             centre=ep+d*(t*p['bras'])
             ligne=[]
-            for i in range(32):
-                a=i*pi/16
-                r1=r*k*(1+.051*sin(5*a+1.1*t)+.027*sin(9*a+4*t))
-                ligne.append(centre+V((-d.z*cos(a),-sin(a),d.x*cos(a)))*r1+
-                             d*pli*k*(.6*cos(a)+.4*sin(2*a+t)))
+            for i in range(40):
+                a=i*pi/20
+                ext=s*cos(a)
+                avant=sin(a)
+                plis=max(0,min(1,(t-.10)*1.8))
+                r1=r*(1+plis*(.034*sin(5*a+1.1*t)+.016*sin(9*a+4*t)))
+                if drape:
+                    # La tension part de l'aisselle et se dissipe à mi-bras.
+                    flanc=max(0,.78*avant+.62*ext)
+                    biais=t-.365+.148*ext-.028*s
+                    r1+=flanc*(.0068*math.exp(-(biais/.079)**2)
+                               -.0037*math.exp(-((biais-.080)/.045)**2))
+                    # Deux cassures plus courtes à la flexion du coude.
+                    creux=t-.646-.066*ext+.021*avant
+                    r1+=max(0,.82*avant-.52*ext)*(
+                        .0058*math.exp(-(creux/.058)**2)
+                        -.0033*math.exp(-((creux+.064)/.042)**2))
+                    r1+=max(0,-avant)*.005*math.exp(-((t-.595-.087*ext)/.071)**2)
+                ligne.append(centre+V((-d.z*cos(a),-avant,d.x*cos(a)))*(r1*k)+
+                             d*pli*k*(.48*ext+.32*s*sin(2*a+s*t)))
             return ligne
-        nappe([manche(*q) for q in [
-            (-.25,.001,0),(-.235,.033,.002),(-.18,.061,.005),(-.10,.082,.006),(.06,.098,.007),
-            (.2,.095,.015),(.44,.086,.025),(.52,.09,.022),(.56,.082,.022),
-            (.71,.087,.031),(.84,.078,.028),(.94,.068,.012),(.97,.053,.009)]],
-            'Brume' if enfant else 'Grenat',bras)
+        profil_manche=[(-.218,.001,0),(-.205,.030,.002),(-.16,.054,.004),
+                       (-.10,.072,.005),(-.024,.084,.006),(.076,.088,.007)]
+        # Des coupes rapprochées accompagnent le biais, sans couture rapportée.
+        for j in range(23):
+            t=.11+.03*j
+            profil_manche.append((t,.088-.009*t+.003*math.exp(-((t-.69)/.12)**2),
+                                  .007+.021*t))
+        profil_manche.extend([(.84,.078,.028),(.94,.068,.012),(.97,.053,.009)])
+        nappe([manche(*q,drape=True) for q in profil_manche],
+              'Brume' if enfant else 'Grenat',bras)
         # Bande de laine retournée au coude et manche de dessous.
         nappe([manche(*q) for q in [(.8,.079,.026),(.82,.084,.027),(.9,.082,.025),(.93,.069,.021)]],
               'Ardoise' if enfant else 'Garance',bras)

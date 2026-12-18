@@ -50,6 +50,8 @@ void AMzHUD::DrawHUD()
 		const int32 Sec = FMath::FloorToInt(Lave->TempsCourse());
 		Texte(TEXT("CANYON DE ZIMA     /     PARCOURS DE LAVE"), 50, 43, 17, 430, Or);
 		Texte(FString::Printf(TEXT("%02d:%02d     /     Chutes  %d"), Sec/60, Sec%60, Lave->NbChutes()), 50, 68, 28, 430, Ivoire);
+		if (Lave->Record()>0.f)
+			Texte(FString::Printf(TEXT("Record  %.2f s"),Lave->Record()),326,72,17,155,Or);
 		Bloc(W/2-264, H-74, 540, 44);
 		Texte(Lave->Consigne(), W/2-248, H-63, 21, 508, Ivoire);
 	}
@@ -105,7 +107,8 @@ void AMzHUD::DrawHUD()
 	if (!bAide) return;
 
 	const float X = W-500;
-	Bloc(X, 30, 468, 464);
+	Bloc(X, 30, 468, 506);
+	Texte(TEXT("Ascensions   F2  Gramir   /   F3  Teoco   /   F4  Zima"), X+20, 495, 18, 428, Or);
 	Texte(TEXT("COMMANDES     /     CLAVIER ET MANETTE"), X+20, 50, 19, 428, Or);
 	const TCHAR* Actions[] = { TEXT("Marcher"), TEXT("Courir"), TEXT("Sauter   ×3"), TEXT("Changer de vue"), TEXT("Changer de héros"), TEXT("Viser"), TEXT("Charger, lâcher"), TEXT("Vol"), TEXT("Monter / descendre"), TEXT("Niveau de zone"), TEXT("Départ du lac"), TEXT("Quitter") };
 	const TCHAR* Touches[] = { TEXT("ZQSD ou WASD  /  stick G"), TEXT("Maj  /  RT"), TEXT("Espace  /  A"), TEXT("V  /  clic stick D"), TEXT("H  /  LB"), TEXT("Clic droit  /  LT"), TEXT("Clic ou E  /  RB ou Y"), TEXT("F  /  croix gauche"), TEXT("Espace et Ctrl  /  A et B"), TEXT("Page haut, bas  /  croix haut, bas"), TEXT("L  /  croix droite"), TEXT("Échap") };

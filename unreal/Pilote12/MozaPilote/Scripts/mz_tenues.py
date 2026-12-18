@@ -41,6 +41,7 @@ def importer(hero, famille):
         raise RuntimeError("Échec de sauvegarde du maillage " + nom)
     unreal.log('TENUE_OK '+nom+' '+str([str(s.material_slot_name) for s in mesh.materials]))
 
+familles = ('Tenue',) if os.environ.get('MZ_TENUES_SEULES') == '1' else ('Corps','Tenue')
 for hero in ('Origine','Arnaud'):
-    for famille in ('Corps','Tenue'):
+    for famille in familles:
         importer(hero, famille)

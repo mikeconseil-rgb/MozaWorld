@@ -20,6 +20,16 @@ Le lanceur cherche le moteur dans les dossiers Epic Games de l’utilisateur et 
 
 Pour vérifier les commandes, incliner légèrement le stick gauche, puis à fond et en diagonale. Tester le retour de caméra en longeant un mur. Sur le lac, faire une chute puis repartir, vérifier les sauts et le chrono, puis essayer L en pleine course. L’option `-MzSansTexte` masque l’interface pour les captures.
 
+## Les ascensions et les sceaux de Zima
+
+**F2** mène aux moulins de Gramir, **F3** à la porte de Teoco et **F4** aux orgues de Zima. Alignez la caméra sur la prochaine étoile puis sautez en avançant. Chacun des trois sentiers comprend sept réceptions. Chaque degré de transformation du territoire déploie une étoile supplémentaire. La couleur indique le pôle du territoire. Les ornements environnants restent traversables.
+
+**L** ramène au parcours de lave. Une première traversée réussie allume deux sceaux sur le portique. Le jeu conserve le meilleur temps local dans `Saved/ZimaRecord.txt`. Passer en vol interrompt la tentative. Les essais du robot et la scène de fête de démonstration ne mettent pas à jour ce record.
+
+Depuis MozaPilote, lancer `.\Scripts\mz_exploration.ps1 -Mode Ascensions` pour contrôler les vingt et un appuis aux quinze niveaux de chaque zone, sans rendu. Le robot passe par les commandes de déplacement et de saut du marcheur et doit effectivement se poser sur chaque appui.
+
+Pour comparer les douze territoires dans Unreal, utiliser `-game -RenderOffscreen -windowed -ResX=1280 -ResY=720 -MzSansTexte -MzAtlas -MzCapture=C:/Temp/Monde.png` avec un dossier de sortie existant. Chaque territoire produit trois vues aux niveaux −7, 0 et +7.
+
 ## Déplacements et laser
 
 Le Voyageur et Arnaud partagent les mêmes commandes. H ou LB permet de changer de personnage. F1 ou Menu affiche les commandes.
