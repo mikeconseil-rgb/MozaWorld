@@ -138,27 +138,47 @@ def fabriquer(p, cote, enfant, corde, boule, nappe, flexion, detente):
               [(14,6,15),(30,17,31),(50,32.3,38),(66,44.3,32)])
         return
 
-    # Le manche est centré en (68, 4) et a un rayon de 13 mm.
+    # L'âme de la poignée est centrée en (68,4). La garniture ovale
+    # comble le creux palmaire sans déplacer la bouche du lance-lumière.
     # Les trois derniers doigts se referment autour, l'index sur la détente.
     for j,h in enumerate([6,-12,-29]):
         # Le bord cubital se replie en retrait. Chaque doigt épouse
         # le cylindre en finissant sa course à une profondeur distincte.
-        doigt([(54-2*j,-18,h),(76-j,-18,h),(91-.5*j,-j,h),
-               (82+j,22-j,h),(64+3*j,26-.5*j,h)],8.9-.45*j)
+        doigt([(54-2*j,-18,h),(76-j,-18,h+.4*j),(91-.65*j,1-j,h),
+               (81-.4*j,23-j,h-.52*j),(63+2*j,25.4-.45*j,h+.6*j)],9.05-.42*j)
     index = [(54,-18,22),(79,-16,21),(100,-11,19),(108,4,12)]
     course = .21
     doigt(index,8.8,courber(index,(0,.4*course,1.1*course)))
-    doigt([(13,10,12),(30,22,22),(50,27,20),(71,26,22)],11.6)
+    # Le pouce s'oppose au majeur et vient s'appuyer sur la joue interne.
+    doigt([(13,10,12),(30,22,22),(49,26,21),(70,27,22)],11.35)
     fil([(68,4,-44),(68,4,39)],13,"Indigo")
+    def poignee(h,largeur):
+        return [point(68+largeur*cos(a),4+14.2*sin(a),h)
+                for a in [j*pi/16 for j in range(32)]]
+    # La doublure ajoute 1,5 mm de chaque côté. Talon de cuir sous l'auriculaire.
+    nappe([poignee(h,w) for h,w in [(-41,13.8),(-35,13.1),(-15,13.4),
+                                     (8,13.9),(20,13.5),(28,15.2),(33,14.2)]],"Cuir",os)
+    fil([(68,4,-41),(68,4,-37)],16.6,"Fauve")
+    # Une petite garde sous le canon ancre la fourche pouce-index.
+    fil([(40,3,34),(49,4,31),(68,4,29),(79,4,32)],
+        [4.5,6,8,6],"Ecaille")
     fil([(68,4,-46),(68,4,-39)],16,"Laiton")
     # Même clé que l'index : la gâchette pivote autour de son axe supérieur.
     # Son arrondi touche la pulpe au lieu de pénétrer au centre du doigt.
     def levier(angle):
         c,s = cos(angle),sin(angle)
-        return [(100+df*c+dh*s,4,34-df*s+dh*c)
+        return [(102.46+df*c+dh*s,4,34-df*s+dh*c)
                 for df,dh in [(0,0),(-3.8,-12),(-2.9,-18)]]
     fil(levier(0),2.65,"Orfin",levier(course))
-    rond(levier(0)[-1],2.65,"Orfin",levier(course)[-1])
+    rond(levier(0)[-1],3.25,"Orfin",levier(course)[-1])
+    # Les poses et la détente partagent le même mélange linéaire dans Unreal.
+    # Contrôler aussi la mi-course, dans le repère millimétrique de la main.
+    pulpe0=V(index[-1])
+    pulpe1=courber(index,(0,.4*course,1.1*course))[-1]
+    for t in (0,.5,1):
+        appui=V(levier(0)[-1]).lerp(V(levier(course)[-1]),t)
+        penetration=8.8*.78+3.25-(pulpe0.lerp(pulpe1,t)-appui).length
+        assert 0 <= penetration <= 1.1, penetration
     # Carénage en laque rouge, bagues de bronze, chambre en verre et ailettes.
     fil([(25,0,48),(34,0,48),(48,0,48),(117,0,48),(137,0,48),(155,0,48)],
         [9,16,17,17,30,31],"Laque")
