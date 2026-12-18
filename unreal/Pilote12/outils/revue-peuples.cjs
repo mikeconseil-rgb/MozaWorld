@@ -7,6 +7,7 @@ const peuples=require('../../../tv/src/peuples.json')
 const prefixe=path.resolve(process.argv[2])
 const journal=process.argv[3] && fs.readFileSync(process.argv[3],'utf8')
 if(journal)assert(!/Fatal error|: Error:|missing usage flag/i.test(journal),'Erreur du moteur dans le journal')
+const etapes=require('./etapes-metiers.cjs')
 const rangs=['Site libre','Porte','Logis et ateliers','Gardien','Beffroi','Maison haute','Passerelle','Monument']
 const noms=new Set(),hashes=new Map(),images={}
 const figures={Feu:'Phénix de Sainte-Orme',Glace:'Ours de convoi',Eau:'Crabe aux vannes',Vent:'Fée des caps',Pierre:'Ogre arpenteur',Sève:'Ent fruitier'}
@@ -36,7 +37,7 @@ for(const z of zones){
    if(n)assert(new RegExp('QUARTIER '+z.id+' '+cle+' '+Math.abs(n)+' faces=[1-9]').test(journal),'Géométrie manquante '+nom)
   }
   if(n)noms.add(cle)
-  images[z.id].push({src:encodeURIComponent(path.basename(nom)),niveau:n,gardien:portrait(z,n,cle),nom:n?peuples[cle].nom:'Neutre',rang:Math.abs(n)===4&&cle==='Eau'&&z.id==='RES122'?'Séchoir des plongeurs':Math.abs(n)===5&&cle==='Eau'?'Écluse':rangs[Math.abs(n)]})
+  images[z.id].push({src:encodeURIComponent(path.basename(nom)),niveau:n,gardien:portrait(z,n,cle),nom:n?peuples[cle].nom:'Neutre',rang:n&&cle==='Eau'&&etapes[z.id]?etapes[z.id][Math.abs(n)+1]:Math.abs(n)===5&&cle==='Eau'?'Écluse':rangs[Math.abs(n)]})
  }
 }
 assert.equal(noms.size,6)

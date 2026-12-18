@@ -285,7 +285,7 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 			const double D=FMath::Sqrt(DX*DX+DY*DY);
 			const float Poids=1.f-FMath::SmoothStep(28.f,49.f,float(D));
 			float& Valeur=H[Etape][Ligne*N+Colonne];
-			Valeur=FMath::Lerp(Valeur,Assise+float(.022*DY+.13*FMath::Sin(DX*.34)),Poids);
+			Valeur=FMath::Lerp(Valeur,Assise+(Id==TEXT("RES122")?0.f:float(.022*DY+.13*FMath::Sin(DX*.34))),Poids);
 		}
 	}
 	Reconstruire(true);
@@ -360,7 +360,7 @@ void AMzZone::Reconstruire(bool bPremier)
 		PeupleSol==TEXT("Vent")?FColor(191,132,77):FColor(155,124,110);
 	FVector2D Arrivees[7];
 	const int NbVoies=FMath::Clamp(FMath::CeilToInt(Intensite),0,7);
-	for(int V=0;V<NbVoies;++V)Arrivees[V]=MzSilhouettes::Implantation(PeupleSol,V+1);
+	for(int V=0;V<NbVoies;++V)Arrivees[V]=MzSilhouettes::Implantation(PeupleSol,V+1,Id);
 	const uint8 AlphaNiveau = uint8(FMath::Clamp((Niveau + 7.f) / 14.f, 0.f, 1.f) * 255.f); // le materiau lit le niveau dans l'alpha
 	for (int32 s = 0; s < NS; s++)
 	{
@@ -911,7 +911,7 @@ bool AMzZone::Lieu(const FString& NomL, FVector& PosM, float& Cap, float& Tangag
 	if (NomL==TEXT("quartier") || NomL==TEXT("faune"))
 	{
 		const bool Detail=NomL==TEXT("faune");
-		const FVector2D P=PlacePeuple+(Detail?FVector2D(7,-8):FVector2D(0,2));
+		const FVector2D P=PlacePeuple+(Detail?MzSilhouettes::Implantation(FactionActive(),3,Id):FVector2D(0,2));
 		const FVector2D V=P+(Detail?FVector2D(3,-12.5):FVector2D(15,-52));
 		const double Base=Hauteur(P.X,P.Y);
 		PosM=FVector(V,FMath::Max(Base+(Detail?3.4:22.),Hauteur(V.X,V.Y)+3.));

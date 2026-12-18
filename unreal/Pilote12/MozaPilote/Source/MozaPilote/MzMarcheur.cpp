@@ -1590,23 +1590,29 @@ void AMzMarcheur::Tick(float Dt)
 		// Deux phases laissent le terrain, puis l'exposition, se stabiliser.
 		static const bool bAtlas = FParse::Param(FCommandLine::Get(),TEXT("MzAtlas"));
 		static const bool bComplet=FParse::Param(FCommandLine::Get(),TEXT("MzQuinze"));
-		if (bAtlas || bComplet)
+		const bool bMetiers=FParse::Param(FCommandLine::Get(),TEXT("MzMetiers"));
+		if (bAtlas || bComplet || bMetiers)
 		{
 			static int32 Index = 0, Phase = 0;
 			static float Prochaine = 2.f;
 			if (Temps < Prochaine || FScreenshotRequest::IsScreenshotRequested()) return;
-			const int32 Nb=bComplet ? 15 : 3;
+			const int32 Nb=bMetiers ? 18 : bComplet ? 15 : 3;
 			if (Index/Nb >= Mode->Zones.Num())
 			{
 				UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
 				return;
 			}
 			AMzZone* Site = Mode->Zones[Index/Nb];
+   if(bMetiers && Site->Id!=TEXT("RES122") && Site->Id!=TEXT("ANT")){
+    Index+=Nb;
+    return;
+   }
+   const bool Entree=bMetiers && Index%Nb>=9;
 			if (Phase==0)
 			{
 				// Ne pas laisser les phénomènes du site précédent contaminer la série suivante.
 				if (Index>0 && Index%Nb==0) Mode->Zones[Index/Nb-1]->FixerNiveau(0);
-				Site->FixerNiveau(bComplet ? Index%Nb-7 : (Index%3-1)*7);
+				Site->FixerNiveau(bMetiers ? Index%9-1 : bComplet ? Index%Nb-7 : (Index%3-1)*7);
 				UE_LOG(LogTemp,Display,TEXT("FACTION %s %d %s"),*Site->Id,Site->PalierVisible(),*Site->FactionActive());
 				Mode->ZoneAmbiance = Site;
 				Prochaine = Temps+.16f;
@@ -1617,19 +1623,24 @@ void AMzMarcheur::Tick(float Dt)
 				FVector Vue;
 				const TCHAR* Angle = FParse::Param(FCommandLine::Get(),TEXT("MzQuartiers")) ? TEXT("quartier") :
 					FParse::Param(FCommandLine::Get(),TEXT("MzFaune")) ? TEXT("faune") : Site->Id==TEXT("CIT") ? TEXT("porte") : Site->Id==TEXT("MAR") ? TEXT("nef") : TEXT("embleme");
-				if (!Site->Lieu(Angle,Vue,Lacet,Tangage))
+				if(Entree){
+     FVector2D Devant=Site->PlacePeuple-FVector2D(0,26.);
+     Vue=FVector(Devant,Site->Hauteur(Devant.X,Devant.Y)+1.72);
+     Lacet=90.f; Tangage=8.f;
+    }
+    else if (!Site->Lieu(bMetiers?TEXT("quartier"):Angle,Vue,Lacet,Tangage))
 				{
 					UE_LOG(LogTemp,Error,TEXT("Vue absente : %s"),*Site->Id);
 					++Index; Phase=0; return;
 				}
 				bVol=false; bFixe=true;
 				SetActorLocationAndRotation(Vue*100.f,FRotator(Tangage,Lacet,0));
-				Prochaine=Temps+(bComplet && Index%Nb ? .39f : 1.65f);
+				Prochaine=Temps+((bComplet||bMetiers) && Index%Nb && !Entree ? .52f : 1.65f);
 				Phase=2;
 			}
 			else
 			{
-				const FString Nom=FPaths::ChangeExtension(Capture,TEXT(""))+FString::Printf(TEXT("_%s_%d.png"),*Site->Id,Site->NiveauCible);
+				const FString Nom=FPaths::ChangeExtension(Capture,TEXT(""))+FString::Printf(TEXT("_%s_%d%s.png"),*Site->Id,Site->NiveauCible,Entree?TEXT("_sol"):TEXT(""));
 				const bool Paire=Phase==2 && Site->NiveauCible!=0 && FParse::Param(FCommandLine::Get(),TEXT("MzBattements")) && FParse::Param(FCommandLine::Get(),TEXT("MzFaune"));
     if(Paire)
     {

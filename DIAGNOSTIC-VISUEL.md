@@ -40,7 +40,25 @@ Trois agents ont répondu à cinq comparaisons guidées A/B avec ordre aléatoir
 
 Le journal recense 168 ajouts. Pour 143 des 144 ajouts des rangs 1 à 6, une autre zone du même peuple ajoute exactement le même nombre de triangles au même rang. Au septième, ce nombre tombe à 0 sur 24. Cet indicateur porte sur les pièces de quartier, hors corps et membres des gardiens. Des nombres égaux ne prouvent pas des formes identiques. Des nombres différents ne garantissent aucune différence perceptible.
 
-## Trois chantiers à mener dans cet ordre
+## Résultats des deux pilotes Unreal
+
+Les mesures qui suivent complètent la référence 47561da. Les scènes sont des captures du moteur. Les groupes de trois agents lisent des séries d’images sans légende et ne constituent pas un panel humain. Les images successives d’une même série peuvent aider à reconnaître un lieu. Aucun taux global de satisfaction n’est déduit.
+
+| Épreuve | Référence | Nouvelle lecture |
+| --- | --- | --- |
+| Cezo +7 en survol | 0/3 | 3/3 identifient précisément un port de pêche |
+| Exarchat +7 en survol | 0/3 | 3/3 identifient la teinture textile |
+| Arnaud de face, Arpenteurs | 0/3 | 3/3 nomment un arpenteur ou géomètre |
+| Pièces vertes du Lutrin | 0/3 | 3/3 reconnaissent des arbres fruitiers |
+| Sens des liens aux intersections | Ambigu pour 3/3 | 3/3 suivent correctement trois trajets en vue générale |
+
+À Cezo, le retrait temporaire de la grande roue seule a donné trois lectures de chantier naval. Les trois lecteurs reconnaissent la fonction portuaire des rangs +4 à +7 en survol. Les cuves de l’Exarchat restent identifiables aux quatre rangs. À l’entrée au rang 7, les trois lecteurs identifient le débarcadère et l’activité textile. Les rangs intermédiaires à hauteur de personnage sont disponibles dans le comparateur, sans notation indépendante.
+
+Sur la première passe du Lutrin, les trois lecteurs perdaient les liens dans les intersections malgré les contours. Un autre groupe a vérifié les courbes et couleurs sur le plateau général. Le cadrage rapproché fixe coupe le départ du lien jaune et l’arrivée du rose. Le test strict demeure donc rouge. Comparer ces deux distances avant toute extension. La lisibilité à toutes les densités de partie, la traversée complète à pied, les intersections de vêtements dans toutes les animations et le ressenti des joueurs restent à mesurer.
+
+[Protocole de capture et variantes](PEUPLES.md#pilotes-des-métiers) · [Observations codées](unreal/Pilote12/outils/lecture-pilotes.json)
+
+## Trois chantiers proposés lors du diagnostic initial
 
 ### 1. Préserver la lecture de Cezo et de l’Exarchat
 

@@ -389,8 +389,13 @@ struct FQuartier
    }
   }
  }
+#include "MzMetiers.inl"
  void Construire(int32 Rang,const FString& Lieu)
  {
+  if(K==TEXT("Eau")&&Rang!=3){
+   if(Lieu==TEXT("RES122")){Havre(Rang);return;}
+   if(Lieu==TEXT("ANT")){Teinturerie(Rang);return;}
+  }
   if(K==TEXT("Eau") && Rang==1){
    // Le bief traverse la porte, passe sous le bac du gardien et
    // bifurque en amont. Chaque extrémité est raccordée à sa roue.
@@ -451,29 +456,6 @@ struct FQuartier
     }
    }
    A.Tige(-Y*6.-Z*1.31,-Y*6.-Z*.29,7.4,7.,FColor(24,92,113),19);
-  }
-  if(K==TEXT("Eau")&&Rang==4&&Lieu==TEXT("RES122")){
-   // À Cezo, un séchoir de plongeurs à deux mâts remplace la roue secondaire.
-   for(int S:{-1,1}){
-    T(X*S*4.-Z*3.,X*S*4.+Z*15.,.4,Bois);
-    Hampe(X*S*4.+Z*14.,4.);
-   }
-   for(int I=0;I<=8;++I){
-    const double U=(I-4)*.97;
-    T(X*U+Z*13.,X*U+Z*(3.+.1*U*U),.075,Os);
-    A.Amande(X*U+Z*(2.+.1*U*U),X*U+Z*(3.6+.1*U*U),.44,.39,I,Cuivre);
-    A.Tenture(X*4.+Z*(I+5.),-X*4.+Z*(I+5.),Z*.096,-Z*1.35,Toit,10);
-   }
-   Coque(Z*.11-Y*3.6,7.4,2.6);
-   return;
-  }
-  if(K==TEXT("Eau")&&Rang==7&&Lieu==TEXT("ANT")){
-   // La roue de teinture baigne dans le bassin de pourpre de Zoé.
-   for(int S:{-1,1})for(int J=0;J<6;++J){
-    const FVector P=X*(S*(5.+J*.64))-Y*4.;
-    A.Tenture(P+Z*(21.-J*1.37),P+Z*(6.+J*.61),X*.32,Y*(1.+.3*J),J%2?FColor(136,46,112):FColor(216,81,137),14);
-    T(P+Z*(21.-J*1.37),X*S*3.+Z*23.,.061,Os);
-   }
   }
   switch(Rang){
    case 1: Porte(); break;
@@ -582,8 +564,16 @@ FVector2D Clairiere(const AMzZone& Zone)
  return Choix;
 }
 
-FVector2D Implantation(const FString& Cle,int Rang)
+FVector2D Implantation(const FString& Cle,int Rang,const FString& Lieu)
 {
+ if(Cle==TEXT("Eau")&&Lieu==TEXT("RES122")){
+  const FVector2D Port[]={{0,-15},{-13,-6},{-7,-14},{14,-10},{1,6},{0,13},{11,14}};
+  return Port[Rang-1];
+ }
+ if(Cle==TEXT("Eau")&&Lieu==TEXT("ANT")){
+  const FVector2D Cuves[]={{0,-17},{-14,-2},{7,-8},{15,1},{-14,13},{-1,5},{1,18}};
+  return Cuves[Rang-1];
+ }
  const FVector2D Positions[]={{0,-15},{-13,-5},{7,-8},{15,9},{-15,11},{0,2},{0,18}};
  // Décaler les volumes dominants sans toucher aux appuis de la passerelle.
   FVector2D P=Positions[Rang-1];
@@ -628,7 +618,7 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
    continue;
   }
   const FString& Cle=I<7?Zone.FactionMoins:Zone.FactionPlus;
-  const FVector2D P=Zone.PlacePeuple+Implantation(Cle,Rang);
+  const FVector2D P=Zone.PlacePeuple+Implantation(Cle,Rang,Zone.Id);
   float Alt=Zone.Hauteur(P.X,P.Y);
   for(int U:{-1,1})for(int V:{-1,1})
    Alt=FMath::Max(Alt,Zone.Hauteur(P.X+U*4.,P.Y+V*3.));

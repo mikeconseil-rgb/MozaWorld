@@ -1,0 +1,282 @@
+{
+  "epreuves": [
+    {
+      "id": "Cezo-4",
+      "critere": "Embarquement ou pêche",
+      "reponses": [
+        [
+          "Port de pêche",
+          true
+        ],
+        [
+          "Débarcadère de pêche",
+          true
+        ],
+        [
+          "Pêche",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "Cezo-5",
+      "critere": "Embarquement ou pêche",
+      "reponses": [
+        [
+          "Débarquement de la pêche",
+          true
+        ],
+        [
+          "Déchargement de la pêche",
+          true
+        ],
+        [
+          "Déchargement de bateaux",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "Cezo-6",
+      "critere": "Embarquement ou pêche",
+      "reponses": [
+        [
+          "Débarquement de la pêche",
+          true
+        ],
+        [
+          "Déchargement de la pêche",
+          true
+        ],
+        [
+          "Déchargement de bateaux",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "Cezo-7",
+      "critere": "Embarquement ou pêche",
+      "reponses": [
+        [
+          "Port de pêche",
+          true
+        ],
+        [
+          "Port de pêche",
+          true
+        ],
+        [
+          "Port de pêche",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "Cezo-7-sol",
+      "critere": "Embarquement ou pêche",
+      "reponses": [
+        [
+          "Embarcadère",
+          true
+        ],
+        [
+          "Port de pêche",
+          true
+        ],
+        [
+          "Embarcadère",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "Exarchat-4",
+      "critere": "Teinture textile",
+      "reponses": [
+        [
+          "Teinturerie",
+          true
+        ],
+        [
+          "Teinturerie textile",
+          true
+        ],
+        [
+          "Teinture de tissus",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "Exarchat-5",
+      "critere": "Teinture textile",
+      "reponses": [
+        [
+          "Teinturerie",
+          true
+        ],
+        [
+          "Teinturerie textile",
+          true
+        ],
+        [
+          "Teinture de tissus",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "Exarchat-6",
+      "critere": "Teinture textile",
+      "reponses": [
+        [
+          "Teinturerie",
+          true
+        ],
+        [
+          "Teinturerie textile",
+          true
+        ],
+        [
+          "Teinturerie",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "Exarchat-7",
+      "critere": "Teinture textile",
+      "reponses": [
+        [
+          "Teinturerie",
+          true
+        ],
+        [
+          "Teinturerie textile",
+          true
+        ],
+        [
+          "Teinturerie",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "Exarchat-7-sol",
+      "critere": "Teinture textile",
+      "reponses": [
+        [
+          "Teinturerie",
+          true
+        ],
+        [
+          "Séchage d’étoffes teintes",
+          true
+        ],
+        [
+          "Teinturerie",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "Arpenteur",
+      "critere": "Mesure du territoire",
+      "reponses": [
+        [
+          "Arpenteur",
+          true
+        ],
+        [
+          "Géomètre",
+          true
+        ],
+        [
+          "Arpenteur",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "Lutrin-arbre",
+      "critere": "Arbre ou végétation",
+      "reponses": [
+        [
+          "Arbres fruitiers",
+          true
+        ],
+        [
+          "Arbres fruitiers",
+          true
+        ],
+        [
+          "Arbres fruitiers",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "Lutrin-intersection",
+      "critere": "Origine et destination de trois flèches centrales en vue générale",
+      "reponses": [
+        [
+          "Cyan en haut, verte à droite, jaune en bas à droite vers le pion bleu",
+          true
+        ],
+        [
+          "Cyan en haut, verte à droite, jaune en bas à droite vers le pion bleu",
+          true
+        ],
+        [
+          "Cyan en haut, verte à droite, jaune en bas à droite vers le pion bleu",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "Lutrin-cadrage",
+      "critere": "Trajets jaune et rose visibles en entier dans le cadrage rapproché fixe",
+      "reponses": [
+        [
+          "Départ jaune et arrivée rose hors cadre",
+          false
+        ],
+        [
+          "Départ jaune et arrivée rose hors cadre",
+          false
+        ],
+        [
+          "Départ jaune et arrivée rose hors cadre",
+          false
+        ]
+      ]
+    }
+  ],
+  "progressions": [
+    [
+      "Cezo-4",
+      "Cezo-5"
+    ],
+    [
+      "Cezo-5",
+      "Cezo-6"
+    ],
+    [
+      "Cezo-6",
+      "Cezo-7"
+    ],
+    [
+      "Exarchat-4",
+      "Exarchat-5"
+    ],
+    [
+      "Exarchat-5",
+      "Exarchat-6"
+    ],
+    [
+      "Exarchat-6",
+      "Exarchat-7"
+    ]
+  ]
+}

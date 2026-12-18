@@ -30,7 +30,27 @@ Dans MozaPilote, **F5** conduit à l’entrée du quartier local et **F6** au su
 | Rames hautes | Coques suspendues, voiles | Fée | Violet et lilas |
 | Héritiers du Bois | Ramures, feuillage pendant | Ent | Vert profond et mousse |
 
-La porte annonce le premier rang. Le logis et ses deux ateliers, le gardien, le beffroi, la seconde construction, puis la passerelle avec escalier s’ajoutent aux rangs 2 à 6. Au septième, le chantier interprète la chronique locale. À Givrecloche la cloche fendue domine la foire. À Zima la cage du treuil porte sa charge de pierres. Au Récif de Cezo les Éclusiers tendent leurs filets au quatrième rang. À l’Exarchat, la roue de teinture déploie ses tentures de pourpre au septième. À Balo le verre de foudre entoure le beffroi. Les gardiens restent décoratifs. Les ailes, les fanaux, les pinces et les bras pivotent indépendamment du corps. Le Lutrin Unreal utilise des miniatures instanciées pour les tuiles occupées hors Ombre.
+Hors des deux pilotes des métiers, la porte annonce le premier rang. Le logis et ses deux ateliers, le gardien, le beffroi, la seconde construction, puis la passerelle avec escalier s’ajoutent aux rangs 2 à 6. Au septième, le chantier interprète la chronique locale. À Givrecloche la cloche fendue domine la foire. À Zima la cage du treuil porte sa charge de pierres. Au Récif de Cezo les Éclusiers arment une chaloupe au quatrième rang. À l’Exarchat, le grand séchoir déploie ses tentures de pourpre au septième. À Balo le verre de foudre entoure le beffroi. Les gardiens restent décoratifs. Les ailes, les fanaux, les pinces et les bras pivotent indépendamment du corps. Le Lutrin Unreal utilise des miniatures instanciées pour les tuiles occupées hors Ombre.
+
+### Pilotes des métiers
+
+À Cezo et à l’Exarchat, le versant des Éclusiers a son propre plan. Les voies et les points de vue de la faune s’appuient sur les positions locales. À Cezo le quai se prolonge vers les barques et la grue. À l’Exarchat les étoffes claires se colorent au contact des bains. Le signe opposé conserve les Arpenteurs. Leurs jalons, leur étui et leur fil à plomb se montent sur le torse de chaque héros.
+
+**Visiter** avec `-game -MzZone=RES122 -MzNiveau=7 -MzCible=quartier -MzVue=sol -MzCap=90 -MzRecul=26 -MzTroisieme -MzArnaud`. Remplacer `RES122` par `ANT` pour l’Exarchat et choisir `-MzNiveau=-7` pour les Arpenteurs.
+
+**Reproduire la revue** dans un dossier contenant les références MozaWorld, Insignes et Lutrin7 de la révision 47561da. Les captures Routes sont l’étape intermédiaire avec traits droits. La page compare des versions historiques. Ne pas mélanger les résultats de deux séances.
+
+| Préfixe PNG | Arguments en plus du mode jeu et de la destination de capture |
+| --- | --- |
+| Pilotes | `-MzMetiers` avec `-MzCapture`, rangs −1 à +7 en survol puis à l’entrée |
+| Jalons | `-MzCostumes -MzTroisieme`. Ajouter `-MzSansJalons` pour isoler l’équipement |
+| Visee | `-MzZone=ANT -MzNiveau=-7 -MzCible=quartier -MzVue=sol -MzCap=90 -MzRecul=25 -MzArnaud -MzTroisieme -MzVisee -MzSautEssai=2 -MzPlanche` |
+| Bifurcations | Lutrin avec `-LzCapture` et `-LzAuto=5 -LzRivaux=4 -LzMonde=m-4-12` |
+| ZoomB | Même partie avec `-LzVue=proche` |
+| Courbes | Même partie avec `-LzAncienArbre` |
+| Feuillage | Même partie avec `-LzAncienTrajet` |
+
+Lancer `node unreal/Pilote12/outils/revue-metiers.cjs C:/Rendus` et ouvrir `Metiers.html`. Pour le Lutrin, les points marquent le départ et la pointe l’arrivée. Les couleurs différencient les soutiens voisins, le rouge reste réservé aux liens coupés. Les variantes ne modifient ni les chemins calculés ni la sauvegarde.
 
 ### Contrôle des deux versants
 

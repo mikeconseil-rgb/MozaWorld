@@ -144,5 +144,109 @@ void AMzMarcheur::HabillerPeuple(const FString& Peuple)
    }
    Cape->CreateMeshSection(J,Sommets,Faces,Normales,UV,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
 		}
+		// Arpenteurs du Roy. Équipement dans le repère de la poitrine (cm).
+		// L'étui monte du côté opposé à la caméra d'épaule. Les jalons restent
+		// derrière l'écharpe et libèrent le bras du fusil et l'axe du viseur.
+		if (Peuple==TEXT("Pierre") && !FParse::Param(FCommandLine::Get(),TEXT("MzSansJalons")))
+		{
+			auto* Atelier=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/MozaPilote/Tenues/M_Atelier.M_Atelier"));
+			if (!Atelier) continue;
+			const FColor Tons[]={{65,38,32},{232,176,74},{248,231,183},{182,33,25}};
+			for(int32 Lot=0;Lot<4;++Lot)
+			{
+				auto* Matiere=Cast<UMaterialInstanceDynamic>(Cape->GetMaterial(3+Lot));
+				if (!Matiere)
+				{
+					Matiere=UMaterialInstanceDynamic::Create(Atelier,Cape);
+					Matiere->SetVectorParameterValue(TEXT("Couleur"),FLinearColor::FromSRGBColor(Tons[Lot]));
+					Matiere->SetScalarParameterValue(TEXT("Metal"),Lot==1?.55f:0.f);
+					Matiere->SetScalarParameterValue(TEXT("Rugosite"),Lot==1?.34f:.68f);
+					Matiere->SetScalarParameterValue(TEXT("Emissif"),Lot==0?.035f:.14f);
+					Matiere->SetScalarParameterValue(TEXT("Grain"),.13f);
+					Cape->SetMaterial(3+Lot,Matiere);
+				}
+				TArray<FVector> Verts,Normes;
+				TArray<FVector2D> Coords;
+				TArray<int32> Tris;
+				const FVector Origine(0.,0.,Haut);
+				auto Tourner=[&](int32 Teinte,FVector A,FVector B,double RA,double RB)
+				{
+					if (Lot!=Teinte) return;
+					const FVector Axe=(B-A).GetSafeNormal();
+					FVector X,Y;
+					Axe.FindBestAxisVectors(X,Y);
+					Y=FVector::CrossProduct(Axe,X);
+					const int32 Deb=Verts.Num();
+					constexpr int32 Seg=12;
+					for (int32 I=0;I<=Seg;++I)
+					{
+						const double Angle=2.*PI*I/Seg;
+						const FVector D=X*FMath::Cos(Angle)+Y*FMath::Sin(Angle);
+						const FVector N=(D*(B-A).Size()+Axe*(RA-RB)).GetSafeNormal();
+						Verts.Add(Origine+(A+D*RA)*K);
+						Verts.Add(Origine+(B+D*RB)*K);
+						Normes.Add(N); Normes.Add(N);
+						Coords.Add(FVector2D(double(I)/Seg,0.)); Coords.Add(FVector2D(double(I)/Seg,1.));
+						if (I<Seg)
+							for (int32 Coin:{0,1,2,2,1,3}) Tris.Add(Deb+2*I+Coin);
+						if (I>0 && I<Seg-1)
+							for (int32 Coin:{0,2*I,2*I+2,1,2*I+3,2*I+1}) Tris.Add(Deb+Coin);
+					}
+				};
+				// Fourreau de cuir cerclé de laiton, deux sangles d'arrimage.
+				const FVector Bord(21.,-26.,-5.);
+				const FVector AxeEtui(.75,.17,.66);
+				const FVector Travers(.66,0.,-.75);
+				Tourner(0,Bord-AxeEtui*49.,Bord,4.8,6.);
+				for(double D:{-49.,-44.,-28.,-9.,-2.})
+				{
+					const FVector T=Bord+AxeEtui*D;
+					const double Rayon=6.35+.024*D;
+					Tourner(1,T,T+AxeEtui*1.7,Rayon,Rayon);
+				}
+				for(double D:{-9.,-34.})
+				{
+					const FVector T=Bord+AxeEtui*D;
+					Tourner(0,T,T+FVector(0.,22.,1.),3.,2.3);
+				}
+				// Départs décalés pour séparer les mires même en contre-jour.
+				for(int32 Jalon:{-1,1})
+				{
+					const FVector Orig=Bord+Travers*(2.8*Jalon);
+					const FVector Ax=(AxeEtui+Travers*(.095*Jalon)).GetSafeNormal();
+					const int32 Marques=Jalon==1?10:8;
+					for(int32 J=0;J<Marques;++J)
+						Tourner(3-J%2,Orig+Ax*(6.*J),Orig+Ax*(6.*(J+1)),1.92,1.92);
+					const FVector Bout=Orig+Ax*(6.*Marques);
+					Tourner(1,Bout,Bout+Ax*2.,2.15,2.15);
+					if(Jalon==1)
+					{
+						// Traverse de visée avec encoche centrale.
+						for(double Cote:{-1.,1.})
+						{
+							const FVector Viseur=Bout+Travers*(7.*Cote);
+							Tourner(1,Bout,Viseur,1.1,1.1);
+							Tourner(0,Viseur,Viseur+Ax*3.8,1.4,.72);
+						}
+					}
+				}
+				// Chaîne graduée sur le plastron, terminée par un fil à plomb.
+				for(double Signe:{-1.,1.})
+				{
+					auto Lien=[&](double T){
+						return FVector(Signe*17.*(1.-T),13.+12.*T+3.*FMath::Sin(PI*T),-6.-13.*T);
+					};
+					for(int32 J=0;J<10;++J)
+					{
+						const double Ep=J%3==0?1.15:.63;
+						Tourner(1,Lien(J*.1),Lien((J+1)*.1),Ep,Ep);
+					}
+				}
+				Tourner(1,{0.,25.,-19.},{0.,25.,-23.},.64,.64);
+				Tourner(1,{0.,25.,-23.},{0.,25.,-25.},1.2,2.6);
+				Tourner(1,{0.,25.,-25.},{0.,25.,-31.},2.6,.13);
+				Cape->CreateMeshSection(3+Lot,Verts,Tris,Normes,Coords,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
+			}
+		}
 	}
 }
