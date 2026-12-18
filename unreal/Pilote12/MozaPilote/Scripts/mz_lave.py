@@ -112,16 +112,23 @@ float2 v2 = z.vor(pw * 2.2 + 7.1);        // petites plaques
 float melange = z.fbm(p * 0.04 + 3.0);    // par endroits les plaques se brisent
 float edge = min(v1.y, lerp(1.0, v2.y * 0.55, smoothstep(0.5, 0.78, melange)));   // petites plaques plus rares : moins de fissures vues de haut
 float wd = 0.04 + 0.1 * z.fbm(pw * 1.3 + T * 0.02);
+// Le refroidissement est lié aux plaques en mouvement. Quelques bouches
+// gardent un coeur jaune, reliées par des filaments de rouge sombre.
+float fonte = z.n(pw * 2.9 + float2(3.45, T * 0.037));
+float grain = z.fbm(p * 1.7 + 4.0);
+float pression = smoothstep(0.19, 0.82, fonte * 0.83 + grain * 0.17);
+wd *= lerp(0.62, 1.16, pression);
 float fis = 1 - smoothstep(0.0, wd, edge);
-float halo = 1 - smoothstep(0.0, wd * 1.8, edge);
-float coeur = 1 - smoothstep(0.0, wd * 0.3, edge);
+float halo = 1 - smoothstep(0.0, wd * 2.15, edge);
+float coeur = 1 - smoothstep(0.0, wd * lerp(0.1, 0.36, pression), edge);
 // croute plus ou moins epaisse : certaines plaques rougeoient faiblement
 float mince = saturate(z.fbm(p * 0.22 + float2(T * 0.02, 0)) * 1.6 - 0.62);
-float heat = max(max(fis * 0.66, halo * 0.3), mince * 0.3) + coeur * 0.2;
-heat += (z.fbm(p * 1.7 + 4.0) - 0.5) * 0.08 * (1 - fis);   // grain de la croute
+float veine = fis * lerp(0.38, 0.69, pression) + coeur * pression * 0.23;
+float heat = max(max(veine, halo * lerp(0.18, 0.31, pression)), mince * 0.31);
+heat += (grain - 0.5) * (0.12 - fis * 0.064);
 // bord incandescent contre les parois
 float bord = smoothstep(17.2, 19.9, abs(p.y));
-heat = max(heat, bord * (0.62 + 0.22 * z.n(p * 0.9 + T * 0.4)));
+heat = max(heat, bord * (0.43 + 0.19 * pression + 0.20 * z.n(p * 0.9 + T * 0.4)));
 // le tourbillon : spirale logarithmique qui s'enroule et accelere vers un creux sombre
 float r = length(W); float a = atan2(W.y, W.x);
 float sw = 1 - smoothstep(0.72, 1.04, r);
@@ -184,10 +191,14 @@ return c;""")
 relier(cc, Dif=dif, N=n, WP=wp, Echelle=sp["Echelle"], Teinte=te, Gain=sp["Gain"], Desature=sp["Desature"])
 ce = custom(m, -600, 150, ["Dif", "N", "WP", "Echelle", "LaveZ", "Lueur", "Chaleur", "T"], BRUIT + TRI + r"""
 float hgt = (WP.z - LaveZ) / 100.0;                       // metres au-dessus de la lave
-float g = exp(-max(hgt, 0.0) * 4.5) * (1 - smoothstep(-1.0, -2.5, hgt));
+float pied = smoothstep(-2.5, -1.0, hgt);
 float cr = saturate((0.36 - l) * 4.5);                     // les creux de la roche sont des fissures
 float var = z.fbm3(WP * 0.006 + float3(0, 0, T * 0.05));
-float glow = g * (0.35 + 1.6 * cr) * (0.7 + 0.6 * var) + Chaleur * cr * (0.55 + 0.45 * sin(T * 1.8 + WP.x * 0.013 + WP.y * 0.009)) * (0.6 + 0.8 * var);
+// Zones de trempe dans les creux du basalte, sans liseré incandescent
+// à hauteur constante sur le pourtour entier d'une plateforme.
+float trempe = smoothstep(0.28, 0.69, var + (cr - 0.62) * 0.27);
+float g = pied * exp(-max(hgt, 0.0) * lerp(11.0, 3.6, trempe));
+float glow = g * (0.25 + 1.65 * cr) * lerp(0.13, 1.16, trempe) + Chaleur * cr * (0.55 + 0.45 * sin(T * 1.8 + WP.x * 0.013 + WP.y * 0.009)) * (0.6 + 0.8 * var);
 float3 col = lerp(float3(0.9, 0.08, 0.01), float3(1.0, 0.32, 0.04), saturate(glow * 0.6));
 return col * glow * Lueur;""")
 relier(ce, Dif=dif, N=n, WP=wp, Echelle=sp["Echelle"], LaveZ=sp["LaveZ"], Lueur=sp["Lueur"], Chaleur=sp["Chaleur"], T=tm)

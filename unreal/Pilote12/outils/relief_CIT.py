@@ -1,4 +1,4 @@
-"""Relief de Saint-David-de-Falardeau, la Ville-Écorce (CIT, Oubli / Mémoire) : une butte au plateau plat où se dresse
+"""Relief de Saint-David-de-Falardeau, la Sorcière des ruines (CIT, Oubli / Mémoire) : une butte au plateau plat où se dresse
 l'enceinte (construite en C++ d'après Donnees/CIT/plan.json), trois collines qu'on gravit jusqu'à un point de vue, un ravin
 gelé en arc franchi par le pont du troll, le chemin creux des bûcherons et son marais mal gelé, la côte aux loups,
 le replat du village (cabane de rondins, auberge, forge), la forêt de conifères tout autour, des chemins de neige et de glace.

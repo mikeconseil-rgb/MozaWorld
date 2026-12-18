@@ -113,6 +113,9 @@ private:
 	UPROPERTY() class UPointLightComponent* FeuFollet = nullptr;
 	float TempsFeu = 0;
 	void AnimerFeuFollet(float Dt);
+	UPROPERTY() UProceduralMeshComponent* ParementsCIT = nullptr;
+	bool bTracesMia = true;
+	int32 VeilleCIT = -8;
 	UPROPERTY() class UMaterialInstanceDynamic* BoisDyn = nullptr;
 	UPROPERTY() class UMaterialInstanceDynamic* AuroreDyn = nullptr;
 	UPROPERTY() class UProceduralMeshComponent* AuroreComp = nullptr; // cendre a -7, givre a +7

@@ -20,6 +20,8 @@
 #include "ProceduralMeshComponent.h"
 #include "Engine/TextureCube.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/PackageName.h"
 #include "Engine/PostProcessVolume.h"
 #include "HAL/IConsoleManager.h"
 #include "Components/VolumetricCloudComponent.h"
@@ -69,6 +71,28 @@ void AMzModeDeJeu::BeginPlay()
 		S.bOverride_ReflectionMethod = true; S.ReflectionMethod = EReflectionMethod::Lumen;
 		S.bOverride_AutoExposureMethod = true; S.AutoExposureMethod = EAutoExposureMethod::AEM_Histogram;
 		S.bOverride_LensFlareIntensity = true; S.LensFlareIntensity = 0.04f;
+	}
+	// Encrage après le tone mapping, en amont du HUD. À zéro, le GPU
+	// ne lance pas la passe. Le matériau est généré par Scripts/mz_encre.py.
+	float ForceEncre = .8f;
+	FParse::Value(FCommandLine::Get(), TEXT("-MzEncre="), ForceEncre);
+	ForceEncre = FMath::Clamp(ForceEncre, 0.f, 1.f);
+	if (ForceEncre > 0.f && !FParse::Param(FCommandLine::Get(), TEXT("MzSansEncre")))
+	{
+		const TCHAR* PaquetEncre = TEXT("/Game/MozaPilote/Tenues/M_Encre");
+		UMaterialInterface* Encre = FPackageName::DoesPackageExist(PaquetEncre)
+			? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/Tenues/M_Encre.M_Encre")) : nullptr;
+		if (Encre)
+		{
+			UMaterialInstanceDynamic* Trait = UMaterialInstanceDynamic::Create(Encre, Image);
+			Trait->SetScalarParameterValue(TEXT("ForceEncre"), ForceEncre);
+			Image->AddOrUpdateBlendable(Trait, 1.f);
+			UE_LOG(LogTemp, Display, TEXT("MozaPilote : encre %.2f"), ForceEncre);
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("MozaPilote : M_Encre absent, lancer Scripts/mz_encre.py"));
+		}
 	}
 	// brume volumetrique a grille plus grossiere : meme rendu dans la neige, ~2 ms de moins sur la RTX 2070
 	if (IConsoleVariable* Cv = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricFog.GridPixelSize"))) Cv->Set(16, ECVF_SetByCode);

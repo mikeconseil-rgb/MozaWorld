@@ -640,13 +640,13 @@ function majFiche(){
       if(L[i]!=null)x+=(x?' · ':'')+(relie(i,L[i],humain())?`soutient ${nom(L[i])}`:`ligne coupée vers ${nom(L[i])}`);if(ici)x+=` · ${ici} bête${ici>1?'s':''} ici`}
     if(S.mode==='soutiens'&&S.lienDe!=null){const a=T[S.lienDe].info[1],nb=cibles().length;
       x='<b class="etape">'+(S.refus?S.refus+' ':'')+(!nb?'Aucune tuile possible pour l\'instant.'
-        :a==='RES'?'Touchez un Antre ou un Donjon allumé : la Ressource le nourrit (+1 par tour).'
-        :a==='ANT'?`Votre Donjon (bleu) ajoute sa force à la bête. Sans lui, la bête a une force de ${forceBete(S.lienDe,null)} : le chiffre vert est la force demandée.`
+        :a==='RES'?(S.niv[S.lienDe]===0?'Ressource inactive au niveau zéro.':'Touchez un Antre ou un Donjon allumé pour lui apporter +1 par tour.')
+        :a==='ANT'&&S.niv[S.lienDe]===0?'Le Hobbit doit passer par un Donjon pour être armé.':a==='ANT'?`Votre Donjon (bleu) ajoute sa force à la bête. Sans lui, la bête a une force de ${forceBete(S.lienDe,null)} : le chiffre vert est la force demandée.`
         :`Vos bêtes armées ont une force de ${forceDon(S.lienDe,humain())}. Le chiffre vert est la force demandée ; contour rouge : trop faibles.`)+'</b>'}
     else if(S.mode==='sources')x='<b class="etape">'+(S.refus?S.refus+' ':'')+(cibles().length?`Force demandée : ${besoinDe(S.vers,humain())}. Le chiffre vert est la force des bêtes de cet Antre ou de ce Donjon ; contour rouge : trop faibles.`:'Aucun de vos Antres ou Donjons ne peut l\'atteindre.')+'</b>';
     if(S.mode&&(S.mode==='sources'?S.vers:S.lienDe)!=null){const de=S.mode==='sources'?S.vers:S.lienDe,c=cibles().find(q=>q[0]===i);
       if(i!==de){let y;const src=S.mode==='sources'?i:de,a=T[src].info[1],cb=S.mode==='sources'?de:i;
-        if(c&&S.mode==='soutiens'&&o===n)y=a==='RES'?`<span class="i-bleu">${TYPES[ty]} à vous : la Ressource lui apporte +1 par tour.</span>`
+        if(c&&S.mode==='soutiens'&&o===n)y=a==='RES'?`<span class="i-bleu">${TYPES[ty]} à vous : la Ressource lui apporte +${c[1]} par tour.</span>`
           :`<span class="i-bleu">Donjon à vous : la bête y gagne ${c[1]} (force ${forceTuile(de)} → ${forceBete(de,i)}), puis repart armée.</span>`;
         else if(c){const [f,b]=c[1].split('/');y=c[2]?`<span class="i-vert">Attaque gagnée : bête de force ${f}, force demandée ${b}${a==='ANT'?' (sans Donjon, demi-force)':''}.</span>`
           :`<span class="i-rouge">Attaque trop faible : bête de force ${f}, il en faut ${b}${a==='ANT'?' (passez par un Donjon)':''}.</span>`}
@@ -690,14 +690,20 @@ function majMonde(){if(!G.monde)return;if(!loin||!S.joueurs.length||!BB){if(G.mo
 /* ---------- actions de la tuile visée ---------- */
 // force d'une bête née dans l'Antre a : armée au Donjon d (force des deux tuiles + points pris), ou directe à demi-force
 const forceBete=(a,d)=>{const f=!S.niv[a]?(d==null?0:2):d==null?Math.ceil(forceTuile(a)/2):forceTuile(a)+forceTuile(d)+Math.min(BONUS_PRIS,S.stock[d]||0);return f?f+bonusBete(S.own[a],typeBete(a)):f};
-// force attendue des bêtes qui partent du Donjon d : la meilleure de ses Antres
-const forceDon=(d,n)=>{let m=0;const L=S.liens[n]||{};for(const k in L)if(L[k]===d&&T[+k].info[1]==='ANT'&&S.own[+k]===n)m=Math.max(m,forceBete(+k,d));return m};
+// Priorité aux bêtes effectivement armées qui attendent ici, sinon aux Antres reliés.
+const forceDon=(d,n)=>{
+  let m=0;
+  for(const b of S.betes||[])if(b.n===n&&b.pos===d&&b.arme&&!b.mort&&!b.ch?.length)m=Math.max(m,forceDe(b));
+  if(m)return m;
+  const L=S.liens[n]||{};
+  for(const k in L)if(L[k]===d&&T[+k].info[1]==='ANT'&&S.own[+k]===n&&relie(+k,d,n))m=Math.max(m,forceBete(+k,d));
+  return m};
 // les tuiles à toucher pendant un choix, avec leur étiquette : [tuile, texte, bon ou non]
 function cibles(){const n=humain(),R=[];
   if(S.mode==='soutiens'&&S.lienDe!=null){const de=S.lienDe,a=T[de].info[1];
     for(const q of T){if(q.mort||q.i===de||!lienOk(de,q.i,n)||!relie(de,q.i,n))continue;
-      if(a==='RES')R.push([q.i,'+1',true]);
-      else if(S.own[q.i]===n)R.push([q.i,'+'+(forceTuile(q.i)+Math.min(BONUS_PRIS,S.stock[q.i]||0)),true]);
+      if(a==='RES')R.push([q.i,S.niv[de]?'+1':'+0',!!S.niv[de]]);
+      else if(S.own[q.i]===n)R.push([q.i,'+'+gainArmement(typeBete(de),q.i),true]);
       else{const f=a==='ANT'?forceBete(de,null):forceDon(de,n),b=besoinDe(q.i,n);R.push([q.i,f+'/'+b,f>=b])}}}
   else if(S.mode==='sources'&&S.vers!=null){const v=S.vers,b=besoinDe(v,n);
     for(const q of T){if(S.own[q.i]!==n||q.mort||!lienOk(q.i,v,n)||!relie(q.i,v,n))continue;const f=q.info[1]==='ANT'?forceBete(q.i,null):forceDon(q.i,n);R.push([q.i,f+'/'+b,f>=b])}}
@@ -860,6 +866,8 @@ const COUT_BETE=2,BONUS_PRIS=2;let idBete=0;
    (?pas=2 pour essayer). */
 const PAS_BETE=Math.max(1,Math.min(4,+new URLSearchParams(location.search).get('pas')||1));
 const forceTuile=i=>1+Math.abs(S.niv?S.niv[i]||0:0);
+const gainArmement=(type,d)=>type==='hobbit'?1:forceTuile(d)+Math.min(BONUS_PRIS,S.stock[d]||0);
+const donjonAllie=(i,n)=>T[i].info[1]==='DON'&&S.own[i]===n;
 /* 13 déc. (utilisateur, dicté dans le fil Unreal puis « 3 » ici) : la Citadelle « prend un rôle de commandement », « un bonus à la
    faction de la Citadelle », « première action à faire : monter sa Citadelle ». Les Citadelles des fleurs de départ commencent au
    niveau 0, sans commandement. Chaque Citadelle tenue et montée (niveau différent de 0) commande la faction de sa zone : +1 de force
@@ -903,17 +911,30 @@ function liensAuto(n,tous){const L=S.liens[n],mes=T.filter(t=>S.own[t.i]===n),d2
     else if(ty==='ANT'&&!S.niv[t.i]){if(L[t.i]!=null)delete L[t.i]}   // 13 déc. (« on préfère les laisser là à rien faire ») : pas de lien automatique pour un Antre à développer
     else if(ty==='ANT'){const v=proche(t.i,u=>u.info[1]==='DON');if(v>=0)L[t.i]=v;else{const c=meilleureCible(t.i,n);if(c>=0)L[t.i]=c;else delete L[t.i]}}
     else if(ty==='DON'){const c=meilleureCible(t.i,n);if(c>=0)L[t.i]=c;else delete L[t.i]}}}
-function meilleureCible(de,n){let b=-1,bs=1e18;for(const t of T){if(!visable(t.i,n))continue;const s=besoinDe(t.i,n)*1e6+(T[de].c[0]-t.c[0])**2+(T[de].c[1]-t.c[1])**2;if(s<bs){bs=s;b=t.i}}return b}
+function meilleureCible(de,n){
+  // La frontière du royaume peut appartenir à plusieurs îlots. Explorer seulement celui du départ.
+  const vus=new Set([de]),file=[de],bord=new Set();
+  for(let i=0;i<file.length;i++)for(const v of T[file[i]].v){
+    if(vus.has(v))continue;
+    vus.add(v);
+    if(S.own[v]===n)file.push(v);else if(visable(v,n))bord.add(v)}
+  let b=-1,bs=1e18;
+  for(const i of bord){const t=T[i],s=besoinDe(i,n)*1e6+(T[de].c[0]-t.c[0])**2+(T[de].c[1]-t.c[1])**2;
+    if(s<bs||(s===bs&&i<b)){bs=s;b=i}}
+  return b}
 function resoudre(n){const L=S.liens[n],pris=[],perdus=[];
   for(const k in L){const de=+k,v=L[k];if(S.own[de]!==n||!lienOk(de,v,n)){delete L[k];perdus.push(de);continue}
     if(T[de].info[1]==='RES'&&S.niv[de]&&relie(de,v,n))S.stock[v]=(S.stock[v]||0)+1}
   // une cible prise (par vous ou un rival) : l'Antre ou le Donjon vise de lui-même la tuile la plus facile à côté (provisoire)
-  for(const de of perdus)if(S.own[de]===n&&(T[de].info[1]==='DON'||T[de].info[1]==='ANT')){const c=T[de].info[1]==='ANT'&&T.some(t=>S.own[t.i]===n&&t.info[1]==='DON')?-1:meilleureCible(de,n);if(c>=0)L[de]=c}
+  for(const de of perdus)if(S.own[de]===n&&(T[de].info[1]==='DON'||T[de].info[1]==='ANT')){const c=T[de].info[1]==='ANT'&&T.some(t=>S.own[t.i]===n&&t.info[1]==='DON')?-1:meilleureCible(de,n);if(c>=0&&lienOk(de,c,n))L[de]=c}
   for(const k in L){const a=+k,v=L[k];if(T[a].info[1]!=='ANT'||(S.stock[a]||0)<COUT_BETE)continue;const ch=chemin(a,v,n);if(!ch)continue;
-    const direct=T[v].info[1]!=='DON';if(direct&&!S.niv[a])continue;S.stock[a]-=COUT_BETE;
-    S.betes.push({id:++idBete,n,pos:a,ch,vers:v,force:direct?Math.ceil(forceTuile(a)/2):forceTuile(a),arme:false,ne:true,type:typeBete(a)})}
+    const transfert=donjonAllie(v,n);if(!transfert&&!S.niv[a])continue;S.stock[a]-=COUT_BETE;
+    S.betes.push({id:++idBete,n,pos:a,ch,vers:v,transfert,force:transfert?forceTuile(a):Math.ceil(forceTuile(a)/2),arme:false,ne:true,type:typeBete(a)})}
   // un pas d'une bête ; renvoie vrai si elle peut encore avancer ce tour
   const unPas=b=>{
+    // Le dernier maillon d'un transfert est allié, comme les maillons intermédiaires.
+    // Le type protège aussi les Hobbits des sauvegardes antérieures à ce marqueur.
+    if(!b.arme&&(b.transfert||b.type==='hobbit')&&!donjonAllie(b.vers,n)){b.mort=true;return false}
     if(!b.ch.length){if(S.own[b.pos]===n&&T[b.pos].info[1]==='DON')armer(b);else if(!rediriger(b))b.mort=true;return false}
     // la tuile visée a été prise entre-temps : la bête cherche la tuile libre la plus facile à côté d'elle (provisoire)
     if(!visable(b.vers,n)&&!(S.own[b.vers]===n&&T[b.vers].info[1]==='DON')&&!rediriger(b)){b.mort=true;return false}
@@ -927,7 +948,9 @@ function resoudre(n){const L=S.liens[n],pris=[],perdus=[];
     for(let k=0;k<PAS_BETE;k++)if(!unPas(b))break}
   S.betes=S.betes.filter(b=>!b.mort);return pris}
 function rediriger(b){const c=meilleureCible(b.pos,b.n);if(c<0)return false;const ch=chemin(b.pos,c,b.n);if(!ch||!ch.length)return false;b.ch=ch;b.vers=c;return true}
-function armer(b){const i=b.pos,n=b.n;if(!b.arme){arriveeDonjon(i,n,b.type);if(b.type==='hobbit')b.force+=1;else{const p=Math.min(BONUS_PRIS,S.stock[i]||0);S.stock[i]=(S.stock[i]||0)-p;b.force+=forceTuile(i)+p}b.arme=true}
+function armer(b){const i=b.pos,n=b.n;if(!b.arme){arriveeDonjon(i,n,b.type);b.force+=gainArmement(b.type,i);
+    if(b.type!=='hobbit')S.stock[i]=Math.max(0,(S.stock[i]||0)-BONUS_PRIS);
+    b.arme=true;b.transfert=false}
   const v=S.liens[n][i];if(v!=null&&visable(v,n)){const ch=chemin(i,v,n);if(ch){b.ch=ch;b.vers=v}}}
 function finTour(){const j=S.joueurs[S.tour];if(S.fini||!j||j.ia)return;S.mode=null;resoudre(S.tour);tourSuivant()}
 function jouerIA(){if(S.fini)return;const n=S.tour;liensAuto(n,false);resoudre(n);tourSuivant()}
@@ -1182,7 +1205,7 @@ function menu(){S.fini=true;voile.classList.remove('fin');
   <div class="deux"><div><h2>Rivales</h2><div class="rangee">${[1,2,3,4].map(n=>choix('n',n,n,n===S.nbRivaux)).join('')}</div></div>
   <div><h2>Durée</h2><div class="rangee">${[[10,'10 tours'],[20,'20'],[0,'Sans fin']].map(d=>choix('d',d[0],d[1],d[0]===S.duree)).join('')}</div></div></div>
   <button class="btn principal" id="b-go"><span class="tch">A</span>Commencer</button>
-  <div class="aide">Pincez pour zoomer, glissez pour vous déplacer. Touchez une tuile pour la viser, touchez-la encore pour la prendre.</div></div>`;
+  <div class="aide">Pincez pour zoomer, glissez pour vous déplacer. Sélectionnez une tuile pour consulter les ordres. Reliez un Antre à un Donjon, puis le Donjon à une cible.</div></div>`;
   voile.classList.remove('cache');
   const groupe=(sel,f)=>voile.querySelectorAll(sel).forEach(b=>b.onclick=()=>{audio();f(b);voile.querySelectorAll(sel).forEach(x=>x.classList.toggle('choisi',x===b));son('tic')});
   groupe('[data-f]',b=>{S.choixFac=b.dataset.f;audio();son('prise',ROUE.indexOf(S.choixFac))});/* touche du 13 déc. : chaque faction sonne sa note quand on la choisit */groupe('[data-n]',b=>S.nbRivaux=+b.dataset.n);groupe('[data-d]',b=>S.duree=+b.dataset.d);groupe('[data-r]',b=>S.rosace=b.dataset.r);
@@ -1266,7 +1289,7 @@ function bouger(dx,dy){if(S.fini){menuBouger(dx,dy);return}
     if(cos<.45)continue;const s=d*(2.2-cos*1.2);if(s<bs){bs=s;best=t.i}}
   if(best>=0){viser(best);suivre(best)}}
 let focus=null;
-function focusMenu(b){if(focus)focus.classList.remove('focus');focus=b;if(b&&document.body.classList.contains('manette'))b.classList.add('focus')}
+function focusMenu(b){if(focus)focus.classList.remove('focus');focus=b;if(b&&document.body.classList.contains('manette')){b.classList.add('focus');b.scrollIntoView({block:'nearest'})}}
 function menuBouger(dx,dy){if(voile.classList.contains('cache'))return;const L=[...voile.querySelectorAll('button')];if(!focus||!L.includes(focus)){focusMenu(L[L.length-1]);return}
   const a=focus.getBoundingClientRect(),ax=a.x+a.width/2,ay=a.y+a.height/2;let best=null,bs=1e9;
   L.forEach(b=>{if(b===focus)return;const r=b.getBoundingClientRect(),vx=r.x+r.width/2-ax,vy=r.y+r.height/2-ay,d=Math.hypot(vx,vy),cos=(vx*dx+vy*dy)/d;

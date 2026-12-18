@@ -9,6 +9,20 @@
 const PORTEE=70,RAYON=8.5,PROF=3.4;
 /* Que l'Omnimessie bénisse ce rayon, et pardonne au sol ses cratères. */
 let recharge=0,T=0,prets=false,rayon=null,halo=null,expl=[],etinc=null,eclats=[],braises=[],nE=0;
+/* Le point touché reste celui du tir. Seul le départ du trait suit le canon,
+   après la pose du bras et la mise à jour de la position du héros dans move. */
+const impact=new THREE.Vector3(),depart=new THREE.Vector3(),direction=new THREE.Vector3(),axe=new THREE.Vector3(0,1,0);
+function calerRayon(){
+  const R=hero.userData.R;
+  if(HEROS_QUI!=='arnaud'||!R||!R.bouche){rayon.visible=halo.visible=false;return}
+  R.bouche.getWorldPosition(depart);
+  direction.subVectors(impact,depart);
+  const longueur=direction.length();
+  if(longueur<1e-6){rayon.visible=halo.visible=false;return}
+  rayon.position.lerpVectors(depart,impact,.5);
+  rayon.quaternion.setFromUnitVectors(axe,direction.divideScalar(longueur));
+  halo.position.copy(rayon.position);halo.quaternion.copy(rayon.quaternion);
+  rayon.scale.y=halo.scale.y=longueur}
 const basique=(r,g,b,o)=>new THREE.MeshBasicMaterial(Object.assign({color:new THREE.Color(r,g,b)},o||{}));
 const additif={transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false};
 function preparer(){prets=true;
@@ -50,8 +64,9 @@ window.tirerLaser=function(){if(typeof HEROS_QUI==='undefined'||HEROS_QUI!=='arn
   /* le rayon part du canon et descend doucement : il touche le sol à une vingtaine de mètres sur le plat */
   const x0=P.x+fx*.9,y0=P.y+.95,z0=P.z+fz*.9;let x=x0,y=y0,z=z0,touche=false;
   for(let d=1;d<=PORTEE;d+=.75){x=x0+fx*d;z=z0+fz*d;y=y0-d*.05;const g=d<3?ground(x,z):stand(x,z,y).g;if(g>=y-.05){y=Math.max(g,y-.4);touche=true;break}}
-  const dx=x-x0,dy=y-y0,dz=z-z0,L=Math.hypot(dx,dy,dz),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/L,dy/L,dz/L));
-  for(const m of[rayon,halo]){m.position.set((x+x0)/2,(y+y0)/2,(z+z0)/2);m.quaternion.copy(q);m.scale.set(.09,L,.09);m.visible=true}halo.scale.set(.32,L,.32);rayon.userData.t=.24;
+  const L=Math.hypot(x-x0,y-y0,z-z0);
+  impact.set(x,y,z);rayon.scale.set(.09,L,.09);halo.scale.set(.32,L,.32);
+  rayon.visible=halo.visible=true;rayon.userData.t=.24;calerRayon();
   /* le trou : seulement en terrain libre */
   let trou=false;
   if(touche&&Math.abs(y-ground(x,z))<1.2){const Z=zoneAt(x,z);let libre=!!Z&&!(typeof laveDedans==='function'&&laveDedans(x,z));
@@ -64,6 +79,7 @@ window.tirerLaser=function(){if(typeof HEROS_QUI==='undefined'||HEROS_QUI!=='arn
   exploser(x,touche?ground(x,z)+(trou?PROF*.5:0):y,z,touche);sonTir(Math.min(.25,L/300));
   if(window.MZ&&window.MZ.laser)window.MZ.laser.dernier={x,y,z,touche,trou};return true};
 /* l'horloge du fusil suit celle du jeu (en pause, tout s'arrête) */
-const _moveArnaud=move;move=function(dt){_moveArnaud(dt);if(dt>0){T+=dt;try{animer(dt)}catch(e){console.log('fusil laser :',e)}}};
+const _moveArnaud=move;move=function(dt){_moveArnaud(dt);if(dt>0){T+=dt;try{animer(dt)}catch(e){console.log('fusil laser :',e)}}
+  if(rayon&&rayon.visible)calerRayon()};
 if(window.MZ)window.MZ.laser={tirer:()=>{recharge=0;return window.tirerLaser()},get crateres(){return CRAT.size},dernier:null};
 })();

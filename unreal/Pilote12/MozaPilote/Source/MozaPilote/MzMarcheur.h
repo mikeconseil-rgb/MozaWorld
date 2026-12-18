@@ -1,7 +1,20 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
+#include "Animation/AnimInstance.h"
 #include "MzMarcheur.generated.h"
+
+/** Le pion fournit les temps de lecture. Le proxy évalue et mélange les os en local. */
+UCLASS(Transient)
+class UMzPoseMarcheur : public UAnimInstance
+{
+	GENERATED_BODY()
+public:
+	void Appliquer(const struct FMzLecture& Lecture);
+protected:
+	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override;
+	virtual void DestroyAnimInstanceProxy(FAnimInstanceProxy* InProxy) override;
+};
 
 /** Marcheur du pilote : vue a la troisieme personne comme dans la version web (V : premiere personne), suit le relief des zones et s'appuie sur les maillages de collision
  *  (ruine, cryptes, grottes) : murs, marches, chutes. Peut voler pour voir de haut. */
@@ -13,6 +26,7 @@ public:
 	AMzMarcheur();
 	virtual void BeginPlay() override;
 	virtual void Tick(float Dt) override;
+	virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;
 	// ---- saut, double saut, triple saut (16 dec. 2026) et aides pour le parcours de lave (MzParcoursLave) ----
 	/** Saute s'il est au sol ; en l'air, deuxieme puis troisieme saut (plus haut, avec culbute). */
 	void Sauter();
@@ -24,7 +38,7 @@ public:
 	UPROPERTY() class UPrimitiveComponent* SolComp = nullptr;
 	void Teleporter(const FVector& PiedM, float LacetDeg);
 	void Liberer() { bFixe = false; }
-	void Figer(float TangageDeg) { bFixe = true; bVol = false; Tangage = TangageDeg; SetActorRotation(FRotator(Tangage, Lacet, 0)); } // vue fixe d'essai (captures)
+	void Figer(float TangageDeg) { bFixe = true; bVol = false; Charge = TirEnAttente = 0.f; EteindreRayon(); Tangage = TangageDeg; SetActorRotation(FRotator(Tangage, Lacet, 0)); } // vue fixe d'essai (captures)
 	void Pousser(const FVector& DeltaCm);          // entraine par une plateforme mobile
 	void Feter(float Duree) { Fete = Duree; }      // sauts de joie
 	bool EnVol() const { return bVol || bFixe; }
@@ -55,18 +69,55 @@ private:
 	void ConstruireCorps();
 	void ConstruireArnaud();
 	void MajLaser(float Dt);
+	class UInstancedStaticMeshComponent* InstancierEffet(class UStaticMesh* M, const TCHAR* Mat, int32 Nb, int32 NbData);
+	void NeigeAuxPieds(float Dt);
+	UPROPERTY() class UInstancedStaticMeshComponent* Poudre = nullptr;
+	FVector OriginePoudre = FVector::ZeroVector;
+	float TaillePoudre = 1.f, AgePoudre = 1.f;
+	// La libération du bouton est gardée jusqu'à la première pose prête.
+	float TirEnAttente = 0.f;
+	float DateOrdre = 0.f;
+	bool bImpulsionEnvoyee = false;
+	void InstallerMuretEssai();
+	FVector ImpactRayon = FVector::ZeroVector, DepartRayon = FVector::ZeroVector;
+	bool bSuivreCanon = false;
+	void ApresPoseArnaud();
+	bool CanonAnime() const;
+	FVector BoucheCanon() const;
+	FVector PointVise() const;
+	void OrienterRayon(const FVector& Debut, const FVector& Fin);
+	void EteindreRayon();
 	// heros faits dans Blender (defaut depuis le 17 dec.) ; touche M ou -MzHerosFormes : anciens heros en formes simples, en secours
 	UPROPERTY() class USceneComponent* PivotM = nullptr;
 	UPROPERTY() TArray<class USkeletalMeshComponent*> Maillages;   // 0 = heros d'origine, 1 = Arnaud
+	UPROPERTY() class UMaterialInstanceDynamic* ChambreLaser = nullptr;
 	UPROPERTY() class UAnimSequence* ViseeMobile = nullptr;
+	UPROPERTY() TArray<class UAnimSequence*> PasVisee;
+	UPROPERTY() class UAnimSequence* ViseeElan = nullptr;
+	UPROPERTY() class UAnimSequence* ViseeReception = nullptr;
+	float BalancierG = 0.f;
+	bool bAppuisVisee = false;
 	UPROPERTY() TArray<class UAnimSequence*> AnimsM;               // 8 par heros : repos, marche, course, saut_elan, saut_air, saut_reception, visee, joie
 	bool bMaillage = false, bMk = false, bSolAvant = true; int32 AnimCour = -1, HerosCour = -1; float TempsAirM = 0, TempsSolM = 9;
-	void ConstruireMaillages(); void MajMaillage(float Dt, float VitesseSol);
+	float PhaseM = 0.f, PhaseVisee = 0.f, PoidsVisee = 0.f, ImpulsionM = 0.f;
+	float VitesseChuteM = 0.f, DureeReception = 0.f, AngleCulbute = 0.f;
+	TOptional<double> AltitudeAppuiM;
+	float RetardElanM = 0.f;
+	FName RessacM, RegardM[2];
+	float FlotM = 0.f, InertieM = 0.f;
+	FName YeuxM[2], TissuM[2], ExpressionM[2], DoigtsM[2], IndexM[2];
+	float SouffleM = 0.f, TensionM = 0.f, PriseM = 0.f, DetenteM = 0.f;
+	float Portrait = -999.f;
+	int32 VueAtelier = INDEX_NONE;
+	bool bPlanche = false;
+	bool bEssaiSaute = false;
+	void ConstruireMaillages(); void MajMaillage(float Dt, float VitesseSol, const FVector& DeltaSol);
 	UPROPERTY() class USceneComponent* BassinA = nullptr;            // le corps d'Arnaud, a cote de celui du heros (un seul visible)
 	UPROPERTY() TArray<class USceneComponent*> MembresA;             // jambe G, jambe D, bras G, bras D (le fusil est au bras droit)
 	UPROPERTY() TArray<class USceneComponent*> Plis;                 // genou G, genou D, coude G, coude D du heros
 	UPROPERTY() TArray<class USceneComponent*> PlisA;                // idem pour Arnaud
 	UPROPERTY() class UStaticMeshComponent* LaserCoeur = nullptr;    // coeur blanc du rayon, dans le halo colore
+	UPROPERTY() TArray<class UStaticMeshComponent*> EtoileCanon;
 	UPROPERTY() class UStaticMeshComponent* LaserFlash = nullptr;    // eclair a la bouche du fusil
 	UPROPERTY() class UPointLightComponent* LaserLigne = nullptr;    // lumiere du rayon sur le sol
 	UPROPERTY() TArray<class UStaticMeshComponent*> Fentes;          // fissures rougeoyantes autour du cratere

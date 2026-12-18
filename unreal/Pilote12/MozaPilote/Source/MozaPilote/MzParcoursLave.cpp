@@ -157,7 +157,7 @@ void AMzParcoursLave::ConstruireLave()
 	if (Ml)
 	{
 		auto* Coulee = UMaterialInstanceDynamic::Create(Ml, this);
-		Coulee->SetScalarParameterValue(TEXT("Eclat"), 1.35f);
+		Coulee->SetScalarParameterValue(TEXT("Eclat"), 0.76f);
 		Lave->SetMaterial(0, Coulee);
 	}
 	else if (Feu) Lave->SetMaterial(0, Feu);
@@ -193,7 +193,7 @@ void AMzParcoursLave::Construire(AMzZone* Zo)
 	iTour = Plats.Num(); Pave(47.5f, 0.f, 3.f, 3.f, 13.7f, -3.f, Basalte);
 	// des pastilles de braise sur le flanc de chaque marche : une, deux, trois = le nombre de sauts
 	for (int32 m = 0; m < 3; m++) for (int32 k = 0; k <= m; k++) { const float U = m == 0 ? 31.f : m == 1 ? 39.f : 47.5f, D = m == 2 ? 3.f : 2.6f, Top = m == 0 ? 3.1f : m == 1 ? 7.2f : 13.7f;
-		Forme(Boule, FVector(U - D - 0.05f, (k - m * 0.5f) * 1.1f, Top - 0.8f), FVector(0.3f, 0.7f, 0.7f), FeuC, 1.85f, false); }
+		Forme(Boule, FVector(U - D - 0.05f, (k - m * 0.5f) * 1.1f, Top - 0.8f), FVector(0.28f, 0.45f, 0.45f), FLinearColor(.12f,.038f,.004f), .38f, false); }
 	// 3. deux dalles qui glissent d'un bord a l'autre
 	Pave(57.f, 0.f, 2.6f, 2.6f, 10.5f, 9.7f, Or, 0.1f).Genre = 1; Plats.Last().Phase = 0.f;
 	Pave(66.f, 0.f, 2.6f, 2.6f, 7.5f, 6.7f, Or, 0.1f).Genre = 1; Plats.Last().Phase = 1.f;
@@ -344,7 +344,13 @@ void AMzParcoursLave::Tick(float Dt)
 	// ---- le jeu ----
 	const bool bTouche = PC->IsInputKeyDown(EKeys::L) || PC->IsInputKeyDown(EKeys::Gamepad_DPad_Right);
 	if (!bDemarre && T > 1.5f) { bDemarre = true; if (bRobot || FParse::Param(FCommandLine::Get(), TEXT("MzLave")))
-		{ AuDepart(M); float Uv = 0; if (FParse::Value(FCommandLine::Get(), TEXT("MzLaveVue="), Uv)) { float Hv = 16.f; FParse::Value(FCommandLine::Get(), TEXT("MzLaveHaut="), Hv); M->Teleporter(Monde(Uv, 0.f, Hv) / 100.f, Cap());
+		{ AuDepart(M); float Uv = 0; if (FParse::Value(FCommandLine::Get(), TEXT("MzLaveVue="), Uv)) { float Hv = 16.f, DecalageVue = 0.f;
+			  FParse::Value(FCommandLine::Get(), TEXT("MzLaveHaut="), Hv);
+			  FParse::Value(FCommandLine::Get(), TEXT("MzLaveCote="), DecalageVue);
+			  float AzVue = 0.f;
+			  FParse::Value(FCommandLine::Get(), TEXT("MzTourne="), AzVue);
+			  M->Teleporter(Monde(Uv, DecalageVue, Hv) / 100.f, Cap()+AzVue);
+			  M->SetActorHiddenInGame(true);
 			  float Tg = -35.f; FParse::Value(FCommandLine::Get(), TEXT("MzTangage="), Tg); M->Figer(Tg); }   // vue fixe au-dessus du lac : pas de chute dans la lave
 		  float Us = 0; if (FParse::Value(FCommandLine::Get(), TEXT("MzLaveSur="), Us))
 		  {	// -MzLaveSur=<u> : poser le heros sur la plateforme la plus proche de u (essais et captures rasantes)

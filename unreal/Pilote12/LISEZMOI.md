@@ -38,11 +38,57 @@ La vitesse au sol atteint 5 m/s et le sprint 8,8 m/s. La visée et la charge lim
 
 Un clic bref déclenche une impulsion au relâchement. Maintenir pendant 0,85 s donne la pleine charge. Le trait sur la jauge marque 35 %, le seuil de déformation du terrain. La cible suit le réticule, avec un contrôle du trajet depuis l’arme pour les obstacles proches. Les bâtiments sont protégés par un test de proximité. Un impact trop proche du héros ou du bord de zone ne creuse pas. La récupération dure entre 0,19 et 0,70 s. Le tir ne blesse aucun personnage.
 
-## Sources des costumes
+## Fabrication des personnages et contrôle du tir
 
-Les tenues sont des maillages supplémentaires qui suivent les squelettes existants. Les fichiers Unreal prêts à jouer sont dans `Content/MozaPilote/Tenues`. La commande M permet de comparer avec les anciens personnages en formes simples.
+Le pilote utilise les squelettes d’origine et les ressources prêtes à jouer de `Content/MozaPilote/Tenues`. Le maillage du corps s’arrête sous la manchette. La tenue porte la main, les cinq doigts et, chez Arnaud, le lance-lumière. Le poignet est articulé. La clé de forme `Flexion` replie les doigts libres pendant l’appel, la course et la réception. Chez Arnaud, `Detente` entraîne l’index et le levier pendant la charge. Les doigts n’ont pas de squelette indépendant.
 
-Pour régénérer ces ressources, lancer Blender en arrière-plan depuis `outils/blender` avec `--factory-startup --python tenues.py -- <dossier export absolu>`, puis répéter avec `visee.py`. Les scripts Unreal `Scripts/mz_tenues.py` et `Scripts/mz_visee.py` importent les FBX depuis `outils/blender/export`. Ils nécessitent les squelettes d’origine. Les joueurs peuvent utiliser directement les ressources compilées du dépôt.
+Les visages sont construits dans `visages.py`. Les iris, les reflets et les cils suivent la surface de la joue et du front. Les clés `Clignement` et `Concentration` animent les paupières, la bouche et les sourcils. La clé `Souffle` déplace la cape, sa broderie et les pans des écharpes selon la vitesse et le saut. Le regard se décale au repos. Le bas de la cape possède une seconde déformation `Ressac` pilotée par un ressort amorti, et les deux basques suivent les cuisses. Les courbes sont portées par le maillage qui pilote la pose pour que les tenues liées les reçoivent. `M_Atelier` doit être enregistré avec la prise en charge des cibles de morphing.
+
+Le post-traitement `M_Encre` combine les écarts de profondeur et les contrastes locaux. Pour comparer le même cadre, utiliser `-MzSansEncre` ou régler `-MzEncre=0.8`. Le matériau des personnages conserve ses aplats indépendamment de ce réglage.
+
+Les huit clips de visée mobile couvrent les directions à intervalles de 45°. Le mélange suit la direction du déplacement réel. Le pied directeur lève la pointe, le pied suiveur rase le sol. Le rayon est aligné en résolvant la rotation autour de l’épaule avec la hauteur du cristal au-dessus du poignet. Le recul s’applique le long de l’axe corrigé.
+
+Le saut suit la vitesse verticale du personnage. Le recul, le balancier du bras libre et la pose des jambes sont évalués séparément. Les poses de réception utilisent les longueurs de cuisse et de tibia propres au héros pour conserver les appuis sur sol plat. Le calcul est fait à la création des clips dans Blender. Le tir est validé après évaluation du squelette, puis la lumière suit le canon en conservant la première cible. Chaque impulsion modifie le terrain au plus une fois.
+
+### Refaire les ressources
+
+1. Dans `outils/blender`, exécuter `corps.py`, `tenues.py`, puis `visee.py` avec Blender 5.3. Exemple de commande PowerShell avec Blender dans le PATH.
+
+```powershell
+foreach ($script in 'corps.py','tenues.py','visee.py') {
+    blender --background --factory-startup --python-exit-code 1 --python $script -- (Resolve-Path export).Path
+    if ($LASTEXITCODE) { throw "Echec Blender $script" }
+}
+```
+
+2. Depuis `MozaPilote`, lancer les scripts Python Unreal dans le projet compilé. Le matériau de tissu, de cuir et de métal martelé exige un moteur de rendu actif. Les textures intermédiaires sont générées dans `Saved/Atelier`. Conserver les matériaux de peau et les squelettes du dossier `Heros`.
+
+```powershell
+foreach ($script in 'mz_lave.py','mz_flocons.py','mz_atelier.py','mz_encre.py','mz_tenues.py','mz_visee.py') {
+    & "$env:UE_ROOT\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" (Resolve-Path MozaPilote.uproject).Path -run=pythonscript "-script=$((Resolve-Path Scripts/$script).Path)" -AllowCommandletRendering -RenderOffscreen -unattended -nosound -NoP4
+    if ($LASTEXITCODE) { throw "Echec Unreal $script" }
+}
+```
+
+3. Depuis le même dossier, lancer `.\Scripts\mz_controle_saut.ps1`. Le script vérifie les événements du tir aérien et la distance entre la base du rayon et la bouche du canon calculée à partir du poignet. Examiner également les images car le test numérique ne détecte pas un décalage du cristal dans le modèle.
+
+Le contrôle `-Scenario Mur` simule une impulsion derrière un obstacle. L’option `-Scenario Pas -CapPas -90` déclenche un tir en se déplaçant vers la gauche. `-Images 60` rejoue la scène à 60 pas par seconde. Les fichiers sont consignés dans `Saved/ControleSaut`. Le test vérifie les journaux et le nombre de captures, sans juger la qualité graphique.
+
+Pour un contrôle visuel manuel, lancer l’éditeur avec le projet, `-game -MzTroisieme -MzSansTexte -MzCapture=<chemin absolu.png> -MzDuree=9 -benchmark -fps=30`, puis choisir un scénario.
+
+| Scénario | Paramètres supplémentaires |
+|---|---|
+| Sept angles du Voyageur | `-MzPlanche` |
+| Arnaud au repos ou en visée | `-MzPlanche -MzArnaud` avec ou sans `-MzVisee` |
+| Portrait du Voyageur | `-MzOrbite=22 -MzGrosPlan=73` |
+| Paupières fermées | `-MzArnaud -MzOrbite=14 -MzGrosPlan=92 -MzYeuxFermes` |
+| Tir bref depuis le repos | `-MzRafale -MzPortrait=68 -MzImpulsion` |
+| Tir bref derrière un muret de test | `-MzRafale -MzPortrait=68 -MzCadre=360 -MzImpulsion -MzCouvert` |
+| Saut sans tir | `-MzRafale -MzPortrait=60 -MzSautEssai=1` |
+| Saint-David au départ, Mémoire ou Oubli | `-MzZone=CIT -MzVue=depart -MzNiveau=7` ou `-MzNiveau=-7` |
+| Peinture des bouviers | `-MzLave -MzLaveVue=11 -MzLaveCote=-10 -MzLaveHaut=5 -MzTourne=74 -MzTangage=9` |
+
+Le pas fixe facilite les comparaisons de poses et ne mesure pas les performances.
 
 ## Historique du prototype
 
@@ -51,7 +97,7 @@ Le territoire de départ du monde classique : douze zones voisines, qui couvrent
 
 | Id | Nom | Type | Pôles (- / +) |
 |---|---|---|---|
-| CIT | Saint-David-de-Falardeau, la Ville-Écorce | Citadelle | Oubli / Mémoire |
+| CIT | Saint-David-de-Falardeau, la Sorcière des ruines | Citadelle | Oubli / Mémoire |
 | DON | Le Puits des Neuf Édits | Donjon | Tyrannie / Liberté |
 | RES | Les Chinampas Dérivantes de Tezcamixtli | Ressource | Folie / Raison |
 | ANT | L'Exarchat des Lucioles | Antre | Nuit / Aurore |

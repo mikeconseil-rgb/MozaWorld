@@ -3711,13 +3711,29 @@ function listeSauv(mode_,f){const o=[];for(let i=1;i<=NSAUV;i++){const s=lireSau
   o.push({l:'Retour',ic:'◆',go:openMenu});return o}
 function openSauver(f){ui('menu',{sur:'Sauvegarder',t:'Choisir un emplacement',deux:true,f:f||0,corps:`<p class="petit">${NSAUV} emplacements. Partie en cours : ${resumeSauv()}.</p>`,back:openMenu,opts:listeSauv('sauver')})}
 function openCharger(){ui('menu',{sur:'Charger',t:'Reprendre une partie',deux:true,corps:'<p class="petit">La partie en cours est remplacée par celle de l\'emplacement choisi (sauvegardez-la d\'abord si vous voulez la garder).</p>',back:openMenu,opts:listeSauv('charger')})}
-function ecrireSauv(i,ecraser){const go=()=>{S.pos=[P.x,P.z,P.yaw];save();try{localStorage.setItem(cleSauv(i),JSON.stringify({t:Date.now(),r:resumeSauv(),d:localStorage.getItem('mz-tv-1')}));
-      toast('Partie sauvegardée','Emplacement '+i,resumeSauv())}catch(e){toast('Sauvegarde impossible','Stockage plein ou bloqué',String(e.message||e))}openMenu()};
+/* localStorage écrit clé par clé. En cas d'échec, restaurer les clés déjà modifiées. */
+function ecrireReprise(valeurs){
+  const avant=[],poser=(k,v)=>v===null?localStorage.removeItem(k):localStorage.setItem(k,v);
+  try{for(const [k,v] of Object.entries(valeurs)){const ancien=localStorage.getItem(k);poser(k,v);avant.push([k,ancien])}}
+  catch(e){for(const [k,v] of avant.reverse())try{poser(k,v)}catch(_){}throw e}}
+function ecrireSauv(i,ecraser){const go=()=>{S.pos=[P.x,P.z,P.yaw];try{const d=save();if(!d)throw Error('Écriture interrompue');
+      localStorage.setItem(cleSauv(i),JSON.stringify({t:Date.now(),r:resumeSauv(),d,monde:MONDE?MONDE.id:null,region:REGION.c}));
+      openMenu();toast('Partie sauvegardée','Emplacement '+i,resumeSauv())}catch(e){openMenu();toast('Sauvegarde impossible','Stockage plein ou bloqué',String(e.message||e))}};
   if(!ecraser)return go();
   ui('menu',{sur:'Sauvegarder',t:`Écraser l'emplacement ${i} ?`,corps:`<p class="petit">${lireSauv(i).r}</p>`,back:()=>openSauver(i-1),opts:[{l:'Oui, écraser',ic:'▣',go},{l:'Non',ic:'◆',go:()=>openSauver(i-1)}]})}
 function chargerSauv(i){const s=lireSauv(i);if(!s)return;
-  ui('menu',{sur:'Charger',t:`Charger l'emplacement ${i} ?`,corps:`<p class="petit">${s.r} · ${dateSauv(s.t)}</p>`,back:openCharger,
-    opts:[{l:'Oui, charger',ic:'▲',go:()=>{try{localStorage.setItem('mz-tv-1',s.d);location.reload()}catch(e){toast('Chargement impossible','',String(e.message||e))}}},{l:'Non',ic:'◆',go:openCharger}]})}
+  const ancien=!('monde' in s);
+  ui('menu',{sur:'Charger',t:`Charger l'emplacement ${i} ?`,corps:`<p class="petit">${s.r} · ${dateSauv(s.t)}${ancien?' · Ancienne sauvegarde, vérifiez que le monde actuel est le bon.':''}</p>`,back:openCharger,
+    opts:[{l:'Oui, charger',ic:'▲',go:()=>{try{
+      const j=JSON.parse(s.d),vecteur=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite);
+      if(!j||!j.lv||!vecteur(j.pos,3))throw Error('Partie illisible');
+      const changements={'mz-apres':'jeu','mz-aller':null,'mz-aller-v':null};
+      if(!ancien){
+        if(!vecteur(s.region,2))throw Error('Région illisible');
+        if(s.monde!==null&&(typeof MONDES_BANQUE==='undefined'||!MONDES_BANQUE.some(m=>m.id===s.monde)))throw Error('Monde indisponible');
+        changements['mz-monde']=s.monde;changements['mz-region']=JSON.stringify(s.region)}
+      changements['mz-tv-1']=s.d;ecrireReprise(changements);save.enTransit=true;location.reload()
+    }catch(e){toast('Chargement impossible','',String(e.message||e))}}},{l:'Non',ic:'◆',go:openCharger}]})}
 /* MozaWorld 2.5 : un peu plus de vie dans le monde (17 nov., « le jeu est fluide, tu peux améliorer un peu les graphiques »).
    Des poussières de lumière flottent autour du héros, de la couleur de la zone ; le bloom les fait briller. Coût : 260 points, un seul appel de dessin.
    Rien en qualité « Fluide ».
@@ -4712,7 +4728,8 @@ function donnerDepart(){for(const id of ZONES_DEP){const Z=ZWZ(id),lv=(Z.mod||id
 }
 /* 12 déc. 2026 : le paquet, la réserve de mana et les rencontres sont sortis avec le combat de cartes */
 for(const k of['deck','cards','res','renc','sr','pieges'])delete S[k];
-function save(){const ici=new Set(secrets.map(q=>q.k));S.found=(S.found||[]).filter(k=>typeof k==='string'&&!ici.has(k)).concat(secrets.filter(q=>q.found).map(q=>q.k));try{localStorage.setItem('mz-tv-1',JSON.stringify(S))}catch(_){}}
+function etatPartie(){const ici=new Set(secrets.map(q=>q.k));S.found=(S.found||[]).filter(k=>typeof k==='string'&&!ici.has(k)).concat(secrets.filter(q=>q.found).map(q=>q.k));return JSON.stringify(S)}
+function save(){if(save.enTransit)return null;try{const d=etatPartie();localStorage.setItem('mz-tv-1',d);return d}catch(_){return null}}
 const now=()=>Date.now()/1000;
 const restLeft=Z=>Math.max(0,(S.rest[Z.id]||0)-now());
 
@@ -4881,9 +4898,13 @@ function titre(){mode='titre';const o=[];if($('seuil-ver'))$('seuil-ver').textCo
   ui('seuil',{opts:o})}
 /* 2.15 : régions. Voyager = enregistrer, recentrer la région sur une tuile, recharger la page ; « apres » dit quoi faire au réveil. */
 const regionOrigine=()=>dReg(DEP_C())<1;   /* 2.49 : la région de départ (Saint-David-de-Falardeau, ou le cœur de votre fleur dans un monde généré) */
-function voyagerRegion(c,apres){if(started&&apres!=='neuf')S.pos=[P.x,P.z,P.yaw];if(apres!=='neuf')save();
+function voyagerRegion(c,apres,auDepart=false){if(save.enTransit)return;
   if(typeof rechargeAutorisee==='function'&&!rechargeAutorisee()){if(typeof libererGPU==='function')libererGPU();arretBoucle('voyage');return}   /* 22 nov. : pas de boucle de voyages */
-  try{localStorage.setItem('mz-region',JSON.stringify([Math.round(c[0]),Math.round(c[1])]));localStorage.setItem('mz-apres',apres||'jeu')}catch(_){}
+  const pos=S.pos;
+  try{const changements={'mz-region':JSON.stringify([Math.round(c[0]),Math.round(c[1])]),'mz-apres':apres||'jeu'};
+    if(apres!=='neuf'){if(auDepart)S.pos=null;else if(started)S.pos=[P.x,P.z,P.yaw];changements['mz-tv-1']=etatPartie()}
+    ecrireReprise(changements);save.enTransit=true
+  }catch(e){S.pos=pos;toast('Voyage impossible','Stockage plein ou bloqué',String(e.message||e));return}
   const v=$('voyage');if(v){v.hidden=false;v.classList.add('on')}
   /* 22 nov. (« manque de mémoire graphique » après un voyage, Xbox) : on rend la carte graphique AVANT de recharger, et on laisse
      une seconde à Edge pour la libérer vraiment ; sinon la nouvelle région ne trouve pas de contexte WebGL au démarrage. */
@@ -4896,8 +4917,8 @@ function startGame(neuf){if(neuf&&!regionOrigine()){voyagerRegion(DEP_C(),'neuf'
   if(neuf){const g0=S.graine;do S.graine=Math.floor(Math.random()*997)+1;while(S.graine===g0);   /* 20 nov. : une graine neuve, pour que chaque module oublie l'ancien monde */NIV_DEP=nivDep(S.graine);S.traces=[];for(const Z of ZN){const l0=NIV_DEP[Z.id]||0;S.lv[Z.id]=l0;S.own[Z.id]=false;S.emp[Z.id]=false;S.rest[Z.id]=0;Z.lv=Z.lvT=l0;rebuild(Z);Z.update(l0);placeAlt(Z)}CULL.dirty=true;
     terrainAll();
     S.hurt=0;S.lives=1;S.nc=0;S.tc=0;S.memoire={};S.parole={};S.riv=null;for(const id of IDS)S.act[id]=false;for(const s of secrets)s.found=false;S.found=[];S.secT={};
-    donnerDepart();if(typeof riv==='function')riv();CULL.dirty=true;terrainAll();save()}   /* 2.49 : les maisons prennent leur fleur dès le départ */
-  $('seuil').classList.add('parti');closeUI();$('seuil').hidden=true;started=true;initAudio();tp(neuf?DEP_ID():(zoneAt(P.x,P.z)||CIT).id);
+    donnerDepart();if(typeof riv==='function')riv();CULL.dirty=true;terrainAll();S.pos=null;save()}   /* 2.49 : les maisons prennent leur fleur dès le départ */
+  $('seuil').classList.add('parti');closeUI();$('seuil').hidden=true;started=true;initAudio();tp(neuf||(!S.pos&&regionOrigine())?DEP_ID():(zoneAt(P.x,P.z)||CIT).id);
   if(!neuf&&S.pos){P.x=S.pos[0];P.z=S.pos[1];P.yaw=S.pos[2];P.y=ground(P.x,P.z)}
   mode='monde';recaler(true);hudKey='';etatHud();
   if(neuf)setTimeout(()=>toast(MONDE?'Votre royaume en fleur':'Saint-David-de-Falardeau · votre territoire',`Vos ${ZONES_DEP.length} zones de départ sont à vous, au niveau 1`,'Montez-les à leur Pierre d\'éveil, puis partez éveiller les zones voisines.'),900)}
@@ -5005,7 +5026,7 @@ function mort(){for(const id of Object.keys(S.own)){if(S.own[id]){S.own[id]=fals
   donnerDepart();CULL.dirty=true;terrainAll();   /* 18 nov. : l'héritier repart comme une nouvelle partie, territoire de départ au niveau 1, pôles retirés au hasard */
   S.hurt=0;S.lives=(S.lives||1)+1;save();etatHud();hudKey='';
   ui('menu',{sur:'Mort du héros',t:'La mosaïque vous oublie',corps:`<p>Troisième blessure. Vous perdez vos zones : elles gardent leur niveau mais redeviennent sauvages. L'héritier reçoit à nouveau le territoire de départ, au niveau 1.</p><p class="petit">Votre empreinte reste : reprendre une ancienne zone à vous sera plus facile. Un héritier se lève à Saint-David-de-Falardeau.</p>`,
-    opts:[{l:'Se relever',ic:'✦',go:()=>{if(!regionOrigine()){S.pos=null;save();voyagerRegion(DEP_C(),'jeu');return}tp(DEP_ID());toMonde()}}]});mode='menu'}
+    opts:[{l:'Se relever',ic:'✦',go:()=>{if(!regionOrigine()){voyagerRegion(DEP_C(),'jeu',true);return}tp(DEP_ID());toMonde()}}]});mode='menu'}
 function pauseEpreuve(){const keep=E;mode='menu';ui('menu',{sur:'Épreuve en pause',t:'Abandonner ?',corps:'<p class="petit">Abandonner ne blesse pas, la zone ne change pas.</p>',
   back:()=>{closeUI();mode='epreuve'},opts:[{l:'Continuer l\'épreuve',ic:'▲',go:()=>{closeUI();mode='epreuve'}},{l:'Abandonner',ic:'◆',go:()=>{if(E&&E.fin)E.fin();E=null;$('jeu').hidden=true;toMonde()}}]});$('jeu').hidden=!keep.monde?false:false}
 
@@ -5566,6 +5587,20 @@ if(window.MZ)window.MZ.lave={get pret(){return pret},get site(){return site},get
 const PORTEE=70,RAYON=8.5,PROF=3.4;
 /* Que l'Omnimessie bénisse ce rayon, et pardonne au sol ses cratères. */
 let recharge=0,T=0,prets=false,rayon=null,halo=null,expl=[],etinc=null,eclats=[],braises=[],nE=0;
+/* Le point touché reste celui du tir. Seul le départ du trait suit le canon,
+   après la pose du bras et la mise à jour de la position du héros dans move. */
+const impact=new THREE.Vector3(),depart=new THREE.Vector3(),direction=new THREE.Vector3(),axe=new THREE.Vector3(0,1,0);
+function calerRayon(){
+  const R=hero.userData.R;
+  if(HEROS_QUI!=='arnaud'||!R||!R.bouche){rayon.visible=halo.visible=false;return}
+  R.bouche.getWorldPosition(depart);
+  direction.subVectors(impact,depart);
+  const longueur=direction.length();
+  if(longueur<1e-6){rayon.visible=halo.visible=false;return}
+  rayon.position.lerpVectors(depart,impact,.5);
+  rayon.quaternion.setFromUnitVectors(axe,direction.divideScalar(longueur));
+  halo.position.copy(rayon.position);halo.quaternion.copy(rayon.quaternion);
+  rayon.scale.y=halo.scale.y=longueur}
 const basique=(r,g,b,o)=>new THREE.MeshBasicMaterial(Object.assign({color:new THREE.Color(r,g,b)},o||{}));
 const additif={transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false};
 function preparer(){prets=true;
@@ -5607,8 +5642,9 @@ window.tirerLaser=function(){if(typeof HEROS_QUI==='undefined'||HEROS_QUI!=='arn
   /* le rayon part du canon et descend doucement : il touche le sol à une vingtaine de mètres sur le plat */
   const x0=P.x+fx*.9,y0=P.y+.95,z0=P.z+fz*.9;let x=x0,y=y0,z=z0,touche=false;
   for(let d=1;d<=PORTEE;d+=.75){x=x0+fx*d;z=z0+fz*d;y=y0-d*.05;const g=d<3?ground(x,z):stand(x,z,y).g;if(g>=y-.05){y=Math.max(g,y-.4);touche=true;break}}
-  const dx=x-x0,dy=y-y0,dz=z-z0,L=Math.hypot(dx,dy,dz),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/L,dy/L,dz/L));
-  for(const m of[rayon,halo]){m.position.set((x+x0)/2,(y+y0)/2,(z+z0)/2);m.quaternion.copy(q);m.scale.set(.09,L,.09);m.visible=true}halo.scale.set(.32,L,.32);rayon.userData.t=.24;
+  const L=Math.hypot(x-x0,y-y0,z-z0);
+  impact.set(x,y,z);rayon.scale.set(.09,L,.09);halo.scale.set(.32,L,.32);
+  rayon.visible=halo.visible=true;rayon.userData.t=.24;calerRayon();
   /* le trou : seulement en terrain libre */
   let trou=false;
   if(touche&&Math.abs(y-ground(x,z))<1.2){const Z=zoneAt(x,z);let libre=!!Z&&!(typeof laveDedans==='function'&&laveDedans(x,z));
@@ -5621,7 +5657,8 @@ window.tirerLaser=function(){if(typeof HEROS_QUI==='undefined'||HEROS_QUI!=='arn
   exploser(x,touche?ground(x,z)+(trou?PROF*.5:0):y,z,touche);sonTir(Math.min(.25,L/300));
   if(window.MZ&&window.MZ.laser)window.MZ.laser.dernier={x,y,z,touche,trou};return true};
 /* l'horloge du fusil suit celle du jeu (en pause, tout s'arrête) */
-const _moveArnaud=move;move=function(dt){_moveArnaud(dt);if(dt>0){T+=dt;try{animer(dt)}catch(e){console.log('fusil laser :',e)}}};
+const _moveArnaud=move;move=function(dt){_moveArnaud(dt);if(dt>0){T+=dt;try{animer(dt)}catch(e){console.log('fusil laser :',e)}}
+  if(rayon&&rayon.visible)calerRayon()};
 if(window.MZ)window.MZ.laser={tirer:()=>{recharge=0;return window.tirerLaser()},get crateres(){return CRAT.size},dernier:null};
 })();
 /* ---------- Arrivée nette (23 nov. 2026, boucle 5) ----------

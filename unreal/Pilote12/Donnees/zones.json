@@ -15,17 +15,17 @@
   {
    "id": "CIT",
    "type": "CIT",
-   "nom": "Saint-David-de-Falardeau, la Ville-Écorce",
+   "nom": "Saint-David-de-Falardeau, la Sorcière des ruines",
    "sur": "Citadelle · Décagone · Forêt boréale · Inspiration slave",
    "pole_moins": "Oubli",
    "pole_plus": "Mémoire",
-   "recit": "Ouliana racla des écorces pendant onze hivers, pour trois mesures de seigle par saison et le droit de dormir dans la tour de la porte. On les lui apportait par paniers, tirées de la boue où les gens de Saint-David-de-Falardeau jetaient tout ce qu'ils avaient écrit. Elle ne savait pas lire. On l'avait choisie pour cela. À sa mort, on trouva sous sa paillasse une seule écorce intacte, pliée en huit, que personne ne déplia.",
+   "recit": "À Saint-David-de-Falardeau, un rôdeur cherche sa chienne parmi les ruines de la cathédrale impériale. Il y rencontre Maëlle. Sous leurs pas dort la cloche qui sonna quarante jours sans faire revenir l’impératrice. Dans la neige, les traces de Mia mènent jusqu’au porche.",
    "paliers": [
-    "Rondins lessivés jusqu'au beige d'écorce morte. La neige efface les contours, les places sont trop vastes pour les rares feux.",
-    "Bouleaux pelés, tas de copeaux blancs, ciel bas et lumière de lampe à suif.",
-    "Palissade de mélèze brun, bulbes de bois, taïga vert sapin sous une lumière d'étain.",
-    "Écorces lisibles cousues aux murs comme des écailles, lumière de cire derrière les volets.",
-    "Chaque rondin gravé et repeint en minium, ocre et malachite. Aube froide et claire, lucioles d'ambre."
+    "La neige emplit les arches écroulées. Plus aucune trace ne rejoint la cathédrale.",
+    "Un porche de mélèze penche sous le givre. La cloche gravée se devine à peine.",
+    "À la lisière de la taïga, les lanternes du porche éclairent les empreintes de Mia.",
+    "Le chemin de la Mémoire émerge sous la neige. Quarante clous bordent le pignon du porche.",
+    "La lumière des fenêtres traverse la brume. Chaque pierre de la cathédrale retrouve sa place dans le souvenir du village."
    ],
    "biome": null,
    "mana": null,

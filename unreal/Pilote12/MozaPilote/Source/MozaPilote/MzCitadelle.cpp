@@ -11,6 +11,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
 #include "Misc/FileHelper.h"
 #include "Misc/PackageName.h"
 #include "Dom/JsonObject.h"
@@ -29,7 +30,8 @@ namespace
 	// constructeur : 3 sections visibles (0 pierre, 1 bois/arbres en couleurs de sommet, 2 braises), une de collision
 	struct FBloc
 	{
-		FSecC S[6]; /* 0 pierre (muraille), 1 bois peint par sommet, 2 braise, 3 rondins, 4 bardeaux, 5 roche */ FSecC SC; int32 Cur = 0; FColor Coul = FColor::White; bool bCol = true, bVis = true;
+		FSecC S[27]; // 13..19 veilles, 20..26 bois calcinés
+		 /* 0 pierre (muraille), 1 bois peint par sommet, 2 braise, 3 rondins, 4 bardeaux, 5 roche, 6 granite du parement, 7 neige, 8 pierre polie, 9 empreintes, 10 fanaux, 11 congères, 12 cloche */ FSecC SC; int32 Cur = 0; FColor Coul = FColor::White; bool bCol = true, bVis = true;
 		static void Ajout(FSecC& s, const FVector& a, const FVector& b, const FVector& c, const FColor& Co)
 		{
 			const FVector n = FVector::CrossProduct(b - a, c - a).GetSafeNormal();
@@ -95,6 +97,28 @@ namespace
 	FVector2D Pol(float r, float AzDeg) { return FVector2D(r * FMath::Cos(FMath::DegreesToRadians(AzDeg)), r * FMath::Sin(FMath::DegreesToRadians(AzDeg))); }
 	FVector2D V2(const TSharedPtr<FJsonValue>& V) { const auto& A = V->AsArray(); return FVector2D(A[0]->AsNumber(), A[1]->AsNumber()); }
 
+	// Ces deux détails doivent rester identifiables lorsque l'enceinte
+	// se couvre de cendre ou de givre. Même rampe que le bois à ±0,5.
+	void PatineCIT(UProceduralMeshComponent* Finitions, float Etat)
+	{
+		const float Cendre=FMath::Clamp((-Etat-.5f)/6.f,0.f,1.f);
+		const float Givre=FMath::Clamp((Etat-.5f)/6.f,0.f,1.f);
+		static const FName ParamCendre(TEXT("Cendre")), ParamGivre(TEXT("Givre"));
+		auto Regler = [&](int32 Section,float Gris,float Gel)
+		{
+			auto* Mat=Cast<UMaterialInstanceDynamic>(Finitions->GetMaterial(Section));
+			if(!Mat) return;
+			if(Mat->K2_GetScalarParameterValue(ParamCendre)!=Gris)
+				Mat->SetScalarParameterValue(ParamCendre,Gris);
+			if(Mat->K2_GetScalarParameterValue(ParamGivre)!=Gel)
+				Mat->SetScalarParameterValue(ParamGivre,Gel);
+		};
+		// La neige tassée conserve une ombre bleutée sous la poudreuse.
+		// Le bronze du relief prend moins de suie que le bois du tympan.
+		Regler(9,Cendre+.19f*Givre,.035f*Givre);
+		Regler(12,.14f*Cendre,Givre);
+	}
+
 	// pieces d'une tour de l'enceinte (repere : centre P, azimut radial Az)
 	const float TOUR = 5.f, H_MUR = 8.f, H_TOUR = 15.f, EP_MUR = 4.f;
 }
@@ -107,6 +131,7 @@ void AMzZone::HabillerCIT()
 	auto Matiere = [](const TCHAR* NomM) -> UMaterialInterface* { const FString C = FString::Printf(TEXT("/Game/MozaPilote/%s"), NomM); return FPackageName::DoesPackageExist(C) ? LoadObject<UMaterialInterface>(nullptr, *(C + TEXT(".") + NomM)) : nullptr; };
 	UMaterialInterface* Pierre = Matiere(TEXT("M_MzPierre")); UMaterialInterface* Bois = Matiere(TEXT("M_MzCouleur")); if (!Bois) Bois = Matiere(TEXT("M_MzSol"));
 	UMaterialInterface* Braise = Matiere(TEXT("M_MzLanterne"));
+	UMaterialInterface* CouleurLocale=Bois;
 	if (Bois && Bois->GetName() == TEXT("M_MzCouleur")) { BoisDyn = UMaterialInstanceDynamic::Create(Bois, this); Bois = BoisDyn; }
 	RayonCIT = Plan->GetNumberField(TEXT("enceinte")); PorteCIT = Plan->GetNumberField(TEXT("porte")); VillageCIT = V2(Plan->GetField<EJson::Array>(TEXT("village")));
 	for (const auto& Cc : Plan->GetArrayField(TEXT("collines"))) SommetsCIT.Add(V2(Cc->AsObject()->GetField<EJson::Array>(TEXT("p"))));
@@ -152,26 +177,189 @@ void AMzZone::HabillerCIT()
 			B.Tri(A, A + p1, A + p0); B.Tri(Bp, Bp + p0, Bp + p1); // bouts sciés
 		}
 	};
-	// parement : pierres de tailles inegales en assises irregulieres, en legere saillie sur une face (pas de collision)
+	// Parement remonté avec les pierres de la cathédrale. Les blocs sont
+	// grenus dans la masse, avec des angles émoussés et une assise humide.
 	auto Parement = [&](const FVector2D& O, const FVector2D& D, const FVector2D& Nf, float L, float z0, float z1, float Ep, int32 Graine)
 	{
-		FRandomStream Rp(Graine); const bool bc = B.bCol; const int32 cc = B.Cur; const FColor co = B.Coul; B.bCol = false; B.Cur = 0;
-		const float Az = FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X));
-		for (float z = z0; z < z1 - 0.15f; )
+		FRandomStream Rp(Graine);
+		const bool bc = B.bCol;
+		const int32 cc = B.Cur;
+		const FColor co = B.Coul;
+		B.bCol = false;
+		const bool Retour = D.Y*Nf.X - D.X*Nf.Y < 0;
+		auto Local = [&](float U,float Z,float Prof) { return FVector(O+D*U+Nf*(Ep+Prof),Z); };
+		auto Face = [&](FVector A,FVector P,FVector Q,FVector R)
 		{
-			const float h = FMath::Min(Rp.FRandRange(0.45f, 0.95f), z1 - z); float u = -Rp.FRandRange(0.f, 0.6f);
-			while (u < L)
+			if (Retour) B.Quad(A,R,Q,P);
+			else B.Quad(A,P,Q,R);
+		};
+		for (float Z = z0; Z < z1 - .07f;)
+		{
+			const float Taille = Rp.FRandRange(.31f,.73f);
+			const float Haut = Z+Taille+.18f<z1 ? Taille : z1-Z;
+			for (float U=0; U<L-.07f;)
 			{
-				const float l = Rp.FRandRange(0.6f, 1.7f), a = FMath::Max(u, 0.f), b = FMath::Min(u + l, L);
-				if (b - a > 0.15f) { const float t = Rp.FRandRange(0.03f, 0.14f), g = Rp.FRandRange(0.86f, 1.08f); B.Coul = FColor(uint8(FMath::Min(255.f, 255 * g)), uint8(FMath::Min(255.f, 252 * g)), uint8(FMath::Min(255.f, 246 * g)));
-					B.BoxZ(O + D * ((a + b) * 0.5f) + Nf * (Ep + t * 0.5f - 0.04f), z + 0.03f, z + h - 0.03f, (b - a) * 0.5f - 0.04f, t * 0.5f + 0.04f, Az); }
-				u += l;
+				const float Longueur = Rp.FRandRange(.52f,Rp.FRand()<.19f ? 2.1f : 1.39f);
+				const float Largeur = U+Longueur+.31f<L ? Longueur : L-U;
+				const float Epaisseur = Rp.FRandRange(.032f,.081f);
+				const float Creux = Rp.FRandRange(.008f,.02f);
+				const float Bas = Z+.007f, Dessus=Z+Haut-.008f;
+				const float Gauche=U+.008f, Droite=U+Largeur-.009f;
+				const float Teinte = Rp.FRandRange(.22f,.47f)*FMath::Clamp(.57f+(Z-z0)/2.f,.57f,1.f);
+				const float Fer=Rp.FRandRange(-.15f,.21f);
+				B.Cur=6;
+				B.Coul=Lin(Teinte*(.92f+Fer),Teinte*.985f,Teinte*(1.05f-Fer));
+				// Une face et deux chanfreins par côté. Pas de boîte cachée dans le mur.
+				const FVector2D Coins[]={{Gauche,Bas},{Droite,Bas},{Droite,Dessus},{Gauche,Dessus}};
+				FVector Bord[4], Interieur[4], Pied[4];
+				for (int32 K=0;K<4;++K)
+				{
+					const float Usure=Creux*Rp.FRandRange(.65f,Rp.FRand()<.086f ? 4.7f : 1.65f);
+					const float X=Coins[K].X+Rp.FRandRange(-.006f,.006f), Y=Coins[K].Y+Rp.FRandRange(-.006f,.006f);
+					Pied[K]=Local(X,Y,-.011f);
+					Bord[K]=Local(X,Y,Epaisseur-Creux);
+					Interieur[K]=Local(X+(K==0 || K==3 ? Usure : -Usure),Y+(K<2 ? Usure : -Usure),Epaisseur);
+				}
+				Face(Interieur[0],Interieur[1],Interieur[2],Interieur[3]);
+				for(int32 K=0;K<4;++K)
+				{
+					const int32 J=(K+1)%4;
+					Face(Interieur[K],Bord[K],Bord[J],Interieur[J]);
+					Face(Bord[K],Pied[K],Pied[J],Bord[J]);
+				}
+				U+=Largeur;
 			}
-			z += h;
+			Z+=Haut;
 		}
-		B.bCol = bc; B.Cur = cc; B.Coul = co;
+		// Le bandeau de granite conserve une fine ligne de neige. Aux joints
+		// discontinus se forment de petites grappes de glaçons effilés.
+		const float Az=FMath::RadiansToDegrees(FMath::Atan2(D.Y,D.X));
+		for (float U=0;U<L-.1f;)
+		{
+			const float Largeur=FMath::Min(L-U,Rp.FRandRange(1.54f,2.9f));
+			const float Haut=z1-.17f;
+			B.Cur=6;
+			B.Coul=Lin(.32f,.28f,.2f);
+			B.Box(Local(U+Largeur*.5f,Haut,.12f),FVector(Largeur*.5f-.012f,.18f,.112f),Az);
+			B.Cur=7;
+			B.Coul=FColor::White;
+			B.Box(Local(U+Largeur*.5f,Haut+.126f,.135f),FVector(Largeur*.5f,.193f,.033f),Az);
+			if (Rp.FRand()<.37f)
+			{
+				for(int32 J=0;J<6;++J)
+				{
+					const float W=Rp.FRandRange(.015f,.054f);
+					const FVector Racine=Local(U+J*.084f,Haut+.11f,.318f);
+					const FVector Pointe=Racine-FVector(0,0,W*Rp.FRandRange(4.f,14.f));
+					B.Cur=1;
+					B.Coul=Lin(.55f,.77f,.93f);
+					for(int32 K=0;K<5;++K)
+						B.Tri(Racine+FVector(Pol(W,72.f*(K+1)),0),Racine+FVector(Pol(W,72.f*K),0),Pointe);
+				}
+			}
+			U+=Largeur;
+		}
+		B.bCol=bc; B.Cur=cc; B.Coul=co;
 	};
 
+	// Le signal des amoureux : une paire de lanternes, une seule éclairée.
+	// La ferronnerie protège le verre et dessine une ogive par-dessus le feu.
+	auto Signal = [&](FVector CentreFeu, FVector2D Exterieur, bool Allume)
+	{
+		const FVector Vers(Exterieur,0), Verticale(0,0,1);
+		const FVector Cote = FVector::CrossProduct(Verticale,Vers);
+		const bool AvantCol = B.bCol;
+		const int32 AvantCur = B.Cur;
+		const FColor AvantCoul = B.Coul;
+		B.bCol=false;
+		B.Cur=1;
+		B.Coul=C_FER;
+		auto PointFeu=[&](float X,float Y,float Z)
+		{
+			return CentreFeu+Vers*X+Cote*Y+Verticale*Z;
+		};
+		B.Poutre(PointFeu(-1.16f,0,.8f), PointFeu(.18f,0,.8f),.08f,.08f);
+		B.Poutre(PointFeu(-1.13f,0,.19f), PointFeu(-.41f,0,.8f),.06f,.06f);
+		B.Poutre(PointFeu(-.87f,0,-.3f), PointFeu(-.87f,0,.99f),.085f,.085f);
+		B.Poutre(PointFeu(0,0,.82f),PointFeu(0,0,.45f),.032f,.032f);
+		B.Tronc(8,PointFeu(0,0,-.36f),.11f,CentreFeu.Z-.26f,.235f);
+		B.Tronc(8,PointFeu(0,0,.25f),.33f,CentreFeu.Z+.46f,.064f);
+		B.Coul=Lin(.58f,.27f,.058f);
+		for (float Z : {-.27f,.24f})
+			B.Tronc(8,PointFeu(0,0,Z),.25f,CentreFeu.Z+Z+.037f,.25f);
+		B.Cur=Allume ? 2 : 1;
+		B.Coul=Allume ? FColor::White : Lin(.014f,.052f,.088f);
+		B.Tronc(8,PointFeu(0,0,-.25f),.169f,CentreFeu.Z+.25f,.187f);
+		B.Cur=1;
+		B.Coul=C_FER;
+		for (int32 J=0;J<8;++J)
+		{
+			const FVector Pied=PointFeu(0,0,-.26f)+FVector(Pol(.209f,45.f*J),0);
+			const FVector Tete=PointFeu(0,0,.26f)+FVector(Pol(.238f,45.f*J),0);
+			B.Poutre(Pied,Tete,.026f,.026f);
+			B.Poutre(Pied+Verticale*.27f,Tete+FVector(Pol(.091f,45.f*J+90.f),0),.018f,.018f);
+		}
+		if(Allume) AjouterLumiere(CentreFeu,FLinearColor(1.f,.38f,.11f),2.35f,4.9f,0);
+		B.bCol=AvantCol;
+		B.Cur=AvantCur;
+		B.Coul=AvantCoul;
+	};
+
+
+	// La neige s'accumule à l'abri des saillies. Même grille lissée pour
+	// les remblais contre la maçonnerie et les congères le long du chemin.
+	FSecC& GrilleNeige = B.S[11];
+	auto Nappe = [&](int32 Longueur, int32 Largeur, const auto& Echantillon)
+	{
+		const int32 Debut=GrilleNeige.P.Num();
+		auto Index = [&](int32 Ligne, int32 Colonne) { return Debut+Ligne*(Largeur+1)+Colonne; };
+		for (int32 Ligne=0; Ligne<=Longueur; ++Ligne)
+			for (int32 Colonne=0; Colonne<=Largeur; ++Colonne)
+			{
+				float Albedo=1.f;
+				const FVector P=Echantillon(Ligne,Colonne,Albedo);
+				GrilleNeige.P.Add(P*100.);
+				GrilleNeige.N.Add(FVector::UpVector);
+				GrilleNeige.C.Add(Lin(Albedo,Albedo*.969f+.031f,Albedo*.921f+.079f));
+			}
+		const FVector AxeLong=GrilleNeige.P[Index(1,0)]-GrilleNeige.P[Debut];
+		const FVector AxeCourt=GrilleNeige.P[Index(0,1)]-GrilleNeige.P[Debut];
+		const bool Retour=FVector::CrossProduct(AxeLong,AxeCourt).Z<0;
+		for (int32 Ligne=0; Ligne<=Longueur; ++Ligne)
+			for (int32 Colonne=0; Colonne<=Largeur; ++Colonne)
+			{
+				const int32 A=Index(Ligne,Colonne);
+				const FVector Longitudinal=GrilleNeige.P[Index(FMath::Min(Ligne+1,Longueur),Colonne)]-
+					GrilleNeige.P[Index(FMath::Max(Ligne-1,0),Colonne)];
+				const FVector Transversal=GrilleNeige.P[Index(Ligne,FMath::Min(Colonne+1,Largeur))]-
+					GrilleNeige.P[Index(Ligne,FMath::Max(Colonne-1,0))];
+				const FVector Normale=FVector::CrossProduct(Longitudinal,Transversal).GetSafeNormal();
+				GrilleNeige.N[A]=Retour ? -Normale : Normale;
+				if (Ligne<Longueur && Colonne<Largeur)
+				{
+					const int32 Suiv=Index(Ligne+1,Colonne);
+					if (Retour) GrilleNeige.T.Append({A,Suiv,A+1,Suiv,Suiv+1,A+1});
+					else GrilleNeige.T.Append({A,A+1,Suiv,Suiv,A+1,Suiv+1});
+				}
+			}
+	};
+	auto Depot = [&](FVector2D Origine, FVector2D Dir, FVector2D Vers, float Longueur, float Portee, float Epaisseur)
+	{
+		const int32 NbPas=FMath::Max(12,FMath::CeilToInt(Longueur/.22f));
+		const float Phase=Origine.X*.79f+Origine.Y*1.77f;
+		Nappe(NbPas,10,[&](int32 Ligne,int32 Colonne,float& Albedo)
+		{
+			const float U=Longueur*Ligne/NbPas, Q=Colonne*.1f;
+			const float Vent=.52f+.27f*FMath::Sin(U*1.09f+Phase)+.21f*FMath::Cos(U*2.34f-Phase);
+			const float Bout=FMath::Min(1.f,FMath::Min(U,Longueur-U)*1.68f);
+			const float Avance=Q*Portee*(.59f+.65f*Vent+.076f*FMath::Cos(U*4.4f+Q*5.f));
+			const FVector2D P=Origine+Dir*U+Vers*(Avance-.15f);
+			const float Profil=FMath::Square(1.f-Q*Q);
+			const float Bosse=Epaisseur*Bout*Profil*(.43f+.68f*Vent+.08f*FMath::Sin(7.f*Q+2.7f*U));
+			Albedo=.347f+.117f*FMath::SmoothStep(.0f,.115f,Bosse)+Vent*.015f;
+			return FVector(P,Hauteur(P.X,P.Y)+Bosse-.027f);
+		});
+	};
 	// ======================= ENCEINTE : dix pans, dix tours aux angles ; la porte au milieu du pan qui regarde le village
 	TArray<FVector2D> V; for (int32 i = 0; i < 10; i++) V.Add(Pol(Re, PorteCIT + 18.f + 36.f * i));
 	const int32 PanPorte = 9, Ecroules[2] = { 3, 6 };
@@ -180,7 +368,7 @@ void AMzZone::HabillerCIT()
 		const FVector2D A = V[i], Bv = V[(i + 1) % 10], D = (Bv - A).GetSafeNormal(), Ext = FVector2D(D.Y, -D.X).GetSafeNormal() * (FVector2D::DotProduct(FVector2D(D.Y, -D.X), (A + Bv) * 0.5f) > 0 ? 1.f : -1.f);
 		const float Az = FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X)), L = FVector2D::Distance(A, Bv) - 2.f * TOUR;
 		const FVector2D A0 = A + D * TOUR; // debut du mur, contre la tour
-		auto Mur = [&](float s0, float s1, float zHaut) { if (s1 - s0 < 0.05f) return; B.Cur = 0; B.BoxZ(A0 + D * ((s0 + s1) * 0.5f), Hp - 2.f, zHaut, (s1 - s0) * 0.5f, EP_MUR * 0.5f, Az); };
+		auto Mur = [&](float s0, float s1, float zHaut) { if (s1 - s0 < 0.05f) return; B.Cur=6; B.Coul=Lin(.25f,.235f,.22f); B.BoxZ(A0 + D * ((s0 + s1) * 0.5f), Hp - 2.f, zHaut, (s1 - s0) * 0.5f, EP_MUR * 0.5f, Az); };
 		const bool bPorte = i == PanPorte, bEcroule = i == Ecroules[0] || i == Ecroules[1];
 		const float m = L * 0.5f;
 		if (bPorte)
@@ -208,7 +396,18 @@ void AMzZone::HabillerCIT()
 		{
 			// le milieu du pan s'est effondre : chicot de 3 m, eboulis de part et d'autre ; une passerelle de bois garde le chemin de ronde
 			const float g0 = m - 6.f, g1 = m + 6.f; Mur(0, g0, Hp + H_MUR); Mur(g1, L, Hp + H_MUR);
-			for (float s = g0; s < g1; s += 2.f) Mur(s, FMath::Min(s + 2.f, g1), Hp + 1.5f + 2.5f * Hache(s, i));
+			for (int32 J=0;J<6;++J)
+			{
+				const float s=g0+2.f*J;
+				const float Dessus=Hp+1.5f+2.5f*Hache(s,i);
+				Mur(s,s+2.f,Dessus);
+				// La cassure découvre le même granite que le parement inférieur.
+				if (Dessus>Hp+1.6f)
+					Parement(A0+D*s,D,Ext,2.f,Hp+1.5f,Dessus,EP_MUR*.5f,1910+i*6+J);
+				B.bCol=false; B.Cur=7; B.Coul=FColor::White;
+				B.BoxZ(A0+D*(s+1.f),Dessus-.026f,Dessus+.072f,.997f,EP_MUR*.5f+.035f,Az);
+				B.bCol=true;
+			}
 			B.Cur = 0;
 			for (int32 k = 0; k < 26; k++)
 			{
@@ -223,7 +422,102 @@ void AMzZone::HabillerCIT()
 					Sculpter(TEXT("boulder_01"), FVector(Q,Hauteur(Q.X,Q.Y)+Taille*0.09f),
 						FVector(D,0), FVector(1.5f,1.f,0.89f)*Taille, Ro.Roll*Eclat);
 				}
-				B.bCol = t > 0.7f; B.BoxV(FVector(P.X, P.Y, Hauteur(P.X, P.Y) + t * 0.3f), Ro.RotateVector(FVector(t, 0, 0)), Ro.RotateVector(FVector(0, t * 0.7f, 0)), Ro.RotateVector(FVector(0, 0, t * 0.5f))); B.bCol = true;
+				// Même enveloppe de collision. Arêtes ébréchées, parement en
+				// granite sur les cassures, joints du mur sur les flancs intacts.
+				const FVector CentreBloc(P.X,P.Y,Hauteur(P.X,P.Y)+t*.3f);
+				B.bVis=false;
+				B.bCol=t>.7f;
+				B.BoxV(CentreBloc,Ro.RotateVector(FVector(t,0,0)),Ro.RotateVector(FVector(0,.7f*t,0)),Ro.RotateVector(FVector(0,0,.5f*t)));
+				B.bVis=true;
+				B.bCol=false;
+				FRandomStream Fracture(345+i*131+k);
+				// Trois familles de débris du transept : moellons éclatés,
+				// claveaux à moulure de cuivre et dalles où la neige accroche.
+				const bool Claveau=t>.75f && k%3==1;
+				const bool Givre=!Claveau && k%4!=1;
+				const float Frac=Fracture.FRandRange(.42f,.96f);
+				const float Teinte=Fracture.FRandRange(.198f,.395f);
+				const float PointeX=Fracture.FRandRange(-.28f,.28f);
+				const int32 Casse=Fracture.RandRange(0,7);
+				const float Versant=Fracture.FRandRange(-.53f,.48f);
+				auto LocalBloc = [&](float X,float Y,float Z)
+				{
+					return CentreBloc+Ro.RotateVector(FVector(X,Y,Z)*t);
+				};
+				FVector Dessus[8], Assise[8], Epaule[8], Neve[8];
+				const FVector2D Tranche[]={{-1,-.44},{-.74,-.7},{.7,-.7},{1,-.5},{1,.46},{.69,.7},{-.81,.7},{-1,.56}};
+				const FVector PointeHaute=LocalBloc(PointeX,0,.51f);
+				const FVector Verticale=Ro.RotateVector(FVector::UpVector);
+				for(int32 J=0;J<8;++J)
+				{
+					const FVector2D Coin=Tranche[J]*Fracture.FRandRange(.88f,1.06f);
+					const float Bris=(J==Casse || J==(Casse+1)%8) ? Frac : 1.f;
+					const float Y=Coin.Y*(Claveau ? .83f+Coin.X*.18f : 1.f);
+					Assise[J]=LocalBloc(Coin.X,Y,-.5f);
+					Epaule[J]=LocalBloc(Coin.X*.97f,Y*.97f,Fracture.FRandRange(.12f,.36f)*Bris);
+					const float R=Bris*Fracture.FRandRange(.71f,.97f);
+					const float Z=Claveau ? .48f : Fracture.FRandRange(.35f,.48f)*Bris;
+					Dessus[J]=LocalBloc(Coin.X*R,Y*R,Z);
+					const float Bord=FMath::Clamp(.75f+float(Coin.X)*Versant+Fracture.FRandRange(-.13f,.18f),.21f,1.04f);
+					Neve[J]=FMath::Lerp(PointeHaute,Dessus[J],Bord)-Verticale*.012;
+				}
+				for(int32 J=0;J<8;++J)
+				{
+					const int32 Suiv=(J+1)%8;
+					B.Cur=6;
+					B.Coul=Lin(Teinte*.86f,Teinte*.925f,Teinte);
+					B.Quad(Assise[J],Assise[Suiv],Epaule[Suiv],Epaule[J]);
+					B.Coul=Lin(Teinte*1.13f,Teinte,Teinte*.93f);
+					B.Quad(Epaule[J],Epaule[Suiv],Dessus[Suiv],Dessus[J]);
+					B.Tri(PointeHaute,Dessus[J],Dessus[Suiv]);
+					if(J>0 && J<7) B.Tri(Assise[0],Assise[Suiv],Assise[J]);
+					if(Givre)
+					{
+						B.Cur=7;
+						B.Coul=Lin(.86f,.89f,.96f);
+						B.Tri(PointeHaute+Verticale*(.115f*t),Neve[J],Neve[Suiv]);
+						B.S[7].N.Last(2)=Verticale;
+						for(int32 F=0;F<2;++F)
+						{
+							const FVector Direction=(Neve[F==0 ? Suiv : J]-PointeHaute).GetSafeNormal();
+							B.S[7].N.Last(F)=(Verticale+.36f*Direction).GetSafeNormal();
+						}
+					}
+				}
+				if(Claveau)
+				{
+					// Les filets sont brisés du même côté que la pierre.
+					for(float Cote : {-1.f,1.f})
+					{
+						const float Fin=Casse==3 || Casse==4 ? .24f : .68f;
+						B.Cur=6; B.Coul=Lin(.38f,.315f,.232f);
+						B.Poutre(LocalBloc(-.46f,.182f*Cote,.485f),LocalBloc(Fin,.27f*Cote,.485f),.136f*t,.147f*t);
+						B.Cur=1; B.Coul=Lin(.447f,.226f,.076f);
+						B.Poutre(LocalBloc(-.47f,.182f*Cote,.563f),LocalBloc(Fin,.27f*Cote,.563f),.039f*t,.027f*t);
+					}
+				}
+				B.Cur=0;
+				B.Coul=FColor::White;
+				B.bCol=true;
+			}
+			// Moellons sauvés du vieux clocher dans la partie basse de la brèche.
+			Parement(A0+D*g0,D,Ext,g1-g0,Hp-.28f,Hp+1.5f,EP_MUR*.5f,800+i);
+			for (int32 Cote : {-1,1})
+			{
+				const FVector2D Fixation=A0+D*(m+Cote*6.74f)+Ext*(EP_MUR*.5f);
+				Signal(FVector(Fixation+Ext*.96f,Hp+2.38f),Ext,Cote<0);
+				B.bCol=false;
+				B.Cur=3; B.Coul=C_BOIS2;
+				const FVector2D Montant=Fixation+D*Cote*.55f+Ext*.16f;
+				B.BoxZ(Montant,Hp-.04f,Hp+4.28f,.2f,.22f,Az);
+				for(float Z : {.63f,3.66f,4.15f})
+				{
+					B.Cur=1; B.Coul=C_FER;
+					B.BoxZ(Montant,Hp+Z,Hp+Z+.105f,.23f,.25f,Az);
+				}
+				B.Cur=7; B.Coul=FColor::White;
+				B.BoxZ(Montant,Hp+4.25f,Hp+4.32f,.25f,.27f,Az);
+				B.bCol=true;
 			}
 			B.Cur = 1; B.Coul = C_BOIS2;
 			const FVector2D Pa = A0 + D * (g0 - 0.5f), Pb = A0 + D * (g1 + 0.5f);
@@ -237,7 +531,8 @@ void AMzZone::HabillerCIT()
 		}
 		else Mur(0, L, Hp + H_MUR);
 		// merlons du cote exterieur (le chemin de ronde a 4 m de large) ; pas au-dessus de la passerelle
-		B.Cur = 0;
+		B.Cur=6; B.Coul=Lin(.34f,.31f,.27f);
+		if (!bPorte) Depot(A0+Ext*(EP_MUR*.5f),D,Ext,L,1.7f,.47f);
 		// machicoulis : consoles a trois ressauts sous un parapet porte en avant du mur, merlons et creneaux irreguliers
 		auto Machi = [&](float s0, float s1)
 		{
@@ -276,13 +571,52 @@ void AMzZone::HabillerCIT()
 	{
 		const float Az = PorteCIT + 18.f + 36.f * i; const FVector2D P = V[i], Rad = Pol(1.f, Az), Tg(-Rad.Y, Rad.X);
 		const bool bMonte = i == 2 || i == 5 || i == 8; FTourCIT T; T.P = P; T.Az = Az; T.bEscalier = bMonte; ToursCIT.Add(T);
-		B.Cur = 0;
+		B.Cur=6; B.Coul=Lin(.32f,.3f,.28f);
+		Depot(P+Rad*(TOUR+.8f)-Tg*(TOUR+1.25f),Tg,Rad,2.f*(TOUR+1.25f),1.35f,.49f);
+		for (int32 Signe : {-1,1})
+		{
+			Depot(P+Tg*(Signe*TOUR)-Rad*TOUR,Rad,Tg*Signe,2.f*TOUR,1.49f,.39f);
+			Depot(P+Tg*(Signe*(TOUR+.6f))+Rad*(TOUR-1.24f),Rad,Tg*Signe,2.74f,1.33f,.5f);
+		}
 		B.BoxZ(P, Hp - 2.f, Hp + H_MUR, TOUR, TOUR, Az);
-		for (int32 f = 0; f < 4; f++) { const FVector2D Nf = Pol(1.f, Az + 90.f * f), Df(-Nf.Y, Nf.X); Parement(P + Nf * 0.f - Df * TOUR, Df, Nf, 2.f * TOUR, Hp + 2.f, Hp + H_MUR, TOUR, 500 + i * 4 + f); }
+		for (int32 f = 0; f < 4; f++) { const FVector2D Nf = Pol(1.f, Az + 90.f * f), Df(-Nf.Y, Nf.X); Parement(P - Df * TOUR, Df, Nf, 2.f * TOUR, Hp - .44f, Hp + H_MUR, TOUR, 500 + i * 4 + f); }
 		for (int32 f = 0; f < 4; f++) { const FVector2D Nf = Pol(1.f, Az + 90.f * f), Df(-Nf.Y, Nf.X); for (float u = -TOUR + 0.5f; u < TOUR - 0.3f; u += 1.4f) for (int32 k = 0; k < 3; k++) B.BoxZ(P + Df * u + Nf * (TOUR + 0.15f + k * 0.2f), Hp + H_TOUR - 1.5f + k * 0.4f, Hp + H_TOUR - 1.1f + k * 0.4f, 0.2f, 0.15f + k * 0.2f, Az + 90.f * f); } // consoles des machicoulis
 		B.BoxZ(P, Hp + H_TOUR - 0.3f, Hp + H_TOUR, TOUR + 0.75f, TOUR + 0.75f, Az); // plate-forme portee par les consoles
 		B.BoxZ(P + Rad * TOUR, Hp - 2.f, Hp + 3.f, 0.8f, TOUR + 0.6f, Az); // talus a la base, cote exterieur
-		for (int32 a = -1; a <= 1; a += 2) for (int32 b = -1; b <= 1; b += 2) B.BoxZ(P + Rad * (a * 4.f) + Tg * (b * 4.f), Hp + H_MUR, Hp + H_TOUR - 1.f, 1.f, 1.f, Az);
+		Parement(P-Tg*(TOUR+.6f),Tg,Rad,2.f*(TOUR+.6f),Hp-.38f,Hp+3.f,TOUR+.8f,1200+i);
+		// Retours courts du soubassement. Les pierres d'angle coiffent les deux faces.
+		for (int32 Signe : {-1,1})
+		{
+			Parement(P+Rad*(TOUR-.8f),Rad,Tg*Signe,1.6f,Hp-.38f,Hp+3.f,TOUR+.6f,1470+i*2+Signe);
+			Parement(P+Tg*(Signe*TOUR),Tg*Signe,-Rad,.60f,Hp-.38f,Hp+3.f,-TOUR+.8f,1570+i*2+Signe);
+			B.bCol=false; B.Cur=6;
+			for(int32 Rang=0;Rang<7;++Rang)
+			{
+				const float Z=Hp-.42f+Rang*.48f;
+				const FVector2D Coin=P+Rad*(TOUR+.71f)+Tg*(Signe*(TOUR+.51f));
+				B.Coul=Lin(.355f,.305f,.244f);
+				B.BoxZ(Coin,Z,Z+.465f,Rang%2==0?.23f:.19f,Rang%2==0?.19f:.23f,Az);
+			}
+			B.bCol=true; B.Cur=0; B.Coul=FColor::White;
+		}
+		if(i==3 || i==4 || i==6 || i==7)
+			Signal(FVector(P+Rad*(TOUR+.93f),Hp+4.7f),Rad,i==4 || i==6);
+		B.Cur=6; B.Coul=Lin(.35f,.32f,.29f);
+		for (int32 a : {-1,1}) for (int32 b : {-1,1})
+		{
+			const FVector2D Pile=P+Rad*(4.f*a)+Tg*(4.f*b);
+			B.BoxZ(Pile,Hp+H_MUR,Hp+H_TOUR-1.f,1.f,1.f,Az);
+			B.bCol=false;
+			for (int32 J=0;J<9;++J)
+			{
+				const float Bas=Hp+H_MUR+J*(2.f/3.f);
+				const float Teinte=.25f+.18f*Hache(i*10.f+J,a+3.f*b);
+				B.Coul=Lin(Teinte,Teinte*.93f,Teinte*.84f);
+				B.BoxZ(Pile,Bas+.009f,Bas+.657f,1.026f,1.032f,Az);
+			}
+			B.Coul=Lin(.35f,.32f,.29f);
+			B.bCol=true;
+		}
 		B.BoxZ(P, Hp + H_TOUR - 1.f, Hp + H_TOUR, TOUR, TOUR, Az); // plafond de la salle = sol du sommet
 		if (bMonte)
 		{
@@ -558,7 +892,7 @@ void AMzZone::HabillerCIT()
 	{
 		B.bCol = false;
 		B.bVis = true;
-		FRandomStream Pavage(145);
+		FRandomStream Pavage(145), Gel(421);
 		const float Rayon = Re + 7.4f;
 		auto PointPave = [&](float D, float E, float Hausse)
 		{
@@ -566,7 +900,52 @@ void AMzZone::HabillerCIT()
 			return FVector(P, Hauteur(P.X,P.Y) + Hausse);
 		};
 		const float Fin = Rayon * FMath::DegreesToRadians(90.f - PorteCIT);
-		B.Cur = 5;
+		// Le chemin des sept veilles. Un relais de plus à chaque degré.
+		// Les ornements restent hors du gabarit de marche et sans collision.
+		for(int32 Veille=0;Veille<7;++Veille)
+		{
+			const float D=(Fin-4.f)*(.08f+.133f*Veille);
+			const FVector Pied=PointPave(D,-2.98f,-.14f);
+			const FVector Axe=FVector(Pied.X,Pied.Y,0).GetSafeNormal();
+			const FVector Lat(-Axe.Y,Axe.X,0);
+			const FVector Z(0,0,1);
+			const float HauteurVeille=2.15f+.18f*Veille;
+			B.Cur=13+Veille;
+			B.Coul=Lin(.092f,.15f,.196f);
+			B.Tronc(8,Pied,.24f,Pied.Z+HauteurVeille,.102f);
+			B.Coul=Lin(.71f,.338f,.085f);
+			const FVector Centre=Pied+Z*HauteurVeille;
+			B.Poutre(Centre-Lat*.58,Centre+Lat*.58,.11f,.09f);
+			// Rosace à losanges ajourés et franges de longueurs croissantes.
+			for(int32 Cote : {-1,1})
+			{
+				const FVector Coin=Centre+Lat*(Cote*.47);
+				B.Poutre(Coin,Centre+Z*.64,.055f,.075f);
+				B.Poutre(Coin,Centre-Z*.56,.055f,.075f);
+			}
+			B.Coul=Lin(.31f,.78f,.87f);
+			B.Tronc(6,Centre-Z*.21,.086f,Centre.Z+.3f,.025f);
+			for(int32 Fil=0;Fil<=Veille;++Fil)
+			{
+				const FVector A=Centre+Lat*((Fil-.5*Veille)*.125)+Axe*.135;
+				B.Poutre(A-Z*.08,A-Z*(.77+.12*(Fil%3)),.061f,.036f);
+			}
+			// Sur l'autre versant, les bois calcinés envahissent le talus.
+			B.Cur=20+Veille;
+			B.Coul=Lin(.107f,.058f,.048f);
+			for(int32 Branche=0;Branche<3;++Branche)
+			{
+				const FVector Base=Pied+Lat*((Branche-1)*.33);
+				const FVector CimeBrulee=Base+Z*(HauteurVeille*(Branche==1?1.2:.76))-Axe*.45+Lat*((Branche-1)*.37);
+				B.Coul=Lin(.081f,.043f,.047f);
+				B.Poutre(Base,CimeBrulee,.18f,.21f);
+				const FVector Fourche=FMath::Lerp(Base,CimeBrulee,.65f);
+				B.Poutre(Fourche,Fourche+Lat*.39+Z*.54,.09f,.1f);
+				B.Coul=Lin(.83f,.14f,.035f);
+				B.Poutre(CimeBrulee-Z*.13,CimeBrulee+Z*.065,.16f,.19f);
+			}
+		}
+		B.Cur = 8;
 		B.Coul = FColor(134,151,166);
 		for (int32 Rang = -2; Rang <= 2; ++Rang)
 		{
@@ -578,18 +957,111 @@ void AMzZone::HabillerCIT()
 				const float F = D + Longueur - 0.033f;
 				if (FMath::Abs(Rang) != 2 || Pavage.FRand() > 0.29f)
 				{
-					const FVector Coins[] = {PointPave(D,E-L,Rehausse), PointPave(F,E-L,Rehausse),
-						PointPave(F,E+L,Rehausse), PointPave(D,E+L,Rehausse)};
-					B.Quad(Coins[0],Coins[1],Coins[2],Coins[3]);
-					const FVector Epaisseur(0,0,0.16f);
-					for (int32 J = 0; J < 4; ++J)
+					// Les joints suivent l'arrondi de la voie. L'eau a écaillé
+					// chaque angle différemment, surtout du côté du talus.
+					const float Usure = FMath::Abs(Rang)==2 ? .17f : .083f;
+					auto Eclat = [&]() { return Gel.FRandRange(.013f,Usure); };
+					const FVector2D Trace[] = {{D+Eclat(),E-L},{F-Eclat(),E-L},{F,E-L+Eclat()},{F,E+L-Eclat()},
+						{F-Eclat(),E+L},{D+Eclat(),E+L},{D,E+L-Eclat()},{D,E-L+Eclat()}};
+					const FVector SommetPave = PointPave((F+D)*.5f,E,Rehausse+.003f);
+					const float Patine=.22f+.14f*Hache(D,Rang);
+					B.Coul=Lin(Patine*.83f,Patine,Patine*1.09f);
+					FVector Bord[8], Table[8];
+					for (int32 J=0; J<8; ++J)
 					{
-						const FVector& Deb = Coins[J];
-						const FVector& Bout = Coins[(J+1)%4];
-						B.Quad(Deb,Deb - Epaisseur,Bout-Epaisseur,Bout);
+						Bord[J]=PointPave(Trace[J].X,Trace[J].Y,Rehausse-.022f);
+						Table[J]=FMath::Lerp(Bord[J],SommetPave,.072)+FVector(0,0,Gel.FRandRange(.018f,.021f));
+					}
+					const FVector Epaisseur(0,0,.16);
+					for (int32 J=0; J<8; ++J)
+					{
+						const int32 Suite=(J+1)%8;
+						B.Tri(SommetPave,Table[J],Table[Suite]);
+						for (int32 Face=0; Face<3; ++Face) B.S[8].N.Last(Face)=FVector::UpVector;
+						B.Quad(Table[J],Bord[J],Bord[Suite],Table[Suite]);
+						B.Quad(Bord[J],Bord[J]-Epaisseur,Bord[Suite]-Epaisseur,Bord[Suite]);
 					}
 				}
 				D += Longueur;
+			}
+		}
+		// Dépôts discontinus sur la bordure exposée. Le bord fond dans le
+		// sol sali et la crête claire s'étire dans le sens du vent.
+		for (float Cote : {-1.f,1.f})
+		{
+			const int32 Longueur=FMath::CeilToInt((Fin+9.f)/.19f);
+			Nappe(Longueur,16,[&](int32 Ligne,int32 Colonne,float& Albedo)
+			{
+				const float D=Ligne*.19f-9.f;
+				const float Vent=.5f+.5f*FMath::Sin(.81f*D+1.1f*Cote);
+				const float Vague=.5f+.5f*FMath::Cos(.49f*D-1.9f*Cote);
+				const float Fondu=FMath::Clamp(FMath::Min(Ligne,Longueur-Ligne)*.07f,0.f,1.f);
+				const float Q=Colonne*.125f-1.f;
+				const float Axe=Cote*(2.91f+.16f*FMath::Sin(.97f*D)+.15f*FMath::Cos(1.88f*D));
+				const float E=Axe+Q*(.69f+.23f*Vague+.36f*Vent)+.055f*FMath::Sin(Q*5.f+D*1.34f);
+				const float Profil=FMath::Square(1.f-Q*Q);
+				// La route découvre le sol gris là où le vent coupe la congère.
+				const float Souffle=FMath::PerlinNoise2D(FVector2D(D*.64+Q*.32,E*1.18));
+				const float TraceVent=FMath::PerlinNoise2D(FVector2D(D*.34+E*.67,E*3.58));
+				// Les petites ondulations ne résistent qu'au creux d'un dépôt.
+				// Sous trois centimètres, le gravier absorbe les plaques isolées.
+				const float DepotVent=-.058f+.205f*Vent+.105f*Vague;
+				const float Continuite=Fondu*FMath::SmoothStep(.029f,.101f,DepotVent);
+				const float EpNeige=Continuite*(DepotVent+.052f*Souffle);
+				const float Ride=.019f*FMath::Sin(8.f*E+2.f*D)+.024f*TraceVent;
+				const float Poudre=FMath::PerlinNoise2D(FVector2D(D*2.17+E*4.1,E*4.83-D*.95));
+				const float Somme=Profil*(EpNeige*(1.f+Cote*.55f*Q)+Ride*Continuite)-.019f+
+					Continuite*(.014f*Souffle+.012f*Poudre)*(1.f-Q*Q)-.024f*Q*Q*Q*Q;
+				// Au ras du sol, la neige se teinte de poussière. Le shader
+				// M_MzTex sature les valeurs supérieures à 1 / 2,2.
+				const float Sec=FMath::SmoothStep(-.018f,.113f,Somme);
+				const float Humide=Cote<0.f ? .318f : .376f;
+				Albedo=FMath::Lerp(Humide,.471f,Sec)+.031f*TraceVent+.024f*Poudre;
+				return PointPave(D,E,Somme);
+			});
+		}
+
+		// Mia : cuvettes en trompe-l'œil tangent au terrain. Les normales
+		// rentrent vers le coussinet, sans rebord vertical ni cylindre.
+		FSecC& Traces=B.S[9];
+		FRandomStream Piste(417);
+		for (int32 I=0; I<64; ++I)
+		{
+			const float D=.88f+I*.305f+Piste.FRandRange(-.029f,.029f);
+			const float E=-1.945f-.087f*FMath::Sin(I*.43f)+(I%2==0?.067f:-.067f);
+			const FVector CentrePatte=PointPave(D,E,0);
+			const FVector Droite=FVector(CentrePatte.X,CentrePatte.Y,0).GetSafeNormal()
+				.RotateAngleAxis(Piste.FRandRange(-9.f,9.f),FVector::UpVector);
+			const FVector Avant(Droite.Y,-Droite.X,0);
+			const float Ton=Piste.FRandRange(.32f,.44f);
+			auto TracePatte = [&](float X,float Y,float Rx,float Ry)
+			{
+				const FVector Q=CentrePatte+X*Avant+Y*Droite;
+				const int32 Base=Traces.P.Num();
+				auto Point = [&](FVector P,FVector Normale,float Teinte)
+				{
+					P.Z=Hauteur(P.X,P.Y)+.002f;
+					Traces.P.Add(P*100.);
+					Traces.N.Add(Normale.GetSafeNormal());
+					Traces.C.Add(Lin(Teinte*.89f,Teinte,Teinte*1.11f));
+				};
+				Point(Q,FVector::UpVector,Ton);
+				constexpr int32 Segments=10;
+				for(int32 J=0;J<Segments;++J)
+				{
+					const float Angle=2.f*PI*J/Segments;
+					const FVector RayonLocal=Avant*(Rx*FMath::Cos(Angle))+Droite*(Ry*FMath::Sin(Angle));
+					Point(Q+RayonLocal*.69,FVector::UpVector-RayonLocal.GetSafeNormal()*.68,Ton*.9f);
+					Point(Q+RayonLocal,FVector::UpVector,.68f);
+					const int32 A=Base+1+J*2, Suiv=Base+1+((J+1)%Segments)*2;
+					Traces.T.Append({Base,Suiv,A,A,Suiv,A+1,A+1,Suiv,Suiv+1});
+				}
+			};
+			TracePatte(-.024f,0,.038f,.047f);
+			for (float Signe : {-1.f,1.f})
+			{
+				TracePatte(.026f,Signe*.054f,.022f,.016f);
+				TracePatte(.055f,Signe*.021f,.025f,.018f);
 			}
 		}
 		FMzEtendards Bannieres;
@@ -597,13 +1069,55 @@ void AMzZone::HabillerCIT()
 		{
 			const FVector Pied = PointPave(I * 6.f + 3.f, 2.85f, 0.f);
 			const FVector Radial = FVector(Pied.X,Pied.Y,0).GetSafeNormal();
-			B.Cur = 0;
-			B.Coul = FColor::White;
-			B.Tronc(8,Pied-FVector(0,0,0.24f),0.36f,Pied.Z+0.62f,0.25f);
-			B.Cur = 1;
-			B.Coul = FColor(171,95,25);
-			B.Tronc(8,Pied+FVector(0,0,0.62f),0.29f,Pied.Z+0.71f,0.29f);
-			if (I % 5 != 2) continue;
+			// Balises de veille. Un fanal allumé indique le prochain relais ;
+			// ceux éteints portent encore le givre du matin sur leur chaperon.
+			const bool Drapeau=I%5==2, Allume=I%5==0 || I%5==3;
+			const float Azimut=Radial.Rotation().Yaw+22.5f;
+			const float Taille=.44f+.14f*Hache(I,41);
+			auto SectionBalise = [&](float Bas,float R0,float Haut,float R1)
+			{
+				B.Tronc(8,Pied+FVector(0,0,Bas),R0,Pied.Z+Haut,R1,Azimut);
+			};
+			B.Cur=6; B.Coul=Lin(.23f,.231f,.245f);
+			SectionBalise(-.24f,.386f,.173f,.363f);
+			B.Coul=Lin(.36f,.341f,.32f);
+			SectionBalise(.162f,.317f,Taille,.253f);
+			B.Cur=1; B.Coul=C_FER;
+			SectionBalise(Taille-.01f,.254f,Taille+.084f,.303f);
+			B.Coul=Lin(.57f,.272f,.067f);
+			SectionBalise(Taille+.08f,.301f,Taille+.111f,.296f);
+			if(!Drapeau)
+			{
+				const float Assise=Taille+.105f;
+				const float Toit=Assise+(Allume ? .408f : .271f);
+				B.Cur=Allume ? 10 : 1; B.Coul=Allume ? FColor::White : Lin(.044f,.119f,.142f);
+				if(Allume)
+				{
+					// Portée resserrée : les flaques d'ambre restent disjointes.
+					AjouterLumiere(Pied+FVector(0,0,Assise+.194f),FLinearColor(1.f,.425f,.109f),1.76f,2.54f,0);
+				}
+				SectionBalise(Assise,.148f,Toit,.174f);
+				B.Cur=1; B.Coul=C_FER;
+				for(int32 J=0;J<8;++J)
+				{
+					const FVector2D Offset=Pol(1.f,Azimut+J*45.f);
+					B.Poutre(Pied+FVector(Offset*.166f,Assise),Pied+FVector(Offset*.204f,Toit),.037f,.034f);
+				}
+				SectionBalise(Assise+.087f,.182f,Assise+.112f,.184f);
+				SectionBalise(Toit-.078f,.195f,Toit-.051f,.198f);
+				SectionBalise(Toit-.021f,.232f,Toit+.036f,.327f);
+				B.Coul=Lin(.043f,.091f,.112f);
+				SectionBalise(Toit+.023f,.331f,Toit+.243f,.052f);
+				B.Coul=Lin(.68f,.334f,.071f);
+				SectionBalise(Toit+.22f,.068f,Toit+.334f,.018f);
+				if(!Allume)
+				{
+					B.Cur=7; B.Coul=FColor::White;
+					SectionBalise(Toit+.075f,.304f,Toit+.262f,.062f);
+				}
+				continue;
+			}
+			B.Cur=1;
 			const FVector Tete = Pied + FVector(0,0,4.8f);
 			B.Coul = C_BOIS;
 			B.Poutre(Pied,Tete+FVector(0,0,0.28f),0.15f,0.15f);
@@ -630,10 +1144,34 @@ void AMzZone::HabillerCIT()
 			for (float Cote : {-1.f,1.f})
 			{
 				const float X = 3.27f*Cote;
-				B.Cur=0; B.Coul=FColor::White;
-				Cadre(X,2.22f,.48f,.63f,2.77f);
-				for (float Z : {.29f,1.f,4.72f,5.1f}) Cadre(X,Z,.67f,.79f,.16f);
-				B.Cur=3;
+				// Les piédroits sont taillés dans la pierre des remparts. Une
+				// âme en retrait laisse lire le mortier entre les tambours.
+				B.Cur=6; B.Coul=Lin(.19f,.17f,.16f);
+				Cadre(X,2.22f,.46f,.61f,2.77f);
+				for(int32 J=0;J<10;++J)
+				{
+					const float Grain=Hache(D+J,Cote);
+					const float Patine=.22f+.17f*Grain+.038f*FMath::Min(J,3);
+					const float Relief=.024f*Grain;
+					B.Coul=Lin(Patine*.94f,Patine*.965f,Patine*(.96f+.17f*Grain));
+					Cadre(X,.23f+.48f*J,.482f+Relief,.634f+Relief,.234f);
+				}
+				B.Coul=Lin(.35f,.31f,.27f);
+				Cadre(X,-.118f,.74f,.84f,.292f);
+				for (float Z : {.29f,1.f,4.72f,5.1f})
+				{
+					B.Cur=6; B.Coul=Lin(.385f,.336f,.288f);
+					Cadre(X,Z,.65f,.78f,.129f);
+					B.Coul=Lin(.28f,.247f,.218f);
+					Cadre(X,Z-.142f,.585f,.712f,.037f);
+					B.Cur=7; B.Coul=FColor::White;
+					Cadre(X,Z+.141f,.657f,.79f,.023f);
+				}
+				const FVector2D BasePilier(Pos(X,0,0)), Axe(Radial), Avance(Tangente);
+				for (int32 Signe : {-1,1})
+					Depot(BasePilier+Avance*(.84f*Signe)-Axe*1.07f,Axe,Avance*Signe,2.14f,1.16f,.41f);
+				Depot(BasePilier+Axe*(.74f*Cote)-Avance*1.15f,Avance,Axe*Cote,2.3f,1.32f,.52f);
+				B.Cur=3; B.Coul=FColor::White;
 				B.Poutre(Pos(X,0,3.13f),Pos(X*.38f,0,5.53f),.47f,.49f);
 				for (float T : {-1.f,1.f})
 				{
@@ -663,11 +1201,274 @@ void AMzZone::HabillerCIT()
 			Cadre(0,5.45f,4.36f,.67f,.24f);
 			B.Cur=1; B.Coul=C_FER;
 			Cadre(0,6.46f,.14f,.17f,1.19f);
-			Bannieres.Ajouter(Pos(0,-1.83f,7.34f),Radial,1.01f,FColor(12,39,64));
+			// Sur le pignon, un relief de la cloche fendue (l'original
+			// dort sous la montagne) et quarante clous pour les jours d'attente.
+			B.Cur=1;
+			const FColor Bronze=Lin(.82f,.41f,.076f);
+			const FColor VertDeGris=Lin(.029f,.124f,.119f);
+			const FColor Nuit=Lin(.012f,.024f,.033f);
+			auto Relief = [&](float E,float Z,float Prof)
+			{
+				return Pos(E,-1.85f-Prof,Z);
+			};
+			auto Motif = [&](float Xa,float Za,float Xb,float Zb,float Ep,float Prof)
+			{
+				B.Poutre(Relief(Xa,Za,Prof),Relief(Xb,Zb,Prof),Ep,Ep);
+			};
+			B.Coul=Nuit;
+			B.Tri(Relief(3.62f,5.68f,0),Relief(-3.62f,5.68f,0),Relief(0,7.56f,0));
+			B.Coul=VertDeGris;
+			B.Tri(Relief(3.15f,5.76f,.014f),Relief(-3.15f,5.76f,.014f),Relief(0,7.39f,.014f));
+			B.Coul=Bronze;
+			for (float Signe : {-1.f,1.f})
+			{
+				Motif(0,7.56f,Signe*3.62f,5.68f,.078f,.046f);
+				for (int32 I=0; I<4; ++I)
+				{
+					const float X=.94f+I*.34f;
+					Motif(Signe*X,6.044f,Signe*(X+.21f),6.54f-I*.124f,.051f,.057f);
+				}
+			}
+			// Demi-cloche de bronze repoussé. Le profil porte deux filets,
+			// un bourrelet à la bouche et une vraie cassure en zigzag.
+			B.Cur=12;
+			struct FProfilCloche { float Rayon, NiveauLocal, Fissure, Ecart; };
+			const FProfilCloche Profil[]={
+				{.718f,5.951f,-.106f,.058f},{.736f,6.025f,-.065f,.056f},
+				{.702f,6.083f,-.028f,.052f},{.635f,6.103f,-.016f,.051f},
+				{.552f,6.198f, .054f,.046f},{.517f,6.303f, .129f,.046f},
+				{.479f,6.394f,-.089f,.041f},{.436f,6.623f, .028f,.037f},
+				{.457f,6.644f, .041f,.037f},{.448f,6.699f, .083f,.035f},
+				{.401f,6.717f, .095f,.032f},{.357f,6.837f, .164f,.017f},
+				{.212f,6.956f, .092f,0.f},{.091f,6.993f, .011f,0.f}
+			};
+			constexpr int32 Pans=10;
+			for(int32 Signe : {-1,1})
+			{
+				auto Coque = [&](int32 Rang,int32 Pan,float Retrait)
+				{
+					const FProfilCloche& P=Profil[Rang];
+					const float Joint=FMath::Acos((P.Fissure+Signe*P.Ecart)/P.Rayon);
+					const float A=FMath::Lerp(Signe>0 ? 0.f : PI,Joint,float(Pan)/Pans);
+					return Relief(P.Rayon*FMath::Cos(A),P.NiveauLocal,
+						.078f+(.81f*P.Rayon-Retrait)*FMath::Sin(A));
+				};
+				auto FaceBronze = [&](FVector A,FVector E,FVector F,FVector G)
+				{
+					if(Signe>0) B.Quad(A,E,F,G);
+					else B.Quad(A,G,F,E);
+				};
+				for(int32 Rang=0;Rang<int32(UE_ARRAY_COUNT(Profil))-1;++Rang)
+				{
+					const bool Filet=Rang==0 || Rang==2 || Rang==8;
+					for(int32 J=0;J<Pans;++J)
+					{
+						const float Patine=Hache(J+Signe*15,Rang);
+						const float Or=.46f+.18f*Patine+.021f*J;
+						B.Coul=Filet ? Lin(.94f,.577f,.183f) :
+							(J<2 && Patine<.64f ? Lin(.116f,.178f,.143f) : Lin(Or,Or*.443f,Or*.101f));
+						FaceBronze(Coque(Rang,J,0),Coque(Rang,J+1,0),
+							Coque(Rang+1,J+1,0),Coque(Rang+1,J,0));
+						if(Rang==0)
+						{
+							B.Coul=Lin(.139f,.062f,.035f);
+							FaceBronze(Coque(0,J,.13f),Coque(0,J+1,.13f),Coque(0,J+1,0),Coque(0,J,0));
+						}
+					}
+					B.Coul=Nuit;
+					FaceBronze(Coque(Rang,Pans,0),Coque(Rang,Pans,.058f),
+						Coque(Rang+1,Pans,.058f),Coque(Rang+1,Pans,0));
+				}
+			}
+			B.Coul=Bronze;
+			B.Tronc(10,Relief(0,6.967f,.1f),.10f,Centre.Z+7.112f,.068f);
+			B.Tronc(10,Relief(0,5.767f,.28f),.057f,Centre.Z+5.876f,.134f);
+			B.Tronc(10,Relief(0,5.876f,.28f),.134f,Centre.Z+5.979f,.056f);
+			B.Cur=1; B.Coul=C_BOIS2;
+			for (float Signe : {-1.f,1.f})
+				B.Poutre(Pos(Signe*3.27f,-1.85f,5.49f),Pos(Signe*3.27f,.67f,5.49f),.36f,.37f);
+			B.Poutre(Relief(-4.28f,5.49f,0),Relief(4.28f,5.49f,0),.42f,.39f);
+			B.Coul=Bronze;
+			for (int32 J=0;J<40;++J)
+			{
+				const float X=(J-19.5f)*.2f;
+				B.Box(Relief(X,5.49f,.22f),FVector(.037f,.027f,.052f),Angle);
+			}
 		}
 		Bannieres.Poser(this, Bois);
 		B.bCol = true;
 		B.Coul = FColor::White;
+	}
+
+	// Le bras nord du transept. On l'aperçoit au-dessus du talus, au
+	// débouché du porche. La cloche a disparu sous la montagne : il reste
+	// le joug rompu et deux chaînes de longueurs inégales dans la travée.
+	{
+		const FVector Origine(49.f,109.f,Hp);
+		const FVector LargeurNef(-.34202,.93969,0);
+		const FVector FondNef(.93969,.34202,0);
+		auto Nef = [&](float U,float Prof,float Z)
+		{
+			return Origine+U*LargeurNef+Prof*FondNef+FVector(0,0,Z);
+		};
+		FRandomStream Hiver(4041);
+		const FColor Calcaire=Lin(.47f,.398f,.31f);
+		const FColor OmbreNef=Lin(.199f,.21f,.241f);
+		const FColor Laiton=Lin(.68f,.34f,.076f);
+		auto Assise = [&](float U,float Prof,float Z,float L,float E,float Ht)
+		{
+			B.BoxV(Nef(U,Prof,Z),FondNef*(E*.5f),LargeurNef*(L*.5f),FVector(0,0,Ht*.5f));
+		};
+		auto Pilier = [&](float U,float Prof,float Fin,float Rayon,bool Pointe)
+		{
+			const FVector Centre=Nef(U,Prof,0);
+			const float Bas=FMath::Min(Hauteur(Centre.X,Centre.Y)-Hp-2.4f,-1.f);
+			// Seul le noyau porte la collision ; les moulures sont décoratives.
+			B.bVis=false; B.bCol=true;
+			Assise(U,Prof,(Fin+Bas)*.5f,Rayon*1.8f,Rayon*1.9f,Fin-Bas);
+			B.bVis=true; B.bCol=false; B.Cur=6;
+			int32 Rang=0;
+			for(float Z=Bas;Z<Fin-.01f;)
+			{
+				const float Ht=FMath::Min(Fin-Z,Hiver.FRandRange(.48f,.91f));
+				const float Ton=Hiver.FRandRange(.22f,.46f);
+				B.Coul=Lin(Ton,Ton*.935f,Ton*.81f);
+				Assise(U,Prof,Z+Ht*.5f,Rayon*Hiver.FRandRange(1.95f,2.06f),Rayon*2.08f,Ht+.014f);
+				if (Rang++%4==0)
+				{
+					B.Coul=OmbreNef;
+					Assise(U,Prof,Z,Rayon*2.35f,Rayon*2.43f,.16f);
+				}
+				Z+=Ht;
+			}
+			B.Coul=Calcaire;
+			for (int32 Signe : {-1,1})
+			{
+				const float Decal=U+Signe*Rayon*.63f;
+				B.Tronc(9,Nef(Decal,Prof-Rayon,Bas),.235f*Rayon,Hp+Fin-.24f,.198f*Rayon);
+				B.Tronc(9,Nef(Decal,Prof-Rayon,Fin-.62f),.23f*Rayon,Hp+Fin-.27f,.385f*Rayon);
+			}
+			Assise(U,Prof,Fin-.16f,2.55f*Rayon,2.65f*Rayon,.32f);
+			B.Cur=7; B.Coul=FColor::White;
+			Assise(U,Prof,Fin+.022f,2.58f*Rayon,2.68f*Rayon,.095f);
+			B.Cur=6; B.Coul=OmbreNef;
+			if(Pointe)
+			{
+				B.Tronc(8,Nef(U,Prof,Fin),Rayon*.84f,Hp+Fin+3.6f*Rayon,.046f);
+				B.Cur=1; B.Coul=Laiton;
+				B.Tronc(8,Nef(U,Prof,Fin+3.17f*Rayon),.15f,Hp+Fin+4.12f*Rayon,.025f);
+			}
+			else for(int32 I=-1;I<=1;++I)
+			{
+				const float Ht=Hiver.FRandRange(.21f,1.27f);
+				Assise(U+Rayon*.58f*I,Prof,Fin+Ht*.5f,Rayon*.57f,Rayon*1.46f,Ht);
+			}
+		};
+		// Deux arcs de cercle, joints au sommet et interrompus par la chute
+		// du clocher. Les deux cordons intérieurs reprennent l'arc brisé.
+		auto Ogive = [&](float U,float Prof,float Bas,float Rayon,float Ep,int32 GardeG,int32 GardeD)
+		{
+			for(int32 Signe : {-1,1})
+			{
+				const int32 Nb=Signe==-1 ? GardeG : GardeD;
+				auto Cle = [&](int32 I,float R,float Av)
+				{
+					const float A=(PI/3.f)*I/17.f;
+					return Nef(U+Signe*(R*FMath::Cos(A)-Rayon),Prof+Av,Bas+R*FMath::Sin(A));
+				};
+				for(int32 J=0;J<Nb;++J)
+				{
+					const float R=2.f*Rayon;
+					B.Cur=6; B.Coul=(J%4==0 ? Calcaire : Lin(.33f,.308f,.28f));
+					B.Poutre(Cle(J,R,0),Cle(J+1,R,0),Ep*1.58f,Ep);
+					B.Coul=Calcaire;
+					B.Poutre(Cle(J,R-Ep*.44f,-Ep*.78f),Cle(J+1,R-Ep*.44f,-Ep*.78f),Ep*.185f,Ep*.25f);
+					B.Cur=7; B.Coul=FColor::White;
+					B.Poutre(Cle(J,R+.52f*Ep,0),Cle(J+1,R+.52f*Ep,0),Ep*1.63f,.079f);
+				}
+			}
+		};
+		Pilier(-5.2f,0,12.19f,.96f,true);
+		Pilier(5.2f,0,11.45f,1.11f,false);
+		Pilier(11.9f,0,7.7f,.91f,false);
+		Pilier(-11.9f,0,9.23f,.85f,false);
+		Ogive(0,0,6.12f,5.2f,1.04f,17,17);
+		Ogive(-8.55f,0,4.64f,3.35f,.76f,9,13);
+		Ogive(8.55f,0,4.64f,3.35f,.76f,12,7);
+		for(int32 Signe : {-1,1})
+		{
+			Pilier(Signe*5.2f,8.36f,Signe>0 ? 6.15f : 14.21f,.94f,Signe<0);
+			B.Cur=6; B.Coul=Calcaire;
+			B.Poutre(Nef(Signe*5.2f,0,6.1f),Nef(Signe*5.2f,8.36f,5.93f),.81f,.67f);
+			B.Poutre(Nef(Signe*5.2f,0,8.28f),Nef(Signe*11.9f,0,4.9f),.62f,.77f);
+		}
+		// Rosace à dix pétales. Verre ambré et cobalt encore sertis côté
+		// montagne, quelques plombs arrachés côté brèche.
+		constexpr float CentreRose=9.76f;
+		auto Rose = [&](float IndexRose,float R,float Av=0.f)
+		{
+			const float A=PI*IndexRose/30.f;
+			return Nef(R*FMath::Cos(A),Av,CentreRose+R*FMath::Sin(A));
+		};
+		for(int32 I=0;I<60;++I)
+		{
+			B.Cur=6; B.Coul=Calcaire;
+			B.Poutre(Rose(I,3.22f),Rose(I+1,3.22f),.48f,.29f);
+			B.Cur=1; B.Coul=Laiton;
+			B.Poutre(Rose(I,2.99f,-.13f),Rose(I+1,2.99f,-.13f),.098f,.082f);
+			B.Poutre(Rose(I,.57f),Rose(I+1,.57f),.152f,.143f);
+		}
+		for(int32 I=0;I<10;++I)
+		{
+			if(I==4 || I==5) continue;
+			const float A=I*6.f;
+			const FVector Pied=Rose(A,.56f), Bout=Rose(A,3.06f);
+			for(int32 Signe : {-1,1})
+			{
+				const FVector Milieu=Rose(A+Signe*2.26f,2.02f);
+				const FVector Coude=Rose(A+Signe*1.68f,2.69f);
+				B.Cur=6; B.Coul=Calcaire;
+				B.Poutre(Pied,Milieu,.167f,.14f);
+				B.Poutre(Milieu,Coude,.153f,.136f);
+				B.Poutre(Coude,Bout,.169f,.151f);
+				if (Signe<0 && (I==2 || I==7)) continue;
+				B.Cur=1;
+				B.Coul=I%3==0 ? Lin(.96f,.37f,.028f) : Lin(.015f,.19f,.31f);
+				B.Tri(Pied,Milieu,Rose(A,1.85f));
+				B.Tri(Milieu,Coude,Rose(A,1.85f));
+				if (I%2==0) B.Tri(Coude,Bout,Rose(A,1.85f));
+			}
+		}
+		for (int32 Signe : {-1,1})
+		{
+			B.Cur=6; B.Coul=Calcaire;
+			B.Poutre(Nef(Signe*4.91f,0,6.04f),Rose(Signe>0 ? -6.f : 36.f,3.21f),.38f,.39f);
+			B.Cur=3; B.Coul=FColor::White;
+			const float FinJoug=Signe>0?.92f:.35f;
+			B.Poutre(Nef(Signe*5.28f,0,6.18f),Nef(Signe*FinJoug,0,5.81f),.57f,.49f);
+			B.Cur=1; B.Coul=C_FER;
+			for(int32 J=0;J<(Signe>0 ? 12 : 7);++J)
+			{
+				const float Z=5.76f-J*.196f;
+				Assise(Signe*(FinJoug+.36f),0,Z,J%2==0?.073f:.14f,.11f,.215f);
+			}
+			B.Coul=Laiton;
+			Assise(Signe*(FinJoug+.36f),0,5.86f,.19f,.645f,.55f);
+			B.Cur=6; B.Coul=OmbreNef;
+			for(int32 I=0;I<36;++I)
+			{
+				const float U=Signe*Hiver.FRandRange(2.1f,10.3f);
+				const float Prof=Hiver.FRandRange(-3.6f,3.2f);
+				const FVector Site=Nef(U,Prof,0);
+				const float Ha=Hauteur(Site.X,Site.Y);
+				const float R=Hiver.FRandRange(.3f,1.22f);
+				Sculpter(TEXT("boulder_01"),FVector(Site.X,Site.Y,Ha+R*.14f),LargeurNef,FVector(1.43f,1.05f,.86f)*R,Hiver.FRandRange(-47.f,41.f));
+			}
+		}
+		B.bVis=true;
+		B.bCol=true;
+		B.Cur=0;
+		B.Coul=FColor::White;
 	}
 
 	// composant principal : pierre, bois, braises ; collision a part (invisible), comme a Givrecloche
@@ -675,14 +1476,85 @@ void AMzZone::HabillerCIT()
 		if (bCollision) { G->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName); G->SetVisibility(false); G->SetHiddenInGame(true); G->SetCastShadow(false); } else G->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		G->RegisterComponent(); G->SetWorldLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator); return G; };
 	UProceduralMeshComponent* K = NouveauComp(false);
-	for (int32 s = 0; s < 6; s++) K->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), B.S[s].C, TArray<FProcMeshTangent>(), false);
-	if (Pierre) K->SetMaterial(0, Pierre); if (Bois) K->SetMaterial(1, Bois); if (Braise) K->SetMaterial(2, Braise);
+	// Les couches au ras du sol et les flammes reçoivent la lumière,
+	// sans soumettre toute la promenade aux cartes d'ombres virtuelles.
+	UProceduralMeshComponent* Finitions=NouveauComp(false);
+	Finitions->SetCastShadow(false);
+	auto Support = [&](int32 Section) { return Section==2 || Section>=7 ? Finitions : K; };
+	for (int32 s=0;s<UE_ARRAY_COUNT(B.S);++s)
+	{
+		const FSecC& Lot=B.S[s];
+		Support(s)->CreateMeshSection(s,Lot.P,Lot.T,Lot.N,TArray<FVector2D>(),Lot.C,TArray<FProcMeshTangent>(),false);
+	}
+	if (Pierre) K->SetMaterial(0, Pierre);
+	if (Bois) K->SetMaterial(1, Bois);
+	if (Braise) Finitions->SetMaterial(2, Braise);
+	if(UMaterialInterface* Verre=Matiere(TEXT("M_MzTeinte")))
+	{
+		auto* Fanal=UMaterialInstanceDynamic::Create(Verre,this);
+		Fanal->SetVectorParameterValue(TEXT("Couleur"),FLinearColor(.92f,.353f,.065f));
+		Fanal->SetScalarParameterValue(TEXT("Emissif"),3.1f);
+		Fanal->SetScalarParameterValue(TEXT("Rugosite"),.61f);
+		Finitions->SetMaterial(10,Fanal);
+	}
+	else Finitions->SetMaterial(10,Braise ? Braise : Bois);
 	// vraies textures (Poly Haven, CC0) : pierre de muraille, rondins, bardeaux, roche ; neige accumulee selon la pente et le niveau (MPC_MzNiveau)
 	if (UMaterialInterface* Mu = Matiere(TEXT("MI_MzMuraille"))) K->SetMaterial(0, Mu);
 	K->SetMaterial(3, Matiere(TEXT("MI_MzRondins")) ? Matiere(TEXT("MI_MzRondins")) : Bois);
 	K->SetMaterial(4, Matiere(TEXT("MI_MzBardeaux")) ? Matiere(TEXT("MI_MzBardeaux")) : Bois);
 	K->SetMaterial(5, Matiere(TEXT("MI_MzRoche")) ? Matiere(TEXT("MI_MzRoche")) : Pierre);
-	int32 TriBat = 0; for (int32 s = 0; s < 6; s++) TriBat += B.S[s].T.Num() / 3;
+	// Une seule grainure par bloc. La maçonnerie photographique ne tapisse
+	// plus les faces individuelles ; le mortier reste visible dans les joints.
+	auto Surface = [&](int32 Section, const TCHAR* Texture, float Frequence,
+		float Gain, float Accroche, float Rugosite)
+	{
+		UMaterialInterface* Parent = Matiere(TEXT("M_MzTex"));
+		if (!Parent) { Support(Section)->SetMaterial(Section, Pierre); return; }
+		auto* Instance = UMaterialInstanceDynamic::Create(Parent,this);
+		auto Charger = [&](const TCHAR* NomParam, const TCHAR* Suffixe)
+		{
+			const FString NomTex=FString(Texture)+Suffixe;
+			const FString Chemin=TEXT("/Game/MozaPilote/PolyHaven/")+NomTex+TEXT(".")+NomTex;
+			if (auto* Carte=LoadObject<UTexture2D>(nullptr,*Chemin))
+				Instance->SetTextureParameterValue(NomParam,Carte);
+		};
+		Charger(TEXT("Diffuse"),TEXT("_Diffuse"));
+		Charger(TEXT("Normale"),TEXT("_nor_gl"));
+		Instance->SetScalarParameterValue(TEXT("Echelle"),Frequence);
+		Instance->SetScalarParameterValue(TEXT("Gain"),Gain);
+		Instance->SetScalarParameterValue(TEXT("Accroche"),Accroche);
+		Instance->SetScalarParameterValue(TEXT("Rugosite"),Rugosite);
+		Instance->SetScalarParameterValue(TEXT("Teinte"),1.f);
+		Instance->SetScalarParameterValue(TEXT("Sombre"),.92f);
+		Support(Section)->SetMaterial(Section,Instance);
+	};
+	Surface(6,TEXT("rock_face_03"),.37f,1.41f,.79f,.89f);
+	Surface(7,TEXT("snow_02"),.26f,1.06f,1.07f,.94f);
+	Surface(8,TEXT("rock_face_03"),.44f,1.56f,.57f,.73f);
+	// La congère possède déjà sa propre neige. Le masque global de givre
+	// y contribue peu pour préserver le dégradé humide des bords.
+	Surface(11,TEXT("snow_02"),.43f,1.34f,.49f,.91f);
+	ParementsCIT=Finitions;
+	VeilleCIT=FMath::Clamp(FMath::RoundToInt(Niveau),-7,7);
+	for(int32 I=0;I<7;++I)
+	{
+		Finitions->SetMaterial(13+I,Bois);
+		Finitions->SetMaterial(20+I,Bois);
+		Finitions->SetMeshSectionVisible(13+I,VeilleCIT>I);
+		Finitions->SetMeshSectionVisible(20+I,VeilleCIT< -I);
+	}
+	// Deux instances sœurs, sans modifier les autres sections en couleurs
+	// de sommet. Le matériau de secours reste utilisable sans paramètres.
+	for(int32 Section : {9,12})
+	{
+		UMaterialInterface* Mat=Bois;
+		if(BoisDyn) Mat=UMaterialInstanceDynamic::Create(CouleurLocale,this);
+		Finitions->SetMaterial(Section,Mat);
+	}
+	if(BoisDyn) PatineCIT(Finitions,Niveau);
+	bTracesMia=Niveau>-6.f;
+	Finitions->SetMeshSectionVisible(9,bTracesMia);
+	int32 TriBat = 0; for (int32 s = 0; s < UE_ARRAY_COUNT(B.S); s++) TriBat += B.S[s].T.Num() / 3;
 
 	// ======================= FORET : coniferes enneiges (trois etages de branches), sous-bois ; troncs en collision
 	TArray64<uint8> Fo; int32 LF = 0; int32 nArbres = 0, TriArbres = 0;
@@ -703,14 +1575,20 @@ void AMzZone::HabillerCIT()
 			Forets[k] = F;
 			// jeunes sapins du sous-bois : meme modele, effaces au-dela de 110 m
 			UInstancedStaticMeshComponent* J = NewObject<UInstancedStaticMeshComponent>(this); J->SetupAttachment(RootComponent); J->SetStaticMesh(M);
-			J->SetCollisionEnabled(ECollisionEnabled::NoCollision); J->bAffectDistanceFieldLighting = false; J->bAffectDynamicIndirectLighting = false; J->SetCullDistances(0, 11000);
+			J->SetCollisionEnabled(ECollisionEnabled::NoCollision); J->SetCastShadow(false); J->bAffectDistanceFieldLighting = false; J->bAffectDynamicIndirectLighting = false; J->SetCullDistances(0, 11000);
 			J->RegisterComponent(); J->SetWorldLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator); Forets[3 + k] = J;
 		}
 		// pose un sapin dont le pied est en (x, y, z) metres, haut de Ht metres
 		auto PoserSapin = [&](float x, float y, float z, float Ht, float Yaw, float Sel, bool bJeune = false)
 		{
 			const int32 k = FMath::Clamp(int32(Sel * 3.f), 0, 2); const float Ec2 = Ht / HautSapins[k]; const FRotator R(0, Yaw, 0);
-			const FVector Eche(Ec2 * (0.9f + 0.2f * Hache(y, x)), Ec2 * (0.9f + 0.2f * Hache(x * 3.f, y)), Ec2);
+			// Devant le transept, ménager des fenêtres entre les cimes.
+			// Les ramifications se détachent mieux sans les masques superposés.
+			const float Proximite=FMath::SmoothStep(91.f,108.f,y)*(1.f-FMath::SmoothStep(125.f,150.f,y));
+			const float Fenetre=Proximite*FMath::SmoothStep(4.f,17.f,x)*(1.f-FMath::SmoothStep(48.f,74.f,x));
+			const float Eclaircie=Fenetre*(.31f+.66f*Hache(x*.147f,y*.173f));
+			const float Largeur=Ec2*(1.f-Eclaircie*.22f);
+			const FVector Eche(Largeur*(.9f+.2f*Hache(y,x)),Largeur*(.9f+.2f*Hache(x*3.f,y)),Ec2*(1.f-Eclaircie*.21f));
 			Forets[k + (bJeune ? 3 : 0)]->AddInstance(FTransform(R, FVector(x, y, z) * 100.f - R.RotateVector(PiedSapin[k] * Eche), Eche), true);
 		};
 		// Lisière en contrebas du rempart, hors de la voie et du parvis.
@@ -884,6 +1762,23 @@ TArray<FVector> AMzZone::TrajetCIT(const FString& NomL) const
 
 void AMzZone::AnimerFeuFollet(float Dt)
 {
+	if(ParementsCIT && BoisDyn) PatineCIT(ParementsCIT,Niveau);
+	const int32 EtapeVeille=FMath::Clamp(FMath::RoundToInt(Niveau),-7,7);
+	if(ParementsCIT && EtapeVeille!=VeilleCIT)
+	{
+		VeilleCIT=EtapeVeille;
+		for(int32 I=0;I<7;++I)
+		{
+			ParementsCIT->SetMeshSectionVisible(13+I,VeilleCIT>I);
+			ParementsCIT->SetMeshSectionVisible(20+I,VeilleCIT< -I);
+		}
+	}
+	// L'Oubli efface les traces de Mia. Aucun maillage à régénérer.
+	if (ParementsCIT && bTracesMia!=(Niveau>-6.f))
+	{
+		bTracesMia=Niveau>-6.f;
+		ParementsCIT->SetMeshSectionVisible(9,bTracesMia);
+	}
 	if (!FeuFollet || CreuxCIT.Num() < 2) return;
 	TempsFeu += Dt;
 	float Lt = 0; for (int32 k = 0; k + 1 < CreuxCIT.Num(); k++) Lt += FVector2D::Distance(CreuxCIT[k], CreuxCIT[k + 1]);
