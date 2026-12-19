@@ -244,3 +244,15 @@ AP conserve les abris corrigés, recule la lumière et réduit son intensité de
 AP est préféré à AN dans 61 votes sur 72. Les trois lecteurs reconnaissent le témoin et s'accordent sur 15 vues sur 24. Les notes absolues restent faibles. Direction artistique 76, exécution 64, récit 61, orientation 81, distinction 76, vie 58. Les rues bleues absorbent encore les costumes. Les deux ateliers et la transaction se répètent trop souvent.
 
 AO et AP ont compilé. Chacun passe Catalogue et Purification, produit 180 vues distinctes, 168 transitions visibles et 48 vues de rue. Aucun journal de ces quatre captures ne contient d'erreur. Tous signalent une saturation ponctuelle des ombres virtuelles. Pilote relancé à Falardeau +7, douze zones chargées.
+
+## AQ et AR · 19 décembre · Sept métiers dans la rue
+
+Dans les sept quartiers sans atelier en binôme, le cinquième habitant quitte le bord de la place. À Falardeau il présente la cloche ou son battant. Au Puits il déroule l'édit ou ses lambeaux. À Zima il répond au tambour avec la corne. À Teoco il montre la colonne interrompue du registre. À Maulu il compte les rations sur l'outre. Les gerbes de Gramir et le boulier incomplet de Tezcamixtli complètent la série.
+
+AQ recueille 35 des 42 préférences possibles dans les 14 rues concernées, avec une majorité dans chacune. Les dix autres rues obtiennent 30 abstentions. Sur 100, direction artistique 76, exécution 63, récit 61, orientation 82, distinction 84 et vie 65. Les outils et les costumes se confondent toujours par endroits.
+
+AR articule les coudes, genoux et chevilles des porteurs et des seconds artisans. Les témoins prennent appui avant de lever leur charge et la ramènent contre eux. Le boulier et la gerbe descendent pour dégager les visages. Les pas de Teoco côté Eau reprennent la hauteur des douze lattes de la passerelle. Sur un cycle de 16 secondes échantillonné tous les centièmes de seconde, la plus petite distance horizontale calculée entre les centres du client et du témoin est de 1,74 m. Ce contrôle des trajectoires ne couvre ni les outils ni les obstacles.
+
+AR recueille 33 votes sur 72, dont huit accords unanimes. Témoin reconnu dans les deux comparaisons. Les trois préfèrent la correction des appuis côté Eau de Teoco et préfèrent AQ côté Pierre et dans le jardin côté Vent. Il reste à contrôler les marches pendant la traversée. Le jury donne 76 en direction artistique, 62 en exécution, 56 en récit, 82 en orientation, 76 en distinction et 58 en vie. La répétition des livraisons empêche encore d'identifier les gestes de production.
+
+Chaque version a compilé et passé Catalogue et Purification, avec 180 captures distinctes, 168 transitions et 48 vues de rue à instants fixes. Les quatre journaux signalent une saturation ponctuelle des ombres virtuelles et aucune erreur. AR a aussi fourni 48 vues distinctes au temps du jeu, sans erreur de capture. Pilote relancé à Zima −7, douze zones chargées.

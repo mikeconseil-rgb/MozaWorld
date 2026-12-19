@@ -38,7 +38,6 @@ static UProceduralMeshComponent* Monter(AMzZone& Zone,USceneComponent* Parent,UM
 // des épaules. La charge d'un porteur reste à niveau pendant son trajet.
 static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jambes,FAtelier& Haut,FAtelier* Bottes,FAtelier* Pieds,const FString& K,int Rang)
 {
- const bool Articule=Rang==1||Rang==2||Rang==4;
  const bool Vent=K==TEXT("Vent"),Gel=K==TEXT("Glace"),Jardin=K==TEXT("Sève");
  FColor Drap=Vent?FColor(104,62,138):Gel?FColor(46,89,144):Jardin?FColor(37,107,72):
   K==TEXT("Feu")?FColor(161,44,32):K==TEXT("Eau")?FColor(29,105,126):FColor(119,65,83);
@@ -118,6 +117,15 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jamb
  }
  if(Rang==5){
   // L'inspecteur ou le compagnon est identifiable de dos par sa besace.
+  // Galon d'épaule asymétrique. Le pan suit l'inclinaison du torse.
+  const int MainForte=Fer||Jardin||Marin?1:-1;
+  for(int J=0;J<5;++J){
+   const double A=J*.43;
+   const FVector Point=Z*(1.38-.057*J)+X*MainForte*(.218+.042*FMath::Cos(A));
+   const FVector Coin=Point+Y*(.31+.034*J)-Z*(.21+.055*J);
+   Corps.Tenture(Point-Y*.115,Coin,X*MainForte*.121,X*MainForte*.078,J%2?Tresse:Peausserie,6);
+   Corps.Tige(Coin,Coin-Z*.078,.023,.012,Or,5);
+  }
   const FVector Sac=X*.199+Y*.24+Z*.99;
   Corps.Dalle(Sac,X*.16,Y*.091,Z*.162,Peausserie);
   Corps.Dalle(Sac+Z*.093+Y*.093,X*.169,Y*.019,Z*.081,Lin);
@@ -187,25 +195,25 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jamb
   if(Rang!=4&&(Vent||Jardin))Tete.Feuille(Z*1.75+X*S*.18,Z*2.09+X*S*.32+Y*.16,Y*.067,X*.05,Tresse);
   const FVector Pied=X*S*.14;
   FAtelier& Jambe=Jambes[S>0?1:0];
-  FAtelier& Botte=Articule?Bottes[S>0?1:0]:Jambe;
-  Jambe.Tige(Pied+Z*(Articule?.435:.12),Pied+Z*.86,.115,.143,Encre,8);
-  if(Articule){
+  FAtelier& Botte=Bottes[S>0?1:0];
+  Jambe.Tige(Pied+Z*.435,Pied+Z*.86,.115,.143,Encre,8);
+  {
    Botte.Tige(Pied+Z*.12,Pied+Z*.49,.082,.115,Encre,8);
    Botte.Tige(Pied+Z*.412,Pied+Z*.51,.121,.093,Drap,8);
   }
   Botte.Tige(Pied+Z*.08,Pied+Z*.43,.102,.115,Peausserie,8);
   Botte.Tige(Pied+Z*.38,Pied+Z*.42,.122,.128,Tresse,8);
-  FAtelier& Chaussure=Articule?Pieds[S>0?1:0]:Botte;
+  FAtelier& Chaussure=Pieds[S>0?1:0];
   Chaussure.Tige(Pied+Y*.054+Z*.111,Pied-Y*.202+Z*.098,.101,.089,Encre,8);
-  if(Articule){
+  {
    Chaussure.Dalle(Pied-Y*.071+Z*.031,X*.093,Y*.168,Z*.022,Encre);
    Chaussure.Tige(Pied+Z*.065,Pied+Z*.164,.112,.096,Peausserie,9);
   }
   const FVector Epaule=X*S*.222+Z*1.364, Coude=X*S*.327-Y*.162+Z*1.077;
   const FVector Main=X*S*.193-Y*.51+Z*1.18;
-  FAtelier& Manche=Articule?Haut:Bras;
+  FAtelier& Manche=Haut;
   Manche.Tige(Epaule,Coude,.151,.116,Drap,9);
-  if(Articule){
+  {
    Manche.Tige(Coude+Z*.065,Coude-Z*.062,.128,.087,Drap,9);
    Manche.Tige(FMath::Lerp(Epaule,Coude,.21),FMath::Lerp(Epaule,Coude,.31),.155,.15,Tresse,9);
   }
@@ -228,6 +236,76 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jamb
 static void Metier(FAtelier& A,const FString& Id,int Rang,const FString& K)
 {
  const FVector M=-Y*.51+Z*1.18;
+ // Le cinquième habitant présente la pièce sortie du mécanisme.
+ // Les deux paumes restent à vingt centimètres de l'axe du portage.
+ if(Rang==5){
+  const bool Feu=K==TEXT("Feu"),Glace=K==TEXT("Glace");
+  const FColor Metal(103,124,139,10),Cire(175,36,24,5),Jade(82,178,135,4);
+  const FColor Bord=Feu?FColor(237,111,37,6):Glace?FColor(142,226,238,4):Or;
+  A.Tige(M-X*.262,M+X*.262,.032,.031,Cuir,7);
+  if(Id==TEXT("DON")){
+   // L'édit est déroulé sur son bâton ou déchiré en deux.
+   for(int J=0;J<6;++J){
+    const FVector P=M+X*(J*.081-.243);
+    const FVector Bout=P-Z*(Feu?.37+.16*(J%3):.68)+Y*.082;
+    A.Tenture(P,Bout,X*.082,-Y*.064,Lin,8);
+    if(J%2==0)A.Tige(P-Z*.08-Y*.039,P-Z*.32-Y*.047,.013,.011,Encre,5);
+   }
+   if(!Feu)A.Tige(M-Z*.53,M-Z*.53-Y*.06,.092,.076,Cire,9);
+   for(int S:{-1,1})A.Tige(M+X*S*.255,M+X*S*.314,.059,.064,Jade,7);
+  }else if(Id==TEXT("CIT")){
+   // Le sonneur vérifie la cloche ou emporte son battant brisé.
+   if(Glace){
+    A.Tige(M,M-Z*.186,.038,.026,Metal,8);
+    A.Tige(M-Z*.159,M-Z*.31,.093,.164,Or,10);
+    A.Tige(M-Z*.31,M-Z*.39,.165,.221,Or,10);
+    A.Tige(M-Z*.391,M-Z*.434,.223,.218,Bord,10);
+    A.Amande(M-Z*.526,M-Z*.419,.054,.053,1,Metal,7);
+   }else{
+    A.Tige(M,M-Z*.49,.053,.061,Metal,7);
+    A.Amande(M-Z*.71,M-Z*.42,.139,.122,1,Metal,8);
+    A.Tige(M-Z*.55,M-Z*.51,.147,.147,Bord,8);
+   }
+  }else if(Id==TEXT("RES345")){
+   // Le second bouvier répond au tambour avec sa corne.
+   const FVector P=M+X*.17;
+   A.Tige(M-X*.264,P,.039,.117,Lin,9);
+   A.Tige(P,P+X*.208+Z*.139,.116,.169,Lin,9);
+   A.Tige(P+X*.208+Z*.139,P+X*.241+Z*.164,.183,.18,Bord,9);
+   A.Tige(P+X*.241+Z*.164,P+X*.245+Z*.169,.149,.148,Encre,9);
+  }else if(Id==TEXT("RES079")){
+   // La colonne interrompue sur le registre des capes.
+   A.Tenture(M-X*.235,M-X*.235-Z*.57,X*.47,-Y*.12,Cuir,9);
+   for(int I=0;I<7;++I){
+    const double U=(I+1)*.125;
+    const FVector P=M-X*.17-Z*(U*.57)-Y*(.48*U*(1.-U));
+    A.Tige(P,P+X*(I<4?.31:.143),.016,.016,Lin,5);
+   }
+  }else if(Id==TEXT("RES212")){
+   // La première gerbe du tribut, liée à la taille.
+   for(int I=-4;I<=4;++I){
+    const FVector P=M+X*I*.046,Q=P+X*I*.034+Z*(.36+.078*(I%2));
+    A.Tige(P-Z*.29,Q,.022,.017,Or,5);
+    A.Amande(Q,Q+Z*.192,.046,.053,I,Lin,6);
+   }
+   A.Tige(M-Z*.082,M+Z*.05,.226,.218,Cire,9);
+  }else if(Id==TEXT("ANT120")){
+   // Une outre, marquée de trois anneaux pour la ration du troupeau.
+   A.Amande(M-Z*.589,M-Z*.048,.217,.167,1,Cuir,9);
+   A.Tige(M-Z*.16,M+Z*.053,.091,.075,Metal,7);
+   for(int I=0;I<3;++I)A.Tige(M-Z*(.053*I),M-Z*(.053*I+.023),.106,.106,Bord,8);
+  }else{
+   // Les baguettes du compte des jardins. Il manque une perle.
+   for(int S:{-1,1})A.Tige(M+X*S*.206,M+X*S*.206+Z*.486,.03,.027,Cuir,6);
+   for(int J=1;J<=4;++J){
+    const FVector P=M+Z*(J*.113);
+    A.Tige(P-X*.206,P+X*.206,.018,.018,Or,6);
+    for(int I=-2;I<=2;++I)if(J!=4||I<2)
+     A.Tige(P+X*(I*.066-.028),P+X*(I*.066+.028),.049,.049,J%2?Jade:Cire,7);
+   }
+  }
+  return;
+ }
  const bool Porteur=Rang>=6;
  if(Rang==4){
   // Le support est horizontal dans le monde, même quand le coude se plie.
@@ -968,7 +1046,8 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  const bool Rive=Zone.Id==TEXT("RES122")||Zone.Id==TEXT("RES079");
  const bool Forge=Zone.Id==TEXT("CIT")&&Zone.Niveau<0.f;
  const bool Duo=(Rang==2||Rang==5)&&Binome(Zone.Id);
- const bool Treuil=Rang==2,Client=Rang==4,Marche=Rang>=6||Client;
+ const bool Temoin=Rang==5&&!Duo;
+ const bool Treuil=Rang==2,Client=Rang==4,Marche=Rang>=6||Client||Temoin;
  const int S=Rang==5||Rang==7?-1:1;
  const double T=Temps+Rang*1.54+Zone.PlacePeuple.X*.03;
 
@@ -1006,6 +1085,28 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   Cap=Sens*(Canyon?84.:Jardin?101.:Source?89.:Champ?96.:Rive?112.:104.);
   Rel=FVector2D(-Sens*(Canyon?4.37:Jardin?4.02:Champ?4.83:Rive?4.54:4.64),
    Canyon?-19.64:Jardin?-19.38:Source?-19.26:Champ?-19.05:Rive?-19.78:-18.24);
+ }else if(Temoin){
+  // Le témoin passe après le client et libère la chaussée avant son retour.
+  // Les troupeaux et les gerbes empruntent un trajet plus large.
+  const bool Prairie=Zone.Id==TEXT("RES345")||Zone.Id==TEXT("RES212");
+  const bool Edit=Zone.Id==TEXT("DON");
+  const bool Cloche=Zone.Id==TEXT("CIT");
+  const FVector2D Debut(Rive?-1.24:Prairie?-1.92:Edit?-1.62:-1.38,
+   Rive?-19.13:Prairie?-18.59:Cloche?-18.33:-18.87);
+  const FVector2D Fin(Rive?-.86:Prairie?-1.94:Edit?-1.07:Cloche?-1.84:-1.42,
+   Rive?-20.33:Prairie?-21.08:Edit?-20.27:-20.98);
+  const double Aller=Transition(4.12,6.74),Retour=Transition(9.18,11.74);
+  const double Avance=Aller-Retour;
+  const FVector2D D=Fin-Debut;
+  Rel=Debut+D*Avance;
+  Rel.X*=Sens;
+  const double Route=FMath::RadiansToDegrees(FMath::Atan2(D.X,-D.Y));
+  const double Appel=Transition(6.64,7.16)-Transition(8.28,8.98);
+  Cap=Sens*(Route+Appel*((Edit?57.:Prairie?43.:24.)-Route)
+   +180.*Transition(8.77,9.42)-180.*Transition(11.67,12.46));
+  Amplitude=FMath::Clamp(Avance*(1.-Avance)*18.,0.,1.);
+  Pas=Avance*D.Size()*5.12;
+  Salut=Appel;
  }else if(Client){
   // L'acheteur vient de la halle, du sentier ou de l'autre bout du quai.
   // Les deux derniers pas convergent toujours sur le même panier.
@@ -1096,6 +1197,15 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  const FVector Poignee=Z*125.-Y*43.+Tour.RotateVector(Z*17.);
  const FVector2D Q=Zone.PlacePeuple+Rel;
  double Sol=Zone.Hauteur(Q.X,Q.Y);
+ // La passerelle noyée de Teoco prolonge les marches sur douze lattes.
+ // Les chargés du registre y croisent l'acheteur avant le quai.
+ if(Zone.Id==TEXT("RES079")&&Zone.Niveau<0.f&&FMath::Abs(Rel.X)<1.81){
+  if(auto* Porte=Zone.Edifices[0]){
+   const FVector O=Porte->GetRelativeLocation()*.01;
+   const int Latte=FMath::RoundToInt((Q.Y-O.Y+4.59)/.36);
+   if(Latte>=0&&Latte<12)Sol=FMath::Max(Sol,O.Z-.56+.062*Latte);
+  }
+ }
  if(Rang>=6){
   // Les marches de la rue nord sont en coordonnées du premier édifice.
   // La chaussée de Teoco est légèrement au-dessus du terrain.
@@ -1142,24 +1252,32 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  const double Battement=FMath::Cos(Temps*(PI/1.6))*(Treuil?1.:-1.);
  const double Levee=Rive?2.+(Treuil?-1.:1.)*16.*FMath::Sin(Temps*1.64):Jongle?4.+34.*Battement:Zone.Id==TEXT("RES227")?
   4.+9.*FMath::Sin(Temps*2.3):7.+29.*FMath::Sin(Temps*2.28+(Treuil?0.:.76));
- const double Geste=Duo?Levee:Client?-6.+11.*Remise-8.*Poids+Amplitude*2.*FMath::Sin(Pas):
+ const double Montrer=Zone.Id==TEXT("RES345")?36.:Zone.Id==TEXT("CIT")?
+  27.+16.*FMath::Sin(Temps*6.):Zone.Id==TEXT("RES212")?-7.:Zone.Id==TEXT("RES")?-8.:24.;
+ const double Geste=Temoin?-6.+Salut*Montrer+Amplitude*3.*FMath::Sin(Pas):Duo?Levee:Client?-6.+11.*Remise-8.*Poids+Amplitude*2.*FMath::Sin(Pas):
   Marche?-10.+3.*Amplitude*FMath::Sin(Pas)+Salut*(S>0?26.:19.):
   Rang==1&&FMath::Abs(Zone.Niveau)>=4.?FMath::Lerp(Travail,-21.+35.*Remise,Repos):Travail;
  // Le bassin reste au-dessus des pieds. Le plan de travail conserve
  // son repère fixe, même quand le marchand se penche vers le client.
  const double Appui=Rang==1?(FMath::Abs(Zone.Niveau)>=4.?Repos:0.):0.;
- const double Inclinaison=Duo&&Treuil?-4.+.21*Levee:Treuil?-.094*(Poignee.Y+26.):Client?-10.*Remise-5.*Poids:Rang==1?
+ // Les deux pieds restent au sol quand le porteur présente sa charge.
+ const double Impulsion=Transition(6.26,6.59)-Transition(6.59,7.14);
+ const double Depose=Transition(8.38,8.78)-Transition(8.78,9.32);
+ const double Charge=Temoin?Zone.Id==TEXT("RES212")?1.:Zone.Id==TEXT("ANT120")?.85:.44:.38;
+ const double Inclinaison=Duo?-4.+.21*Levee:Treuil?-.094*(Poignee.Y+26.):Client?-10.*Remise-5.*Poids:
+  Temoin?Charge*(-8.-12.*Impulsion+14.*Salut-11.*Depose):
+  Rang>=6?-6.+3.*FMath::Cos(2.*Pas)*Amplitude+9.*Salut:Rang==1?
   FMath::Lerp(Forge?-9.+.31*Frappe:-4.+.065*Travail,-5.-11.*Remise,Appui):0.;
  const FRotator Dos(0.,0.,Inclinaison);
  const FVector Hanche=Z*86.;
  // Au retour du coup et sous le poids du colis, le bassin s'abaisse.
- const double Amorti=Client?4.1*Poids+.35*Remise:Rang==1?
+ const double Amorti=Temoin?Charge*(6.*Impulsion+4.2*Depose+1.7*Salut):Client?4.1*Poids+.35*Remise:Rang==1?
   3.*Remise*Appui+(Forge?10.5*(1.-Appui)*(Coup(1.24,1.46)-Coup(1.46,1.88)):0.):0.;
  const FTransform Buste(Dos,Hanche-Dos.RotateVector(Hanche)-Z*Amorti);
- if(Rang==1||Treuil||Client){
+ {
   const FTransform Debout(FRotator(0.,Cap,0.),Corps->GetRelativeLocation());
   Corps->SetRelativeTransform(Buste*Debout);
-  if(!Client)Corps->GetChildComponent(3)->SetRelativeTransform(Buste.Inverse());
+  if(Rang<=2)Corps->GetChildComponent(3)->SetRelativeTransform(Buste.Inverse());
   if(Treuil&&!Duo){
    auto* Support=Corps->GetChildComponent(3);
    const double H=125.+106.*NiveauCharge;
@@ -1201,6 +1319,9 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   Tourne=7.*FMath::Sin(Temps*1.3+Rang);
  }else if(Treuil){
   Baisse=Moulin?13.+4.*FMath::Sin(T*2.):-16.*NiveauCharge+6.;
+ }else if(Temoin){
+  Tourne=Sens*(19.*Salut-14.*(1.-Salut));
+  Baisse=13.-18.*Salut;
  }else if(Marche){
   Tourne+=S*Sens*21.*Salut;
   Baisse+=9.*Salut;
@@ -1211,11 +1332,11 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  for(int J=0;J<3;++J){
   const FVector Pivot=Z*(J?86.:136.);
   const double Angle=J?(J==1?-1.:1.)*21.*FMath::Sin(Pas)*Amplitude:Geste;
-  if(J&&(Rang==1||Client)){
+  if(J){
    // Deux segments de 38 cm, cheville à 10 cm du sol.
    // Le genou avance pendant l'abaissement du bassin.
    const double Flexion=FMath::RadiansToDegrees(FMath::Acos(1.-Amorti/76.));
-   const double Balancier=Client?Angle:0.;
+   const double Balancier=Marche?Angle:0.;
    const FRotator Jambe(0.,0.,Balancier+Flexion);
    const FVector Genou=Z*48.;
    const FTransform PasLocal(Jambe,Pivot-Jambe.RotateVector(Pivot)-Z*Amorti);
@@ -1229,7 +1350,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
    Botte->GetChildComponent(0)->SetRelativeLocationAndRotation(Cheville-Semelle.RotateVector(Cheville),Semelle);
    continue;
   }
-  if(!J&&(Client||Treuil||Rang==1)){
+  {
    // Résolution dans le plan des deux bras. Même prise à deux mains
    // sur la barre, les coudes ne tournent plus autour de l'épaule en bloc.
    const FVector Epaule=Z*136.4,Coude=Z*107.7-Y*16.2,Paume=Z*118.-Y*51.;
@@ -1237,6 +1358,8 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
    const FRotator Elan(0.,0.,Geste);
    FVector Cible=Epaule+Elan.RotateVector(Paume-Epaule);
    if(Treuil&&!Duo)Cible=Buste.InverseTransformPosition(Poignee);
+   else if(Temoin)Cible+=Y*(9.*Charge-6.*Salut)+Z*(3.*Salut-4.*Charge);
+   else if(Rang>=6)Cible+=Y*6.+Z*(1.8*Amplitude*FMath::Sin(Pas*2.));
    else if(Client)Cible+=Y*(8.*Poids-6.*Remise)+Z*(2.*Remise-3.*Poids);
    else if(Rang==1&&Appui>0.)Cible-=Y*(9.*Remise);
    else if(Forge){
@@ -1257,12 +1380,8 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
    const FTransform Prise(Bas,Pli-Bas.RotateVector(Coude));
    auto* AvantBras=Corps->GetChildComponent(0);
    AvantBras->SetRelativeTransform(Prise);
-   AvantBras->GetChildComponent(Treuil?0:1)->SetRelativeTransform(Manche.GetRelativeTransform(Prise));
-   continue;
+   AvantBras->GetChildComponent(Rang==1||Client?1:0)->SetRelativeTransform(Manche.GetRelativeTransform(Prise));
   }
-  if(J&&!Marche)continue;
-  const FRotator R(0.,J||Marche||Forge?0.:7.*FMath::Sin(T*1.55)*(1.-Repos),Angle);
-  Corps->GetChildComponent(J)->SetRelativeLocationAndRotation(Pivot-R.RotateVector(Pivot),R);
  }
  if(Rang==1){
   // Poser l'outil pendant la vente. Il reste au poste quand les mains
@@ -1337,7 +1456,6 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
  if(Rang==3)return;
  UE_LOG(LogTemp,Display,TEXT("ARTISAN %s %s %d"),*Zone.Id,*Cle,Rang);
  FAtelier Corps{},Tete{},Bras{},Jambes[2]{},Haut{},Bottes[2]{},Pieds[2]{};
- const bool Articule=Rang==1||Rang==2||Rang==4;
  for(FAtelier* Partie:{&Tete,&Haut,&Bottes[0],&Bottes[1],&Pieds[0],&Pieds[1]}){
   Partie->Origine=FVector::ZeroVector;
   Partie->bConstruire=true;
@@ -1423,7 +1541,7 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
   Commande->SetRelativeLocation(FVector(0.,-51.,124.));
  }
  // Index 0 sous les avant-bras : outil ou lot. Index 1 : manches.
- if(Articule)Village::Monter(Zone,Manches,Matiere,Haut);
+ Village::Monter(Zone,Manches,Matiere,Haut);
  if(Rang==4){
   FAtelier Support{};
   Support.Origine=FVector::ZeroVector;
@@ -1433,7 +1551,7 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
  }
  for(int Cote=0;Cote<2;++Cote){
   auto* Cuisse=Village::Monter(Zone,Figure,Matiere,Jambes[Cote]);
-  if(Articule){
+  {
    auto* Botte=Village::Monter(Zone,Cuisse,Matiere,Bottes[Cote]);
    Village::Monter(Zone,Botte,Matiere,Pieds[Cote]);
   }
