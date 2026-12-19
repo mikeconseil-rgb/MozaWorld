@@ -1015,6 +1015,22 @@ TArray<FVector> AMzZone::Trajet(const FString& NomL) const
 {
 	if (Id == TEXT("CIT")) return TrajetCIT(NomL);
 	TArray<FVector> R; if (Id != TEXT("MAR")) return R;
+	if (Id == TEXT("MAR") && NomL == TEXT("balcon") && FMath::Abs(NiveauCible)>=6)
+	{
+		// Essai aller-retour à pied sur le sixième ouvrage. Le point haut
+		// exige un contrôle de hauteur en plus de la proximité en plan.
+		const FString& Peuple = NiveauCible<0 ? FactionMoins : FactionPlus;
+		const FVector2D Pied = PlacePeuple+MzSilhouettes::Implantation(Peuple,6,Id);
+		double Base = Hauteur(Pied.X,Pied.Y);
+		for (int U:{-1,1}) for (int V:{-1,1})
+			Base=FMath::Max(Base,double(Hauteur(Pied.X+4.*U,Pied.Y+3.*V)));
+		// Laisser le temps de retrouver le sol avant le rayon de validation de 1,30 m.
+		const FVector2D Depart = Pied-FVector2D(0.,12.5);
+		R.Add(FVector(Depart,Hauteur(Depart.X,Depart.Y)));
+		R.Add(FVector(Pied+FVector2D(0.,2.5),Base+.64+21.*.22-.6+.155));
+		R.Add(FVector(Depart,Hauteur(Depart.X,Depart.Y)));
+		return R;
+	}
 	if (NomL == TEXT("cathedrale"))
 	{
 		// parvis, portail, nef, croisee, cryptes (deux niveaux, salle du fond), retour, eboulis, galerie, breche, sortie

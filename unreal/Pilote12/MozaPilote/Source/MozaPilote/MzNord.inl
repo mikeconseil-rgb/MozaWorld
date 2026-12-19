@@ -5,8 +5,9 @@
   const FVector2D Fonderie[]={{0,-16},{14,-4},{-9,-10},{-2,4},{-15,7},{10,0},{4,16}};
   const FVector2D Jade[]={{0,-16},{14,-5},{-10,-11},{0,0},{-15,7},{12,1},{0,15}};
   const FVector2D Lave[]={{0,-16},{-14,-5},{10,-11},{-2,1},{14,8},{-13,3},{-2,15}};
-  const FVector2D Foire[]={{0,-16},{-14,-6},{9,-12},{-2,4},{14,4},{-13,2},{1,16}};
-  const FVector2D Chapitre[]={{0,-16},{14,-6},{-9,-11},{1,3},{-14,6},{12,1},{0,15}};
+  // Le pied des 21 marches doit rester au nord des comptoirs du rang 2.
+  const FVector2D Foire[]={{0,-16},{-14,-6},{9,-12},{-2,4},{14,4},{-12,12},{1,16}};
+  const FVector2D Chapitre[]={{0,-16},{14,-6},{-9,-11},{1,3},{-14,6},{12,12},{0,15}};
   const bool Gel=Cle==TEXT("Glace");
   if(Lieu==TEXT("CIT"))return (Gel?Memoire:Fonderie)[Rang-1];
   if(Lieu==TEXT("DON"))return (Gel?Jade:Lave)[Rang-1];
@@ -46,9 +47,65 @@
    B(P+Z*.33,Largeur,1.3,.83,Bois);
    B(P+Z*1.22,Largeur+.14,1.39,.11,Gel?Neige:Feutre);
    for(int S:{-1,1})T(P+X*S*Largeur-Z*2.,P+X*S*Largeur+Z*4.8,.18,Mur);
-   for(int J=-4;J<4;++J){
-    const FVector Q=P+X*(J*Largeur*.25);
-    A.Tenture(Q+Y*1.4+Z*4.91,Q-Y*2.1+Z*3.9,X*Largeur*.25,Z*.44,J%2?Os:Bord,6);
+   if(Lieu!=TEXT("MAR")){
+    for(int J=-4;J<4;++J){
+     const FVector Q=P+X*(J*Largeur*.25);
+     A.Tenture(Q+Y*1.4+Z*4.91,Q-Y*2.1+Z*3.9,X*Largeur*.25,Z*.44,J%2?Os:Bord,6);
+    }
+   }else if(Gel){
+    // Coques retournées. Deux pans de bardeaux recouvrent les membrures.
+    const FColor ArdoiseBleue(32,65,94,2),VerreBleu(76,142,166,4);
+    auto Coque=[&](int I,int J){
+     const double U=I/4.,V=J/3.;
+     return P+X*(Largeur+.24)*U+Y*(V*1.93-.31)+Z*(5.62-1.48*V*V+.63*U*U);
+    };
+    for(int I=-4;I<=4;++I){
+     for(int J=-3;J<3;++J){
+      const FVector V=Coque(I,J),W=Coque(I,J+1);
+      if(I!=4)A.Panneau(V,Coque(I+1,J),Coque(I+1,J+1),W,J==-3||J==2?VerreBleu:ArdoiseBleue);
+      if(I%2==0)T(V,W,.072,I==4||I==-4?Laiton:Neige);
+     }
+     if(I==4)continue;
+     T(Coque(I,0),Coque(I+1,0),.14,Neige);
+     for(int C:{-3,3})T(Coque(I,C),Coque(I+1,C),.088,Neige);
+     const FVector Dent=Coque(I,-3);
+     A.Tige(Dent-Z*(I%2?.32:.56),Dent,.012,.10,VerreBleu,6);
+    }
+    for(int S:{-1,1}){
+     const FVector Sommet=Coque(S*4,0);
+     T(P+X*S*Largeur+Z*4.62,Sommet,.14,Bois);
+     T(Sommet,Sommet+X*S*.41+Z*.58,.095,Cuivre);
+    }
+   }else{
+    // Deux verts voisins de la foire, galon de cuivre et lambrequins de suie.
+    const FColor Pin(27,76,62,5),Sapin(32,86,68,5),Vin(89,22,36,5);
+    for(int J=-4;J<4;++J){
+     const FVector Q=P+X*(J*Largeur*.25),Large=X*Largeur*.25;
+     const FVector Ourlet=Q-Y*2.1+Z*3.9;
+     A.Tenture(Q+Y*1.4+Z*4.91,Ourlet,Large,Z*.44,J%2?Pin:Sapin,6);
+     T(Ourlet,Ourlet+Large,.083,Laiton);
+     if(J%2==0)A.Tenture(Q+Y*1.4+Z*4.935,Ourlet+Z*.025,X*.061,Z*.44,Cuivre,6);
+     const FVector Pointe=Ourlet+Large*.5-Z*(J==-1||J==0?.78:.5);
+     A.Panneau(Ourlet,Ourlet+Large,Pointe+Large*.17,Pointe-Large*.17,Vin);
+     T(Pointe-Large*.17,Pointe+Large*.17,.044,Laiton);
+    }
+    for(int S:{-1,1}){
+     const FVector Appui=P+X*S*Largeur;
+     T(Appui+Z*3.02,Appui-Y*2.1+Z*3.9,.105,Cuivre);
+     T(Appui+Z*4.8,Appui+Y*1.4+Z*4.91,.095,Bois);
+    }
+   }
+   if(Lieu==TEXT("MAR")){
+    for(int S:{-1,1}){
+     const FVector Crochet=P+X*S*(Largeur-.33)-Y*1.59;
+     // Capuchon et embase de métal, lumière limitée à la fenêtre du fanal.
+     const FVector Verre=Crochet+Z*2.86;
+     T(Verre+Z*.47,Crochet+Z*(Gel?5.36:4.41),.034,Cuivre);
+     A.Tige(Verre-Z*.25,Verre+Z*.24,.14,.19,Gel?FColor(134,201,218,4):FColor(240,152,62,4),6);
+     A.Tige(Verre+Z*.24,Verre+Z*.51,.29,.064,Nuit,6);
+     A.Tige(Verre-Z*.36,Verre-Z*.25,.076,.2,Cuivre,6);
+     for(int D:{-1,1})T(Verre+X*D*.14-Z*.25,Verre+X*D*.18+Z*.24,.02,Cuivre);
+    }
    }
    T(P-X*Largeur+Z*4.66,P+X*Largeur+Z*4.66,.16,Bois);
   };
@@ -354,7 +411,7 @@
     T(U+Z*(1.72+I*.26),U+Z*(1.74+I*.26),.13,Nuit);
    }
   }
-  A.Tenture(X*5.+Z*5.,-X*5.+Z*5.,-Z*.63,-Z*.87,Bord,14);
+  A.Tenture(X*5.+Z*5.,-X*5.+Z*5.,-Z*.63,-Z*.87,Gel?Saphir:FColor(89,22,36,5),14);
  }else if(Rang==2||Rang==5){
   for(int J=-1;J<=1;++J){
    const FVector C=Y*J*4.2;

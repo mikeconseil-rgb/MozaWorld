@@ -953,6 +953,8 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
    Piece->SetMaterial(0,Mat?Mat:Sol->GetMaterial(0));
    Piece->CreateMeshSection(0,A.Points,A.Indices,A.Normales,UV,A.Couleurs,TArray<FProcMeshTangent>(),true);
    Piece->RegisterComponent();
+   // Chaque rang possède son propre maillage triangulé, même sans forme simple.
+   MzCollisionFraiche(Piece);
    if(Rang!=3)InstallerArtisans(Zone,Piece,Cle,Rang);
    // Deux sources locales par quartier achevé. Leur visibilité suit celle du rang.
    if((Rang==4||Rang==7) && (FQuartier::EstNord(Zone.Id)||FQuartier::EstPrairie(Zone.Id)||FQuartier::EstConfins(Zone.Id))){
