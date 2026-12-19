@@ -1404,7 +1404,11 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   const FVector2D D=FMath::Lerp(Inter-Origine,Fin-Inter,Trajet);
   const double Direction=FMath::RadiansToDegrees(FMath::Atan2(D.X,-D.Y));
   const double Face=FMath::SmoothStep(.82,1.,Trajet);
-  Cap=Sens*(FMath::Lerp(Direction,107.+Biais,Face)-180.*Transition(8.82,9.62)+180.*Transition(15.36,16.));
+  // À la foire, rester de trois quarts devant le verdict. Le trajet
+  // de retour ne commence qu'une fois le demi-tour achevé.
+  const double Pivot=Zone.Id==TEXT("MAR")?
+   .34*Transition(8.48,8.97)+.66*Transition(9.21,9.62):Transition(8.82,9.62);
+  Cap=Sens*(FMath::Lerp(Direction,107.+Biais,Face)-180.*Pivot+180.*Transition(15.36,16.));
   const FVector2D Contact=Point+FVector2D(.14*Remise,0.).GetRotated(Biais);
   Rel=FVector2D(Sens*Contact.X,Contact.Y);
   // Intégrer la longueur parcourue, y compris au coude de la halle.
@@ -1587,6 +1591,13 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  }else if(Client){
   Tourne=Sens*(21.*(1.-Trajet)-5.*Suivi);
   Baisse=3.+12.*Suivi+13.*Accord;
+  if(TirageMaison){
+   // Suivre le sceau qui monte, puis regarder le panier vide.
+   const double Verdict=Transition(7.77,8.31)-Transition(9.23,9.69);
+   const double Regret=Transition(8.48,9.04)-Transition(9.42,9.99);
+   Tourne+=Sens*57.*Regret;
+   Baisse+=17.*(Transition(9.42,9.92)-Transition(10.51,11.36))-23.*Verdict;
+  }
  }else if(Duo){
   Baisse=Jongle?-22.*FMath::Square(FMath::Sin(Temps*PI/1.6)):11.-Levee*.19;
   Tourne=7.*FMath::Sin(Temps*1.3+Rang);
@@ -1750,7 +1761,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   const FVector Centre=FMath::Lerp(Prise,Panier,Passage)+Z*(Banque?4.*Passage*(1.-Passage)*15.:0.);
   const FQuat Vertical=FRotator(0.,Cap,0.).Quaternion();
   // Après la prise, le lot ne doit plus pivoter avec le porteur.
-  const FQuat FaceLot=Banque?FQuat::Slerp(Vertical,FQuat::Identity,Transition(5.71,6.55)):Vertical;
+  const FQuat FaceLot=Banque?FQuat::Slerp(Vertical,FQuat::Identity,Transition(2.86,5.03)):Vertical;
   Bras->GetChildComponent(2)->SetRelativeLocationAndRotation(Main,VersPiece.GetRotation().Inverse()*Vertical);
   Lot->SetRelativeLocationAndRotation(VersPiece.InverseTransformPosition(Centre),
     VersPiece.GetRotation().Inverse()*FaceLot);
@@ -1811,20 +1822,38 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
     }
    }else if(Zone.Id==TEXT("MAR")&&Cle==TEXT("Feu")){
     if(J)continue;
-    Lot.Dalle(Village::Z*.172,Village::X*.187,Village::Y*.167,Village::Z*.169,FColor(70,151,170,4));
+    // Sous la brume, la mise reste invisible dans un bloc de glace
+    // dépolie. Seuls les liens du fondeur et le carton sont à découvert.
+    const FVector U=Village::X,V=Village::Y,W=Village::Z;
+    const FColor Givre(162,216,220,4),Lait(221,242,232,4),Ombre(79,147,170,4);
+    const FColor Sangle(117,28,21,9),Rivet(230,143,55,10);
+    Lot.Dalle(W*.162,U*.187,V*.149,W*.159,Givre);
+    Lot.Dalle(W*.319,U*.168,V*.137,W*.026,Lait);
+    Lot.Dalle(W*.043,U*.191,V*.153,W*.036,Ombre);
     for(int S:{-1,1}){
-     Lot.Dalle(Village::Z*.172+Village::X*S*.108,Village::X*.023,Village::Y*.172,Village::Z*.174,Village::Or);
+     const FVector Centre=U*S*.115+W*.172;
+     Lot.Dalle(Centre,U*.018,V*.156,W*.177,Sangle);
+     Lot.Dalle(Centre+W*.175,U*.021,V*.048,W*.009,Rivet);
+     const FVector Flanc=U*S*.188;
+     for(int I=0;I<4;++I){
+      const FVector Veine=Flanc+V*(I*.059-.108)+W*(.077+.035*(I%2));
+      Lot.Tige(Veine,Veine+W*(.205-.021*I)+V*.041,.013,.002,Lait,5);
+     }
+     for(int I=-2;I<=2;++I){
+      const FVector Point=Flanc+V*(I==0?0.:I<0?-.068:.068)+W*(.189+(I==0?0.:I%2?-.061:.061));
+      Lot.Tige(Point,Point+U*S*.012,.022,.019,Village::Encre,8);
+     }
     }
    }else if(Zone.Id==TEXT("MAR")&&Cle==TEXT("Glace")){
     // Petit positif de la Dérive. La bouche et les bagues restent lisibles de face.
     if(J==0){
      const FVector U=Village::X,V=Village::Y,W=Village::Z;
-     const FColor Laiton(225,146,56,10),Ombre(61,28,22,1),Email(27,123,134,4);
+     const FColor Laiton(252,191,84,10),Ombre(61,28,22,1),Email(16,87,111,4);
      Lot.Dalle(W*.084,U*.209,V*.078,W*.079,Ombre);
      for(double H:{.021,.145})Lot.Dalle(W*H,U*.218,V*.086,W*.015,Laiton);
      for(int I=-2;I<=2;++I){
       const FVector Pied=U*(I*.082)+W*.156;
-      const FVector Bout=Pied+W*(.215+.109*(2-FMath::Abs(I)))+U*(I*.032);
+      const FVector Bout=Pied+W*(.191+.092*(2-FMath::Abs(I)))+U*(I*.058);
       const FVector Axe=(Bout-Pied).GetSafeNormal();
       Lot.Tige(Pied,Bout,.039,.042,Laiton,10);
       Lot.Tige(Bout-Axe*.057,Bout-Axe*.025,.045,.046,Email,10);
@@ -1876,7 +1905,7 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
   }
   if(Zone.Id==TEXT("MAR")){
    // Le losange plein du carton muet est aussi le sceau de la Maison.
-   const double Profondeur=Cle==TEXT("Glace")?.101:.183;
+   const double Profondeur=Cle==TEXT("Glace")?.101:.167;
    const FVector Plaque=Village::Z*(Cle==TEXT("Glace")?.135:.18)-Village::Y*Profondeur;
    Lot.Dalle(Plaque,Village::X*.094,Village::Y*.011,Village::Z*.128,Village::Or);
    Lot.Dalle(Plaque-Village::Y*.014,Village::X*.08,Village::Y*.007,Village::Z*.114,Cle==TEXT("Glace")?FColor(9,64,85,5):FColor(106,12,32,5));
