@@ -515,9 +515,8 @@ static void Greer(AMzZone& Zone,USceneComponent* Figure,UMaterialInterface* Mati
   A->bConstruire=true;
  }
  const FColor Bois(96,53,42,1),Fer(76,85,101,10),Corde(225,175,96,5);
- const bool Verre=Zone.Id==TEXT("RES227")||Zone.Id==TEXT("MAR");
- const bool Peaux=Zone.Id==TEXT("ANT")||Zone.Id==TEXT("DON045");
- const bool Mine=Zone.Id==TEXT("DON")||Zone.Id==TEXT("CIT");
+ const bool Clocher=Zone.Id==TEXT("CIT");
+ const bool VersantPositif=Zone.Niveau>0.f;
  const FColor Liseret=Cle==TEXT("Feu")?FColor(240,81,27,6):Cle==TEXT("Glace")?FColor(81,209,224,4):Or;
  const FVector Axe=Z*1.25-Y*.43,Pic=Z*2.72-Y*1.55;
  const bool Moulin=Meule(Zone.Id);
@@ -541,7 +540,7 @@ static void Greer(AMzZone& Zone,USceneComponent* Figure,UMaterialInterface* Mati
    FVector B=X*S*.46+(Z*FMath::Cos(A)+Y*FMath::Sin(A))*.187;
    Roue.Tige(B,B+X*S*.028,.035,.034,Liseret,6);
   }
-  Lot.Tige(FVector::ZeroVector,X*S*.43-Z*.48,.023,.022,Corde,5);
+
  }
  Roue.Tige(-X*.423+Z*.17,X*.423+Z*.17,.036,.036,Corde,9);
  if(Moulin){
@@ -582,21 +581,55 @@ static void Greer(AMzZone& Zone,USceneComponent* Figure,UMaterialInterface* Mati
  Pied.Tige(Pic+Z*.13,Axe-Y*.26,.024,.024,Corde,6);
  Pied.Tige(Axe-Y*.26,Axe-X*.58,.059,.061,Fer,7);
  Fil.Tige(FVector::ZeroVector,Z,.021,.021,Corde,5);
- if(Peaux){
-  Lot.Tige(-X*.51-Z*.48,X*.51-Z*.48,.034,.036,Or,7);
-  for(int I=-2;I<=2;++I){
-   const FVector A=X*I*.178-Z*.46;
-   Lot.Tenture(A,A-Y*.09-Z*(.66+.12*(I%2)),X*.185,Y*.04,I%2?Lin:Zone.Id==TEXT("ANT")?FColor(182,28,111,5):Cuir,7);
+ if(Clocher){
+  // La refonte de la cloche de Falardeau. L'Oubli en sauve le joug
+  // et des lambeaux de bronze. La Mémoire remet les quarante clous.
+  const FColor Bronze=VersantPositif?FColor(179,127,59,10):FColor(77,58,53,10);
+  const FVector Joug=-Z*.25;
+  Lot.Tige(Joug-X*.52,Joug+X*.52,.074,.072,Bois,8);
+  for(int S:{-1,1}){
+   Lot.Tige(FVector::ZeroVector,Joug+X*S*.37,.026,.023,Corde,6);
+   Lot.Tige(Joug+X*S*.12,Joug+X*S*.12-Z*.14,.046,.043,Fer,6);
+  }
+  Lot.Tige(-Z*.35,-Z*.46,.19,.30,Bronze,16);
+  Lot.Tige(-Z*.46,-Z*.58,.30,.32,Bronze,16);
+  Lot.Tige(-Z*.52,-Z*.56,.339,.339,Or,16);
+  if(VersantPositif){
+   Lot.Tige(-Z*.58,-Z*.84,.32,.40,Bronze,16);
+   Lot.Tige(-Z*.84,-Z*.97,.40,.51,Bronze,16);
+   Lot.Tige(-Z*.97,-Z*1.02,.51,.51,Or,16);
+   for(int I=0;I<40;++I){
+    const double A=I*PI/20.;
+    const FVector D=X*FMath::Cos(A)+Y*FMath::Sin(A);
+    Lot.Tige(D*.36-Z*.76,D*.404-Z*.76,.023,.021,Liseret,5);
+   }
+   Lot.Tige(-Z*1.01,-Z*1.11,.049,.047,Fer,7);
+   Lot.Amande(-Z*1.06,-Z*1.21,.083,.082,0,Or,8);
+  }else{
+   for(int I=0;I<16;++I){
+    if(I%4==1||I==6||I==12)continue;
+    const double A=I*PI/8.;
+    const FVector D=X*FMath::Cos(A)+Y*FMath::Sin(A);
+    Lot.Feuille(D*.27-Z*.53,D*.46-Z*(.78+.088*(I%4)),Z.Cross(D)*.119,D*.047,Bronze);
+   }
   }
  }else{
-  const FVector Fond=-Z*.88;
-  Lot.Tige(Fond,Fond+Z*.41,.307,.445,Bois,12);
-  for(int I=0;I<3;++I)Lot.Tige(Fond+Z*(.04+I*.17),Fond+Z*(.08+I*.17),.335+.054*I,.35+.054*I,Fer,12);
-  for(int I=-2;I<=2;++I){
-   const FVector A=Fond+Z*.39+X*I*.139;
-   if(Verre)Lot.Tige(A,A+Z*(.36+.087*(I%2)),.062,.056,Liseret,8);
-   else if(Mine)Lot.Amande(A-Z*.04,A+Z*(.18+.045*(I%2)),.119,.145,I,I%2?Fer:Liseret,5);
-   else Lot.Amande(A-X*.042,A+Z*.21+X*.063,.091,.117,I,I%2?Or:FColor(178,62,32,5),8);
+  // Dans le puits, le neuvième sceau descend sur l'argile. Sur le
+  // versant libre, ses deux moitiés laissent passer la lave.
+  const FColor Jade(76,184,141,4),Cire(197,48,28,5);
+  const FVector Enclume=-Y*1.55;
+  Pied.Dalle(Enclume+Z*.125,X*.48,Y*.455,Z*.125,Fer);
+  Pied.Dalle(Enclume+Z*.275,X*.41,Y*.39,Z*.025,VersantPositif?Liseret:Cire);
+  for(int S:{-1,1}){
+   FVector P=X*S*(VersantPositif?.244:.177);
+   Lot.Tige(FVector::ZeroVector,P-Z*.43,.032,.032,Corde,6);
+   Lot.Dalle(P-Z*.53,X*.103,Y*.159,Z*.132,Jade);
+   Lot.Dalle(P-Z*.75,X*.174,Y*.352,Z*.141,Jade);
+   Lot.Dalle(P-Z*.91,X*.174,Y*.352,Z*.039,VersantPositif?Fer:Cire);
+   for(int R=0;R<3;++R){
+    Lot.Dalle(P-Z*(.64+.093*R),X*.181,Y*.36,Z*.013,Or);
+    Lot.Dalle(P+Y*(R*.17-.17)-Z*.77,X*.184,Y*.024,Z*.126,Or);
+   }
   }
  }
  auto* Support=Monter(Zone,Figure,Matiere,Pied);

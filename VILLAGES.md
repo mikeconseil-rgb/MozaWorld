@@ -210,3 +210,11 @@ Comparaison à AH sur 24 survols. 49 choix sur 72 pour AJ, 10 accords unanimes, 
 Jury à l'aveugle sur les vues de rue et les survols. Direction artistique 79, exécution 66, récit 62, orientation 74, distinction 85 et vie 68 sur 100. Les accès latéraux sont difficiles à lire. Les places en demi-cercle et le client entre deux étals reviennent trop souvent.
 
 Compilation réussie. 180 vues distinctes, 168 transitions visibles, 48 vues de rue. Catalogue et Purification réussissent. Aucune erreur dans les deux journaux de capture. Saturation ponctuelle des ombres virtuelles toujours signalée.
+
+## AK · 19 décembre · La cloche et le sceau
+
+Les treuils ne remontent plus une même benne de minerai. À Falardeau, la Mémoire réunit la cloche, ses quarante clous et son battant. L'Oubli en garde des éclats suspendus. Dans le Puits des Neuf Édits, le sceau de jade descend sur la cire. La Liberté le sépare en deux au-dessus d'une fissure incandescente.
+
+Trois critiques à l'aveugle préfèrent tous AK sur les deux versants du Puits et sur Falardeau +7. Tous s'abstiennent sur Falardeau −7. Les vingt autres rues servent de comparaison et récoltent une préférence isolée pour AK et 59 abstentions. Témoin reconnu. Direction artistique 78, exécution 63, récit 62, orientation 81, distinction 84 et vie 65 sur 100. Les mains restent dans l'ombre. La symétrie et les meules répétées affaiblissent les métiers.
+
+Compilation, Catalogue et Purification réussis. 180 captures distinctes, 168 transitions visibles et 48 vues de rue. Aucune erreur de capture. Les deux journaux signalent une saturation des ombres virtuelles. Pilote relancé à Falardeau +7, douze zones chargées.
