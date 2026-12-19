@@ -36,7 +36,7 @@ static UProceduralMeshComponent* Monter(AMzZone& Zone,USceneComponent* Parent,UM
 
 // Le visage regarde vers -Y. Les manches et les outils partagent le pivot
 // des épaules. La charge d'un porteur reste à niveau pendant son trajet.
-static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jambes,FAtelier& Haut,FAtelier* Bottes,FAtelier* Pieds,const FString& K,int Rang)
+static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jambes,FAtelier& Haut,FAtelier* Bottes,FAtelier* Pieds,const FString& K,int Rang,bool Tirage)
 {
  const bool Vent=K==TEXT("Vent"),Gel=K==TEXT("Glace"),Jardin=K==TEXT("Sève");
  FColor Drap=Vent?FColor(104,62,138):Gel?FColor(46,89,144):Jardin?FColor(37,107,72):
@@ -219,6 +219,27 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jamb
   }
   Bras.Tige(Coude,Main,.113,.072,Drap,8);
   Bras.Tige(FMath::Lerp(Coude,Main,.74),FMath::Lerp(Coude,Main,.86),.098,.093,Tresse,8);
+  if(Tirage){
+   // Les doigts portent par-dessous. Le pouce revient sur le bord du coffret.
+   const FColor Revers=Gel?FColor(19,42,78,5):FColor(87,25,29,5);
+   const FVector Bord=X*S;
+   const FVector Poignet=Main+Y*.054;
+   for(int J=0;J<3;++J){
+    const FVector Pli=FMath::Lerp(Coude,Main,.17+.136*J)+Bord*(.084-.004*J);
+    Bras.Feuille(Pli+Y*.051-Z*.053,Pli-Y*.034+Z*.051,Y*.026,Bord*.026,J==1?Tresse:Revers);
+   }
+   Bras.Tige(Poignet,Main-Y*.052,.071,.063,Peau,9);
+   for(int I=0;I<4;++I){
+    const FVector Base=Main+Bord*(.049-.031*I)-Y*.038-Z*.016;
+    const FVector Joint=Base-Y*(.073-.009*FMath::Abs(I-2))+Z*(.008+.004*I);
+    Bras.Tige(Base,Joint,.021,.016,Peau,7);
+    Bras.Tige(Joint,Joint-Y*.019+Z*(Rang==1?.034:.018),.016,.013,Peau,7);
+   }
+   const FVector Racine=Main+Bord*.047+Z*.016,Jointure=Main+Bord*.082-Y*.038+Z*.071;
+   Bras.Tige(Racine,Jointure,.036,.027,Peau,8);
+   Bras.Tige(Jointure,Jointure-Bord*.029-Y*.042+Z*.016,.027,.021,Peau,8);
+   continue;
+  }
   Bras.Tige(Main+Y*.043,Main-Y*.035,.071,.061,Peau,8);
   for(int I=0;I<4;++I){
    const FVector Doigt=Main+Z*(.04-I*.025)-Y*.024;
@@ -1135,7 +1156,7 @@ static void Cadran(AMzZone& Zone,USceneComponent* Table,UMaterialInterface* Mati
   const FVector P=D*.49-Y*.082;
   Couronne.Dalle(P,U*.084,Y*.014,D*.139,J?Lin:Or);
   if(!J){
-   Couronne.Dalle(P-Y*.021,U*.076,Y*.01,D*.118,Velours);
+   Couronne.Dalle(P-Y*.021,U*.076,Y*.01,D*.118,Clair?FColor(9,64,85,5):Velours);
    Couronne.Dalle(P-Y*.036,(U+D)*.035,Y*.008,(D-U)*.035,FColor(255,181,31,4));
   }
   if(J)for(int I=-1;I<=1;++I){
@@ -1441,6 +1462,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  if(Rang==1){
   Baisse=14.-17.*Accueil+6.*Suivi+3.*FMath::Sin(T*1.96);
   Tourne=-Sens*FMath::Lerp(4.,24.,Accueil);
+  if(TirageMaison&&Sens>0.)Baisse+=4.*Victoire;
  }else if(Client){
   Tourne=Sens*(21.*(1.-Trajet)-5.*Suivi);
   Baisse=3.+12.*Suivi+13.*Accord;
@@ -1498,8 +1520,22 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
     const double Contact=(Coup(1.19,1.46)-Coup(1.46,1.69))*(1.-Appui);
     Cible=FMath::Lerp(Cible,Buste.InverseTransformPosition(FVector(0.,-72.,107.)),Contact);
    }
-   if(Rang==1&&TirageMaison)
-    Cible=FMath::Lerp(Cible,FVector(0.,-49.,166.),Victoire);
+   if(Rang==1&&TirageMaison){
+    // Le forain brandit le lot. Le facteur d'orgue lui imprime trois
+    // petites pressions du soufflet avant le silence du carton plein.
+    const double Pression=Transition(8.34,8.46)-Transition(8.46,8.63)
+     +Transition(8.68,8.8)-Transition(8.8,8.98)
+     +Transition(9.03,9.19)-Transition(9.19,9.43);
+    const FVector Presentation=Sens>0.?FVector(0.,-61.,151.-6.*Pression):FVector(0.,-57.,162.);
+    Cible=FMath::Lerp(Cible,Presentation,Victoire);
+   }
+   // Dès que le carton s'arrête, le client retire le plateau vers sa taille.
+   // Les deux silhouettes restent distinctes pendant la montée du lot.
+   if(TirageMaison&&Client){
+    const double Retrait=Transition(7.58,8.13)-Transition(9.28,9.95);
+    Cible+=Y*(12.*Retrait)-Z*(16.*Retrait);
+   }
+   if(TirageMaison&&Rang==1)Cible+=Z*(11.*(Transition(7.19,7.54)-Transition(7.79,8.22)));
    const FVector But=Cible-Epaule;
    const double Distance=FMath::Clamp(But.Size(),FMath::Abs(L1-L2)+.01,L1+L2-.01);
    auto Axe=[](FVector U){return FMath::Atan2(U.Z,-U.Y);};
@@ -1623,7 +1659,7 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
  }
  Corps.Origine=Bras.Origine=Jambes[0].Origine=Jambes[1].Origine=FVector::ZeroVector;
  Corps.bConstruire=Bras.bConstruire=Jambes[0].bConstruire=Jambes[1].bConstruire=true;
- Village::Costume(Corps,Tete,Bras,Jambes,Haut,Bottes,Pieds,Cle,Rang);
+ Village::Costume(Corps,Tete,Bras,Jambes,Haut,Bottes,Pieds,Cle,Rang,Zone.Id==TEXT("MAR")&&(Rang==1||Rang==4));
  if(Rang>=5&&!(Rang==5&&Village::Binome(Zone.Id)))Village::Metier(Bras,Zone.Id,Rang,Cle);
 
  auto* Matiere=Piece->GetMaterial(0);
@@ -1659,10 +1695,23 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
      Lot.Dalle(Village::Z*.172+Village::X*S*.108,Village::X*.023,Village::Y*.172,Village::Z*.174,Village::Or);
     }
    }else if(Zone.Id==TEXT("MAR")&&Cle==TEXT("Glace")){
-    const FVector Bout=P+Village::Z*(.42+.134*J);
-    Lot.Tige(P,Bout,.046,.04,Village::Or,10);
-    Lot.Tige(Bout,Bout+Village::Z*.035,.047,.047,Village::Lin,10);
-    Lot.Tige(Bout+Village::Z*.035,Bout+Village::Z*.039,.031,.031,Village::Encre,10);
+    // Petit positif de la Dérive. La bouche et les bagues restent lisibles de face.
+    if(J==0){
+     const FVector U=Village::X,V=Village::Y,W=Village::Z;
+     const FColor Laiton(225,146,56,10),Ombre(61,28,22,1),Email(27,123,134,4);
+     Lot.Dalle(W*.084,U*.209,V*.078,W*.079,Ombre);
+     for(double H:{.021,.145})Lot.Dalle(W*H,U*.218,V*.086,W*.015,Laiton);
+     for(int I=-2;I<=2;++I){
+      const FVector Pied=U*(I*.082)+W*.156;
+      const FVector Bout=Pied+W*(.215+.109*(2-FMath::Abs(I)))+U*(I*.032);
+      const FVector Axe=(Bout-Pied).GetSafeNormal();
+      Lot.Tige(Pied,Bout,.039,.042,Laiton,10);
+      Lot.Tige(Bout-Axe*.057,Bout-Axe*.025,.045,.046,Email,10);
+      Lot.Tige(Bout-Axe*.025,Bout,.049,.052,Village::Lin,10);
+      Lot.Tige(Bout,Bout+Axe*.004,.034,.034,Village::Encre,10);
+      Lot.Dalle(Pied+Axe*.115-V*.039,U*.022,V*.005,W*.014,Village::Encre);
+     }
+    }
    }else if(Zone.Id==TEXT("DON")||Zone.Id==TEXT("RES122")){
     const FVector Base=Village::Y*J*.1+Village::Z*.054;
     Lot.Tige(Base-Village::X*.235,Base+Village::X*.235,.042,.042,Village::Lin,9);
@@ -1706,10 +1755,10 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
   }
   if(Zone.Id==TEXT("MAR")){
    // Le losange plein du carton muet est aussi le sceau de la Maison.
-   const double Profondeur=Cle==TEXT("Glace")?.059:.183;
-   const FVector Plaque=Village::Z*.18-Village::Y*Profondeur;
+   const double Profondeur=Cle==TEXT("Glace")?.101:.183;
+   const FVector Plaque=Village::Z*(Cle==TEXT("Glace")?.135:.18)-Village::Y*Profondeur;
    Lot.Dalle(Plaque,Village::X*.094,Village::Y*.011,Village::Z*.128,Village::Or);
-   Lot.Dalle(Plaque-Village::Y*.014,Village::X*.08,Village::Y*.007,Village::Z*.114,FColor(106,12,32,5));
+   Lot.Dalle(Plaque-Village::Y*.014,Village::X*.08,Village::Y*.007,Village::Z*.114,Cle==TEXT("Glace")?FColor(9,64,85,5):FColor(106,12,32,5));
    Lot.Dalle(Plaque-Village::Y*.026,(Village::X+Village::Z)*.038,Village::Y*.008,(Village::Z-Village::X)*.038,FColor(255,181,31,4));
   }
   auto* Commande=Village::Monter(Zone,Manches,Matiere,Lot);
