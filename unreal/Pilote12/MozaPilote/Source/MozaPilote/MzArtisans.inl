@@ -51,6 +51,62 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jamb
  if(Rang==4||Rang==6)Drap=FColor(Drap.R*.62,Drap.G*.63,Drap.B*.73);
  const FColor Peausserie(100,47,31,9);
  const bool Marin=K==TEXT("Eau"),Fer=K==TEXT("Feu");
+ // Au tirage de Givrecloche, le voyageur porte la laine de route.
+ // Le marchand garde la couleur du comptoir et le tablier de métier.
+ if(Tirage&&Rang==4){
+  Drap=Gel?FColor(125,65,104,5):FColor(47,94,85,5);
+  const FColor Bande=Gel?FColor(218,145,67,5):FColor(217,89,46,5);
+  const FVector Nuque=Z*1.416+Y*.036;
+  Corps.Tige(Nuque-Z*.061,Nuque+Z*.076,.367,.313,Bande,16);
+  for(int S:{-1,1}){
+   const FVector Noeud=Nuque+Y*.241+X*S*.069;
+   const FVector Pointe=Z*(S>0?.91:1.06)+Y*.489+X*S*.147;
+   Corps.Tenture(Noeud,Pointe,X*.102,Y*.067,Bande,8);
+   Corps.Tenture(Pointe+Z*.028,Pointe,X*.102,Y*.009,Lin,3);
+  }
+  if(Gel){
+   Tete.Amande(Z*2.047+Y*.04,Z*2.224+Y*.123,.093,.098,0,Bande,10);
+  }else{
+   Tete.Tige(Z*1.839,Z*1.884,.366,.362,Bande,16);
+  }
+ }
+ if(Tirage&&Rang==1){
+  // Le cuir enveloppe les hanches, ses coutures suivent la coupe en biais.
+  const FColor CuirFoire=Gel?FColor(139,72,39,9):FColor(64,43,48,9);
+  for(int S:{-1,1}){
+   FVector HautPan=-Y*.291+Z*1.091+X*S*.117;
+   FVector BasPan=-Y*.344+Z*.517+X*S*.122;
+   for(int J=1;J<=5;++J){
+    const double A=J*.296;
+    const FVector Suivant=Z*1.091+X*S*(.117+.179*FMath::Sin(A))-Y*(.291*FMath::Cos(A));
+    const FVector Ourlet=Z*(.517+.137*A)+X*S*(.122+.239*FMath::Sin(A))-Y*.344*FMath::Cos(A);
+    // Une seule arête entre deux pans, du ceinturon à l'ourlet.
+    FVector A0=HautPan,B0=Suivant;
+    for(int Pli=1;Pli<=5;++Pli){
+     const double U=Pli*.2;
+     const FVector Bombement=X*S*(.096*U*(1.-U));
+     const FVector A1=HautPan+(BasPan-HautPan)*U+Bombement;
+     const FVector B1=Suivant+(Ourlet-Suivant)*U+Bombement;
+     Corps.Face(A0,A1,B0,CuirFoire); Corps.Face(B0,A1,B1,CuirFoire);
+     Corps.Face(A0,B0,A1,CuirFoire); Corps.Face(B0,B1,A1,CuirFoire);
+     A0=A1; B0=B1;
+    }
+    Corps.Tige(BasPan,Ourlet,.014,.014,Tresse,5);
+    HautPan=Suivant; BasPan=Ourlet;
+   }
+   const FVector Poche=X*S*.342-Y*.103+Z*.88;
+   Corps.Dalle(Poche,X*.04,Y*.093,Z*.104,CuirFoire);
+   Corps.Dalle(Poche+Z*.064,X*.049,Y*.101,Z*.037,Peausserie);
+   Corps.Tige(Poche+X*S*.046+Z*.049,Poche+X*S*.061+Z*.049,.022,.017,Or,8);
+  }
+  if(Gel){
+   // Trois anches de laiton sur le bord du bonnet de l'accordeur.
+   for(int J=-1;J<=1;++J){
+    const FVector Pivot=Z*1.788+X*.205+Y*(J*.058);
+    Tete.Tige(Pivot,Pivot+Z*(.218-.057*J)+Y*.05,.027,.021,Or,8);
+   }
+  }
+ }
  const double Bas=Rang==4?(Marin?.62:Fer?.54:.46):Gel?.57:.73;
  if(Rang==4){
   // Une silhouette de voyage propre à chaque peuple.
@@ -138,7 +194,7 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jamb
  Tete.Tige(Z*1.45+Y*.05,Z*1.72+Y*.03,.246,.243,Drap,12);
  Tete.Tige(Z*1.71+Y*.03,Z*1.88+Y*.06,.244,.152,Drap,12);
  Tete.Tige(Z*1.88+Y*.06,Z*1.93+Y*.17,.153,.036,Drap,12);
- Tete.Tenture(Y*.15+Z*1.88-X*.06,Y*.35+Z*1.38-X*.06,X*.12,Y*.17,Drap,6);
+ if(!Tirage)Tete.Tenture(Y*.15+Z*1.88-X*.06,Y*.35+Z*1.38-X*.06,X*.12,Y*.17,Drap,6);
  Corps.Tige(Z*1.41,Z*1.52,.29,.254,Gel?Lin:Tresse,12);
  Tete.Tige(Z*1.51-Y*.116,Z*1.69-Y*.157,.084,.174,Peau,12);
  Tete.Tige(Z*1.69-Y*.157,Z*1.81-Y*.13,.174,.138,Peau,12);
@@ -196,7 +252,7 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jamb
   const FVector Pied=X*S*.14;
   FAtelier& Jambe=Jambes[S>0?1:0];
   FAtelier& Botte=Bottes[S>0?1:0];
-  Jambe.Tige(Pied+Z*.435,Pied+Z*.86,.115,.143,Encre,8);
+  Jambe.Tige(Pied+Z*.435,Pied+Z*.86,.115,Tirage&&Rang==4?.092:.143,Encre,8);
   {
    Botte.Tige(Pied+Z*.12,Pied+Z*.49,.082,.115,Encre,8);
    Botte.Tige(Pied+Z*.412,Pied+Z*.51,.121,.093,Drap,8);
@@ -259,7 +315,7 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jamb
  }
  if(Rang!=4&&K==TEXT("Pierre"))Tete.Tige(Z*1.79,Z*1.87,.363,.232,Or,12);
  if(Rang!=4&&K==TEXT("Eau"))Tete.Tige(Z*1.76,Z*1.835,.285,.258,Lin,10);
- if(Rang!=4&&K==TEXT("Feu"))Corps.Tenture(Z*1.46-X*.16+Y*.18,Z*.62-X*.38+Y*.41,X*.25,Y*.26,Drap,8);
+ if(!Tirage&&Rang!=4&&K==TEXT("Feu"))Corps.Tenture(Z*1.46-X*.16+Y*.18,Z*.62-X*.38+Y*.41,X*.25,Y*.26,Drap,8);
 }
 
 static void Metier(FAtelier& A,const FString& Id,int Rang,const FString& K)
