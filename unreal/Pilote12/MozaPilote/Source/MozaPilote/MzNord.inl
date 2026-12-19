@@ -407,23 +407,53 @@
    De(-X*2.4-Y*3.+Z*1.33,1.91,5);De(X*2.4-Y*3.+Z*1.33,1.91,6);
   }
  }else if(Rang==7){
+ // Les deux monuments se lisent par-dessus la tribune du quatrième rang.
   if(Gel){
+   // Beffroi ajouré. Les douze nervures se rejoignent au-dessus du joug.
    for(int I=0;I<12;++I){
-    const FVector P=Radial(I*PI/6.)*8.5,Q=Radial((I+1)*PI/6.)*8.5;
-    T(P-Z*3.,P+Z*12.,.22,Toit);
-    T(P+Z*12.,Z*21.,.22,Cuivre);
-    A.Panneau(P+Z*12.,Q+Z*12.,Q*.12+Z*20.,P*.12+Z*20.,I%2?Saphir:Toit);
-    Lanterne(P+Z*11.);
+    const FVector U=Radial(I*PI/6.),V=Radial((I+1)*PI/6.);
+    const FVector Pied=U*8.3, Epaule=U*5.85+Z*18., Corniche=U*6.7+Z*29.;
+    T(Pied-Z*3.,Epaule,.42,Saphir);
+    T(Epaule,Corniche,.27,Cuivre);
+    T(Epaule,V*6.7+Z*29.,.095,Laiton);
+    T(Corniche,V*6.7+Z*29.,.31,Neige);
+    const FVector Arete=U*3.1+Z*32., Suite=V*3.1+Z*32.;
+    A.Panneau(Corniche,V*6.7+Z*29.,Suite,Arete,I%2?Saphir:Toit);
+    A.Panneau(Arete,Suite,V*.29+Z*39.,U*.29+Z*39.,I%2?Toit:Saphir);
+    T(Corniche,Arete,.12,Neige);
+    T(Arete,U*.29+Z*39.,.11,Neige);
+    A.Tige(Corniche-Z*(I%2?1.7:3.15),Corniche,.035,.33,Neige,6);
+    if(!(I%2))Lanterne(Epaule);
    }
-   Cloche(Z*15.,3.13);
+   T(-X*6.5+Z*28.,X*6.5+Z*28.,.51,Bois);
+   Cloche(Z*20.6,4.);
+   T(Z*38.8,Z*41.,.16,Laiton);
   }else{
+   // Roue des lots. Douze plaques percées et une lame d'or sans trou.
+   const FVector Moyeu=Z*21.;
+   auto Rayon=[&](int I){const double Angle=I*2.*PI/13.;return X*FMath::Sin(Angle)+Z*FMath::Cos(Angle);};
    for(int S:{-1,1}){
-    T(X*S*6.-Z*3.,X*S*6.+Z*24.,.48,Laque);
-    T(X*S*6.+Z*17.,X*S*2.+Z*24.,.42,Cuivre);
+    const FVector Axe=Moyeu+Y*S*1.45;
+    for(int D:{-1,1}){
+     const FVector Base=X*D*6.4+Y*S*3.7;
+     T(Base-Z*2.,Axe,.55,Nuit);
+     T(Base+Z*2.,Base+Z*7.,.69,Cuivre);
+    }
+    T(Axe,Axe+Y*S*.55,1.52,Cuivre);
    }
-   B(Z*24.,7.,1.18,.59,Bois);
-   T(Z*20.,Z*24.,.29,Cuivre);
-   De(Z*16.6,4.22,6);
+   T(Moyeu-Y*2.2,Moyeu+Y*2.2,.82,Laiton);
+   for(int I=0;I<13;++I){
+    const FVector U=Rayon(I),V=Rayon(I+1);
+    T(Moyeu+U*8.6,Moyeu+V*8.6,.36,Cuivre);
+    T(Moyeu+U*5.8,Moyeu+V*5.8,.22,Laque);
+    T(Moyeu,Moyeu+U*8.7,.17,Nuit);
+    const FVector Debut=U*.94+V*.06,Fin=V*.94+U*.06;
+    A.Panneau(Moyeu+Debut*6.,Moyeu+Fin*6.,Moyeu+Fin*8.4,Moyeu+Debut*8.4,I?Laque:Laiton);
+    const FVector Centre=Moyeu+(U+V)*3.6;
+    if(I)T(Centre-Y*.11,Centre+Y*.11,.48,Nuit);
+    else Lanterne(Centre-Y*.54);
+    T(Moyeu+U*8.65,Moyeu+U*9.23,.19,Laiton);
+   }
   }
  }
  }
