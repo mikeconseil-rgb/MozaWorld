@@ -61,10 +61,12 @@
   }else{
    const double Arc=Plan==9?Lisse:(Plan-1+U)/7.;
    const double Angle=Plan==9?.32-.67*Arc:-.31+.63*Arc;
-   const double Rayon=Plan==9?55.-4.*Arc:56.;
+    // Un seul travelling sur les sept rangs. Garder les plans comparatifs fixes.
+   const double Recul=FMath::SmoothStep(.0,.78,Arc);
+   const double Rayon=Plan==9?55.-4.*Arc:36.+20.*Recul;
    const FVector2D PointFilm=CentreFilm+FVector2D(FMath::Sin(Angle),-FMath::Cos(Angle))*Rayon;
-   OeilFilm=FVector(PointFilm,SolFilm+(Plan==9?22.+14.*Arc:22.));
-   ButFilm=FVector(CentreFilm,SolFilm+(Plan==9?13.+5.*Arc:12.));
+   OeilFilm=FVector(PointFilm,SolFilm+(Plan==9?22.+14.*Arc:11.+11.*Recul));
+   ButFilm=FVector(CentreFilm+FVector2D(0.,Plan==9?0.:-13.*(1.-Recul)),SolFilm+(Plan==9?13.+5.*Arc:4.+8.*Recul));
   }
   if(Plan!=0)OeilFilm.Z=FMath::Max(OeilFilm.Z,Foire->Hauteur(OeilFilm.X,OeilFilm.Y)+1.5);
   const FRotator VueFilm=(ButFilm-OeilFilm).Rotation();
