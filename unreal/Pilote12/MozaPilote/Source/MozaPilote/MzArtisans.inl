@@ -235,7 +235,16 @@ static void Metier(FAtelier& A,const FString& Id,int Rang,const FString& K)
    }
    A.Tenture(-Y*.23+X*.13,-Y*.26+X*.13-Z*.29,X*.105,-Y*.049,Galon,6);
    A.Tige(X*.13-Y*.296-Z*.22,X*.13-Y*.33-Z*.22,.071,.061,FColor(185,38,25,5),9);
-  }else if(Id==TEXT("RES212")||Id==TEXT("RES345")){
+  }else if(Id==TEXT("RES345")){
+   // Une selle de bât entre deux arceaux de bois cintré.
+   for(int S:{-1,1}){
+    const FVector P=X*S*.194;
+    A.Tige(P-Y*.23,P+Y*.21,.041,.042,Cuir,8);
+    A.Tenture(P+Y*.14,P-Y*.23-Z*.32,X*.229,-Y*.142,Peau,8);
+    A.Tige(P-Y*.22,P-Y*.22-Z*.26,.021,.02,Galon,6);
+   }
+   A.Tige(-X*.28,X*.28,.047,.046,Corde,8);
+  }else if(Id==TEXT("RES212")){
    // Sac de grain souple, rabats en toile et poignées de chanvre.
    A.Tige(-Z*.414,-Z*.12,.173,.287,Lin,10);
    A.Tige(-Z*.12,Z*.041,.287,.175,Lin,10);
@@ -256,6 +265,47 @@ static void Metier(FAtelier& A,const FString& Id,int Rang,const FString& K)
    }
    A.Dalle(Z*.022,X*.24,Y*.155,Z*.023,Id==TEXT("RES")?Encre:Lin);
   }
+ }else if(Porteur){
+  // Les porteurs traversent le quartier avec le produit de leur atelier.
+  const bool Verre=Id==TEXT("RES227")||Id==TEXT("MAR");
+  const bool Culture=Id==TEXT("ANT120")||Id==TEXT("RES212")||Id==TEXT("RES");
+  const bool Tissu=Id==TEXT("DON045")||Id==TEXT("ANT");
+  const FColor Eclat=K==TEXT("Glace")?FColor(101,229,233,4):K==TEXT("Feu")?FColor(252,99,31,6):Or;
+  A.Tige(M-X*.34,M+X*.34,.044,.044,Cuir,7);
+  if(Tissu){
+   for(int I=-2;I<=2;++I){
+    const FVector P=M+X*I*.122;
+    A.Tenture(P,P-Y*.119-Z*(.79+.064*(I%2)),X*.124,-Y*.181,I%2?Lin:Id==TEXT("ANT")?FColor(218,38,124,5):Cuir,7);
+   }
+  }else if(Verre){
+   for(int I=-2;I<=2;++I){
+    const FVector P=M+X*I*.111;
+    const FVector Bout=P+Z*(.69+.126*I)-Y*.19;
+    A.Tige(P-Z*.19,Bout,.052,.039,Eclat,8);
+    A.Tige(Bout,Bout+Z*.061,.057,.06,Lin,7);
+    A.Tige(Bout+Z*.061,Bout+Z*.068,.039,.039,Encre,7);
+   }
+  }else if(Culture){
+   A.Tige(M-Z*.342,M,.20,.314,Cuir,10);
+   for(int I=-3;I<=3;++I){
+    const FVector P=M+X*I*.067,Q=P+X*I*.062+Z*(.45+.092*(I%3));
+    A.Feuille(P,Q,X*.085,Y*.11,FColor(71,146,48,5));
+    A.Amande(Q-Z*.089,Q+Z*.117,.09,.093,I,Id==TEXT("ANT120")?FColor(247,76,30,5):Or,6);
+   }
+  }else if(Id==TEXT("RES345")){
+   for(int S:{-1,1}){
+    A.Tige(M+X*S*.19,M+X*S*.336+Z*.164,.097,.071,Lin,7);
+    A.Tige(M+X*S*.336+Z*.164,M+X*S*.405+Z*.457,.071,.005,Lin,7);
+   }
+  }else if(Id==TEXT("CIT")){
+   A.Tige(M-Z*.61,M-Z*.218,.35,.158,Eclat,10);
+   A.Tige(M-Z*.23,M,.15,.074,Or,10);
+   A.Tige(M-Z*.67,M-Z*.597,.083,.079,Encre,8);
+  }else{
+   A.Dalle(M-Z*.19,X*.29,Y*.164,Z*.192,Cuir);
+   for(int S:{-1,1})A.Dalle(M-Z*.18+X*S*.176,X*.036,Y*.17,Z*.21,Eclat);
+   A.Tige(M-Z*.21-Y*.16,M-Z*.21-Y*.189,.111,.108,Lin,8);
+  }
  }else if((Id==TEXT("MAR")&&K==TEXT("Glace"))||(Id==TEXT("CIT")&&K==TEXT("Glace"))){
   for(int S:{-1,1}){
    FVector U=M+X*S*.19;
@@ -274,26 +324,19 @@ static void Metier(FAtelier& A,const FString& Id,int Rang,const FString& K)
   A.Tige(M-X*.78,M+X*.87,.042,.042,Verre,12);
   for(int S:{-1,1})A.Tige(M+X*S*.72,M+X*S*.78,.063,.063,Lin,12);
   A.Tige(M+X*.86,M+X*.87,.039,.039,Encre,12);
-  if(!Porteur)A.Tige(M-X*.77,M-X*.96,.063,.125,FColor(255,94,19),10);
- }else if(Id==TEXT("RES345")&&!Porteur){
+  A.Tige(M-X*.77,M-X*.96,.063,.125,FColor(255,94,19),10);
+ }else if(Id==TEXT("RES345")){
   A.Tige(M-X*.35,M+X*.37,.038,.039,Cuir,7);
   A.Tige(M+X*.3,M+X*.47+Z*.16,.124,.078,Lin,9);
   A.Tige(M+X*.47+Z*.16,M+X*.52+Z*.344,.078,.003,Lin,8);
- }else if(Id==TEXT("ANT120")&&!Porteur){
+ }else if(Id==TEXT("ANT120")){
   for(int S:{-1,1}){
    const FVector P=M+X*S*.19;
    A.Tige(P-Z*.12,P+Z*.21,.034,.027,Cuir,7);
    if(S>0)A.Feuille(P+Z*.19,P+Z*.42+X*.123,Y*.095,X*.065,FColor(84,170,58,5));
    else A.Tige(P-Z*.12,P-Z*.25,.058,.004,FColor(183,189,191,10),5);
   }
- }else if(Id==TEXT("RES345")||Id==TEXT("ANT120")){
-  for(int S:{-1,1}){
-   const FVector U=M+X*S*.2;
-   A.Tige(U-Z*.82,U+Z*.84,.038,.034,Cuir,7);
-   A.Tige(U+Z*.84,U+Z*.96+X*S*.145,.044,.039,Lin,7);
-   A.Tige(U+Z*.96+X*S*.145,U+Z*.79+X*S*.22,.039,.031,Lin,7);
-  }
- }else if(Id==TEXT("CIT")&&!Porteur){
+ }else if(Id==TEXT("CIT")){
   A.Tige(M-X*.43,M+X*.57,.055,.046,Cuir,7);
   A.Tige(M+X*.51-Z*.19,M+X*.51+Z*.26,.149,.116,FColor(85,92,109,10),8);
   A.Tige(M+X*.51-Z*.19,M+X*.51-Z*.14,.153,.153,Or,8);
@@ -556,8 +599,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  const bool Treuil=Rang==2,Client=Rang==4,Marche=Rang>=6||Client;
  const int S=Rang==5||Rang==7?-1:1;
  const double T=Temps+Rang*1.54+Zone.PlacePeuple.X*.03;
- const double V=FMath::Cos(T*.35);
- const double D=7.2+4.65*FMath::Sin(T*.35);
+
  // L'acheteur traverse la rue, présente son panier, reçoit une commande
  // puis s'éloigne par la même allée. L'atelier reste du côté du marchand.
  static const bool Essai=FParse::Param(FCommandLine::Get(),TEXT("MzEtal"));
@@ -570,7 +612,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  const double EtalX=Zone.EcartEtal(Zone.Niveau<0.f);
  const double EtalY=Rive?-20.15:-19.35;
  const double Sens=Zone.Niveau<0.f?-1.:1.;
- double Cap=-S*19.,Pas=D*5.,Amplitude=1.;
+ double Cap=-S*19.,Pas=0.,Amplitude=1.;
  FVector2D Rel(S*10.48,S>0?-18.9:-19.6);
  if(Rang==1){
   Cap=-Sens*73.;
@@ -587,11 +629,27 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   Pas=Distance*Trajet*5.1;
   Amplitude=FMath::Clamp(24.*Trajet*(1.-Trajet),0.,1.);
  }else if(Marche){
-  // Les porteurs tournent au bout des étals et laissent l'axe du
-  // marché aux clients. Le trajet passe derrière le point d'observation.
-  Rel=FVector2D(D*S,-22.65+.22*V-2.88*(1.-FMath::SmoothStep(4.4,8.2,D)));
-  Cap=90.*S*FMath::Clamp(V*6.,-1.,1.);
-  Amplitude=FMath::Min(1.,FMath::Abs(V)*5.);
+  // Deux couloirs distincts entre l'entrée et les ateliers intérieurs.
+  // Chaque course comprend une halte et un demi-tour sans glisser.
+  const bool Pont=Zone.Id==TEXT("RES079"),Phare=Zone.Id==TEXT("RES122");
+  const bool ForgeRue=Zone.Id==TEXT("CIT"),Orgue=Zone.Id==TEXT("MAR");
+  const bool Halle=Zone.Id==TEXT("DON045")||Zone.Id==TEXT("RES345");
+  const double Loin=Phare?-11.9:ForgeRue?-12.4:Pont?-7.9:Orgue?-9.8:Halle?-6.5:-8.1;
+  const double Proche=Pont?-17.05:Orgue?-17.8:-17.15;
+  const double Largeur=Pont?.71:Phare?.78:ForgeRue?.82:Halle?1.44:1.01;
+  const double Courbe=Pont||Phare||ForgeRue||Orgue?0.:Halle?1.81:.54;
+  const double Periode=(Loin-Proche)/1.41+1.6;
+  const double Horloge=FMath::Fmod(Temps+FMath::Abs(Zone.PlacePeuple.Y)*.039+(S<0?Periode*.83:0.),2.*Periode);
+  const bool Retour=Horloge>=Periode;
+  const double Section=Horloge-(Retour?Periode:0.);
+  const double Avance=FMath::Clamp(Section/(Periode-1.6),0.,1.);
+  const double U=Retour?1.-Avance:Avance;
+  const double Virage=FMath::SmoothStep(Periode-.99,Periode-.23,Section);
+  const double Pente=Courbe*PI*FMath::Cos(U*PI)/(Loin-Proche);
+  Rel=FVector2D(S*Sens*(Largeur+Courbe*FMath::Sin(U*PI)),FMath::Lerp(Proche,Loin,U));
+  Cap=(Retour?0.:180.)-S*Sens*FMath::RadiansToDegrees(FMath::Atan(Pente))+180.*Virage;
+  Amplitude=FMath::SmoothStep(0.,.22,Section)*(1.-FMath::SmoothStep(Periode-1.82,Periode-1.6,Section));
+  Pas=(Loin-Proche)*Avance*5.31;
  }
  // Deux tours en charge, arrêt de contrôle en haut puis descente freinée.
  const double Course=FMath::Fmod(T+32.,9.);
@@ -600,9 +658,30 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  const FRotator Tour(0.,0.,Moulin?176.*T+18.*FMath::Sin(3.*T):720.*NiveauCharge);
  const FVector Poignee=Z*125.-Y*43.+Tour.RotateVector(Z*17.);
  const FVector2D Q=Zone.PlacePeuple+Rel;
- const double Sol=Zone.Hauteur(Q.X,Q.Y);
+ double Sol=Zone.Hauteur(Q.X,Q.Y);
+ if(Rang>=6){
+  // Les marches de la rue nord sont en coordonnées du premier édifice.
+  // La chaussée de Teoco est légèrement au-dessus du terrain.
+  auto* Seuil=Zone.Edifices[Zone.Niveau<0.f?0:7];
+  if(Seuil){
+   const FVector Origine=Seuil->GetRelativeLocation()*.01;
+   const double Ord=Q.Y-Origine.Y;
+   if(Zone.Id==TEXT("CIT")||Zone.Id==TEXT("DON")||Zone.Id==TEXT("MAR")){
+    const int Dalle=FMath::RoundToInt((Ord+4.)/1.12);
+    if(Dalle>=0&&Dalle<14)Sol=FMath::Max(Sol,Origine.Z+(Dalle<3?-1.04+.25*Dalle:-.50));
+   }else if(Zone.Id==TEXT("RES079")){
+    const int MarcheQuai=FMath::Clamp(FMath::RoundToInt((Ord+.66)/.43),0,2);
+    if(Ord<.45)Sol=FMath::Max(Sol,Origine.Z-.62+(MarcheQuai+1)*(Zone.Niveau<0.f?.135:.265));
+   }
+  }
+ }
  const FVector Base=FVector(Q,Sol)*100.-Piece->GetRelativeLocation();
  Corps->SetRelativeLocationAndRotation(Base+Z*(Marche?Amplitude*2.8*FMath::Abs(FMath::Sin(Pas)):0.),FRotator(0,Cap,0));
+ static const bool VerifierPas=FParse::Param(FCommandLine::Get(),TEXT("MzVerifierPas"));
+ if(VerifierPas&&Rang>=6){
+  const FVector Pieds=Piece->GetAttachParent()->GetComponentTransform().InverseTransformPosition(Corps->GetComponentLocation())*.01;
+  UE_LOG(LogTemp,Display,TEXT("APPUIS %s %d %.2f %.2f %.3f %.3f %.3f"),*Zone.Id,Rang,Rel.X,Rel.Y,Zone.Hauteur(Q.X,Q.Y),Sol,Pieds.Z);
+ }
  // Lever lent, retenue, frappe et rebond sur l'enclume.
  // Le dernier coup tombe juste avant la vente. Le geste reste continu
  // au retour du cycle (huit coups de deux secondes).
@@ -853,6 +932,12 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
     const FVector U=P+FVector(.033*J,0.,.29+.045*J);
     Lot.Tige(P,U,.048,.046,FColor(82,215,213,4),10);
     Lot.Tige(U,U+FVector(0.,0.,.02),.05,.05,Village::Or,10);
+   }else if(Zone.Id==TEXT("RES345")){
+    if(!J)continue;
+    FVector Coude=P+FVector(.14*J,0.,.091);
+    Lot.Tige(P,Coude,.09,.065,Village::Lin,8);
+    Lot.Tige(Coude,Coude+FVector(.07*J,0.,.26),.065,.006,Village::Lin,8);
+    Lot.Tige(P,P+FVector(.05*J,0.,.033),.096,.087,Village::Or,8);
    }else if(Zone.Id==TEXT("RES212")||Zone.Id==TEXT("RES079")){
     Lot.Amande(P,P+FVector(.08*J,0.,.39-.06*J),.067,.058,J,Village::Or);
    }else{
