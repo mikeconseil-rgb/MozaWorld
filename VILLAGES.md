@@ -174,3 +174,17 @@ AC donne 74 en direction artistique, 59 en exécution, 47 en récit visuel, 62 e
 Le comparateur duel-villages.cjs accepte désormais --sol pour comparer deux instants par rue. Sur les 24 rues appariées AB et AD, AD reçoit 46 préférences sur 72 avec huit unanimités. Les trois lecteurs reconnaissent le témoin identique. Les notes de la comparaison sont 64 pour la qualité artistique, 46 pour le récit et 58 pour la vie. Elles portent sur les images des deux versions.
 
 Le duel AB et AE donne 63 préférences sur 72 à AE et 17 unanimités, témoin reconnu par les trois lecteurs. Appréciations absolues des scènes comparées, art 67, récit 54 et vie 56. Le manque de réactions entre habitants persiste. Les séries AC et AD couvrent chacune 180 paliers et 48 vues au sol. Le contrôle ciblé AE couvre les 48 vues de rue. Les 11 594 positions relevées s'écartent au maximum de 2,8 cm de la cote calculée, soit le balancement de marche. Cette mesure contrôle la position du corps, pas les intersections de chaque chaussure. Catalogue et Purification passent sur les trois versions, les 16 contrôles Web sont conformes.
+
+## Passes AF et AG — travailler à deux
+
+L'Exarchat et Kobor mettent leurs artisans face à face pour tendre une pièce de tissu ou une peau. À Balo, deux verriers tournent une paraison entre leurs cannes. Les artistes de Givrecloche se lancent un dé ou un grelot selon le camp. Dans chaque cas, l'objet mobile est unique et son animation est calculée après la pose des deux personnages, en prenant leurs paumes pour points de référence. Au rang 2, le premier artisan travaille seul sur le cadre. Le second le rejoint au rang 5.
+
+Le jury AF donne 78 en direction artistique, 64 en exécution, 58 en récit, 81 en orientation, 88 en distinction et 62 en vie. Le duel au sol face à AE donne 50 préférences sur 72 pour AF, dont 24 sur 24 dans les huit variantes concernées par les binômes. Les trois lecteurs ont identifié le témoin. Les seize autres rues ne changent pas de métier dans cette passe. Leurs animations ne sont pas synchronisées entre les deux séries, ce qui limite l'interprétation des choix.
+
+En AG, les bouteilles de Balo passent sur les côtés et les binômes sont réorientés. Dans les douze zones, les porteurs du rang 6 et du rang 7 se tournent l'un vers l'autre quand ils se croisent. L'un lève sa charge, le second répond à son passage.
+
+Le jury AG note 77 en direction artistique, 65 en exécution, 63 en récit, 77 en orientation, 84 en distinction et 65 en vie. Par rapport à AE, AG obtient 53 préférences sur 72 dont 23 sur les 24 choix concernant les binômes. Quatorze rues font l'unanimité en faveur d'AG et les trois témoins sont reconnus. Les notes absolues restent loin de 98. Les gestes commerciaux répétés, le manque de contraste dans les rues bleues et la faible lisibilité des voies secondaires persistent.
+
+L'agent de cohérence a vérifié les 22 mondes et les deux camps des quatre sites. À Givrecloche, le dé et le grelot interprètent les paris et l'orgue. À Balo, les artisans façonnent le verre après sa récolte, la foudre garde son rôle dans sa formation. Les peaux de Kobor et les tissus de l'Exarchat restent à différencier selon leur histoire aux deux pôles.
+
+Les deux passes compilent. Chacune couvre 180 vues de progression, 168 transitions et 48 vues de rue. Catalogue et Purification réussissent. Les journaux de rendu ne signalent aucune erreur et contiennent toujours un avertissement sur la file de calcul des ombres virtuelles.

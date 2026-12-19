@@ -434,7 +434,8 @@
      T(P-Y*2.+Z*1.12,P-Y*2.42+Z*1.12,1.11,Nuit);
      T(P-Y*2.44+Z*1.12,P-Y*2.46+Z*1.12,.84,Lampe);
     }
-    FVector U=P-X*S*1.81-Y*3.42;
+    // Laisser libre la ligne de vue entre les deux verriers.
+    FVector U=P+X*S*(Gel?1.06:.48)-Y*3.42;
     B(U-Z*.06,1.24,.74,.84,Bois);
     B(U+Z*.81,1.47,.88,.12,Cuivre);
     for(int J=-1;J<=1;++J){
