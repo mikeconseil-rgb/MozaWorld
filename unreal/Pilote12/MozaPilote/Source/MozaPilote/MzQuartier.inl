@@ -491,7 +491,7 @@ struct FQuartier
    const FVector P=A.Points[I]*.01,N=A.Normales[I].GetAbs();
    UV.Add(N.Z>FMath::Max(N.X,N.Y)?FVector2D(P.X,P.Y):FVector2D(N.X>N.Y?P.Y:P.X,P.Z));
    FColor& C=A.Couleurs[I];
-   if(C.A>=1&&C.A<=7)continue;
+   if(C.A>=1&&C.A<=10)continue;
    if(C==Lampe||C==FColor(249,76,11))C.A=6;
    else if(C==Cuivre||C==FColor(237,171,63))C.A=3;
    else if(C==Bois)C.A=1;

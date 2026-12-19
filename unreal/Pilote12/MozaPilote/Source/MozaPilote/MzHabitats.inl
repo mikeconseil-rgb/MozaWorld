@@ -3,6 +3,7 @@
  void Habitats(const FString& Lieu,int Rang,FVector2D Position)
  {
   if(Rang==3||Rang<1||Rang>7)return;
+  Parvis(Lieu,Rang,Position);
   const bool Gel=K==TEXT("Glace"),Fer=K==TEXT("Feu"),Mer=K==TEXT("Eau");
   const bool Vent=K==TEXT("Vent"),Racine=K==TEXT("Sève"),Pierre=K==TEXT("Pierre");
   const bool Clocher=Lieu==TEXT("CIT"),Edit=Lieu==TEXT("DON"),Foire=Lieu==TEXT("MAR");
@@ -40,6 +41,11 @@
    // Les pôles inversent l'implantation. Garder le quai maritime
    // de Cezo et la rive cultivée à leur emplacement historique.
    if(Edit?Gel:Sens<0)Lot.X*=-1.;
+   if(Source&&Racine){
+    // Un logis de chaque côté du sentier qui descend au bassin.
+    if(Numero==9)Lot=FVector2D(-11.8,-21.);
+    if(Numero==0)Lot=FVector2D(13.,-20.);
+   }
    const int Cote=Lot.X>0.?1:-1;
    const bool Haut=!(Edit||Recif||Jardin||Champ||Source)&&
     ((Lot.Y>0.&&((Numero+SiteLogis+Sens+2)%3==0||Numero==8))||(Rang==2&&Foire));
@@ -50,7 +56,7 @@
    const FVector V=X*FMath::Sin(Angle)+Y*FMath::Cos(Angle);
    const double Pilotis=Mer||Jardin?.86:0.;
    const FVector O=FVector(Lot-Position,-.55+Pilotis);
-   if(Edit)Lueur=FColor(186,105,54,4);
+   if(Edit)Lueur=Fer?FColor(235,129,43,6):FColor(186,105,54,4);
    // Les traverses s'arrêtent à la voie du quartier. Chaque tronçon
    // suit sa tangente et les planches changent de sens aux virages.
    const FVector Debut=O+Z*(-Pilotis-.047)-V*(Pilotis>0.?4.03:2.67);
@@ -158,7 +164,7 @@
     }
     T(Pointe,Pointe+Z*1.2,.069,Cuivre);
     A.Tenture(Pointe+Z*1.2,Pointe+Z*.88+U*1.91,-Z*.45,V*.49,Bord,5);
-   }else if(Boeuf||(Source&&Numero%2==0)){
+   }else if(Boeuf||(Source&&!Racine&&Numero%2==0)){
     // Charpente cintrée de Zima, voûtes blanches à Maulu.
     auto Arche=[&](int I){
      return Sommet+U*((L+.46)*FMath::Cos(I*PI/10.))+Z*((Source?2.72:1.91)*FMath::Sin(I*PI/10.));
@@ -273,5 +279,171 @@
      for(int J=-1;J<=1;++J)A.Amande(P+U*J*.42,P+U*J*.52+Z*.86,.22,.26,0,Jardin?Lichen:Os);
     }
    }
+  }
+ }
+ // Les ateliers du parvis ne sont pas des logis. Ils bordent le marché
+ // au sud sans couper le trajet du client ni l'entrée centrale.
+ void Parvis(const FString& Lieu,int Rang,FVector2D Position)
+ {
+  const bool Forge=Lieu==TEXT("CIT")&&K==TEXT("Feu");
+  const bool Lave=Lieu==TEXT("DON")&&K==TEXT("Feu");
+  const bool Orgue=Lieu==TEXT("MAR")&&K==TEXT("Glace");
+  const bool Peaux=Lieu==TEXT("DON045")&&K==TEXT("Feu");
+  const bool Verger=Lieu==TEXT("ANT120")&&K==TEXT("Sève");
+  const bool Sable=Lieu==TEXT("RES227")&&K==TEXT("Feu");
+  if(!(Forge||Lave||Orgue||Peaux||Verger||Sable))return;
+  if(Rang!=4&&Rang!=7)return;
+  // À Kobor le premier séchoir occupe déjà la rive droite.
+  const int S=Rang==4?-1:1;
+  if(Peaux&&S>0)return;
+  const FVector P=FVector(FVector2D(S*(Verger?20.4:Orgue?15.3:13.1),
+   Verger?-16.3:S<0?-21.8:-22.6)-Position,-.61);
+  const FVector U=X*(.83*S)+Y*.558,V=X*(-.558*S)+Y*.83;
+  const FColor Brique(124,66,51,2),Charbon(44,37,50,2),Sapin(117,64,37,1);
+  const FColor Ambre(249,133,36,6),Eau(73,183,179,4),Ardoise(39,66,91,7);
+  auto Bloc=[&](FVector Q,double L,double D,double H,FColor C){A.Dalle(Q,U*L,V*D,Z*H,C);};
+  auto Trav=[&](FVector Q,double H,FColor C){
+   T(Q-Z*.54,Q+Z*H,.156,C);
+   Bloc(Q+Z*.28,.263,.261,.39,Charbon);
+   Bloc(Q+Z*(H-.15),.209,.201,.141,Cuivre);
+  };
+  // Des pavés en éventail amènent au seuil de l'atelier.
+  for(int I=-2;I<=2;++I)for(int J=0;J<4;++J){
+   Bloc(P-U*(2.12+J*.91)+V*(I*.73)-Z*.16,.444,.351,.19,
+    (J+I)%3?Orgue?Ardoise:Charbon:Verger?Sapin:Brique);
+  }
+  if(Verger){
+   // Les terrasses descendent vers le canal. Une noria alimente les bacs.
+   for(int I=0;I<3;++I){
+    const FVector Centre=P+U*(I*1.42-1.31);
+    Bloc(Centre-Z*.54, .71,2.84,1.+I*.36,FColor(103,72,49,2));
+    Bloc(Centre+Z*(.46+.36*I),.69,2.82,.09,I?FColor(68,124,45):Eau);
+    for(int J=-2;J<=2;++J){
+     const FVector Pied=Centre+V*(J*1.03)+Z*(.47+.36*I);
+     for(int L=0;L<5;++L){
+      const double Az=L*1.257+J*.92;
+      FVector D=U*FMath::Cos(Az)+V*FMath::Sin(Az);
+      A.Feuille(Pied,Pied+D*.77+Z*(.67+.15*I),Z.Cross(D)*.26,Z*.24,L%2?FColor(65,133,48):FColor(135,175,48));
+     }
+     if(I)A.Amande(Pied+Z*.56,Pied+Z*1.14,.246,.24,0,J%2?FColor(231,74,29):FColor(240,176,47));
+    }
+   }
+   const FVector Axe=P+U*1.58+Z*2.68;
+   if(S<0){
+    for(int I:{-1,1})A.Roue(Axe+U*(I*.34),V,Z,2.08,Bois,Cuivre);
+    T(Axe-U*.91,Axe+U*.91,.19,Cuivre);
+    for(int I=0;I<12;++I){
+     const FVector D=V*FMath::Cos(I*PI/6.)+Z*FMath::Sin(I*PI/6.);
+     A.Dalle(Axe+D*2.03,U*.485,D*.176,U.Cross(D)*.24,Sapin);
+    }
+   }else{
+    for(int I:{-1,1}){
+     const FVector Pied=P+U+V*I*1.43;
+     const FVector Cime=Pied+Z*(I==1?4.4:3.36)+U*.84;
+     A.Tige(Pied,Cime,.38,.21,Bois,8);
+     for(int J=0;J<11;++J){
+      FVector Rayon=U*FMath::Cos(J*2.4)+V*FMath::Sin(J*2.4);
+      A.Feuille(Cime,Cime+Rayon*2.6+Z*(1.49-.29*(J%7)),Z.Cross(Rayon)*.78,Z*.55,J%2?Toit:Bord);
+     }
+    }
+   }
+   return;
+  }
+  if(Lave){
+   // Les bouches maçonnées laissent voir les canaux du Puits sous le parapet.
+   for(int J=-2;J<=2;++J){
+    FVector C=P+V*J*1.09;
+    Bloc(C-Z*.61,1.87,.54,.87,Charbon);
+    Bloc(C+Z*.33,1.64,.538,.066,FColor(251,78,14,6));
+    for(int I:{-1,1})Bloc(C+U*I*1.71+Z*.33,.154,.547,.37,Brique);
+   }
+   for(int I:{-1,1}){
+    const FVector C=P+V*I*2.29;
+    for(int J:{-1,1})Bloc(C+U*J*1.61+Z*1.51,.37,.42,1.59,Charbon);
+    for(int J=0;J<10;++J){
+     const double Az=(J+.5)*PI*.1;
+     FVector D=U*FMath::Cos(Az)+Z*FMath::Sin(Az);
+     A.Dalle(C+Z*2.79+D*1.61,D*.34,V*.43,V.Cross(D)*.262,J%2?Brique:Charbon);
+    }
+    T(C+Z*4.65,C+Z*5.49,.093,Cuivre);
+    A.Amande(C+Z*4.71,C+Z*5.74,.24,.25,0,Ambre);
+   }
+   for(int I:{-1,1})Bloc(P+U*I*1.59+Z*3.01,.201,2.53,.22,Cuivre);
+   return;
+  }
+  const double H=Peaux?3.61:Orgue?3.12:Forge?3.82:3.35;
+  Bloc(P-Z*.71,2.33,2.88,.76,Orgue?Ardoise:Charbon);
+  for(int I:{-1,1})for(int J:{-1,1})Trav(P+U*I*2.07+V*J*2.54,H,Orgue?Mur:Sapin);
+  for(int I:{-1,1}){
+   Bloc(P+Z*H+V*I*2.53,2.38,.16,.19,Bois);
+   Bloc(P+Z*H+U*I*2.09,.17,2.79,.192,Bois);
+  }
+  if(Peaux){
+   for(int J=-2;J<=2;++J){
+    FVector C=P+V*J*1.07;
+    T(C-U*2.47+Z*H,C+U*2.47+Z*H,.105,Bois);
+    for(int I:{-1,1}){
+     const FVector Q=C+U*I*1.88-V*.454+Z*H;
+     A.Tenture(Q,Q-Z*(1.73+.19*(J+2)),V*.92,U*(I*.44),J%2?Os:FColor(154,71,43,9),7);
+    }
+   }
+   A.Roue(P-V*2.93+Z*1.54,U,Z,1.38,Bois,Cuivre);
+  }else if(Orgue){
+   // Le buffet du chœur se prolonge par deux galeries de tuyaux gradués.
+   for(int J=-4;J<=4;++J){
+    FVector Bas=P+V*(J*.56)+U*1.42+Z*.13;
+    double Longueur=3.3+(S<0?J+4:4-J)*.47;
+    A.Tige(Bas,Bas+Z*Longueur,.195,.228,Cuivre,10);
+    A.Tige(Bas+Z*(Longueur-.14),Bas+Z*Longueur,.252,.265,Os,10);
+    A.Tige(Bas+Z*Longueur,Bas+Z*(Longueur+.018),.177,.178,Nuit,10);
+    Bloc(Bas-U*.21+Z*.95,.04,.146,.271,Eau);
+   }
+   for(int J=-4;J<=4;++J)Bloc(P+V*(J*.528)-U*1.77+Z*.55,.42,.248,.49,J%3?Os:Nuit);
+   for(int I:{-1,1}){
+    const FVector Q=P+U*I*1.75-V*2.63;
+    T(Q+Z*H,Q+Z*(H-.54),.061,Cuivre);
+    A.Amande(Q+Z*(H-1.51),Q+Z*(H-.45),.327,.346,0,FColor(109,185,224,6),8);
+   }
+  }else if(Forge){
+   const FVector Four=P+U*.69;
+   Bloc(Four+Z*1.66,1.32,1.88,1.71,Brique);
+   Bloc(Four-U*1.39+Z*1.28,.143,1.38,1.12,Charbon);
+   Bloc(Four-U*1.55+Z*1.19,.058,1.05,.76,FColor(217,76,18,6));
+   for(int I=-3;I<=3;++I){
+    const FVector Barre=Four-U*1.64+V*I*.275;
+    T(Barre+Z*.33,Barre+Z*1.98,.067,Charbon);
+    A.Tige(Barre+Z*.34,Barre+Z*(.73+.27*FMath::Cos(I*2.4)),.14,.018,Ambre,6);
+   }
+   Bloc(Four-U*1.69+Z*.38,.171,1.29,.102,Cuivre);
+   for(int J:{-1,1}){
+    FVector Base=Four+V*J*.91+Z*3.1;
+    const double Haut=J>0?4.42:3.03;
+    A.Tige(Base,Base+Z*Haut,.83,.49,Brique,8);
+    for(int I=0;I<3;++I)A.Tige(Base+Z*(Haut-I*.37),Base+Z*(Haut+.18-I*.37),.73,.73,Charbon,8);
+    A.Tige(Base+Z*(Haut+.18),Base+Z*(Haut+.24),.42,.43,Ambre,8);
+   }
+   A.Roue(P-V*2.96+Z*1.48,U,Z,1.42,Cuivre,Os);
+  }else{
+   // La lumière traverse les prismes suspendus au râtelier de la verrerie.
+   for(int J=-3;J<=3;++J){
+    FVector C=P+V*J*.743;
+    const double Taille=2.48+.41*FMath::Sin(J*1.73);
+    T(C-U*2.37+Z*H,C+U*2.37+Z*H,.103,Cuivre);
+    for(int I:{-1,1}){
+     const FVector Q=C+U*I*1.63+Z*H;
+     A.Tige(Q,Q-Z*.38,.069,.25,Cuivre,7);
+     A.Tige(Q-Z*.38,Q-Z*Taille,.245,.215,J%2?Eau:FColor(228,136,45,4),6);
+     A.Tige(Q-Z*Taille,Q-Z*(Taille+.48),.215,.01,J%2?Eau:Ambre,6);
+    }
+   }
+  }
+  // Le séchoir et la galerie restent ouverts sur la rue.
+  for(int I:{-1,1}){
+   const FVector Debut=P+Z*(H+.12)+U*I*2.52;
+   const FVector Fin=P+Z*(H+(Orgue?2.63:1.32))+U*(Orgue?0.:I*.53);
+   if(!Forge&&!Orgue)A.Tenture(Debut-V*3.01,Fin-V*3.01,V*6.02,-Z*.31,Peaux?FColor(156,71,45,5):FColor(201,125,55,5),6);
+   if(Orgue&&I<0&&S>0)A.Panneau(Debut-V*3.,Debut+V*3.,Fin+V*3.,Fin-V*3.,Ardoise);
+   T(Debut-V*3.,Debut+V*3.,.116,Cuivre);
+   if(!Forge)T(Debut-V*3.,Fin-V*3.,.128,Bois);
   }
  }

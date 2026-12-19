@@ -104,3 +104,27 @@ La passe R n'obtient que 23 préférences sur 72 contre J. Le jury indépendant 
 La version S récolte 42 voix sur 72 face à J. Les trois juges reconnaissent la paire témoin et préfèrent unanimement S dans neuf cas. Ils préfèrent unanimement J pour Maulu +7, Balo +7, le Puits +7, Givrecloche +7, Saint-David −7 et Kobor −7. Revoir ces six cas avant validation artistique.
 
 Le jury S donne 66/100 à l'architecture, 61 au récit, 62 à l'orientation, 76 à la distinction et 38 à la vie du village. Les 180 vues sont distinctes et les 168 transitions vérifiées dans le lecteur local. Les contrôles des emprises et de la purification passent. Un avertissement de saturation des ombres persiste dans chaque série. La prochaine passe doit sortir les lieux de travail de l'allée centrale et montrer une production en profondeur. Les plans diffèrent mathématiquement mais la cour centrale reste trop souvent la première impression.
+
+## Passes T et U — les six parvis
+
+La série cible uniquement les six variantes pour lesquelles la référence J avait remporté les trois votes contre S. Les rangs 4 et 7 reçoivent des bâtiments de travail ouverts sur le parvis. Kobor ne reçoit que le séchoir de rang 4 car une maison occupe déjà l'autre côté. Les nouvelles constructions ne sont pas comptées parmi les dix logis.
+
+| Variante | Bâtiments et activité représentée |
+|---|---|
+| Maulu +7 | Terrasses fruitières, canal et roue d'irrigation |
+| Balo +7 | Prismes suspendus à des râteliers sous une toile |
+| Puits des Neuf Édits +7 | Canaux de lave sous des arches maçonnées |
+| Givrecloche +7 | Deux galeries latérales de tuyaux et de claviers |
+| Saint-David −7 | Fours à double cheminée et roues de travail |
+| Kobor −7 | Peaux tendues sur les traverses d'un séchoir |
+
+Les ateliers sont statiques. À chaque essai, trois critiques comparent J, S et la nouvelle version. Les colonnes sont mélangées indépendamment pour chaque site. Chaque lecteur choisit une version par lieu en examinant le survol et l'entrée. Les critères sont la direction artistique, les accès et le caractère habité. Il s'agit d'un choix parmi trois versions sur six lieux préalablement sélectionnés. Ces résultats ne sont pas une note globale.
+
+En T, les jurés retiennent T six fois, J sept fois et S cinq fois. L'entrée de l'orgue se termine sur un mur et des blocs masquent le Puits. En U, une ouverture de 4,4 m traverse le buffet sous le clavier et la taille des débris du cratère diminue près du village. La grille des fours laisse voir les braises. Maulu retrouve deux maisons près du bassin et les terrasses se décalent sur les côtés.
+
+Le contrôle automatique couvre les douze plans de base et la variante de Maulu, soit 585 paires de centres. Les quatre défauts simulés en mémoire restent détectés. Le contrôle ne mesure pas les débords des ateliers sur les chemins.
+
+
+En U, douze choix sur dix-huit vont à U, quatre à J et deux à S. Unanimité pour U au Puits et à Givrecloche. À ANT120 +7, les trois jurés préfèrent J. Sur l’ensemble des 24 variantes, le jury indépendant attribue 68/100 à la réalisation artistique globale, 57 au récit visuel, 67 à l’orientation, 82 à la distinction des variantes et 41 à la vie. Le comptoir revient trop souvent, les ateliers restent déserts et trois silhouettes reposent sur des tuyaux monumentaux. Priorité aux gestes de production en arrière-plan.
+
+Compilation réussie, 180 vues de progression et 48 au sol sans erreur de journal, 168 transitions contrôlées. Catalogue et purification réussis dans Unreal. Les 16 contrôles du Lutrin ne signalent aucun écart. Les performances en jeu restent à mesurer.

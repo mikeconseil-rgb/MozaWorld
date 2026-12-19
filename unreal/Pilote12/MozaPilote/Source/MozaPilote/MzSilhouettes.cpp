@@ -498,7 +498,15 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 				Interieur=P; Dos=Q; Exterieur=S;
 			}
 		}
-		// Les plus gros blocs se détachent des crêtes ; les petits dessinent
+		// Le champ de débris s'amenuise à l'approche du bourg. Une
+  // réserve pour le rayon du bloc évite que son flanc déborde sur la rue.
+  // Garder le même nombre de sommets à chaque palier.
+  const auto TailleParvis=[&](FVector Pied,double RayonBloc){
+   const double Distance=(Centre+FVector2D(Pied)-Zone.PlacePeuple).Size();
+   const double Place=FMath::SmoothStep(27.,38.,Distance-1.55*RayonBloc);
+   return FMath::Lerp(FMath::Min(.19,RayonBloc),RayonBloc,Place);
+  };
+  // Les plus gros blocs se détachent des crêtes ; les petits dessinent
 		// des langues de débris plus larges au pied de la pente.
 		for (int32 I=0; I<14; ++I) for (int32 J=0; J<21; ++J)
 		{
@@ -507,12 +515,12 @@ void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 			const double R=95-54*U+3.3*FMath::Sin(Phase*1.94);
 			const FVector D=Rayon(A), P=SolLocal(D.X*R,D.Y*R);
 			const double Taille=(.61+3.63*(1-U))*(.81+.3*FMath::Cos(Phase))*(J%4==2 ? .51:1.);
-			M.Bloc(P,Taille,A+.41*FMath::Sin(Phase),J%6==0?Bronze:J%2?Scorie:Encre);
+			M.Bloc(P,TailleParvis(P,Taille),A+.41*FMath::Sin(Phase),J%6==0?Bronze:J%2?Scorie:Encre);
 			if (J%3==0)
 			{
 				const FVector E=Rayon(A+.051);
 				const FVector C=SolLocal(E.X*R,E.Y*R);
-				M.Bloc(C,Taille*.48,A+1.89,J%2?TufGris:Scorie);
+				M.Bloc(C,TailleParvis(C,Taille*.48),A+1.89,J%2?TufGris:Scorie);
 			}
 		}
 		// Trace minérale vers le rebord. Les dalles sont posées sur quatre

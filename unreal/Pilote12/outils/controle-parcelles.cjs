@@ -15,9 +15,7 @@ let mini=Infinity,maxi=0,n=0
 function signature(points,sens){
  return points.map(([x,y])=>[sens*x,y].join(',')).sort().join('|')
 }
-for(const ligne of lignes){
- const nom=ligne.split('//').at(-1).trim()
- const points=[...ligne.matchAll(/\{\s*(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)\s*\}/g)].map(m=>[Number(m[1]),Number(m[2])])
+function verifier(points,nom){
  assert.equal(points.length,10,nom)
  // Détecter aussi deux rangées identiques réordonnées ou retournées.
  const cle=[signature(points,1),signature(points,-1)].sort()[0]
@@ -34,6 +32,18 @@ for(const ligne of lignes){
    mini=Math.min(mini,d)
    n++
   }
+ }
+}
+for(const ligne of lignes){
+ const nom=ligne.split('//').at(-1).trim()
+ const points=[...ligne.matchAll(/\{\s*(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)\s*\}/g)].map(m=>[Number(m[1]),Number(m[2])])
+ verifier(points,nom)
+ if(nom.startsWith('Maulu')){
+  const verger=points.map(([x,y])=>[-x,y])
+  const changements=[...source.matchAll(/if\(Numero==(\d+)\)Lot=FVector2D\((-?\d+\.?\d*),(-?\d+\.?\d*)\);/g)]
+  assert.equal(changements.length,2,'Parcelles du verger de Maulu')
+  for(const [,index,x,y] of changements)verger[Number(index)]=[Number(x),Number(y)]
+  verifier(verger,nom+' verger')
  }
 }
 console.log(plans.size+' plans distincts, '+n+' paires, distance minimale '+mini.toFixed(2)+' m, rayon maximal des centres '+maxi.toFixed(2)+' m')

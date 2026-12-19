@@ -368,7 +368,24 @@
   }
  }else if(Rang==4){
   if(Gel){
-   B(Z*2.,8.,2.35,3.,Saphir);
+   // Porte traversante sous la tribune d’orgue. Le passage conserve
+   // 4,4 mètres de largeur et le clavier reste au-dessus du linteau.
+   for(int S:{-1,1}){
+    B(X*S*5.1+Z*2.,2.9,2.35,3.,Saphir);
+    for(int J=0;J<5;++J){
+     const FVector Pied=X*S*(2.39+J*1.23)-Y*2.394;
+     B(Pied+Z*1.48,.112,.105,1.65,J?Mur:Laiton);
+     if(J>0)B(Pied-X*S*.61+Z*1.59,.364,.051,.925,FColor(36,68,103,2));
+    }
+    for(int J:{-1,1}){
+     const FVector Pied=X*S*2.15+Y*J*2.43;
+     T(Pied-Z*.82,Pied+Z*3.27,.139,Laiton);
+     T(Pied+Z*2.37,Pied-X*S*.7+Z*3.26,.133,Cuivre);
+     Lanterne(Pied+X*S*.4+Y*J*.47+Z*2.23);
+    }
+   }
+   B(Z*4.13,2.2,2.35,.87,Mur);
+   for(int J=-4;J<=4;++J)B(Y*J*.52+Z*3.22,2.18,.095,.089,Bois);
    for(int I=-8;I<=8;++I){
     const double H=10.+(I*I%13)*.67;
     const FVector P=X*I*.91;
