@@ -1580,7 +1580,15 @@ void AMzMarcheur::Tick(float Dt)
 				float AltCible = 0; // -MzAltCible : hauteur de la camera par rapport au sol de la cible (vue haute)
 				const float Zc = FParse::Value(FCommandLine::Get(), TEXT("MzAltCible="), AltCible) ? Mode->Hauteur(Ce.X, Ce.Y) + AltCible : Mode->Hauteur(Xm, Zm) + (bVueHaute ? Altitude : 1.7f);
 				if (bVueHaute) Altitude = FMath::Max(2.f, Zc - Mode->Hauteur(Xm, Zm)); // le vol garde cette hauteur au-dessus du sol
-				SetActorLocation(FVector(Xm * 100.f, Zm * 100.f, Zc * 100.f));
+				if(Cible==TEXT("quartier") && FParse::Param(FCommandLine::Get(), TEXT("MzEtal"))){
+     const double S=Zo->NiveauCible<0?-1.:1.;
+     const bool Quai=Zo->Id==TEXT("RES122")||Zo->Id==TEXT("RES079");
+     const FVector2D Centre=Ce+FVector2D(S*(Quai?3.26:2.98),Quai?-20.41:-19.61);
+     const double Sol=Zo->Hauteur(Centre.X,Centre.Y);
+     bFixe=true; bVol=false;
+     Lacet=90.f; Tangage=-10.f;
+     SetActorLocationAndRotation(FVector(Centre.X,Centre.Y-3.1,Sol+1.62)*100.,FRotator(Tangage,Lacet,0));
+    }else SetActorLocation(FVector(Xm * 100.f, Zm * 100.f, Zc * 100.f));
 			}
 	}
 	if (!Capture.IsEmpty())
@@ -1635,9 +1643,11 @@ void AMzMarcheur::Tick(float Dt)
 					FParse::Param(FCommandLine::Get(),TEXT("MzFaune")) ? TEXT("faune") : Site->Id==TEXT("CIT") ? TEXT("porte") : Site->Id==TEXT("MAR") ? TEXT("nef") : TEXT("embleme");
 				if (Entree)
 				{
-					const FVector2D Devant=Site->PlacePeuple-FVector2D(0,26.);
+					const bool Etal=FParse::Param(FCommandLine::Get(),TEXT("MzEtal"));
+     const double Sens=Site->NiveauCible<0?-1.:1.;
+     const FVector2D Devant=Site->PlacePeuple+FVector2D(Etal?Sens*3.:0.,Etal?-23.35:-26.);
 					Vue=FVector(Devant,Site->Hauteur(Devant.X,Devant.Y)+1.72);
-					Lacet=90.f; Tangage=8.f;
+					Lacet=90.f; Tangage=Etal?-5.f:8.f;
 				}
 				else if (!Site->Lieu((bMetiers||bDix)?TEXT("quartier"):Angle,Vue,Lacet,Tangage))
 				{

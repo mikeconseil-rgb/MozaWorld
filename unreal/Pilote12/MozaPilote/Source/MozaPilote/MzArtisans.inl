@@ -20,7 +20,7 @@ static UProceduralMeshComponent* Monter(AMzZone& Zone,USceneComponent* Parent,UM
   const FVector Q=A.Points[I]*.01;
   UV.Add(FVector2D(Q.X+Q.Y*.37,Q.Z));
   FColor& C=A.Couleurs[I];
-  if(C.A>=1&&C.A<=7)continue;
+  if(C.A<=7)continue;
   C.A=C==Or?3:C==Cuir?1:C==FColor(65,222,235)?4:5;
  }
  M->CreateMeshSection(0,A.Points,A.Indices,A.Normales,UV,A.Couleurs,TArray<FProcMeshTangent>(),false);
@@ -36,7 +36,7 @@ static void Costume(FAtelier& Corps,FAtelier& Bras,FAtelier* Jambes,const FStrin
  FColor Drap=Vent?FColor(104,62,138):Gel?FColor(46,89,144):Jardin?FColor(37,107,72):
   K==TEXT("Feu")?FColor(161,44,32):K==TEXT("Eau")?FColor(29,105,126):FColor(119,65,83);
  const FColor Tresse=Vent?FColor(237,181,105):Gel?FColor(172,228,229):Jardin?FColor(203,208,73):Or;
- const FColor Peau=Rang%2?FColor(199,126,81):FColor(231,165,103);
+ const FColor Peau=Rang%2?FColor(199,126,81,0):FColor(231,165,103,0);
  if(Rang==4||Rang==6)Drap=FColor(Drap.R*.62,Drap.G*.63,Drap.B*.73);
  const double Bas=Rang==4?.46:Gel?.57:.73;
  if(Rang==4){
@@ -238,11 +238,13 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  const double D=7.2+4.65*FMath::Sin(T*.35);
  // L'acheteur traverse la rue, présente son panier, reçoit une commande
  // puis s'éloigne par la même allée. L'atelier reste du côté du marchand.
- const double Cycle=FMath::Fmod(Temps+FMath::Abs(Zone.PlacePeuple.Y)*.017,16.);
+ static const bool Essai=FParse::Param(FCommandLine::Get(),TEXT("MzEtal"));
+ const double Cycle=FMath::Fmod(Temps+(Essai?0.:FMath::Abs(Zone.PlacePeuple.Y)*.017),16.);
  auto Transition=[&](double A,double B){return FMath::SmoothStep(A,B,Cycle);};
  const double Arrivee=Transition(.48,6.4),Depart=Transition(9.62,15.36);
  const double Trajet=Arrivee-Depart;
- const double Remise=Transition(6.6,7.46)-Transition(8.02,8.8);
+ const double Remise=Transition(6.49,7.44)-Transition(7.94,8.62);
+ const double Repos=Transition(5.95,6.48)-Transition(8.62,9.14);
  const double EtalX=Rive?4.1:3.82;
  const double EtalY=Rive?-20.15:-19.35;
  const double Sens=Zone.Niveau<0.f?-1.:1.;
@@ -252,21 +254,16 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   Cap=-Sens*73.;
   Rel=FVector2D(Sens*EtalX,EtalY);
  }else if(Client){
-  const double Cible=EtalX-1.67;
+  const double Cible=EtalX-1.67+.16*Remise;
   const double Distance=(Rive?5.55:4.45)+Cible;
   Rel=FVector2D(Sens*(Cible-Distance*(1.-Trajet)),EtalY-.52-(Rive?.18:.89)*(1.-Trajet));
-  Cap=Sens*(90.-180.*Transition(8.82,9.62)+180.*Transition(15.36,16.)-16.*Trajet);
+  Cap=Sens*(90.+17.*Trajet-197.*Transition(8.82,9.62)+17.*Depart+180.*Transition(15.36,16.));
   Pas=Distance*Trajet*5.1;
   Amplitude=FMath::Clamp(24.*Trajet*(1.-Trajet),0.,1.);
-  // Contenu du panier fixé au poignet. À la sortie de la rue, le
-  // destinataire prend livraison avant le retour à l'étal.
-  auto* Bras=Corps->GetChildComponent(0);
-  if(Bras->GetNumChildrenComponents()){
-   const double Charge=Transition(7.,7.78)-Transition(15.14,15.89);
-   Bras->GetChildComponent(0)->SetRelativeScale3D(FVector(.01+.99*Charge));
-  }
  }else if(Marche){
-  Rel=FVector2D(D*S,-22.65+.22*V);
+  // Les porteurs tournent au bout des étals et laissent l'axe du
+  // marché aux clients. Le trajet passe derrière le point d'observation.
+  Rel=FVector2D(D*S,-22.65+.22*V-2.88*(1.-FMath::SmoothStep(4.4,8.2,D)));
   Cap=90.*S*FMath::Clamp(V*6.,-1.,1.);
   Amplitude=FMath::Min(1.,FMath::Abs(V)*5.);
  }
@@ -274,19 +271,81 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  const double Sol=Zone.Hauteur(Q.X,Q.Y);
  const FVector Base=FVector(Q,Sol)*100.-Piece->GetRelativeLocation();
  Corps->SetRelativeLocationAndRotation(Base+Z*(Marche?Amplitude*2.8*FMath::Abs(FMath::Sin(Pas)):0.),FRotator(0,Cap,0));
- const double Travail=Forge?41.*FMath::Square(.5+.5*FMath::Sin(T*3.85))-22.:
+ // Lever lent, retenue, frappe et rebond sur l'enclume.
+ const double Phase=FMath::Fmod(T+1000.,1.86);
+ auto Coup=[&](double A,double B){return FMath::SmoothStep(A,B,Phase);};
+ const double Frappe=67.*(Coup(.15,1.02)-Coup(1.21,1.46))
+  +12.*(Coup(1.46,1.58)-Coup(1.58,1.79))-12.;
+ const double Bain=FMath::SmoothStep(-.68,.71,FMath::Sin(T*1.35));
+ const double Travail=Forge?Frappe:
+  Zone.Id==TEXT("ANT")?-18.+71.*Bain:
+  Zone.Id==TEXT("DON045")?-11.+53.*Bain:
   Zone.Id==TEXT("RES212")?-13.+7.*FMath::Sin(1.53*T):
   Zone.Id==TEXT("MAR")?-18.+9.*FMath::Sin(T*4.3):
   Zone.Id==TEXT("RES227")?6.*FMath::Sin(T*1.74):10.*FMath::Sin(T*1.77)-9.;
- const double Geste=Client?-14.+19.*Remise+Amplitude*2.*FMath::Sin(Pas):
+ const double Geste=Client?-4.+13.*Remise+Amplitude*2.*FMath::Sin(Pas):
   Marche?-10.+3.*FMath::Sin(Pas):
-  Rang==1&&FMath::Abs(Zone.Niveau)>=4.?FMath::Lerp(Travail,6.,Remise):Travail;
+  Rang==1&&FMath::Abs(Zone.Niveau)>=4.?FMath::Lerp(Travail,-21.+35.*Remise,Repos):Travail;
+ // Le bassin reste au-dessus des pieds. Le plan de travail conserve
+ // son repère fixe, même quand le marchand se penche vers le client.
+ const double Appui=Rang==1?(FMath::Abs(Zone.Niveau)>=4.?Repos:0.):0.;
+ const double Inclinaison=Client?-7.*Remise:Rang==1?
+  FMath::Lerp(Forge?-6.+.15*Frappe:-4.+.065*Travail,-5.-11.*Remise,Appui):0.;
+ const FRotator Dos(0.,0.,Inclinaison);
+ const FVector Hanche=Z*86.;
+ const FTransform Buste(Dos,Hanche-Dos.RotateVector(Hanche));
+ if(Rang==1||Client){
+  const FTransform Debout(FRotator(0.,Cap,0.),Corps->GetRelativeLocation());
+  Corps->SetRelativeTransform(Buste*Debout);
+  if(Rang==1)Corps->GetChildComponent(3)->SetRelativeTransform(Buste.Inverse());
+ }
  for(int J=0;J<3;++J){
   const FVector Pivot=Z*(J?86.:136.);
   const double Angle=J?(J==1?-1.:1.)*21.*FMath::Sin(Pas)*Amplitude:Geste;
+  if(J&&(Rang==1||Client)){
+   const FRotator Jambe(0.,0.,Client?Angle:0.);
+   const FTransform PasLocal(Jambe,Pivot-Jambe.RotateVector(Pivot));
+   Corps->GetChildComponent(J)->SetRelativeTransform(PasLocal.GetRelativeTransform(Buste));
+   continue;
+  }
   if(J&&!Marche)continue;
-  const FRotator R(0.,J||Marche?0.:7.*FMath::Sin(T*1.55),Angle);
+  const FRotator R(0.,J||Marche||Forge?0.:7.*FMath::Sin(T*1.55)*(1.-Repos),Angle);
   Corps->GetChildComponent(J)->SetRelativeLocationAndRotation(Pivot-R.RotateVector(Pivot),R);
+ }
+ if(Rang==1){
+  // Poser l'outil pendant la vente. Il reste au poste quand les mains
+  // remontent, puis revient dans les paumes avant la reprise du travail.
+  auto* Bras=Corps->GetChildComponent(0);
+  if(Bras->GetNumChildrenComponents()){
+   auto* Outil=Bras->GetChildComponent(0);
+   FTransform Pose=FTransform::Identity;
+   if(FMath::Abs(Zone.Niveau)>=4. && Cycle>=6.48 && Cycle<=8.62){
+    const FVector Axe=Z*136.;
+    const FRotator R(0.,0.,-21.);
+    const FTransform Bas(R,Axe-R.RotateVector(Axe));
+    Pose=Bas.GetRelativeTransform(Bras->GetRelativeTransform()*Buste);
+   }
+   Outil->SetRelativeTransform(Pose);
+  }
+ }
+ if(Client){
+  // Un objet unique passe du comptoir au panier. Calcul après les
+  // articulations pour éviter un retard d’une image lorsque le client pivote.
+  auto* Bras=Corps->GetChildComponent(0);
+  if(!Bras->GetNumChildrenComponents())return;
+  auto* Lot=Bras->GetChildComponent(0);
+  const double Passage=Transition(6.49,7.65);
+  const double Visible=Transition(5.99,6.49)-Transition(14.65,15.29);
+  const FVector2D Pieds=Zone.PlacePeuple+FVector2D(Sens*EtalX,EtalY);
+  const FVector Comptoir=FVector(Pieds,Zone.Hauteur(Pieds.X,Pieds.Y))*100.
+   -Piece->GetRelativeLocation()+FVector(-Sens*61.,-21.,87.);
+  const FTransform VersPiece=Bras->GetRelativeTransform()*Corps->GetRelativeTransform();
+  const FVector Panier=VersPiece.TransformPosition(FVector(0.,-51.,124.));
+  const FVector Centre=FMath::Lerp(Comptoir,Panier,Passage)+Z*(88.*Passage*(1.-Passage));
+  const FQuat Vertical=FRotator(0.,Cap,0.).Quaternion();
+  Lot->SetRelativeLocationAndRotation(VersPiece.InverseTransformPosition(Centre),
+    VersPiece.GetRotation().Inverse()*Vertical);
+  Lot->SetRelativeScale3D(FVector(.001+.999*Visible));
  }
 }
 }
@@ -299,18 +358,38 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
  Corps.Origine=Bras.Origine=Jambes[0].Origine=Jambes[1].Origine=FVector::ZeroVector;
  Corps.bConstruire=Bras.bConstruire=Jambes[0].bConstruire=Jambes[1].bConstruire=true;
  Village::Costume(Corps,Bras,Jambes,Cle,Rang);
- Village::Metier(Bras,Zone.Id,Rang,Cle);
- Village::Etabli(Corps,Zone.Id,Cle,Rang);
+ if(Rang!=1)Village::Metier(Bras,Zone.Id,Rang,Cle);
+
  auto* Matiere=Piece->GetMaterial(0);
  auto* Figure=Village::Monter(Zone,Piece,Matiere,Corps);
  Figure->ComponentTags.Add(Village::Marque);
  auto* Manches=Village::Monter(Zone,Figure,Matiere,Bras);
+ if(Rang==1){
+  FAtelier Outil{};
+  Outil.Origine=FVector::ZeroVector;
+  Outil.bConstruire=true;
+  Village::Metier(Outil,Zone.Id,Rang,Cle);
+  Village::Monter(Zone,Manches,Matiere,Outil);
+ }
  if(Rang==4){
   FAtelier Lot{};
   Lot.Origine=FVector::ZeroVector; Lot.bConstruire=true;
   for(int J=-1;J<=1;++J){
    const FVector P(J*.095,0.,0.);
-   if(Zone.Id==TEXT("RES227")){
+   if(Zone.Id==TEXT("ANT")||Zone.Id==TEXT("DON045")){
+    // Coupons roulés, trame claire en bout et lien de transport.
+    const FVector U(0.,0.,.063+(J+1)*.101);
+    const FColor Teinte=Zone.Id==TEXT("ANT")?FColor(211,43,123,5):FColor(155,84,45,5);
+    Lot.Tige(U-Village::X*.245,U+Village::X*.245,.059,.059,Teinte,10);
+    for(int C:{-1,1}){
+     const FVector Bout=U+Village::X*(C*.245);
+     Lot.Tige(Bout,Bout+Village::X*(C*.009),.045,.045,Village::Lin,10);
+     Lot.Tige(U+Village::X*(C*.11),U+Village::X*(C*.135),.062,.062,Village::Or,10);
+    }
+   }else if(Zone.Id==TEXT("CIT")){
+    const FVector U=P+Village::Z*(J==0?.11:.052);
+    Lot.Dalle(U,Village::X*.046,Village::Y*.146,Village::Z*.05,Village::Or);
+   }else if(Zone.Id==TEXT("RES227")){
     const FVector U=P+FVector(.033*J,0.,.29+.045*J);
     Lot.Tige(P,U,.048,.046,FColor(82,215,213,4),10);
     Lot.Tige(U,U+FVector(0.,0.,.02),.05,.05,Village::Or,10);
@@ -324,6 +403,13 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
   Commande->SetRelativeLocation(FVector(0.,-51.,124.));
  }
  for(auto& Jambe:Jambes)Village::Monter(Zone,Figure,Matiere,Jambe);
+ if(Rang==1){
+  FAtelier Table{};
+  Table.Origine=FVector::ZeroVector;
+  Table.bConstruire=true;
+  Village::Etabli(Table,Zone.Id,Cle,Rang);
+  Village::Monter(Zone,Figure,Matiere,Table);
+ }
 }
 
 void AnimerArtisans(AMzZone& Zone,double Temps)
@@ -335,7 +421,7 @@ void AnimerArtisans(AMzZone& Zone,double Temps)
   if(!Piece||!Piece->IsVisible())continue;
   for(int I=0;I<Piece->GetNumChildrenComponents();++I){
    auto* Figure=Piece->GetChildComponent(I);
-   if(!Figure||!Figure->ComponentHasTag(Village::Marque)||Figure->GetNumChildrenComponents()!=3)continue;
+   if(!Figure||!Figure->ComponentHasTag(Village::Marque)||Figure->GetNumChildrenComponents()!=(Rang==1?4:3))continue;
    const bool Pret=Piece->GetRelativeScale3D().X>.985;
    if(Figure->IsVisible()!=Pret)Figure->SetVisibility(Pret,true);
    if(Pret)Village::Poser(Zone,Piece,Figure,Rang,Temps);

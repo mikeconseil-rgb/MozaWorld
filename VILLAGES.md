@@ -50,3 +50,13 @@ Face à la référence, I recueille 66 voix sur 72 et J en recueille 71, avec un
 Les deux prises au sol montrent mal les échanges. La prochaine épreuve devrait suivre un cycle complet avec les mêmes cadrages dans chaque version. À corriger en priorité, les rues trop semblables autour des monuments, les bifurcations peu visibles et les métiers difficiles à identifier sans texte.
 
 Les tests Catalogue et Purification passent. Les 180 vues couvrent les 168 transitions. Un changement de pixels ne garantit pas une transformation perceptible. Chaque série de captures signale une saturation de la file Non-Nanite Marking Job. Le coût des ombres reste à mesurer.
+
+## Passe M — livraison à l'étal
+
+Le haut du corps pivote autour du bassin. Les pieds et le plan de travail restent en place. Pendant la vente, l'outil est posé et la commande passe du comptoir au panier. Les porteurs contournent l'entrée centrale. La trajectoire de la commande est prescrite, sans contrainte physique sur les doigts.
+
+Pour isoler le geste, ajouter `-MzEtal` aux options de rafale ci-dessus et choisir successivement ANT +7, CIT −7 et RES +7. L'option synchronise le cycle et fixe le cadrage. Avec `-MzVillage -MzEtal`, contrôler aussi les vingt-quatre étals aux deux extrêmes.
+
+La passe L a révélé un porteur devant la caméra. Ses planches superposaient aussi des images, donc ses notes sont écartées. Trois nouveaux critiques ont examiné huit instants par scène pour M. Les matières obtiennent 60/100, les personnages 68/100, les gestes 54/100 et le récit 76/100. Ces résultats concernent trois échanges, sans comparaison directe avec le village complet. Les rouleaux et le lingot sont reconnus. Le produit des jardins reste ambigu.
+
+Priorités suivantes — dégager les mains en abaissant les paniers, stabiliser la prise jusqu'au dépôt, faire réagir les poignets à la charge, différencier la peau et le tissu. Vérifier les constructions devant les étals de Balo et du Puits. Le contrôle des 48 vues n'a pas relevé d'erreur moteur, mais l'avertissement de saturation des ombres persiste.
