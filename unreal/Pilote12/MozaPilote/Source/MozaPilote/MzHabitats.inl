@@ -13,76 +13,75 @@
   FColor Tuile=Gel?Ardoise:Fer?Terre:Racine?Lichen:Vent?Chaume:Toit;
   FColor Enduit=Gel?FColor(173,194,197):Fer?FColor(185,121,82):
    Mer?FColor(114,163,152):Pierre?FColor(169,140,106):Racine?FColor(154,121,82):FColor(205,153,97);
-  FColor Lueur=Fer?FColor(255,137,32):Gel?FColor(255,231,147):Lampe;
+  FColor Lueur=Fer?FColor(255,150,59):Gel?FColor(255,231,147):Lampe;
   Tuile.A=7; Enduit.A=2; Lueur.A=6;
   const int Sens=Gel||Vent||Mer?1:-1;
-  // Sept parcelles par rive. La maison de rang 1 lance la rue,
-  // celle du rang 2 marque l'autre rive. Les quatre paires suivantes
-  // peuvent occuper le même côté, laissant de vraies trouées sur le relief.
-  const FVector2D Parcelles[]={{11.,-22.},{19.6,-16.4},{24.,-8.},{25.,1.},
-   {23.,10.},{17.7,18.1},{9.3,23.6}};
-  // 0..6 côté du premier atelier, 7..13 rive opposée. Les quais et
-  // les vergers longent le relief, les foires gardent deux parvis ouverts.
-  const int Plans[][10]={
-   {0,9,1,2,4,11,5,12,6,13}, // Saint-David
-   {1,7,2,8,3,9,4,12,5,6},   // Édits
-   {1,8,3,9,4,10,5,11,6,13}, // Foire
-   {0,8,1,10,2,11,4,12,6,13},// Teinturiers
-   {0,7,1,8,2,10,3,12,5,6},  // Îles
-   {1,7,2,8,3,9,4,10,6,12},  // Récif
-   {0,8,1,9,3,10,5,11,6,12}, // Taïga
-   {0,7,1,8,2,9,3,10,4,11},  // Canyon
-   {1,7,3,8,4,9,5,10,6,11},  // Steppe
-   {0,9,2,10,3,11,4,12,5,13},// Oasis
-   {0,7,1,8,2,9,3,10,4,11},  // Pyramide
-   {0,8,1,9,2,10,3,11,5,12}  // Verrerie
+  // Dans chaque ligne, les deux premières parcelles sont visibles dès les
+  // deux premiers rangs. Les suivantes arrivent par paires après le gardien.
+  static const FVector2D Lots[12][10]={
+   {{-19.,-16.},{20.,-15.},{-24.,-8.},{-24.,1.},{24.,-7.},{24.,2.},{-23.,10.},{-14.,19.},{-6.,25.},{18.,17.}}, // Saint-David, rue et faubourg
+   {{-20.,-14.},{-23.,-6.},{-24.,2.},{-23.,10.},{-16.,18.},{-9.,25.},{21.,-11.},{24.,-2.},{22.,7.},{19.,16.}}, // Puits, deux files décalées
+   {{-22.,-11.},{22.,-11.},{-25.,-2.},{25.,-2.},{-22.,7.},{22.,7.},{-17.,14.},{17.,14.},{-10.,22.},{10.,22.}}, // Foire, tribunes sur deux côtés
+   {{20.,-16.},{-22.,12.},{24.,-7.},{25.,2.},{-25.,3.},{-24.,-6.},{-19.,-14.},{21.,11.},{14.,20.},{6.,25.}}, // Exarchat, rang des teinturiers
+   {{-21.,-12.},{-25.,1.},{-18.,-5.},{-23.,10.},{-17.,20.},{-8.,24.},{20.,-12.},{23.,-3.},{24.,7.},{17.,18.}}, // Chinampas, deux rives
+   {{-20.,-14.},{-25.,1.},{-21.,-6.},{-22.,9.},{-15.,16.},{-7.,23.},{1.,25.},{21.,15.},{25.,7.},{25.,-1.}}, // Cezo, quai et digue
+   {{-14.,-21.},{18.,18.},{-22.,-13.},{24.,11.},{-25.,-4.},{24.,2.},{-24.,5.},{24.,-7.},{-23.,14.},{-15.,21.}}, // Kobor, diagonale des séchoirs
+   {{-20.,-16.},{21.,-15.},{-21.,-8.},{22.,-7.},{-23.,0.},{23.,1.},{-24.,8.},{23.,10.},{-17.,16.},{-8.,22.}}, // Zima, passage entre les corniches
+   {{-18.,-18.},{22.,11.},{-24.,-11.},{25.,2.},{-24.,-2.},{-24.,7.},{17.,19.},{-19.,15.},{-12.,22.},{-3.,26.}}, // Gramir, hameau en croissant
+   {{-21.,-12.},{20.,15.},{-23.,-3.},{24.,7.},{-16.,3.},{17.,1.},{-21.,11.},{23.,-8.},{-13.,17.},{12.,-14.}}, // Maulu, cours en quinconce
+   {{-21.,-16.},{21.,-16.},{-24.,-7.},{-24.,2.},{24.,-7.},{24.,2.},{-22.,11.},{22.,11.},{-16.,20.},{16.,20.}}, // Teoco, deux terrasses
+   {{21.,-14.},{-23.,-9.},{25.,-6.},{-25.,0.},{25.,3.},{-22.,9.},{22.,12.},{15.,20.},{7.,25.},{-14.,19.}}, // Balo, ateliers sous le vent
   };
   const int SiteLogis=Clocher?0:Edit?1:Foire?2:Teinture?3:Jardin?4:Recif?5:Cuir?6:Boeuf?7:Champ?8:Source?9:Ruine?10:11;
   for(int IndexLogis=0;IndexLogis<(Rang<=2?1:2);++IndexLogis){
    const int Numero=Rang<=2?Rang-1:(Rang-3)*2+IndexLogis;
-   const int Terrain=Plans[SiteLogis][Numero];
-   int Cote=Terrain<7?Sens:-Sens;
-   const int Place=Terrain%7;
    const double Phase=SiteLogis*1.61+Numero*2.37+Sens*1.17;
-   const bool Haut=!(Edit||Recif||Jardin)&&((Place>=2&&((Terrain+SiteLogis+Sens+2)%3==0||Place==6))||(Rang==2&&(Foire||Champ)));
+   FVector2D Lot=Lots[SiteLogis][Numero];
+   // Les pôles inversent l'implantation. Garder le quai maritime
+   // de Cezo et la rive cultivée à leur emplacement historique.
+   if(Edit?Gel:Sens<0)Lot.X*=-1.;
+   const int Cote=Lot.X>0.?1:-1;
+   const bool Haut=!(Edit||Recif||Jardin||Champ||Source)&&
+    ((Lot.Y>0.&&((Numero+SiteLogis+Sens+2)%3==0||Numero==8))||(Rang==2&&Foire));
    const FColor OmbreTuile(Tuile.R*.73,Tuile.G*.79,Tuile.B*.9,7);
-   FVector2D Lot=Parcelles[Place];
-   Lot.X=(Lot.X+.66*FMath::Sin(Phase))*Cote;
-   Lot.Y+=.39*FMath::Cos(Phase);
-   // Les quais suivent deux jetées parallèles. La barque et la voie
-   // d'eau restent visibles entre les appontements, même du sud.
-   if(Recif&&Mer){
-    const FVector2D Jetee[]={{-20.,-14.},{-25.,1.},{-21.,-6.},{-22.,9.},{-15.,16.},
-     {-7.,23.},{1.,25.},{21.,15.},{25.,7.},{25.,-1.}};
-    Lot=Jetee[Numero];
-   }else if(Jardin&&Vent){
-    const FVector2D Rives[]={{-21.,-12.},{-25.,1.},{-18.,-5.},{-23.,10.},{-17.,20.},
-     {-8.,24.},{20.,-12.},{23.,-3.},{24.,7.},{17.,18.}};
-    Lot=Rives[Numero];
-   }else if(Edit){
-    const FVector2D Bourg[]={{-20.,-14.},{-23.,-6.},{-24.,2.},{-23.,10.},{-16.,18.},
-     {-9.,25.},{21.,-11.},{24.,-2.},{22.,7.},{19.,16.}};
-    Lot=Bourg[Numero];
-    if(Gel)Lot.X*=-1.;
-   }
-   Cote=Lot.X>0.?1:-1;
-   const double Angle=Cote*(Place<2?1.14:Place>=5?.16:.89)+.31*FMath::Sin(Phase*.76);
+   // La porte regarde la place ou le chemin de halage, jamais la falaise.
+   const double Angle=Cote*(Lot.Y<-9.?1.31:Lot.Y>13.?.48:1.04)+.18*FMath::Sin(Phase);
    const FVector U=X*FMath::Cos(Angle)-Y*FMath::Sin(Angle);
    const FVector V=X*FMath::Sin(Angle)+Y*FMath::Cos(Angle);
    const double Pilotis=Mer||Jardin?.86:0.;
    const FVector O=FVector(Lot-Position,-.55+Pilotis);
    if(Edit)Lueur=FColor(186,105,54,4);
-   // Les sentes des habitations rejoignent la voie centrale à pente douce.
-   const FVector Axe=FVector(-Cote*1.,0.,0.);
-   const FVector Debut=O+Z*(-Pilotis-.06)-V*2.31;
-   const int N=FMath::FloorToInt((Lot.X*Cote-4.)/1.02);
+   // Les traverses s'arrêtent à la voie du quartier. Chaque tronçon
+   // suit sa tangente et les planches changent de sens aux virages.
+   const FVector Debut=O+Z*(-Pilotis-.047)-V*(Pilotis>0.?4.03:2.67);
+   const FVector2D PiedRue=FVector2D(Debut)+Position;
+   const double Ligne=Champ?-.32*PiedRue.Y:Teinture?.24*PiedRue.Y:0.;
+   const FVector2D Rue=FVector2D(Ligne+Cote*(Recif?9.:Boeuf?8.:5.),FMath::Clamp(PiedRue.Y,-17.6,17.8));
+   const FVector Fin=FVector(Rue-Position,Debut.Z);
+   const FVector Direction=(Fin-Debut).GetSafeNormal();
+   const FVector Devers=Z.Cross(Direction);
+   const int N=FMath::Clamp(FMath::CeilToInt((Fin-Debut).Size()/1.05),1,22);
+   auto Chemin=[&](double U0){
+    return FMath::Lerp(Debut,Fin,U0)+Devers*((Champ||Source?1.84:Ruine||Boeuf?0.:.87)
+     *FMath::Sin(U0*PI)*FMath::Sin(Phase));
+   };
    for(int J=0;J<N;++J){
-    const FVector Milieu=Debut+Axe*(J*1.02)+Y*(.59*FMath::Sin(.37*J+Phase));
-    for(int R=-1;R<=1;++R){
-     const double Variation=FMath::Sin(J*3.1+R*2.83+Rang*.39);
-     FColor Solive=Mer||Vent?Bois:Racine?FColor(128,103,65,1):Gel?FColor(87,114,142,2):FColor(130,97,84,2);
-     if((J+R+Rang)%4==0)Solive=Mer||Vent?FColor(152,88,49,1):FColor(163,137,109,2);
-     B(Milieu+Y*R*.74-Z*(.79+.037*Variation),.484,.351,.71,Solive);
+    const FVector P=Chemin(double(J)/N),Q=Chemin(double(J+1)/N);
+    const FVector Milieu=(P+Q)*.5,Tangente=(Q-P).GetSafeNormal(),CoteRue=Z.Cross(Tangente);
+    const double Pas=(Q-P).Size()*.496;
+    if(Pilotis>0.||Cuir){
+     for(int I:{-1,1}){
+      A.Dalle(Milieu+Tangente*I*(Pas*.5)-Z*.12,Tangente*Pas*.486,CoteRue*(1.04+.075*FMath::Sin(J*3.1+I)),Z*.12,
+       I>0?FColor(145,84,51,1):FColor(105,63,47,1));
+      if(J%4==0)T(Milieu+CoteRue*I*.97-Z*1.8,Milieu+CoteRue*I*.97+Z*.35,.082,Bois);
+     }
+    }else{
+     for(int R=-1;R<=1;++R){
+      const double Variation=FMath::Sin(J*3.1+R*2.83+Rang*.39);
+      FColor Solive=Racine?FColor(128,103,65,1):Gel?FColor(87,114,142,2):FColor(130,97,84,2);
+      if((J+R+Rang)%4==0)Solive=Vent?FColor(152,88,49,1):FColor(163,137,109,2);
+      A.Dalle(Milieu+CoteRue*R*.67-Z*(.19+.016*Variation),Tangente*Pas,CoteRue*.325,Z*.19,Solive);
+     }
     }
    }
    const double L=2.52+.29*FMath::Cos(Phase)+(Champ||Mer?.19:0.),D=1.96+.27*FMath::Sin(Phase);
@@ -120,6 +119,21 @@
     Vitre(O+U*S*L+Z*1.71,V,-U*S);
     if(Haut)Vitre(Avant+U*S*1.09+Z*4.31,U,V);
    }
+   // Côté rue, une baie à petits bois et deux consoles sous la corniche.
+   // Les façades visibles depuis les sentes restent habitées au crépuscule.
+   for(int S:{-1,1}){
+    const FVector Arriere=O+V*D+U*S*1.14;
+    Vitre(Arriere+Z*1.66,U,-V);
+    if(Haut)Vitre(Arriere+Z*4.34,U,-V);
+    BlocLocal(Arriere+U*S*(L-1.23)+Z*H*.5,.14,.18,H*.5,Bois);
+    T(Arriere+V*.09+Z*(H-.84),Arriere+V*.52+Z*H,.104,Bois);
+    const FVector Flanc=O+U*S*L;
+    for(int J:{-1,1})BlocLocal(Flanc+V*J*(D-.34)+Z*(H*.5),.135,.111,H*.5,Bois);
+    if(Haut)Vitre(Flanc+Z*4.42,V,-U*S);
+    if(Clocher||Cuir||Verre){
+     T(Flanc-V*1.32+Z*(H-.15),Flanc-U*S*.01-V*.66+Z*(H-1.12),.115,Cuivre);
+    }
+   }
    if(Haut&&Cote==Sens){
     BlocLocal(Avant-V*.72+Z*3.04,2.55,.91,.12,Bois);
     for(int J=-6;J<=6;++J){
@@ -131,7 +145,51 @@
    if(Haut)BlocLocal(O+Z*2.94,L+.16,D+.18,.14,Bois);
    const FVector Sommet=O+Z*H;
    BlocLocal(Sommet,L+.31,D+.32,.18,Nuit);
-   if(Pierre||Ruine){
+   if(Foire&&!Gel&&Numero%3!=1){
+    // Deux couronnes de toile tendue. Les festons suivent le bord du toit.
+    const FVector Pointe=Sommet+Z*(3.6+.32*FMath::Cos(Phase));
+    for(int J=0;J<16;++J){
+     auto Bordure=[&](int I){return Sommet+U*((L+.73)*FMath::Cos(I*PI/8.))+V*((D+.81)*FMath::Sin(I*PI/8.));};
+     const FVector P=Bordure(J),Q=Bordure(J+1),A0=FMath::Lerp(P,Pointe,.47)-Z*.42,A1=FMath::Lerp(Q,Pointe,.47)-Z*.42;
+     const FColor Ruban=J%2?FColor(192,42,37,5):FColor(247,190,102,5);
+     A.Panneau(P,Q,A1,A0,Ruban); A.Face(A0,A1,Pointe,Ruban);
+     A.Face(P,Q,(P+Q)*.5-Z*.52,Ruban);
+     if(!(J%2))T(P,A0,.045,Cuivre);
+    }
+    T(Pointe,Pointe+Z*1.2,.069,Cuivre);
+    A.Tenture(Pointe+Z*1.2,Pointe+Z*.88+U*1.91,-Z*.45,V*.49,Bord,5);
+   }else if(Boeuf||(Source&&Numero%2==0)){
+    // Charpente cintrée de Zima, voûtes blanches à Maulu.
+    auto Arche=[&](int I){
+     return Sommet+U*((L+.46)*FMath::Cos(I*PI/10.))+Z*((Source?2.72:1.91)*FMath::Sin(I*PI/10.));
+    };
+    for(int J=0;J<10;++J){
+     const FVector P=Arche(J),Q=Arche(J+1);
+     const FColor Couverture=Source?(J%3?FColor(213,175,129,2):Mur):J%2?OmbreTuile:Tuile;
+     A.Panneau(P-V*(D+.47),Q-V*(D+.47),Q+V*(D+.47),P+V*(D+.47),Couverture);
+     for(int S:{-1,1}){
+      const FVector Pignon=V*D*S;
+      A.Face(P+Pignon,Q+Pignon,Sommet+Pignon,Enduit);
+      T(P+Pignon,Q+Pignon,.116,Source?Cuivre:Os);
+     }
+    }
+    if(Boeuf)for(int S:{-1,1}){
+     const FVector PiedCorne=Arche(5)+V*S*(D+.38);
+     A.Tige(PiedCorne,PiedCorne+V*S*.44+Z*1.47,.287,.021,Os,9);
+    }
+    else A.Tige(Arche(5),Arche(5)+Z*1.1,.41,.23,Cuivre,10);
+   }else if(Champ){
+    // Grenier ventilé surmonté d'un évent et de sa coiffe de chaume.
+    A.Tige(Sommet,Sommet+Z*1.48,L+.74,L*.45,Tuile,12);
+    A.Tige(Sommet+Z*1.49,Sommet+Z*2.35,L*.42,L*.42,Nuit,12);
+    for(int J=0;J<12;++J){
+     FVector P=Sommet+(U*FMath::Cos(J*PI/6.)+V*FMath::Sin(J*PI/6.))*L*.43;
+     T(P+Z*1.41,P+Z*2.45,.086,Bois);
+    }
+    A.Tige(Sommet+Z*2.35,Sommet+Z*3.68,L*.73,.18,Tuile,12);
+    T(Sommet+Z*3.45,Sommet+Z*4.3,.065,Cuivre);
+    A.Tenture(Sommet+Z*4.3,Sommet+Z*4.5+U*2.19,-Z*.39,V*.52,Bord,5);
+   }else if(Pierre||Ruine){
     // Maisons à terrasse, acrotères en maçonnerie et lanterneau à degrés.
     for(int S:{-1,1})BlocLocal(Sommet+U*S*L+Z*.36,.17,D,.31,Toit);
     for(int I=0;I<4;++I)BlocLocal(Sommet+Z*(.48+.47*I),L-.52*I,D-.42*I,.25,I==2?Bord:Toit);
@@ -141,7 +199,7 @@
     // développent une couronne de feuilles, les relais portent une girouette.
     for(int I=0;I<4;++I){
      double R=L+.81-I*.66;
-     A.Tige(Sommet+Z*(I*.64),Sommet+Z*(I*.64+.76),R,R-.85,I%2?Tuile:OmbreTuile,10);
+     A.Tige(Sommet+Z*(I*.64),Sommet+Z*(I*.64+.76),R,FMath::Max(.19,R-.85),I%2?Tuile:OmbreTuile,10);
     }
     T(Sommet+Z*2.,Sommet+Z*3.4,.28,Bois);
     if(Vent)A.Tenture(Sommet+Z*3.3,Sommet+Z*3.74+U*2.6,-Z*.56,V*.71,Bord,4);
@@ -187,7 +245,13 @@
    if(Foire||Teinture||Champ||Cuir){
     for(int J=-3;J<=3;++J){
      FVector P=Seuil+U*J*.59;
-     A.Tenture(P,P-V*1.43-Z*.32,U*.604,-Z*.24,J%2?Os:Teinture?FColor(128,39,93):Bord,3);
+     A.Tenture(P-U*.295,P-U*.295-V*1.43-Z*.32,U*.587,-Z*.24,J%2?Os:Teinture?FColor(128,39,93):Bord,3);
+     if(Teinture&&Haut){
+      const FVector Corde=P-U*.29+Z*2.75-V*.52;
+      T(Corde,Corde+U*.59,.038,Bois);
+      A.Tenture(Corde,Corde-Z*(1.57+.4*FMath::Sin(J*.81+Numero))-V*.18,U*.54,
+       V*(.17*FMath::Cos(J*.9)),J%2?FColor(160,36,94,5):FColor(74,137,171,5),6);
+     }
     }
    }else if(Boeuf||Source){
     for(int S:{-1,1}){

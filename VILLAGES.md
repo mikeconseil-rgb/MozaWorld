@@ -90,3 +90,17 @@ La commande de capture de M avec `-MzEtal -MzRafale -benchmark -fps=24` couvre m
 | Q | 59 | 45 | 48 | 62 |
 
 Les trois métiers sont reconnaissables. L'articulation technique des coudes ne suffit pas à rendre la charge perceptible. Le rebord du panier masque la prise, les avant-bras se déplacent ensemble et les visages ont les mêmes proportions. Prochain essai à privilégier — décaler la prise des deux mains, poser la corbeille et laisser le marchand lâcher la commande avant le retrait du client. Travailler aussi la coupe des vêtements, les plis et les expressions. L'avertissement sur les ombres subsiste. Les tests Catalogue, Purification, ordres Web et purification Web passent.
+
+## Passes R et S — implantation des douze villages
+
+Les 120 centres de maison sont définis dans `MzHabitats.inl`. Les deux pôles utilisent le plan de leur zone avec l'orientation et les constructions propres à leur peuple. Les maisons de Cezo suivent les quais, celles de Zima longent deux corniches et celles de Gramir dessinent un croissant. Les traverses partent des seuils et se dirigent vers la rue ou le chemin de halage. La foire reçoit des pavillons rayés, Zima des charpentes cintrées, Maulu des voûtes et Gramir des greniers à évent. Les teinturiers suspendent des coupons aux galeries.
+
+La commande `node tv/tools/coherence.cjs` inclut désormais `unreal/Pilote12/outils/controle-parcelles.cjs`. Le test rejette deux plans identiques, même réordonnés ou inversés, des centres à moins de 7,5 m, une maison dans l'entrée sud ou un centre à plus de 28 m. Ces seuils décrivent les réserves du pilote. Ils ne garantissent ni l'absence de collisions entre les toits ni la continuité des chemins sur les pentes. Les 540 paires de centres passent, avec un minimum de 7,62 m et un rayon maximal de 26,93 m. Les quatre défauts introduits séparément en mémoire sont détectés.
+
+Pour rejouer les deux jurys, remplacer le suffixe J par R ou S dans les commandes de revue et utiliser VillagesJ comme référence. Le duel porte sur les survols aux deux extrêmes. La révision J précède également les changements des artisans. Les notes absolues portent sur les vues aériennes et les deux poses au sol.
+
+La passe R n'obtient que 23 préférences sur 72 contre J. Le jury indépendant attribue 69/100 à l'architecture, 58 au récit, 66 à l'orientation, 81 à la distinction et 39 à la vie des villages. Trop de maisons présentent un mur aveugle depuis l'entrée. S réoriente les pignons, travaille les fenêtres arrière et latérales, alterne les pavillons de la foire et les voûtes de Maulu.
+
+La version S récolte 42 voix sur 72 face à J. Les trois juges reconnaissent la paire témoin et préfèrent unanimement S dans neuf cas. Ils préfèrent unanimement J pour Maulu +7, Balo +7, le Puits +7, Givrecloche +7, Saint-David −7 et Kobor −7. Revoir ces six cas avant validation artistique.
+
+Le jury S donne 66/100 à l'architecture, 61 au récit, 62 à l'orientation, 76 à la distinction et 38 à la vie du village. Les 180 vues sont distinctes et les 168 transitions vérifiées dans le lecteur local. Les contrôles des emprises et de la purification passent. Un avertissement de saturation des ombres persiste dans chaque série. La prochaine passe doit sortir les lieux de travail de l'allée centrale et montrer une production en profondeur. Les plans diffèrent mathématiquement mais la cour centrale reste trop souvent la première impression.
