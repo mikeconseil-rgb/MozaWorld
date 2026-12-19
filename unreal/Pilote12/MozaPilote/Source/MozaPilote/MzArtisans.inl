@@ -1433,7 +1433,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   const double Courbe=Pont||Phare||ForgeRue||Orgue?0.:Halle?1.81:.54;
   const double Periode=(Loin-Proche)/1.41+1.6;
   const auto Heure=[&](int Cote){
-   return FMath::Fmod(Temps+FMath::Abs(Zone.PlacePeuple.Y)*.039+(Cote<0?Periode*.83:0.),2.*Periode);
+   return FMath::Fmod(Temps+(Orgue?6.6:0.)+FMath::Abs(Zone.PlacePeuple.Y)*.039+(Cote<0?Periode*.83:0.),2.*Periode);
   };
   const double Horloge=Heure(S);
   const bool Retour=Horloge>=Periode;
@@ -1733,7 +1733,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   // Le treizième lot quitte le plateau vers la banque. Les deux
   // versants diffèrent par ce que voit le joueur avant le tirage.
   const bool Banque=Zone.Id==TEXT("MAR");
-  const double Passage=Banque?1.-Transition(7.3,7.81):Transition(7.13,7.42);
+  const double Passage=Banque?1.-Transition(7.32,7.65):Transition(7.13,7.42);
   const double Visible=Banque?Transition(.1,.56)-Transition(14.5,15.25):(TravailSurPlace?Transition(6.32,6.78):Transition(5.99,6.49))-Transition(14.65,15.29);
   const FVector2D Pieds=Zone.PlacePeuple+Marchand;
   const FVector Comptoir=FVector(Pieds,Zone.Hauteur(Pieds.X,Pieds.Y))*100.
@@ -1754,11 +1754,12 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
       .TransformPosition(FVector(Sens*79.,-72.,106.));
     const FVector ArriveeLot=Piece->GetComponentTransform().InverseTransformPosition(Support);
     const double PoseLot=Transition(9.83,10.53);
-    Prise=FMath::Lerp(Local+Z*3.,ArriveeLot,PoseLot)+Z*(56.*PoseLot*(1.-PoseLot));
+    Prise=FMath::Lerp(Local+Z*3.,ArriveeLot,PoseLot)+Z*(12.*PoseLot*(1.-PoseLot));
    }else Prise=FMath::Lerp(Comptoir,Local,Transition(6.33,6.64));
    Depot=FMath::Lerp(Local,Comptoir,Transition(5.35,5.84));
   }
-  const FVector Centre=FMath::Lerp(Prise,Panier,Passage)+Z*(Banque?4.*Passage*(1.-Passage)*15.:0.);
+  // Le socle glisse entre les deux paires de paumes sans saut vertical.
+  const FVector Centre=FMath::Lerp(Prise,Panier,Passage);
   const FQuat Vertical=FRotator(0.,Cap,0.).Quaternion();
   // Après la prise, le lot ne doit plus pivoter avec le porteur.
   const FQuat FaceLot=Banque?FQuat::Slerp(Vertical,FQuat::Identity,Transition(2.86,5.03)):Vertical;
