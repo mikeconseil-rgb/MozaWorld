@@ -140,3 +140,15 @@ En X, le mât est reporté du côté du village et l'opérateur pivote pour lais
 Le jury X donne 64/100 à l'ensemble artistique, 54 au récit visuel, 67 à la lisibilité et 44 à la vie. Les jurés changent à chaque passe. L'écart de six points sur la vie ne suffit pas à démontrer un gain général. Le second poste reste masqué par certaines cuves et certains quais, notamment ANT et RES079. À traiter en priorité avec les implantations répétées et les chemins qui s'arrêtent au village.
 
 Les deux séries ont compilé. Chacune comporte 180 vues de progression, 168 transitions contrôlées et 48 vues au sol. Catalogue et purification réussis dans Unreal, ordres et purification dans le Lutrin Web. Les journaux de capture X signalent une saturation de la file de calcul des ombres virtuelles sans erreur bloquante. La fluidité reste à mesurer.
+
+## Passes Y et Z — continuité du terrain et accès
+
+La lisière utilisait une pente fixe depuis le centre d'une parcelle et entrait dans le maillage de collision des maisons. En Y, un maillage indépendant sans collision reprend la hauteur de la zone aux pieds des plantes et des clôtures. Le terrain fournit sa couleur au chemin d'approche. Le virage varie avec le lieu et le signe, la route s'allonge de 4,5 m par rang. Le couvert est actualisé au changement de rang et à la stabilisation du relief. Entre ces deux instants, un décalage temporaire reste possible. Le poste de déchargement de l'Exarchat et les meules des quais se rapprochent de la rue pour éviter les cuves et les parapets.
+
+Sur 24 survols appariés X/Y, trois jurés indépendants retiennent Y 65 fois sur 72. Ils sont unanimes sur 19 lieux et reconnaissent tous la paire témoin identique. Le Puits +7 et Zima +7 conservent deux préférences pour X. Ce résultat compare les lisières sur deux versions particulières. Les notes absolues Y restent loin de la cible. Direction artistique 74, exécution 61, récit visuel 54, orientation 72, distinction 81 et vie 46 sur 100.
+
+Z ouvre un passage sous les pages du registre de Kobor au pôle Glace et conserve le coffre verrouillé à l'autre pôle. À Teoco, le quai des Éclusiers reçoit une passerelle entre les deux bras du canal.
+
+Le jury indépendant Z attribue 74 à la direction artistique, 58 à l'exécution, 52 au récit visuel, 68 à l'orientation, 81 à la distinction et 43 à la vie. Les critiques convergent sur la répétition du client au bol et le manque de résultats visibles des gestes. Les vues confirment les deux ouvertures, sans essai de traversée à pied.
+
+Deux compilations réussies. Pour chaque série, 180 vues distinctes, 168 transitions et 48 captures au sol, sans erreur dans les journaux. L'avertissement sur les ombres virtuelles reste présent. Les tests Catalogue et Purification réussissent sur les deux versions. Ces modifications de terrain et de décor restent propres au pilote Unreal.

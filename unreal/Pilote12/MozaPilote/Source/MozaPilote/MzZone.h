@@ -53,6 +53,15 @@ public:
   return 3.82;
  }
 	UPROPERTY(Transient) TArray<UProceduralMeshComponent*> Edifices;
+ UPROPERTY(Transient) UProceduralMeshComponent* LisiereVillage=nullptr;
+ int32 DerniereLisiere=0;
+ // Le tracé du chemin et les bordures plantées partagent la même courbe.
+ double RouteVillage(double Distance) const
+ {
+  const double T=FMath::Clamp((Distance-26.)/42.,0.,1.);
+  const double Virage=6.+double(GetTypeHash(Id)%13);
+  return (Niveau<0.f?-1.:1.)*T*T*(Virage+6.*FMath::Sin(T*5.));
+ }
 	FString Id, Nom, Type, PoleMoins, PolePlus;
 	FString FactionMoins, FactionPlus, Recit;
 	int32 PalierVisible() const { return FMath::RoundToInt(Niveau); }

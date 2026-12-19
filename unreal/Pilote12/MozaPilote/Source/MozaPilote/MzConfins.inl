@@ -121,8 +121,26 @@
    for(int S:{-1,1})Peausserie(X*S*2.25+Y*2.+Z*2.28,.83,Gel?Pelage:Suie);
   }else{
    // Le Coffre de la Régence, fermé au fer ou ouvert sur son registre.
-   B(Z*3.,8.7,4.2,4.1,Mur);
-   for(int I=0;I<8;++I)B(Z*I-Y*4.26,8.71,.1,.41,I%2?Bois:Mur);
+   if(Gel){
+    // La salle des registres se traverse sous les pages du grand livre.
+    B(Z*6.28,8.7,4.2,.82,Mur);
+    for(int S:{-1,1}){
+     B(X*S*5.76+Z*2.2,2.94,4.2,3.3,Mur);
+     for(int I=0;I<6;++I)B(X*S*5.76+Z*I-Y*4.26,2.95,.1,.41,I%2?Bois:Mur);
+     for(int I=-1;I<=1;++I){
+      const FVector P=X*S*2.76+Y*4.21*I;
+      T(P-Z*1.3,P+Z*5.5,.27,Bois);
+      T(P+Z*3.72,P-X*S*1.61+Z*5.43,.19,Cuivre);
+      for(double H:{.45,3.54,5.13})A.Tige(P+Z*H,P+Z*(H+.16),.33,.33,Cuivre,8);
+      A.Amande(P-X*S*.39+Z*2.46,P-X*S*.39+Z*3.31,.23,.23,I,Lampe,7);
+     }
+    }
+    for(int I=0;I<11;++I)B(Y*(I*.84-4.2)-Z*.61,2.69,.404,.067,I%3?Bois:Cuivre);
+    for(int I=0;I<3;++I)B(Z*(5.61+I*.64)-Y*4.26,8.71,.12,.25,I==1?Cuivre:Bois);
+   }else{
+    B(Z*3.,8.7,4.2,4.1,Mur);
+    for(int I=0;I<8;++I)B(Z*I-Y*4.26,8.71,.1,.41,I%2?Bois:Mur);
+   }
    for(int S:{-1,1})B(X*S*6.3-Y*4.45+Z*3.2,.58,.17,4.2,Cuivre);
    if(Gel){
     B(Y*4.+Z*13.,8.71,.67,6.,Toit);
@@ -309,7 +327,25 @@
     if(J%4==2)for(int I=-3;I<=3;++I)B(X*I+Y*D+Z*(H+.025),.28,.13,.045,Os);
    }
    if(Noye){
-    B(-Y*2.-Z*.35,Large+.7,Nb*.27,.34,FColor(32,130,162));
+    const FColor Canal(32,130,162,4);
+    if(Rang==1){
+     // Les deux bras de l'écluse encadrent une passerelle en pente douce.
+     for(int S:{-1,1}){
+      B(X*S*3.24-Y*2.-Z*.35,1.46,.81,.34,Canal);
+      T(X*S*1.68-Y*4.38-Z*.74,X*S*1.68-Y*.61-Z*.08,.116,Bois);
+     }
+     for(int I=0;I<12;++I){
+      const double H=-.66+.062*I;
+      const FVector P=Y*(-4.59+I*.36)+Z*H;
+      B(P,1.81,.176,.10,I%3?Bois:Jade);
+      if(I%5==0)for(int S:{-1,1}){
+       const FVector Appui=P+X*S*1.71;
+       T(Appui-Z*.95,Appui+Z*.94,.109,Bois);
+       T(Appui+Z*.83,Appui+Z*1.01,.138,Cuivre);
+       if(I<10)T(Appui+Z*.76,Appui+Z*1.07+Y*1.8,.048,Os);
+      }
+     }
+    }else B(-Y*2.-Z*.35,Large+.7,Nb*.27,.34,Canal);
     for(int S:{-1,1})for(int I=0;I<9;++I)T(X*S*(2.+I*.54)-Y*4.,X*S*(2.86+I*.54)-Y*4.,.04,Os);
    }
   }else{

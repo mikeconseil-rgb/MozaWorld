@@ -400,8 +400,14 @@ struct FQuartier
  // Les bordures sont discontinues pour laisser les voies latérales libres.
  // En deçà du talus, chaque groupe prolonge le biome jusqu'aux maisons.
  // Ces motifs suivent la pente douce commune aux cinq grilles du relief.
- void Lisiere(const FString& Lieu,int Rang,FVector2D Position)
+ void Lisiere(const AMzZone& Zone,int Rang)
  {
+  const FString& Lieu=Zone.Id;
+  auto SolLocal=[&](FVector V){
+   const FVector2D Monde=Zone.PlacePeuple+FVector2D(V);
+   V.Z=Zone.Hauteur(Monde.X,Monde.Y);
+   return V;
+  };
   const bool Pins=Lieu==TEXT("DON045")||Lieu==TEXT("CIT")||Lieu==TEXT("MAR");
   const bool Roseaux=Lieu==TEXT("ANT")||Lieu==TEXT("RES")||Lieu==TEXT("ANT120")||Lieu==TEXT("RES122");
   const bool Champs=Lieu==TEXT("RES212")||Lieu==TEXT("RES345");
@@ -412,9 +418,12 @@ struct FQuartier
    const double Phase=Depart+I*3.8832+Rang*1.71;
    const double U=I*.695+Rang*.097+Depart+.19*FMath::Sin(Phase);
    const FVector D=X*FMath::Cos(U)+Y*FMath::Sin(U),V=Z.Cross(D);
-   const FVector Centre=D*(29.2+1.48*FMath::Sin(Phase*3.));
+   const double Rayon=32.+(Rang+2.)*(.9+.75*FMath::Sin(Phase*3.));
+   const FVector Centre=D*Rayon;
    if(Centre.Y<-15.&&FMath::Abs(Centre.X)<12.)continue;
-   const FVector P=Centre-FVector(Position,0.)+Z*((Lieu==TEXT("RES122")?0.:.022*(Centre.Y-Position.Y))-.91);
+   const FVector2D Monde=Zone.PlacePeuple+FVector2D(Centre);
+   if(!Zone.Contient(Monde.X,Monde.Y))continue;
+   const FVector P=SolLocal(Centre)-Z*.17;
    const double H=.7+.32*FMath::Sin(Phase);
    if(Pins&&I%3==0){
     double Haut=H*(Rang%2?10.1:7.4);
@@ -430,13 +439,47 @@ struct FQuartier
     A.Tige(P+V-Z,P+V+Z*H,1.24*H,.69*H,I%2?Toit:Mur,7);
    }
    for(int J=-4;J<=4;++J){
-    const FVector Q=P+V*(J*.49)+D*FMath::Sin(Phase*J);
+    const FVector Q=SolLocal(P+V*(J*.49)+D*FMath::Sin(Phase*J));
     const double L=H*(Roseaux?3.1:Champs?1.84:1.17)+.32*FMath::Cos(Phase+J);
     const FVector Pointe=Q+V*(.41*FMath::Sin(J*.52))+Z*L;
     A.Feuille(Q-Z*.53,Pointe,V*.26,D*.21,Champs?FColor(182,133,56):Feuillage);
     if(Roseaux||Champs){
      T(Q-Z*.51,Pointe,.036,Feuillage);
      A.Amande(Pointe-Z*.25,Pointe+Z*.34,.112,.086,J,Champs?Os:Cuivre,5);
+    }
+   }
+  }
+  // Des clôtures suivent la route à mesure que le village s'étend.
+  // Les traverses prennent appui sur les deux hauteurs échantillonnées.
+  for(int S:{-1,1}){
+   const double Debut=25.+4.5*(Rang-1);
+   if((Rang==2||Rang==5)&&S==(K==TEXT("Vent")?1:-1))continue;
+   FVector Avant=FVector::ZeroVector;
+   bool Disponible=false;
+   for(int I=0;I<3;++I){
+    const double D=Debut+I*2.25;
+    const FVector Base(Zone.RouteVillage(D)+S*(3.84+.37*FMath::Sin(D*.44)),-D,0.);
+    const FVector2D Monde=Zone.PlacePeuple+FVector2D(Base);
+    if(!Zone.Contient(Monde.X,Monde.Y))break;
+    const FVector P=SolLocal(Base);
+    if(I<2||Rang==7||((Rang==1||Rang==4)&&S==(K==TEXT("Vent")?1:-1))){
+     T(P-Z*.33,P+Z*1.23,.104,Bois);
+     A.Tige(P+Z*1.14,P+Z*1.31,.129,.082,Bord,6);
+     if(!I&&S==(Rang%2?1:-1)){
+      T(P+Z,P+Z*2.36,.063,Bois);
+      A.Tenture(P+Z*2.28,P+Z*1.54+X*S*.69,Y*.48,X*S*.32,Bord,7);
+     }
+    }
+    if(Disponible&&(P-Avant).Size()<3.6){
+     for(double H:{.41,.95})T(Avant+Z*H,P+Z*H,.059,Champs?Os:Bois);
+    }
+    Avant=P;
+    Disponible=true;
+    for(int J=0;J<5;++J){
+     const FVector Pied=SolLocal(Base+X*S*(.43+.54*J)+Y*FMath::Sin(D+J));
+     const FVector Sommet=Pied+Z*(.71+.21*FMath::Cos(D+J)+(Champs?.62:0.));
+     A.Feuille(Pied-Z*.28,Sommet+X*S*.29,Y*.24,X*.16,Feuillage);
+     if(Champs)A.Amande(Sommet-Z*.23,Sommet+Z*.33,.105,.082,J,Os,5);
     }
    }
   }
@@ -751,6 +794,7 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
  if(bPremier){
 
   Zone.Edifices.SetNumZeroed(14);
+  Zone.DerniereLisiere=0;
  }
  for(int I=0;I<14;++I){
   const int Rang=I%7+1;
@@ -778,7 +822,7 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
      Rayon=FMath::Max(Rayon,(FVector2D(A.Points[IPoint])*.01+Position).Size());
     }
     if(Rayon>34.||Rayon<12.)UE_LOG(LogTemp,Error,TEXT("Habitat hors emprise %s %d %.1f"),*Zone.Id,Rang,Rayon);
-    Atelier.Lisiere(Zone.Id,Rang,Position);
+
     UE_LOG(LogTemp,Display,TEXT("HABITAT %s %s %d %.1f"),*Zone.Id,*Cle,Rang,Rayon);
    }
    TArray<FVector2D> UV;
@@ -843,6 +887,38 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
   Piece->SetVisibility(true,true);
   Piece->SetCollisionEnabled(Force>.97f?ECollisionEnabled::QueryOnly:ECollisionEnabled::NoCollision);
  }
+ // Un seul maillage sans collision, indépendant de l'altitude des maisons.
+ // Rééchantillonner au changement de rang et une fois le terrain stabilisé.
+ const int Palier=FMath::RoundToInt(Zone.Niveau);
+ auto*& Bordure=Zone.LisiereVillage;
+ if(!Palier){
+  if(Bordure)Bordure->SetVisibility(false);
+  Zone.DerniereLisiere=0;
+  return;
+ }
+ if(Palier==Zone.DerniereLisiere&&Zone.Niveau!=Zone.NiveauCible)return;
+ auto* Modele=Zone.Edifices[Palier>0?7:0];
+ if(!Modele)return;
+ if(!Bordure){
+  Bordure=NewObject<UProceduralMeshComponent>(&Zone);
+  Bordure->SetupAttachment(Sol);
+  Bordure->SetCanEverAffectNavigation(false);
+  Bordure->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+  Bordure->SetCullDistance(52000.f);
+  Bordure->RegisterComponent();
+ }
+ FAtelier Talus{};
+ Talus.Origine=FVector::ZeroVector;
+ Talus.bConstruire=true;
+ FQuartier Vegetation(Talus,Palier>0?Zone.FactionPlus:Zone.FactionMoins);
+ for(int R=1;R<=FMath::Abs(Palier);++R)Vegetation.Lisiere(Zone,R);
+ TArray<FVector2D> UVTalus;
+ Vegetation.Surfaces(UVTalus);
+ Bordure->SetRelativeLocation(FVector(Zone.PlacePeuple,0.)*100.);
+ Bordure->SetMaterial(0,Modele->GetMaterial(0));
+ Bordure->CreateMeshSection(0,Talus.Points,Talus.Indices,Talus.Normales,UVTalus,Talus.Couleurs,TArray<FProcMeshTangent>(),false);
+ Bordure->SetVisibility(true);
+ Zone.DerniereLisiere=Palier;
 }
 
 void AnimerFaune(AMzZone& Zone,double Temps)

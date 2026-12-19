@@ -459,7 +459,8 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   Rel=FVector2D(Sens*EtalX,EtalY);
  }else if(Treuil){
   Cap=Sens*(Meule(Zone.Id)?112.:104.);
-  Rel=FVector2D(-Sens*(Rive?5.32:4.64),Rive?-18.62:-18.24);
+  const bool Cuve=Zone.Id==TEXT("ANT");
+  Rel=FVector2D(-Sens*(Rive?4.54:Cuve?4.36:4.64),Rive?-19.78:Cuve?-19.38:-18.24);
  }else if(Client){
   const double Cible=EtalX-1.67+.14*Remise;
   const double Distance=(Rive?5.55:4.45)+Cible;

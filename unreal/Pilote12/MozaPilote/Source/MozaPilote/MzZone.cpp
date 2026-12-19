@@ -384,11 +384,18 @@ void AMzZone::Reconstruire(bool bPremier)
 			const FColor& a = C[A][p]; const FColor& b = C[B][p];
 			R += w * FMath::Lerp<float>(a.R, b.R, K); G += w * FMath::Lerp<float>(a.G, b.G, K); Bl += w * FMath::Lerp<float>(a.B, b.B, K);
 		}
-		if (NbVoies && !Anneau[s] && FMath::Abs(PosXY[s].X-PlacePeuple.X)<33. && FMath::Abs(PosXY[s].Y-PlacePeuple.Y)<36.)
+		if (NbVoies && !Anneau[s] && FMath::Abs(PosXY[s].X-PlacePeuple.X)<33. && FMath::Abs(PosXY[s].Y-PlacePeuple.Y)<70.)
 		{
 			const FVector2D Piste(PosXY[s].X-PlacePeuple.X,PosXY[s].Y-PlacePeuple.Y);
 			const double Grain=FMath::Sin(Piste.X*2.17+Piste.Y*.73)*FMath::Cos(Piste.Y*1.77);
 			float Trace=0.f,Suie=0.f;
+   if(Piste.Y<-26.){
+    const double D=-Piste.Y;
+    const double Ecart=FMath::Abs(Piste.X-RouteVillage(D))+.27*Grain;
+    const double Portee=35.+4.5*Intensite;
+    Trace=float(FMath::Min(1.f,Intensite)*(1.-FMath::SmoothStep(Portee-8.,Portee,D))
+      *(1.-FMath::SmoothStep(1.1,3.4,Ecart)));
+   }
 			for(int V=0;V<NbVoies;++V){
 				const FVector2D D=V==0?FVector2D(0,-29):V==1||V==2?Arrivees[0]:FVector2D(0,-3);
 				const FVector2D E=V==0?FVector2D(0,-3):Arrivees[V], DE=E-D;
