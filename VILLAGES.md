@@ -77,3 +77,16 @@ Ordre des scènes pour les notes détaillées — teinturerie, forge et jardins.
 Le résultat reste insuffisant. Les gestes sont lisibles, mais les mains masquent les rouleaux, la frappe manque de poids et le contenu de la commande des jardins est ambigu. Il faut mieux montrer le contact avec l'enclume et la réception, travailler les jambes et les poignets, épaissir les pans de la cape vus de profil et éviter le chevauchement des accessoires de Givrecloche. Le projet ne simule pas de paiement.
 
 Catalogue et Purification ont réussi sous Unreal. Les tests locaux Web de purification et des ordres ont réussi dans Edge.
+
+## Passes P et Q — appuis et silhouettes
+
+Les clients et les artisans au comptoir ont désormais deux segments par bras et par jambe. Les cibles des mains commandent les angles des coudes. Les deux mains restent solidaires. Les semelles compensent la rotation du tibia et le torse descend selon la charge reçue. La pièce chaude se trouve à 88 cm au-dessus du sol. La frappe du forgeron vise ce point et déclenche une brève gerbe d'étincelles. Les coiffes, les cols et les longueurs de cape varient selon les six peuples.
+
+La commande de capture de M avec `-MzEtal -MzRafale -benchmark -fps=24` couvre maintenant 119 images, de 4,58 à 9,50 secondes. Sans `-MzEtal`, la plage des autres rafales reste inchangée. Les vingt-quatre étals ont été contrôlés sur deux vues chacun. Les trois séries longues concernent la teinture, la forge et les cultures sur l'eau. Deux nouveaux jurys à l'aveugle ont examiné huit images par séquence en P et douze en Q. Ces différences de cadrage temporel limitent la comparaison.
+
+| Passe | Personnages | Matières | Gestes | Récit |
+|---|---:|---:|---:|---:|
+| P | 54 | 42 | 48 | 61 |
+| Q | 59 | 45 | 48 | 62 |
+
+Les trois métiers sont reconnaissables. L'articulation technique des coudes ne suffit pas à rendre la charge perceptible. Le rebord du panier masque la prise, les avant-bras se déplacent ensemble et les visages ont les mêmes proportions. Prochain essai à privilégier — décaler la prise des deux mains, poser la corbeille et laisser le marchand lâcher la commande avant le retrait du client. Travailler aussi la coupe des vêtements, les plis et les expressions. L'avertissement sur les ombres subsiste. Les tests Catalogue, Purification, ordres Web et purification Web passent.

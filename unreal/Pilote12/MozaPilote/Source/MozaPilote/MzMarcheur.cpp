@@ -1718,7 +1718,8 @@ void AMzMarcheur::Tick(float Dt)
 			}
 		}
 		static const bool bRafale = FParse::Param(FCommandLine::Get(),TEXT("MzRafale"));
-		if (bRafale && Temps >= 5.8f && Temps < 8.6f)
+		static const bool bCycleEtal = FParse::Param(FCommandLine::Get(),TEXT("MzEtal"));
+  if (bRafale && Temps >= (bCycleEtal?4.55f:5.8f) && Temps < (bCycleEtal?9.54f:8.6f))
 		{
 			const FString Nom = FPaths::ChangeExtension(Capture, TEXT("")) + FString::Printf(TEXT("_%04d.png"),FMath::RoundToInt(Temps*1000.f));
 			FScreenshotRequest::RequestScreenshot(Nom,false,false);
