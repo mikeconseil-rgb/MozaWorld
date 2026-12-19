@@ -1119,7 +1119,7 @@ static void Cadran(AMzZone& Zone,USceneComponent* Table,UMaterialInterface* Mati
  FAtelier Cadre{},Couronne{};
  for(auto* A:{&Cadre,&Couronne}){A->Origine=FVector::ZeroVector;A->bConstruire=true;}
  const FColor Cuivre(161,76,41,10),Velours(86,21,43,5),Givre(105,189,203,4);
- const FVector Centre=X*(Clair?-1.19:1.19)+Y*.19+Z*2.61;
+ const FVector Centre=X*(Clair?-1.49:1.49)+Y*1.05+Z*2.61;
  const FVector Pied=Centre-Z*2.61;
  Cadre.Tige(Pied-Z*.16,Pied+Z*.19,.32,.22,Cuivre,9);
  Cadre.Tige(Pied,Centre+Z*.81,.117,.061,Cuir,7);
@@ -1769,12 +1769,14 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
   auto* Reflet=NewObject<UPointLightComponent>(&Zone);
   Reflet->SetupAttachment(Etabli);
   Reflet->SetMobility(EComponentMobility::Movable);
-  Reflet->SetRelativeLocation(FVector(Zone.Niveau>0.f?91.:-91.,-89.,191.));
+  const bool FoireLocale=Zone.Id==TEXT("MAR");
+  const double CoteReflet=Zone.Niveau>0.f?1.:-1.;
+  Reflet->SetRelativeLocation(FoireLocale?FVector(CoteReflet*59.,-68.,196.):FVector(CoteReflet*91.,-89.,191.));
   Reflet->SetIntensityUnits(ELightUnits::Candelas);
   const bool Four=Cle==TEXT("Feu");
   const bool Eau=Cle==TEXT("Eau")||Cle==TEXT("Glace");
   Reflet->SetLightColor(Four?FLinearColor(1.f,.53f,.26f):Eau?FLinearColor(.64f,.86f,1.f):FLinearColor(1.f,.80f,.52f));
-  Reflet->SetIntensity(Zone.Id==TEXT("RES")||Zone.Id==TEXT("DON")?.32f:.83f);
+  Reflet->SetIntensity(FoireLocale?2.35f:(Zone.Id==TEXT("RES")||Zone.Id==TEXT("DON")?.32f:.83f));
   Reflet->SetAttenuationRadius(185.f);
   Reflet->SetSourceRadius(44.f);
   Reflet->SetCastShadows(false);
