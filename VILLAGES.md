@@ -200,3 +200,13 @@ En AI, essai local, les groupes extérieurs suivent la pente et la polarité. Le
 Le jury AI note 76 en direction artistique, 63 en exécution, 59 en récit, 73 en orientation, 82 en distinction et 61 en vie. En survol, AI recueille 50 choix sur 72 et 13 unanimités. Le témoin est reconnu. Les trois lecteurs préfèrent AH à Balo +7 et Zima +7. Sur les pentes, des bancs de roche trop réguliers et des herbes au flanc du canyon dégradent l'implantation. Le paysage AI reste en essai local pour corriger ces cas avant intégration.
 
 Les deux séries ont compilé avec 180 vues distinctes, 168 transitions et 48 captures au sol par série. Catalogue et Purification réussissent. Les journaux ne signalent aucune erreur de rendu et contiennent l'avertissement de saturation des ombres virtuelles.
+
+## AJ · 19 décembre · Lisières et relief
+
+Les massifs de conifères, vergers, palétuviers, gerbes et bancs rocheux testent le relief dans quatre directions et la limite de la zone. Les cultures et les traverses rejettent les pentes les plus faibles. Les blocs de roche sont plus bas et irréguliers.
+
+Comparaison à AH sur 24 survols. 49 choix sur 72 pour AJ, 10 accords unanimes, témoin reconnu par les trois lecteurs. À Zima +7 les trois s'abstiennent. À Balo +7 deux préfèrent encore AH et un s'abstient. Ne pas ajouter de rochers sur le flanc de cette dune sans revoir le relief.
+
+Jury à l'aveugle sur les vues de rue et les survols. Direction artistique 79, exécution 66, récit 62, orientation 74, distinction 85 et vie 68 sur 100. Les accès latéraux sont difficiles à lire. Les places en demi-cercle et le client entre deux étals reviennent trop souvent.
+
+Compilation réussie. 180 vues distinctes, 168 transitions visibles, 48 vues de rue. Catalogue et Purification réussissent. Aucune erreur dans les deux journaux de capture. Saturation ponctuelle des ombres virtuelles toujours signalée.

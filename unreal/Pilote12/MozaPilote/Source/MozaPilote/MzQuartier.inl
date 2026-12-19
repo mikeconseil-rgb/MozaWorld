@@ -449,6 +449,120 @@ struct FQuartier
     }
    }
   }
+  // Les abords se prolongent en massifs plutôt qu'en une couronne.
+  // Le premier plan reste ouvert pour voir les arrivées depuis la route.
+  const bool Mangrove=Lieu==TEXT("ANT"),Verger=Lieu==TEXT("ANT120")||Lieu==TEXT("RES");
+  const bool Taiga=Lieu==TEXT("DON045");
+  const bool Lagune=Lieu==TEXT("RES122");
+  const bool Ble=Lieu==TEXT("RES212");
+  const bool Cendre=K==TEXT("Feu");
+  const FColor Ecorce(71,47,38,1),Mousse(69,103,62,5),Paille(195,144,65,5);
+  // Ne pas échantillonner une falaise ou le bord du monde comme un terrain plat.
+  // Les contrôles incluent le bout des traverses et les épis des sillons.
+  const double Assise=SolLocal(FVector::ZeroVector).Z;
+  auto Franchissable=[&](FVector P,double DemiLargeur){
+   const double Niveau=SolLocal(P).Z;
+   if(FMath::Abs(Niveau-Assise)>(Champs||Lagune?2.4:5.4))return false;
+   for(const FVector& Pas:{X*DemiLargeur,-X*DemiLargeur,Y*DemiLargeur,-Y*DemiLargeur}){
+    const FVector Q=P+Pas;
+    const FVector2D Monde=Zone.PlacePeuple+FVector2D(Q);
+    if(!Zone.Contient(Monde.X,Monde.Y)||FMath::Abs(SolLocal(Q).Z-Niveau)>DemiLargeur*(Lagune?.19:Champs?.28:.68))return false;
+   }
+   return true;
+  };
+  auto Planter=[&](FVector Site,double Taille,int Indice){
+   if(Site.Y<-13.&&FMath::Abs(Site.X)<17.)return;
+   const FVector2D Monde=Zone.PlacePeuple+FVector2D(Site);
+   if(!Zone.Contient(Monde.X,Monde.Y))return;
+   const FVector Pied=SolLocal(Site);
+   if(!Franchissable(Site,Pins?1.9:Champs||Lagune?4.72:3.))return;
+   const double Angle=Indice*2.39996;
+   const FVector Axe=X*FMath::Cos(Angle)+Y*FMath::Sin(Angle);
+   const FVector Cote=Z.Cross(Axe);
+   if(Pins){
+    // Troncs déportés par les vents, houppiers brisés et chargés de givre.
+    const double H=Taille*(Taiga?12.8:Lieu==TEXT("MAR")?8.1:10.6);
+    const FVector Tete=Pied+Z*H+Axe*(1.4*Taille);
+    A.Tige(Pied-Z*1.6,Tete,.39*Taille,.05,Ecorce,7);
+    for(int J=0;J<5;++J){
+     const FVector Noeud=FMath::Lerp(Pied,Tete,.27+.142*J);
+     const double Large=Taille*(2.72-.36*J);
+     const FColor Epine=Froid?(J%2?FColor(31,72,86,5):FColor(35,62,78,5)):
+      Cendre?FColor(72,50,42,5):Mousse;
+     A.Tige(Noeud,Noeud+Z*(H*.30)+Axe*.35,Large,.044,Epine,7);
+     if(Froid)A.Tige(Noeud+Z*.41,Noeud+Z*(H*.31)+Axe*.36,Large*.93,.032,FColor(175,209,218,5),7);
+     for(int S:{-1,1}){
+      const FVector Bout=Noeud+Cote*S*Large+Axe*(S*.54);
+      A.Feuille(Noeud+Z*(H*.126),Bout-Z*.45,Axe*(.37*Large),Z*.26,Epine);
+     }
+    }
+   }else if(Mangrove||Verger){
+    // Les palétuviers se tiennent sur des racines échasses. Les arbres
+    // fruitiers portent leur charge sur des branches largement écartées.
+    const double H=Taille*(Mangrove?7.3:5.7);
+    const FVector Fourche=Pied+Z*(H*.64)+Axe*Taille;
+    A.Tige(Pied-Z*.83,Fourche,.47*Taille,.27*Taille,Ecorce,8);
+    for(int J=0;J<5;++J){
+     const FVector D=Axe*FMath::Cos(J*1.257)+Cote*FMath::Sin(J*1.257);
+     if(Mangrove)A.Tige(SolLocal(Pied+D*2.63)-Z*.55,Fourche-Z*(H*.24),.106,.26,Ecorce,6);
+     const FVector Branche=Fourche+D*(Taille*1.88)+Z*Taille*(.81+.49*(J%3));
+     A.Tige(Fourche,Branche,.218,.12,Ecorce,6);
+     const FColor Vert=Mangrove?(J%2?FColor(32,84,73,5):FColor(48,103,82,5)):
+      (J%2?FColor(83,129,46,5):FColor(122,150,54,5));
+     A.Amande(Branche-Z*Taille,Branche+Z*(1.83*Taille),Taille*1.9,Taille*1.47,Indice+J,Vert,7);
+     if(Verger)A.Amande(Branche-Z*1.57,Branche-Z*.83,.33,.29,J,Cendre?FColor(236,177,54,5):FColor(214,69,30,5),6);
+     else A.Amande(Branche-Z*1.89,Branche-Z*1.22,.17,.17,J,K==TEXT("Eau")?Lampe:Cuivre,6);
+    }
+   }else if(Champs){
+    // Gerbes couchées dans le sens du vent, le long des sillons.
+    const FVector Epi=Ble?X:Y;
+    for(int J=-4;J<=4;++J){
+     const FVector Racine=SolLocal(Pied+Epi*(J*1.18));
+     if(FMath::Abs(Racine.Z-Pied.Z)>1.34||!Franchissable(Racine,.6))continue;
+     const FVector Pointe=Racine+Z*Taille*(1.74+.23*FMath::Sin(J+Angle))+Axe*.44;
+     A.Feuille(Racine-Z*.25,Pointe,Cote*.71,Axe*.43,Ble?Paille:Mousse);
+     A.Amande(Pointe-Z*.34,Pointe+Z*.29,.18,.12,J,Ble?Os:Paille,5);
+    }
+   }else if(Lagune){
+    // Bouées et pieux de séchage. Les cordages restent à hauteur de main.
+    const FVector Autre=SolLocal(Pied+Axe*4.6);
+    if(FMath::Abs(Pied.Z-Autre.Z)>.81||!Franchissable(Autre,.68))return;
+    for(FVector P:{Pied,Autre}){
+     T(P-Z*1.3,P+Z*2.88,.139,Ecorce);
+     T(P+Z*2.41,P+Z*2.89,.149,Os);
+    }
+    A.Tenture(Pied+Z*2.34,Autre+Z*2.34,-Z*.55,-Z*.89,Bord,8);
+    for(int J=0;J<5;++J){
+     const FVector Flotteur=FMath::Lerp(Pied,Autre,.2*J)+Z*(.56+.14*(J%2));
+     A.Amande(Flotteur-Z*.31,Flotteur+Z*.31,.23,.24,J,J%2?Os:Cuivre,6);
+    }
+   }else{
+    // Les bancs de roche suivent un même pendage dans chaque groupe.
+    const FColor Roche=Lieu==TEXT("RES227")?(Froid?FColor(87,138,157,2):FColor(153,84,50,2)):
+     Lieu==TEXT("RES079")?FColor(66,98,91,2):FColor(87,65,77,2);
+    for(int J=0;J<4;++J){
+     const double R=1.61-.24*J;
+     const FVector Point=SolLocal(Pied+Cote*(J*1.43)+Axe*FMath::Sin(double(Indice+J)));
+     if(!Franchissable(Point,R)||FMath::Abs(Point.Z-Pied.Z)>1.48)continue;
+     const double H=Taille*(2.31-J*.39)*(.77+.27*FMath::Cos(double(J+Indice)));
+     A.Tige(Point-Z*1.11,Point+Z*H+Axe*.58,R,.46*R,Roche,5+J%3);
+    }
+   }
+  };
+  const double Signe=Zone.Niveau<0.f?-1.:1.;
+  for(int Groupe=0;Groupe<2;++Groupe){
+   const int Indice=Rang+Groupe*7;
+   const double U=Depart+Indice*2.39996;
+   const double Rayon=42.+12.*FMath::Sin(Indice*1.53+Depart);
+   const FVector Noyau=X*(Signe*Rayon*FMath::Cos(U))+Y*(Rayon*FMath::Sin(U)+6.);
+   for(int J=0;J<(Champs?5:3);++J){
+    const double A0=J*2.39996+U;
+    FVector Plant=Noyau+X*(J*3.47*FMath::Cos(A0))+Y*(J*3.47*FMath::Sin(A0));
+    if(Champs)Plant=Noyau+(Ble?Y:X)*(J*1.77);
+    if(Plant.SizeSquared()<34.*34.)continue;
+    Planter(Plant,.72+.48*FMath::Cos(Indice*4.1+J*.92)+.21,Indice*7+J);
+   }
+  }
   // Des clôtures suivent la route à mesure que le village s'étend.
   // Les traverses prennent appui sur les deux hauteurs échantillonnées.
   for(int S:{-1,1}){
