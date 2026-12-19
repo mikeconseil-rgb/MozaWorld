@@ -8,6 +8,12 @@
 (function(){
 'use strict';
 const L=window.LIVRE_FALARDEAU;
+// Numéros de lecture uniquement. Les sauvegardes restent indexées par chapitre et identifiant.
+let numero=0;
+for(const ch of L.chapitres){
+  ch.scenes[ch.debut].numero=++numero;
+  for(const [id,scene] of Object.entries(ch.scenes))if(id!==ch.debut)scene.numero=++numero;
+}
 const Q=new URLSearchParams(location.search);
 const TUILE=Q.has('i')?+Q.get('i'):-1,MONDE=Q.get('monde')||'',NIV0=+(Q.get('niv')||0);
 const CLE='livre-'+L.id,MORT_ZERO=true,MAX=7;
@@ -31,7 +37,7 @@ const NOMS={hab:'Habileté',end:'Endurance',cha:'Chance'};
 let endVu=null;/* v6 : l'Endurance vue à la dernière page, pour faire saigner le chiffre quand elle baisse */
 function feuille(){if(!L.feuille||!st||!st.f.end){endVu=null;return''}const f=st.f,chute=endVu!==null&&f.end<endVu,sac=Object.entries(f.sac||{}).filter(([,n])=>n>0).map(([k,n])=>(L.objets[k]?L.objets[k].nom:k)+(n>1?' ×'+n:'')).join(', ');
   endVu=f.end;
-  return `<p class="feuille"><span>Habileté <b>${f.hab}</b></span><span class="${f.end<=4?'bas':''}${chute?' sang':''}">Endurance <b>${f.end}</b>/${f.endMax}</span><span>Chance <b>${f.cha}</b></span>${sac?`<span class="sac">Sac : ${sac}</span>`:''}</p>${envies()}`}
+  return `<p class="feuille">${f.metier?`<span>${f.metier}</span>`:''}<span>Habileté <b>${f.hab}</b></span><span class="${f.end<=4?'bas':''}${chute?' sang':''}">Endurance <b>${f.end}</b>/${f.endMax}</span><span>Chance <b>${f.cha}</b></span>${sac?`<span class="sac">Sac : ${sac}</span>`:''}</p>${envies()}`}
 /* v7 (15 déc. 2026, « je veux sentir nos envies ») : dans les chapitres marqués envies, deux petites jauges de braises, la sienne et la vôtre.
    Une braise qui vient de s'allumer rougeoie un instant. Que l'Omnimessie détourne ses optiques.
    La sauvegarde passe en v:3 : un chapitre de plus au début, les vieilles lectures ne tomberaient plus sur la bonne page. */
@@ -128,7 +134,7 @@ function assaut(zap){const S=L.chapitres[st.ch].scenes[st.sc],E=S.combat,cb=st.c
 function fuir(){const S=L.chapitres[st.ch].scenes[st.sc],E=S.combat;st.f.end-=2;st.cb=null;st.de=`Vous fuyez. Un dernier coup dans le dos : −2 Endurance.`;aller(E.fuite)}
 function scene(neuve){ecran='scene';
   const C=L.chapitres[st.ch],S=C.scenes[st.sc],img=imgDe(S.img)||C.img,leg=S.img?((L.legendes&&L.legendes[S.img])||''):C.legende;
-  const tete=`<p class="num">${special(C)?nomCh(st.ch):`Chapitre ${numCh(st.ch)} sur ${NB}`}</p>${feuille()}${st.de?`<p class="de">🎲 ${st.de}</p>`:''}${st.sc===C.debut?`<h2>${C.titre}</h2>`:''}`;st.de=null;
+  const tete=`<p class="num">${special(C)?nomCh(st.ch):`Chapitre ${numCh(st.ch)} sur ${NB}`} · § ${S.numero}</p>${feuille()}${st.de?`<p class="de">🎲 ${st.de}</p>`:''}${st.sc===C.debut?`<h2>${C.titre}</h2>`:''}`;st.de=null;
   if(st.etat==='finch'){
     if(S.fin==='suite'){dessinerJauge(st.niv);
       montrer(`<p class="num">${nomCh(st.ch)} · ${C.titre}</p>${paras(S.texte)}
@@ -155,7 +161,7 @@ function scene(neuve){ecran='scene';
       ${E.fuite?`<button class="b choix-b" data-c="fuir"><span class="n">${E.zap!==false?3:2}</span><span>${E.fuirTxt||'Fuir'} (−2 Endurance)</span></button>`:''}</div>`,img,leg);
     page.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(c==='fuir')fuir();else assaut(c==='zap')});return}
   const O=choixDe(S);
-  const lab=c=>c.t+(c.cout?` <small>(−${c.cout} Endurance)</small>`:'')+(c.test?` <small>(testez votre ${NOMS[c.test]})</small>`:'');
+  const lab=c=>c.t+(!c.test&&C.scenes[c.va]?` <small>→ § ${C.scenes[c.va].numero}</small>`:'')+(c.cout?` <small>(−${c.cout} Endurance)</small>`:'')+(c.test?` <small>(testez votre ${NOMS[c.test]})</small>`:'');
   montrer(`${tete}${paras(S.texte)}
     <div class="choix">${O.map((o,n)=>`<button class="b choix-b" data-k="${o.k}"><span class="n">${n+1}</span><span>${lab(o.c)}</span></button>`).join('')}${soins()}</div>`,img,leg);
   if(S.lampe)page.classList.add('lampe'); /* v9 : la lampe baisse sur les scènes de nuit */
@@ -189,7 +195,7 @@ function fin(){
 
 function mort(){
   const C=L.chapitres[st.ch],S=C.scenes[st.sc];dessinerJauge(st.niv,'mort');ecran='mort';
-  montrer(`<p class="num">${nomCh(st.ch)} · ${C.titre}</p>${st.dernier?`<p class="rappel">${st.dernier}</p>`:''}${st.mortTxt?`<p>${st.mortTxt}</p>`:paras(S.texte)}
+  montrer(`<p class="num">${nomCh(st.ch)} · ${C.titre} · § ${S.numero}</p>${st.dernier?`<p class="rappel">${st.dernier}</p>`:''}${st.mortTxt?`<p>${st.mortTxt}</p>`:paras(S.texte)}
     <h2 class="mort-t">${st.mortTxt?'Vous êtes mort':(S.titreMort||'Vous êtes mort')}</h2><p class="note">On perd tout : ${L.titre} retombe au niveau 0.</p>
     <div class="choix"><button class="b principal" data-a="relire"><span class="tch">A</span>Recommencer le livre</button>
     <button class="b discret" data-a="fermer"><span class="tch">B</span>Retour au lutrin</button></div>`,L.mort);
@@ -208,7 +214,7 @@ function retour(){const b=page.querySelector('[data-a="fermer"]');if(b)b.click()
 addEventListener('keydown',e=>{const k=e.key;
   if(k==='ArrowDown'||k==='ArrowRight')bouger(1);else if(k==='ArrowUp'||k==='ArrowLeft')bouger(-1);
   else if(k==='Enter'||k===' '){document.body.classList.add('manette');valider()}else if(k==='Escape'||k==='Backspace')retour();
-  else if(/^[1-5]$/.test(k)){const b=page.querySelectorAll('.choix-b')[+k-1];if(b){audio();b.click()}else return}else return;
+  else if(/^[1-9]$/.test(k)){const b=page.querySelectorAll('.choix-b')[+k-1];if(b){audio();b.click()}else return}else return;
   e.preventDefault()});
 addEventListener('pointerdown',()=>{document.body.classList.remove('manette');if(foc)foc.classList.remove('focus')},true);
 const prec={};let rep=0;
