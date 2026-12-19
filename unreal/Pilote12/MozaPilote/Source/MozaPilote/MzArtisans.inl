@@ -208,6 +208,14 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jamb
   {
    Chaussure.Dalle(Pied-Y*.071+Z*.031,X*.093,Y*.168,Z*.022,Encre);
    Chaussure.Tige(Pied+Z*.065,Pied+Z*.164,.112,.096,Peausserie,9);
+   if(Tirage){
+    const FColor Fauve(127,65,35,9),Tranche(180,110,63,9);
+    Chaussure.Dalle(Pied-Y*.071+Z*.056,X*.096,Y*.17,Z*.013,Tranche);
+    Chaussure.Tige(Pied-Y*.136+Z*.097,Pied-Y*.218+Z*.092,.098,.076,Fauve,9);
+    Botte.Tige(Pied+Z*.194,Pied+Z*.243,.118,.115,Fauve,9);
+    Botte.Dalle(Pied+X*S*.114+Z*.217,X*.012,Y*.042,Z*.032,Or);
+    Botte.Dalle(Pied+X*S*.127+Z*.217,X*.004,Y*.028,Z*.016,Encre);
+   }
   }
   const FVector Epaule=X*S*.222+Z*1.364, Coude=X*S*.327-Y*.162+Z*1.077;
   const FVector Main=X*S*.193-Y*.51+Z*1.18;
@@ -350,7 +358,21 @@ static void Metier(FAtelier& A,const FString& Id,int Rang,const FString& K)
     A.Tenture(P,P-Z*(.45+.07*(J%3))-Y*.09,X*.076,-Y*.09,C,7);
     A.Tige(P-Z*(.43+.07*(J%3))-Y*.09,P-Z*(.56+.07*(J%3))-Y*.105,.016,.006,Galon,5);
    }
-  }else if(Id==TEXT("CIT")||Id==TEXT("MAR")||Id==TEXT("RES227")){
+  }else if(Id==TEXT("MAR")){
+   // Le bord est échancré aux poignées pour laisser dépasser les pouces.
+   for(int S:{-1,1}){
+    const FVector Axe=X*S*.195;
+    A.Tige(Axe-Y*.206,Axe+Y*.179,.028,.028,Peau,8);
+    const FVector Bout=Y*S*.18;
+    A.Dalle(Bout+Z*.014,X*.246,Y*.019,Z*.026,Galon);
+    for(int C:{-1,1}){
+     const FVector Coin=Bout+X*C*.234;
+     A.Tige(Coin-Z*.021,Coin+Z*.052,.027,.024,Or,8);
+    }
+   }
+   A.Dalle(Z*.014,X*.166,Y*.166,Z*.024,Cuir);
+   A.Dalle(Z*.043,X*.155,Y*.154,Z*.006,Gel?FColor(32,97,116,5):FColor(98,24,26,5));
+  }else if(Id==TEXT("CIT")||Id==TEXT("RES227")){
    // Berceau ajouré pour les cloches et les tuyaux.
    for(int S:{-1,1}){
     A.Tige(X*S*.20-Y*.214,X*S*.20+Y*.21,.035,.035,Peau,8);
@@ -619,11 +641,35 @@ static void Etabli(FAtelier& A,const FString& Id,const FString& Cle,int Rang)
   for(int J=-2;J<=2;++J)A.Tenture(M+X*J*.19-Y*.45+Z*.08,M+X*J*.19-Y*.74-Z*.61,X*.19,-Y*.23,J%2?Rouge:Bain,7);
   return;
  }
- for(int S:{-1,1})for(int J:{-1,1}){
-  const FVector P=M+X*S*.86+Y*J*.27;
-  A.Tige(P-Z*1.08,P,.078,.063,Cuir,5);
+ if(Id==TEXT("MAR")){
+  // Tréteaux de mélèze, patins ferrés et chevilles de bout visibles depuis la rue.
+  const FColor Meleze(155,82,44,1),Fil(202,135,68,1),FerNoir(51,48,59,10);
+  for(int S:{-1,1}){
+   const FVector Bout=M+X*S*.86;
+   A.Dalle(Bout-Z*.136,X*.082,Y*.378,Z*.073,Meleze);
+   A.Dalle(Bout-Z*.565,X*.046,Y*.31,Z*.042,Cuir);
+   for(int J:{-1,1}){
+    const FVector Pied=Bout+Y*J*.277;
+    A.Dalle(Pied-Z*.58,X*.069,Y*.065,Z*.5,Meleze);
+    A.Tige(Pied+X*S*.07-Z*.19,Pied+X*S*.07+Y*.028-Z*.62,.012,.003,Fil,5);
+    A.Dalle(Pied-Z*.781,X*.074,Y*.071,Z*.087,FerNoir);
+    A.Dalle(Pied-Z*.693,X*.076,Y*.074,Z*.012,Or);
+    A.Tige(Pied+X*S*.067-Z*.127,Pied+X*S*.1-Z*.127,.032,.027,Or,8);
+   }
+  }
+  for(int J=-2;J<=2;++J){
+   const FVector P=M+Y*J*.147;
+   A.Dalle(P,X*1.065,Y*.071,Z*.052,J%2?Meleze:FColor(129,65,35,1));
+   A.Tige(P-X*.93+Z*.053,P+X*.79+Z*.053+Y*.028,.009,.003,Fil,5);
+   for(int S:{-1,1})A.Dalle(P+X*S*1.063,X*.005,Y*.065,Z*.016,Fil);
+  }
+ }else{
+  for(int S:{-1,1})for(int J:{-1,1}){
+   const FVector P=M+X*S*.86+Y*J*.27;
+   A.Tige(P-Z*1.08,P,.078,.063,Cuir,5);
+  }
+  for(int J=-1;J<=1;++J)A.Dalle(M+Y*J*.24,X*1.06,Y*.115,Z*.053,J?Cuir:Lin);
  }
- for(int J=-1;J<=1;++J)A.Dalle(M+Y*J*.24,X*1.06,Y*.115,Z*.053,J?Cuir:Lin);
  if(Id==TEXT("RES227")){
   // Les tubes coupés reposent sur un râtelier. Leur extrémité tournée
   // vers le chemin laisse voir le conduit formé dans le sable.
@@ -1147,6 +1193,24 @@ static void Cadran(AMzZone& Zone,USceneComponent* Table,UMaterialInterface* Mati
  Cadre.Tige(Centre+Y*.18,Centre-Y*.21,.12,.076,Or,9);
  Cadre.Tige(Centre+Z*.82,Centre+Z*.82-Y*.29,.061,.061,Or,8);
  Cadre.Tige(Centre+Z*.82-Y*.29,Centre+Z*.582-Y*.29,.094,.004,Velours,7);
+ // La couronne tourne librement devant le bâti. Les tuyaux sont fixes.
+ for(int S:{-1,1}){
+  if(Clair){
+   for(int I=0;I<3;++I){
+    const FVector Base=Centre+Y*.12+X*S*(.57+.105*I)-Z*.37;
+    const FVector Bec=Base+Z*(1.14-.245*I);
+    Cadre.Tige(Base,Bec,.048,.045,Or,9);
+    Cadre.Tige(Bec-Z*.095,Bec-Z*.029,.054,.052,Givre,9);
+    Cadre.Tige(Bec-Z*.029,Bec,.058,.061,Lin,9);
+    Cadre.Tige(Bec,Bec+Z*.006,.043,.043,Encre,9);
+   }
+  }else{
+   const FVector Patte=Centre+Y*.097+X*S*.68;
+   Cadre.Tige(Patte-Z*.32,Patte+Z*.23,.085,.077,Cuivre,6);
+   Cadre.Tige(Patte+Z*.23,Patte+Z*.41-X*S*.06,.077,.014,Or,6);
+   Cadre.Tige(Patte-Z*.32,Centre-Z*.86+Y*.087,.058,.037,Cuivre,6);
+  }
+ }
  Couronne.Tige(Y*.046,-Y*.05,.728,.732,Clair?Givre:Velours,26);
  Couronne.Tige(-Y*.051,-Y*.068,.651,.651,Cuivre,26);
  Couronne.Tige(-Y*.07,-Y*.177,.215,.128,Or,13);
