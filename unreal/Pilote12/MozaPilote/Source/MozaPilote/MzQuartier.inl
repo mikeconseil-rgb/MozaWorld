@@ -400,6 +400,43 @@ struct FQuartier
  // Les bordures sont discontinues pour laisser les voies latérales libres.
  // En deçà du talus, chaque groupe prolonge le biome jusqu'aux maisons.
  // Ces motifs suivent la pente douce commune aux cinq grilles du relief.
+ // Épinettes de Givrecloche. Le vent découvre le dessous des branches,
+ // la neige reste sur les replis abrités. Même silhouette à chaque repousse.
+ void Epinette(FVector Pied,double Hauteur,double Phase,bool Gel)
+ {
+  const FColor Tronc(72,45,37,1),Ombre=Gel?FColor(19,47,63,5):FColor(31,52,47,5);
+  const FColor Aiguilles=Gel?FColor(35,87,96,5):FColor(55,89,62,5);
+  const FColor Poudre=Gel?FColor(202,226,234,2):FColor(168,186,177,2);
+  const double Echelle=Hauteur/9.;
+  const FVector Vent=(X*.61+Y*.18)*Echelle*(1.+.46*FMath::Cos(Phase));
+  const FVector Cime=Pied+Z*Hauteur+Vent;
+  A.Tige(Pied-Z*1.47,Cime,.26*Echelle,.037,Tronc,7);
+  for(int J=0;J<7;++J){
+   const double U=.24+J*.113;
+   const FVector Noeud=FMath::Lerp(Pied,Cime,U);
+   for(int I=0;I<5;++I){
+    const double Azimut=Phase+J*2.4+I*1.256637+.19*FMath::Sin(J*3.9+I);
+    const FVector Rayon=X*FMath::Cos(Azimut)+Y*FMath::Sin(Azimut);
+    const FVector Travers=Z.Cross(Rayon);
+    const double Longueur=(2.59-.328*J)*Echelle*(.9+.17*FMath::Sin(3.*Azimut)+.13*Rayon.X);
+    const FVector Bout=Noeud+(Rayon-Z*(.31+.092*FMath::Cos(Azimut)))*Longueur+Vent*.27;
+    const FVector Pli=Z*(Longueur*.18);
+    const FVector Demi=Travers*(Longueur*.44);
+    A.Feuille(Noeud+Z*(Echelle*.73),Bout,Demi,Pli,(I+J)%3?Aiguilles:Ombre);
+    if(J<5){
+     for(int S:{-1,1}){
+      const FVector Fourche=FMath::Lerp(Noeud,Bout,.34)+Demi*(S*.33);
+      A.Feuille(Fourche,Bout+Demi*S*.71-Rayon*(Longueur*.18)-Pli*.57,Demi*.52,Pli*.53,Ombre);
+     }
+    }
+    if((Gel&&Rayon.X<.78)||FMath::Sin(Azimut*7.+Phase)>.44){
+     const FVector Base=Noeud+Z*(Echelle*.81);
+     A.Feuille(Base,FMath::Lerp(Base,Bout,.88)+Z*(Echelle*.06),Demi*.81,Pli*.95,Poudre);
+    }
+   }
+  }
+  A.Tige(Cime-Z*(.98*Echelle),Cime+Z*(.36*Echelle),.38*Echelle,.012,Aiguilles,6);
+ }
  void Lisiere(const AMzZone& Zone,int Rang)
  {
   const FString& Lieu=Zone.Id;
@@ -425,7 +462,9 @@ struct FQuartier
    if(!Zone.Contient(Monde.X,Monde.Y))continue;
    const FVector P=SolLocal(Centre)-Z*.17;
    const double H=.7+.32*FMath::Sin(Phase);
-   if(Pins&&I%3==0){
+   if(Lieu==TEXT("MAR")&&I%3==0){
+    Epinette(P,H*(Rang%2?11.1:8.2),Phase,Froid);
+   }else if(Pins&&I%3==0){
     double Haut=H*(Rang%2?10.1:7.4);
     A.Tige(P-Z*2.,P+Z*Haut,.36,.07,Bois,7);
     for(int J=0;J<4;++J){
@@ -481,7 +520,8 @@ struct FQuartier
    const FVector Cote=Z.Cross(Axe);
    if(Pins){
     // Troncs déportés par les vents, houppiers brisés et chargés de givre.
-    const double H=Taille*(Taiga?12.8:Lieu==TEXT("MAR")?8.1:10.6);
+    if(Lieu==TEXT("MAR")){ Epinette(Pied,8.9*Taille,Angle,Froid); return; }
+    const double H=Taille*(Taiga?12.8:10.6);
     const FVector Tete=Pied+Z*H+Axe*(1.4*Taille);
     A.Tige(Pied-Z*1.6,Tete,.39*Taille,.05,Ecorce,7);
     for(int J=0;J<5;++J){
