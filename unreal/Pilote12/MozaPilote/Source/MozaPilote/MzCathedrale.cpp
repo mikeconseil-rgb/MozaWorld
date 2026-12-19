@@ -588,6 +588,71 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 				B.Coul=FColor(236,81,10);
 				B.Tronc(5,FutNef+HAUT*(HauteurFut+.09f),.186f,HauteurFut+.37f+.64f*ProfilNef,.005f,17.f);
 			}
+			// La tribune de la Dérive et le carillon des Forges laissent libre
+			// la première travée pour que le regard porte vers la dalle soulevée.
+			const auto Rive=[&](float Ecart,float H){return FVector(AxeNef,RiveNef*Ecart,H);};
+			if(TraveeNef==1||TraveeNef==3||TraveeNef==5)
+			{
+				B.Cur=9; B.Coul=FColor(169,208,225);
+				B.Poutre(Rive(4.79f,1.13f),Rive(3.16f,3.12f),.161f,.174f);
+				B.Poutre(Rive(3.16f,3.12f),Rive(4.85f,3.12f),.148f,.147f);
+				for(int32 Anche=0;Anche<5;++Anche)
+				{
+					B.Cur=Anche%2?10:9;
+					const float Ecart=3.21f+.334f*Anche;
+					const float FinAnche=3.99f+.57f*Anche+.17f*TraveeNef;
+					B.Coul=FColor(69,154,193);
+					B.Tronc(8,Rive(Ecart,3.12f),.097f,FinAnche,.141f,22.5f);
+					B.Coul=FColor(208,243,241);
+					B.Tronc(8,Rive(Ecart,FinAnche-.21f),.151f,FinAnche,.155f,22.5f);
+					B.Cur=11;
+					B.Tronc(6,Rive(Ecart,2.76f-.28f*Anche),.012f,3.1f,.136f,0.f);
+				}
+				// Une clochette emprisonnée dans la console marque le buffet intact.
+				if(TraveeNef==1&&RiveNef==1)
+				{
+					B.Cur=11; B.Coul=C_BRONZE;
+					B.Poutre(Rive(3.21f,3.12f),Rive(3.21f,2.53f),.081f,.091f);
+					B.Tronc(12,Rive(3.21f,1.77f),.425f,2.04f,.255f,15.f,false);
+					B.Tronc(12,Rive(3.21f,2.04f),.255f,2.61f,.158f,15.f);
+					B.Coul=FColor(201,239,252);
+					B.Tronc(12,Rive(3.21f,1.75f),.431f,1.89f,.36f,15.f,false);
+					B.Tronc(6,Rive(3.21f,1.38f),.014f,2.04f,.127f,0.f);
+				}
+				B.Cur=12; B.Coul=FColor(175,227,248);
+				for(int32 Sens:{-1,1})
+				{
+					auto ArcBuffet=[&](float U){
+						return Rive(3.76f,3.12f+2.67f*(2.f*U-U*U))+FVector(Sens*5.5f*U,0,0);
+					};
+					if((TraveeNef==1&&Sens<0)||(TraveeNef==5&&Sens>0))continue;
+					for(int32 N=0;N<8;++N)B.Poutre(ArcBuffet(N/8.f),ArcBuffet((N+1)/8.f),.131f,.143f);
+				}
+			}
+			if(TraveeNef==2||TraveeNef==4)
+			{
+				const float H=(TraveeNef==2?.0f:.69f)+(RiveNef>0?.29f:0.f);
+				B.Cur=15; B.Coul=FColor(68,33,19);
+				B.Poutre(Rive(4.84f,5.4f+H),Rive(2.45f,5.4f+H),.236f,.247f);
+				B.Poutre(Rive(4.71f,3.26f+H),Rive(2.87f,5.4f+H),.177f,.193f);
+				B.Coul=C_BRONZE;
+				B.Poutre(Rive(2.63f,5.51f+H),Rive(2.63f,4.79f+H),.148f,.154f);
+				B.Tronc(8,Rive(2.63f,4.72f+H),.312f,4.99f+H,.172f,0.f);
+				B.Cur=16; B.Coul=FColor(99,47,24);
+				const float Levre=3.31f+H;
+				B.Tronc(12,Rive(2.63f,Levre),.69f,Levre+.34f,.432f,15.f,false);
+				B.Tronc(12,Rive(2.63f,Levre+.34f),.432f,4.89f+H,.284f,15.f);
+				B.Coul=FColor(38,21,18);
+				B.Tronc(8,Rive(2.63f,Levre-.29f),.128f,Levre+.37f,.08f,0.f);
+				B.Cur=17; B.Coul=FColor(255,96,17);
+				for(float Filet:{.02f,.49f,.94f}){
+					const float R=Filet<.1f?.697f:Filet<.6f?.447f:.386f;
+					B.Tronc(12,Rive(2.63f,Levre+Filet),R,Levre+Filet+.115f,R-.025f,15.f,false);
+				}
+				B.Cur=18; B.Coul=FColor(186,65,12);
+				B.Tronc(8,Rive(2.63f,Levre-.44f),.126f,Levre-.26f,.209f,0.f);
+				B.Poutre(Rive(2.63f,5.43f+H),Rive(4.36f,8.77f),.114f,.119f);
+			}
 			// Glace : des cierges suspendus entre les stalactites bleues.
 			for(int32 DentGlace=0;DentGlace<9;++DentGlace)
 			{
