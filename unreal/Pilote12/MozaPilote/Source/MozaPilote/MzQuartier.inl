@@ -996,7 +996,25 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
    // Chaque rang possède son propre maillage triangulé, même sans forme simple.
    MzCollisionFraiche(Piece);
    if(Rang!=3)InstallerArtisans(Zone,Piece,Cle,Rang);
-   // Deux sources locales par quartier achevé. Leur visibilité suit celle du rang.
+   // Reflet du fanal côté public sur le marchand et son client. Le point
+   // suit le premier étal, même pendant son apparition et sa disparition.
+   if(Rang==1 && Zone.Id==TEXT("MAR")){
+    const bool Forge=I<7;
+    const FVector2D Devant((Forge?-1.:1.)*(Zone.EcartEtal(Forge)-1.48),-21.55);
+    auto* Rampe=NewObject<UPointLightComponent>(&Zone);
+    Rampe->SetupAttachment(Piece);
+    Rampe->SetMobility(EComponentMobility::Movable);
+    Rampe->SetRelativeLocation(FVector(Devant-Position,2.69)*100.);
+    Rampe->SetIntensityUnits(ELightUnits::Candelas);
+    Rampe->SetIntensity(Forge?47.f:37.f);
+    Rampe->SetAttenuationRadius(562.f);
+    Rampe->SetLightColor(Forge?FLinearColor(1.f,.52f,.19f):FLinearColor(.68f,.88f,1.f));
+    Rampe->SetCastShadows(false);
+    Rampe->SetSourceRadius(68.f);
+    Rampe->SetMaxDrawDistance(9200.f);
+    Rampe->RegisterComponent();
+   }
+   // Les deux fanaux des rangs élevés suivent la visibilité du quartier.
    if((Rang==4||Rang==7) && (FQuartier::EstNord(Zone.Id)||FQuartier::EstPrairie(Zone.Id)||FQuartier::EstConfins(Zone.Id))){
     auto* Fanal=NewObject<UPointLightComponent>(&Zone);
     Fanal->SetupAttachment(Piece);
