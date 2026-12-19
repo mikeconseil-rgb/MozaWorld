@@ -213,7 +213,7 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jamb
     Chaussure.Dalle(Pied-Y*.071+Z*.056,X*.096,Y*.17,Z*.013,Tranche);
     Chaussure.Tige(Pied-Y*.136+Z*.097,Pied-Y*.218+Z*.092,.098,.076,Fauve,9);
     Botte.Tige(Pied+Z*.194,Pied+Z*.243,.118,.115,Fauve,9);
-    Botte.Dalle(Pied+X*S*.114+Z*.217,X*.012,Y*.042,Z*.032,Or);
+    Botte.Dalle(Pied+X*S*.114+Z*.217,X*.012,Y*.042,Z*.032,Gel?FColor(173,216,227,4):Or);
     Botte.Dalle(Pied+X*S*.127+Z*.217,X*.004,Y*.028,Z*.016,Encre);
    }
   }
@@ -643,7 +643,8 @@ static void Etabli(FAtelier& A,const FString& Id,const FString& Cle,int Rang)
  }
  if(Id==TEXT("MAR")){
   // Tréteaux de mélèze, patins ferrés et chevilles de bout visibles depuis la rue.
-  const FColor Meleze(155,82,44,1),Fil(202,135,68,1),FerNoir(51,48,59,10);
+  const FColor Meleze=Glace?FColor(155,82,44,1):FColor(106,53,31,1);
+  const FColor Fil=Glace?FColor(202,135,68,1):FColor(159,93,48,1),FerNoir(51,48,59,10);
   for(int S:{-1,1}){
    const FVector Bout=M+X*S*.86;
    A.Dalle(Bout-Z*.136,X*.082,Y*.378,Z*.073,Meleze);
@@ -653,7 +654,7 @@ static void Etabli(FAtelier& A,const FString& Id,const FString& Cle,int Rang)
     A.Dalle(Pied-Z*.58,X*.069,Y*.065,Z*.5,Meleze);
     A.Tige(Pied+X*S*.07-Z*.19,Pied+X*S*.07+Y*.028-Z*.62,.012,.003,Fil,5);
     A.Dalle(Pied-Z*.781,X*.074,Y*.071,Z*.087,FerNoir);
-    A.Dalle(Pied-Z*.693,X*.076,Y*.074,Z*.012,Or);
+    A.Dalle(Pied-Z*.693,X*.076,Y*.074,Z*.012,Glace?FColor(173,216,227,4):Or);
     A.Tige(Pied+X*S*.067-Z*.127,Pied+X*S*.1-Z*.127,.032,.027,Or,8);
    }
   }

@@ -44,7 +44,33 @@
    }
   };
   auto Etal=[&](FVector P,double Largeur){
-   B(P+Z*.33,Largeur,1.3,.83,Bois);
+   if(Lieu==TEXT("MAR")){
+    // Une façade de bordages sous la coque, de madriers sous le feutre.
+    // Le relief reste en retrait du nez du comptoir et de ses montants.
+    B(P+Z*.33,Largeur,1.287,.83,FColor(48,30,34,1));
+    const FColor Brun(101,51,31,1),Fauve(132,73,41,1);
+    const FColor Bleu(43,72,89,1),Marine(30,54,74,1);
+    const FVector Face=P-Y*1.307;
+    if(Gel){
+     for(int J=0;J<6;++J){
+      const FVector Latte=Face+Z*(-.352+.27*J);
+      B(Latte,Largeur,.019,.129,J%2?Bleu:Marine);
+     }
+    }else{
+     const int N=FMath::CeilToInt(Largeur*4.);
+     const double PasBois=Largeur/N;
+     for(int J=0;J<N;++J){
+      const FVector Latte=Face+X*((2*J+1)*PasBois-Largeur)+Z*.33;
+      B(Latte,PasBois-.009,.019,.82,(J%3==1)?Fauve:Brun);
+     }
+    }
+    for(int S:{-1,1}){
+     const FVector Attache=Face+X*(S*(Largeur-.42))-Y*.039;
+     B(Attache+Z*.35,.066,.017,.78,Gel?Nuit:Cuivre);
+     for(double H:{.13,.91})T(Attache+Z*H,Attache+Z*H-Y*.035,.041,Gel?Neige:Laiton);
+    }
+    B(Face+Z*1.069-Y*.032,Largeur,.025,.044,Gel?FColor(85,142,164,2):FColor(62,31,28,1));
+   }else B(P+Z*.33,Largeur,1.3,.83,Bois);
    B(P+Z*1.22,Largeur+.14,1.39,.11,Gel?Neige:Feutre);
    for(int S:{-1,1})T(P+X*S*Largeur-Z*2.,P+X*S*Largeur+Z*4.8,.18,Mur);
    if(Lieu!=TEXT("MAR")){
