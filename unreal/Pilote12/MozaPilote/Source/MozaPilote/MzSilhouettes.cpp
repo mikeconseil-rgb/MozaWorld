@@ -2,6 +2,7 @@
 #include "MzZone.h"
 #include "ProceduralMeshComponent.h"
 #include "Components/BoxComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Materials/MaterialInterface.h"
 
 // Silhouettes des dix zones sans quartier construit. Une section opaque par zone,

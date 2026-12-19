@@ -390,8 +390,65 @@ struct FQuartier
   }
  }
 #include "MzMetiers.inl"
+#include "MzNord.inl"
+#include "MzPrairies.inl"
+#include "MzConfins.inl"
+ static bool EstNord(const FString& L){return L==TEXT("CIT")||L==TEXT("DON")||L==TEXT("MAR");}
+ static bool EstPrairie(const FString& L){return L==TEXT("RES")||L==TEXT("RES212")||L==TEXT("ANT120");}
+ static bool EstConfins(const FString& L){return L==TEXT("DON045")||L==TEXT("RES345")||L==TEXT("RES079")||L==TEXT("RES227");}
+ // Les bordures sont discontinues pour laisser les voies latérales libres.
+ void Abords(const FString& Lieu,int Rang)
+ {
+  const bool Pres=EstPrairie(Lieu),Nordique=EstNord(Lieu);
+  const bool Rivage=Lieu==TEXT("RES079")&&K==TEXT("Eau");
+  const bool Sable=Lieu==TEXT("RES227")||Lieu==TEXT("ANT120");
+  const bool Champ=Lieu==TEXT("RES212")||Lieu==TEXT("RES345");
+  if(Rang==1&&!Nordique){
+   const double Decal=Lieu==TEXT("RES212")?(K==TEXT("Vent")?4.:-4.):0.;
+   for(int I=0;I<20;++I){
+    const FVector P=X*Decal+Y*(I*1.14-6.);
+    const double H=-1.12+.023*I;
+    for(int S:{-1,1}){
+     FVector Q=P+X*S*(2.48+.14*FMath::Sin(I*1.51));
+     if(I%5)B(Q+Z*(H-.41),.24,.51,.44,I%4?Bois:Os);
+     if(I==4||I==14){
+      T(Q-Z*2.,Q+Z*.94,.13,Bois);
+      T(Q+Z*.87,Q+Z*1.03,.24,Cuivre);
+      A.Amande(Q+Z,Q+Z*1.76,.24,.23,0,Lampe,7);
+     }
+    }
+    if(Rivage||I%3!=0)B(P+Z*(H-.62),Rivage?2.21:1.53,.48,.56,Rivage?Toit:Champ?Bois:Sable?Cuivre:Mur);
+   }
+  }
+  if(Rang!=2&&Rang!=5&&Rang!=7)return;
+  // À la périphérie, transition vers le biome. Les bouquets se répètent en îlots irréguliers.
+  const FVector2D Position=EstNord(Lieu)?PlanNord(Lieu,K,Rang):Pres?PlanPrairies(Lieu,K,Rang):PlanConfins(Lieu,K,Rang);
+  for(int I=0;I<15;++I){
+   double U=I*.73+Rang;
+   FVector P=Rang==7?FVector(I*3.-21.,22.+2.*FMath::Sin(U),0.):
+    FVector((Position.X>0.?1.:-1.)*(19.+2.1*FMath::Cos(U)),Position.Y+I-7.,0.);
+   P-=FVector(Position,0.);
+   const double H=.48+.27*(I%5);
+   A.Tige(P-Z*2.2,P+Z*(H-.98),H*1.19,H*.76,I%3?Mur:Toit,6);
+   if(Champ||Pres||Lieu==TEXT("DON045")){
+    for(int J=0;J<5;++J){
+     const FVector D=X*FMath::Cos(J*1.26+U)+Y*FMath::Sin(J*1.26+U);
+     A.Feuille(P-Z,P+D*1.37+Z*(H*(1.+.18*J)),Z.Cross(D)*.29,Z*.28,Champ?FColor(202,149,62):FColor(43,111,85));
+    }
+   }else if(I%4==1)A.Tige(P-Z,P+X*.44+Z*(H*2.34),.54,.03,I%3?Toit:Os,5);
+  }
+ }
  void Construire(int32 Rang,const FString& Lieu)
  {
+  if(Rang!=3){
+   if(EstNord(Lieu)||EstPrairie(Lieu)||EstConfins(Lieu))Abords(Lieu,Rang);
+   if(EstNord(Lieu)){Nord(Lieu,Rang);return;}
+   if(EstPrairie(Lieu)){Prairies(Lieu,Rang);return;}
+   if(Lieu==TEXT("DON045")){Kobor(Rang);return;}
+   if(Lieu==TEXT("RES345")){Zima(Rang);return;}
+   if(Lieu==TEXT("RES079")){Teoco(Rang);return;}
+   if(Lieu==TEXT("RES227")){Balo(Rang);return;}
+  }
   if(K==TEXT("Eau")&&Rang!=3){
    if(Lieu==TEXT("RES122")){Havre(Rang);return;}
    if(Lieu==TEXT("ANT")){Teinturerie(Rang);return;}
@@ -566,6 +623,9 @@ FVector2D Clairiere(const AMzZone& Zone)
 
 FVector2D Implantation(const FString& Cle,int Rang,const FString& Lieu)
 {
+ if(FQuartier::EstNord(Lieu))return FQuartier::PlanNord(Lieu,Cle,Rang);
+ if(FQuartier::EstPrairie(Lieu))return FQuartier::PlanPrairies(Lieu,Cle,Rang);
+ if(FQuartier::EstConfins(Lieu))return FQuartier::PlanConfins(Lieu,Cle,Rang);
  if(Cle==TEXT("Eau")&&Lieu==TEXT("RES122")){
   const FVector2D Port[]={{0,-15},{-13,-6},{-7,-14},{14,-10},{1,6},{0,13},{11,14}};
   return Port[Rang-1];
@@ -627,7 +687,6 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
    FQuartier(A,Cle).Construire(Rang,Zone.Id);
    Piece=NewObject<UProceduralMeshComponent>(&Zone);
    Piece->SetupAttachment(Sol);
-   if(Rang==2||Rang==5)Piece->SetRelativeRotation(FRotator(0.,Cle==TEXT("Glace")?28.:Cle==TEXT("Vent")?-26.:Cle==TEXT("Feu")&&Rang==2?-62.:0.,0.));
    Piece->SetCanEverAffectNavigation(false);
    Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
    Piece->SetCollisionResponseToAllChannels(ECR_Ignore);
@@ -637,6 +696,21 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
    Piece->SetMaterial(0,Mat?Mat:Sol->GetMaterial(0));
    Piece->CreateMeshSection(0,A.Points,A.Indices,A.Normales,TArray<FVector2D>(),A.Couleurs,TArray<FProcMeshTangent>(),true);
    Piece->RegisterComponent();
+   // Deux sources locales par quartier achevé. Leur visibilité suit celle du rang.
+   if((Rang==4||Rang==7) && (FQuartier::EstNord(Zone.Id)||FQuartier::EstPrairie(Zone.Id)||FQuartier::EstConfins(Zone.Id))){
+    auto* Fanal=NewObject<UPointLightComponent>(&Zone);
+    Fanal->SetupAttachment(Piece);
+    Fanal->SetMobility(EComponentMobility::Movable);
+    Fanal->SetRelativeLocation(Rang==4?FVector(185.,-640.,395.):FVector(-210.,-825.,845.));
+    Fanal->SetIntensityUnits(ELightUnits::Candelas);
+    Fanal->SetIntensity(Rang==4?125.f:185.f);
+    Fanal->SetAttenuationRadius(Rang==4?1320.f:1610.f);
+    Fanal->SetLightColor(Cle==TEXT("Feu")?FLinearColor(1.f,.4f,.09f):Cle==TEXT("Glace")||Cle==TEXT("Eau")?
+     FLinearColor(.39f,.81f,1.f):FLinearColor(1.f,.76f,.41f));
+    Fanal->SetCastShadows(false);
+    Fanal->SetSourceRadius(41.f);
+    Fanal->RegisterComponent();
+   }
    if(Rang==3){
     FAtelier G; G.Origine=FVector::ZeroVector; G.bConstruire=true;
     FAtelier Membres[2];

@@ -1,0 +1,412 @@
+ // Saint-David, le Puits des Édits et la Foire de Givrecloche.
+ static FVector2D PlanNord(const FString& Lieu,const FString& Cle,int Rang)
+ {
+  const FVector2D Memoire[]={{0,-15},{-13,-6},{8,-11},{0,5},{14,5},{-10,1},{0,15}};
+  const FVector2D Fonderie[]={{0,-16},{14,-4},{-9,-10},{-2,4},{-15,7},{10,0},{4,16}};
+  const FVector2D Jade[]={{0,-16},{14,-5},{-10,-11},{0,0},{-15,7},{12,1},{0,15}};
+  const FVector2D Lave[]={{0,-16},{-14,-5},{10,-11},{-2,1},{14,8},{-13,3},{-2,15}};
+  const FVector2D Foire[]={{0,-16},{-14,-6},{9,-12},{-2,4},{14,4},{-13,2},{1,16}};
+  const FVector2D Chapitre[]={{0,-16},{14,-6},{-9,-11},{1,3},{-14,6},{12,1},{0,15}};
+  const bool Gel=Cle==TEXT("Glace");
+  if(Lieu==TEXT("CIT"))return (Gel?Memoire:Fonderie)[Rang-1];
+  if(Lieu==TEXT("DON"))return (Gel?Jade:Lave)[Rang-1];
+  return (Gel?Chapitre:Foire)[Rang-1];
+ }
+
+ void Nord(const FString& Lieu,int Rang)
+ {
+  const bool Gel=K==TEXT("Glace");
+  const FColor Jade(77,201,159),Lave(249,76,11),Laque(154,27,24),Laiton(237,171,63);
+  const FColor Saphir(32,75,144),Neige(206,231,234),Feutre(28,100,74);
+  auto Radial=[&](double U){return X*FMath::Cos(U)+Y*FMath::Sin(U);};
+  auto Cloche=[&](FVector C,double R){
+   A.Tige(C,C+Z*R*.17,R,R,Laiton,20);
+   A.Tige(C+Z*R*.17,C+Z*R*.48,R,.66*R,Cuivre,20);
+   A.Tige(C+Z*R*.48,C+Z*R*1.24,.66*R,.49*R,Cuivre,20);
+   A.Tige(C+Z*R*1.24,C+Z*R*1.48,.51*R,.18*R,Laiton,20);
+   T(C+Z*R*1.41,C+Z*R*1.85,R*.13,Nuit);
+   T(C,C-Z*R*.42,R*.068,Nuit);
+   A.Amande(C-Z*R*.67,C-Z*R*.27,R*.22,R*.22,0,Laiton,10);
+  };
+  auto Ogive=[&](FVector P,double L,double H){
+   for(int S:{-1,1}){
+    FVector Pied=P+X*S*L;
+    T(Pied-Z*3.,Pied+Z*H,.47,Mur);
+    B(Pied+Z*H,.74,.72,.32,Toit);
+    FVector V=Pied+Z*H;
+    for(int J=1;J<=7;++J){
+     double U=J/7.;
+     FVector W=P+X*S*L*(1.-U*U)+Z*(H+L*1.38*U);
+     T(V,W,.49,J%2?Mur:Toit);
+     V=W;
+    }
+   }
+  };
+  auto Etal=[&](FVector P,double Largeur){
+   B(P+Z*.33,Largeur,1.3,.83,Bois);
+   B(P+Z*1.22,Largeur+.14,1.39,.11,Gel?Neige:Feutre);
+   for(int S:{-1,1})T(P+X*S*Largeur-Z*2.,P+X*S*Largeur+Z*4.8,.18,Mur);
+   for(int J=-4;J<4;++J){
+    const FVector Q=P+X*(J*Largeur*.25);
+    A.Tenture(Q+Y*1.4+Z*4.91,Q-Y*2.1+Z*3.9,X*Largeur*.25,Z*.44,J%2?Os:Bord,6);
+   }
+   T(P-X*Largeur+Z*4.66,P+X*Largeur+Z*4.66,.16,Bois);
+  };
+  auto De=[&](FVector C,double R,int Valeur){
+   B(C,R,R,R,Gel?Neige:Os);
+   auto Point=[&](double U,double V){
+    const FVector P=C+X*U*R+Z*V*R-Y*R;
+    A.Tige(P,P-Y*.043,R*.133,R*.133,Nuit,10);
+   };
+   if(Valeur%2)Point(0,0);
+   for(int S:{-1,1}){
+    if(Valeur>=2)Point(.55*S,.55*S);
+    if(Valeur>=4)Point(-.55*S,.55*S);
+    if(Valeur==6)Point(.55*S,0);
+    const FVector P=C+X*S*R;
+    T(P,P+X*S*.049,R*.18,Laque);
+   }
+   T(C+Z*R,C+Z*(R+.045),R*.21,Laque);
+  };
+  if(Rang==1){
+   // Le chemin relie le seuil au cœur du quartier.
+   const bool Puits=Lieu==TEXT("DON"),Foire=Lieu==TEXT("MAR");
+   const FColor Pavement=Puits?(Gel?Jade:Mur):Foire?Bois:Gel?Toit:Mur;
+   for(int J=0;J<14;++J){
+    const FVector Q=Y*(J*1.12-4.);
+    B(Q-Z*(J<3?1.83-J*.25:1.29),1.86,.548,.79,J%5?Pavement:Cuivre);
+    for(int S:{-1,1}){
+     B(Q+X*S*2.04-Z*(J<3?1.72-J*.25:1.18),.17,.552,.76,J%3?Nuit:Os);
+     if(J==7||J==12){
+      const FVector V=Q+X*S*2.46;
+      T(V-Z*2.,V+Z*.68,.19,Bois);
+      Lanterne(V+Z*1.22);
+     }
+    }
+   }
+  }
+  if(Rang==6){
+   // Escalier de service en bois, dominos ou glace sablée.
+   const bool Edit=Lieu==TEXT("DON"),Lot=Lieu==TEXT("MAR");
+   const double Pas=Lot?.22:Edit?.27:.245;
+   const int Nb=Lot?21:Edit?26:24;
+   const double H=Pas*Nb-.6;
+   for(int J=0;J<=Nb;++J){
+    const FVector Q=Y*((J-Nb)*.41)+Z*(J*Pas-.6);
+    B(Q,1.65,.212,.13,Edit?(J%2?Nuit:Os):Gel?Toit:Bois);
+    if(Edit&&J%2==0)for(int S:{-1,1})T(Q+X*S*.8+Z*.13,Q+X*S*.8+Z*.147,.13,Nuit);
+    if(J%5==0)for(int S:{-1,1})T(Q+X*S*1.52-Z*(J*Pas+1.),Q+X*S*1.52+Z*.97,.086,Cuivre);
+   }
+   for(int S:{-1,1}){
+    const FVector Q=X*S*1.52-Y*Nb*.41;
+    T(Q-Z*.83,X*S*1.52+Z*(H-.23),.18,Bois);
+    T(Q+Z*.43,X*S*1.52+Z*(H+1.03),.085,Laiton);
+    for(int D:{-1,1}){
+     const FVector P=X*S*2.87+Y*(3.65+D*2.94);
+     T(P-Z*2.,P+Z*(H+2.25),.23,Mur);
+     Lanterne(P+Z*(H+2.31));
+    }
+   }
+   B(Y*3.65+Z*H,3.12,3.49,.155,Gel?Toit:Mur);
+   if(Lot)Etal(Y*5.1+Z*(H+.14),2.56);
+   else if(Edit)Hampe(X*2.+Y*5.+Z*H,5.);
+   else Cloche(Y*4.8+Z*(H+1.12),1.44);
+   return;
+  }
+
+ if(Lieu==TEXT("CIT")){
+  if(Rang==1){
+   if(Gel){
+    Charpente(Z*4.36,4.8,1.54);
+    for(int S:{-1,1})for(int J=0;J<20;++J){
+     const FVector V=X*S*(J+.5)*.23-Y*1.83+Z*(6.9-J*.125);
+     T(V,V-Y*.16,.087,Laiton);
+    }
+   }else{
+    T(-X*4.+Z*5.,X*4.+Z*3.5,.38,Bois);
+    Cloche(X*2.72+Z*2.3,.76);
+   }
+   for(int S:{-1,1}){
+    T(X*S*3.-Z*2.,X*S*3.+Z*(Gel?4.9:S>0?3.8:5.),.38,Bois);
+    Lanterne(X*S*3.-Y*.6+Z*2.75);
+   }
+   if(Gel)for(int J=0;J<12;++J){
+    const FVector Q=X*(J%2?.17:-.17)+Y*(J*.7-3.)-Z*.47;
+    T(Q-Z*.38,Q,.118,Nuit);
+    for(int I=-1;I<=1;++I)T(Q+X*I*.096+Y*.15-Z*.38,Q+X*I*.096+Y*.15,.043,Nuit);
+   }
+  }else if(Rang==2){
+   if(Gel){
+    for(int I=-1;I<=1;++I)Ogive(Y*I*3.,3.5,4.);
+    Charpente(Z*8.,4.85,4.);
+    for(int I=-3;I<=3;++I)Lanterne(X*I-Y*3.+Z*3.);
+   }else{
+    for(int I=-1;I<=1;++I){
+     const FVector C=X*I*3.;
+     A.Tige(C-Z*2.,C+Z*2.6,1.47,1.35,Mur,12);
+     T(C+Z*2.6,C+Z*2.73,1.19,Lave);
+     T(C-Y*1.55+Z*.94,C+Z*4.,.12,Cuivre);
+    }
+   }
+  }else if(Rang==4){
+   if(Gel){
+    for(int J=0;J<3;++J)Ogive(Y*(J*3.-3.),5.,8.);
+    Charpente(Z*14.9,6.,4.2);
+    A.Roue(Z*9.-Y*3.25,X,Z,3.27,Os,Laiton);
+    for(int J=0;J<8;++J){
+     const FVector V=X*FMath::Sin(J*PI/4.)+Z*FMath::Cos(J*PI/4.);
+     A.Amande(Z*9.-Y*3.23+V*.4,Z*9.-Y*3.23+V*2.98,.54,.29,J,J%2?Lampe:Saphir);
+    }
+    Cloche(-Y*3.+Z*3.71,1.3);
+   }else{
+    for(int S:{-1,1})for(int D:{-1,1}){
+     const FVector V=X*S*6.4+Y*D*2.;
+     T(V-Z*2.,V+Z*15.,.48,Nuit);
+     T(V+Z*6.,V-X*S*4.+Z*15.,.36,Bois);
+    }
+    B(Z*15.,7.62,2.64,.56,Bois);
+    Cloche(Z*4.94,5.61);
+    // Le métal tombe d'une poche inclinée dans une rigole jusqu'au moule.
+    const FVector Q=X*7.-Y*4.;
+    A.Tige(Q+Z*5.,Q-X*2.+Z*8.,1.74,2.18,Bois,14);
+    T(Q-X*2.+Z*8.,Q-X*2.+Z*8.17,1.95,Lave);
+    for(int C:{-1,1}){
+     T(Q+Y*C*2.-Z,Q+Y*C*2.+Z*10.,.23,Bois);
+     T(Q+Y*C*2.+Z*6.,Q+Z*6.,.17,Cuivre);
+    }
+    const FVector Jet=Q-X*3.87;
+    T(Q-X*2.+Z*8.16,Jet+Z*7.67,.48,Lampe);
+    T(Jet+Z*7.67,Jet-X*.72+Z*.48,.38,Lave);
+    for(int J=0;J<6;++J){
+     const FVector R=Jet-X*(.72+J*1.32);
+     B(R-Z*.5,.69,.71,.84,Nuit);
+     B(R+Z*.38,.68,.47,.076,Lampe);
+    }
+    T(Jet-X*7.51-Z,Jet-X*7.51+Z*.38,1.44,Bois);
+    T(Jet-X*7.51+Z*.38,Jet-X*7.51+Z*.51,1.19,Lave);
+    T(-Y*5.61+Z*5.,X*1.22-Y*3.77+Z*7.66,.16,Nuit);
+    T(X*1.22-Y*3.77+Z*7.66,-Y*3.45+Z*9.15,.16,Nuit);
+   }
+  }else if(Rang==5){
+   if(Gel){
+    for(int J=-2;J<=2;++J){
+     const FVector V=Y*J*3.5;
+     Ogive(V,2.81,4.);
+     A.Tenture(V-X*2.2+Z*5.,V-X*2.2+Z*1.,X*.84,Y*.3,Saphir);
+    }
+    Charpente(Z*7.6,3.6,9.);
+   }else{
+    for(int J=-1;J<=1;++J){
+     const FVector Q=Y*J*4.;
+     T(Q-Z*2.,Q+Z*(7.+J*3.),.76,Mur);
+     T(Q+Z*(7.+J*3.),Q+X*4.+Z*(10.+J*3.),.49,Bois);
+     T(Q+X*4.+Z*(10.+J*3.),Q+X*4.+Z*4.,.12,Cuivre);
+     Cloche(Q+X*4.+Z*1.68,1.31);
+    }
+   }
+  }else if(Rang==7){
+   if(Gel){
+    for(int S:{-1,1}){
+     const FVector P=X*S*5.;
+     B(P+Z*7.,2.91,2.73,9.,Mur);
+     B(P+Z*16.,3.27,3.18,.55,Os);
+     for(int J=-1;J<=1;++J)B(P+X*J*1.33-Y*2.8+Z*11.9,.33,.16,2.83,Lampe);
+     A.Tige(P+Z*16.,P+Z*29.,4.4,.11,Toit,4);
+     T(P+Z*28.,P+Z*32.,.19,Laiton);
+     T(P-X*1.34+Z*30.5,P+X*1.34+Z*30.5,.17,Laiton);
+    }
+    Ogive(FVector::ZeroVector,4.,13.);
+   }else{
+    for(int I=-2;I<=2;++I){
+     const FVector P=X*I*3.78;
+     const double H=20.-FMath::Abs(I)*3.;
+     A.Tige(P-Z*2.,P+Z*H,2.2,1.38,Mur,10);
+     for(int J=1;J<4;++J)T(P+Z*(H-J*2.),P+Z*(H-J*2.+.38),1.66,Cuivre);
+     for(int J=-1;J<=1;++J)A.Amande(P+X*J*.61+Z*H,P+X*J*1.24+Z*(H+5.-J*J*1.83),.89,.74,J,J?Lave:Lampe);
+    }
+   }
+  }
+  return;
+ }
+
+ if(Lieu==TEXT("DON")){
+  const FColor Ton=Gel?Jade:Lave;
+  if(Rang==1){
+   for(int S:{-1,1}){
+    const FVector P=X*S*4.34;
+    T(P-Z*2.,P+Z*6.,.37,Laque);
+    T(P+Z*4.5,P+Z*4.86,.44,Ton);
+    Lanterne(P+X*S*1.26+Z*4.27);
+    T(P+X*S*1.63+Z*5.86,P+X*S*2.86+Z*(Gel?6.41:4.78),.3,Nuit);
+   }
+   if(Gel){
+    B(Z*6.13,6.21,.48,.33,Nuit);
+    B(Z*5.26,6.,.31,.16,Ton);
+   }else for(int S:{-1,1}){
+    B(X*S*5.23+Z*6.13,1.72,.48,.33,Nuit);
+    B(X*S*5.23+Z*5.26,1.48,.31,.16,Ton);
+    A.Amande(X*S*5.+Z*6.3,X*S*5.7+Z*9.1,.8,.68,0,Lave);
+   }
+  }else if(Rang==2||Rang==5){
+   for(int I=0;I<9;++I){
+    const FVector C=X*FMath::Sin((I-4)*.36)*4.7+Y*FMath::Cos((I-4)*.36)*4.7;
+    const double H=Gel?(Rang==5?3.18:1.77)+(4-FMath::Abs(I-4))*.37:.37;
+    B(C+Z*(H*.5-.81), .68,.47,H*.5+.81,Gel?Jade:Mur);
+    for(int J=0;J<3;++J){
+     if(Gel)B(C-Y*.48+Z*(H-1.32+J*.38),.28+.09*((J+I)%3),.09,.089,Nuit);
+     else B(C+X*(J-1)*.45+Z*(H-.11),.11,.47,.14,Rang==5?Lave:Cuivre);
+    }
+    if(Gel&&Rang==5)T(C+Z*(H-1.),C+Z*(H+.48),.43,Laiton);
+    if(!Gel&&Rang==5)A.Amande(C+Z*(H-.62),C+Z*(3.+I*.64),.69,.84,I,I%2?Lave:Lampe);
+   }
+  }else if(Rang==4){
+   for(int I=0;I<9;++I){
+    const double Angle=2.*PI*I/9.;
+    const FVector V=Radial(Angle),U=Z.Cross(V);
+    const double H=Gel?1.76:.93;
+    A.Dalle(V*5.+Z*(H*.5-.9),V*1.26,U*1.89,Z*(H*.5+.86),I%2?Mur:Nuit);
+    A.Dalle(V*5.+Z*H,V*1.47,U*2.21,Z*.26,Ton);
+    for(int J=0;J<3;++J)A.Dalle(V*6.32+Z*(H-1.-J*.56),V*.09,U*(.63+J*.21),Z*.13,Laiton);
+    if(!Gel){
+     FVector P=V*2.61;
+     for(int J=1;J<=9;++J){
+      const double Tps=J/9.;
+      const FVector Q=V*(2.61+Tps*6.)+Z*((6.+I%3*2.)*4.*Tps*(1.-Tps));
+      A.Tige(P,Q,.34,.36,J%3?Lave:Lampe,8);
+      P=Q;
+     }
+    }
+   }
+   T(-Z*1.8,Z*(Gel?.44:.31),4.12,Ton);
+   if(Gel){
+    // Treuil à manivelle, corde, seau et demi-toit recourbé.
+    for(int S:{-1,1}){
+     T(X*S*4.88-Z*1.5,X*S*4.88+Z*9.63,.39,Laque);
+     for(int D:{-1,1}){
+      FVector V=X*S*6.6+Y*D*2.8+Z*9.4;
+      T(V,V+X*S*1.4+Z*1.31,.26,Laiton);
+      Lanterne(V-Z*1.04);
+     }
+     A.Panneau(-X*6.6+Y*S*2.8+Z*9.4,X*6.6+Y*S*2.8+Z*9.4,X*6.6+Z*11.,-X*6.6+Z*11.,Jade);
+    }
+    T(-X*5.41+Z*7.36,X*6.1+Z*7.36,.34,Bois);
+    A.Roue(X*5.6+Z*7.36,Y,Z,1.72,Laque,Laiton);
+    for(int I=-4;I<=4;++I)T(X*I*.24+Z*7.36,X*(I*.24+.21)+Z*7.36,.56,Os);
+    T(Z*7.,Z*5.43,.115,Os);
+    for(int S:{-1,1})T(Z*5.43,Z*4.47+X*S*1.28,.13,Cuivre);
+    A.Tige(Z*2.52,Z*4.47,1.04,1.32,Bois,12);
+    for(int I:{0,1})T(Z*(2.68+1.58*I),Z*(2.86+1.58*I),1.17+I*.21,Laiton);
+   }
+  }else if(Rang==7){
+   if(Gel){
+    for(int J=0;J<4;++J){
+     const double R=8.41-J*1.29,H=J*5.42;
+     B(Z*(H+1.33),R*.67,R*.56,2.68,Laque);
+     for(int S:{-1,1})for(int D:{-1,1}){
+      const FVector P=X*S*R+Y*D*R*.83;
+      T(P+Z*(H+4.),P*1.18+Z*(H+5.87),.32,Laiton);
+      Lanterne(P+Z*(H+3.));
+     }
+     for(int I=0;I<4;++I){
+      auto Coin=[&](int N){return X*(N%4<2?R:-R)+Y*((N+1)%4<2?R*.83:-R*.83);};
+      const FVector V=Coin(I),U=Coin(I+1);
+      A.Panneau(V+Z*(H+4.),U+Z*(H+4.),U*.37+Z*(H+6.),V*.37+Z*(H+6.),I%2?Toit:Jade);
+     }
+     for(int I=-2;I<=2;++I)B(X*I*.91-Y*(R*.56+.05)+Z*(H+2.),.28,.09,.85,Lampe);
+    }
+    A.Tige(Z*21.,Z*29.,1.26,.05,Laiton,6);
+   }else{
+    // Trois vasques superposées, neuf chutes entre chaque étage.
+    A.Tige(-Z*2.,Z*16.,2.84,.82,Nuit,12);
+    for(int I=0;I<3;++I){
+     const double R=9.-I*2.72,H=1.8+I*6.3;
+     A.Tige(Z*(H-2.65),Z*H,R*.46,R,Mur,18);
+     A.Tige(Z*(H-.37),Z*H,R+.12,R+.12,Cuivre,18);
+     A.Tige(Z*H,Z*(H+.12),R-.29,R-.29,Lave,18);
+     for(int J=0;J<9;++J){
+      const FVector V=Radial((J+.5*I)*2.*PI/9.);
+      FVector P=V*(R-.46)+Z*(H+.08);
+      for(int L=1;L<=7;++L){
+       const double U=L/7.;
+       const FVector Q=V*(R-.46+2.6*U)+Z*(H+4.*U-(I?10.22:6.6)*U*U);
+       A.Tige(P,Q,.29,.32,L%3?Lave:Lampe,7);
+       P=Q;
+      }
+     }
+    }
+    for(int I=-2;I<=2;++I){
+     const double H=25.-I*I*1.76;
+     A.Amande(X*I*.81+Z*14.,X*I*1.84+Z*H,.81,.83,I,I%2?Lave:Lampe);
+     A.Amande(X*I*1.98+Z*(H+.53),X*I*2.07+Z*(H+1.9),.42,.43,0,Lave);
+    }
+   }
+  }
+  return;
+ }
+ // La maison prend le treizième lot.
+ if(Rang==1){
+  for(int S:{-1,1}){
+   Etal(X*S*5.4,2.49);
+   if(!Gel)De(X*S*5.4+Z*2.08,.75,1);
+   else for(int I=-3;I<=3;++I){
+    const FVector U=X*(S*5.4+I*.48)+Z*1.32;
+    T(U,U+Z*(1.72+I*.26),.19,Laiton);
+    T(U+Z*(1.72+I*.26),U+Z*(1.74+I*.26),.13,Nuit);
+   }
+  }
+  A.Tenture(X*5.+Z*5.,-X*5.+Z*5.,-Z*.63,-Z*.87,Bord,14);
+ }else if(Rang==2||Rang==5){
+  for(int J=-1;J<=1;++J){
+   const FVector C=Y*J*4.2;
+   Etal(C,4.2);
+   for(int S:{-1,1}){
+    const FVector P=C+X*S*2.2;
+    B(P+Z*1.41,1.44,1.,.091,Feutre);
+    if(!Gel&&Rang==2)B(P+Z*2.34,.88,.91,.88,Neige);
+    else De(P+Z*2.24,.76,3+J+S);
+   }
+  }
+ }else if(Rang==4){
+  if(Gel){
+   B(Z*2.,8.,2.35,3.,Saphir);
+   for(int I=-8;I<=8;++I){
+    const double H=10.+(I*I%13)*.67;
+    const FVector P=X*I*.91;
+    T(P+Z*4.,P+Z*H,.421,Laiton);
+    T(P+Z*(H-.3),P+Z*H,.45,Cuivre);
+    T(P+Z*H,P+Z*(H+.017),.32,Nuit);
+    B(P-Y*2.7+Z*3.2,.42,1.16,.22,Os);
+    if(I%3)B(P-Y*2.41+Z*3.63,.23,.77,.23,Nuit);
+   }
+   A.Roue(X*6.-Y*2.61+Z*1.41,X,Z,1.33,Cuivre,Os);
+  }else{
+   for(int I=0;I<20;++I){
+    const FVector P=Radial(I*PI*.1)*8.,Q=Radial((I+1)*PI*.1)*8.;
+    A.Panneau(P+Z*7.,Q+Z*7.,Q*.054+Z*17.,P*.054+Z*17.,I%2?Laque:Os);
+    A.Panneau(P+Z*7.,Q+Z*7.,Q+Z*6.,P+Z*6.,I%2?Os:Laque);
+    if(I%2==0)T(P-Z*2.,P+Z*7.,.19,Bois);
+   }
+   Hampe(Z*16.,5.);
+   De(-X*2.4-Y*3.+Z*1.33,1.91,5);De(X*2.4-Y*3.+Z*1.33,1.91,6);
+  }
+ }else if(Rang==7){
+  if(Gel){
+   for(int I=0;I<12;++I){
+    const FVector P=Radial(I*PI/6.)*8.5,Q=Radial((I+1)*PI/6.)*8.5;
+    T(P-Z*3.,P+Z*12.,.22,Toit);
+    T(P+Z*12.,Z*21.,.22,Cuivre);
+    A.Panneau(P+Z*12.,Q+Z*12.,Q*.12+Z*20.,P*.12+Z*20.,I%2?Saphir:Toit);
+    Lanterne(P+Z*11.);
+   }
+   Cloche(Z*15.,3.13);
+  }else{
+   for(int S:{-1,1}){
+    T(X*S*6.-Z*3.,X*S*6.+Z*24.,.48,Laque);
+    T(X*S*6.+Z*17.,X*S*2.+Z*24.,.42,Cuivre);
+   }
+   B(Z*24.,7.,1.18,.59,Bois);
+   T(Z*20.,Z*24.,.29,Cuivre);
+   De(Z*16.6,4.22,6);
+  }
+ }
+ }

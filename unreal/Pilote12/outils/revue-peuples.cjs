@@ -8,11 +8,29 @@ const prefixe=path.resolve(process.argv[2])
 const journal=process.argv[3] && fs.readFileSync(process.argv[3],'utf8')
 if(journal)assert(!/Fatal error|: Error:|missing usage flag/i.test(journal),'Erreur du moteur dans le journal')
 const etapes=require('./etapes-metiers.cjs')
+const provinces=require('./etapes-provinces.cjs')
+assert.deepEqual(Object.keys(provinces).sort(),zones.filter(z=>!etapes[z.id]).map(z=>z.id).sort())
+for(const z of zones)if(provinces[z.id]){
+ const plans=provinces[z.id]
+ assert.deepEqual(Object.keys(plans).sort(),[z.faction_moins,z.faction_plus].sort(),z.id)
+ for(const titres of Object.values(plans)){
+  assert.equal(titres.length,7,z.id)
+  assert.equal(new Set(titres).size,7,z.id)
+  assert(titres.every(t=>t.trim()),z.id)
+ }
+}
 const rangs=['Site libre','Porte','Logis et ateliers','Gardien','Beffroi','Maison haute','Passerelle','Monument']
 const noms=new Set(),hashes=new Map(),images={}
 const figures={Feu:'Phénix de Sainte-Orme',Glace:'Ours de convoi',Eau:'Crabe aux vannes',Vent:'Fée des caps',Pierre:'Ogre arpenteur',Sève:'Ent fruitier'}
+function entree(z,n){
+ if(!process.argv[6]||!provinces[z.id]||Math.abs(n)!==7)return
+ const f=path.resolve(process.argv[6])+'_'+z.id+'_'+n+'_sol.png'
+ assert.equal(path.dirname(f),path.dirname(prefixe),'Placer les entrées à côté des vues hautes')
+ assert.equal(fs.readFileSync(f).subarray(-8,-4).toString(),'IEND',f)
+ return encodeURIComponent(path.basename(f))
+}
 function portrait(z,n,cle){
- if(!process.argv[5]||Math.abs(n)<3)return
+ if(!process.argv[5]||process.argv[5]==='-'||Math.abs(n)<3)return
  const f=path.resolve(process.argv[5])+'_'+z.id+'_'+Math.sign(n)*7+'.png'
  assert.equal(path.dirname(f),path.dirname(prefixe),'Placer les séries ensemble')
  assert(fs.readFileSync(f).subarray(-8,-4).toString()==='IEND',f)
@@ -37,7 +55,7 @@ for(const z of zones){
    if(n)assert(new RegExp('QUARTIER '+z.id+' '+cle+' '+Math.abs(n)+' faces=[1-9]').test(journal),'Géométrie manquante '+nom)
   }
   if(n)noms.add(cle)
-  images[z.id].push({src:encodeURIComponent(path.basename(nom)),niveau:n,gardien:portrait(z,n,cle),nom:n?peuples[cle].nom:'Neutre',rang:n&&cle==='Eau'&&etapes[z.id]?etapes[z.id][Math.abs(n)+1]:Math.abs(n)===5&&cle==='Eau'?'Écluse':rangs[Math.abs(n)]})
+  images[z.id].push({src:encodeURIComponent(path.basename(nom)),niveau:n,sol:entree(z,n),gardien:portrait(z,n,cle),nom:n?peuples[cle].nom:'Neutre',rang:n&&provinces[z.id]?provinces[z.id][cle][Math.abs(n)-1]:n&&cle==='Eau'&&etapes[z.id]?etapes[z.id][Math.abs(n)+1]:Math.abs(n)===5&&cle==='Eau'?'Écluse':rangs[Math.abs(n)]})
  }
 }
 assert.equal(noms.size,6)
@@ -57,9 +75,19 @@ if(process.argv[4]){
 const contenu=`<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MozaWorld · Les six peuples</title>
 <style>
-body{margin:0 auto;padding:3vw;max-width:1300px;background:#101619;color:#f7ebcd;font:16px/1.5 system-ui}h1{font:2rem Georgia}select,button{border:1px solid #776647;padding:.5rem;background:#1e282b;color:inherit;font:inherit;max-width:100%;cursor:pointer}button[aria-pressed=true]{background:#f3c780;color:#171c22}img{width:100%;display:block}#pas{display:flex;flex-wrap:wrap;gap:.25rem;margin:1rem 0}article,aside{display:grid;grid-template-columns:1fr 1fr;gap:1vw}section div{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:.6rem}h2{font-size:1rem}p{color:#a5c8bd}a{color:inherit}@media(max-width:800px){article,aside{display:block}}</style>
+body{margin:0 auto;padding:3vw;max-width:1300px;background:#101619;color:#f7ebcd;font:16px/1.5 system-ui}h1{font:2rem Georgia}select,button{border:1px solid #776647;padding:.5rem;background:#1e282b;color:inherit;font:inherit;max-width:100%;cursor:pointer}button[aria-pressed=true]{background:#f3c780;color:#171c22}img{width:100%;display:block}#pas{display:flex;flex-wrap:wrap;gap:.25rem;margin:1rem 0}article,aside,#entrees{display:grid;grid-template-columns:1fr 1fr;gap:1vw}section div{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:.6rem}h2{font-size:1rem}p{color:#a5c8bd}a{color:inherit}@media(max-width:800px){article,aside,#entrees{display:block}}</style>
 <h1>Les quartiers de la Grande Rupture</h1>
-<select aria-label="Zone" id="zone"></select> <label><input type="checkbox" id="duel"> Comparer les deux factions au même rang</label><nav id="pas"></nav><article></article><section></section><aside></aside>
+<select aria-label="Zone" id="zone"></select> <label><input type="checkbox" id="duel"> Comparer les deux factions au même rang</label><nav id="pas"></nav><article></article><div id="entrees"></div><section></section><aside></aside>
+<details id="atlas"><summary>Parcourir les dix zones à −7 et +7</summary><div></div></details>
+<style>
+details{margin-top:2rem;border-top:1px solid #776647;padding-top:1rem}
+summary{cursor:pointer;color:#f3c780;font-weight:bold}
+#atlas h3{margin:2rem 0 .4rem;font:1.35rem Georgia}
+#atlas figure{margin:0;display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr))}
+#atlas button{text-align:left;padding:0;border:0;background:#182227}
+#atlas span{display:block;padding:.6rem}
+#atlas button:is(:hover,:focus-visible){outline:2px solid #f3c780}
+</style>
 <p>Comparer deux étapes consécutives avec les flèches du clavier. Cliquer sur une vue pour ouvrir la capture originale. Les images sont produites par le pilote Unreal. Deux fichiers différents ne garantissent pas une transformation perceptible.</p>
 <script>
 const tenues=${JSON.stringify(tenues).replaceAll('<','\\u003c')}
@@ -70,6 +98,8 @@ const duel=document.querySelector('#duel')
 duel.onchange=()=>voir(n)
 let n=7
 function voir(i){
+ const entrees=document.querySelector('#entrees')
+ entrees.replaceChildren()
  n=Math.max(-7,Math.min(7,i))
  const habits=document.querySelector('section')
  habits.replaceChildren()
@@ -113,9 +143,37 @@ function voir(i){
   const z=images[liste.value][k+7],a=document.createElement('a'),h=document.createElement('h2'),img=new Image()
   h.textContent=(k>0?'+':'')+k+' · '+z.nom+' · '+z.rang
   a.href=img.src=z.src;img.alt=h.textContent;a.append(h,img);cadre.append(a)
+  if(z.sol){
+   const lien=document.createElement('a'),vue=new Image(),titre=document.createElement('h2')
+   titre.textContent='Entrée · '+z.nom
+   lien.href=vue.src=z.sol;vue.alt=titre.textContent;lien.append(titre,vue);entrees.append(lien)
+  }
  }
 }
 for(let i=-7;i<=7;i++){const b=document.createElement('button');b.value=i;b.textContent=(i>0?'+':'')+i;b.onclick=()=>voir(i);pas.append(b)}
+const atlas=document.querySelector('#atlas')
+atlas.ontoggle=()=>{
+ const cible=atlas.querySelector('div')
+ if(!atlas.open||cible.childElementCount)return
+ for(const ligne of liste.options){
+  const paire=images[ligne.value]
+  if(!paire[0].sol)continue
+  const titre=document.createElement('h3'),figure=document.createElement('figure')
+  titre.textContent=ligne.text
+  cible.append(titre,figure)
+  for(const vue of [paire[0],paire[14]]){
+   const bouton=document.createElement('button'),photo=new Image(),legende=document.createElement('span')
+   legende.textContent=(vue.niveau<0?'−7':'+7')+' · '+vue.nom+' · '+vue.rang
+   photo.loading='lazy';photo.src=vue.src;photo.alt=ligne.text
+   bouton.append(photo,legende)
+   bouton.onclick=()=>{
+    liste.value=ligne.value;duel.checked=true;voir(7);liste.focus();liste.scrollIntoView({block:'start'})
+   }
+   figure.append(bouton)
+  }
+ }
+}
+atlas.hidden=!Object.values(images).some(paire=>paire[0].sol)
 liste.onchange=()=>voir(n)
 document.onkeydown=e=>{if(e.target!==liste&&['ArrowLeft','ArrowRight'].includes(e.key))voir(n+(e.key==='ArrowRight'?1:-1))}
 voir(7)

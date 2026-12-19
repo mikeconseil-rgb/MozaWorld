@@ -1590,29 +1590,38 @@ void AMzMarcheur::Tick(float Dt)
 		// Deux phases laissent le terrain, puis l'exposition, se stabiliser.
 		static const bool bAtlas = FParse::Param(FCommandLine::Get(),TEXT("MzAtlas"));
 		static const bool bComplet=FParse::Param(FCommandLine::Get(),TEXT("MzQuinze"));
+		const bool bEntrees=FParse::Param(FCommandLine::Get(),TEXT("MzEntrees"));
+		const bool bDix=bEntrees || FParse::Param(FCommandLine::Get(),TEXT("MzDix"));
 		const bool bMetiers=FParse::Param(FCommandLine::Get(),TEXT("MzMetiers"));
-		if (bAtlas || bComplet || bMetiers)
+		if (bAtlas || bComplet || bMetiers || bDix)
 		{
 			static int32 Index = 0, Phase = 0;
 			static float Prochaine = 2.f;
 			if (Temps < Prochaine || FScreenshotRequest::IsScreenshotRequested()) return;
-			const int32 Nb=bMetiers ? 18 : bComplet ? 15 : 3;
+			const int32 Nb=bEntrees ? 2 : bDix ? 8 : bMetiers ? 18 : bComplet ? 15 : 3;
 			if (Index/Nb >= Mode->Zones.Num())
 			{
 				UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
 				return;
 			}
 			AMzZone* Site = Mode->Zones[Index/Nb];
-   if(bMetiers && Site->Id!=TEXT("RES122") && Site->Id!=TEXT("ANT")){
-    Index+=Nb;
-    return;
-   }
-   const bool Entree=bMetiers && Index%Nb>=9;
+			const bool PiloteEau=Site->Id==TEXT("RES122") || Site->Id==TEXT("ANT");
+			if ((bMetiers && !bDix && !PiloteEau)||(bDix && PiloteEau))
+			{
+				Index+=Nb;
+				return;
+			}
+			const bool Entree=bDix ? (bEntrees || Index%Nb>=6) : (bMetiers && Index%Nb>=9);
 			if (Phase==0)
 			{
 				// Ne pas laisser les phénomènes du site précédent contaminer la série suivante.
-				if (Index>0 && Index%Nb==0) Mode->Zones[Index/Nb-1]->FixerNiveau(0);
-				Site->FixerNiveau(bMetiers ? Index%9-1 : bComplet ? Index%Nb-7 : (Index%3-1)*7);
+				if (Index>0 && Index%Nb==0)
+				{
+					AMzZone* Precedente=Mode->ZoneAmbiance;
+					if (Precedente && Precedente!=Site) Precedente->FixerNiveau(0);
+				}
+				constexpr int32 DegresDix[]={-7,-4,-1,1,4,7,-7,7};
+				Site->FixerNiveau(bDix ? DegresDix[Index%Nb+(bEntrees?6:0)] : bMetiers ? Index%9-1 : bComplet ? Index%Nb-7 : (Index%3-1)*7);
 				UE_LOG(LogTemp,Display,TEXT("FACTION %s %d %s"),*Site->Id,Site->PalierVisible(),*Site->FactionActive());
 				Mode->ZoneAmbiance = Site;
 				Prochaine = Temps+.16f;
@@ -1623,19 +1632,20 @@ void AMzMarcheur::Tick(float Dt)
 				FVector Vue;
 				const TCHAR* Angle = FParse::Param(FCommandLine::Get(),TEXT("MzQuartiers")) ? TEXT("quartier") :
 					FParse::Param(FCommandLine::Get(),TEXT("MzFaune")) ? TEXT("faune") : Site->Id==TEXT("CIT") ? TEXT("porte") : Site->Id==TEXT("MAR") ? TEXT("nef") : TEXT("embleme");
-				if(Entree){
-     FVector2D Devant=Site->PlacePeuple-FVector2D(0,26.);
-     Vue=FVector(Devant,Site->Hauteur(Devant.X,Devant.Y)+1.72);
-     Lacet=90.f; Tangage=8.f;
-    }
-    else if (!Site->Lieu(bMetiers?TEXT("quartier"):Angle,Vue,Lacet,Tangage))
+				if (Entree)
+				{
+					const FVector2D Devant=Site->PlacePeuple-FVector2D(0,26.);
+					Vue=FVector(Devant,Site->Hauteur(Devant.X,Devant.Y)+1.72);
+					Lacet=90.f; Tangage=8.f;
+				}
+				else if (!Site->Lieu((bMetiers||bDix)?TEXT("quartier"):Angle,Vue,Lacet,Tangage))
 				{
 					UE_LOG(LogTemp,Error,TEXT("Vue absente : %s"),*Site->Id);
 					++Index; Phase=0; return;
 				}
 				bVol=false; bFixe=true;
 				SetActorLocationAndRotation(Vue*100.f,FRotator(Tangage,Lacet,0));
-				Prochaine=Temps+((bComplet||bMetiers) && Index%Nb && !Entree ? .52f : 1.65f);
+				Prochaine=Temps+((bComplet||bMetiers||bDix) && Index%Nb && !Entree ? .44f : 1.65f);
 				Phase=2;
 			}
 			else
