@@ -1098,6 +1098,40 @@ static void Apport(FAtelier& A,const FString& Id,const FString& K)
  }
 }
 
+// Le cadran du Chapitre porte douze cartons perforés et un carton muet.
+// Il avance avec le tirage, puis s'arrête sur la prise de la Maison.
+static void Cadran(AMzZone& Zone,USceneComponent* Table,UMaterialInterface* Matiere,bool Clair)
+{
+ FAtelier Cadre{},Couronne{};
+ for(auto* A:{&Cadre,&Couronne}){A->Origine=FVector::ZeroVector;A->bConstruire=true;}
+ const FColor Cuivre(161,76,41,10),Velours(86,21,43,5),Givre(105,189,203,4);
+ const FVector Centre=X*(Clair?-1.19:1.19)-Y*.25+Z*2.11;
+ const FVector Pied=Centre-Z*2.11;
+ Cadre.Tige(Pied-Z*.16,Pied+Z*.19,.32,.22,Cuivre,9);
+ Cadre.Tige(Pied,Centre+Z*.81,.117,.061,Cuir,7);
+ Cadre.Tige(Centre+Y*.18,Centre-Y*.21,.12,.076,Or,9);
+ Cadre.Tige(Centre+Z*.82,Centre+Z*.82-Y*.29,.061,.061,Or,8);
+ Cadre.Tige(Centre+Z*.82-Y*.29,Centre+Z*.582-Y*.29,.094,.004,Velours,7);
+ Couronne.Tige(Y*.046,-Y*.05,.728,.732,Clair?Givre:Velours,26);
+ Couronne.Tige(-Y*.051,-Y*.068,.651,.651,Cuivre,26);
+ Couronne.Tige(-Y*.07,-Y*.177,.215,.128,Or,13);
+ for(int J=0;J<13;++J){
+  const double Angle=2.*PI*J/13.;
+  const FVector D=Z*FMath::Cos(Angle)+X*FMath::Sin(Angle),U=Y.Cross(D);
+  const FVector P=D*.49-Y*.082;
+  Couronne.Dalle(P,U*.084,Y*.014,D*.139,J?Lin:Or);
+  if(J)for(int I=-1;I<=1;++I){
+   const FVector Trou=P+D*(.072*I)+U*((J+I)%2?.032:-.032);
+   Couronne.Tige(Trou-Y*.014,Trou-Y*.021,.022,.022,Encre,7);
+  }
+  Couronne.Tige(D*.694-Y*.044,D*.694-Y*.109,.028,.026,Or,7);
+ }
+ auto* Support=Monter(Zone,Table,Matiere,Cadre);
+ const FRotator Axe(0.,Clair?72.:-84.,0.);
+ Support->SetRelativeLocationAndRotation((Pied-Axe.RotateVector(Pied))*100.,Axe);
+ Monter(Zone,Support,Matiere,Couronne)->SetRelativeLocation((Centre-Y*.119)*100.);
+}
+
 static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent* Corps,int Rang,double Temps,USceneComponent* Vendeur)
 {
  const bool Rive=Zone.Id==TEXT("RES122")||Zone.Id==TEXT("RES079");
@@ -1481,6 +1515,12 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
    }
    Outil->SetRelativeTransform(Pose);
    auto* Table=Corps->GetChildComponent(3);
+   if(Zone.Id==TEXT("MAR")){
+    auto* Roue=Table->GetChildComponent(0)->GetChildComponent(0);
+    const double Tirage=Transition(2.1,7.28);
+    const double Cliquet=Transition(7.28,7.42)-Transition(7.42,7.65);
+    Roue->SetRelativeRotation(FRotator(720.*Tirage+3.*Cliquet,0.,0.));
+   }
    if(Forge&&Table->GetNumChildrenComponents()){
     // Les étincelles partent du fer chaud et disparaissent à la retombée.
     const double Age=Phase-1.455;
@@ -1498,8 +1538,11 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   auto* Bras=Corps->GetChildComponent(0);
   if(Bras->GetNumChildrenComponents()!=(TravailSurPlace?4:3))return;
   auto* Lot=Bras->GetChildComponent(0);
-  const double Passage=Transition(7.13,7.42);
-  const double Visible=(TravailSurPlace?Transition(6.32,6.78):Transition(5.99,6.49))-Transition(14.65,15.29);
+  // Le treizième lot quitte le plateau vers la banque. Les deux
+  // versants diffèrent par ce que voit le joueur avant le tirage.
+  const bool Banque=Zone.Id==TEXT("MAR");
+  const double Passage=Banque?1.-Transition(7.13,7.78):Transition(7.13,7.42);
+  const double Visible=Banque?Transition(.1,.56)-Transition(8.06,8.55):(TravailSurPlace?Transition(6.32,6.78):Transition(5.99,6.49))-Transition(14.65,15.29);
   const FVector2D Pieds=Zone.PlacePeuple+Marchand;
   const FVector Comptoir=FVector(Pieds,Zone.Hauteur(Pieds.X,Pieds.Y))*100.
    -Piece->GetRelativeLocation()+FVector(-Sens*61.,-21.,87.).RotateAngleAxis(Sens*Biais,Z);
@@ -1513,10 +1556,10 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
    const FVector Paumes=Vendeur->GetChildComponent(0)->GetComponentTransform()
       .TransformPosition(FVector(0.,-55.,121.));
    const FVector Local=Piece->GetComponentTransform().InverseTransformPosition(Paumes);
-   Prise=FMath::Lerp(Comptoir,Local,Transition(6.33,6.64));
+   Prise=FMath::Lerp(Comptoir,Local,Banque?1.-Transition(7.82,8.33):Transition(6.33,6.64));
    Depot=FMath::Lerp(Local,Comptoir,Transition(5.35,5.84));
   }
-  const FVector Centre=FMath::Lerp(Prise,Panier,Passage);
+  const FVector Centre=FMath::Lerp(Prise,Panier,Passage)+Z*(Banque?4.*Passage*(1.-Passage)*49.:0.);
   const FQuat Vertical=FRotator(0.,Cap,0.).Quaternion();
   Bras->GetChildComponent(2)->SetRelativeLocationAndRotation(Main,VersPiece.GetRotation().Inverse()*Vertical);
   Lot->SetRelativeLocationAndRotation(VersPiece.InverseTransformPosition(Centre),
@@ -1575,6 +1618,12 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
      const FVector Bout=U+Village::X*(C*.212);
      Lot.Tige(Bout,Bout+Village::X*(C*.009),.045,.045,Village::Lin,10);
      Lot.Tige(U+Village::X*(C*.11),U+Village::X*(C*.135),.062,.062,Village::Or,10);
+    }
+   }else if(Zone.Id==TEXT("MAR")&&Cle==TEXT("Feu")){
+    if(J)continue;
+    Lot.Dalle(Village::Z*.172,Village::X*.187,Village::Y*.167,Village::Z*.169,FColor(133,201,216,4));
+    for(int S:{-1,1}){
+     Lot.Dalle(Village::Z*.172+Village::X*S*.108,Village::X*.023,Village::Y*.172,Village::Z*.174,Village::Or);
     }
    }else if(Zone.Id==TEXT("MAR")&&Cle==TEXT("Glace")){
     const FVector Bout=P+Village::Z*(.38+.134*J);
@@ -1658,6 +1707,7 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
   Table.bConstruire=true;
   Village::Etabli(Table,Zone.Id,Cle,Rang);
   auto* Etabli=Village::Monter(Zone,Figure,Matiere,Table);
+  if(Zone.Id==TEXT("MAR"))Village::Cadran(Zone,Etabli,Matiere,Cle==TEXT("Glace"));
   if(Zone.Id==TEXT("CIT")&&Cle==TEXT("Feu")){
    FAtelier Etincelles{};
    Etincelles.bConstruire=true;

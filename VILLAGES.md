@@ -268,3 +268,11 @@ Pour revoir le dépôt et la reprise de l'outil de près, ajouter `-MzVillage -M
 AT obtient 42 préférences sur 72, dont 8 rues unanimes. Les quatre vues des quais sont indécidables pour les trois critiques. Tous préfèrent AR à l'Exarchat +7. Les témoins sont reconnus. Direction artistique 76, exécution 64, récit 58, orientation 82, distinction 86 et vie 66. Les deux étals face à face et l'allée centrale restent trop systématiques. Les objets sont difficiles à lire à distance.
 
 AS et AT ont compilé et passé Catalogue et Purification. Par version, 180 vues distinctes, 168 passages de niveau visibles et 48 captures de rue synchronisées. Aucune erreur dans ces quatre journaux, qui signalent encore une saturation ponctuelle des ombres virtuelles.
+
+## AU · 19 décembre · Le treizième lot de Givrecloche
+
+La roue du Chapitre montre douze cartons percés et le carton muet. Elle ralentit, dépasse légèrement le cran puis revient au carton d'or. Le visiteur porte la mise jusqu'à la banque. Le lot revient à la Maison. La brume cache son contenu sous la glace dépolie. Dans la clarté, les tuyaux sont visibles.
+
+Les trois lecteurs à l'aveugle préfèrent AU aux deux extrêmes de Givrecloche. Sur les 22 autres rues non ciblées, 64 abstentions et deux choix isolés. Témoin reconnu. Direction artistique 77, exécution 65, récit 61, orientation 83, distinction 86, vie 65 sur 100. Les ombres des scènes bleues, la répétition des silhouettes et les rues latérales vides restent à traiter. Les vues fixes ne mesurent pas la fluidité de la roue.
+
+Compilation réussie. 180 vues distinctes, 168 transitions visibles et 48 prises de rue synchronisées. Les journaux de capture ne contiennent aucune erreur et signalent encore la saturation des ombres virtuelles. Le premier journal des tests s'interrompt au lancement de Catalogue. En reprise isolée, Catalogue et Purification se terminent avec succès et le code de sortie vaut zéro. Les messages de condition non satisfaite au démarrage de l'éditeur précèdent les deux tests et apparaissaient déjà dans AT.
