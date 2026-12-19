@@ -1041,6 +1041,63 @@ static void Coordonner(const AMzZone& Zone,USceneComponent* Premier,USceneCompon
  }
 }
 
+// La forge, le teinturier, les jardins et les verrières travaillent à façon.
+static bool Faconnage(const FString& Id)
+{
+ return Id==TEXT("CIT")||Id==TEXT("ANT")||Id==TEXT("RES227")||
+  Id==TEXT("RES")||Id==TEXT("ANT120")||Id==TEXT("DON045");
+}
+
+static void Apport(FAtelier& A,const FString& Id,const FString& K)
+{
+ const FColor Vert(61,139,64,5),Bronze(165,98,47,10),Mauve(175,47,126,5);
+ const bool Feu=K==TEXT("Feu");
+ if(Id==TEXT("CIT")){
+  // Un fragment de la robe de la cloche, fendu le long du cerclage.
+  for(int J=0;J<5;++J){
+   const FVector P=X*(.078*J-.16);
+   const double H=.31-.042*J+.08*(J%2);
+   A.Dalle(P+Z*(H*.5),X*.041,Y*.069,Z*(H*.5),Bronze);
+   A.Tige(P+Z*.07,P+Z*.115,.078,.079,Feu?Or:Lin,7);
+  }
+ }else if(Id==TEXT("ANT")){
+  // Murex de Zoé. Le liseré du coquillage annonce la teinte du coupon.
+  for(int J=-1;J<=1;++J){
+   const FVector P=X*(J*.132)+Z*.097+Y*(J==0?.069:-.031);
+   A.Amande(P-Z*.096,P+Z*.14,.098,.093,J,Lin,8);
+   A.Tige(P+Z*.086,P+Z*.238+X*.052,.071,.004,Or,7);
+   A.Tige(P-Y*.073,P-Y*.099,.053,.043,Mauve,8);
+   for(int I=0;I<6;++I){
+    const FVector D=X*FMath::Cos(I*PI/3.)+Y*FMath::Sin(I*PI/3.);
+    A.Tige(P+D*.068,P+D*.157+Z*.067,.029,.003,Lin,5);
+   }
+  }
+ }else if(Id==TEXT("RES227")){
+  // Deux branches de verre brut avant la coupe et le polissage.
+  for(int S:{-1,1}){
+   const FVector P=X*S*.092,Q=P+X*S*.073+Z*.149;
+   A.Tige(P,Q,.073,.055,Or,7);
+   A.Tige(Q,Q-X*S*.06+Z*.234,.058,.027,Feu?Bronze:Lin,6);
+   A.Tige(Q,Q+X*S*.084+Z*.112,.044,.017,Or,7);
+  }
+ }else if(Id==TEXT("DON045")){
+  for(int J=-3;J<=3;++J){
+   const FVector P=X*(.057*J);
+   A.Amande(P,P+Z*(.158+.053*(J%3))+Y*.09,.078,.109,J,Feu?Encre:Lin,7);
+  }
+  A.Tige(-X*.24+Z*.041,X*.24+Z*.041,.049,.049,Or,7);
+ }else{
+  // Le porte-greffe est nu. Le greffon repart feuillu ou chargé de fruits.
+  for(int I=-1;I<=1;++I){
+   const FVector P=X*I*.102,Q=P+Z*(I==0?.39:.28)+X*I*.062;
+   A.Tige(P,Q,.038,.014,Cuir,6);
+   A.Tige(Q-Z*.121,Q+X*.063-Z*.044,.019,.013,Cuir,6);
+   A.Feuille(Q,Q+Z*.109-X*.074,X*.045,Y*.027,Vert);
+  }
+  A.Tige(Z*.066,Z*.134,.137,.128,Or,9);
+ }
+}
+
 static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent* Corps,int Rang,double Temps,USceneComponent* Vendeur)
 {
  const bool Rive=Zone.Id==TEXT("RES122")||Zone.Id==TEXT("RES079");
@@ -1056,18 +1113,33 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  static const bool Essai=FParse::Param(FCommandLine::Get(),TEXT("MzEtal"));
  const double Cycle=FMath::Fmod(Temps+((Essai||Zone.TempsPose>=0.)?0.:FMath::Abs(Zone.PlacePeuple.Y)*.017),16.);
  auto Transition=[&](double A,double B){return FMath::SmoothStep(A,B,Cycle);};
- const double Arrivee=Transition(.48,6.4),Depart=Transition(9.62,15.36);
+ const bool TravailSurPlace=Faconnage(Zone.Id);
+ const double Arrivee=Transition(.48,TravailSurPlace?4.65:6.4),Depart=Transition(9.62,15.36);
+ const double Reception=TravailSurPlace?Transition(4.52,5.12)-Transition(5.33,5.84):0.;
+ const double Attente=TravailSurPlace?Transition(4.16,4.52)-Transition(5.84,6.09):0.;
  const double Trajet=Arrivee-Depart;
- const double Remise=Transition(6.49,7.44)-Transition(7.94,8.62);
- const double Repos=Transition(5.95,6.48)-Transition(8.62,9.14);
+ const double Remise=Reception+Transition(6.49,7.44)-Transition(7.94,8.62);
+ const double Repos=Attente+Transition(5.95,6.48)-Transition(8.62,9.14);
  const double EtalX=Zone.EcartEtal(Zone.Niveau<0.f);
  const double EtalY=Rive?-20.15:-19.35;
  const double Sens=Zone.Niveau<0.f?-1.:1.;
+ // Sur les quais l'axe de la traverse impose le sens de la vente.
+ // Ailleurs le comptoir tourne autour du point de remise. Le pied
+ // du vendeur, les paumes et la courbe d'approche suivent ce repère.
+ const double Biais=Rive?0.:Zone.Id==TEXT("MAR")?(Sens>0.?-24.:-38.):
+  Zone.Id==TEXT("ANT")?-31.:Zone.Id==TEXT("DON045")?-35.:
+  Zone.Id==TEXT("DON")?-21.:Zone.Id==TEXT("RES345")?-29.:
+  Zone.Id==TEXT("RES212")?-24.:Zone.Id==TEXT("ANT120")?-18.:
+  Zone.Id==TEXT("RES227")?-17.:Zone.Id==TEXT("CIT")?-15.:0.;
+ const FVector2D PivotEtal(EtalX-.835,EtalY-.26);
+ const auto RepereEtal=[&](FVector2D U){return PivotEtal+(U-PivotEtal).GetRotated(Biais);};
+ const FVector2D VendeurLocal=RepereEtal(FVector2D(EtalX,EtalY));
+ const FVector2D Marchand(Sens*VendeurLocal.X,VendeurLocal.Y);
  double Cap=-S*19.,Pas=0.,Amplitude=1.,Salut=0.;
  FVector2D Rel(S*10.48,S>0?-18.9:-19.6);
  if(Rang==1){
-  Cap=-Sens*73.;
-  Rel=FVector2D(Sens*EtalX,EtalY);
+  Cap=Sens*(Biais-73.);
+  Rel=Marchand;
  }else if(Duo){
   // Les deux acteurs se font face. Le premier est côté allée.
   const bool Tissu=Zone.Id==TEXT("ANT");
@@ -1118,7 +1190,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   const bool Puits=Zone.Id==TEXT("DON");
   const bool Jardin=Zone.Id==TEXT("RES");
   const bool Teinture=Zone.Id==TEXT("ANT");
-  const FVector2D Fin(EtalX-1.67,EtalY-.52);
+  const FVector2D Fin=RepereEtal(FVector2D(EtalX-1.67,EtalY-.52));
   // La voie centrale des deux halles passe entre les trajets des porteurs.
   // Sur l'eau, garder les deux pieds sur la traverse sèche du pont.
   const FVector2D Origine=Halle?FVector2D(0.,Zone.Id==TEXT("RES345")?-13.34:-14.35):
@@ -1126,10 +1198,11 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
    Relais?FVector2D(-6.18,-20.92):Jardin?FVector2D(-4.02,-20.46):
    Source?FVector2D(-1.98,-22.62):Puits?FVector2D(-3.78,-21.63):
    Teinture?FVector2D(-4.61,-21.08):Dune?FVector2D(-3.26,-22.15):FVector2D(-4.47,-20.88);
-  const FVector2D Inter=Halle?FVector2D(0.,-19.84):Rive?FVector2D(-1.,EtalY-.84):
+  const FVector2D Voie=Halle?FVector2D(0.,-19.84):Rive?FVector2D(-1.,EtalY-.84):
    Fete?FVector2D(-.37,-23.04):Teinture?FVector2D(-1.83,-22.34):
    Relais?FVector2D(-.05,-21.41):Source?FVector2D(.96,-21.39):
    Dune?FVector2D(-.67,-21.83):Jardin?FVector2D(-.63,-21.13):FVector2D(-.91,-22.06);
+  const FVector2D Inter=Voie+FVector2D(Biais*.017,Biais*.012);
   const auto Chemin=[&](double U){
    return FMath::Lerp(FMath::Lerp(Origine,Inter,U),FMath::Lerp(Inter,Fin,U),U);
   };
@@ -1137,8 +1210,9 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   const FVector2D D=FMath::Lerp(Inter-Origine,Fin-Inter,Trajet);
   const double Direction=FMath::RadiansToDegrees(FMath::Atan2(D.X,-D.Y));
   const double Face=FMath::SmoothStep(.82,1.,Trajet);
-  Cap=Sens*(FMath::Lerp(Direction,107.,Face)-180.*Transition(8.82,9.62)+180.*Transition(15.36,16.));
-  Rel=FVector2D(Sens*(Point.X+.14*Remise),Point.Y);
+  Cap=Sens*(FMath::Lerp(Direction,107.+Biais,Face)-180.*Transition(8.82,9.62)+180.*Transition(15.36,16.));
+  const FVector2D Contact=Point+FVector2D(.14*Remise,0.).GetRotated(Biais);
+  Rel=FVector2D(Sens*Contact.X,Contact.Y);
   // Intégrer la longueur parcourue, y compris au coude de la halle.
   double Longueur=0.;
   FVector2D Dernier=Origine;
@@ -1247,7 +1321,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   Zone.Id==TEXT("MAR")?-18.+9.*FMath::Sin(T*4.3):
   Zone.Id==TEXT("RES227")?6.*FMath::Sin(T*1.74):10.*FMath::Sin(T*1.77)-9.;
  const double Masse=Forge?1.:Zone.Id==TEXT("RES")?.18:Zone.Id==TEXT("ANT")?.33:.53;
- const double Poids=Masse*(Transition(7.26,7.66)-Transition(7.66,8.29));
+ const double Poids=Masse*((TravailSurPlace?.64*(Transition(.12,.55)-Transition(5.12,5.43)):0.)+Transition(7.26,7.66)-Transition(7.66,8.29));
  const bool Jongle=Duo&&Zone.Id==TEXT("MAR");
  const double Battement=FMath::Cos(Temps*(PI/1.6))*(Treuil?1.:-1.);
  const double Levee=Rive?2.+(Treuil?-1.:1.)*16.*FMath::Sin(Temps*1.64):Jongle?4.+34.*Battement:Zone.Id==TEXT("RES227")?
@@ -1390,7 +1464,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   if(Bras->GetNumChildrenComponents()){
    auto* Outil=Bras->GetChildComponent(0);
    FTransform Pose=FTransform::Identity;
-   if(FMath::Abs(Zone.Niveau)>=4. && Cycle>=6.48 && Cycle<=8.62){
+   if(FMath::Abs(Zone.Niveau)>=4. && ((Cycle>=6.48 && Cycle<=8.62)||(TravailSurPlace&&Cycle>=4.52&&Cycle<=5.84))){
     const FVector Axe=Z*136.;
     const FRotator R(0.,0.,-21.);
     const FTransform Bas(R,Axe-R.RotateVector(Axe));
@@ -1422,24 +1496,25 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   // Un objet unique passe du comptoir au panier. Calcul après les
   // articulations pour éviter un retard d’une image lorsque le client pivote.
   auto* Bras=Corps->GetChildComponent(0);
-  if(Bras->GetNumChildrenComponents()!=3)return;
+  if(Bras->GetNumChildrenComponents()!=(TravailSurPlace?4:3))return;
   auto* Lot=Bras->GetChildComponent(0);
   const double Passage=Transition(7.13,7.42);
-  const double Visible=Transition(5.99,6.49)-Transition(14.65,15.29);
-  const FVector2D Pieds=Zone.PlacePeuple+FVector2D(Sens*EtalX,EtalY);
+  const double Visible=(TravailSurPlace?Transition(6.32,6.78):Transition(5.99,6.49))-Transition(14.65,15.29);
+  const FVector2D Pieds=Zone.PlacePeuple+Marchand;
   const FVector Comptoir=FVector(Pieds,Zone.Hauteur(Pieds.X,Pieds.Y))*100.
-   -Piece->GetRelativeLocation()+FVector(-Sens*61.,-21.,87.);
+   -Piece->GetRelativeLocation()+FVector(-Sens*61.,-21.,87.).RotateAngleAxis(Sens*Biais,Z);
   const FTransform VersPiece=Bras->GetRelativeTransform()*Corps->GetRelativeTransform();
   const FVector Main(0.,-51.,118.);
   const FVector Panier=VersPiece.TransformPosition(Main)+Z*5.;
   // Suivre la prise réelle jusqu'à la jonction des mains. Le lot
   // quitte le vendeur uniquement quand la corbeille est en dessous.
-  FVector Prise=Comptoir;
+  FVector Prise=Comptoir,Depot=Comptoir;
   if(Vendeur&&Passage<1.){
    const FVector Paumes=Vendeur->GetChildComponent(0)->GetComponentTransform()
       .TransformPosition(FVector(0.,-55.,121.));
    const FVector Local=Piece->GetComponentTransform().InverseTransformPosition(Paumes);
    Prise=FMath::Lerp(Comptoir,Local,Transition(6.33,6.64));
+   Depot=FMath::Lerp(Local,Comptoir,Transition(5.35,5.84));
   }
   const FVector Centre=FMath::Lerp(Prise,Panier,Passage);
   const FQuat Vertical=FRotator(0.,Cap,0.).Quaternion();
@@ -1447,6 +1522,16 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   Lot->SetRelativeLocationAndRotation(VersPiece.InverseTransformPosition(Centre),
     VersPiece.GetRotation().Inverse()*Vertical);
   Lot->SetRelativeScale3D(FVector(.001+.999*Visible));
+  if(TravailSurPlace){
+   // Le lot brut passe des paumes du visiteur à celles de l'artisan.
+   // Le comptoir masque la coupe avant que la pièce finie n'apparaisse.
+   auto* Brut=Bras->GetChildComponent(3);
+   const FVector Lieu=FMath::Lerp(Panier,Depot,Transition(5.03,5.31));
+   const double Reste=Transition(.08,.47)-Transition(5.91,6.44);
+   Brut->SetRelativeLocationAndRotation(VersPiece.InverseTransformPosition(Lieu),
+    VersPiece.GetRotation().Inverse()*Vertical);
+   Brut->SetRelativeScale3D(FVector(.001+.999*Reste));
+  }
  }
 }
 }
@@ -1548,6 +1633,13 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
   Support.bConstruire=true;
   Village::Metier(Support,Zone.Id,Rang,Cle);
   Village::Monter(Zone,Manches,Matiere,Support);
+  if(Village::Faconnage(Zone.Id)){
+   FAtelier Brut{};
+   Brut.Origine=FVector::ZeroVector;
+   Brut.bConstruire=true;
+   Village::Apport(Brut,Zone.Id,Cle);
+   Village::Monter(Zone,Manches,Matiere,Brut);
+  }
  }
  for(int Cote=0;Cote<2;++Cote){
   auto* Cuisse=Village::Monter(Zone,Figure,Matiere,Jambes[Cote]);

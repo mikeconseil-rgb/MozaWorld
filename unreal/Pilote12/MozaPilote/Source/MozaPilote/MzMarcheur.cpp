@@ -1643,7 +1643,9 @@ void AMzMarcheur::Tick(float Dt)
 					FParse::Param(FCommandLine::Get(),TEXT("MzFaune")) ? TEXT("faune") : Site->Id==TEXT("CIT") ? TEXT("porte") : Site->Id==TEXT("MAR") ? TEXT("nef") : TEXT("embleme");
 				if (Entree)
 				{
-					if(bVillage && FParse::Param(FCommandLine::Get(),TEXT("MzCadence")))Site->TempsPose=3.6;
+					if(bVillage && FParse::Param(FCommandLine::Get(),TEXT("MzCadence"))){
+      Site->TempsPose=FParse::Param(FCommandLine::Get(),TEXT("MzDepot"))?5.19:3.6;
+     }
      const bool Etal=FParse::Param(FCommandLine::Get(),TEXT("MzEtal"));
      const double Sens=Site->NiveauCible<0?-1.:1.;
      const FVector2D Devant=Site->PlacePeuple+FVector2D(Etal?Sens*(Site->EcartEtal(Sens<0.)-.84):0.,Etal?-23.35:-26.);
@@ -1663,8 +1665,8 @@ void AMzMarcheur::Tick(float Dt)
 			else
 			{
 				// Attendre le traitement effectif de la première image avant de changer de pose.
-    if(bVillage && Phase==3 && Site->TempsPose>=0. && Site->TempsPose<7.){
-     Site->TempsPose=7.31;
+    if(bVillage && Phase==3 && Site->TempsPose>=0. && Site->TempsPose<5.5){
+     Site->TempsPose=FParse::Param(FCommandLine::Get(),TEXT("MzDepot"))?6.14:7.31;
      Prochaine=Temps+.48f;
      return;
     }

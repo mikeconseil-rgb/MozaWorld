@@ -256,3 +256,15 @@ AR articule les coudes, genoux et chevilles des porteurs et des seconds artisans
 AR recueille 33 votes sur 72, dont huit accords unanimes. Témoin reconnu dans les deux comparaisons. Les trois préfèrent la correction des appuis côté Eau de Teoco et préfèrent AQ côté Pierre et dans le jardin côté Vent. Il reste à contrôler les marches pendant la traversée. Le jury donne 76 en direction artistique, 62 en exécution, 56 en récit, 82 en orientation, 76 en distinction et 58 en vie. La répétition des livraisons empêche encore d'identifier les gestes de production.
 
 Chaque version a compilé et passé Catalogue et Purification, avec 180 captures distinctes, 168 transitions et 48 vues de rue à instants fixes. Les quatre journaux signalent une saturation ponctuelle des ombres virtuelles et aucune erreur. AR a aussi fourni 48 vues distinctes au temps du jeu, sans erreur de capture. Pilote relancé à Zima −7, douze zones chargées.
+
+## AS et AT · 19 décembre · Des matières au comptoir
+
+Les deux jurys comparent les essais à AR. AS incline les comptoirs vers les façades. La clientèle cache les vendeurs et leurs outils. L'essai ne recueille qu'une seule préférence sur les 72 votes et est écarté. Direction artistique 76, exécution 63, récit 58, orientation 81, distinction 84 et vie 65 sur 100.
+
+AT inverse les angles et garde l'axe droit des deux quais. L'arrivée, le dernier pas et l'objet échangé suivent le point de remise. Six quartiers reçoivent désormais une matière à travailler avant de rendre le produit. Falardeau récupère le bronze de la cloche, l'Exarchat les murex de Zoé, Balo le verre de foudre et Kobor les peaux. Maulu et Tezcamixtli reçoivent des rameaux. Le matériau passe de la corbeille aux mains du fabricant puis sur l'établi. La substitution finale reste une transition de taille entre deux maillages.
+
+Pour revoir le dépôt et la reprise de l'outil de près, ajouter `-MzVillage -MzCadence -MzDepot -MzEtal` aux options de capture. Les temps de 5,19 s et 6,14 s complètent l'approche et la livraison habituelles. 48 vues distinctes supplémentaires, sans erreur de capture.
+
+AT obtient 42 préférences sur 72, dont 8 rues unanimes. Les quatre vues des quais sont indécidables pour les trois critiques. Tous préfèrent AR à l'Exarchat +7. Les témoins sont reconnus. Direction artistique 76, exécution 64, récit 58, orientation 82, distinction 86 et vie 66. Les deux étals face à face et l'allée centrale restent trop systématiques. Les objets sont difficiles à lire à distance.
+
+AS et AT ont compilé et passé Catalogue et Purification. Par version, 180 vues distinctes, 168 passages de niveau visibles et 48 captures de rue synchronisées. Aucune erreur dans ces quatre journaux, qui signalent encore une saturation ponctuelle des ombres virtuelles.
