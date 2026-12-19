@@ -60,3 +60,20 @@ Pour isoler le geste, ajouter `-MzEtal` aux options de rafale ci-dessus et chois
 La passe L a révélé un porteur devant la caméra. Ses planches superposaient aussi des images, donc ses notes sont écartées. Trois nouveaux critiques ont examiné huit instants par scène pour M. Les matières obtiennent 60/100, les personnages 68/100, les gestes 54/100 et le récit 76/100. Ces résultats concernent trois échanges, sans comparaison directe avec le village complet. Les rouleaux et le lingot sont reconnus. Le produit des jardins reste ambigu.
 
 Priorités suivantes — dégager les mains en abaissant les paniers, stabiliser la prise jusqu'au dépôt, faire réagir les poignets à la charge, différencier la peau et le tissu. Vérifier les constructions devant les étals de Balo et du Puits. Le contrôle des 48 vues n'a pas relevé d'erreur moteur, mais l'avertissement de saturation des ombres persiste.
+
+## Passes N et O — mains et matières
+
+Les marchandises suivent maintenant les paumes de l'artisan jusqu'au panier du client. Le destinataire abaisse les bras sous la charge. Les paniers d'exposition sont plus bas. Les rouleaux sont couchés, le métal porte une marque et les jardins livrent des pousses en motte. Le client porte une cape fendue. La position des étals de Balo et du Puits est partagée entre le cadrage et la simulation.
+
+Dans le matériau régénéré, les indices 8, 9 et 10 désignent la peau, le cuir et l'acier. Le tissu des figurants utilise une projection oblique par face. Les changements ne modifient ni les règles ni les modèles jouables.
+
+| Passe | Matières | Personnages | Gestes | Récit |
+|---|---:|---:|---:|---:|
+| N | note artistique commune 65, 72, 60 | idem | 56 | 82 |
+| O | 59, 72, 63 | 64, 69, 60 | 58 | 82 |
+
+Ordre des scènes pour les notes détaillées — teinturerie, forge et jardins. Les deux jurys indépendants ont examiné huit images par scène. Pour O, les trois lecteurs vidéo locaux contiennent chacun 67 images sur 2,75 secondes. Les 24 variantes ont fait l'objet de 48 prises au sol. L'avertissement sur les ombres persiste.
+
+Le résultat reste insuffisant. Les gestes sont lisibles, mais les mains masquent les rouleaux, la frappe manque de poids et le contenu de la commande des jardins est ambigu. Il faut mieux montrer le contact avec l'enclume et la réception, travailler les jambes et les poignets, épaissir les pans de la cape vus de profil et éviter le chevauchement des accessoires de Givrecloche. Le projet ne simule pas de paiement.
+
+Catalogue et Purification ont réussi sous Unreal. Les tests locaux Web de purification et des ordres ont réussi dans Edge.

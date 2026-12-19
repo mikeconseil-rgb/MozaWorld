@@ -1583,7 +1583,7 @@ void AMzMarcheur::Tick(float Dt)
 				if(Cible==TEXT("quartier") && FParse::Param(FCommandLine::Get(), TEXT("MzEtal"))){
      const double S=Zo->NiveauCible<0?-1.:1.;
      const bool Quai=Zo->Id==TEXT("RES122")||Zo->Id==TEXT("RES079");
-     const FVector2D Centre=Ce+FVector2D(S*(Quai?3.26:2.98),Quai?-20.41:-19.61);
+     const FVector2D Centre=Ce+FVector2D(S*(Zo->EcartEtal(S<0.)-.84),Quai?-20.41:-19.61);
      const double Sol=Zo->Hauteur(Centre.X,Centre.Y);
      bFixe=true; bVol=false;
      Lacet=90.f; Tangage=-10.f;
@@ -1645,7 +1645,7 @@ void AMzMarcheur::Tick(float Dt)
 				{
 					const bool Etal=FParse::Param(FCommandLine::Get(),TEXT("MzEtal"));
      const double Sens=Site->NiveauCible<0?-1.:1.;
-     const FVector2D Devant=Site->PlacePeuple+FVector2D(Etal?Sens*3.:0.,Etal?-23.35:-26.);
+     const FVector2D Devant=Site->PlacePeuple+FVector2D(Etal?Sens*(Site->EcartEtal(Sens<0.)-.84):0.,Etal?-23.35:-26.);
 					Vue=FVector(Devant,Site->Hauteur(Devant.X,Devant.Y)+1.72);
 					Lacet=90.f; Tangage=Etal?-5.f:8.f;
 				}

@@ -65,15 +65,24 @@ if (m==1.) { // bois fendu
 } else if (m==4.) { // émail et verre épais
     shade = 1.+ink*.13*sin(p.x*7.+p.y*3.);
 } else if (m==5.) { // sergé de laine
-    shade = 1.+fine*.125*sin(83.*p.x+26.*p.y)*sin(98.*p.y);
+    shade = 1.+fine*.047*sin(128.*p.x+46.*p.y)*sin(154.*p.y);
+} else if (m==8.) { // carnations chaudes, exemptes de la trame des habits
+    dye = pow(max(.001,Tint.rgb),1.06);
+    wash = lerp(float3(.92,.78,.72),float3(1.05,1.01,.96),saturate(.5+.5*Nrm.z));
+} else if (m==10.) { // acier bruni
+    dye = lerp(dye,float3(.21,.25,.31),.49);
+    shade = 1.+fine*.05*sin(96.*q)+ink*fleck*.14;
+} else if (m==9.) { // cuir huilé
+    shade = 1.+fine*(.025*sin(76.*p.x+11.*sin(43.*p.y))+.032*sin(31.*p.y-58.*p.x));
+    dye = lerp(dye,float3(.27,.11,.047),.17);
 } else if (m==7.) { // couvertures en écailles
     shade = 1.-ink*.28*smoothstep(.423,.5,abs(frac(3.*p.y+.095*cos(15.*p.x))-.5));
 }
 return saturate(dye*wash*shade+float3(.009,.013,.023));
 """, -350, True)
-sortie(mp.MP_ROUGHNESS, ['Fam'], 'return m==3. ? .39 : m==4. ? .21 : m==1. ? .72 : m==7. ? .58 : .91;', 0)
-sortie(mp.MP_METALLIC, ['Fam'], 'return m==3. ? .68 : 0.;', 180)
-sortie(mp.MP_EMISSIVE_COLOR, ['Fam','Tint'], 'return Tint.rgb*(m==6. ? 1.65 : m==4. ? .065 : .0);', 350, True)
+sortie(mp.MP_ROUGHNESS, ['Fam'], 'return m==10. ? .31 : m==8. ? .72 : m==9. ? .56 : m==3. ? .39 : m==4. ? .21 : m==1. ? .72 : m==7. ? .58 : .91;', 0)
+sortie(mp.MP_METALLIC, ['Fam'], 'return m==10. ? .77 : m==3. ? .68 : 0.;', 180)
+sortie(mp.MP_EMISSIVE_COLOR, ['Fam','Tint'], 'return Tint.rgb*(m==6. ? 1.65 : m==4. ? .065 : m==8. ? .085 : .0);', 350, True)
 mat.set_editor_property('two_sided', True)
 lib.recompile_material(mat)
 if not assets.save_loaded_asset(mat, only_if_is_dirty=False):

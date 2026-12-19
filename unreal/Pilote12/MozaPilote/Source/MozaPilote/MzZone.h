@@ -43,6 +43,15 @@ public:
 	float CreuxLaser(float Xm, float Zm) const;
 
 	FVector2D PlacePeuple = FVector2D::ZeroVector;
+ // Distance au milieu de la rue. Les échoppes évitent les maisons
+ // de Balo et la palissade du Puits.
+ double EcartEtal(bool Negatif) const
+ {
+  if(Id==TEXT("RES227"))return 2.6;
+  if(Id==TEXT("DON")&&Negatif)return 2.96;
+  if(Id==TEXT("RES122")||Id==TEXT("RES079"))return 4.1;
+  return 3.82;
+ }
 	UPROPERTY(Transient) TArray<UProceduralMeshComponent*> Edifices;
 	FString Id, Nom, Type, PoleMoins, PolePlus;
 	FString FactionMoins, FactionPlus, Recit;
