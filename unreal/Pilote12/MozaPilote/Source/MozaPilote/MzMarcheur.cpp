@@ -1594,6 +1594,7 @@ void AMzMarcheur::Tick(float Dt)
 	if (!Capture.IsEmpty())
 	{
 		static float Duree = 10.f; static bool bDu = false; if (!bDu) { bDu = true; FParse::Value(FCommandLine::Get(), TEXT("MzDuree="), Duree); }   // -MzDuree=<s> : capture 2 s avant la fin
+		#include "MzFilmGivre.inl"
 		// -MzAtlas : même caméra par site aux trois états, dans un seul processus.
 		// Deux phases laissent le terrain, puis l'exposition, se stabiliser.
 		static const bool bAtlas = FParse::Param(FCommandLine::Get(),TEXT("MzAtlas"));

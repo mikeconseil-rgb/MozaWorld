@@ -1,0 +1,80 @@
+// Inclus dans AMzMarcheur::Tick uniquement en mode capture.
+// -MzFilmGivre -MzSansTexte -benchmark -fps=24 -MzCapture=.../Plan.png
+// -MzPasFilm=24 : repérage à une vue par seconde. Indices identiques au rendu final.
+{
+ static const bool bFilmGivre=FParse::Param(FCommandLine::Get(),TEXT("MzFilmGivre"));
+ if(bFilmGivre){
+  static const int32 PasFilm=[](){
+   int32 Valeur=1;
+   FParse::Value(FCommandLine::Get(),TEXT("MzPasFilm="),Valeur);
+   return FMath::Clamp(Valeur,1,24);
+  }();
+  static int32 PlanFilm=0,ImageFilm=0,AttenteFilm=0;
+  static bool Installation=true;
+  if(Temps<1.f||FScreenshotRequest::IsScreenshotRequested())return;
+  // Deux chapitres de 42 s. Six secondes restantes au montage pour les titres.
+  if(PlanFilm>=20){
+   UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
+   return;
+  }
+  AMzZone* Foire=nullptr;
+  for(AMzZone* Candidat:Mode->Zones)if(Candidat->Id==TEXT("MAR")){Foire=Candidat;break;}
+  if(!Foire){
+   UE_LOG(LogTemp,Error,TEXT("Givrecloche absente du pilote"));
+   UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
+   return;
+  }
+  const int32 Signe=PlanFilm<10?-1:1;
+  const int32 Plan=PlanFilm%10;
+  const int32 Nombre=24*(Plan==0?8:Plan<=7?2:10);
+  const double U=ImageFilm/double(Nombre-1),Lisse=U*U*(3.-2.*U);
+  if(Installation){
+   Foire->FixerNiveau(Plan==0?0:Signe*FMath::Min(7,Plan));
+   Mode->ZoneAmbiance=Foire;
+   bVol=false; bFixe=true;
+   AttenteFilm=Plan==0?72:24;
+   Installation=false;
+  }
+  const FVector2D CentreFilm=Foire->PlacePeuple;
+  const double SolFilm=Foire->Hauteur(CentreFilm.X,CentreFilm.Y);
+  FVector OeilFilm,ButFilm;
+  const double DebutFilm=Plan==0?0.:Plan<=7?8.+(Plan-1)*2.:Plan==8?2.3:12.3;
+  Foire->TempsPose=DebutFilm+ImageFilm/24.;
+  if(Plan==8){
+   const double Avance=FMath::SmoothStep(0.,.51,U);
+   const FVector2D PiedFilm=CentreFilm+FVector2D(Signe*2.63*Avance,-26.+2.33*Avance);
+   OeilFilm=FVector(PiedFilm,Foire->Hauteur(PiedFilm.X,PiedFilm.Y)+1.71);
+   ButFilm=OeilFilm+FVector(0.,4.,.37-.48*Avance);
+  }else if(Plan==0){
+   // Deux regards sur la cathédrale neutre, de la nef puis du chœur.
+   const bool Choeur=Signe>0;
+   float AzimutFilm=0.f,InclinaisonFilm=0.f;
+   if(!Foire->Lieu(Choeur?TEXT("nef_choeur"):TEXT("nef"),OeilFilm,AzimutFilm,InclinaisonFilm)){
+    UE_LOG(LogTemp,Error,TEXT("Repère de tournage absent à Givrecloche"));
+    UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
+    return;
+   }
+   const FRotator AxeFilm(0.,AzimutFilm,0.);
+   OeilFilm+=AxeFilm.RotateVector(Choeur?FVector(5.*Lisse,3.2*Lisse,3.7*Lisse):FVector(12.*Lisse,0.,.65*Lisse));
+   ButFilm=OeilFilm+FRotator(InclinaisonFilm+(Choeur?10.:6.)*Lisse,
+    AzimutFilm+(Choeur?-27.:4.)*(Lisse-.5),0.).Vector()*18.;
+  }else{
+   const double Arc=Plan==9?Lisse:(Plan-1+U)/7.;
+   const double Angle=Plan==9?.32-.67*Arc:-.31+.63*Arc;
+   const double Rayon=Plan==9?55.-4.*Arc:56.;
+   const FVector2D PointFilm=CentreFilm+FVector2D(FMath::Sin(Angle),-FMath::Cos(Angle))*Rayon;
+   OeilFilm=FVector(PointFilm,SolFilm+(Plan==9?22.+14.*Arc:22.));
+   ButFilm=FVector(CentreFilm,SolFilm+(Plan==9?13.+5.*Arc:12.));
+  }
+  if(Plan!=0)OeilFilm.Z=FMath::Max(OeilFilm.Z,Foire->Hauteur(OeilFilm.X,OeilFilm.Y)+1.5);
+  const FRotator VueFilm=(ButFilm-OeilFilm).Rotation();
+  Lacet=VueFilm.Yaw; Tangage=VueFilm.Pitch;
+  SetActorLocationAndRotation(OeilFilm*100.,VueFilm);
+  if(AttenteFilm>0){--AttenteFilm;return;}
+  FScreenshotRequest::RequestScreenshot(FPaths::ChangeExtension(Capture,TEXT(""))+
+   FString::Printf(TEXT("_%02d_%04d.png"),PlanFilm,ImageFilm),false,false);
+  ImageFilm+=PasFilm;
+  if(ImageFilm>=Nombre){++PlanFilm;ImageFilm=0;Installation=true;}
+  return;
+ }
+}
