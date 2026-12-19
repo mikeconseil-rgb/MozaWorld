@@ -45,6 +45,8 @@ public:
 	FVector2D PlacePeuple = FVector2D::ZeroVector;
  // Distance au milieu de la rue. Les échoppes évitent les maisons
  // de Balo et la palissade du Puits.
+ // Horloge de comparaison des captures. Le jeu suit le temps réel.
+ double TempsPose=-1.;
  double EcartEtal(bool Negatif) const
  {
   if(Id==TEXT("RES227"))return 2.6;

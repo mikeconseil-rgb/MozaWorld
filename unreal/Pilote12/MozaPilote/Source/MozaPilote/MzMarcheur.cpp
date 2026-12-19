@@ -1643,7 +1643,8 @@ void AMzMarcheur::Tick(float Dt)
 					FParse::Param(FCommandLine::Get(),TEXT("MzFaune")) ? TEXT("faune") : Site->Id==TEXT("CIT") ? TEXT("porte") : Site->Id==TEXT("MAR") ? TEXT("nef") : TEXT("embleme");
 				if (Entree)
 				{
-					const bool Etal=FParse::Param(FCommandLine::Get(),TEXT("MzEtal"));
+					if(bVillage && FParse::Param(FCommandLine::Get(),TEXT("MzCadence")))Site->TempsPose=3.6;
+     const bool Etal=FParse::Param(FCommandLine::Get(),TEXT("MzEtal"));
      const double Sens=Site->NiveauCible<0?-1.:1.;
      const FVector2D Devant=Site->PlacePeuple+FVector2D(Etal?Sens*(Site->EcartEtal(Sens<0.)-.84):0.,Etal?-23.35:-26.);
 					Vue=FVector(Devant,Site->Hauteur(Devant.X,Devant.Y)+1.72);
@@ -1661,7 +1662,13 @@ void AMzMarcheur::Tick(float Dt)
 			}
 			else
 			{
-				const FString Nom=FPaths::ChangeExtension(Capture,TEXT(""))+FString::Printf(TEXT("_%s_%d%s.png"),*Site->Id,Site->NiveauCible,Entree?TEXT("_sol"):TEXT(""));
+				// Attendre le traitement effectif de la première image avant de changer de pose.
+    if(bVillage && Phase==3 && Site->TempsPose>=0. && Site->TempsPose<7.){
+     Site->TempsPose=7.31;
+     Prochaine=Temps+.48f;
+     return;
+    }
+    const FString Nom=FPaths::ChangeExtension(Capture,TEXT(""))+FString::Printf(TEXT("_%s_%d%s.png"),*Site->Id,Site->NiveauCible,Entree?TEXT("_sol"):TEXT(""));
 				const bool Paire=Phase==2 && Site->NiveauCible!=0 && (bVillage || (FParse::Param(FCommandLine::Get(),TEXT("MzBattements")) && FParse::Param(FCommandLine::Get(),TEXT("MzFaune"))));
     if(Paire)
     {

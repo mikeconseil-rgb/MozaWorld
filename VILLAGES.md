@@ -232,3 +232,15 @@ AM contre AL obtient 45 choix sur 72 et 11 accords unanimes. Les lecteurs préf�
 Chaque série a compilé. Catalogue et Purification réussissent. Par série, 180 vues distinctes, 168 transitions visibles, 48 vues de rue. Aucune erreur de capture. Saturation ponctuelle des ombres virtuelles dans les quatre journaux.
 
 Version de travail relancée à Zima −7. Prochaine passe, dégager les mains à Balo et Gramir et synchroniser les prises de vue avant de juger la circulation.
+
+## AN à AP · 19 décembre · Regards, exposition et reproductibilité
+
+La commande de capture avec `-MzVillage -MzCadence` pose les personnages à 3,60 s et 7,31 s pour comparer la marche et la remise du lot sur les deux versants. Sans cette option le temps du jeu continue normalement. Cette méthode synchronise les gestes. Elle ne teste ni la fluidité ni toutes les collisions d'une marche complète.
+
+AN établit la référence de 48 vues au sol. AO remplace la tente de Balo par des fulgurites suspendues et ouvre le toit de Gramir côté Vent. L'essai d'éclairage direct surexpose les marchands. Les trois critiques le signalent. AO reçoit 31 préférences sur 72, dont 7 rues unanimes, avec 78 en direction artistique, 63 en exécution, 62 en récit, 79 en orientation, 83 en distinction et 57 en vie.
+
+AP conserve les abris corrigés, recule la lumière et réduit son intensité de plus de 90 %. Les têtes, mèches, coiffures et barbes suivent une articulation du cou. Le client acquiesce après la remise. Le vendeur relève les yeux à l'approche, puis suit le colis. Les porteurs répondent au salut. Les artisans suivent la charge ou le lancer.
+
+AP est préféré à AN dans 61 votes sur 72. Les trois lecteurs reconnaissent le témoin et s'accordent sur 15 vues sur 24. Les notes absolues restent faibles. Direction artistique 76, exécution 64, récit 61, orientation 81, distinction 76, vie 58. Les rues bleues absorbent encore les costumes. Les deux ateliers et la transaction se répètent trop souvent.
+
+AO et AP ont compilé. Chacun passe Catalogue et Purification, produit 180 vues distinctes, 168 transitions visibles et 48 vues de rue. Aucun journal de ces quatre captures ne contient d'erreur. Tous signalent une saturation ponctuelle des ombres virtuelles. Pilote relancé à Falardeau +7, douze zones chargées.

@@ -481,7 +481,7 @@ void AMzZone::Reconstruire(bool bPremier)
 void AMzZone::Tick(float Dt)
 {
 	Super::Tick(Dt);
-	MzSilhouettes::AnimerFaune(*this,GetWorld()->GetTimeSeconds());
+	MzSilhouettes::AnimerFaune(*this,TempsPose>=0.?TempsPose:GetWorld()->GetTimeSeconds());
 	if (N == 0) return;
 	if (FeuFollet) AnimerFeuFollet(Dt);
 	Niveau = FMath::FInterpConstantTo(Niveau, float(NiveauCible), Dt, 1.2f);
