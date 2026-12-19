@@ -276,7 +276,7 @@ for(const Z of ZN)if(Z.plus)(()=>{const d=Z.d,B0=BIO[d.biome]||BIO['Steppe'],[ne
   const F=typeof FICHES!=='undefined'&&FICHES[Z.id];
   if(F){const CT={A:'Conteur A, le Chroniqueur amer',B:'Conteur B, l\'Explorateur marchand',C:'Conteur C, le Sournois',D:'Conteur D, le Lovecraftien'};
     Z.info.nom=F.nom;if(F.recit)Z.info.recit=F.recit;Z.info.conteur=CT[F.conteur]||'';
-    if(Array.isArray(F.pal)&&F.pal.length>=5)Z.info.pal=F.pal.slice(0,5);else if(Array.isArray(F.pal)&&F.pal.length>=2)Z.info.pal=[F.pal[0],F.pal[0],F.pal[0],F.pal[1],F.pal[1]]}
+    if(Array.isArray(F.pal)&&F.pal.length>=5)Z.info.pal=F.pal.slice(0,5);else if(Array.isArray(F.pal)&&F.pal.length>=2)Z.info.pal=[F.pal[0],F.pal[0],Z.info.pal[2],F.pal[1],F.pal[1]]}
   if(d.pret===false)Z.info.sur+=' · pas encore écrite';
   /* signature : les couleurs du biome décalées (sol, eau, ciel), bornées pour rester crédibles */
   const S=Z.sig=sigZone(Z),T=(h,k)=>sigTeinte(h,S.dh*(k||1),S.ks,S.kl),C=h=>sigTeinte(h,S.dhc,S.kc,1);

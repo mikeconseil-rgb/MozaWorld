@@ -32,7 +32,7 @@ const ZONES_DEP=(()=>{const org=['CIT','DON','RES','ANT','MAR'],V=typeof VOISINE
 const ESTDEP=new Set(ZONES_DEP);
 const BORD_DEP=new Set((typeof ZW!=='undefined'?ZW:ZN).filter(Z=>!ESTDEP.has(Z.id)&&((typeof VOISINES_MONDE!=='undefined'?VOISINES_MONDE[Z.id]:[])||[]).some(v=>ESTDEP.has(v))).map(Z=>Z.id));
 function nivDep(graine){const o={};for(const Z of (typeof ZW!=='undefined'?ZW:ZN)){const res=(Z.mod||Z.id)==='RES',h1=hash(Z.c[0]*.01+graine,Z.c[1]*.01),h2=hash(Z.c[1]*.013,Z.c[0]*.017+graine*1.7),sg=h1<.5?-1:1;
-  o[Z.id]=estOmbre(Z)?-7:ESTDEP.has(Z.id)?0:res?Math.floor(h2*4):BORD_DEP.has(Z.id)?6*sg:(2+Math.floor(h2*6))*sg}return o}
+  o[Z.id]=estOmbre(Z)?-7:(Z.d?.purifiee||ESTDEP.has(Z.id))?0:res?Math.floor(h2*4):BORD_DEP.has(Z.id)?6*sg:(2+Math.floor(h2*6))*sg}return o}
 let NIV_DEP=nivDep(0);
 const departPris=()=>ZONES_DEP.filter(id=>S.own[id]).length;
 const royaumeEtabli=()=>departPris()>=ZONES_DEP.length;
@@ -43,6 +43,15 @@ try{const j=JSON.parse(localStorage.getItem('mz-tv-1')||'null');if(j&&j.lv){Obje
 NIV_DEP=nivDep(S.graine||0);
 /* 2.0 : une partie de la 1.9 ne connaît pas les nouvelles tuiles */
 for(const id of IDS){if(S.lv[id]===undefined)S.lv[id]=NIV_DEP[id]||0;if(S.own[id]===undefined)S.own[id]=false;if(S.emp[id]===undefined)S.emp[id]=false;if(S.rest[id]===undefined)S.rest[id]=0}
+// Une ancienne sauvegarde peut encore contenir le -7 de l'Ombre sauvage.
+// Préserver toute progression d'exploration acquise depuis la libération.
+function reprendrePurifications(zones,etat){
+  for(const z of zones){
+    const id=z.id
+    if(z.d?.purifiee && etat.lv[id]===-7 && !etat.own[id] && !etat.emp[id] && !etat.act[id])etat.lv[id]=0
+  }
+}
+reprendrePurifications(typeof ZW!=='undefined'?ZW:ZN,S)
 /* Parties enregistrées avant le combat : les zones déjà à vous comptent comme activées */
 for(const id of IDS)if(S.act[id]===undefined)S.act[id]=!!S.own[id];
 /* 18 nov. : territoire de départ donné au joueur, niveau 1, pôle au hasard par zone */
@@ -52,7 +61,8 @@ function donnerDepart(){for(const id of ZONES_DEP){const Z=ZWZ(id),lv=(Z.mod||id
 }
 /* 12 déc. 2026 : le paquet, la réserve de mana et les rencontres sont sortis avec le combat de cartes */
 for(const k of['deck','cards','res','renc','sr','pieges'])delete S[k];
-function save(){const ici=new Set(secrets.map(q=>q.k));S.found=(S.found||[]).filter(k=>typeof k==='string'&&!ici.has(k)).concat(secrets.filter(q=>q.found).map(q=>q.k));try{localStorage.setItem('mz-tv-1',JSON.stringify(S))}catch(_){}}
+function etatPartie(){const ici=new Set(secrets.map(q=>q.k));S.found=(S.found||[]).filter(k=>typeof k==='string'&&!ici.has(k)).concat(secrets.filter(q=>q.found).map(q=>q.k));return JSON.stringify(S)}
+function save(){if(save.enTransit)return null;try{const d=etatPartie();localStorage.setItem('mz-tv-1',d);return d}catch(_){return null}}
 const now=()=>Date.now()/1000;
 const restLeft=Z=>Math.max(0,(S.rest[Z.id]||0)-now());
 
@@ -221,9 +231,13 @@ function titre(){mode='titre';const o=[];if($('seuil-ver'))$('seuil-ver').textCo
   ui('seuil',{opts:o})}
 /* 2.15 : régions. Voyager = enregistrer, recentrer la région sur une tuile, recharger la page ; « apres » dit quoi faire au réveil. */
 const regionOrigine=()=>dReg(DEP_C())<1;   /* 2.49 : la région de départ (Saint-David-de-Falardeau, ou le cœur de votre fleur dans un monde généré) */
-function voyagerRegion(c,apres){if(started&&apres!=='neuf')S.pos=[P.x,P.z,P.yaw];if(apres!=='neuf')save();
+function voyagerRegion(c,apres,auDepart=false){if(save.enTransit)return;
   if(typeof rechargeAutorisee==='function'&&!rechargeAutorisee()){if(typeof libererGPU==='function')libererGPU();arretBoucle('voyage');return}   /* 22 nov. : pas de boucle de voyages */
-  try{localStorage.setItem('mz-region',JSON.stringify([Math.round(c[0]),Math.round(c[1])]));localStorage.setItem('mz-apres',apres||'jeu')}catch(_){}
+  const pos=S.pos;
+  try{const changements={'mz-region':JSON.stringify([Math.round(c[0]),Math.round(c[1])]),'mz-apres':apres||'jeu'};
+    if(apres!=='neuf'){if(auDepart)S.pos=null;else if(started)S.pos=[P.x,P.z,P.yaw];changements['mz-tv-1']=etatPartie()}
+    ecrireReprise(changements);save.enTransit=true
+  }catch(e){S.pos=pos;toast('Voyage impossible','Stockage plein ou bloqué',String(e.message||e));return}
   const v=$('voyage');if(v){v.hidden=false;v.classList.add('on')}
   /* 22 nov. (« manque de mémoire graphique » après un voyage, Xbox) : on rend la carte graphique AVANT de recharger, et on laisse
      une seconde à Edge pour la libérer vraiment ; sinon la nouvelle région ne trouve pas de contexte WebGL au démarrage. */
@@ -236,8 +250,8 @@ function startGame(neuf){if(neuf&&!regionOrigine()){voyagerRegion(DEP_C(),'neuf'
   if(neuf){const g0=S.graine;do S.graine=Math.floor(Math.random()*997)+1;while(S.graine===g0);   /* 20 nov. : une graine neuve, pour que chaque module oublie l'ancien monde */NIV_DEP=nivDep(S.graine);S.traces=[];for(const Z of ZN){const l0=NIV_DEP[Z.id]||0;S.lv[Z.id]=l0;S.own[Z.id]=false;S.emp[Z.id]=false;S.rest[Z.id]=0;Z.lv=Z.lvT=l0;rebuild(Z);Z.update(l0);placeAlt(Z)}CULL.dirty=true;
     terrainAll();
     S.hurt=0;S.lives=1;S.nc=0;S.tc=0;S.memoire={};S.parole={};S.riv=null;for(const id of IDS)S.act[id]=false;for(const s of secrets)s.found=false;S.found=[];S.secT={};
-    donnerDepart();if(typeof riv==='function')riv();CULL.dirty=true;terrainAll();save()}   /* 2.49 : les maisons prennent leur fleur dès le départ */
-  $('seuil').classList.add('parti');closeUI();$('seuil').hidden=true;started=true;initAudio();tp(neuf?DEP_ID():(zoneAt(P.x,P.z)||CIT).id);
+    donnerDepart();if(typeof riv==='function')riv();CULL.dirty=true;terrainAll();S.pos=null;save()}   /* 2.49 : les maisons prennent leur fleur dès le départ */
+  $('seuil').classList.add('parti');closeUI();$('seuil').hidden=true;started=true;initAudio();tp(neuf||(!S.pos&&regionOrigine())?DEP_ID():(zoneAt(P.x,P.z)||CIT).id);
   if(!neuf&&S.pos){P.x=S.pos[0];P.z=S.pos[1];P.yaw=S.pos[2];P.y=ground(P.x,P.z)}
   mode='monde';recaler(true);hudKey='';etatHud();
   if(neuf)setTimeout(()=>toast(MONDE?'Votre royaume en fleur':'Saint-David-de-Falardeau · votre territoire',`Vos ${ZONES_DEP.length} zones de départ sont à vous, au niveau 1`,'Montez-les à leur Pierre d\'éveil, puis partez éveiller les zones voisines.'),900)}
@@ -318,7 +332,7 @@ function startMue(Z,lv){mode='mue';P.recadrer=true;mue={Z,t:0,dur:7,steps:[[.8,l
     back:toMonde,opts:[{l:'Continuer',ic:'◆',go:toMonde}]});mode='menu'}};
   toast(`Palier ${sgn(lv)} · ${lv>0?I_(Z).pp:lv<0?I_(Z).pm:'Équilibre'}`,Z.info.nom,palTxt(Z,lv));fanfare(lv)}
 const I_=Z=>Z.info;
-const palTxt=(Z,lv)=>Z.info.pal[lv<=-6?0:lv<=-2?1:lv<2?2:lv<6?3:4];
+const palTxt=(Z,lv)=>Z.info.pal[lv<=-6?0:lv<0?1:lv===0?2:lv<6?3:4];
 function stepMue(dt){const m=mue;m.t+=dt;
   while(m.i<m.steps.length&&m.t>=m.steps[m.i][0]){const s=m.steps[m.i];m.Z.lvT=s[1];if(s[2])toast(s[2],s[3],palTxt(m.Z,s[1]));m.i++}
   if(m.t>=m.dur){mue=null;m.end()}}
@@ -345,7 +359,7 @@ function mort(){for(const id of Object.keys(S.own)){if(S.own[id]){S.own[id]=fals
   donnerDepart();CULL.dirty=true;terrainAll();   /* 18 nov. : l'héritier repart comme une nouvelle partie, territoire de départ au niveau 1, pôles retirés au hasard */
   S.hurt=0;S.lives=(S.lives||1)+1;save();etatHud();hudKey='';
   ui('menu',{sur:'Mort du héros',t:'La mosaïque vous oublie',corps:`<p>Troisième blessure. Vous perdez vos zones : elles gardent leur niveau mais redeviennent sauvages. L'héritier reçoit à nouveau le territoire de départ, au niveau 1.</p><p class="petit">Votre empreinte reste : reprendre une ancienne zone à vous sera plus facile. Un héritier se lève à Saint-David-de-Falardeau.</p>`,
-    opts:[{l:'Se relever',ic:'✦',go:()=>{if(!regionOrigine()){S.pos=null;save();voyagerRegion(DEP_C(),'jeu');return}tp(DEP_ID());toMonde()}}]});mode='menu'}
+    opts:[{l:'Se relever',ic:'✦',go:()=>{if(!regionOrigine()){voyagerRegion(DEP_C(),'jeu',true);return}tp(DEP_ID());toMonde()}}]});mode='menu'}
 function pauseEpreuve(){const keep=E;mode='menu';ui('menu',{sur:'Épreuve en pause',t:'Abandonner ?',corps:'<p class="petit">Abandonner ne blesse pas, la zone ne change pas.</p>',
   back:()=>{closeUI();mode='epreuve'},opts:[{l:'Continuer l\'épreuve',ic:'▲',go:()=>{closeUI();mode='epreuve'}},{l:'Abandonner',ic:'◆',go:()=>{if(E&&E.fin)E.fin();E=null;$('jeu').hidden=true;toMonde()}}]});$('jeu').hidden=!keep.monde?false:false}
 
