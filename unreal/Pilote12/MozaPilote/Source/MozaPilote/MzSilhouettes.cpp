@@ -375,7 +375,9 @@ struct FAtelier
 };
 
 #include "MzFaune.inl"
+void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FString& Cle,int Rang);
 #include "MzQuartier.inl"
+#include "MzArtisans.inl"
 
 void Dessiner(AMzZone& Zone, UProceduralMeshComponent* Sol, bool bPremier)
 {

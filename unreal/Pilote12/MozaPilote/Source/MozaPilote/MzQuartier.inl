@@ -389,6 +389,7 @@ struct FQuartier
    }
   }
  }
+#include "MzHabitats.inl"
 #include "MzMetiers.inl"
 #include "MzNord.inl"
 #include "MzPrairies.inl"
@@ -397,6 +398,49 @@ struct FQuartier
  static bool EstPrairie(const FString& L){return L==TEXT("RES")||L==TEXT("RES212")||L==TEXT("ANT120");}
  static bool EstConfins(const FString& L){return L==TEXT("DON045")||L==TEXT("RES345")||L==TEXT("RES079")||L==TEXT("RES227");}
  // Les bordures sont discontinues pour laisser les voies latérales libres.
+ // En deçà du talus, chaque groupe prolonge le biome jusqu'aux maisons.
+ // Ces motifs suivent la pente douce commune aux cinq grilles du relief.
+ void Lisiere(const FString& Lieu,int Rang,FVector2D Position)
+ {
+  const bool Pins=Lieu==TEXT("DON045")||Lieu==TEXT("CIT")||Lieu==TEXT("MAR");
+  const bool Roseaux=Lieu==TEXT("ANT")||Lieu==TEXT("RES")||Lieu==TEXT("ANT120")||Lieu==TEXT("RES122");
+  const bool Champs=Lieu==TEXT("RES212")||Lieu==TEXT("RES345");
+  const bool Froid=K==TEXT("Glace");
+  const double Depart=FMath::Fmod(double(GetTypeHash(Lieu)%67)*.27,.97);
+  const FColor Feuillage=Froid?FColor(41,81,103):Roseaux?FColor(36,115,77):FColor(52,86,68);
+  for(int I=0;I<9;++I){
+   const double Phase=Depart+I*3.8832+Rang*1.71;
+   const double U=I*.695+Rang*.097+Depart+.19*FMath::Sin(Phase);
+   const FVector D=X*FMath::Cos(U)+Y*FMath::Sin(U),V=Z.Cross(D);
+   const FVector Centre=D*(29.2+1.48*FMath::Sin(Phase*3.));
+   if(Centre.Y<-15.&&FMath::Abs(Centre.X)<12.)continue;
+   const FVector P=Centre-FVector(Position,0.)+Z*((Lieu==TEXT("RES122")?0.:.022*(Centre.Y-Position.Y))-.91);
+   const double H=.7+.32*FMath::Sin(Phase);
+   if(Pins&&I%3==0){
+    double Haut=H*(Rang%2?10.1:7.4);
+    A.Tige(P-Z*2.,P+Z*Haut,.36,.07,Bois,7);
+    for(int J=0;J<4;++J){
+     FVector Racine=P+Z*(Haut*(.17+.19*J))+V*(J*.14);
+     double R=(3.21-.52*J)*H;
+     A.Tige(Racine,Racine+Z*(Haut*.42),R,.04,Feuillage,7);
+     if(Froid)A.Tige(Racine+Z*(Haut*.11),Racine+Z*(Haut*.44),R*.83,.025,Toit,7);
+    }
+   }else if(!Roseaux&&!Champs){
+    A.Tige(P-Z*2.,P+D*.37+Z*(H*2.14),1.62*H,.8*H,I%2?Mur:Toit,6);
+    A.Tige(P+V-Z,P+V+Z*H,1.24*H,.69*H,I%2?Toit:Mur,7);
+   }
+   for(int J=-4;J<=4;++J){
+    const FVector Q=P+V*(J*.49)+D*FMath::Sin(Phase*J);
+    const double L=H*(Roseaux?3.1:Champs?1.84:1.17)+.32*FMath::Cos(Phase+J);
+    const FVector Pointe=Q+V*(.41*FMath::Sin(J*.52))+Z*L;
+    A.Feuille(Q-Z*.53,Pointe,V*.26,D*.21,Champs?FColor(182,133,56):Feuillage);
+    if(Roseaux||Champs){
+     T(Q-Z*.51,Pointe,.036,Feuillage);
+     A.Amande(Pointe-Z*.25,Pointe+Z*.34,.112,.086,J,Champs?Os:Cuivre,5);
+    }
+   }
+  }
+ }
  void Abords(const FString& Lieu,int Rang)
  {
   const bool Pres=EstPrairie(Lieu),Nordique=EstNord(Lieu);
@@ -438,6 +482,26 @@ struct FQuartier
    }else if(I%4==1)A.Tige(P-Z,P+X*.44+Z*(H*2.34),.54,.03,I%3?Toit:Os,5);
   }
  }
+ // Les teintes historiques gardent leur famille. Les nouveaux assets peuvent
+ // préciser leur matière dans l'alpha. Les UV suivent la pièce en croissance.
+ void Surfaces(TArray<FVector2D>& UV) const
+ {
+  UV.Reserve(A.Points.Num());
+  for(int I=0;I<A.Points.Num();++I){
+   const FVector P=A.Points[I]*.01,N=A.Normales[I].GetAbs();
+   UV.Add(N.Z>FMath::Max(N.X,N.Y)?FVector2D(P.X,P.Y):FVector2D(N.X>N.Y?P.Y:P.X,P.Z));
+   FColor& C=A.Couleurs[I];
+   if(C.A>=1&&C.A<=7)continue;
+   if(C==Lampe||C==FColor(249,76,11))C.A=6;
+   else if(C==Cuivre||C==FColor(237,171,63))C.A=3;
+   else if(C==Bois)C.A=1;
+   else if(C==Mur)C.A=2;
+   else if(C==Toit)C.A=7;
+   else if(C==Bord)C.A=5;
+   else if(C==FColor(89,209,227)||C==FColor(230,119,41)||C==FColor(32,177,206))C.A=4;
+   else C.A=0;
+  }
+ }
  void Construire(int32 Rang,const FString& Lieu)
  {
   if(Rang!=3){
@@ -449,7 +513,11 @@ struct FQuartier
    if(Lieu==TEXT("RES079")){Teoco(Rang);return;}
    if(Lieu==TEXT("RES227")){Balo(Rang);return;}
   }
-  if(K==TEXT("Eau")&&Rang!=3){
+  if(K==TEXT("Pierre")&&(Lieu==TEXT("ANT")||Lieu==TEXT("RES122"))&&(Rang==1||Rang==4||Rang==7)){
+    Penurie(Lieu,Rang);
+    return;
+   }
+   if(K==TEXT("Eau")&&Rang!=3){
    if(Lieu==TEXT("RES122")){Havre(Rang);return;}
    if(Lieu==TEXT("ANT")){Teinturerie(Rang);return;}
   }
@@ -570,7 +638,7 @@ struct FQuartier
     }
     for(int J=-14;J<=14;++J){
      B(X*J+Z*9.,.49,1.76,.22,J%3?Bois:Toit);
-     if(K==TEXT("Pierre"))B(X*J+Z*(7.9-2.4*FMath::Pow(FMath::Abs(J)/14.,3.)),.5,1.74,.98+2.4*FMath::Pow(FMath::Abs(J)/14.,3.),J%2?Mur:Toit);
+     if(K==TEXT("Pierre")&&Lieu!=TEXT("ANT"))B(X*J+Z*(7.9-2.4*FMath::Pow(FMath::Abs(J)/14.,3.)),.5,1.74,.98+2.4*FMath::Pow(FMath::Abs(J)/14.,3.),J%2?Mur:Toit);
      if(K==TEXT("Glace")&&J%3==0)Charpente(X*J+Z*12.,1.7,2.);
      if(K==TEXT("Sève")) A.Feuille(X*J+Z*8.,X*J+Z*(4.+J%3)-Y*2.,X*.62,-Y*.83,Bord);
      if(K==TEXT("Feu")&&J%4==0)A.Tige(X*J+Z*8.8,X*J+Z*6.,.48,1.01,Cuivre,10);
@@ -579,7 +647,14 @@ struct FQuartier
      A.Tenture(-X*14.+Y*S*1.7+Z*13.,X*14.+Y*S*1.7+Z*13.,Z*.18,-Z*2.8,Os,18);
      for(int J=-6;J<=6;++J)T(X*J*2.+Y*S*1.7+Z*9.,X*J*2.+Y*S*1.7+Z*(10.2+2.8*J*J/49.),.065,Cuivre);
     }
-    for(int J=-3;J<=3;++J)Lanterne(X*J*3.8+Z*7.8);
+    for(int J=-3;J<=3;++J){
+     if(Lieu==TEXT("ANT")){
+      const FVector P=X*J*3.8+Z*9.;
+      const FVector Q=P-Z*(1.46+.72*FMath::Abs(J));
+      T(P,Q,.057,Bois);
+      A.Amande(Q,Q-Z*1.57,.65,.73,J,FColor(59,226,178,6));
+     }else Lanterne(X*J*3.8+Z*7.8);
+    }
     break;
    case 7: Monument(Lieu); break;
   }
@@ -634,6 +709,14 @@ FVector2D Implantation(const FString& Cle,int Rang,const FString& Lieu)
   const FVector2D Cuves[]={{0,-17},{-14,-2},{7,-8},{15,1},{-14,13},{-1,5},{1,18}};
   return Cuves[Rang-1];
  }
+ if(Cle==TEXT("Pierre")&&Lieu==TEXT("ANT")){
+  const FVector2D Rucher[]={{0,-15},{-14,-7},{8,-10},{-14,8},{15,9},{2,12},{1,3}};
+  return Rucher[Rang-1];
+ }
+ if(Cle==TEXT("Pierre")&&Lieu==TEXT("RES122")){
+  const FVector2D Peage[]={{0,-15},{-13,-6},{8,-10},{-14,9},{14,8},{0,12},{2,1}};
+  return Peage[Rang-1];
+ }
  const FVector2D Positions[]={{0,-15},{-13,-5},{7,-8},{15,9},{-15,11},{0,2},{0,18}};
  // Décaler les volumes dominants sans toucher aux appuis de la passerelle.
   FVector2D P=Positions[Rang-1];
@@ -678,13 +761,28 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
    continue;
   }
   const FString& Cle=I<7?Zone.FactionMoins:Zone.FactionPlus;
-  const FVector2D P=Zone.PlacePeuple+Implantation(Cle,Rang,Zone.Id);
+  const FVector2D Position=Implantation(Cle,Rang,Zone.Id);
+  const FVector2D P=Zone.PlacePeuple+Position;
   float Alt=Zone.Hauteur(P.X,P.Y);
   for(int U:{-1,1})for(int V:{-1,1})
    Alt=FMath::Max(Alt,Zone.Hauteur(P.X+U*4.,P.Y+V*3.));
   if(!Piece){
    FAtelier A; A.Origine=FVector::ZeroVector; A.bConstruire=true;
-   FQuartier(A,Cle).Construire(Rang,Zone.Id);
+   FQuartier Atelier(A,Cle);
+   Atelier.Construire(Rang,Zone.Id);
+   if(Rang!=3){
+    const int Premier=A.Points.Num();
+    Atelier.Habitats(Zone.Id,Rang,Position);
+    double Rayon=0.;
+    for(int IPoint=Premier;IPoint<A.Points.Num();++IPoint){
+     Rayon=FMath::Max(Rayon,(FVector2D(A.Points[IPoint])*.01+Position).Size());
+    }
+    if(Rayon>34.||Rayon<12.)UE_LOG(LogTemp,Error,TEXT("Habitat hors emprise %s %d %.1f"),*Zone.Id,Rang,Rayon);
+    Atelier.Lisiere(Zone.Id,Rang,Position);
+    UE_LOG(LogTemp,Display,TEXT("HABITAT %s %s %d %.1f"),*Zone.Id,*Cle,Rang,Rayon);
+   }
+   TArray<FVector2D> UV;
+   Atelier.Surfaces(UV);
    Piece=NewObject<UProceduralMeshComponent>(&Zone);
    Piece->SetupAttachment(Sol);
    Piece->SetCanEverAffectNavigation(false);
@@ -692,10 +790,12 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
    Piece->SetCollisionResponseToAllChannels(ECR_Ignore);
    Piece->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
    Piece->SetCastShadow(true); Piece->SetCullDistance(52000.f);
-   auto* Mat=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/MozaPilote/M_Gravure.M_Gravure"));
+   auto* Mat=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/MozaPilote/M_Quartiers.M_Quartiers"));
+   if(!Mat)Mat=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/MozaPilote/M_Gravure.M_Gravure"));
    Piece->SetMaterial(0,Mat?Mat:Sol->GetMaterial(0));
-   Piece->CreateMeshSection(0,A.Points,A.Indices,A.Normales,TArray<FVector2D>(),A.Couleurs,TArray<FProcMeshTangent>(),true);
+   Piece->CreateMeshSection(0,A.Points,A.Indices,A.Normales,UV,A.Couleurs,TArray<FProcMeshTangent>(),true);
    Piece->RegisterComponent();
+   if(Rang!=3)InstallerArtisans(Zone,Piece,Cle,Rang);
    // Deux sources locales par quartier achevé. Leur visibilité suit celle du rang.
    if((Rang==4||Rang==7) && (FQuartier::EstNord(Zone.Id)||FQuartier::EstPrairie(Zone.Id)||FQuartier::EstConfins(Zone.Id))){
     auto* Fanal=NewObject<UPointLightComponent>(&Zone);
@@ -703,7 +803,7 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
     Fanal->SetMobility(EComponentMobility::Movable);
     Fanal->SetRelativeLocation(Rang==4?FVector(185.,-640.,395.):FVector(-210.,-825.,845.));
     Fanal->SetIntensityUnits(ELightUnits::Candelas);
-    Fanal->SetIntensity(Rang==4?125.f:185.f);
+    Fanal->SetIntensity((Rang==4?125.f:185.f)*(Zone.Id==TEXT("RES")||Zone.Id==TEXT("RES079")||Zone.Id==TEXT("DON")?.39f:1.f));
     Fanal->SetAttenuationRadius(Rang==4?1320.f:1610.f);
     Fanal->SetLightColor(Cle==TEXT("Feu")?FLinearColor(1.f,.4f,.09f):Cle==TEXT("Glace")||Cle==TEXT("Eau")?
      FLinearColor(.39f,.81f,1.f):FLinearColor(1.f,.76f,.41f));
@@ -747,7 +847,9 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
 
 void AnimerFaune(AMzZone& Zone,double Temps)
 {
- if(Zone.Edifices.Num()!=14 || FMath::Abs(Zone.Niveau)<=2.f)return;
+ if(Zone.Edifices.Num()!=14)return;
+ AnimerArtisans(Zone,Temps);
+ if(FMath::Abs(Zone.Niveau)<=2.f)return;
  const bool Plus=Zone.Niveau>0;
  auto* Socle=Zone.Edifices[Plus?9:2];
  if(!Socle||!Socle->IsVisible()||!Socle->GetNumChildrenComponents())return;

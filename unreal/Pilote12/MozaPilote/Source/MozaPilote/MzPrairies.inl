@@ -162,9 +162,9 @@
    };
    if(Rang==1){
     T(-Z*2.,Z*6.,.29,Bois);
-    B(Z*4.,2.,.33,1.24,Mur);
-    B(Z*4.-Y*.37,1.76,.06,1.,Os);
-    for(int J=-2;J<=2;++J)B(Z*(4.+.26*J)-Y*.45,1.2+.17*(J%2),.04,.04,Nuit);
+    A.Roue(Z*4.53-Y*.32,X,Z,1.02,Cuivre,Os);
+    T(Z*3.12-Y*.33,Z*3.57-Y*.33,.14,Cuivre);
+    for(int I=-2;I<=2;++I)T(X*I*.29+Z*3.-Y*.36,X*I*.29+Z*2.41-Y*.36,.068,Orge);
     for(int C:{-1,1}){
      A.Roue(Y*C*1.4+Z*.57,X,Z,1.17,Cuivre,Cuivre);
      T(X*1.77+Y*C*1.23+Z*.69,X*4.67+Y*C*1.23-Z*.54,.09,Bois);
@@ -234,9 +234,15 @@
       A.Amande(Cime-Z*3.,Cime+Z*4.,5.,4.4,J,J%3?Toit:Vert,9);
       const FVector Sac=Cime-Z*(7.+J%3);
       T(Cime,Sac,.093,Cuivre);
-      A.Amande(Sac-Z*2.,Sac+Z*1.5,1.4,1.4,J,Orge,9);
+      // Le tribut de Gramir est une gerbe liée, pas un fruit du verger.
+       for(int I=-3;I<=3;++I){
+        FVector Pied=Sac+X*I*.24;
+        T(Pied-Z*2.,Sac+X*I*.35+Z*1.64,.119,Orge);
+        A.Amande(Sac+X*I*.35+Z*1.4,Sac+X*I*.49+Z*(2.6+.31*(I%2)),.28,.26,I,Os);
+       }
+       T(Sac-Z*.46,Sac-Z*.19,.96,Cuivre);
       T(Sac+Z,Sac+Z*1.39,.68,Rose);
-      T(Sac-Y*1.16,Sac-Y*1.49,.66,Cuivre);
+      T(Sac-Y*.68,Sac-Y*1.05,.66,Cuivre);
      }
      for(int I=-4;I<=4;++I){
       const FVector P=X*I*1.86-Y*3.;

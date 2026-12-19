@@ -281,9 +281,12 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 		for(int32 Ligne=0;Ligne<N;++Ligne) for(int32 Colonne=0;Colonne<N;++Colonne)
 		{
 			const double DX=X0+Colonne*Pas-PlacePeuple.X,DY=Z0+Ligne*Pas-PlacePeuple.Y;
-			if (FMath::Abs(DX)>52. || FMath::Abs(DY)>52.) continue;
+			if (FMath::Abs(DX)>69. || FMath::Abs(DY)>69.) continue;
 			const double D=FMath::Sqrt(DX*DX+DY*DY);
-			const float Poids=1.f-FMath::SmoothStep(28.f,49.f,float(D));
+			// Un bord irrégulier, commun au terrain et à la marche. La bande
+   // intérieure accueille les habitations et les bosquets de lisière.
+   const double Limite=60.+4.3*FMath::Sin(DX*.113+DY*.08)+3.6*FMath::Cos(DY*.16);
+   const float Poids=1.f-FMath::SmoothStep(32.f,float(Limite),float(D));
 			float& Valeur=H[Etape][Ligne*N+Colonne];
 			Valeur=FMath::Lerp(Valeur,Assise+(Id==TEXT("RES122")?0.f:float(.022*DY+.13*FMath::Sin(DX*.34))),Poids);
 		}

@@ -428,11 +428,20 @@
    }
   }
     {
-   // L’éclair de verre taillé descend jusque dans la vasque de sable.
-   const FVector Points[]={Z*17.+X*3.,Z*10.-X*2.,Z*10.+X*1.64,Z*4.-X*1.48,Z*4.+X*.7,Z*.5-X*1.7};
-   for(int J=0;J<5;++J){
-    const FVector U=Points[J]*E,V=Points[J+1]*E;
-    A.Dalle((U+V)*.5,(V-U)*.54,Y*.51,FVector(V.Z-U.Z,0,U.X-V.X).GetSafeNormal()*1.08,FColor(255,245,144));
+   // Fulgurites creuses extraites du sable, fichées à différents angles.
+   for(int I=-1;I<=1;++I){
+    FVector Pied=X*I*1.53+Y*I*.36;
+    FVector Bout=(Pied+X*I*1.24+Z*(I==0?13.:8.)-Y*(I==0?3.9:5.))*E;
+    FVector D=(Bout-Pied).GetSafeNormal(),U,V;
+    D.FindBestAxisVectors(U,V);
+    for(int J=0;J<12;++J){
+     const double A0=PI*J/6.,A1=PI*(J+1)/6.;
+     const FVector R=U*FMath::Cos(A0)+V*FMath::Sin(A0),S=U*FMath::Cos(A1)+V*FMath::Sin(A1);
+     A.Panneau(Pied+R*.69,Pied+S*.69,Bout+S,Bout+R,J%3?Verre:Os);
+     A.Panneau(Bout+R,Bout+S,Bout+S*.72,Bout+R*.72,Os);
+     A.Panneau(Bout+R*.72,Bout+S*.72,Pied+S*.46,Pied+R*.46,Nuit);
+    }
+    A.Tige(Bout-D*2.,Bout-D*1.83,.75,.75,Gel?Toit:Lampe,12);
    }
    A.Tige(-Z*1.4,Z*.54,4.,4.6,Toit,12);
    if(Rang==7){

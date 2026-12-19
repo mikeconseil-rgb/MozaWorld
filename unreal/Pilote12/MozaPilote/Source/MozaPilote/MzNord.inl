@@ -16,7 +16,7 @@
  void Nord(const FString& Lieu,int Rang)
  {
   const bool Gel=K==TEXT("Glace");
-  const FColor Jade(77,201,159),Lave(249,76,11),Laque(154,27,24),Laiton(237,171,63);
+  const FColor Jade(77,201,159),Lave(240,65,8,4),Laque(154,27,24),Laiton(237,171,63);
   const FColor Saphir(32,75,144),Neige(206,231,234),Feutre(28,100,74);
   auto Radial=[&](double U){return X*FMath::Cos(U)+Y*FMath::Sin(U);};
   auto Cloche=[&](FVector C,double R){
@@ -222,7 +222,7 @@
      const double H=20.-FMath::Abs(I)*3.;
      A.Tige(P-Z*2.,P+Z*H,2.2,1.38,Mur,10);
      for(int J=1;J<4;++J)T(P+Z*(H-J*2.),P+Z*(H-J*2.+.38),1.66,Cuivre);
-     for(int J=-1;J<=1;++J)A.Amande(P+X*J*.61+Z*H,P+X*J*1.24+Z*(H+5.-J*J*1.83),.89,.74,J,J?Lave:Lampe);
+     for(int J=-1;J<=1;++J)A.Amande(P+X*J*.61+Z*H,P+X*J*1.24+Z*(H+5.-J*J*1.83),.89,.74,J,J?Lave:FColor(255,142,26,4));
     }
    }
   }
@@ -257,7 +257,7 @@
      else B(C+X*(J-1)*.45+Z*(H-.11),.11,.47,.14,Rang==5?Lave:Cuivre);
     }
     if(Gel&&Rang==5)T(C+Z*(H-1.),C+Z*(H+.48),.43,Laiton);
-    if(!Gel&&Rang==5)A.Amande(C+Z*(H-.62),C+Z*(3.+I*.64),.69,.84,I,I%2?Lave:Lampe);
+    if(!Gel&&Rang==5)A.Amande(C+Z*(H-.62),C+Z*(3.+I*.64),.69,.84,I,I%2?Lave:FColor(255,142,26,4));
    }
   }else if(Rang==4){
    for(int I=0;I<9;++I){
@@ -272,7 +272,7 @@
      for(int J=1;J<=9;++J){
       const double Tps=J/9.;
       const FVector Q=V*(2.61+Tps*6.)+Z*((6.+I%3*2.)*4.*Tps*(1.-Tps));
-      A.Tige(P,Q,.34,.36,J%3?Lave:Lampe,8);
+      A.Tige(P,Q,.34,.36,J%3?Lave:FColor(255,142,26,4),8);
       P=Q;
      }
     }
@@ -329,14 +329,14 @@
       for(int L=1;L<=7;++L){
        const double U=L/7.;
        const FVector Q=V*(R-.46+2.6*U)+Z*(H+4.*U-(I?10.22:6.6)*U*U);
-       A.Tige(P,Q,.29,.32,L%3?Lave:Lampe,7);
+       A.Tige(P,Q,.29,.32,L%3?Lave:FColor(255,142,26,4),7);
        P=Q;
       }
      }
     }
     for(int I=-2;I<=2;++I){
      const double H=25.-I*I*1.76;
-     A.Amande(X*I*.81+Z*14.,X*I*1.84+Z*H,.81,.83,I,I%2?Lave:Lampe);
+     A.Amande(X*I*.81+Z*14.,X*I*1.84+Z*H,.81,.83,I,I%2?Lave:FColor(255,142,26,4));
      A.Amande(X*I*1.98+Z*(H+.53),X*I*2.07+Z*(H+1.9),.42,.43,0,Lave);
     }
    }

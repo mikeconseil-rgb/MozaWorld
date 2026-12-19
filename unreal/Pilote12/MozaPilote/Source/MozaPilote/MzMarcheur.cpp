@@ -1590,7 +1590,8 @@ void AMzMarcheur::Tick(float Dt)
 		// Deux phases laissent le terrain, puis l'exposition, se stabiliser.
 		static const bool bAtlas = FParse::Param(FCommandLine::Get(),TEXT("MzAtlas"));
 		static const bool bComplet=FParse::Param(FCommandLine::Get(),TEXT("MzQuinze"));
-		const bool bEntrees=FParse::Param(FCommandLine::Get(),TEXT("MzEntrees"));
+		const bool bVillage=FParse::Param(FCommandLine::Get(),TEXT("MzVillage"));
+		const bool bEntrees=bVillage || FParse::Param(FCommandLine::Get(),TEXT("MzEntrees"));
 		const bool bDix=bEntrees || FParse::Param(FCommandLine::Get(),TEXT("MzDix"));
 		const bool bMetiers=FParse::Param(FCommandLine::Get(),TEXT("MzMetiers"));
 		if (bAtlas || bComplet || bMetiers || bDix)
@@ -1606,7 +1607,7 @@ void AMzMarcheur::Tick(float Dt)
 			}
 			AMzZone* Site = Mode->Zones[Index/Nb];
 			const bool PiloteEau=Site->Id==TEXT("RES122") || Site->Id==TEXT("ANT");
-			if ((bMetiers && !bDix && !PiloteEau)||(bDix && PiloteEau))
+			if (!bVillage && ((bMetiers && !bDix && !PiloteEau)||(bDix && PiloteEau)))
 			{
 				Index+=Nb;
 				return;
@@ -1651,11 +1652,11 @@ void AMzMarcheur::Tick(float Dt)
 			else
 			{
 				const FString Nom=FPaths::ChangeExtension(Capture,TEXT(""))+FString::Printf(TEXT("_%s_%d%s.png"),*Site->Id,Site->NiveauCible,Entree?TEXT("_sol"):TEXT(""));
-				const bool Paire=Phase==2 && Site->NiveauCible!=0 && FParse::Param(FCommandLine::Get(),TEXT("MzBattements")) && FParse::Param(FCommandLine::Get(),TEXT("MzFaune"));
+				const bool Paire=Phase==2 && Site->NiveauCible!=0 && (bVillage || (FParse::Param(FCommandLine::Get(),TEXT("MzBattements")) && FParse::Param(FCommandLine::Get(),TEXT("MzFaune"))));
     if(Paire)
     {
      FScreenshotRequest::RequestScreenshot(FPaths::ChangeExtension(Nom,TEXT(""))+TEXT("_avant.png"),false,false);
-     Prochaine=Temps+.41f;
+     Prochaine=Temps+(bVillage?1.16f:.41f);
      Phase=3;
      return;
     }

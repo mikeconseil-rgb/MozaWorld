@@ -19,14 +19,30 @@ for(const z of zones)if(provinces[z.id]){
   assert(titres.every(t=>t.trim()),z.id)
  }
 }
+const pierre={
+ ANT:['Pilotis des lucioles','Logis du péage','Ogre arpenteur','Nasses de Vespérine','Maison des contrebandiers','Galerie des commis','Ruche de la reine'],
+ RES122:['Mâchoires de pierre','Halle du quai','Ogre arpenteur','Pesée des branches','Maison des plongeurs','Arches de la pénurie','Balance du corail']
+}
 const rangs=['Site libre','Porte','Logis et ateliers','Gardien','Beffroi','Maison haute','Passerelle','Monument']
 const noms=new Set(),hashes=new Map(),images={}
 const figures={Feu:'Phénix de Sainte-Orme',Glace:'Ours de convoi',Eau:'Crabe aux vannes',Vent:'Fée des caps',Pierre:'Ogre arpenteur',Sève:'Ent fruitier'}
-function entree(z,n){
- if(!process.argv[6]||!provinces[z.id]||Math.abs(n)!==7)return
- const f=path.resolve(process.argv[6])+'_'+z.id+'_'+n+'_sol.png'
- assert.equal(path.dirname(f),path.dirname(prefixe),'Placer les entrées à côté des vues hautes')
+const indice=process.argv.indexOf('--reference')
+const reference=indice<0?null:path.resolve(process.argv[indice+1])
+function ancien(z,n){
+ if(!reference)return
+ assert.equal(path.dirname(reference),path.dirname(prefixe),'Placer les versions ensemble')
+ const f=reference+'_'+z.id+'_'+n+'.png'
  assert.equal(fs.readFileSync(f).subarray(-8,-4).toString(),'IEND',f)
+ return encodeURIComponent(path.basename(f))
+}
+const village=process.argv.includes('--village')
+function entree(z,n,avant=false){
+ if(!process.argv[6]||(!village&&!provinces[z.id])||Math.abs(n)!==7)return
+ const f=path.resolve(process.argv[6])+'_'+z.id+'_'+n+(avant?'_sol_avant.png':'_sol.png')
+ assert.equal(path.dirname(f),path.dirname(prefixe),'Placer les entrées à côté des vues hautes')
+ const photo=fs.readFileSync(f)
+ assert.equal(photo.subarray(-8,-4).toString(),'IEND',f)
+ if(avant)assert(!photo.equals(fs.readFileSync(f.replace(/_avant\.png$/,'.png'))),'Vues de rue identiques '+f)
  return encodeURIComponent(path.basename(f))
 }
 function portrait(z,n,cle){
@@ -54,8 +70,14 @@ for(const z of zones){
    if(Math.abs(n)===3)assert(new RegExp('GARDIEN '+z.id+' '+cle+' [1-9][0-9]* [1-9][0-9]* [1-9][0-9]*').test(journal),'Gardien incomplet '+nom)
    if(n)assert(new RegExp('QUARTIER '+z.id+' '+cle+' '+Math.abs(n)+' faces=[1-9]').test(journal),'Géométrie manquante '+nom)
   }
+  if(village&&journal&&n&&Math.abs(n)!==3){
+   const rang=Math.abs(n)
+   assert(journal.includes('ARTISAN '+z.id+' '+cle+' '+rang+'\n')||journal.includes('ARTISAN '+z.id+' '+cle+' '+rang+'\r'), 'Artisan absent '+nom)
+   const emprise=journal.match(new RegExp('HABITAT '+z.id+' '+cle+' '+rang+' ([0-9.]+)'))
+   assert(emprise&&Number(emprise[1])>=12&&Number(emprise[1])<=34,'Habitat hors du quartier '+nom)
+  }
   if(n)noms.add(cle)
-  images[z.id].push({src:encodeURIComponent(path.basename(nom)),niveau:n,sol:entree(z,n),gardien:portrait(z,n,cle),nom:n?peuples[cle].nom:'Neutre',rang:n&&provinces[z.id]?provinces[z.id][cle][Math.abs(n)-1]:n&&cle==='Eau'&&etapes[z.id]?etapes[z.id][Math.abs(n)+1]:Math.abs(n)===5&&cle==='Eau'?'Écluse':rangs[Math.abs(n)]})
+  images[z.id].push({src:encodeURIComponent(path.basename(nom)),niveau:n,ancien:ancien(z,n),sol:entree(z,n),avant:village?entree(z,n,true):null,gardien:portrait(z,n,cle),nom:n?peuples[cle].nom:'Neutre',rang:village&&n<0&&pierre[z.id]?pierre[z.id][-n-1]:n&&provinces[z.id]?provinces[z.id][cle][Math.abs(n)-1]:n&&cle==='Eau'&&etapes[z.id]?etapes[z.id][Math.abs(n)+1]:Math.abs(n)===5&&cle==='Eau'?'Écluse':rangs[Math.abs(n)]})
  }
 }
 assert.equal(noms.size,6)
@@ -78,7 +100,7 @@ const contenu=`<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="
 body{margin:0 auto;padding:3vw;max-width:1300px;background:#101619;color:#f7ebcd;font:16px/1.5 system-ui}h1{font:2rem Georgia}select,button{border:1px solid #776647;padding:.5rem;background:#1e282b;color:inherit;font:inherit;max-width:100%;cursor:pointer}button[aria-pressed=true]{background:#f3c780;color:#171c22}img{width:100%;display:block}#pas{display:flex;flex-wrap:wrap;gap:.25rem;margin:1rem 0}article,aside,#entrees{display:grid;grid-template-columns:1fr 1fr;gap:1vw}section div{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:.6rem}h2{font-size:1rem}p{color:#a5c8bd}a{color:inherit}@media(max-width:800px){article,aside,#entrees{display:block}}</style>
 <h1>Les quartiers de la Grande Rupture</h1>
 <select aria-label="Zone" id="zone"></select> <label><input type="checkbox" id="duel"> Comparer les deux factions au même rang</label><nav id="pas"></nav><article></article><div id="entrees"></div><section></section><aside></aside>
-<details id="atlas"><summary>Parcourir les dix zones à −7 et +7</summary><div></div></details>
+<details id="atlas"><summary>Parcourir les quartiers à −7 et +7</summary><div></div></details>
 <style>
 details{margin-top:2rem;border-top:1px solid #776647;padding-top:1rem}
 summary{cursor:pointer;color:#f3c780;font-weight:bold}
@@ -142,11 +164,38 @@ function voir(i){
  for(const k of duel.checked&&n?[-Math.abs(n),Math.abs(n)]:n<0?[n+1,n]:n>0?[n-1,n]:[0]){
   const z=images[liste.value][k+7],a=document.createElement('a'),h=document.createElement('h2'),img=new Image()
   h.textContent=(k>0?'+':'')+k+' · '+z.nom+' · '+z.rang
-  a.href=img.src=z.src;img.alt=h.textContent;a.append(h,img);cadre.append(a)
+  a.href=img.src=z.src;img.alt=h.textContent;a.append(h,img)
+  if(z.ancien){
+   const bloc=document.createElement('div'),version=document.createElement('button')
+   version.textContent='Voir la version précédente'
+   version.setAttribute('aria-pressed','false')
+   version.onclick=()=>{
+    const ancien=version.getAttribute('aria-pressed')==='false'
+    version.setAttribute('aria-pressed',String(ancien))
+    version.textContent=ancien?'Revenir à la refonte':'Voir la version précédente'
+    h.textContent=(k>0?'+':'')+k+' · '+z.nom+' · '+(ancien?'Avant la refonte':z.rang)
+    a.href=img.src=ancien?z.ancien:z.src
+    img.alt=h.textContent
+   }
+   bloc.append(a,version);cadre.append(bloc)
+  }else cadre.append(a)
   if(z.sol){
    const lien=document.createElement('a'),vue=new Image(),titre=document.createElement('h2')
    titre.textContent='Entrée · '+z.nom
-   lien.href=vue.src=z.sol;vue.alt=titre.textContent;lien.append(titre,vue);entrees.append(lien)
+   lien.href=vue.src=z.sol;vue.alt=titre.textContent;lien.append(titre,vue);const panneau=document.createElement('div')
+   panneau.append(lien);entrees.append(panneau)
+   if(z.avant){
+    const geste=document.createElement('button')
+    geste.textContent='Revoir le geste précédent'
+    geste.setAttribute('aria-pressed','false')
+    geste.onclick=()=>{
+     const precedent=geste.getAttribute('aria-pressed')==='false'
+     geste.setAttribute('aria-pressed',String(precedent))
+     geste.textContent=precedent?'Montrer le geste suivant':'Revoir le geste précédent'
+     lien.href=vue.src=precedent?z.avant:z.sol
+    }
+    panneau.append(geste)
+   }
   }
  }
 }

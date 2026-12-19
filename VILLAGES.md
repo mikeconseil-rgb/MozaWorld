@@ -1,0 +1,52 @@
+# Les villages des douze zones
+
+La comparaison utilise la révision `c7815ff` comme référence. Cette passe conserve les règles, les signes, les chroniques et les six peuples. À zéro, le village disparaît. Les habitants sont des éléments de la simulation visuelle. Un achat à l’étal ne modifie ni l’inventaire ni le Lutrin.
+
+## Construction
+
+- **Plans**. Les dix maisons d’un quartier au septième rang apparaissent par groupes de 1, 1, 0, 2, 2, 2, 2. Le troisième rang reste réservé au gardien. Les parcelles sont choisies dans `MzHabitats.inl`. Le générateur intègre les maisons dans les maillages des rangs. Les variations comprennent la pente des versants, les lucarnes, les galeries, les étages, la largeur et l’orientation. Il s’agit de modèles procéduraux. Les portes et fenêtres restent décoratives.
+- **Terrain**. Le sol de marche et le terrain utilisent la même transition irrégulière vers le relief. Les bosquets s’arrêtent avant l’axe d’entrée. Un contrôle mesure le rayon maximal des nouveaux sommets par rang et signale les groupes hors emprise. Il ne détecte pas toutes les intersections.
+- **Matières**. Les coordonnées de projection sont locales et métriques. L’alpha des sommets code les familles de surface de `M_Quartiers`. 0 désigne la peinture de base, 1 le bois, 2 la maçonnerie, 3 le métal, 4 le verre épais opaque, 5 le tissu, 6 les zones lumineuses et 7 les couvertures. La recette Python régénère le matériau avec le commandlet Unreal `-run=pythonscript -AllowCommandletRendering -script=<chemin absolu de Scripts/mz_quartiers.py>`.
+- **Rue**. Six villageois au rang 7. Les mains, les bras, les jambes et les charges sont modélisés. Les bras bougent ensemble sur un pivot commun. Le client traverse la place, fait halte et repart avec une charge. Son panier est animé sur un cycle de seize secondes. Deux porteurs font des allers-retours. Leurs trajets prescrits ne sont pas des itinéraires calculés par navigation. Les figurants ne bloquent pas le joueur.
+- **Récits**. À Balo, les tubes de fulgurite ont une ouverture et une paroi interne. Les gerbes du tribut et l’anneau remplacent les fruits et la pancarte à Gramir. Dans la pénurie, Cezo expose une balance de corail entre les pierres et l’Exarchat suspend ses nasses à la ruche.
+
+## Reproduire la revue
+
+Compiler MozaPiloteEditor en Development Win64. En mode jeu, utiliser la même taille de fenêtre 960 × 540. Les commandes suivantes supposent les dossiers de captures déjà créés. Les deux séries Unreal utilisent le même préfixe et des journaux distincts.
+
+```text
+-MzQuinze -MzQuartiers -MzCapture=C:/Rendus/VillagesJ.png -abslog=C:/Rendus/VillagesJ.log
+-MzVillage -MzCapture=C:/Rendus/VillagesJ.png -abslog=C:/Rendus/PortesVillagesJ.log
+-MzZone=RES -MzNiveau=7 -MzCible=quartier -MzVue=sol -MzCap=90 -MzRecul=26 -MzTangage=4 -benchmark -fps=24 -MzRafale -MzCapture=C:/Rendus/MarcheJ.png
+```
+
+Depuis la racine du dépôt, avec Node et Playwright pour Edge, lancer les commandes suivantes. Jalons désigne les tenues déjà exportées et ProvincesE les vues précédentes. Garder les images près des fichiers HTML et réserver les clés JSON au responsable de la revue.
+
+```powershell
+node unreal/Pilote12/outils/revue-peuples.cjs C:/Rendus/VillagesJ C:/Rendus/VillagesJ.log C:/Rendus/Jalons - C:/Rendus/VillagesJ --village --reference C:/Rendus/ProvincesE
+node unreal/Pilote12/outils/gestes-village.cjs C:/Rendus/MarcheJ
+node unreal/Pilote12/outils/revue-aveugle.cjs C:/Rendus/VillagesJ C:/Rendus/JuryJ --village
+node unreal/Pilote12/outils/duel-villages.cjs C:/Rendus/ProvincesE C:/Rendus/VillagesJ C:/Rendus/DuelJ
+```
+
+Dans le premier essai, donner uniquement les six planches numérotées aux trois critiques. Dans le second, demander à trois autres lecteurs de comparer les deux versions en aveugle sur cinq planches, avec A à gauche, B à droite et = pour égalité. Une paire témoin est identique. Utiliser `node unreal/Pilote12/outils/duel-villages.cjs --votes C:/Rendus/DuelJ.json` suivi des trois bulletins de 25 caractères. Les deux essais répondent à des questions différentes.
+
+## Résultats
+
+Les jurys sont des agents du même modèle dans des contextes séparés. Ils ne reçoivent pas les notes passées ni le seuil demandé. Les notes sur captures sont subjectives. Aucune de ces mesures ne représente une enquête auprès des joueurs.
+
+| Passe | Art | Exécution | Récit | Lisibilité | Vie du village |
+|---|---:|---:|---:|---|---:|
+| F | 73 | 59 | 56 | 67 | non mesurée |
+| G | 73 | 58 | 56 | 65 | 32 |
+| H | 74 | 54 | 56 | orientation 67, distinction 78 | 42 |
+| I | 76 | 62 | 61 | orientation 67, distinction 78 | 46 |
+| J | 76 | 61 | 57 | orientation 61, distinction 80 | 42 |
+
+F portait sur dix zones. G réintègre les deux premières et corrige le placement des maisons par rapport au centre de leur zone. H introduit les postes de travail, I les nouveaux plans et les échanges, J revoit notamment les jetées de Cezo et la lumière du Puits. Les variations de quelques points peuvent venir du jury.
+
+Face à la référence, I recueille 66 voix sur 72 et J en recueille 71, avec unanimité dans 23 cas sur 24. L’Exarchat à −7 divise le jury sur la lisibilité de sa tour. Les trois juges ont repéré la paire identique. Les 98,6 % mesurent la préférence entre deux versions. Le seuil de qualité absolue de 98/100 reste hors d’atteinte sur cette passe.
+
+Les deux prises au sol montrent mal les échanges. La prochaine épreuve devrait suivre un cycle complet avec les mêmes cadrages dans chaque version. À corriger en priorité, les rues trop semblables autour des monuments, les bifurcations peu visibles et les métiers difficiles à identifier sans texte.
+
+Les tests Catalogue et Purification passent. Les 180 vues couvrent les 168 transitions. Un changement de pixels ne garantit pas une transformation perceptible. Chaque série de captures signale une saturation de la file Non-Nanite Marking Job. Le coût des ombres reste à mesurer.

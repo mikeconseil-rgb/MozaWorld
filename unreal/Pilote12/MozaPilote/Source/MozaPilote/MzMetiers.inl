@@ -172,3 +172,85 @@
    }
   }
  }
+
+ // La pierre ferme le quai à Cezo. À l'Exarchat elle porte les nasses
+ // de Vespérine, seuls repères lumineux de la mangrove nocturne.
+ void Penurie(const FString& Lieu,int Rang)
+ {
+  if(Lieu==TEXT("ANT")){
+   const FColor Larve(44,211,182,6),Pourpre(119,30,86,5);
+   if(Rang==1){
+    for(int S:{-1,1})for(int I=0;I<3;++I){
+     const FVector P=X*S*(3.9+I*1.39)+Y*I*1.21;
+     T(P-Z*1.6,P+Z*(3.4+I),.25,Bois);
+     A.Tige(P+Z*(2.44+I),P+Z*(3.53+I),.67,.51,Pourpre,8);
+     A.Amande(P+Z*(2.57+I)-Y*.65,P+Z*(3.3+I)-Y*.65,.18,.24,0,Larve);
+    }
+    return;
+   }
+   const double R=Rang==7?7.2:4.58;
+   for(int S:{-1,1})for(int J=-1;J<=1;++J){
+    const FVector W=X*S*R*.68+Y*J*R*.54;
+    T(W*1.42-Z*2.,W+Z*R*1.66,.39,Bois);
+    T(W+Z*R*1.66,Z*R*2.43,.31,Cuivre);
+    const FVector N=W+Z*(1.5+J*.66);
+    T(N,W+Z*R*1.23,.083,Os);
+    A.Amande(N-Z*.91,N+Z*1.12,.97,.89,0,Pourpre,9);
+    for(int I=-1;I<=1;++I)T(N+X*I*.28-Y*.71,N+X*I*.28-Y*.95,.087,Larve);
+   }
+   for(int J=0;J<11;++J){
+    const double Rayon=R*(.22+.78*FMath::Sin((J+.5)*PI/11.));
+    const FVector P=Z*R*(.72+J*.17);
+    A.Tige(P,P+Z*R*.18,Rayon,Rayon*.96,J%3?Mur:Pourpre,12);
+    for(int I=0;I<12;++I){
+     const double U=I*PI/6.;
+     const FVector D=X*FMath::Cos(U)+Y*FMath::Sin(U),Q=P+D*Rayon*.98+Z*R*.08;
+     A.Tige(Q-D*.21,Q+D*.12,.36,.33,Cuivre,6);
+     T(Q+D*.11,Q+D*.16,.23,(I+J)%4?Nuit:Larve);
+    }
+   }
+   return;
+  }
+  const FColor Corail(222,59,47,5);
+  if(Rang==1){
+   for(int S:{-1,1})for(int J=0;J<6;++J){
+    FVector Q=X*S*(3.47+J*.81)+Y*(J*.8);
+    A.Tige(Q-Z*1.7,Q+Z*(4.6-J*.39)-X*S*1.1,1.22,.34,J%2?Toit:Mur,6);
+   }
+   return;
+  }
+  // Deux plateaux inégaux. Le corail est rationné par les commis du quai.
+  const double E=Rang==4?.57:1.;
+  if(Rang==7){
+   // Le fléau de la balance traverse la haute guérite du quai.
+   for(int I=0;I<10;++I){
+    const double R=3.92-I*.163;
+    A.Tige(Z*(I*1.63-1.3),Z*(I*1.63+.4),R,R-.15,I%3?Toit:Mur,8);
+   }
+   T(Z*14.6,Z*15.42,3.71,Cuivre);
+   for(int S:{-1,1})for(int J:{-1,1}){
+    const FVector Pilier=X*S*1.7+Y*J*1.7;
+    T(Pilier+Z*15.,Pilier+Z*21.,.24,Bois);
+   }
+   A.Tige(Z*16.,Z*20.,1.29,1.29,FColor(252,134,24,6),8);
+   A.Tige(Z*20.,Z*21.36,3.89,2.67,Mur,8);
+   A.Tige(Z*21.36,Z*27.,2.69,.07,Bord,8);
+   Hampe(Z*25.,4.);
+  }
+  A.Tige(-Z*2.,Z*19.*E,1.9*E,.77*E,Mur,8);
+  T((-X*11.+Z*12.)*E,(X*11.+Z*18.)*E,.49*E,Cuivre);
+  A.Roue(Z*15.*E-Y*E,X,Z,E*2.,Cuivre,Os);
+  for(int S:{-1,1}){
+   const FVector Q=(X*S*9.+Z*(15.+S*2.45))*E,P=Q-Z*8.*E;
+   for(int J=0;J<3;++J){
+    const FVector U=X*FMath::Cos(J*2.094)+Y*FMath::Sin(J*2.094);
+    T(Q,P+U*E*3.37,.112*E,Os);
+   }
+   A.Tige(P-Z*E*1.27,P,1.48*E,3.44*E,Cuivre,18);
+   if(S<0)for(int J=-1;J<=1;++J){
+    FVector C=P+X*J*1.33*E;
+    T(C,C+Z*E*3.,.27*E,Corail);
+    for(int I:{-1,1})T(C+Z*E*1.1,C+X*I*.92*E+Z*E*2.3,.19*E,Corail);
+   }
+  }
+ }
