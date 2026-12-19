@@ -397,14 +397,55 @@
    }
    A.Roue(X*6.-Y*2.61+Z*1.41,X,Z,1.33,Cuivre,Os);
   }else{
-   for(int I=0;I<20;++I){
-    const FVector P=Radial(I*PI*.1)*8.,Q=Radial((I+1)*PI*.1)*8.;
-    A.Panneau(P+Z*7.,Q+Z*7.,Q*.054+Z*17.,P*.054+Z*17.,I%2?Laque:Os);
-    A.Panneau(P+Z*7.,Q+Z*7.,Q+Z*6.,P+Z*6.,I%2?Os:Laque);
-    if(I%2==0)T(P-Z*2.,P+Z*7.,.19,Bois);
+   // Chapiteau des dés. Deux mâts de forge tendent une toile de lie-de-vin.
+   // Le creux entre les pointes préserve la vue sur la roue du septième rang.
+   const FColor Serge(88,20,34,5),Doublure(48,16,30,5),FerNoir(45,38,47,10);
+   for(int S:{-1,1}){
+    const FVector Mat=X*S*4.35;
+    T(Mat-Z*2.,Mat+Z*14.9,.29,FerNoir);
+    for(int Anneau=0;Anneau<4;++Anneau)T(Mat+Z*(11.8+.82*Anneau),Mat+Z*(12.+.82*Anneau),.36,Cuivre);
+    A.Tige(Mat+Z*14.9,Mat+Z*16.3,.45,.025,Laiton,8);
+    for(int D:{-1,1}){
+     auto Toile=[&](int I,int J){
+      const double U=I/8.,V=J/5.;
+      const double H=7.1+6.8*FMath::Pow(U,2.3);
+      const FVector Faite=X*S*4.35*U+Z*H;
+      const FVector Rive=X*S*8.*U+Y*D*(6.65-1.45*U)+Z*(5.9-.72*FMath::Sin(PI*U));
+      return FMath::Lerp(Faite,Rive,V)-Z*((H-5.)*.24*FMath::Sin(PI*V));
+     };
+     for(int I=0;I<=8;++I){
+      for(int J=0;J<5;++J){
+       const FVector P=Toile(I,J),Q=Toile(I,J+1);
+       if(I<8){
+        const FVector R=Toile(I+1,J),W=Toile(I+1,J+1);
+        if(S*D>0)A.Panneau(P,R,W,Q,I%3?Serge:Doublure);
+        else A.Panneau(P,Q,W,R,I%3?Serge:Doublure);
+       }
+       if(I%2==0&&(I||S>0))T(P,Q,I==8?.115:.061,I==8?Cuivre:Laiton);
+      }
+      if(I==8)continue;
+      const FVector P=Toile(I,5),Q=Toile(I+1,5),Bas=(P+Q)*.5-Z*(I%2?.82:1.24);
+      T(P,Q,.105,Cuivre);
+      A.Panneau(P,Q,(Q+Bas)*.5-Z*.35,(P+Bas)*.5-Z*.35,Doublure);
+      T(Bas+Z*.32,Bas-Z*.04,.067,Laiton);
+      if((I==0&&S>0)||I==5){
+       const FVector Colonne=Toile(8,5);
+       if(I){
+        T(Colonne-Z*8.,Colonne,.23,FerNoir);
+        T(Colonne,Mat+Z*13.9,.16,Cuivre);
+        T(Colonne-Z*2.,Toile(6,5),.14,Cuivre);
+       }
+       T(P,P-Z*1.34,.045,FerNoir);
+       Lanterne(P-Z*1.34);
+      }
+     }
+    }
+    // Les dés restent visibles sur leurs tables, à l'écart de l'allée.
+    const FVector Table=X*S*4.35-Y*3.35;
+    B(Table-Z*.28,1.56,1.43,1.17,FerNoir);
+    B(Table+Z*.96,1.67,1.54,.09,Feutre);
+    De(Table+Z*2.11,1.06,S<0?5:6);
    }
-   Hampe(Z*16.,5.);
-   De(-X*2.4-Y*3.+Z*1.33,1.91,5);De(X*2.4-Y*3.+Z*1.33,1.91,6);
   }
  }else if(Rang==7){
  // Les deux monuments se lisent par-dessus la tribune du quatrième rang.
