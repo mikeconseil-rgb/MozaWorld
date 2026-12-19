@@ -188,3 +188,15 @@ Le jury AG note 77 en direction artistique, 65 en exécution, 63 en récit, 77 e
 L'agent de cohérence a vérifié les 22 mondes et les deux camps des quatre sites. À Givrecloche, le dé et le grelot interprètent les paris et l'orgue. À Balo, les artisans façonnent le verre après sa récolte, la foudre garde son rôle dans sa formation. Les peaux de Kobor et les tissus de l'Exarchat restent à différencier selon leur histoire aux deux pôles.
 
 Les deux passes compilent. Chacune couvre 180 vues de progression, 168 transitions et 48 vues de rue. Catalogue et Purification réussissent. Les journaux de rendu ne signalent aucune erreur et contiennent toujours un avertissement sur la file de calcul des ombres virtuelles.
+
+## Passes AH et AI — pesée à Cezo et paysages habités
+
+Le marché de Cezo reprend un détail de sa chronique. Le plongeur propose une branche de corail et le souffleur ses perles de verre bleu. Le fléau de la balance s'incline et les deux plateaux restent horizontaux. Trois perles évoquent la pénurie et sept l'abondance. Ce choix visuel n'affecte pas les quantités dans le Lutrin. À Kobor, la suie du Mensonge couvre les peaux et la Vérité en révèle la doublure. À l'Exarchat, une poche est cousue sous la pièce de contrebande de la Nuit.
+
+Le jury AH note 76 en direction artistique, 63 en exécution, 64 en récit, 79 en orientation, 86 en distinction et 68 en vie. Dans le duel AG et AH, AH est retenue 51 fois sur 72 dont 16 sur 18 à Cezo, Kobor et l'Exarchat. Les trois lecteurs ont reconnu le témoin identique. Le contraste des habitants dans les scènes bleues reste critiqué.
+
+En AI, essai local, les groupes extérieurs suivent la pente et la polarité. Leur position varie à chaque rang. Les conifères de la taïga, les palétuviers sur racines échasses, les vergers, les sillons, les séchoirs de la lagune et les bancs rocheux prennent place dans le maillage de lisière sans collision. Le couloir d'arrivée reste réservé.
+
+Le jury AI note 76 en direction artistique, 63 en exécution, 59 en récit, 73 en orientation, 82 en distinction et 61 en vie. En survol, AI recueille 50 choix sur 72 et 13 unanimités. Le témoin est reconnu. Les trois lecteurs préfèrent AH à Balo +7 et Zima +7. Sur les pentes, des bancs de roche trop réguliers et des herbes au flanc du canyon dégradent l'implantation. Le paysage AI reste en essai local pour corriger ces cas avant intégration.
+
+Les deux séries ont compilé avec 180 vues distinctes, 168 transitions et 48 captures au sol par série. Catalogue et Purification réussissent. Les journaux ne signalent aucune erreur de rendu et contiennent l'avertissement de saturation des ombres virtuelles.

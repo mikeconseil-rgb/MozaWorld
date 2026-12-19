@@ -44,6 +44,11 @@ static void Costume(FAtelier& Corps,FAtelier& Bras,FAtelier* Jambes,FAtelier& Ha
   K==TEXT("Feu")?FColor(161,44,32):K==TEXT("Eau")?FColor(29,105,126):FColor(119,65,83);
  const FColor Tresse=Vent?FColor(237,181,105):Gel?FColor(172,228,229):Jardin?FColor(203,208,73):Or;
  const FColor Peau=Rang%2?FColor(224,148,94,8):FColor(235,178,121,8);
+ // Les doublures claires séparent les silhouettes des façades de glace.
+ if(Rang==2||Rang==5){
+  if(Gel)Drap=Rang==2?FColor(161,198,208,5):FColor(91,86,144,5);
+  else if(K==TEXT("Eau"))Drap=Rang==2?FColor(60,153,150,5):FColor(166,77,45,5);
+ }
  if(Rang==4||Rang==6)Drap=FColor(Drap.R*.62,Drap.G*.63,Drap.B*.73);
  const FColor Peausserie(100,47,31,9);
  const bool Marin=K==TEXT("Eau"),Fer=K==TEXT("Feu");
@@ -110,6 +115,14 @@ static void Costume(FAtelier& Corps,FAtelier& Bras,FAtelier* Jambes,FAtelier& Ha
  for(int I=0;I<3;++I){
   const FVector Bouton=Z*(1.16+I*.083)-Y*(.24+I*.018);
   Corps.Tige(Bouton,Bouton-Y*.024,.028,.023,Or,6);
+ }
+ if(Rang==5){
+  // L'inspecteur ou le compagnon est identifiable de dos par sa besace.
+  const FVector Sac=X*.199+Y*.24+Z*.99;
+  Corps.Dalle(Sac,X*.16,Y*.091,Z*.162,Peausserie);
+  Corps.Dalle(Sac+Z*.093+Y*.093,X*.169,Y*.019,Z*.081,Lin);
+  Corps.Tige(Sac+Y*.103,Sac+Y*.136,.042,.041,Or,7);
+  Corps.Tige(Sac+Z*.13,-X*.19+Y*.18+Z*1.44,.04,.039,Peausserie,6);
  }
  // Capuchon rabattant et doublure du col.
  Corps.Tige(Z*1.45+Y*.05,Z*1.72+Y*.03,.246,.243,Drap,12);
@@ -596,7 +609,7 @@ static void Greer(AMzZone& Zone,USceneComponent* Figure,UMaterialInterface* Mati
 // Avant l'arrivée du second ouvrier, le cadre sert d'appui.
 static bool Binome(const FString& Id)
 {
- return Id==TEXT("MAR")||Id==TEXT("ANT")||Id==TEXT("DON045")||Id==TEXT("RES227");
+ return Id==TEXT("MAR")||Id==TEXT("ANT")||Id==TEXT("DON045")||Id==TEXT("RES227")||Id==TEXT("RES122");
 }
 static void Ouvrage(AMzZone& Zone,USceneComponent* Figure,UMaterialInterface* Matiere,const FString& Cle)
 {
@@ -614,6 +627,47 @@ static void Ouvrage(AMzZone& Zone,USceneComponent* Figure,UMaterialInterface* Ma
   Cadre.Tige(Pied+Z*.78,Pied+Z*.88,.082,.081,Or,8);
  }
  Cadre.Tige(Axe-X*.51+Z*.76,Axe+X*.51+Z*.76,.065,.065,Acier,7);
+ if(Zone.Id==TEXT("RES122")){
+  // Cezo, pesée du corail contre le verre de la lagune.
+  const FVector Pivot=Axe+Z*2.09;
+  Cadre.Tige(Axe+Z*.72,Pivot+Z*.23,.066,.056,Or,9);
+  Cadre.Tige(Pivot-X*.12,Pivot+X*.12,.143,.143,Acier,9);
+  Cadre.Amande(Pivot+Z*.181,Pivot+Z*.57,.118,.136,0,Lin,8);
+  Objet.Tige(-Y*.69,Y*.69,.052,.052,Or,9);
+  Objet.Tige(-Z*.22,Z*.32,.037,.012,Laque,6);
+  auto* Chassis=Monter(Zone,Figure,Matiere,Cadre);
+  auto* BrasBalance=Monter(Zone,Chassis,Matiere,Objet);
+  BrasBalance->SetRelativeLocation(Pivot*100.);
+  for(int S:{-1,1}){
+   FAtelier Plateau{};
+   Plateau.Origine=FVector::ZeroVector;
+   Plateau.bConstruire=true;
+   FVector Fond=-Z*.98;
+   Plateau.Tige(Fond-Z*.071,Fond,.156,.278,Or,12);
+   Plateau.Tige(Fond,Fond+Z*.024,.287,.287,Acier,12);
+   for(int I=0;I<3;++I){
+    const double U=I*PI*2./3.;
+    Plateau.Tige(FVector::ZeroVector,Fond+(X*FMath::Cos(U)+Y*FMath::Sin(U))*.27,.013,.013,Lin,5);
+   }
+   if(S<0){
+    for(int J=-1;J<=1;++J){
+     const FVector Pied=Fond+X*J*.096;
+     const FVector Fourche=Pied+Z*(.22+.055*J);
+     Plateau.Tige(Pied,Fourche,.046,.037,Laque,6);
+     for(int C:{-1,1})Plateau.Tige(Fourche,Fourche+Y*C*.112+Z*.133,.036,.018,FColor(249,85,37,5),6);
+    }
+   }else{
+    const int N=Cle==TEXT("Eau")?7:3;
+    for(int I=0;I<N;++I){
+     const FVector P=Fond+X*(I%3-1)*.121+Y*((I/3)%2-.5)*.129+Z*(.101+.13*(I/6));
+     Plateau.Amande(P-Z*.078,P+Z*.094,.079,.079,I,Givre,8);
+    }
+   }
+   auto* Pan=Monter(Zone,BrasBalance,Matiere,Plateau);
+   Pan->SetRelativeLocation(Y*S*66.);
+  }
+  return;
+ }
  if(Zone.Id==TEXT("MAR")){
   // Le chapiteau a ses dés. L'orgue a ses grelots.
   if(Gel){
@@ -645,11 +699,29 @@ static void Ouvrage(AMzZone& Zone,USceneComponent* Figure,UMaterialInterface* Ma
   }
  }else{
   const bool Toile=Zone.Id==TEXT("ANT");
+  const bool Nuit=Cle==TEXT("Pierre");
+  const FColor Suie(37,26,34,9),Pourpre(212,26,117,5);
   for(int J=-3;J<=3;++J){
    FVector P=Y*(J*.102);
-   FColor C=Toile?(J%2?FColor(212,26,117,5):Lin):(J%3?FColor(154,83,49,9):Cuir);
+   const FColor C=Toile?(Nuit?(J%2?Encre:Pourpre):(J%2?Pourpre:Lin)):
+    Gel?(J%3?FColor(172,105,67,9):Lin):Suie;
    Objet.Tenture(P,P+X,Y*.106,-Z*(Toile?.37:.21),C,9);
    Objet.Tige(P+X,P+X-Z*(.13+.033*(J%2)),.015,.008,Or,5);
+  }
+  if(!Toile){
+   // Kobor. La suie masque le pelage au Feu. La Glace révèle le dessous.
+   for(int S:{-1,1}){
+    for(int I=0;I<6;++I){
+     const FVector P=X*(.15+.134*I)+Y*S*.321-Z*.168;
+     Objet.Feuille(P,P+Y*S*.124-Z*(.12+.044*(I%3)),X*.085,Z*.043,Gel?Lin:Suie);
+    }
+   }
+   Objet.Tige(X*.52-Z*.21,X*.52-Z*.43,.064,.052,Or,7);
+   Objet.Dalle(X*.52-Z*.51,X*.119,Y*.058,Z*.131,Gel?Lin:Laque);
+  }else if(Nuit){
+   // La poche cousue sous le coupon dissimule la marchandise.
+   Objet.Tige(X*.5-Z*.69,X*.5-Z*.344,.163,.09,Cuir,9);
+   Objet.Tige(X*.5-Z*.434,X*.5-Z*.394,.122,.113,Or,8);
   }
   for(int J=0;J<=1;++J)Objet.Tige(X*J-Y*.406,X*J+Y*.406,.029,.029,Or,7);
  }
@@ -669,7 +741,12 @@ static void Coordonner(const AMzZone& Zone,USceneComponent* Premier,USceneCompon
  const FVector Debut=Paume(Premier);
  const FVector Fin=Second?Paume(Second):FVector(0.,-117.,84.);
  const FVector Direction=Fin-Debut;
- if(Zone.Id==TEXT("MAR")){
+ if(Zone.Id==TEXT("RES122")){
+  // Les plateaux restent horizontaux lorsque le fléau s'incline.
+  const double Angle=16.*FMath::Sin(Temps*1.64)+(Zone.Niveau>0.f?-3.:4.);
+  Objet->SetRelativeRotation(FRotator(0.,0.,Angle));
+  for(int I=0;I<2;++I)Objet->GetChildComponent(I)->SetRelativeRotation(FRotator(0.,0.,-Angle));
+ }else if(Zone.Id==TEXT("MAR")){
   const double Phase=FMath::Fmod(Temps,3.2)/1.6;
   const double Vol=FMath::Clamp((Phase-FMath::FloorToInt(Phase)-.14)/.68,0.,1.);
   const double U=Phase>=1.?1.-Vol:Vol;
@@ -713,11 +790,11 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   const bool Tissu=Zone.Id==TEXT("ANT");
   const bool Balo=Zone.Id==TEXT("RES227");
   const bool Foire=Zone.Id==TEXT("MAR");
-  const double Incline=Balo?-16.:Tissu?2.:Foire?-22.:-13.;
+  const double Incline=Rive?-14.:Balo?-16.:Tissu?2.:Foire?-22.:-13.;
   const double Angle=Sens*(-90.+Incline);
   const FVector2D Ecart(FMath::Sin(FMath::DegreesToRadians(Angle)),-FMath::Cos(FMath::DegreesToRadians(Angle)));
   Cap=Angle+(Treuil?0.:180.);
-  Rel=FVector2D(-Sens*(Balo?3.21:Tissu?3.14:3.29),Tissu?-19.28:Balo?-19.21:-18.63)+Ecart*(Treuil?0.:2.34);
+  Rel=FVector2D(-Sens*(Rive?3.12:Balo?3.21:Tissu?3.14:3.29),Rive?-19.48:Tissu?-19.28:Balo?-19.21:-18.63)+Ecart*(Treuil?0.:2.34);
  }else if(Treuil){
   Cap=Sens*(Meule(Zone.Id)?112.:104.);
   const bool Cuve=Zone.Id==TEXT("ANT");
@@ -818,7 +895,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  const double Poids=Masse*(Transition(7.26,7.66)-Transition(7.66,8.29));
  const bool Jongle=Duo&&Zone.Id==TEXT("MAR");
  const double Battement=FMath::Cos(Temps*(PI/1.6))*(Treuil?1.:-1.);
- const double Levee=Jongle?4.+34.*Battement:Zone.Id==TEXT("RES227")?
+ const double Levee=Rive?2.+(Treuil?-1.:1.)*16.*FMath::Sin(Temps*1.64):Jongle?4.+34.*Battement:Zone.Id==TEXT("RES227")?
   4.+9.*FMath::Sin(Temps*2.3):7.+29.*FMath::Sin(Temps*2.28+(Treuil?0.:.76));
  const double Geste=Duo?Levee:Client?-6.+11.*Remise-8.*Poids+Amplitude*2.*FMath::Sin(Pas):
   Marche?-10.+3.*Amplitude*FMath::Sin(Pas)+Salut*(S>0?26.:19.):
