@@ -195,10 +195,67 @@ static void Metier(FAtelier& A,const FString& Id,int Rang,const FString& K)
  const FVector M=-Y*.51+Z*1.18;
  const bool Porteur=Rang>=6;
  if(Rang==4){
-  A.Tige(M-Z*.21,M+Z*.045,.169,.217,Cuir,10);
-  for(int I=0;I<3;++I)A.Tige(M-Z*(I*.07),M-Z*(I*.07+.018),.228-.014*I,.227-.014*I,Or,10);
-  A.Tige(M+Z*.03,M+Z*.067,.238,.239,Lin,10);
-  A.Tige(M+Z*.068,M+Z*.069,.194,.194,Encre,10);
+  // Le support est horizontal dans le monde, même quand le coude se plie.
+  // Son origine est la prise entre les deux paumes.
+  const FColor Acier(80,92,109,10),Peau(126,62,37,9),Corde(211,164,92,5);
+  const bool Gel=K==TEXT("Glace"),Feu=K==TEXT("Feu");
+  const FColor Galon=Gel?FColor(112,221,237,4):Feu?FColor(244,96,39,5):K==TEXT("Eau")?FColor(58,170,178,5):Or;
+  if(Id==TEXT("ANT")||Id==TEXT("DON045")){
+   // Métier portatif. La pièce d'essai retombe côté rue.
+   const bool Soie=Id==TEXT("ANT");
+   for(int S:{-1,1}){
+    const FVector P=X*S*.195;
+    A.Tige(P-Y*.31,P+Y*.19,.036,.036,Cuir,7);
+    A.Tige(P-Y*.31,P-Y*.31+Z*.14,.044,.044,Galon,8);
+   }
+   for(double D:{-.24,.13})A.Tige(Y*D-X*.37,Y*D+X*.37,.047,.047,Or,8);
+   for(int J=-3;J<=3;++J){
+    const FVector P=X*J*.075-Y*.245;
+    const FColor C=J%3==0?Lin:Soie?FColor(178,19,93,5):Peau;
+    A.Tenture(P+Y*.36,P,X*.076,Z*.028,C,5);
+    A.Tenture(P,P-Z*(.45+.07*(J%3))-Y*.09,X*.076,-Y*.09,C,7);
+    A.Tige(P-Z*(.43+.07*(J%3))-Y*.09,P-Z*(.56+.07*(J%3))-Y*.105,.016,.006,Galon,5);
+   }
+  }else if(Id==TEXT("CIT")||Id==TEXT("MAR")||Id==TEXT("RES227")){
+   // Berceau ajouré pour les cloches et les tuyaux.
+   for(int S:{-1,1}){
+    A.Tige(X*S*.20-Y*.214,X*S*.20+Y*.21,.035,.035,Peau,8);
+    A.Dalle(X*S*.31-Z*.08,X*.029,Y*.225,Z*.143,Acier);
+    for(int J:{-1,1})A.Tige(X*S*.31+Y*J*.173+Z*.053,X*S*.31+Y*J*.173+Z*.108,.042,.042,Galon,8);
+   }
+   A.Dalle(-Z*.15,X*.34,Y*.201,Z*.036,Cuir);
+   for(int J=-1;J<=1;++J)A.Dalle(Y*J*.139+Z*.012,X*.316,Y*.045,Z*.032,Galon);
+  }else if(Id==TEXT("DON")||Id==TEXT("RES122")){
+   // Le registre se transporte ouvert sur une reliure de cuir.
+   A.Dalle(FVector::ZeroVector,X*.362,Y*.228,Z*.032,Peau);
+   for(int S:{-1,1}){
+    A.Dalle(X*S*.168+Z*.039,X*.153,Y*.197,Z*.013,Lin);
+    A.Tige(X*S*.34-Y*.23,X*S*.34+Y*.23,.028,.028,Galon,7);
+    for(int J=-2;J<=2;++J)A.Dalle(X*S*.165+Y*J*.061+Z*.055,X*.118,Y*.005,Z*.002,Encre);
+   }
+   A.Tenture(-Y*.23+X*.13,-Y*.26+X*.13-Z*.29,X*.105,-Y*.049,Galon,6);
+   A.Tige(X*.13-Y*.296-Z*.22,X*.13-Y*.33-Z*.22,.071,.061,FColor(185,38,25,5),9);
+  }else if(Id==TEXT("RES212")||Id==TEXT("RES345")){
+   // Sac de grain souple, rabats en toile et poignées de chanvre.
+   A.Tige(-Z*.414,-Z*.12,.173,.287,Lin,10);
+   A.Tige(-Z*.12,Z*.041,.287,.175,Lin,10);
+   for(int S:{-1,1}){
+    A.Tige(X*S*.24-Z*.117,X*S*.192+Z*.037,.029,.026,Corde,6);
+    A.Tige(X*S*.20-Y*.175-Z*.17,X*S*.11-Y*.161-Z*.36,.025,.014,Galon,6);
+   }
+   A.Tige(-Z*.031,Z*.043,.238,.213,Corde,10);
+  }else{
+   // Caissette de plants, de fruits ou de provisions.
+   A.Dalle(-Z*.195,X*.267,Y*.181,Z*.024,Cuir);
+   for(int S:{-1,1}){
+    for(int J:{-1,1})A.Tige(X*S*.253+Y*J*.172-Z*.215,X*S*.253+Y*J*.172+Z*.097,.022,.022,Or,6);
+    for(int J=0;J<3;++J){
+     A.Dalle(X*S*.251+Z*(.036-J*.081),X*.023,Y*.185,Z*.028,J?Cuir:Galon);
+     A.Dalle(Y*S*.18+Z*(.036-J*.081),X*.266,Y*.021,Z*.026,J?Cuir:Galon);
+    }
+   }
+   A.Dalle(Z*.022,X*.24,Y*.155,Z*.023,Id==TEXT("RES")?Encre:Lin);
+  }
  }else if((Id==TEXT("MAR")&&K==TEXT("Glace"))||(Id==TEXT("CIT")&&K==TEXT("Glace"))){
   for(int S:{-1,1}){
    FVector U=M+X*S*.19;
@@ -218,6 +275,17 @@ static void Metier(FAtelier& A,const FString& Id,int Rang,const FString& K)
   for(int S:{-1,1})A.Tige(M+X*S*.72,M+X*S*.78,.063,.063,Lin,12);
   A.Tige(M+X*.86,M+X*.87,.039,.039,Encre,12);
   if(!Porteur)A.Tige(M-X*.77,M-X*.96,.063,.125,FColor(255,94,19),10);
+ }else if(Id==TEXT("RES345")&&!Porteur){
+  A.Tige(M-X*.35,M+X*.37,.038,.039,Cuir,7);
+  A.Tige(M+X*.3,M+X*.47+Z*.16,.124,.078,Lin,9);
+  A.Tige(M+X*.47+Z*.16,M+X*.52+Z*.344,.078,.003,Lin,8);
+ }else if(Id==TEXT("ANT120")&&!Porteur){
+  for(int S:{-1,1}){
+   const FVector P=M+X*S*.19;
+   A.Tige(P-Z*.12,P+Z*.21,.034,.027,Cuir,7);
+   if(S>0)A.Feuille(P+Z*.19,P+Z*.42+X*.123,Y*.095,X*.065,FColor(84,170,58,5));
+   else A.Tige(P-Z*.12,P-Z*.25,.058,.004,FColor(183,189,191,10),5);
+  }
  }else if(Id==TEXT("RES345")||Id==TEXT("ANT120")){
   for(int S:{-1,1}){
    const FVector U=M+X*S*.2;
@@ -268,15 +336,61 @@ static void Etabli(FAtelier& A,const FString& Id,const FString& Cle,int Rang)
   A.Tige(M-X*.41,M+X*.55,.059,.056,Braise,8);
   return;
  }
- if(Id==TEXT("ANT")||Id==TEXT("ANT120")||Id==TEXT("RES345")||Id==TEXT("DON")){
-  // Les cuves en douves reçoivent le colorant, les édits ou le grain.
+ if(Id==TEXT("ANT120")){
+  // Maulu. Le greffoir est posé sur un tronc fendu, avec deux branches
+  // de part et d'autre, boutons sur le bois et fruits sur le rameau.
+  A.Tige(M-Z*1.11,M-Z*.08,.43,.31,Cuir,9);
+  A.Tige(M-Z*.13,M+Z*.034,.52,.53,Lin,12);
+  for(int S:{-1,1}){
+   FVector P=M+X*S*.72-Y*.04;
+   A.Tige(P-Z*1.01,P-Z*.33,.20,.35,Rouge,11);
+   A.Tige(P-Z*.37,P-Z*.28,.37,.37,Or,11);
+   A.Tige(P-Z*.28,P+Z*.32,.049,.026,Cuir,7);
+   for(int J=-2;J<=2;++J){
+    FVector Racine=P+Z*(.029+.077*J);
+    FVector Bout=Racine+X*S*(.23+.043*J)+Y*J*.122+Z*.18;
+    A.Tige(Racine,Bout,.024,.012,Cuir,5);
+    A.Feuille(Bout,Bout+Z*.217+X*S*.12,Y*.107,X*.06,FColor(61,155,62,5));
+    A.Amande(Bout-Z*(S>0?.187:.076),Bout,.086,.079,J,S>0?FColor(226,54,25,5):Lin,7);
+   }
+  }
+  return;
+ }
+ if(Id==TEXT("DON")){
+  // Les édits passent du rouleau au sceau sous les mors de la presse.
+  for(int S:{-1,1}){
+   FVector P=M+X*(.64*S);
+   A.Dalle(P-Z*.51,X*.13,Y*.26,Z*.61,Ardoise);
+   A.Dalle(P+Z*.15,X*.14,Y*.28,Z*.067,Or);
+   A.Tige(P+Z*.21,P+Z*.39,.08,.048,Fer?Braise:Verre,7);
+   for(int J=-1;J<=1;++J)A.Tige(P+X*S*.25+Y*J*.135-Z*.74,P+X*S*.25+Y*J*.135+Z*(.29+.12*J),.058,.058,Lin,8);
+   A.Dalle(P+X*S*.21-Z*.36,X*.175,Y*.23,Z*.064,Cuir);
+   A.Dalle(P+X*S*.21-Z*.78,X*.175,Y*.23,Z*.064,Cuir);
+  }
+  A.Dalle(M-Z*.076,X*.75,Y*.35,Z*.106,Fer?Acier:Cuir);
+  A.Tenture(M+X*.4+Z*.061,M+X*.4-Y*.67-Z*.53,X*.266,-Y*.41+Z*.21,Lin,9);
+  A.Tige(M+X*.4-Y*.655-Z*.36,M+X*.4-Y*.71-Z*.36,.093,.091,Rouge,9);
+  return;
+ }
+ if(Id==TEXT("RES345")){
+  // Zima. Les cornes sont cintrées sur des chevalets entrecroisés.
+  for(int S:{-1,1}){
+   FVector P=M+X*S*.66;
+   for(int J:{-1,1})A.Tige(P-Z*1.04-Y*J*.38,P+Y*J*.28+Z*.127,.081,.066,Cuir,7);
+   A.Tige(P+Z*.083,P+X*S*.39+Z*.24,.147,.104,Lin,8);
+   A.Tige(P+X*S*.39+Z*.24,P+X*S*.57+Z*.61,.103,.005,Lin,8);
+   A.Tige(P+Z*.083,P+X*S*.089+Z*.121,.153,.141,Or,8);
+  }
+  A.Dalle(M-Z*.048,X*.834,Y*.247,Z*.086,Cuir);
+  A.Tenture(M+Z*.071,M-Y*.49-Z*.63,X*.77,-Y*.39+Z*.14,Glace?Lin:Rouge,8);
+  return;
+ }
+ if(Id==TEXT("ANT")){
   A.Tige(M-Z*1.03,M,.51,.69,Cuir,14);
   for(double H:{-.58,-.13})A.Tige(M+Z*H,M+Z*(H+.066),.704+.18*H,.711+.18*H,Or,14);
-  FColor Bain=Id==TEXT("ANT")?FColor(159,29,110,4):Id==TEXT("DON")&&Fer?Braise:Verre;
+  const FColor Bain(159,29,110,4);
   A.Tige(M,M+Z*.038,.617,.617,Bain,14);
-  if(Id==TEXT("ANT")){
-   for(int J=-2;J<=2;++J)A.Tenture(M+X*J*.19-Y*.45+Z*.08,M+X*J*.19-Y*.74-Z*.61,X*.19,-Y*.23,J%2?Rouge:Bain,7);
-  }
+  for(int J=-2;J<=2;++J)A.Tenture(M+X*J*.19-Y*.45+Z*.08,M+X*J*.19-Y*.74-Z*.61,X*.19,-Y*.23,J%2?Rouge:Bain,7);
   return;
  }
  for(int S:{-1,1})for(int J:{-1,1}){
@@ -304,7 +418,11 @@ static void Etabli(FAtelier& A,const FString& Id,const FString& Cle,int Rang)
    FVector P=M+X*J*.16;
    A.Dalle(P+Z*.125,X*.077,Y*.31,Z*.052,Lin);
    if(J%3)A.Dalle(P+Z*.216+Y*.08,X*.042,Y*.19,Z*.04,Encre);
-   A.Tige(P+Y*.31,P+Y*.31+Z*(.87+.11*J),.066,.056,Or,9);
+   // Les tuyaux les plus longs passent au fond du clavier.
+   const FVector Bout=P+Y*.31+Z*(.75-.108*J);
+   A.Tige(P+Y*.31,Bout,.066,.056,Or,9);
+   A.Tige(Bout,Bout+Z*.037,.071,.068,Lin,9);
+   A.Tige(Bout+Z*.037,Bout+Z*.04,.047,.047,Encre,9);
   }
  }else if(Id==TEXT("DON045")){
   for(int J=0;J<4;++J){
@@ -494,6 +612,9 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   +12.*(Coup(1.46,1.58)-Coup(1.58,1.79))-12.;
  const double Bain=FMath::SmoothStep(-.68,.71,FMath::Sin(T*1.35));
  const double Travail=Forge?Frappe:
+  Zone.Id==TEXT("ANT120")?-15.+32.*FMath::SmoothStep(-.5,.94,FMath::Sin(T*2.67)):
+  Zone.Id==TEXT("RES345")?-17.+26.*FMath::Sin(T*2.27):
+  Zone.Id==TEXT("DON")?-21.+18.*(1.-Coup(.14,.38)+Coup(.77,1.54)):
   Zone.Id==TEXT("ANT")?-18.+71.*Bain:
   Zone.Id==TEXT("DON045")?-11.+53.*Bain:
   Zone.Id==TEXT("RES212")?-13.+7.*FMath::Sin(1.53*T):
@@ -628,7 +749,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   // Un objet unique passe du comptoir au panier. Calcul après les
   // articulations pour éviter un retard d’une image lorsque le client pivote.
   auto* Bras=Corps->GetChildComponent(0);
-  if(!Bras->GetNumChildrenComponents())return;
+  if(Bras->GetNumChildrenComponents()!=3)return;
   auto* Lot=Bras->GetChildComponent(0);
   const double Passage=Transition(7.13,7.42);
   const double Visible=Transition(5.99,6.49)-Transition(14.65,15.29);
@@ -636,7 +757,8 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   const FVector Comptoir=FVector(Pieds,Zone.Hauteur(Pieds.X,Pieds.Y))*100.
    -Piece->GetRelativeLocation()+FVector(-Sens*61.,-21.,87.);
   const FTransform VersPiece=Bras->GetRelativeTransform()*Corps->GetRelativeTransform();
-  const FVector Panier=VersPiece.TransformPosition(FVector(0.,-51.,123.));
+  const FVector Main(0.,-51.,118.);
+  const FVector Panier=VersPiece.TransformPosition(Main)+Z*5.;
   // Suivre la prise réelle jusqu'à la jonction des mains. Le lot
   // quitte le vendeur uniquement quand la corbeille est en dessous.
   FVector Prise=Comptoir;
@@ -648,6 +770,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   }
   const FVector Centre=FMath::Lerp(Prise,Panier,Passage);
   const FQuat Vertical=FRotator(0.,Cap,0.).Quaternion();
+  Bras->GetChildComponent(2)->SetRelativeLocationAndRotation(Main,VersPiece.GetRotation().Inverse()*Vertical);
   Lot->SetRelativeLocationAndRotation(VersPiece.InverseTransformPosition(Centre),
     VersPiece.GetRotation().Inverse()*Vertical);
   Lot->SetRelativeScale3D(FVector(.001+.999*Visible));
@@ -668,7 +791,7 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
  Corps.Origine=Bras.Origine=Jambes[0].Origine=Jambes[1].Origine=FVector::ZeroVector;
  Corps.bConstruire=Bras.bConstruire=Jambes[0].bConstruire=Jambes[1].bConstruire=true;
  Village::Costume(Corps,Bras,Jambes,Haut,Bottes,Pieds,Cle,Rang);
- if(Rang>2)Village::Metier(Bras,Zone.Id,Rang,Cle);
+ if(Rang>=5)Village::Metier(Bras,Zone.Id,Rang,Cle);
 
  auto* Matiere=Piece->GetMaterial(0);
  auto* Figure=Village::Monter(Zone,Piece,Matiere,Corps);
@@ -696,6 +819,21 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
      Lot.Tige(Bout,Bout+Village::X*(C*.009),.045,.045,Village::Lin,10);
      Lot.Tige(U+Village::X*(C*.11),U+Village::X*(C*.135),.062,.062,Village::Or,10);
     }
+   }else if(Zone.Id==TEXT("MAR")&&Cle==TEXT("Glace")){
+    const FVector Bout=P+Village::Z*(.38+.134*J);
+    Lot.Tige(P,Bout,.046,.04,Village::Or,10);
+    Lot.Tige(Bout,Bout+Village::Z*.035,.047,.047,Village::Lin,10);
+    Lot.Tige(Bout+Village::Z*.035,Bout+Village::Z*.039,.031,.031,Village::Encre,10);
+   }else if(Zone.Id==TEXT("DON")||Zone.Id==TEXT("RES122")){
+    const FVector Base=Village::Y*J*.1+Village::Z*.054;
+    Lot.Tige(Base-Village::X*.235,Base+Village::X*.235,.042,.042,Village::Lin,9);
+    Lot.Tige(Base-Village::X*.035,Base+Village::X*.035,.053,.053,FColor(163,35,37,5),9);
+   }else if(Zone.Id==TEXT("CIT")&&Cle==TEXT("Feu")){
+    if(J)continue;
+    Lot.Tige(P,P+Village::Z*.119,.197,.142,Village::Or,12);
+    Lot.Tige(P+Village::Z*.11,P+Village::Z*.30,.146,.094,Village::Or,12);
+    Lot.Tige(P+Village::Z*.28,P+Village::Z*.37,.061,.06,Village::Cuir,9);
+    Lot.Tige(P+Village::Z*.047,P+Village::Z*.081,.189,.172,FColor(210,59,23,5),12);
    }else if(Zone.Id==TEXT("CIT")){
     const FVector U=P+Village::Z*(J==0?.11:.052);
     Lot.Dalle(U,Village::X*.046,Village::Y*.146,Village::Z*.05,Village::Or);
@@ -726,6 +864,13 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
  }
  // Index 0 sous les avant-bras : outil ou lot. Index 1 : manches.
  if(Articule)Village::Monter(Zone,Manches,Matiere,Haut);
+ if(Rang==4){
+  FAtelier Support{};
+  Support.Origine=FVector::ZeroVector;
+  Support.bConstruire=true;
+  Village::Metier(Support,Zone.Id,Rang,Cle);
+  Village::Monter(Zone,Manches,Matiere,Support);
+ }
  for(int Cote=0;Cote<2;++Cote){
   auto* Cuisse=Village::Monter(Zone,Figure,Matiere,Jambes[Cote]);
   if(Articule){

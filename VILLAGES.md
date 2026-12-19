@@ -152,3 +152,15 @@ Z ouvre un passage sous les pages du registre de Kobor au pôle Glace et conserv
 Le jury indépendant Z attribue 74 à la direction artistique, 58 à l'exécution, 52 au récit visuel, 68 à l'orientation, 81 à la distinction et 43 à la vie. Les critiques convergent sur la répétition du client au bol et le manque de résultats visibles des gestes. Les vues confirment les deux ouvertures, sans essai de traversée à pied.
 
 Deux compilations réussies. Pour chaque série, 180 vues distinctes, 168 transitions et 48 captures au sol, sans erreur dans les journaux. L'avertissement sur les ombres virtuelles reste présent. Les tests Catalogue et Purification réussissent sur les deux versions. Ces modifications de terrain et de décor restent propres au pilote Unreal.
+
+## Passes AA et AB — voir la commande et reconnaître le geste
+
+En AA le client garde les mains sur un support qui reste horizontal quelle que soit la flexion des coudes. Le lot est transféré une seule fois depuis le vendeur. Les deux mains tiennent le cadre des étoffes, le berceau des pièces de fonderie, le registre ouvert, le sac de grain ou la caissette des jardins selon le lieu. Les tuyaux, clochettes et rouleaux cachetés ont leur propre géométrie.
+
+Le jury AA donne 73 en direction artistique, 59 en exécution, 54 en lisibilité narrative, 68 en orientation, 76 en distinction et 44 en vie. Les gros plans montrent que les tuyaux de Givrecloche cachent le musicien. Les cuves de plusieurs métiers se ressemblent encore.
+
+AB déplace les grands tuyaux à l'arrière du clavier. Maulu reçoit un billot avec ses deux rameaux, Zima un chevalet à cornes et le Puits des rouleaux de décrets scellés. L'Exarchat garde sa cuve à teinture. Le mouvement des outils dépend de la tâche.
+
+Les gros plans confirment que le musicien est visible et que les quatre postes se distinguent. Le jury AB note 75 en direction artistique, 62 en exécution, 48 en récit visuel, 68 en orientation, 78 en distinction et 40 en vie. L'accumulation d'objets sur la même allée ne résout pas le problème des places désertes. Les prochaines corrections doivent déplacer des habitants entre les bâtiments, montrer le produit du travail et tenir compte des créatures.
+
+Le contrôle indépendant de cohérence ne relève pas de faction modifiée. À Zima, le sac de grain est un choix de décor sans référence explicite dans le récit, à reprendre. Chaque passe compile, avec 180 vues de progression, 168 transitions, 48 vues de rue et 48 gros plans. Les tests Catalogue et Purification réussissent. Les avertissements de saturation des ombres virtuelles persistent.
