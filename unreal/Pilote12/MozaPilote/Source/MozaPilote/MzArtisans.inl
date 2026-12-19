@@ -384,6 +384,56 @@ static void Etabli(FAtelier& A,const FString& Id,const FString& Cle,int Rang)
  const bool Fer=Cle==TEXT("Feu"),Glace=Cle==TEXT("Glace");
  const FColor Acier(85,92,109,10);
  const FColor Braise(247,88,16,6),Verre(65,221,223,4),Ardoise(61,64,85,2),Rouge(146,37,35,5);
+ // Les ombrages sont portés par l'arrière de l'étal. L'avant reste
+ // ouvert pour le panier et les outils, même pendant la remise.
+ if(Id==TEXT("RES227")){
+  // Sous la tente des fulgurites, un mât oblique et un bord lesté de verre.
+  const FVector B=X*(Fer?-1.:1.);
+  const FVector Mat=B*.82+Y*.51;
+  const FVector Haut=Mat+Z*3.25+B*.26;
+  A.Tige(Mat-Z*.35,Haut+Z*.18,.096,.043,Cuir,8);
+  A.Tige(Haut,Haut+Z*.44,.09,.024,Glace?Verre:Braise,7);
+  const FVector Bord=Z*2.46-Y*1.22;
+  A.Tige(Bord-B*1.17,Bord+B*1.17,.047,.053,Or,6);
+  for(int J=0;J<6;++J){
+   const FVector Bout=Bord+B*(.39*J-1.17);
+   const FColor Toile=Glace?FColor(33,87,102,5):FColor(131,38,33,5);
+   A.Tenture(Haut-B*1.17+B*(.39*J),Bout,B*.391,-Z*.23,J%3?Toile:Lin,7);
+   A.Tige(Bout,Bout-Z*.148,.013,.012,Or,6);
+   A.Amande(Bout-Z*(.344+.096*(J%2)),Bout-Z*.144,.056,.06,J,Glace?Verre:Braise,6);
+  }
+  A.Tige(Haut-B*1.17,Haut+B*1.17,.055,.047,Cuir,6);
+  A.Tige(Mat+Z*1.51,Bord+B*.86,.046,.043,Cuir,6);
+ }else if(Id==TEXT("ANT")){
+  // Les écheveaux mis à sécher montrent quelle pourpre est vendue.
+  const bool Nuit=Cle==TEXT("Pierre");
+  const FVector Arriere=X*(Nuit?1.:-1.);
+  const FVector P=Arriere*.98+Y*.26;
+  A.Tige(P-Z*.25,P+Z*2.81,.074,.052,Cuir,7);
+  const FVector Barre=P+Z*2.52;
+  A.Tige(Barre+Y*.27,Barre-Y*1.65,.051,.039,Or,7);
+  A.Tige(Barre-Z*.76,Barre-Y*.64,.039,.036,Cuir,7);
+  for(int I=0;I<6;++I){
+   const FVector Q=Barre-Y*(.16+I*.243);
+   const FColor C=I%3?FColor(148,26,107,5):Nuit?FColor(48,29,63,5):Lin;
+   const FVector Bout=Q-Z*(.61+.151*(I%3))+Arriere*.245;
+   A.Tenture(Q,Bout,Y*.193,Arriere*.101,C,8);
+   A.Tige(Bout,Bout+Y*.193,.023,.024,Or,6);
+  }
+ }else if(Id==TEXT("RES212")){
+  // Le chaume de Gramir est lié en bottes au-dessus du collecteur.
+  for(int S:{-1,1}){
+   const FVector P=X*S*1.05+Y*.46;
+   A.Tige(P-Z*.26,P+Z*2.57,.079,.05,Cuir,7);
+   A.Tige(P+Z*1.91,P+Z*2.37-Y*1.19,.052,.041,Cuir,6);
+  }
+  for(int I=-7;I<=7;++I){
+   const FVector P=X*I*.156+Y*.62+Z*2.66;
+   const FVector Bout=P-Y*(1.86+.081*FMath::Cos(I*2.01))-Z*.39;
+   A.Tige(P,Bout,.104,.133,I%3?FColor(158,105,42,5):FColor(202,148,71,5),7);
+   A.Tige(Bout+Y*.18+Z*.039,Bout+Y*.23+Z*.05,.141,.141,Cuir,7);
+  }
+ }
  if(Id==TEXT("CIT")&&Fer){
   A.Tige(M-Z*1.04,M-Z*.31,.43,.36,Cuir,12);
   A.Tige(M-Z*.35,M-Z*.12,.37,.19,Acier,8);
@@ -544,36 +594,136 @@ static void Greer(AMzZone& Zone,USceneComponent* Figure,UMaterialInterface* Mati
  }
  Roue.Tige(-X*.423+Z*.17,X*.423+Z*.17,.036,.036,Corde,9);
  if(Moulin){
-  // Une meule verticale et sa trémie. Le disque reçoit le mouvement
-  // de la manivelle par un axe placé du côté opposé à la rue.
+  // Teoco garde la meule du registre. Chaque autre atelier entraîne
+  // un outil propre à son métier. Tous tournent autour du même palier.
   const FVector Centre=-Y*1.29+Z*.78;
-  const FColor Pierre(132,123,119,2);
-  Pied.Tige(Centre-Z*1.01,Centre-Z*.39,.67,.61,Pierre,14);
-  Pied.Tige(Centre-Z*.44,Centre-Z*.35,.697,.697,Fer,14);
-  Pied.Tige(Centre-X*.71,Centre+X*.71,.087,.087,Fer,9);
+  const FColor Pierre(132,123,119,2),Jonc(207,153,66,5),Agave(45,131,91,5);
+  FAtelier Disque{};
+  Disque.Origine=FVector::ZeroVector;
+  Disque.bConstruire=true;
+  Pied.Tige(Centre-X*.71,Centre+X*.71,.073,.073,Fer,9);
   for(int S:{-1,1}){
    FVector P=Centre+X*S*.55;
    Pied.Tige(P-Z*.88,P,.087,.091,Bois,7);
    Pied.Tige(P,Axe+X*S*.55,.078,.082,Bois,7);
   }
-  Pied.Tige(Centre-Y*.47+Z*.29,Centre-Y*.47+Z*.88,.105,.43,Bois,9);
-  Pied.Tige(Centre-Y*.47+Z*.87,Centre-Y*.47+Z*.93,.446,.46,Liseret,9);
-  for(int I=-2;I<=2;++I){
-   FVector P=Centre-Y*.47+Z*.91+X*I*.136;
-   Pied.Amande(P-Z*.05,P+Z*(.16+.04*(I%2)),.109,.12,I,Zone.Id==TEXT("ANT120")?FColor(208,42,40,5):Or);
-  }
-  FAtelier Disque{};
-  Disque.Origine=FVector::ZeroVector;
-  Disque.bConstruire=true;
-  Disque.Tige(-X*.21,X*.21,.508,.508,Pierre,18);
-  for(int I=0;I<12;++I){
-   const double A=I*PI/6.;
-   const FVector D=Z*FMath::Cos(A)+Y*FMath::Sin(A);
-   for(int S:{-1,1})Disque.Tige(X*S*.214+D*.15,X*S*.214+D*.463,.027,.017,I%3?Fer:Liseret,5);
+  auto Rayon=[](double A){return Z*FMath::Cos(A)+Y*FMath::Sin(A);};
+  if(Zone.Id==TEXT("ANT120")){
+   // Maulu. Trois godets au-dessus de l'auge, le quatrième reste percé.
+   const FColor Eau=VersantPositif?FColor(221,102,45,6):FColor(84,194,235,4);
+   Pied.Dalle(Centre-Z*.67,X*.453,Y*.76,Z*.10,Pierre);
+   Pied.Dalle(Centre-Z*.57,X*.412,Y*.721,Z*.018,Eau);
+   for(int S:{-1,1}){
+    Pied.Dalle(Centre-Z*.62+X*S*.46,X*.054,Y*.79,Z*.19,Pierre);
+    Pied.Dalle(Centre-Z*.62+Y*S*.76,X*.46,Y*.056,Z*.19,Pierre);
+   }
+   for(int I=0;I<4;++I){
+    const FVector D=Rayon(I*PI*.5),U=X.Cross(D);
+    const FVector P=D*.514;
+    for(int S:{-1,1}){
+     Disque.Tige(X*S*.31,P+X*S*.31,.064,.043,Bois,7);
+     Disque.Tige(P+X*S*.31,Rayon((I+1)*PI*.5)*.514+X*S*.31,.036,.036,Or,6);
+    }
+    Disque.Tige(P-X*.34,P+X*.34,.043,.043,Fer,6);
+    if(I!=3)Disque.Tige(P-U*.112,P+U*.115,.136,.199,VersantPositif?Cuir:Eau,9);
+    if(I!=3)Disque.Tige(P+U*.096,P+U*.126,.207,.207,Or,9);
+    if(I!=3)Disque.Tige(P+U*.126,P+U*.129,.17,.17,Eau,9);
+   }
+  }else if(Zone.Id==TEXT("RES")){
+   // Tezcamixtli. Les paniers restent d'aplomb sur leurs axes libres.
+   for(int S:{-1,1}){
+    const FVector P=Centre+X*S*.56-Y*.65;
+    Pied.Tige(P-Z*.93,P+Z*1.52,.085,.039,Bois,7);
+    for(int J=-2;J<=2;++J){
+     Pied.Feuille(P+Z*1.22,P+Z*(2.05-.098*J*J)+Y*J*.29,X*.127,Y*.06,Agave);
+    }
+   }
+   Pied.Tige(Centre-X*.56-Y*.65+Z*1.41,Centre+X*.56-Y*.65+Z*1.41,.049,.049,Bois,7);
+   for(int I=0;I<3;++I){
+    const FVector P=Rayon(I*2.*PI/3.)*.428;
+    for(int S:{-1,1}){
+     Disque.Tige(X*S*.34,P+X*S*.34,.045,.032,Agave,6);
+     Disque.Tige(P+X*S*.34,Rayon((I+1)*2.*PI/3.)*.428+X*S*.34,.025,.025,Corde,6);
+    }
+    Disque.Tige(P-X*.36,P+X*.36,.027,.027,Fer,6);
+   }
+  }else if(Zone.Id==TEXT("RES345")){
+   // Zima. Le cuir tendu résonne sous le maillet. Les strates suivent
+   // le bord de la peau et deux cornes encadrent le tambour.
+   const FColor Peau=VersantPositif?FColor(169,58,29,9):FColor(156,178,191,9);
+   Disque.Tige(-X*.292,X*.292,.565,.565,Cuir,20);
+   for(int S:{-1,1}){
+    Disque.Tige(X*S*.295,X*S*.329,.557,.557,Peau,20);
+    Disque.Tige(X*S*.329,X*S*.37,.167,.111,Or,10);
+    for(int I=0;I<16;++I){
+     const FVector D=Rayon(I*PI/8.);
+     Disque.Tige(X*S*.331+D*.22,X*S*.334+D*(I%2?.35:.49),.046,.016,I%2?Fer:Lin,6);
+     Disque.Tige(D*.565,D*.565+X*S*.296+(Rayon((I+1)*PI/8.)-D)*.27,.019,.021,Jonc,5);
+    }
+    const FVector P=Centre+X*S*.54-Y*.29;
+    Pied.Tige(P-Z*.68,P+Z*.42,.15,.098,Bois,7);
+    Pied.Tige(P+Z*.42,P+Z*.87-Y*.34,.139,.077,Lin,7);
+    Pied.Tige(P+Z*.87-Y*.34,P+Z*1.31-Y*.28,.081,.009,Lin,7);
+   }
+  }else if(Zone.Id==TEXT("RES212")){
+   // Gramir. Un batteur à peignes, une gerbe en attente et le poteau du relais.
+   const FVector P=Centre+X*FondScene*.59-Y*.66;
+   Pied.Tige(P-Z*.91,P+Z*1.61,.118,.084,Bois,7);
+   Pied.Dalle(P+Z*1.14,Y*.34,X*.078,Z*.266,Lin);
+   for(int I=0;I<4;++I)Pied.Dalle(P+Z*(1.27-.086*I),Y*(.22-.019*I),X*.081,Z*.011,Fer);
+   for(int I=0;I<12;++I)Pied.Tige(P+Z*.68+Rayon(I*PI/6.)*.18,P+Z*.68+Rayon((I+1)*PI/6.)*.18,.028,.028,Or,6);
+   for(int I=0;I<6;++I){
+    const FVector D=Rayon(I*PI/3.);
+    for(int S:{-1,1})Disque.Tige(X*S*.411,X*S*.411+D*.413,.042,.043,Bois,6);
+    Disque.Tige(-X*.43+D*.414,X*.43+D*.414,.052,.053,Bois,6);
+    for(int J=-3;J<=3;++J)Disque.Tige(X*J*.115+D*.421,X*J*.115+D*.534,.019,.011,VersantPositif?Or:Fer,5);
+   }
+   for(int I=-4;I<=4;++I){
+    const FVector B=Centre-Y*.74+X*I*.063-Z*.78;
+    const FVector E=B+Z*(1.24+.14*FMath::Cos(I*1.83))+X*I*.038;
+    Pied.Tige(B,E,.034,.025,Jonc,5);
+    Pied.Amande(E,E+Z*.29,.079,.081,I,VersantPositif?Lin:Or,6);
+   }
+  }else{
+   Pied.Tige(Centre-Z*1.01,Centre-Z*.53,.67,.61,Pierre,14);
+   Pied.Tige(Centre-Y*.59+Z*.26,Centre-Y*.59+Z*.88,.105,.43,Bois,9);
+   Pied.Tige(Centre-Y*.59+Z*.87,Centre-Y*.59+Z*.93,.446,.46,Liseret,9);
+   for(int I=-2;I<=2;++I){
+    FVector P=Centre-Y*.59+Z*.91+X*I*.136;
+    Pied.Amande(P-Z*.05,P+Z*(.16+.04*(I%2)),.109,.12,I,Or);
+   }
+   Disque.Tige(-X*.21,X*.21,.508,.508,Pierre,18);
+   for(int I=0;I<12;++I){
+    const FVector D=Rayon(I*PI/6.);
+    for(int S:{-1,1})Disque.Tige(X*S*.214+D*.15,X*S*.214+D*.463,.027,.017,I%3?Fer:Liseret,5);
+   }
   }
   auto* Socle=Monter(Zone,Figure,Matiere,Pied);
   Monter(Zone,Socle,Matiere,Roue);
-  Monter(Zone,Socle,Matiere,Disque);
+  auto* Rotor=Monter(Zone,Socle,Matiere,Disque);
+  if(Zone.Id==TEXT("RES")){
+   for(int I=0;I<3;++I){
+    FAtelier Panier{};
+    Panier.Origine=FVector::ZeroVector;
+    Panier.bConstruire=true;
+    Panier.Tige(-Z*.271,-Z*.098,.13,.207,Jonc,10);
+    Panier.Tige(-Z*.129,-Z*.091,.213,.213,Agave,10);
+    for(int S:{-1,1})Panier.Tige(X*S*.196-Z*.117,X*S*.196,.018,.018,Corde,5);
+    if(I!=2||VersantPositif)for(int J=-1;J<=1;++J){
+     const FVector P=X*J*.094-Z*.104;
+     Panier.Amande(P,P+Z*.105,.063,.062,J,VersantPositif?Or:FColor(206,51,44,5),6);
+    }
+    Monter(Zone,Rotor,Matiere,Panier)->SetRelativeLocation(Rayon(I*2.*PI/3.)*42.8);
+   }
+  }
+  if(Zone.Id==TEXT("RES345")){
+   FAtelier Maillet{};
+   Maillet.Origine=FVector::ZeroVector;
+   Maillet.bConstruire=true;
+   Maillet.Tige(FVector::ZeroVector,Z*.61,.033,.035,Bois,7);
+   Maillet.Tige(Z*.61-X*.084,Z*.61+X*.084,.091,.09,Lin,9);
+   Monter(Zone,Socle,Matiere,Maillet);
+  }
   return;
  }
  Pied.Tige(Pic-X*.73,Pic+X*.73,.087,.086,Fer,8);
@@ -829,15 +979,53 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   Cap=Angle+(Treuil?0.:180.);
   Rel=FVector2D(-Sens*(Rive?3.12:Balo?3.21:Tissu?3.14:3.29),Rive?-19.48:Tissu?-19.28:Balo?-19.21:-18.63)+Ecart*(Treuil?0.:2.34);
  }else if(Treuil){
-  Cap=Sens*(Meule(Zone.Id)?112.:104.);
-  const bool Cuve=Zone.Id==TEXT("ANT");
-  Rel=FVector2D(-Sens*(Rive?4.54:Cuve?4.36:4.64),Rive?-19.78:Cuve?-19.38:-18.24);
+  // Amener les outils devant les palissades et dégager leur profil.
+  const bool Canyon=Zone.Id==TEXT("RES345"),Jardin=Zone.Id==TEXT("RES");
+  const bool Source=Zone.Id==TEXT("ANT120"),Champ=Zone.Id==TEXT("RES212");
+  Cap=Sens*(Canyon?84.:Jardin?101.:Source?89.:Champ?96.:Rive?112.:104.);
+  Rel=FVector2D(-Sens*(Canyon?4.37:Jardin?4.02:Champ?4.83:Rive?4.54:4.64),
+   Canyon?-19.64:Jardin?-19.38:Source?-19.26:Champ?-19.05:Rive?-19.78:-18.24);
  }else if(Client){
-  const double Cible=EtalX-1.67+.14*Remise;
-  const double Distance=(Rive?5.55:4.45)+Cible;
-  Rel=FVector2D(Sens*(Cible-Distance*(1.-Trajet)),EtalY-.52-(Rive?.18:.89)*(1.-Trajet));
-  Cap=Sens*(90.+17.*Trajet-197.*Transition(8.82,9.62)+17.*Depart+180.*Transition(15.36,16.));
-  Pas=Distance*Trajet*5.1;
+  // L'acheteur vient de la halle, du sentier ou de l'autre bout du quai.
+  // Les deux derniers pas convergent toujours sur le même panier.
+  const bool Halle=Zone.Id==TEXT("RES345")||Zone.Id==TEXT("DON045");
+  const bool Dune=Zone.Id==TEXT("RES227");
+  const bool Source=Zone.Id==TEXT("ANT120");
+  const bool Relais=Zone.Id==TEXT("RES212");
+  const bool Fete=Zone.Id==TEXT("MAR");
+  const bool Puits=Zone.Id==TEXT("DON");
+  const bool Jardin=Zone.Id==TEXT("RES");
+  const bool Teinture=Zone.Id==TEXT("ANT");
+  const FVector2D Fin(EtalX-1.67,EtalY-.52);
+  // La voie centrale des deux halles passe entre les trajets des porteurs.
+  // Sur l'eau, garder les deux pieds sur la traverse sèche du pont.
+  const FVector2D Origine=Halle?FVector2D(0.,Zone.Id==TEXT("RES345")?-13.34:-14.35):
+   Fete?FVector2D(-5.38,-20.85):Rive?FVector2D(-5.55,EtalY-.70):
+   Relais?FVector2D(-6.18,-20.92):Jardin?FVector2D(-4.02,-20.46):
+   Source?FVector2D(-1.98,-22.62):Puits?FVector2D(-3.78,-21.63):
+   Teinture?FVector2D(-4.61,-21.08):Dune?FVector2D(-3.26,-22.15):FVector2D(-4.47,-20.88);
+  const FVector2D Inter=Halle?FVector2D(0.,-19.84):Rive?FVector2D(-1.,EtalY-.84):
+   Fete?FVector2D(-.37,-23.04):Teinture?FVector2D(-1.83,-22.34):
+   Relais?FVector2D(-.05,-21.41):Source?FVector2D(.96,-21.39):
+   Dune?FVector2D(-.67,-21.83):Jardin?FVector2D(-.63,-21.13):FVector2D(-.91,-22.06);
+  const auto Chemin=[&](double U){
+   return FMath::Lerp(FMath::Lerp(Origine,Inter,U),FMath::Lerp(Inter,Fin,U),U);
+  };
+  const FVector2D Point=Chemin(Trajet);
+  const FVector2D D=FMath::Lerp(Inter-Origine,Fin-Inter,Trajet);
+  const double Direction=FMath::RadiansToDegrees(FMath::Atan2(D.X,-D.Y));
+  const double Face=FMath::SmoothStep(.82,1.,Trajet);
+  Cap=Sens*(FMath::Lerp(Direction,107.,Face)-180.*Transition(8.82,9.62)+180.*Transition(15.36,16.));
+  Rel=FVector2D(Sens*(Point.X+.14*Remise),Point.Y);
+  // Intégrer la longueur parcourue, y compris au coude de la halle.
+  double Longueur=0.;
+  FVector2D Dernier=Origine;
+  for(int I=1;I<=6;++I){
+   const FVector2D Q=Chemin(Trajet*I/6.);
+   Longueur+=(Q-Dernier).Size();
+   Dernier=Q;
+  }
+  Pas=Longueur*5.1;
   Amplitude=FMath::Clamp(24.*Trajet*(1.-Trajet),0.,1.);
  }else if(Marche){
   // Deux couloirs distincts entre l'entrée et les ateliers intérieurs.
@@ -880,7 +1068,10 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  const double Course=FMath::Fmod(T+32.,9.);
  const double NiveauCharge=FMath::SmoothStep(.21,4.41,Course)-FMath::SmoothStep(5.77,8.74,Course);
  const bool Moulin=Treuil&&Meule(Zone.Id);
- const FRotator Tour(0.,0.,Moulin?176.*T+18.*FMath::Sin(3.*T):720.*NiveauCharge);
+ const bool Tambour=Moulin&&Zone.Id==TEXT("RES345");
+ const double Cadence=!Moulin?0.:Zone.Id==TEXT("ANT120")?64.:Zone.Id==TEXT("RES")?81.:Zone.Id==TEXT("RES212")?204.:176.;
+ const double Battue=FMath::Pow(.5+.5*FMath::Cos(Temps*6.4),4.);
+ const FRotator Tour(0.,0.,Moulin?(Tambour?42.*Battue-12.:Cadence*T+12.*FMath::Sin(3.*T)):720.*NiveauCharge);
  const FVector Poignee=Z*125.-Y*43.+Tour.RotateVector(Z*17.);
  const FVector2D Q=Zone.PlacePeuple+Rel;
  double Sol=Zone.Hauteur(Q.X,Q.Y);
@@ -953,7 +1144,16 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
    const double H=125.+106.*NiveauCharge;
    Support->GetChildComponent(0)->SetRelativeLocationAndRotation(Z*125.-Y*43.,Tour);
    if(Moulin){
-    Support->GetChildComponent(1)->SetRelativeLocationAndRotation(Z*78.-Y*129.,FRotator(0.,0.,-Tour.Roll*.5));
+    auto* Rotor=Support->GetChildComponent(1);
+    const double Rotation=-Tour.Roll*.5;
+    Rotor->SetRelativeLocationAndRotation(Z*78.-Y*129.,FRotator(0.,0.,Rotation));
+    for(int I=0;I<Rotor->GetNumChildrenComponents();++I)
+     Rotor->GetChildComponent(I)->SetRelativeRotation(FRotator(0.,0.,-Rotation));
+    if(Tambour){
+     const int Face=Zone.Niveau>0.f?-1:1;
+     Support->GetChildComponent(2)->SetRelativeLocationAndRotation(
+      Z*32.-Y*151.+X*Face*61.,FRotator(Face*(-21.+40.*Battue),0.,0.));
+    }
    }else{
     Support->GetChildComponent(1)->SetRelativeLocation(Z*H-Y*155.);
    auto* Brin=Support->GetChildComponent(2);

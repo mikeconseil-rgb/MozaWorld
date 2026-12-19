@@ -218,3 +218,17 @@ Les treuils ne remontent plus une même benne de minerai. À Falardeau, la Mémo
 Trois critiques à l'aveugle préfèrent tous AK sur les deux versants du Puits et sur Falardeau +7. Tous s'abstiennent sur Falardeau −7. Les vingt autres rues servent de comparaison et récoltent une préférence isolée pour AK et 59 abstentions. Témoin reconnu. Direction artistique 78, exécution 63, récit 62, orientation 81, distinction 84 et vie 65 sur 100. Les mains restent dans l'ombre. La symétrie et les meules répétées affaiblissent les métiers.
 
 Compilation, Catalogue et Purification réussis. 180 captures distinctes, 168 transitions visibles et 48 vues de rue. Aucune erreur de capture. Les deux journaux signalent une saturation des ombres virtuelles. Pilote relancé à Falardeau +7, douze zones chargées.
+
+## AL et AM · 19 décembre · Outils et circulation
+
+Les habitants de Teoco gardent leur meule de maïs. À Maulu une roue entraîne trois godets devant l'auge. Le dernier emplacement reste vide. À Tezcamixtli les paniers restent verticaux sur leurs axes. À Zima le maillet frappe un tambour de peau entre deux cornes. À Gramir les peignes du batteur passent devant la proclamation. Le rythme de la manivelle varie avec le métier.
+
+AL contre AK obtient 23 choix sur 72, dont deux accords unanimes, sur des vues de rue prises à des moments différents. Les métiers restent en partie cachés derrière les palissades. Le jury note la direction artistique 78, l'exécution 65, le récit 61, l'orientation 79, la distinction 83 et la vie 62 sur 100.
+
+AM avance quatre machines, accroche les étoffes de l'Exarchat, couvre les étals de Balo et Gramir et différencie les trajets des acheteurs. Le cap et les pas suivent la courbe. À Zima et à Kobor, le client descend de la halle entre les porteurs.
+
+AM contre AL obtient 45 choix sur 72 et 11 accords unanimes. Les lecteurs préfèrent tous AL à Balo sur les deux versants, à Gramir +7 et à Falardeau −7. L'ombre des abris masque des gestes. Direction artistique 76, exécution 63, récit 62, orientation 78, distinction 84 et vie 59. Le témoin est reconnu dans les deux séries. Des passants à des moments différents faussent la comparaison de certaines paires. Ces préférences ne démontrent aucun gain absolu.
+
+Chaque série a compilé. Catalogue et Purification réussissent. Par série, 180 vues distinctes, 168 transitions visibles, 48 vues de rue. Aucune erreur de capture. Saturation ponctuelle des ombres virtuelles dans les quatre journaux.
+
+Version de travail relancée à Zima −7. Prochaine passe, dégager les mains à Balo et Gramir et synchroniser les prises de vue avant de juger la circulation.
