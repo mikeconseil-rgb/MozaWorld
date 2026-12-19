@@ -1068,6 +1068,13 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
  Talus.bConstruire=true;
  FQuartier Vegetation(Talus,Palier>0?Zone.FactionPlus:Zone.FactionMoins);
  for(int R=1;R<=FMath::Abs(Palier);++R)Vegetation.Lisiere(Zone,R);
+ if(Zone.Id==TEXT("MAR")){
+  // Les repères du marché sont posés sur la même assise que le premier étal.
+  // La bordure sans collision est reconstruite à chaque changement de rang.
+  Talus.Origine=Modele->GetRelativeLocation()*.01-FVector(Zone.PlacePeuple,0.);
+  Vegetation.EnseignesFoire(FMath::Abs(Palier));
+  Talus.Origine=FVector::ZeroVector;
+ }
  TArray<FVector2D> UVTalus;
  Vegetation.Surfaces(UVTalus);
  Bordure->SetRelativeLocation(FVector(Zone.PlacePeuple,0.)*100.);

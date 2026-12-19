@@ -362,7 +362,8 @@ void AMzZone::Reconstruire(bool bPremier)
 		PeupleSol==TEXT("Eau")?FColor(78,101,83):PeupleSol==TEXT("Sève")?FColor(108,123,60):
 		PeupleSol==TEXT("Vent")?FColor(191,132,77):FColor(155,124,110);
 	FVector2D Arrivees[7];
-	const int NbVoies=FMath::Clamp(FMath::CeilToInt(Intensite),0,7);
+	const bool FoireGivree=Id==TEXT("MAR");
+ const int NbVoies=FMath::Clamp(FMath::CeilToInt(Intensite),0,7);
 	for(int V=0;V<NbVoies;++V)Arrivees[V]=MzSilhouettes::Implantation(PeupleSol,V+1,Id);
 	const uint8 AlphaNiveau = uint8(FMath::Clamp((Niveau + 7.f) / 14.f, 0.f, 1.f) * 255.f); // le materiau lit le niveau dans l'alpha
 	for (int32 s = 0; s < NS; s++)
@@ -406,11 +407,34 @@ void AMzZone::Reconstruire(bool bPremier)
 				const float Rayon=V==0||V==2?3.f:6.f;
 				Suie=FMath::Max(Suie,Force*(1.f-FMath::SmoothStep(Rayon*.52f,Rayon+2.4f,float((Piste-Arrivees[V]).Size()+Grain))));
 			}
-			const float Poids=.83f*FMath::Max(Trace,Suie);
-			const float Ton=(1.f+.13f*float(Grain))*(1.f-Suie*(Forge?.56f:.28f));
-			R=FMath::Lerp(R,Terre.R*Ton,Poids);
-			G=FMath::Lerp(G,Terre.G*Ton,Poids);
-			Bl=FMath::Lerp(Bl,Terre.B*Ton,Poids);
+			float Poids=.83f*FMath::Max(Trace,Suie);
+   float Ton=(1.f+.13f*float(Grain))*(1.f-Suie*(Forge?.56f:.28f));
+   FColor SolRoute=Terre;
+   if(FoireGivree){
+    // Le terrassement de la foire recouvre les anciennes strates rocheuses.
+    // Garder les crevasses des versants et les impacts de laser intacts.
+    const double Bord=FMath::Max(FMath::Abs(Piste.X)/33.,FMath::Abs(Piste.Y)/43.);
+    const float Couche=FMath::Min(1.f,Intensite)*float(FMath::SmoothStep(.72,.94,Nor[s].Z)
+     *(1.-FMath::SmoothStep(.73,1.,Bord)));
+    // Des stries de vent restent visibles au-delà de la neige piétinée.
+    const float Ride=float(10.*FMath::Sin(Piste.X*.52+Piste.Y*.19)+6.*Grain);
+    const float Passage=FMath::Max(Trace,Suie);
+    const float Tassage=FMath::SmoothStep(2.f,6.f,Intensite);
+    const float Poudre=Couche*(Glace?FMath::Lerp(.39f+.46f*Passage,.87f,Tassage):.79f+.08f*Passage);
+    R=FMath::Lerp(R,Glace?173.f-19.f*Tassage+Ride:169.f+Ride,Poudre);
+    G=FMath::Lerp(G,Glace?196.f-14.f*Tassage+Ride:177.f+Ride,Poudre);
+    Bl=FMath::Lerp(Bl,Glace?218.f-15.f*Tassage+Ride:187.f+Ride,Poudre);
+    // Deux sillons du traîneau convergent vers la passerelle du marché.
+    const double Axe=FMath::Abs(Piste.X-RouteVillage(FMath::Max(26.,-Piste.Y)));
+    const double Sillon=1.-FMath::SmoothStep(.14,1.02,FMath::Abs(Axe-1.24));
+    const float Patins=Trace*float(Sillon*FMath::SmoothStep(19.,28.,-Piste.Y));
+    SolRoute=Forge?FColor(123,95,79):FColor(85,121,143);
+    Ton=(1.f+.082f*float(Grain))*(1.f-.16f*Suie-.19f*Patins);
+    Poids=.85f*FMath::Max(Trace,.74f*Suie);
+   }
+   R=FMath::Lerp(R,SolRoute.R*Ton,Poids);
+   G=FMath::Lerp(G,SolRoute.G*Ton,Poids);
+   Bl=FMath::Lerp(Bl,SolRoute.B*Ton,Poids);
 		}
 		if (Cr > 0.f) { const float f = 1.f - 0.82f * FMath::Clamp(Cr / 1.2f, 0.f, 1.f); R *= f; G *= f; Bl *= f; }
 		if (Crateres.Num() && !Anneau[s])

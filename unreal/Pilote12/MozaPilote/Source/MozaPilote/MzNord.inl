@@ -14,6 +14,80 @@
   return (Gel?Chapitre:Foire)[Rang-1];
  }
 
+ void DeFoire(FVector C,double R,int Valeur){
+   const FColor Laque(154,27,24);
+   B(C,R,R,R,K==TEXT("Glace")?FColor(206,231,234):Os);
+   auto Point=[&](double U,double V){
+    const FVector P=C+X*U*R+Z*V*R-Y*R;
+    A.Tige(P,P-Y*.043,R*.133,R*.133,Nuit,10);
+   };
+   if(Valeur%2)Point(0,0);
+   for(int S:{-1,1}){
+    if(Valeur>=2)Point(.55*S,.55*S);
+    if(Valeur>=4)Point(-.55*S,.55*S);
+    if(Valeur==6)Point(.55*S,0);
+    const FVector P=C+X*S*R;
+    T(P,P+X*S*.049,R*.18,Laque);
+   }
+   T(C+Z*R,C+Z*(R+.045),R*.21,Laque);
+  }
+ void EnseignesFoire(int Palier)
+ {
+  const bool Gel=K==TEXT("Glace");
+  const FColor Saphir(32,75,144),Neige(206,231,234),Laiton(237,171,63),Laque(154,27,24);
+  for(int S:{-1,1}){
+   // À l'ouverture de la tribune les marchands déposent les grandes
+   // enseignes et allument les fanaux des deux passages latéraux.
+   if(Palier>=4){
+    for(int J=0;J<2;++J){
+     const FVector Base=X*S*(J?7.89:2.91)-Y*1.42;
+     const FVector Verre=Base+Z*(J?2.42:2.14);
+     T(Base+Z*.78,Verre,.081,Bois);
+     A.Tige(Verre-Z*.29,Verre-Z*.17,.13,.24,Cuivre,6);
+     A.Tige(Verre-Z*.17,Verre+Z*.2,.216,.151,Gel?FColor(128,218,251,6):FColor(255,144,37,6),6);
+     A.Tige(Verre+Z*.2,Verre+Z*.45,.293,.046,Gel?Neige:Laque,6);
+    }
+    continue;
+   }
+   // Deux mâts signalent les comptoirs depuis la route. Les charges
+   // restent à l’extérieur des auvents, sans traverser la voie centrale.
+   const FVector Exterieur=X*S;
+   const FVector Mat=Exterieur*7.89+Y*.58;
+   const FVector Tete=Mat+Z*(Gel?7.42:9.31);
+   T(Mat+Z*1.2,Tete,.148,Bois);
+   T(Mat+Z*4.1,Tete-Exterieur*1.53,.091,Cuivre);
+   T(Tete+Exterieur*.26,Tete-Exterieur*1.53,.112,Laiton);
+   if(!Gel){
+    const FVector Traverse=Tete+Exterieur*2.94;
+    T(Tete,Traverse,.137,Cuivre);
+    T(Tete-Z*1.32,Tete+Exterieur*1.18,.099,Cuivre);
+    const FVector CentreDe=Tete+Exterieur*1.65-Z*1.72;
+    DeFoire(CentreDe,.91,S<0?5:2);
+    for(int J:{-1,1}){
+     const FVector Coin=CentreDe+X*J*.78;
+     T(Coin+Z*.9,Coin+Z*1.72,.052,Nuit);
+     T(Coin-Z*.98,Coin+Z*.98,.072,Laque);
+    }
+    B(CentreDe-Z*.96,1.04,1.,.068,Cuivre);
+    A.Tenture(Traverse,Traverse-Z*2.13,-Exterieur*.31,-Y*.25,Laque,7);
+   }else{
+    // Une portée de tuyaux en éventail reprend le petit positif des artisans.
+    const FVector Socle=Mat+Z*5.19+Exterieur*1.19;
+    B(Socle,1.29,.41,.16,Bois);
+    T(Mat+Z*3.22,Socle+Exterieur*.97,.131,Cuivre);
+    T(Socle-Exterieur*1.23-Y*.41,Socle+Exterieur*1.23-Y*.41,.082,Neige);
+    for(int J=-2;J<=2;++J){
+     const FVector Pied=Socle+Exterieur*(J*.435);
+     const FVector Bec=Pied+Z*(4.88-.88*FMath::Abs(J))+Exterieur*(J*.33);
+     const FVector Direction=(Bec-Pied).GetSafeNormal();
+     A.Tige(Pied,Bec,.182,.229,Laiton,9);
+     A.Tige(Bec-Direction*.57,Bec-Direction*.23,.241,.25,Saphir,9);
+     A.Tige(Bec-Direction*.23,Bec,.269,.296,Neige,9);
+     A.Tige(Bec,Bec+Direction*.037,.193,.193,Nuit,9);
+    }
+   }
+  }
+ }
  void Nord(const FString& Lieu,int Rang)
  {
   const bool Gel=K==TEXT("Glace");
@@ -134,22 +208,6 @@
     }
    }
    T(P-X*Largeur+Z*4.66,P+X*Largeur+Z*4.66,.16,Bois);
-  };
-  auto De=[&](FVector C,double R,int Valeur){
-   B(C,R,R,R,Gel?Neige:Os);
-   auto Point=[&](double U,double V){
-    const FVector P=C+X*U*R+Z*V*R-Y*R;
-    A.Tige(P,P-Y*.043,R*.133,R*.133,Nuit,10);
-   };
-   if(Valeur%2)Point(0,0);
-   for(int S:{-1,1}){
-    if(Valeur>=2)Point(.55*S,.55*S);
-    if(Valeur>=4)Point(-.55*S,.55*S);
-    if(Valeur==6)Point(.55*S,0);
-    const FVector P=C+X*S*R;
-    T(P,P+X*S*.049,R*.18,Laque);
-   }
-   T(C+Z*R,C+Z*(R+.045),R*.21,Laque);
   };
   if(Rang==1){
    // Le chemin relie le seuil au cœur du quartier.
@@ -430,7 +488,7 @@
  if(Rang==1){
   for(int S:{-1,1}){
    Etal(X*S*5.4,2.49);
-   if(!Gel)De(X*S*5.4+Z*2.08,.75,1);
+   if(!Gel)DeFoire(X*S*5.4+Z*2.08,.75,1);
    else for(int I=-3;I<=3;++I){
     const FVector U=X*(S*5.4+I*.48)+Z*1.32;
     T(U,U+Z*(1.72+I*.26),.19,Laiton);
@@ -446,7 +504,7 @@
     const FVector P=C+X*S*2.2;
     B(P+Z*1.41,1.44,1.,.091,Feutre);
     if(!Gel&&Rang==2)B(P+Z*2.34,.88,.91,.88,Neige);
-    else De(P+Z*2.24,.76,3+J+S);
+    else DeFoire(P+Z*2.24,.76,3+J+S);
    }
   }
  }else if(Rang==4){
@@ -527,7 +585,7 @@
     const FVector Table=X*S*4.35-Y*3.35;
     B(Table-Z*.28,1.56,1.43,1.17,FerNoir);
     B(Table+Z*.96,1.67,1.54,.09,Feutre);
-    De(Table+Z*2.11,1.06,S<0?5:6);
+    DeFoire(Table+Z*2.11,1.06,S<0?5:6);
    }
   }
  }else if(Rang==7){
