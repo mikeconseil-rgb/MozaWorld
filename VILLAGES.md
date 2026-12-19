@@ -128,3 +128,15 @@ Le contrôle automatique couvre les douze plans de base et la variante de Maulu,
 En U, douze choix sur dix-huit vont à U, quatre à J et deux à S. Unanimité pour U au Puits et à Givrecloche. À ANT120 +7, les trois jurés préfèrent J. Sur l’ensemble des 24 variantes, le jury indépendant attribue 68/100 à la réalisation artistique globale, 57 au récit visuel, 67 à l’orientation, 82 à la distinction des variantes et 41 à la vie. Le comptoir revient trop souvent, les ateliers restent déserts et trois silhouettes reposent sur des tuyaux monumentaux. Priorité aux gestes de production en arrière-plan.
 
 Compilation réussie, 180 vues de progression et 48 au sol sans erreur de journal, 168 transitions contrôlées. Catalogue et purification réussis dans Unreal. Les 16 contrôles du Lutrin ne signalent aucun écart. Les performances en jeu restent à mesurer.
+
+## Passes W et X — le deuxième poste de travail
+
+Le rang 2 utilise les deux mains, les coudes et le bassin. Une rotation de manivelle détermine la cible des paumes. Pour 721 positions angulaires, la distance épaule–prise dans le plan du bras va de 27,53 à 64,15 cm pour une portée de 69,25 cm. Cette vérification géométrique ne mesure ni le glissement des doigts ni les intersections avec le décor.
+
+W équipait chaque place d'un treuil. La nouvelle équipe à l'aveugle a donné 68/100 à l'ensemble artistique, 58 au récit visuel, 66 à la lisibilité et 38 à la vie. Les montants du treuil masquaient le visage, le même poste revenait dans les douze zones et les arrière-plans restaient peu occupés.
+
+En X, le mât est reporté du côté du village et l'opérateur pivote pour laisser lire la prise. Le panier monte de 1,06 m en deux tours, reste suspendu puis redescend. Les peaux et les tissus pendent à une traverse. Les sites RES, ANT120, RES079, RES212 et RES345 emploient une meule à trémie qui tourne à demi-vitesse en sens inverse. Ces animations restent visuelles, sans effet économique sur le Lutrin.
+
+Le jury X donne 64/100 à l'ensemble artistique, 54 au récit visuel, 67 à la lisibilité et 44 à la vie. Les jurés changent à chaque passe. L'écart de six points sur la vie ne suffit pas à démontrer un gain général. Le second poste reste masqué par certaines cuves et certains quais, notamment ANT et RES079. À traiter en priorité avec les implantations répétées et les chemins qui s'arrêtent au village.
+
+Les deux séries ont compilé. Chacune comporte 180 vues de progression, 168 transitions contrôlées et 48 vues au sol. Catalogue et purification réussis dans Unreal, ordres et purification dans le Lutrin Web. Les journaux de capture X signalent une saturation de la file de calcul des ombres virtuelles sans erreur bloquante. La fluidité reste à mesurer.
