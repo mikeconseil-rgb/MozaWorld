@@ -1434,7 +1434,10 @@ static void InstallerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,const 
    if(Clair){
     // Clochettes à manche de bois et battant sombre.
     Bras.Tige(P-Z*.19,P+Z*.159,.033,.04,Cuir,8);
-    Bras.Tige(P-Z*.117,P-Z*.316,.059,.15,Or,12);
+    const FColor Laiton=D==S?FColor(254,194,77,3):FColor(225,147,57,3);
+    Bras.Tige(P-Z*.117,P-Z*.316,.059,.15,Laiton,12);
+    Bras.Tige(P-Z*.16,P-Z*.186,.087,.103,Lin,12);
+    Bras.Tige(P-Z*.279,P-Z*.302,.145,.154,Encre,12);
     Bras.Tige(P-Z*.316,P-Z*.35,.162,.161,Lin,12);
     Bras.Tige(P-Z*.35,P-Z*.407,.034,.026,Encre,7);
    }else{
@@ -1496,7 +1499,7 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
  // L’allée de la seconde halle longe une traverse en surplomb.
  // Laisser un pas libre entre la traverse et les bottes.
 
- const FVector2D Place=FVector2D(Piece->GetRelativeLocation())*.01+FVector2D(S*(Rang==5?1.19:1.37),-ReculHalle+(S<0?.14:-.14));
+ const FVector2D Place=FVector2D(Piece->GetRelativeLocation())*.01+FVector2D(S*(Clair?(Rang==5?.94:1.04):(Rang==5?1.19:1.37)),-ReculHalle+(S<0?.14:-.14));
  const double Sol=Zone.Hauteur(Place.X,Place.Y);
  const double Cap=-S*(Clair?(Rang==5?68.:48.):(Rang==5?52.:72.));
  // Le joueur suit son dé puis cherche le regard de son voisin.
@@ -1505,10 +1508,11 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
  auto Fenetre=[&](double T,double Debut,double Sommet,double Fin){
   return FMath::SmoothStep(Debut,Sommet,T)-FMath::SmoothStep(Sommet,Fin,T);
  };
+ const double Levee=FMath::SmoothStep(.01,.31,Cycle)-FMath::SmoothStep(1.49,1.94,Cycle);
  const double Jet=Fenetre(Cycle,Lancer-.32,Lancer+.08,Lancer+.66);
  const double Surprise=Fenetre(Cycle,Lancer+1.92,Lancer+2.21,4.);
  const double Reprise=Fenetre(Cycle,.01,.42,.98);
- const double Inclinaison=Clair?-5.*Attaque+2.*Ecoute:-15.*Jet+8.*Surprise-5.*Reprise;
+ const double Inclinaison=Clair?-8.*Attaque+5.*Ecoute:-15.*Jet+8.*Surprise-5.*Reprise;
  const FVector Bassin=Z*86.;
  const FQuat Dos=FRotator(0.,-S*(Clair?4.*Attaque:9.*Jet),Inclinaison).Quaternion();
  const FTransform Buste(Dos,Bassin-Dos.RotateVector(Bassin));
@@ -1518,8 +1522,8 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
  const double Regard=Clair?12.*Attaque-6.*Ecoute:-10.*Jet-19.*Surprise+5.*Reprise;
  const FRotator Cou(0.,-S*(12.+10.*Ecoute),-8.+Regard);
  Figure->GetChildComponent(1)->SetRelativeLocationAndRotation(Z*148.-Cou.RotateVector(Z*148.),Cou);
- const FRotator Bras(0.,0.,Clair?24.*Attaque-14.*Ecoute:11.*Attaque+14.*Jet-16.*Ecoute);
- const FRotator Main(0.,0.,Clair?16.*Attaque:36.*Attaque-12.*Jet+18.*Surprise);
+ const FRotator Bras(0.,0.,Clair?16.*Levee+22.*Attaque-14.*Ecoute:11.*Attaque+14.*Jet-16.*Ecoute);
+ const FRotator Main(0.,0.,Clair?21.*Levee+13.*Attaque:36.*Attaque-12.*Jet+18.*Surprise);
  auto* Manche=Figure->GetChildComponent(0);
  const FVector Epaule=Z*136.4,Coude=Z*107.7-Y*16.2;
  Manche->SetRelativeLocationAndRotation(Epaule-Bras.RotateVector(Epaule),Bras);
