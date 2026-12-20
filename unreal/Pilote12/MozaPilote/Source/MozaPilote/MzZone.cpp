@@ -1039,6 +1039,20 @@ TArray<FVector> AMzZone::Trajet(const FString& NomL) const
 {
 	if (Id == TEXT("CIT")) return TrajetCIT(NomL);
 	TArray<FVector> R; if (Id != TEXT("MAR")) return R;
+	 if(NomL==TEXT("travees")&&FMath::Abs(NiveauCible)>=1&&FMath::Abs(NiveauCible)<=3)
+ {
+  const FString& Peuple=NiveauCible<0?FactionMoins:FactionPlus;
+  const FVector2D Etal=PlacePeuple+MzSilhouettes::Implantation(Peuple,1,Id);
+  auto Repere=[&](double Dy){
+   const FVector2D P=Etal+FVector2D(0.,Dy);
+   R.Add(FVector(P,Hauteur(P.X,P.Y)+.174));
+  };
+  Repere(10.5);
+  Repere(15.8);
+  Repere(15.8+4.65*FMath::Abs(NiveauCible)-1.35);
+  Repere(10.5);
+  return R;
+ }
 	if (NomL == TEXT("guet") && FMath::Abs(NiveauCible)>=3)
 	{
 		const FString& Peuple = NiveauCible<0 ? FactionMoins : FactionPlus;

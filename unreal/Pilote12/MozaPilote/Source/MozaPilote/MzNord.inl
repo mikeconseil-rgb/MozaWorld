@@ -120,6 +120,32 @@
   // Avant la grande halle, les forains montent une travée par veillée.
   // Les appuis des deux rives laissent toute l’allée centrale dégagée.
   if(Palier>0&&Palier<4){
+   // Réutiliser uniquement les boîtes du passage, même si la bordure reçoit
+   // plus tard d’autres enfants. Les appuis excédentaires restent désactivés.
+   int Curseur=0;
+   auto AppuiFoire=[&](FVector Centre,FVector Demi){
+    UBoxComponent* Appui=nullptr;
+    while(!Appui&&Curseur<Bordure->GetNumChildrenComponents()){
+     auto* Candidat=Bordure->GetChildComponent(Curseur++);
+     if(Candidat&&Candidat->ComponentHasTag(TEXT("MzAppuiFoire")))
+      Appui=Cast<UBoxComponent>(Candidat);
+    }
+    if(!Appui){
+     Appui=NewObject<UBoxComponent>(Bordure->GetOwner());
+     Appui->ComponentTags.Add(FName(TEXT("MzAppuiFoire")));
+     Appui->SetupAttachment(Bordure);
+     Appui->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+     Appui->SetCollisionResponseToAllChannels(ECR_Ignore);
+     Appui->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
+     Appui->SetCanEverAffectNavigation(false);
+     Appui->SetGenerateOverlapEvents(false);
+     Appui->RegisterComponent();
+     Curseur=Bordure->GetNumChildrenComponents();
+    }
+    Appui->SetRelativeLocation((A.Origine+Centre)*100.);
+    Appui->SetBoxExtent(Demi*100.);
+    Appui->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+   };
    auto Peau=[&](FVector P0,FVector P1,FVector P2,FVector P3,FColor Teinte){
     A.Panneau(P0,P1,P2,P3,Teinte);
     A.Panneau(P3,P2,P1,P0,Teinte);
@@ -137,6 +163,7 @@
      // Le passage sur madriers couvre le microrelief visuel de la neige.
      const FVector Milieu=SolFoire(0.,(U+V)*.5);
      B(Milieu-Z*.165,1.814,(V-U)*.496,.165,Fond);
+     AppuiFoire(Milieu-Z*.165,FVector(1.814,(V-U)*.5,.165));
     for(int S:{-1,1}){
      const FVector P=SolFoire(S*1.82,U),Q=SolFoire(S*1.82,V);
      T(P,Q,.051,Gel?Neige:Laiton);
@@ -155,28 +182,9 @@
      const FVector Mat=AxeFoire+Rive*5.45;
      const double H=Gel?6.35+I*.52:8.25+I*.93;
      T(SolFoire(Mat.X,Mat.Y)-Z*.47,Mat+Z*H,.21,Bois);
-     // Seuls les montants sont bloquants. Réutiliser les appuis par paire.
-     const int IndexMat=2*I+(S>0?1:0);
-     UBoxComponent* Obstacle=nullptr;
-     if(IndexMat<Bordure->GetNumChildrenComponents()){
-      Obstacle=Cast<UBoxComponent>(Bordure->GetChildComponent(IndexMat));
-     }else{
-      Obstacle=NewObject<UBoxComponent>(Bordure->GetOwner());
-      Obstacle->SetupAttachment(Bordure);
-      Obstacle->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-      Obstacle->SetCollisionResponseToAllChannels(ECR_Ignore);
-      Obstacle->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
-      Obstacle->SetCanEverAffectNavigation(false);
-      Obstacle->SetGenerateOverlapEvents(false);
-      Obstacle->RegisterComponent();
-     }
-     if(Obstacle){
-      const FVector BasMat=SolFoire(Mat.X,Mat.Y)-Z*.47;
-      const FVector HautMat=Mat+Z*H;
-      Obstacle->SetRelativeLocation((A.Origine+(BasMat+HautMat)*.5)*100.);
-      Obstacle->SetBoxExtent(FVector(21.,21.,FMath::Max(1.,(HautMat.Z-BasMat.Z)*50.)));
-      Obstacle->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-     }
+     const FVector BasMat=SolFoire(Mat.X,Mat.Y)-Z*.47;
+     const FVector HautMat=Mat+Z*H;
+     AppuiFoire((BasMat+HautMat)*.5,FVector(.21,.21,FMath::Max(.01,(HautMat.Z-BasMat.Z)*.5)));
      for(double NiveauLien:{.36,3.45,H-.29})
       T(Mat+Z*NiveauLien,Mat+Z*(NiveauLien+.22),.27,Cuivre);
      const FVector Ancrage=Mat+Z*H;
