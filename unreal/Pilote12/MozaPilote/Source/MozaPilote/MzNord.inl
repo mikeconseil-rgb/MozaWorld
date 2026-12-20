@@ -208,6 +208,29 @@
     B(Loge+Z*.49,2.18,1.19,.15,Bois);
     B(Loge+Z*1.58,1.98,1.02,1.02,Gel?FColor(21,49,75,1):FColor(68,27,33,1));
     AppuiFoire(Loge+Z*1.4,FVector(2.14,1.16,1.59));
+    // Perron au niveau du plancher. Les deux girons absorbent la pente
+    // entre le patin et le premier pas sans modifier le relief du village.
+    const FVector Seuil=Loge+Rive*3.01+Z*.6;
+    const FColor Planches=Gel?FColor(51,82,116,1):FColor(104,57,44,1);
+    B(Seuil-Z*.093,.871,1.04,.093,Planches);
+    AppuiFoire(Seuil-Z*.093,FVector(.871,1.04,.093));
+    const double NeigeAuPied=SolFoire(10.69*S,Loge.Y).Z-.174;
+    for(int J=1;J<=2;++J){
+     const FVector Nez=Seuil+Rive*(.65+.44*J)-Z*((Seuil.Z-NeigeAuPied)*J/3.);
+     B(Nez-Z*.106,.22,1.04,.106,Planches);
+     B(Nez+Rive*.183-Z*.028,.036,1.044,.033,Gel?Neige:Cuivre);
+     AppuiFoire(Nez-Z*.106,FVector(.22,1.04,.106));
+    }
+    for(int D:{-1,1}){
+     const FVector CoinSeuil=Seuil+Rive*.754+Y*(D*.962);
+     T(CoinSeuil-Z*1.14,CoinSeuil+Z*.86,.079,Bois);
+     T(CoinSeuil+Z*.75,CoinSeuil+Z*.75-Rive*1.54,.061,Cuivre);
+     T(CoinSeuil+Z*.81,CoinSeuil+Z*.89,.11,Gel?Neige:Laiton);
+     if(D<0){
+      T(CoinSeuil+Z*.89,CoinSeuil+Z*1.23,.137,Lampe);
+      A.Tige(CoinSeuil+Z*1.23,CoinSeuil+Z*1.47,.192,.028,Nuit,8);
+     }
+    }
     // Porte latérale de la loge. Un hublot éclaire le pignon.
     const FVector Porte=Loge+Rive*2.01+Z*1.53;
     B(Porte,.065,.651,.94,Nuit);
@@ -301,14 +324,19 @@
      }
     }
    }
-   // Deux pistes de bottes quittent le tapis et passent sous la roue.
+   // La piste fait le tour de chaque voiture et rejoint son escalier.
    for(int S:{-1,1}){
-    for(int J=0;J<14;++J){
-     const double Courbe=FMath::SmoothStep(4.,14.,double(J));
-     const double Dx=S*((Gel?.54:.83)+(J%2?.109:-.109)+Courbe*3.14);
-     const double Dy=Fin+.25+J*(S<0?.283:.342);
-     const FVector Trace=SolFoire(Dx,Dy)-Z*.151;
-     const FVector Avant=(Y+X*(S*Courbe*1.6)).GetSafeNormal();
+    const double Cible=Fin+5.9+S*.85;
+    auto Piste=[&](double J){
+     if(J<6.)return FVector(S*(.78+.47*J),Fin+.18+.22*J,0.);
+     if(J<20.)return FVector(S*(3.6+.49*(J-6.)),Fin+1.5+.032*(J-6.),0.);
+     const double Angle=FMath::Clamp((J-20.)/10.,0.,1.)*PI*.5;
+     return FVector(S*(10.46+1.54*FMath::Sin(2.*Angle)+.57*FMath::Sin(Angle)),Cible-(Cible-Fin-1.948)*FMath::Cos(Angle),0.);
+    };
+    for(int J=0;J<=30;++J){
+     const FVector Avant=(Piste(J+.1)-Piste(J-.1)).GetSafeNormal();
+     const FVector Pied=Piste(J)+Avant.Cross(Z)*(J%2?.098:-.098);
+     const FVector Trace=SolFoire(Pied.X,Pied.Y)-Z*.144;
      const FVector Travers=Avant.Cross(Z);
      // Talon et pointe au ras du sol, sans arêtes verticales.
      const FColor Creux(94,108,132,4);
