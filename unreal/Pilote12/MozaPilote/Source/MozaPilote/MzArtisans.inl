@@ -1459,7 +1459,6 @@ static void InstallerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,const 
    auto* Botte=Monter(Zone,Jambe,Matiere,Bottes[J]);
    Monter(Zone,Botte,Matiere,Pieds[J]);
   }
-  Figure->SetRelativeScale3D(FVector(S<0?1.06:.96));
   Figure->SetVisibility(false,true);
  }
 }
@@ -1500,11 +1499,27 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
  const FVector2D Place=FVector2D(Piece->GetRelativeLocation())*.01+FVector2D(S*(Rang==5?1.19:1.37),-ReculHalle+(S<0?.14:-.14));
  const double Sol=Zone.Hauteur(Place.X,Place.Y);
  const double Cap=-S*(Clair?(Rang==5?68.:48.):(Rang==5?52.:72.));
- Figure->SetRelativeLocationAndRotation(FVector(Place,Sol)*100.-Piece->GetRelativeLocation(),FRotator(0.,Cap,0.));
- const FRotator Cou(0.,-S*(12.+10.*Ecoute),-8.+12.*Attaque-6.*Ecoute);
+ // Le joueur suit son dé puis cherche le regard de son voisin.
+ // Les sonneurs inclinent le buste sur le temps fort de la réponse.
+ const double Lancer=Rang==5?1.17:1.47;
+ auto Fenetre=[&](double T,double Debut,double Sommet,double Fin){
+  return FMath::SmoothStep(Debut,Sommet,T)-FMath::SmoothStep(Sommet,Fin,T);
+ };
+ const double Jet=Fenetre(Cycle,Lancer-.32,Lancer+.08,Lancer+.66);
+ const double Surprise=Fenetre(Cycle,Lancer+1.92,Lancer+2.21,4.);
+ const double Reprise=Fenetre(Cycle,.01,.42,.98);
+ const double Inclinaison=Clair?-5.*Attaque+2.*Ecoute:-15.*Jet+8.*Surprise-5.*Reprise;
+ const FVector Bassin=Z*86.;
+ const FQuat Dos=FRotator(0.,-S*(Clair?4.*Attaque:9.*Jet),Inclinaison).Quaternion();
+ const FTransform Buste(Dos,Bassin-Dos.RotateVector(Bassin));
+ const FTransform Base(FRotator(0.,Cap,0.),FVector(Place,Sol)*100.-Piece->GetRelativeLocation(),FVector(S<0?1.06:.96));
+ Figure->SetRelativeTransform(Buste*Base);
+ for(int J=2;J<=3;++J)Figure->GetChildComponent(J)->SetRelativeTransform(Buste.Inverse());
+ const double Regard=Clair?12.*Attaque-6.*Ecoute:-10.*Jet-19.*Surprise+5.*Reprise;
+ const FRotator Cou(0.,-S*(12.+10.*Ecoute),-8.+Regard);
  Figure->GetChildComponent(1)->SetRelativeLocationAndRotation(Z*148.-Cou.RotateVector(Z*148.),Cou);
- const FRotator Bras(0.,0.,(Clair?24.:11.)*Attaque-14.*Ecoute);
- const FRotator Main(0.,0.,(Clair?16.:36.)*Attaque);
+ const FRotator Bras(0.,0.,Clair?24.*Attaque-14.*Ecoute:11.*Attaque+14.*Jet-16.*Ecoute);
+ const FRotator Main(0.,0.,Clair?16.*Attaque:36.*Attaque-12.*Jet+18.*Surprise);
  auto* Manche=Figure->GetChildComponent(0);
  const FVector Epaule=Z*136.4,Coude=Z*107.7-Y*16.2;
  Manche->SetRelativeLocationAndRotation(Epaule-Bras.RotateVector(Epaule),Bras);
