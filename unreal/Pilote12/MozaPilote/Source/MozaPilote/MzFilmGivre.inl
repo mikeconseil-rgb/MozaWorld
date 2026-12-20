@@ -7,7 +7,8 @@
  static const bool bGuet=FParse::Param(FCommandLine::Get(),TEXT("MzFilmGuet"));
  static const bool bBalcons=bGuet||FParse::Param(FCommandLine::Get(),TEXT("MzFilmBalcons"));
  // -MzFilmHalles : gros plans de quatre secondes sur les deux duos.
- static const bool bHalles=FParse::Param(FCommandLine::Get(),TEXT("MzFilmHalles"));
+ static const bool bTravees=FParse::Param(FCommandLine::Get(),TEXT("MzFilmTravees"));
+ static const bool bHalles=bTravees||FParse::Param(FCommandLine::Get(),TEXT("MzFilmHalles"));
  if(bFilmGivre||bBalcons||bHalles){
   static const int32 PasFilm=[](){
    int32 Valeur=1;
@@ -30,7 +31,7 @@
    return;
   }
   const int32 Signe=PlanFilm<(bBalcons||bHalles?2:10)?-1:1;
-  const int32 Plan=bHalles?(PlanFilm%2?5:2):bGuet?(PlanFilm%2?7:3):bBalcons?6+PlanFilm%2:PlanFilm%10;
+  const int32 Plan=bTravees?(PlanFilm%2?3:1):bHalles?(PlanFilm%2?5:2):bGuet?(PlanFilm%2?7:3):bBalcons?6+PlanFilm%2:PlanFilm%10;
   const int32 Nombre=24*(bHalles?4:bBalcons||Plan==0?8:Plan<=7?2:10);
   const double U=ImageFilm/double(Nombre-1),Lisse=U*U*(3.-2.*U);
   if(Installation){
@@ -46,16 +47,16 @@
   const double DebutFilm=Plan==0?0.:Plan<=7?8.+(Plan-1)*2.:Plan==8?2.3:12.3;
   Foire->TempsPose=DebutFilm+ImageFilm/24.;
   if(bHalles){
-   const int32 IndexHalle=(Signe>0?7:0)+Plan-1;
+   const int32 IndexHalle=(Signe>0?7:0)+(bTravees?0:Plan-1);
    if(!Foire->Edifices.IsValidIndex(IndexHalle)||!Foire->Edifices[IndexHalle]){
     if(AttenteFilm>0){--AttenteFilm;return;}
     UE_LOG(LogTemp,Error,TEXT("Halle absente pour le plan %d"),PlanFilm);
     UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
     return;
    }
-   const FVector2D Parvis=FVector2D(Foire->Edifices[IndexHalle]->GetRelativeLocation())*.01-FVector2D(0.,Plan==5&&Signe<0?8.86:7.47);
+   const FVector2D Parvis=FVector2D(Foire->Edifices[IndexHalle]->GetRelativeLocation())*.01-FVector2D(0.,bTravees?-(16.84+4.65*Plan):Plan==5&&Signe<0?8.86:7.47);
    ButFilm=FVector(Parvis,Foire->Hauteur(Parvis.X,Parvis.Y)+1.21);
-   OeilFilm=ButFilm+FVector(Signe*(1.-2.*Lisse),-3.68,.48);
+   OeilFilm=ButFilm+FVector(Signe*(1.-2.*Lisse),bTravees?-8.+4.3*Lisse:-3.68,.48);
   }else if(bBalcons){
    // Reprendre les deux repères du parcours à pied, puis lever la caméra au palier. La caméra ne sert
    // pas de test de collision, les trajets sont vérifiés séparément.

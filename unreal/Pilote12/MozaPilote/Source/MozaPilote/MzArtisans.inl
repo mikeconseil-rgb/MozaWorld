@@ -1490,17 +1490,18 @@ static void InstallerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,const 
 
 static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent* Figure,int Rang,double Temps)
 {
- const bool Pret=Piece->GetRelativeScale3D().X>.985;
+ const int NiveauFoire=FMath::Abs(FMath::RoundToInt(Zone.Niveau));
+ const bool Pret=Piece->GetRelativeScale3D().X>.985&&(Rang!=1||(NiveauFoire>0&&NiveauFoire<4));
  if(Figure->IsVisible()!=Pret)Figure->SetVisibility(Pret,true);
  if(!Pret)return;
  const bool Glace=Zone.Niveau>0.f;
- const double ReculHalle=Rang==5&&!Glace?8.86:7.47;
+ const double ReculHalle=Rang==1?-(16.84+4.65*NiveauFoire):Rang==5&&!Glace?8.86:7.47;
  if(Figure->ComponentHasTag(PisteDes)){
   const FVector2D Centre=FVector2D(Piece->GetRelativeLocation())*.01-FVector2D(0.,ReculHalle);
   Figure->SetRelativeLocation(FVector(Centre,Zone.Hauteur(Centre.X,Centre.Y))*100.-Piece->GetRelativeLocation());
   // Le même battement commande le geste et le rebond, sans état de partie.
   for(int I=0;I<2&&I<Figure->GetNumChildrenComponents();++I){
-   const double Phase=FMath::Fmod(Temps+(Rang==5?1.31:0.)+(I?2.:0.),4.);
+   const double Phase=FMath::Fmod(Temps+(Rang==5?1.31:Rang==1?.74:0.)+(I?2.:0.),4.);
    const double T=FMath::Clamp((Phase-(Rang==5?1.17:1.47))/.48,0.,1.);
    const double Bond=4.*T*(1.-T);
    const double Sens=I?1.:-1.;
@@ -1512,7 +1513,7 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
  if(Figure->GetNumChildrenComponents()!=4||Figure->GetChildComponent(0)->GetNumChildrenComponents()!=(Glace?2:1))return;
  const double S=Figure->ComponentHasTag(Meneur)?-1.:1.;
  const bool Clair=Zone.Niveau>0.f;
- const double Cycle=FMath::Fmod(Temps+(Rang==5?1.31:0.)+(S>0?2.:0.),4.);
+ const double Cycle=FMath::Fmod(Temps+(Rang==5?1.31:Rang==1?.74:0.)+(S>0?2.:0.),4.);
  auto Accent=[&](double Instant){
   return FMath::SmoothStep(Instant,Instant+.19,Cycle)-FMath::SmoothStep(Instant+.19,Instant+.44,Cycle);
  };
@@ -2201,7 +2202,7 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
   }
   return;
  }
- if(Zone.Id==TEXT("MAR")&&(Rang==2||Rang==5))Village::InstallerRepons(Zone,Piece,Cle,Rang);
+ if(Zone.Id==TEXT("MAR")&&(Rang==1||Rang==2||Rang==5))Village::InstallerRepons(Zone,Piece,Cle,Rang);
  UE_LOG(LogTemp,Display,TEXT("ARTISAN %s %s %d"),*Zone.Id,*Cle,Rang);
  FAtelier Corps{},Tete{},Bras{},Jambes[2]{},Haut{},Bottes[2]{},Pieds[2]{};
  for(FAtelier* Partie:{&Tete,&Haut,&Bottes[0],&Bottes[1],&Pieds[0],&Pieds[1]}){

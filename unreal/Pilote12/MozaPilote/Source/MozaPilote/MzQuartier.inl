@@ -1192,6 +1192,9 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
  auto*& Bordure=Zone.LisiereVillage;
  auto RetirerAppuis=[&](){
   if(Bordure&&Zone.Id==TEXT("MAR")){
+   for(int J=0;J<Bordure->GetNumChildrenComponents();++J)
+    if(auto* LampeFoire=Cast<UPointLightComponent>(Bordure->GetChildComponent(J)))
+     if(LampeFoire->ComponentHasTag(TEXT("MzVeilleuseFoire")))LampeFoire->SetVisibility(false);
    for(int I=0;I<Bordure->GetNumChildrenComponents();++I)
     if(auto* Mat=Cast<UBoxComponent>(Bordure->GetChildComponent(I)))
      if(Mat->ComponentHasTag(TEXT("MzAppuiFoire")))Mat->SetCollisionEnabled(ECollisionEnabled::NoCollision);

@@ -175,6 +175,65 @@
      }
     }
    }
+   // Le treizième lot reste scellé. Douze signes entourent la cire.
+   const FVector Autel=SolFoire(0.,Fin+2.66)-Z*.174;
+   // Un seul fanal mobile pour les trois étapes de la procession.
+   UPointLightComponent* Veilleuse=nullptr;
+   for(int I=0;I<Bordure->GetNumChildrenComponents();++I){
+    auto* Enfant=Bordure->GetChildComponent(I);
+    if(Enfant&&Enfant->ComponentHasTag(TEXT("MzVeilleuseFoire"))){
+     Veilleuse=Cast<UPointLightComponent>(Enfant);
+     break;
+    }
+   }
+   if(!Veilleuse){
+    Veilleuse=NewObject<UPointLightComponent>(Bordure->GetOwner());
+    Veilleuse->ComponentTags.Add(FName(TEXT("MzVeilleuseFoire")));
+    Veilleuse->SetupAttachment(Bordure);
+    Veilleuse->SetMobility(EComponentMobility::Movable);
+    Veilleuse->SetIntensityUnits(ELightUnits::Candelas);
+    Veilleuse->SetAttenuationRadius(630.f);
+    Veilleuse->SetCastShadows(false);
+    Veilleuse->SetSourceRadius(56.f);
+    Veilleuse->SetMaxDrawDistance(9200.f);
+    Veilleuse->RegisterComponent();
+   }
+   Veilleuse->SetRelativeLocation((A.Origine+Autel-Y*3.26+Z*2.68)*100.);
+   Veilleuse->SetIntensity(Gel?39.f:52.f);
+   Veilleuse->SetLightColor(Gel?FLinearColor(.72f,.89f,1.f):FLinearColor(1.f,.58f,.29f));
+   Veilleuse->SetVisibility(true);
+   if(!Gel){
+    const FVector Fut=SolFoire(0.,Fin+1.04)-Z*.174;
+    AppuiFoire(Fut+Z*.46,FVector(.385,.385,.47));
+   }
+   const FVector Moyeu=Autel+Z*3.26;
+   for(int S:{-1,1}){
+    const FVector Pilier=Autel+X*(S*2.27);
+    T(Pilier-Z*.57,Pilier+Z*3.29,.142,Bois);
+    T(Pilier+Z*.64,Moyeu+X*(S*1.22),.135,Cuivre);
+    T(Pilier+Z*2.94,Pilier+Z*3.56,.309,Gel?Neige:Laiton);
+    A.Tige(Pilier+Z*3.56,Pilier+Z*4.34,.4,.015,Gel?Saphir:Laque,8);
+   }
+   T(Autel-X*2.27+Z*3.26,Autel+X*2.27+Z*3.26,.161,Bois);
+   A.Tige(Moyeu+Y*.11,Moyeu-Y*.05,1.86,1.86,Gel?Nuit:FColor(79,12,33,5),36);
+   for(int J=0;J<12;++J){
+    const double Angle=J*PI/6.;
+    const FVector Rayon=X*FMath::Cos(Angle)+Z*FMath::Sin(Angle);
+    const FVector Tangente=Z*FMath::Cos(Angle)-X*FMath::Sin(Angle);
+    const FVector Repere=Moyeu-Y*.111+Rayon*1.45;
+    A.Dalle(Repere,Rayon*.373,Tangente*.328,Y*.052,J%2?(Gel?Saphir:Laque):Nuit);
+    if(Gel){
+     T(Repere-Rayon*.23-Y*.083,Repere+Rayon*(.54+.16*(J%3))-Y*.083,.088,Neige);
+    }else{
+     A.Dalle(Repere-Y*.075,(Rayon+Tangente)*.139,(Rayon-Tangente)*.139,Y*.03,Laiton);
+    }
+    T(Moyeu+Rayon*.39-Y*.09,Moyeu+Rayon*1.05-Y*.09,.039,Laiton);
+    T(Moyeu+Rayon*1.85,Moyeu+(Rayon*.8660254+Tangente*.5)*1.85,.078,Cuivre);
+   }
+   T(Moyeu-Y*.05,Moyeu-Y*.23,.61,Laiton);
+   T(Moyeu-Y*.23,Moyeu-Y*.31,.51,Laque);
+   A.Dalle(Moyeu-Y*.33,(X+Z)*.215,(X-Z)*.215,Y*.039,Os);
+   AppuiFoire(Autel+Z*1.9,FVector(2.37,.18,2.1));
    for(int I=0;I<Palier;++I){
     const FVector AxeFoire=Y*(15.8+I*4.65);
     for(int S:{-1,1}){
