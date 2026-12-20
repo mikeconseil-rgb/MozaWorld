@@ -819,8 +819,11 @@ struct FQuartier
        T(Mat+Z*(H+.88),Mat+Z*(H+1.09),.206,Lisse);
       }
       T(Coin-Z*.55,Coin+Y*4.+Z*(H-.21),.124,Bois);
+      // Le signal se dresse du côté opposé au musicien. La lisse reste
+      // continue derrière lui et la montée garde ses deux mains courantes.
+      if(S==(Glace?-1:1))continue;
       if(Glace){
-       // Deux cornes tournées vers la vallée.
+       // Trois cornes tournées vers la vallée.
        for(int J=0;J<3;++J){
         const FVector Racine=Coin+Y*(3.89-.38*J)+Z*(H+.16);
         const FVector Bec=Racine+Z*(3.61-.64*J)+Y*.59;
@@ -1239,6 +1242,12 @@ void AnimerFaune(AMzZone& Zone,double Temps)
  if(K==TEXT("Feu")||K==TEXT("Vent")){
   P=FVector(93.*FMath::Sin(T),50.*FMath::Cos(T),136.+58.*FMath::Sin(T*2.1));
   Angle=19.*FMath::Cos(T);
+  // La grande rémige frôlait la volée du guet. Garder le vol au-dessus
+  // de la clairière, entre le seuil et la tribune.
+  if(Zone.Id==TEXT("MAR")&&K==TEXT("Feu")){
+   P.X=-143.+49.*FMath::Sin(T);
+   P.Y+=94.;
+  }
  }else if(K==TEXT("Eau")){
   P=FVector(155.+97.*FMath::Sin(T*.86),-165.,-39.);
  }else if(K==TEXT("Sève"))Angle*=.12;

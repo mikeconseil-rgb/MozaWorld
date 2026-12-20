@@ -71,13 +71,16 @@
    OeilFilm=FMath::Lerp(Depart,Arrivee,Avance);
    OeilFilm.Z=FMath::Lerp(Depart.Z,Arrivee.Z,Hauteur)+1.7+.56*FMath::SmoothStep(.18,.55,U);
    const double Rotation=FMath::SmoothStep(bGuet?.65:.68,1.,U);
+   const double CadrageGuet=bGuet?FMath::SmoothStep(.32,.61,U)*(1.-Rotation):0.;
+   const double MonteeGuet=bGuet?FMath::SmoothStep(.28,.50,U)*(1.-FMath::SmoothStep(.50,.65,U)):0.;
    if(bGuet){
+    OeilFilm.Z+=1.54*MonteeGuet;
     OeilFilm.Z-=.43*FMath::SmoothStep(.41,.63,U)-3.8*Rotation;
-    OeilFilm.X+=Signe*(.51*FMath::SmoothStep(.32,.64,U)+1.12*Rotation);
-    OeilFilm.Y-=1.14*Rotation;
+    OeilFilm.X+=Signe*(.86*CadrageGuet+1.63*Rotation-.79*MonteeGuet);
+    OeilFilm.Y+=1.48*MonteeGuet-.53*CadrageGuet-1.14*Rotation;
    }
-   const double Inclinaison=bGuet?10.-16.*Hauteur-15.*Rotation:12.+11.*FMath::Sin(PI*Hauteur)-10.*Hauteur-7.*Rotation;
-   ButFilm=OeilFilm+FRotator(Inclinaison,90.+Signe*(bGuet?-97.:159.)*Rotation,0.).Vector()*10.;
+   const double Inclinaison=bGuet?10.-16.*Hauteur-15.*Rotation-3.*CadrageGuet-12.*MonteeGuet:12.+11.*FMath::Sin(PI*Hauteur)-10.*Hauteur-7.*Rotation;
+   ButFilm=OeilFilm+FRotator(Inclinaison,90.+Signe*(23.*CadrageGuet-9.*MonteeGuet+(bGuet?-97.:159.)*Rotation),0.).Vector()*10.;
   }else if(Plan==8){
    const double Avance=FMath::SmoothStep(0.,.51,U);
    const FVector2D PiedFilm=CentreFilm+FVector2D(Signe*2.63*Avance,-26.+2.33*Avance);

@@ -36,7 +36,7 @@ static UProceduralMeshComponent* Monter(AMzZone& Zone,USceneComponent* Parent,UM
 
 // Le visage regarde vers -Y. Les manches et les outils partagent le pivot
 // des épaules. La charge d'un porteur reste à niveau pendant son trajet.
-static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Paire,FAtelier* Jambes,FAtelier& Haut,FAtelier* Bottes,FAtelier* Pieds,const FString& K,int Rang,bool Tirage,bool Habitue=false,FAtelier* SecondBras=nullptr)
+static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Paire,FAtelier* Jambes,FAtelier& Haut,FAtelier* Bottes,FAtelier* Pieds,const FString& K,int Rang,bool Tirage,bool Habitue=false,FAtelier* SecondBras=nullptr,FAtelier* SecondeManche=nullptr)
 {
  const bool Vent=K==TEXT("Vent"),Gel=K==TEXT("Glace"),Jardin=K==TEXT("Sève");
  FColor Drap=Vent?FColor(104,62,138):Gel?FColor(46,89,144):Jardin?FColor(37,107,72):
@@ -279,7 +279,7 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Paire,FAtelier* Jam
   const FVector Epaule=X*S*.222+Z*1.364, Coude=X*S*.327-Y*.162+Z*1.077;
   const FVector Main=X*S*.193-Y*.51+Z*1.18;
   FAtelier& Bras=SecondBras&&S>0?*SecondBras:Paire;
-  FAtelier& Manche=Haut;
+  FAtelier& Manche=SecondeManche&&S>0?*SecondeManche:Haut;
   Manche.Tige(Epaule,Coude,.151,.116,Drap,9);
   {
    Manche.Tige(Coude+Z*.065,Coude-Z*.062,.128,.087,Drap,9);
@@ -2116,25 +2116,26 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
  if(Rang==3){
   if(Zone.Id!=TEXT("MAR"))return;
   using namespace Village;
-  FAtelier Habit{},Chef{},Mains{},Manches{},Cuisses[2]{};
-  for(auto* A:{&Habit,&Chef,&Mains,&Manches,&Cuisses[0],&Cuisses[1]}){
+  FAtelier Habit{},Chef{},Mains[2]{},Manches[2]{},Cuisses[2]{};
+  for(auto* A:{&Habit,&Chef,&Mains[0],&Mains[1],&Manches[0],&Manches[1],&Cuisses[0],&Cuisses[1]}){
    A->Origine=FVector::ZeroVector;
    A->bConstruire=true;
   }
   const bool Gel=Cle==TEXT("Glace");
-  Costume(Habit,Chef,Mains,Cuisses,Manches,Cuisses,Cuisses,Cle,Gel?2:5,false);
+  Costume(Habit,Chef,Mains[0],Cuisses,Manches[0],Cuisses,Cuisses,Cle,Gel?2:5,false,false,&Mains[1],&Manches[1]);
   for(int J=0;J<2;++J){
    const FVector Poing=X*(J?.193:-.193)-Y*.51+Z*1.18;
    // Au point bas, la tête du maillet affleure la peau à 1,113 m
    // ou la lame à 1,087 m. Le poignet reste hors du bord.
-   const FVector Impact=Poing-Y*.355+Z*(Gel?-.048:.014)+X*(Gel?(J?.067:-.067):0.);
-   Mains.Tige(Poing+Y*.091,Impact,.026,.019,Gel?Lin:Cuir,8);
+   const FVector Impact=Poing-Y*.46+Z*(Gel?-.048:.014)+X*(Gel?(J?.067:-.067):0.);
+   Mains[J].Tige(Poing+Y*.091,Impact,.026,.019,Gel?Lin:Cuir,8);
+   Mains[J].Tige(FMath::Lerp(Poing,Impact,.71),FMath::Lerp(Poing,Impact,.79),.027,.027,Encre,8);
    const double R=Gel?.045:.081;
-   Mains.Tige(Impact-X*R,Impact+X*R,R,R,Gel?Or:Lin,12);
+   Mains[J].Tige(Impact-X*R,Impact+X*R,R,R,Gel?Or:Lin,12);
   }
   // Les bottes et les jambes de cet officiant gardent un appui commun.
   // Le pupitre et le tambour sont décalés sur le côté de la montée.
-  const FVector Pupitre=-Y*.944;
+  const FVector Pupitre=-Y*1.049;
   if(Gel){
    Habit.Tige(Pupitre,Pupitre+Z*.21,.34,.09,Cuir,12);
    Habit.Tige(Pupitre+Z*.16,Pupitre+Z*1.03,.083,.066,Or,10);
@@ -2158,12 +2159,15 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
   auto* Officiant=Monter(Zone,Piece,MatGuet,Habit);
   Officiant->ComponentTags.Add(FName(TEXT("MzOfficiant")));
   const double Cote=Gel?-1.:1.;
-  Officiant->SetRelativeLocationAndRotation(FVector(Cote*736.,262.,239.),FRotator(0.,-Cote*41.,0.));
-  auto* Paire=Monter(Zone,Officiant,MatGuet,Manches);
-  Monter(Zone,Paire,MatGuet,Mains);
+  Officiant->SetRelativeLocationAndRotation(FVector(Cote*749.,285.,239.),FRotator(0.,-Cote*8.,0.));
+  for(int J=0;J<2;++J){
+   auto* Manche=Monter(Zone,Officiant,MatGuet,Manches[J]);
+   Monter(Zone,Manche,MatGuet,Mains[J]);
+  }
   Monter(Zone,Officiant,MatGuet,Chef);
   for(int J=0;J<2;++J){
-   Monter(Zone,Officiant,MatGuet,Cuisses[J]);
+   auto* Appui=Monter(Zone,Officiant,MatGuet,Cuisses[J]);
+   Appui->SetRelativeLocation(Y*(J?6.:-6.));
   }
   return;
  }
@@ -2398,18 +2402,31 @@ void AnimerArtisans(AMzZone& Zone,double Temps)
   auto* Guet=Zone.Edifices[Zone.Niveau>0.f?9:2];
   if(Guet&&Guet->IsVisible()&&Guet->GetNumChildrenComponents()>=2){
    auto* Chef=Guet->GetChildComponent(1);
-   if(Chef&&Chef->ComponentHasTag(FName(TEXT("MzOfficiant")))&&Chef->GetNumChildrenComponents()>=2){
-    auto* BrasChef=Chef->GetChildComponent(0);
-    const double Phase=Temps*PI;
-    const double Battue=FMath::Sin(Phase*2.)*.5+.5;
-    const double Geste=Zone.Niveau>0.f?Battue:Battue*Battue;
-    const FRotator Epaule(0.,0.,12.*Geste);
-    const FRotator Coude(0.,0.,19.*Geste);
-    const FVector P(0.,0.,136.4),Q(0.,-16.2,107.7),R(0.,0.,148.);
-    BrasChef->SetRelativeLocationAndRotation(P-Epaule.RotateVector(P),Epaule);
-    if(BrasChef->GetNumChildrenComponents()==1)BrasChef->GetChildComponent(0)->SetRelativeLocationAndRotation(Q-Coude.RotateVector(Q),Coude);
-    const FRotator Regard(0.,21.*FMath::Sin(Phase*.5),-9.+11.*Geste);
-    Chef->GetChildComponent(1)->SetRelativeLocationAndRotation(R-Regard.RotateVector(R),Regard);
+   if(Chef&&Chef->ComponentHasTag(FName(TEXT("MzOfficiant")))&&Chef->GetNumChildrenComponents()==5){
+    const bool Gel=Zone.Niveau>0.f;
+    const double Duree=Gel?1.25:1.6;
+    const double Cycle=FMath::Fmod(Temps,Duree);
+    // La baguette se relève lentement, puis revient sur sa lame.
+    // Au contact les deux pivots du côté actif sont à leur angle de repos.
+    double Balancement=0.;
+    for(int J=0;J<2;++J){
+     auto* Manche=Chef->GetChildComponent(J);
+     if(Manche->GetNumChildrenComponents()!=1)continue;
+     const double S=J?1.:-1.;
+     const double Mesure=FMath::Fmod(Cycle/Duree+(J?(Gel?.5:.61):0.),1.);
+     const double Amplitude=FMath::SmoothStep(.025,.66,Mesure)-FMath::SmoothStep(.73,.985,Mesure);
+     const double Geste=Amplitude*(J&&!Gel?.72:1.);
+     Balancement+=S*Geste;
+     const FRotator Epaule(0.,S*7.*Geste,(Gel?8.:17.)*Geste);
+     const FRotator Coude(0.,0.,(Gel?24.:18.)*Geste);
+     const FVector P(S*22.2,0.,136.4),Q(S*32.7,-16.2,107.7);
+     Manche->SetRelativeLocationAndRotation(P-Epaule.RotateVector(P),Epaule);
+     Manche->GetChildComponent(0)->SetRelativeLocationAndRotation(Q-Coude.RotateVector(Q),Coude);
+    }
+    const double Public=FMath::SmoothStep(.41,.49,Cycle/Duree)-FMath::SmoothStep(.68,.86,Cycle/Duree);
+    const FRotator Regard(0.,-13.*Balancement+(Gel?-24.:24.)*Public,-24.+22.*Public+4.*Balancement);
+    const FVector Nuque(0.,0.,148.);
+    Chef->GetChildComponent(2)->SetRelativeLocationAndRotation(Nuque-Regard.RotateVector(Nuque),Regard);
    }
   }
  }
