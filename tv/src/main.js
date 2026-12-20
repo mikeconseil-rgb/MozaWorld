@@ -89,7 +89,7 @@ function contrePar(Z){let b=null,pw=0;for(const X of ZN){if(CONTRE[X.id]!==Z.id|
 
 /* ---------- Héros ---------- */
 const hero=creerHeros();scene.add(hero);hero.scale.setScalar(1/1.3);if(HEROS_QUI==='arnaud')changerHeros(hero,'arnaud');   /* 2.0 : héros à l'échelle 1/1,3 ; personnage articulé dans heros.js */
-const chien=creerChien();scene.add(chien);   /* 28 nov. : le chien du joueur le suit (heros.js) ; sa future monture */
+const chien=creerChien();scene.add(chien);
 const P={x:-65,y:5,z:89,vy:0,g:false,yaw:Math.atan2(.59,-.81),pitch:.3,dist:11.5,face:0,walked:0,run:0};
 const SPOTS={CIT:[-65,89,Math.atan2(.59,-.81)]};
 {const sp=(Z,u,v)=>{const p=Z.w(u,v),q=Z.w(u+10,v);return[p[0],p[1],Math.atan2(q[0]-p[0],q[1]-p[1])]};
@@ -114,7 +114,7 @@ function recaler(cam){const s=stand(P.x,P.z,P.y+.05);
 /* Le héros arrive devant la Pierre, un peu en retrait */
 function tp(id){const s=SPOTS[id],Z=ZB[id],a=Z.alt;let x=s[0],z=s[1],yaw=s[2];
   if(a){x=a.x-Math.sin(a.yaw)*9;z=a.z-Math.cos(a.yaw)*9;yaw=a.yaw}
-  P.x=x;P.z=z;P.yaw=yaw;P.face=yaw;P.y=stand(P.x,P.z,1e3).g+.1;P.vy=0}
+  P.x=x;P.z=z;P.yaw=yaw;P.face=yaw;P.y=stand(P.x,P.z,1e3).g+.1;P.vy=0;chien.userData.x=undefined;chien.position.set(P.x,P.y,P.z)}
 
 /* ---------- Pierres d'éveil : un pilier d'étoile Girih à dix branches par zone ---------- */
 const altStone=M(0x2b2731,{roughness:.6,metalness:.2}),altGold=M(0xc9a45c,{roughness:.35,metalness:.8});
@@ -257,26 +257,43 @@ function startGame(neuf){if(neuf&&!regionOrigine()){voyagerRegion(DEP_C(),'neuf'
   if(neuf)setTimeout(()=>toast(MONDE?'Votre royaume en fleur':'Saint-David-de-Falardeau · votre territoire',`Vos ${ZONES_DEP.length} zones de départ sont à vous, au niveau 1`,'Montez-les à leur Pierre d\'éveil, puis partez éveiller les zones voisines.'),900)}
 
 function openMenu(f){mode='menu';document.body.classList.add('jeu-ouvert');
-  ui('menu',{sur:'Pause · version '+(typeof MZ_VERSION!=='undefined'?MZ_VERSION:''),t:'Les Royaumes Mosaïque',f:typeof f==='number'?f:0,corps:`<p class="petit">${ZN.filter(z=>S.own[z.id]).length} zone(s) à vous · niveau total ${ZN.reduce((a,z)=>a+Math.abs(S.lv[z.id]||0),0)}</p>`,
-    back:toMonde,opts:[
+  const opts=[
     {l:'Reprendre',ic:'◆',go:toMonde},
     {l:'Carte du monde',ic:'◈',d:'Vue ou C',go:()=>{toMonde();if(typeof ouvrirCarte==='function')ouvrirCarte()}},
     ...(typeof allerLutrin==='function'?[{l:'Le lutrin',ic:'⬡',d:'le plateau des tuiles',go:allerLutrin}]:[]),
-    ...(typeof lavePropose==='function'&&lavePropose()?[lavePropose()]:[]),
-    {l:'Héros',ic:'☺',d:HEROS_QUI==='arnaud'?'Arnaud · saute plus haut, fusil laser':'le héros · changer pour Arnaud',go:()=>{changerHeros(hero,HEROS_QUI==='arnaud'?'papa':'arnaud');openMenu()}},
     {l:'Voyager vers une zone',ic:'✧',go:openVoyage},
-    {l:'Sauvegarder',ic:'▣',d:'20 emplacements',go:()=>openSauver(0)},
-    {l:'Charger une partie',ic:'▤',go:openCharger},
-    {l:'Musique',ic:'♪',d:(soundOn?'activée':'coupée')+(typeof musiqueTitre==='function'&&curZ?' · '+musiqueTitre(curZ):''),go:()=>{toggleSound();openMenu()}},
-    {l:'Styles par zone',ic:'✎',d:STYLE_ON?'Oui':'Non',go:()=>{toggleStyles();openMenu()}},
-    {l:'Qualité d\'image',ic:'◐',d:QUAL().nom,go:()=>{QI=(QI+1)%(XB_Q?2:QUALS.length);try{localStorage.setItem(XB_Q?'mz-xbox-q':'mz-tv-q2',QI)}catch(_){}resize();openMenu()}},
+    ...(typeof lavePropose==='function'&&lavePropose()?[lavePropose()]:[]),
+    {id:'menuRoyaume',l:'Royaume',ic:'♜',d:'héros, rivaux et lois',go:()=>menuRoyaume()},
+    {id:'menuPartie',l:'Partie',ic:'▣',d:'sauvegarder, charger ou recommencer',go:()=>menuPartie()},
+    {id:'menuReglages',l:'Réglages',ic:'◐',d:'image et musique',go:()=>menuReglages()},
+    {l:'Comment jouer',ic:'?',go:openAide},
+    ...(window.Android?[{l:'Quitter le jeu',ic:'✕',go:()=>{save();window.Android.quitter()}}]:[]),
+  ];
+  ui('menu',{sur:'Pause · version '+(typeof MZ_VERSION!=='undefined'?MZ_VERSION:''),t:'Les Royaumes Mosaïque',f:typeof f==='number'&&opts[f]?f:Math.max(0,opts.findIndex(p=>p.id===f)),corps:`<p class="petit">${ZN.filter(z=>S.own[z.id]).length} zone(s) à vous · niveau total ${ZN.reduce((a,z)=>a+Math.abs(S.lv[z.id]||0),0)}</p>`,
+    back:toMonde,opts});$('menu-choix').classList.add('pause');uiDraw()}
+function menuRoyaume(f=0){
+  const retour=()=>openMenu('menuRoyaume');
+  ui('menu',{sur:'Pause',t:'Royaume',f,back:retour,opts:[
+    {l:'Héros',ic:'☺',d:HEROS_QUI==='arnaud'?'Arnaud · saute plus haut, fusil laser':'le héros · changer pour Arnaud',go:()=>{changerHeros(hero,HEROS_QUI==='arnaud'?'papa':'arnaud');menuRoyaume()}},
     ...(typeof openRivaux==='function'?[{l:'Rivaux',ic:'♜',d:'les quatre maisons et leurs menaces',go:()=>openRivaux()}]:[]),
     ...(typeof openLois==='function'?[{l:'Lois du monde',ic:'⚖',d:resumeLois(),go:()=>openLois()}]:[]),
     ...(typeof optionsPalmares==='function'?optionsPalmares():[]),
-    {l:'Comment jouer',ic:'?',go:openAide},
-    ...(window.Android?[{l:'Quitter le jeu',ic:'✕',go:()=>{save();window.Android.quitter()}}]:[]),
-    {l:'Nouvelle partie',ic:'↺',d:'les sauvegardes restent',go:()=>ui('menu',{sur:'Nouvelle partie',t:'Relancer une nouvelle partie ?',corps:'<p>Toutes les zones reviennent au niveau 0, vos secrets repartent de zéro. Pensez à sauvegarder la partie en cours dans un emplacement si vous voulez la garder.</p>',back:openMenu,
-      opts:[{l:'Non, revenir',ic:'◆',go:openMenu},{l:'Oui, tout recommencer',ic:'↺',go:()=>{if(typeof MONDES_BANQUE!=='undefined'&&MONDES_BANQUE.length)choisirMonde(openMenu);else startGame(true)}}]})}]})}
+    {l:'Retour',ic:'‹',go:retour}]})}
+function menuPartie(f=0){
+  const retour=()=>openMenu('menuPartie');
+  ui('menu',{sur:'Pause',t:'Partie',f,back:retour,opts:[
+    {l:'Sauvegarder',ic:'▣',d:'20 emplacements',go:()=>openSauver(0)},
+    {l:'Charger une partie',ic:'▤',go:openCharger},
+    {l:'Nouvelle partie',ic:'↺',d:'les sauvegardes restent',go:()=>ui('menu',{sur:'Nouvelle partie',t:'Relancer une nouvelle partie ?',corps:'<p>Toutes les zones reviennent au niveau 0, vos secrets repartent de zéro. Pensez à sauvegarder la partie en cours dans un emplacement si vous voulez la garder.</p>',back:()=>menuPartie(2),
+      opts:[{l:'Non, revenir',ic:'◆',go:()=>menuPartie(2)},{l:'Oui, tout recommencer',ic:'↺',go:()=>{if(typeof MONDES_BANQUE!=='undefined'&&MONDES_BANQUE.length)choisirMonde(()=>menuPartie(2));else startGame(true)}}]})},
+    {l:'Retour',ic:'‹',go:retour}]})}
+function menuReglages(f=0){
+  const retour=()=>openMenu('menuReglages');
+  ui('menu',{sur:'Pause',t:'Réglages',f,back:retour,opts:[
+    {l:'Musique',ic:'♪',d:(soundOn?'activée':'coupée')+(typeof musiqueTitre==='function'&&curZ?' · '+musiqueTitre(curZ):''),go:()=>{toggleSound();menuReglages(0)}},
+    {l:'Styles par zone',ic:'✎',d:STYLE_ON?'Oui':'Non',go:()=>{toggleStyles();menuReglages(1)}},
+    {l:'Qualité d\'image',ic:'◐',d:QUAL().nom,go:()=>{QI=(QI+1)%(XB_Q?2:QUALS.length);try{localStorage.setItem(XB_Q?'mz-xbox-q':'mz-tv-q2',QI)}catch(_){}resize();menuReglages(2)}},
+    {l:'Retour',ic:'‹',go:retour}]})}
 function openVoyage(){ui('menu',{sur:'Voyager',t:`Les ${ZN.length} zones`,corps:'<p class="petit">Le héros réapparaît devant la Pierre d\'éveil de la zone. Vous pouvez aussi marcher : les zones se touchent.</p>',back:openMenu,
   opts:ZN.map(Z=>({l:Z.info.nom,ic:sgn(S.lv[Z.id])||'0',cls:S.lv[Z.id]<0?'m':S.lv[Z.id]>0?'p':'',d:TYPE[Z.id].ep+(restLeft(Z)>0?' · repos '+fmt(restLeft(Z)):''),go:()=>{tp(Z.id);toMonde()}}))})}
 function openAide(){ui('menu',{sur:'Comment jouer',t:'Se promener, puis éveiller',corps:`<p class="petit">▲ ▼ marcher, tenir ▲ pour courir, ▲ deux fois : marche automatique (▼ ou OK l'arrête) · ◀ ▶ tourner · OK sauter (en l'air : double saut, puis triple saut), ou agir devant une Pierre · Retour : menu.</p>
@@ -640,7 +657,13 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
   const Z=zoneAt(P.x,P.z);if(Z&&Z!==curZ&&mode==='monde'&&started&&Z.plus&&dReg(Z.c)>REG_IN&&!navigator.webdriver){   /* bancs d'essai automatisés (Playwright) : pas de voyage, la région reste fixe */
   curZ=Z;voyagerRegion(Z.c,'jeu')}
   else if(Z&&Z!==curZ){curZ=Z;hudKey='';if(mode==='monde'&&started)toast(TYPE[Z.id].kind+' · niveau '+(sgn(S.lv[Z.id])||'0'),Z.info.nom,palTxt(Z,S.lv[Z.id]))}hud();invite();
-  stepAtmo(mode==='mue'&&mue?mue.Z:curZ,dt,T,P.x,P.y,P.z);hero.userData.pl.intensity=curZ===ANT?.12:.55;if(started)suivreChien(chien,P,dt,(x,z)=>stand(x,z,P.y+3).g,(x,z)=>!!zoneAt(x,z)&&!stand(x,z,P.y+3).blocked);
+  stepAtmo(mode==='mue'&&mue?mue.Z:curZ,dt,T,P.x,P.y,P.z);hero.userData.pl.intensity=curZ===ANT?.12:.55;
+  if(started&&mode==='monde')suivreChien(chien,P,dt,
+    (x,z)=>stand(x,z,chien.position.y+.75).g,
+    (x,z)=>{const Z=zoneAt(x,z);if(!Z)return false;
+      if(Z.alt&&Math.hypot(x-Z.alt.x,z-Z.alt.z)<(Z.alt.col||2.6))return false;
+      const sol=stand(x,z,Math.hypot(x-P.x,z-P.z)<2.5?P.y+.05:chien.position.y+.05);
+      return !sol.blocked});
   if(AX&&curZ===DON&&DON.lv<=-4&&P.walked-stepAcc>2.4){stepAcc=P.walked;perc(AX.currentTime,'t',1.2)}
   let hi=0;for(const q of secrets){const ok=!q.found&&q.cond(q.Z.lv);q.m.visible=ok;if(!ok)continue;const p=q.pos();q.m.position.set(p[0],p[1]+Math.sin(T*2+p[0])*.18,p[2]);q.m.rotation.y=T*1.3;
     secHalo.P[hi*3]=p[0];secHalo.P[hi*3+1]=p[1];secHalo.P[hi*3+2]=p[2];const b=.5+.2*Math.sin(T*3);secHalo.C[hi*3]=2.2*b;secHalo.C[hi*3+1]=1.5*b;secHalo.C[hi*3+2]=.5*b;hi++;

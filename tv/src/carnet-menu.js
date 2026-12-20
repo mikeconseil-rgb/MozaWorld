@@ -33,15 +33,20 @@ const st=document.createElement('style');st.textContent=`
 #menu .boite>#menu-corps>p b{color:#5e0f0a}
 #menu .mana-p{box-shadow:0 0 0 2px var(--c-encre)}
 /* les options : à l'encre ; celle qui est choisie est entourée en rouge */
-#menu .opt{border:2px solid transparent!important;border-radius:48% 52% 50% 50%/60% 40% 60% 40%!important;background:none!important;box-shadow:none!important;color:var(--c-encre)!important;
+#menu .opt{border:2px solid transparent!important;border-radius:calc(var(--u)*.45)!important;background:none!important;box-shadow:none!important;color:var(--c-encre)!important;
   font-family:var(--c-goth);font-size:calc(var(--u)*1.6)!important;padding:calc(var(--u)*.5) calc(var(--u)*1.6)!important;text-shadow:none!important}
 #menu .opt .ic{background:none!important;border:2px solid var(--c-encre)!important;box-shadow:none!important;color:var(--c-encre)!important;width:calc(var(--u)*2.1)!important;height:calc(var(--u)*2.1)!important;font-size:calc(var(--u)*1.15)!important;border-radius:46% 54% 50% 50%/52% 47% 53% 48%!important}
 #menu .opt .d{font-family:var(--c-main)!important;font-style:normal!important;font-weight:600;font-size:calc(var(--u)*1.3)!important;color:#4a3414!important}
-#menu .opt.f{border-color:var(--c-cire)!important;background:rgba(163,35,26,.13)!important;transform:rotate(-.35deg)!important;box-shadow:inset 0 0 0 1px rgba(163,35,26,.5)!important}
+#menu .opt.f{border-color:var(--c-cire)!important;background:rgba(163,35,26,.18)!important;transform:none!important;box-shadow:inset 0 0 0 1px rgba(163,35,26,.5)!important}
 #menu .opt.f .ic{background:var(--c-cire)!important;border-color:#5e0f0a!important;color:#fff3da!important}
 #menu .opt.f .d{color:#5e0f0a!important}
 #menu .opt.off{opacity:.45}
 #menu .opt.m .ic{color:#274a63!important}#menu .opt.p .ic{color:#8a3d0c!important}
+body.jeu-ouvert #xbox-aide{display:none}
+@media (min-aspect-ratio:4/3) and (min-width:800px){
+ #menu .choix.pause{row-gap:calc(var(--u)*.3)}
+ #menu .choix.pause .opt{padding-block:calc(var(--u)*.32)!important}
+}
 #menu .choix{align-content:start}#menu .opt{align-self:start}
 #menu .choix{scrollbar-color:var(--c-encre) transparent}
 #menu input,#menu select,#menu textarea{background:rgba(233,220,188,.6);color:var(--c-encre);border:2px solid var(--c-encre);font-family:var(--c-fell)}

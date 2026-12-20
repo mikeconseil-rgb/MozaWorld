@@ -1277,13 +1277,13 @@
    "sur": "Marché · Losange · Glacier · Inspiration gothique",
    "pole_moins": "Brume",
    "pole_plus": "Clarté",
-   "recit": "Sous le clocher qui dépasse du glacier, la foire n'a qu'une banque : le Chapitre, douze chanoines-croupiers en chasuble. Ils ne mentent jamais. Leurs règles sont justes, sauf une, qui est seulement vraie : la Maison prend le treizième lot. Quand la brume monte des crevasses, les lots arrivent enfermés dans des blocs de glace dépolie, et vous misez sans voir. Sur le parvis, un orgue de barbarie tire ses airs des cartons qui numérotent les lots. Et le treizième carton n'a aucun trou.",
+   "recit": "Il y a trois ou quatre mille ans, deux titans se sont battus à Givrecloche. L’un a lancé une cloche sur l’autre. Le choc a éventré la montagne. La cloche s’est brisée et le roc l’a engloutie tout entière. Dans les grottes, une seule de ses fêlures est assez large pour laisser passer un traîneau.\n\nSur le glacier, les douze chanoines du Chapitre tiennent la banque. L’orgue joue un carton par lot. Le treizième carton n’a aucun trou. Quand l’orgue se tait, la Maison prend son dû.",
    "paliers": [
-    "Une brume laiteuse monte au-dessus des têtes. Lots scellés dans la glace dépolie, posés sur deux feutres presque du même vert. Grimpez au clocher : il dépasse.",
-    "Brume jusqu'à la taille, lanternes de corne sur des étals de bois brun, neige mouillée.",
-    "Glacier bleu, cathédrale prise dans la glace jusqu'aux arcs-boutants, étals de bois sombre.",
-    "Ciel dégagé, soleil bas et franc. Les lots sortent de leurs blocs, les règles sont redessinées à la craie.",
-    "Midi de glacier sous un ciel bleu dur. Terrasses de glace sablée, feutre blanc, un seul carré vert par table. La cathédrale est dégagée jusqu'à la nef."
+    "Sous la brume, la glace craque. Un grondement remonte des éclats de bronze pris dans la roche. Les lots restent scellés.",
+    "La neige mouillée couvre les étals. À la lueur des lanternes, les parieurs suivent une faille qui coupe le glacier.",
+    "Le glacier emprisonne la nef jusqu’aux arcs-boutants. Sous la montagne, une lèvre de bronze traverse la voûte de la grotte.",
+    "Le soleil rase les deux pans de la crête disloquée. Sur le parvis, les chanoines tracent les mises à la craie.",
+    "À midi, depuis la nef dégagée, on distingue la brèche ouverte par les titans. La cloche brisée reste enfouie sous le roc."
    ],
    "biome": null,
    "mana": null,

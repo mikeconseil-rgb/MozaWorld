@@ -126,7 +126,14 @@ const XB_Q=/xbox/i.test(navigator.userAgent)||/[?&](xbox|leger)=1/.test(location
 if(XB_Q){QI=0;try{const q=localStorage.getItem('mz-xbox-q');if(q==='1')QI=1;const qp=/[?&]qualite=([a-zA-Zéè]+)/.test(location.search)&&+localStorage.getItem('mz-tv-q2');if(qp===1)QI=1}catch(_){}}
 if(GL_ESSAIS>=2&&QI>0)QI=0;   /* 22 nov. : après deux essais ratés de la carte graphique, « Fluide » pour la séance (2.41.2) */   /* 2.5 : le web part en « Belle » (la Xbox est fluide) ; nouvelle clé pour ne pas garder l'ancien réglage baissé */
 const QUAL=()=>QUALS[QI];
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,QUAL().w/Math.max(320,innerWidth)));
+/* Après une perte du contexte, limiter le prochain démarrage pendant 30 min. */
+let gpuPrudent=false;
+try{gpuPrudent=Number(localStorage.getItem('mz-gl-prudent'))>Date.now()}catch(_){}
+if(gpuPrudent)QI=0;
+function ratioRendu(w,h){
+  const limite=QUAL().w;
+  return Math.min(devicePixelRatio||1,limite/Math.max(320,w),Math.sqrt(limite*limite*.75/(w*h)))}
+renderer.setPixelRatio(ratioRendu(Math.max(1,innerWidth),Math.max(1,innerHeight)));
 renderer.shadowMap.enabled=QUAL().sh>0;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.NoToneMapping;renderer.outputEncoding=THREE.LinearEncoding;
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x808080,.004);
@@ -308,13 +315,24 @@ vec2 q=vUv-.5;c*=exp*(1.-dot(q,q)*.75);c=aces(c);c=pow(c,vec3(1./2.2));
 float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,gs);c=(c-.5)*gc+.5;c=mix(c,gt*(l*1.25+.08),gk);c=clamp(c,0.,1.);
 c+=(fract(sin(dot(vUv*vec2(1920.,1080.)+time,vec2(12.9898,78.233)))*43758.5453)-.5)*.018;gl_FragColor=vec4(c,1.);}`});
 const HALF=renderer.capabilities.isWebGL2?(renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float')):renderer.extensions.has('OES_texture_half_float')&&renderer.extensions.has('EXT_color_buffer_half_float');
-function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio||1,QUAL().w/Math.max(320,innerWidth)));const w=innerWidth,h=innerHeight,pr=renderer.getPixelRatio(),W=Math.floor(w*pr),H=Math.floor(h*pr);
-  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+let dernierRendu='';
+function resize(){
+  const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),pr=ratioRendu(w,h);
+  const W=Math.max(1,Math.floor(w*pr)),H=Math.max(1,Math.floor(h*pr));
+  const leger=XB_Q||gpuPrudent||QI===0;
+  const cle=[w,h,pr,QUAL().ms,leger].join('/');
+  if(dernierRendu===cle)return false;
+  // Un seul redimensionnement du canevas, sans l'ancienne taille au nouveau ratio.
+  renderer.setDrawingBufferSize(w,h,pr);camera.aspect=w/h;camera.updateProjectionMatrix();
   for(const r of[rtS,rtA,rtB,rtC,rtD,rtE])if(r)r.dispose();
   const o={type:HALF?THREE.HalfFloatType:THREE.UnsignedByteType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter};
   if(renderer.capabilities.isWebGL2&&QUAL().ms){rtS=new THREE.WebGLMultisampleRenderTarget(W,H,o);rtS.samples=QUAL().ms}else rtS=new THREE.WebGLRenderTarget(W,H,o);
   const mk=s=>new THREE.WebGLRenderTarget(Math.max(2,W>>s),Math.max(2,H>>s),Object.assign({depthBuffer:false},o));
-  rtA=mk(1);rtB=mk(2);rtC=mk(2);rtD=mk(3);rtE=mk(3)}
+  // Réserver la haute précision à la scène. Sur Xbox, le halo démarre au quart.
+  if(leger)o.type=THREE.UnsignedByteType;
+  const d=leger?1:0;
+  rtA=mk(1+d);rtB=mk(2+d);rtC=mk(2+d);rtD=mk(3+d);rtE=mk(3+d);
+  dernierRendu=cle;return true}
 function pass(mat,target){fsQuad.material=mat;renderer.setRenderTarget(target);renderer.render(fsScene,fsCam)}
 function draw(t){renderer.setRenderTarget(rtS);renderer.render(scene,camera);
   mBright.uniforms.t.value=rtS.texture;pass(mBright,rtA);

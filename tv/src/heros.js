@@ -90,69 +90,132 @@ function animHeros(h,dt,v,sol,vy,t){const R=h.userData.R,U=h.userData;if(!R)retu
   if(U.vise>0&&R.fusil){U.vise-=dt;const B=R.b[0],q=Math.min(1,U.vise*6);B.e.rotation.x+=(-PI/2+.04-B.e.rotation.x)*q;B.e.rotation.z*=1-q;B.c.rotation.x*=1-q}
   if(R.pile){const p=.8+.2*Math.sin(t*6);R.pile.material.color.setRGB(.5*p,2.2*p,2.6*p)}}
 
-/* Le chien du joueur (28 nov., d'après ses photos ; sera sa monture plus tard) : noir, liste et museau blancs mouchetés,
-   poitrail et pattes avant blancs, oreilles dressées, queue touffue enroulée à bout blanc, bandana à carreaux rouges. */
+/* Mia, Border Collie (d'après les photos du 28 nov.) : noir, liste et museau blancs mouchetés,
+   poitrail et pattes avant blancs, oreilles dressées, petit moignon arrondi, bandana à carreaux rouges. */
 function creerChien(){const g=new THREE.Group(),S_=(geo,col,o)=>{const m=new THREE.Mesh(geo,M(col,Object.assign({flatShading:false},o||{})));m.castShadow=true;return m};
   const piv=(par,x,y,z)=>{const p=new THREE.Group();p.position.set(x,y,z);par.add(p);return p};
-  const noir=0x18161a,blanc=0xece6dc,R={};
-  const corps=R.corps=piv(g,0,.62,0);
-  const tronc=S_(new THREE.SphereGeometry(.26,12,9),noir);tronc.scale.set(.9,.95,2.1);corps.add(tronc);
-  const poit=S_(new THREE.SphereGeometry(.17,10,8),blanc);poit.position.set(0,-.06,.4);poit.scale.set(1,1.2,.8);corps.add(poit);
-  /* bandana : triangle rouge à carreaux sombres (deux bandes) */
-  const band=S_(new THREE.TorusGeometry(.17,.035,5,14),0xb3242a);band.position.set(0,.12,.5);band.rotation.x=-.6;corps.add(band);
-  const pointeB=S_(new THREE.ConeGeometry(.1,.16,3),0xb3242a);pointeB.position.set(0,-.02,.6);pointeB.rotation.x=PI-.2;pointeB.scale.z=.4;corps.add(pointeB);
-  const car=S_(new THREE.TorusGeometry(.172,.012,4,14),0x2a0c10);car.position.set(0,.12,.5);car.rotation.x=-.6;corps.add(car);
+  const noir=0x07080b,blanc=0xece6dc,R={};
+  // Les marques et carreaux épousent les volumes sans texture supplémentaire.
+  function teinter(geo,ton){
+    const p=geo.attributes.position,c=new THREE.Color(),rgb=new Float32Array(3*p.count);
+    for(let i=0;i<p.count;i++)c.setHex(ton(p.getX(i),p.getY(i),p.getZ(i),i)).toArray(rgb,3*i);
+    geo.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+    return S_(geo,0xffffff,{vertexColors:true})}
+  g.name='Mia';R.oreilles=[];
+  const corps=R.corps=piv(g,0,.62,0),croupe=R.croupe=piv(corps,0,0,-.23);
+  const hanches=S_(new THREE.SphereGeometry(.22,12,8),noir);
+  hanches.position.set(0,-.015,-.105);hanches.scale.set(.96,1,1.08);croupe.add(hanches);
+  const tronc=S_(new THREE.SphereGeometry(.26,12,9),noir);tronc.scale.set(.82,.87,1.87);corps.add(tronc);
+  const poit=S_(new THREE.SphereGeometry(.17,10,8),blanc);poit.position.set(0,.016,.375);poit.scale.set(1.16,1.78,1.08);poit.rotation.x=.44;corps.add(poit);
+  // Foulard rouge à carreaux et pointe rabattue sur le poitrail.
+  const bande=new THREE.CylinderGeometry(.171,.211,.112,24,3,true).toNonIndexed();
+  const band=teinter(bande,(x,y,z,i)=>{
+    const bandeN=Math.floor(i/6)%3,caseN=Math.floor(i/18);
+    return caseN%3===0?(bandeN===1?0x180408:0x65040b):bandeN===1?0x64060a:0xc21016});
+  band.position.set(0,.119,.426);band.rotation.x=.64;corps.add(band);
+  const pointeB=S_(new THREE.ConeGeometry(.132,.19,4),0xa5080b);
+  pointeB.position.set(0,-.057,.545);pointeB.rotation.x=PI+.24;pointeB.scale.z=.3;corps.add(pointeB);
   /* tête */
-  const tete=R.tete=piv(corps,0,.2,.55);
-  const cr=S_(new THREE.SphereGeometry(.16,12,9),noir);cr.scale.set(1,.95,1.05);tete.add(cr);
-  const mus=S_(new THREE.CylinderGeometry(.055,.09,.18,8),blanc);mus.rotation.x=PI/2;mus.position.set(0,-.05,.17);tete.add(mus);
-  const liste=S_(new THREE.BoxGeometry(.035,.02,.16),blanc);liste.position.set(0,.1,.1);liste.rotation.x=-.75;tete.add(liste);
-  const truffe=S_(new THREE.SphereGeometry(.035,8,6),0x0a0a0c);truffe.position.set(0,-.04,.27);tete.add(truffe);
-  for(const [x,y,z] of[[.04,-.02,.22],[-.05,-.06,.2],[.03,-.08,.16],[-.02,-.01,.26]]){const p=new THREE.Mesh(new THREE.SphereGeometry(.012,5,4),new THREE.MeshBasicMaterial({color:0x2a2a2a}));p.position.set(x,y,z);tete.add(p)}
-  for(const s of[-1,1]){const o=new THREE.Mesh(new THREE.SphereGeometry(.02,6,5),new THREE.MeshBasicMaterial({color:0x3a1e14}));o.position.set(s*.07,.05,.14);tete.add(o);
-    const or=S_(new THREE.ConeGeometry(.06,.18,4),noir);or.position.set(s*.08,.18,-.02);or.rotation.z=-s*.2;tete.add(or)}
+  const tete=R.tete=piv(corps,0,.245,.54);
+  const cr=teinter(new THREE.SphereGeometry(.175,24,18),(x,y,z)=>
+    (z>.046&&Math.abs(x)<.019&&y>-.08)||(y<-.068&&z>.048)?blanc:noir);
+  cr.scale.set(1,.96,1.05);tete.add(cr);
+  const mus=S_(new THREE.SphereGeometry(.092,14,9),blanc);mus.position.set(0,-.058,.18);mus.scale.set(.97,.79,1.31);tete.add(mus);
+  const truffe=S_(new THREE.SphereGeometry(.035,8,6),0x0a0a0c);truffe.position.set(0,-.036,.286);truffe.scale.x=1.27;tete.add(truffe);
+  for(const [x,y,z] of[[.073,-.028,.224],[-.083,-.057,.22],[.059,-.01,.199],[-.042,-.029,.273]]){const p=new THREE.Mesh(new THREE.SphereGeometry(.012,5,4),new THREE.MeshBasicMaterial({color:0x2a2a2a}));p.position.set(x,y,z);tete.add(p)}
+  for(const s of[-1,1]){const o=new THREE.Mesh(new THREE.SphereGeometry(.02,6,5),new THREE.MeshBasicMaterial({color:0x3a1e14}));o.position.set(s*.081,.038,.151);tete.add(o);
+    const reflet=S_(new THREE.SphereGeometry(.006,5,4),blanc,{emissive:0xffedd5});
+    reflet.position.set(s*.087,.046,.168);tete.add(reflet);
+    const base=piv(tete,s*.08,.105,-.02);R.oreilles.push(base);
+    const or=S_(new THREE.ConeGeometry(.067,.18,5),noir);or.position.y=.075;or.scale.z=.57;base.rotation.z=-s*.2;base.add(or)}
   /* pattes : avant blanches, arrière noires aux pieds blancs */
-  R.p=[[-.13,.36,1],[.13,.36,1],[-.13,-.36,0],[.13,-.36,0]].map(([x,z,av])=>{const h=piv(corps,x,-.12,z);
-    const l=S_(new THREE.CylinderGeometry(.055,.045,.48,7),av?blanc:noir);l.position.y=-.24;h.add(l);
-    const pied=S_(new THREE.SphereGeometry(.06,7,5),blanc);pied.position.set(0,-.48,.03);pied.scale.z=1.4;h.add(pied);return h});
-  /* queue enroulée vers le haut */
-  const q=R.queue=piv(corps,0,.12,-.5);q.rotation.x=-.9;
-  const q1=S_(new THREE.CylinderGeometry(.07,.09,.3,8),noir);q1.position.y=.15;q.add(q1);
-  const q2=S_(new THREE.SphereGeometry(.1,8,6),blanc);q2.position.y=.34;q2.scale.y=1.4;q.add(q2);
+  R.p=[[-.13,.36,1],[.13,.36,1],[-.13,-.36,0],[.13,-.36,0]].map(([x,z,av])=>{const h=piv(av?corps:croupe,x,-.12,av?z:z+.23);
+    const jambe=new THREE.CylinderGeometry(.062,.04,.44,10,12);
+    const pos=jambe.attributes.position;
+    for(let j=0;j<pos.count;j++){
+      const v=(pos.getY(j)+.22)/.44,k=(1+(av?.65:1.12)*v*v)*Math.min(1,Math.sqrt(Math.max(0,(1-v)*7)));
+      pos.setXYZ(j,k*pos.getX(j),pos.getY(j)+.13*v*v*v,k*pos.getZ(j)+(av?-.02:-.062)*Math.sin(v*2*PI))}
+    jambe.computeVertexNormals();
+    const l=teinter(jambe,(_,y)=>av||y<-.112?blanc:noir);l.position.y=-.22;h.add(l);
+    const pied=S_(new THREE.SphereGeometry(.06,7,5),blanc);pied.position.set(0,-.451,.035);pied.scale.set(1,.82,1.47);h.add(pied);return h});
+  const moignon=S_(new THREE.SphereGeometry(.064,9,7),noir);
+  moignon.position.set(0,.07,-.314);moignon.scale.z=.94;croupe.add(moignon);
   g.userData.R=R;g.userData.ph=0;g.scale.setScalar(1/1.3);return g}
 function animChien(d,dt,v,t,renifle){const R=d.userData.R,U=d.userData;
   const k=clamp(v/12,0,1);U.ph+=dt*(v>.3?4+v*.55:0);const s=Math.sin(U.ph);
   R.p.forEach((P_,i)=>{P_.rotation.x=(i===0||i===3?s:-s)*.7*k});
   R.corps.position.y=.62+Math.abs(Math.cos(U.ph))*.05*k+(1-k)*Math.sin(t*2)*.008;
   R.tete.rotation.x=renifle?.75+Math.sin(t*9)*.08:-.1*k+(1-k)*Math.sin(t*.7)*.06;R.tete.rotation.y=(1-k)*Math.sin(t*.4)*.35;
-  R.queue.rotation.z=Math.sin(t*(k>.1?9:4))*(.25+.2*k)}
-/* La chienne vit sa vie (demande du 27 nov. au soir : « elle doit partir de son bord, se promener, puis revenir et repartir ») :
-   - « près » : elle reste à ta gauche, un peu en retrait, quelques secondes ;
-   - « balade » : elle part trotter vers un point au hasard à 8-18 m de toi, s'arrête et renifle le sol ;
-   - « retour » : elle revient vers toi au galop, puis le cycle recommence.
-   Si tu t'éloignes trop (plus de 26 m), elle abandonne sa balade et te rattrape ; au-delà de 60 m (voyage, téléportation), elle te rejoint d'un coup.
-   ok(x,z) : vrai si le point est praticable (dans une zone) ; sol(x,z) : hauteur du sol. */
-function suivreChien(d,P,dt,sol,ok){const U=d.userData;if(U.x===undefined){U.x=P.x;U.z=P.z;U.v=0;U.etat='pres';U.t=3;U.flair=0}
-  const fx=Math.sin(P.face||0),fz=Math.cos(P.face||0),loinH=Math.hypot(U.x-P.x,U.z-P.z);
-  U.t-=dt;let tx,tz,vmax=12;
-  if(loinH>60){U.x=P.x-fx*.9+fz*1.7;U.z=P.z-fz*.9-fx*1.7;U.etat='pres';U.t=2+Math.random()*3}
-  if(U.etat==='balade'&&loinH>26){U.etat='retour'}
-  if(U.etat==='pres'){tx=P.x-fx*.9+fz*1.7;tz=P.z-fz*.9-fx*1.7;vmax=40;
-    if(U.t<=0&&(P.v||0)<20){/* nouvelle balade : un point au hasard autour de toi */
-      for(let k=0;k<6;k++){const a=Math.random()*TAU,r=8+Math.random()*10,bx=P.x+Math.sin(a)*r,bz=P.z+Math.cos(a)*r;
-        if(!ok||ok(bx,bz)){U.bx=bx;U.bz=bz;U.etat='balade';U.t=12;U.flair=0;break}}
-      if(U.etat==='pres')U.t=2}}
-  else if(U.etat==='balade'){tx=U.bx;tz=U.bz;vmax=9;
-    if(Math.hypot(tx-U.x,tz-U.z)<.8){if(!U.flair)U.flair=2+Math.random()*2.5;U.flair-=dt;if(U.flair<=0)U.etat='retour'}
-    else if(U.t<=0)U.etat='retour'}
-  else{tx=P.x-fx*.9+fz*1.7;tz=P.z-fz*.9-fx*1.7;vmax=34;if(Math.hypot(tx-U.x,tz-U.z)<1.5){U.etat='pres';U.t=4+Math.random()*5}}
-  const dx=tx-U.x,dz=tz-U.z,dist=Math.hypot(dx,dz);
-  const vv=dist<.5?0:Math.min(vmax,dist*3.2);U.v=lerp(U.v,vv,Math.min(1,dt*4));
-  if(dist>.01){const st=Math.min(dist,U.v*dt),nx=U.x+dx/dist*st,nz=U.z+dz/dist*st;
-    if(!ok||ok(nx,nz)){U.x=nx;U.z=nz}else if(U.etat==='balade')U.etat='retour';
-    if(U.v>.3){const yaw=Math.atan2(dx,dz);d.rotation.y+=((((yaw-d.rotation.y)%TAU)+TAU+PI)%TAU-PI)*Math.min(1,dt*8)}}
+  const joie=U.etat==='pres'?1:.26;
+  R.croupe.rotation.y=Math.sin(12*t)*(.06+.13*joie);
+  R.oreilles.forEach((o,i)=>{
+    const ecoute=U.piste&&!renifle;
+    o.rotation.x=(ecoute?.14:-.12)-k*.42+Math.sin(U.ph*2+i)*k*.10;
+    o.rotation.z=(i?1:-1)*((renifle?.45:ecoute?.10:.20)+.08*Math.sin(t*5+i))})}
+
+/* Les camps, cercles et belvédères sont déjà reliés aux secrets des lieux.
+   Une piste n'accorde aucune découverte : seul le héros la valide en s'approchant. */
+function pisteMia(P,U,fx,fz){
+  let score=Infinity,piste=null;
+  for(const q of secrets){
+    if(q.found||!q.cond(q.Z.lv)||(U.repos.get(q)||0)>U.temps)continue;
+    const [x,y,z]=q.pos(),dx=x-P.x,dz=z-P.z,r=Math.hypot(dx,dz);
+    if(!(r>=5&&r<=43)||Math.abs(y-P.y)>12)continue;
+    const prix=r-13*(fx*dx+fz*dz)/r;
+    if(prix<score){score=prix;piste=q}}
+  return piste}
+function suivreChien(d,P,dt,sol,ok){
+  const U=d.userData,fx=Math.sin(P.face||0),fz=Math.cos(P.face||0);
+  const coteX=P.x-fx*.9+fz*1.7,coteZ=P.z-fz*.9-fx*1.7;
+  if(U.x===undefined||Math.hypot(U.x-P.x,U.z-P.z)>65||U.bloque>2.5){
+    const libre=ok(coteX,coteZ);
+    Object.assign(U,{x:libre?coteX:P.x,z:libre?coteZ:P.z,v:0,etat:'pres',t:2,flair:0,piste:null,bloque:0});
+    if(!U.repos){U.repos=new WeakMap();U.temps=0}}
+  U.temps+=dt;U.t-=dt;
+  const loin=Math.hypot(U.x-P.x,U.z-P.z);
+  if(U.etat==='pres'&&U.t<=0&&loin<4){
+    U.piste=pisteMia(P,U,fx,fz);
+    if(U.piste){const [x,,z]=U.piste.pos();U.bx=x;U.bz=z}
+    else{
+      // Explorer en avant du personnage en alternant les côtés.
+      U.cote=U.cote===1?-1:1;
+      const course=Math.min(1,(P.v||0)/18),angle=(P.face||0)+U.cote*(.22+.42*Math.random())*(1-.65*course),r=22+Math.random()*10+25*course;
+      U.bx=P.x+Math.sin(angle)*r;U.bz=P.z+Math.cos(angle)*r}
+    U.etat='balade';U.t=9;U.flair=0}
+  if(U.etat==='balade'){
+    const q=U.piste;
+    if(q){const [x,,z]=q.pos();U.bx=x;U.bz=z}
+    if(loin>47||U.t<=0||q&&(q.found||!q.cond(q.Z.lv))){
+      if(q)U.repos.set(q,U.temps+15);
+      U.etat='retour'}
+    else if(Math.hypot(U.bx-U.x,U.bz-U.z)<(q?1.8:.85)){
+      if(!U.flair){
+        U.flair=q?3.5:1.3;
+        if(q){U.repos.set(q,U.temps+40);
+          if(toastT<=0)toast('Mia a flairé une piste',q.Z.info.nom,'Rejoins-la pour explorer les environs.')}}
+      U.flair-=dt;if(U.flair<=0)U.etat='retour'}}
+  if(U.etat==='retour'&&loin<2.3){U.etat='pres';U.t=2.5}
+  const part=U.etat==='balade';
+  if(!part){U.piste=null;U.flair=0}
+  const dx=(part?U.bx:coteX)-U.x,dz=(part?U.bz:coteZ)-U.z,r=Math.hypot(dx,dz);
+  const vmax=part?Math.min(24,9+(P.v||0)):34;
+  U.v=lerp(U.v,r<.5||U.flair>0?0:Math.min(vmax,r*3.2+(part?0:(P.v||0))),Math.min(1,dt*6));
+  if(r>.01&&U.v>.05){
+    const yaw=Math.atan2(dx,dz);
+    if(U.v>.3)d.rotation.y+=((((yaw-d.rotation.y)%TAU)+TAU+PI)%TAU-PI)*Math.min(1,dt*8);
+    let reste=Math.min(r,U.v*dt),avance=0;
+    // Vérifier les pas intermédiaires pour ne pas franchir un mur à faible cadence.
+    while(reste>.001){
+      const pas=Math.min(.65,reste),nx=U.x+dx/r*pas,nz=U.z+dz/r*pas;
+      if(ok(nx,nz)){U.x=nx;U.z=nz}
+      else if(Math.abs(nx-U.x)>.04&&ok(nx,U.z))U.x=nx;
+      else if(Math.abs(nz-U.z)>.04&&ok(U.x,nz))U.z=nz;
+      else break;
+      avance+=pas;reste-=pas}
+    U.bloque=avance?0:U.bloque+dt;
+    if(part&&U.bloque>.4){if(U.piste)U.repos.set(U.piste,U.temps+20);U.etat='retour';U.bloque=0}}
   const y=sol(U.x,U.z);d.position.set(U.x,isFinite(y)?y:P.y,U.z);
-  animChien(d,dt,U.v,performance.now()/1000,U.etat==='balade'&&U.flair>0)}
+  animChien(d,dt,U.v,performance.now()/1000,part&&U.flair>0)}
 
 /* Arnaud (16 déc. 2026, « Merci d'ajouter ce personnage Arnaud », « Fait de lui un héros. Il saute plus haut », « donne-lui un fusil
    laser qui fait des gros trous et des explosions »). Un garçon d'environ huit ans, modelé d'après les photos fournies (elles restent

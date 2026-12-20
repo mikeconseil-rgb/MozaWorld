@@ -20,7 +20,7 @@ function libererGPU(){if(memLibere)return;memLibere=true;
   /* la boucle peut encore tourner une image ou deux avant le départ : on ne dessine plus rien */
   try{renderer.render=()=>{};renderer.setRenderTarget=()=>{};renderer.compile=()=>{}}catch(_){}
   try{scene.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m)for(const x of[].concat(m)){for(const k in x)if(x[k]&&x[k].isTexture)x[k].dispose();x.dispose()}})}catch(_){}
-  try{for(const r of[rtS,rtA,rtB,rtC,rtD,rtE])if(r)r.dispose();if(sun.shadow.map)sun.shadow.map.dispose()}catch(_){}
+  try{for(const r of[rtS,rtA,rtB,rtC,rtD,rtE,rtF])if(r)r.dispose();if(sun.shadow.map)sun.shadow.map.dispose()}catch(_){}
   try{renderer.renderLists.dispose();renderer.dispose();renderer.forceContextLoss()}catch(_){}
   try{canvas.width=canvas.height=1}catch(_){}}   /* le tampon d'image du canevas aussi (22 nov.) */
 addEventListener('pagehide',libererGPU);
@@ -34,6 +34,8 @@ let glPerdu=0;const glOrig={};
 function glStub(){try{for(const k of['render','setRenderTarget','compile'])if(!glOrig[k])glOrig[k]=renderer[k];renderer.render=()=>{};renderer.setRenderTarget=()=>{};renderer.compile=()=>{}}catch(_){}}
 function glDestub(){try{for(const k in glOrig){renderer[k]=glOrig[k];delete glOrig[k]}}catch(_){}}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(memLibere||glPerdu)return;pouls();glPerdu=Date.now();glStub();
+  gpuPrudent=true;QI=0;dernierRendu='';
+  try{localStorage.setItem('mz-gl-prudent',String(glPerdu+1800000))}catch(_){}
   try{const d=JSON.parse(localStorage.getItem('mz-pouls')||'null');
     if(d){d.contexte=1;const L=JSON.parse(localStorage.getItem('mz-plantages')||'[]');L.push(d);localStorage.setItem('mz-plantages',JSON.stringify(L.slice(-10)))}}catch(_){}
   if(typeof toast==='function'&&!(typeof CB!=='undefined'&&CB))toast('Carte graphique saturée','L\'image revient dans un instant','La partie continue.');
@@ -45,7 +47,7 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(memLibere||
 canvas.addEventListener('webglcontextrestored',()=>{if(!glPerdu||memLibere)return;glPerdu=0;glDestub();   /* Three.js a déjà refait son contexte (son écouteur passe avant le nôtre) */
   try{resize()}catch(_){}try{if(typeof appliquerOmbre==='function')appliquerOmbre();if(typeof CULL!=='undefined')CULL.dirty=true;renderer.shadowMap.needsUpdate=true}catch(_){}
   try{const L=JSON.parse(localStorage.getItem('mz-plantages')||'[]');if(L.length){L[L.length-1].repris=1;localStorage.setItem('mz-plantages',JSON.stringify(L))}}catch(_){}
-  if(typeof toast==='function'&&!(typeof CB!=='undefined'&&CB))toast('Image revenue','La carte graphique a repris','Sans rechargement.')},false);
+  if(typeof toast==='function'&&!(typeof CB!=='undefined'&&CB))toast('Image revenue','Qualité Fluide activée','Pause → Réglages pour la modifier.')},false);
 /* au réveil après un contexte perdu : un mot au joueur */
 (()=>{let t=0;try{t=+localStorage.getItem('mz-plantage')||0;localStorage.removeItem('mz-plantage')}catch(_){}
   if(t&&Date.now()-t<60000)setTimeout(()=>{if(typeof toast==='function')toast('La partie a repris','La carte graphique a manqué de mémoire','Votre partie a été enregistrée et la région rechargée.')},4000)})();

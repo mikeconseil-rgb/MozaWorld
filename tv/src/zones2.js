@@ -212,8 +212,7 @@ Z.tick=(t)=>{const lv=Z.lv,n=wneg(lv),p=wpos(lv),L_=Z.luc,w=wy(lv);Z.ctime.value
 /* ================= LA FOIRE DE GIVRECLOCHE ================= */
 (()=>{const Z=MAR;
 Z.info={nom:'La Foire de Givrecloche',sur:'Marché · Losange · Glacier · Inspiration gothique',pm:'Brume',pp:'Clarté',conteur:'Conteur C, le Maître du jeu sournois',
-  recit:'Sous le clocher qui dépasse du glacier, la foire n\'a qu\'une banque : le Chapitre, douze chanoines-croupiers en chasuble. Ils ne mentent jamais. Leurs règles sont justes, sauf une, qui est seulement vraie : la Maison prend le treizième lot. Quand la brume monte des crevasses, les lots arrivent enfermés dans des blocs de glace dépolie, et vous misez sans voir. Sur le parvis, un orgue de barbarie tire ses airs des cartons qui numérotent les lots. Et le treizième carton n\'a aucun trou.',
-  pal:['Une brume laiteuse monte au-dessus des têtes. Lots scellés dans la glace dépolie, posés sur deux feutres presque du même vert. Grimpez au clocher : il dépasse.','Brume jusqu\'à la taille, lanternes de corne sur des étals de bois brun, neige mouillée.','Glacier bleu, cathédrale prise dans la glace jusqu\'aux arcs-boutants, étals de bois sombre.','Ciel dégagé, soleil bas et franc. Les lots sortent de leurs blocs, les règles sont redessinées à la craie.','Midi de glacier sous un ciel bleu dur. Terrasses de glace sablée, feutre blanc, un seul carré vert par table. La cathédrale est dégagée jusqu\'à la nef.']};
+  recit:window.MZ_CHRONIQUES.MAR.recit,pal:window.MZ_CHRONIQUES.MAR.paliers};
 Z.atm=atmo({top:['#e4e6e2','#b8c0c4','#5886b8','#2f6fd0','#0a44b4'],hor:['#eceee9','#d0d4d2','#c4d8e8','#b8dcf8','#84baf4'],sun:['#ffffff','#f0f0ee','#eaf2ff','#ffffff','#ffffff'],
   hs:['#f0f0ee','#d8dcdc','#b0d0f0','#a8ccf8','#9cc4ff'],hg:['#c0c8c4','#a0a8a8','#7090b0','#a0b8d8','#dfeaff'],clc:['#f4f4f0','#e0e2e0','#ffffff','#ffffff','#ffffff'],wc:['#ffffff','#f4f6f8','#ffffff','#ffffff','#ffffff'],
   sunI:[.5,.7,1.25,1.5,1.7],hI:[1.15,1,.8,.8,.75],fog:[.04,.017,.005,.0022,.0006],el:[40,30,35,25,68],cl:[1,1,.55,.15,0],wn:[.5,.75,.3,.03,.1],wv:[.5,7,2.5,1,.2],wd:[4,1.5,2,1,2],ws:[.7,.26,.26,.2,.1],wI:[.9,1,1,1,3],
@@ -261,7 +260,7 @@ Z.build=()=>{const P=[],W=[],bs=[],rampDyn=[];Z.cs_=bs;Z.rampDyn=rampDyn;
   Z.lant=points(40,3);
   /* une crevasse pour cacher quelque chose */
   let best=9,bu=0,bv=0;for(let i=0;i<900;i++){const u=rr(-60,60),v=rr(-44,44);if(!Z.inside(u,v,20)||Math.hypot(u,v)<40)continue;const p=Z.w(u,v),q=N3(p[0],p[1]);if(q<best){best=q;bu=u;bv=v}}
-  secret(Z,()=>{const p=Z.w(-26.5-3.4,0);return[p[0],Z.base+41.4,p[1]]},'La cloche misée','Au sommet du clocher. L\'abbesse l\'a perdue un soir de brelan. Par temps de brume, on monte ici pour revoir le soleil.');
+  secret(Z,()=>{const p=Z.w(-26.5-3.4,0);return[p[0],Z.base+41.4,p[1]]},'La cloche misée','L’abbesse a perdu cette petite cloche au brelan. Du haut du clocher, regardez la brèche dans la montagne. La grande cloche des titans gît tout au fond.');
   secret(Z,()=>{const p=Z.w(bu,bv);return[p[0],Z.gh(bu,bv)+1.2,p[1]]},'Lot scellé numéro treize','Au fond d\'une crevasse, sous un feutre vert de mousse givrée. La brume ouvre la glace, la clarté la referme.',lv=>lv<=-3);
   secret(Z,()=>{const p=Z.w(6,8.5);return[p[0],Z.base+9.4,p[1]]},'Le treizième carton','Sur le toit du bas-côté, derrière un pinacle. Il n\'a aucun trou. Il faut que la cathédrale soit sortie de la glace.',lv=>lv>=5);
 };

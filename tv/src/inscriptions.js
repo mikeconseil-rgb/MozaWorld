@@ -12,6 +12,15 @@
 (function(){
 if(typeof INSCRIPTIONS==='undefined')return;
 const LIVRES_=typeof LIVRES!=='undefined'?LIVRES:{};
+/* Un feuillet des Annales de Givrecloche. Les autres livres, la dernière
+   page de chaque palier et les clés de lecture restent inchangés. */
+if(LIVRES_.MAR){
+  const annales=LIVRES_.MAR;
+  LIVRES_.MAR={...annales,pages:[...annales.pages,{
+    t:'Le poids du bronze',
+    txt:'J’ai voulu mesurer la cloche des titans. J’ai fait tenir le bout de ma corde à un enfant, dans la grotte. J’ai marché jusqu’à la nuit le long du bronze. Quand la corde a manqué, j’étais encore dans la même lettre gravée. Au registre, sous le mot « poids », j’ai écrit « une montagne ». Le Chapitre m’a rendu le registre. Il exigeait un chiffre.'
+  }]};
+}
 const BANDES=['m5','m2','z','p2','p5'],bande=lv=>lv<=-5?'m5':lv<=-2?'m2':lv<=1?'z':lv<=4?'p2':'p5';
 const MANA0={CIT:'Glace',DON:'Feu',ANT:'Eau',MAR:'Glace'};
 const NOMS={stele:'Stèle',panneau:'Panneau',mur:'Mur gravé',borne:'Borne',livre:'Livre'};

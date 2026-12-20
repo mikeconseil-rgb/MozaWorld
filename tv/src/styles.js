@@ -147,7 +147,7 @@ mFinal.needsUpdate=true;
 
 /* La profondeur de la scène devient une texture que la passe finale peut lire. */
 const _resizeSty=resize;
-resize=function(){_resizeSty();majFxaa();if(!STY_DEPTH)return;
+resize=function(){if(_resizeSty()===false)return;majFxaa();if(!STY_DEPTH)return;
   if(rtS.isWebGLMultisampleRenderTarget){const o={type:rtS.texture.type,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter};
     const w=rtS.width,h=rtS.height;rtS.dispose();rtS=new THREE.WebGLRenderTarget(w,h,o)}
   rtS.depthTexture=new THREE.DepthTexture(rtS.width,rtS.height);rtS.depthTexture.type=THREE.UnsignedIntType;
