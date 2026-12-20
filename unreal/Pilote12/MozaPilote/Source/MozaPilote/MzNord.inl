@@ -871,6 +871,56 @@
     const FVector Comptoir=Y*5.1+Z*(H+.14);
     Etal(Comptoir,2.56);
     const FVector Plateau=Comptoir+Z*1.33;
+    // Le revers du comptoir porte le même compte que le chemin.
+    // Douze marques autour du treizième lot réservé à la Maison.
+    const FVector Dossier=Plateau+Y*.91;
+    for(int Cote:{-1,1}){
+     const FVector Base=Dossier+X*Cote*2.18;
+     T(Base-Z*.17,Base+Z*1.19,.094,Bois);
+     T(Base+Z*1.12,Dossier+X*Cote*1.69+Z*.52,.068,Cuivre);
+    }
+    if(Gel){
+     // Une rose de glace cerclée de plomb entre les deux jeux de tuyaux.
+     const FVector Coeur=Dossier+Z*2.04;
+     auto Rayon=[this](double Angle){return X*FMath::Sin(Angle)+Z*FMath::Cos(Angle);};
+     for(int J=0;J<12;++J){
+      const double Angle=PI*J/6.;
+      const FVector U=Rayon(Angle),V=Rayon(Angle+PI/6.),W=Rayon(Angle+PI/12.);
+      const FVector P=Coeur+U*.78,Q=Coeur+V*.78,R=Coeur+W*.98;
+      T(P,Q,.045,Neige);
+      T(P,R,.043,Neige);
+      T(Q,R,.043,Neige);
+      if(J%2)T(Coeur+U*.24,P,.042,FColor(160,220,237,6));
+      const FVector Arete=Coeur+W*.55-Y*.083;
+      const FColor Verre=J%2?FColor(56,148,181,4):FColor(101,206,226,6);
+      A.Face(P,Q,Arete,Verre);
+      A.Face(Q,P,Arete,Verre);
+     }
+     A.Tige(Coeur+Y*.063,Coeur-Y*.073,.29,.29,Laiton,12);
+     A.Tige(Coeur-Y*.073,Coeur-Y*.094,.232,.232,Nuit,12);
+     A.Dalle(Coeur-Y*.106,(X+Z)*.094,(Z-X)*.094,Y*.016,FColor(168,223,255,6));
+     for(int Cote:{-1,1})T(Dossier+X*Cote*1.42,Coeur+Rayon(Cote*PI/3.)*.78,.065,Saphir);
+    }else{
+     // Treize lames de laiton et de laque sur le pivot du boulier.
+     const FVector Centre=Dossier+Z*.18;
+     for(int J=-6;J<=6;++J){
+      const double Angle=J*PI/14.;
+      const FVector U=X*FMath::Sin(Angle)+Z*FMath::Cos(Angle);
+      const FVector V=X*FMath::Cos(Angle)-Z*FMath::Sin(Angle);
+      const FVector Pointe=Centre+U*(J%2?1.94:2.14);
+      const FVector Pied=Centre+U*.38;
+      const FColor Ton=J%2?FColor(102,19,41,5):Laque;
+      const FVector L=Pointe-V*.18,R=Pointe+V*.18;
+      A.Panneau(Pied-V*.034,L,R,Pied+V*.034,Ton);
+      A.Panneau(Pied+V*.034,R,L,Pied-V*.034,Ton);
+      T(Pied-V*.034,L,.025,Cuivre);
+      T(L,R,.047,Laiton);
+      const FVector Clou=Pointe-U*.21-Y*.027;
+      if(J)A.Dalle(Clou,U*.082,V*.029,Y*.018,Nuit);
+      else A.Dalle(Clou,(X+Z)*.078,(Z-X)*.078,Y*.024,Laiton);
+     }
+     T(Dossier-X*2.18,Dossier+X*2.18,.112,Bois);
+    }
     if(Gel){
      // Le positif du balcon compte treize tuyaux. Les deux ailes
      // descendent vers le carton muet et sa marque sans perforation.
@@ -894,6 +944,17 @@
       DeFoire(Plateau+X*S*1.24+Z*.471,.387,S<0?6:4);
      }
      DeFoire(Plateau+Z*.57,.57,3);
+     // Cornières de cuivre sur les trois dés de la Maison.
+     for(int J=-1;J<=1;++J){
+      const double R=J?.387:.57;
+      const FVector Face=Plateau+X*(J*1.24)+Z*(J?.471:.57)-Y*R;
+      for(int D:{-1,1})for(int Cote:{-1,1}){
+       const FVector Coin=Face+X*(D*R)+Z*(Cote*R);
+       T(Coin,Coin-X*(D*R*.28),.023,Cuivre);
+       T(Coin,Coin-Z*(Cote*R*.28),.023,Cuivre);
+       T(Coin,Coin+Y*(R*.33),.023,Cuivre);
+      }
+     }
      for(int J=-2;J<=2;++J){
       const FVector Jeton=Plateau+X*(J*.34+(J<0?-.58:.58))-Y*1.03;
       for(int I=0;I<=3+J;++I)
