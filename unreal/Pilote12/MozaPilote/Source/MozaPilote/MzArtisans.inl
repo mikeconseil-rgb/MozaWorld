@@ -205,7 +205,7 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jamb
  const FColor Ombre(87,44,37,8),Cheveu=Rang==1?FColor(124,92,65,9):Rang==5?FColor(166,148,119,9):FColor(61,34,34,9);
  for(int S:{-1,1}){
   const FVector Coin=Levres+X*S*.052+Z*(Rang>=4?.014:.003)+Y*.008;
-  Tete.Tige(Levres,Coin,.011,.007,Ombre,6);
+  if(!Tirage||Rang!=4)Tete.Tige(Levres,Coin,.011,.007,Ombre,6);
   const FVector Joue=Z*1.625+X*S*.091-Y*.249;
   Tete.Amande(Joue-Z*.036,Joue+Z*.052,.051,.044,S,Peau,8);
   const FVector Tempe=Z*1.76+X*S*.137-Y*.177;
@@ -246,7 +246,7 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jamb
   Tete.Tige(Oeil,Oeil-Y*.02,.031,.029,Lin,10);
   Tete.Tige(Oeil-Y*.02,Oeil-Y*.027,.024,.021,Encre,10);
   Tete.Tige(Oeil-Y*.027+Z*.009,Oeil-Y*.03+Z*.009,.008,.007,Lin,6);
-  Tete.Tige(Oeil+Z*.05,Oeil+X*S*.056+Z*.044,.012,.009,Peausserie,5);
+  if(!Tirage||Rang!=4)Tete.Tige(Oeil+Z*.05,Oeil+X*S*.056+Z*.044,.012,.009,Peausserie,5);
   if(Gel)Tete.Amande(X*S*.188+Z*1.44,X*S*.196+Z*1.81,.064,.105,0,Lin,8);
   if(Rang!=4&&(Vent||Jardin))Tete.Feuille(Z*1.75+X*S*.18,Z*2.09+X*S*.32+Y*.16,Y*.067,X*.05,Tresse);
   const FVector Pied=X*S*.14;
@@ -1407,7 +1407,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   // À la foire, rester de trois quarts devant le verdict. Le trajet
   // de retour ne commence qu'une fois le demi-tour achevé.
   const double Pivot=Zone.Id==TEXT("MAR")?
-   .34*Transition(8.48,8.97)+.66*Transition(9.21,9.62):Transition(8.82,9.62);
+   .31*Transition(8.56,9.04)+.69*Transition(9.21,9.62):Transition(8.82,9.62);
   Cap=Sens*(FMath::Lerp(Direction,107.+Biais,Face)-180.*Pivot+180.*Transition(15.36,16.));
   const FVector2D Contact=Point+FVector2D(.14*Remise,0.).GetRotated(Biais);
   Rel=FVector2D(Sens*Contact.X,Contact.Y);
@@ -1544,10 +1544,12 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  const bool TirageMaison=Zone.Id==TEXT("MAR")&&FMath::Abs(Zone.Niveau)>=4.;
  const double Victoire=TirageMaison?Transition(7.81,8.48)-Transition(9.76,10.36):0.;
  const double Defaite=TirageMaison&&Client?Transition(7.84,8.42)-Transition(9.35,10.05):0.;
- const FRotator Dos(0.,0.,Inclinaison+(Rang==1?9.*Victoire:0.)-10.*Defaite);
+ // La déception gagne les épaules après le regard, puis se dissipe en chemin.
+ const double Deception=TirageMaison&&Client?Transition(8.66,9.31)-Transition(11.43,13.12):0.;
+ const FRotator Dos(0.,0.,Inclinaison+(Rang==1?9.*Victoire:0.)-5.*Defaite-6.*Deception);
  const FVector Hanche=Z*86.;
  // Au retour du coup et sous le poids du colis, le bassin s'abaisse.
- const double Amorti=Temoin?Charge*(6.*Impulsion+4.2*Depose+1.7*Salut):Client?4.1*Poids+.35*Remise:Rang==1?
+ const double Amorti=Temoin?Charge*(6.*Impulsion+4.2*Depose+1.7*Salut):Client?4.1*Poids+.35*Remise+2.6*Deception:Rang==1?
   3.*Remise*Appui+(Forge?10.5*(1.-Appui)*(Coup(1.24,1.46)-Coup(1.46,1.88)):0.):0.;
  const FTransform Buste(Dos,Hanche-Dos.RotateVector(Hanche)-Z*Amorti);
  {
@@ -1587,7 +1589,11 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  if(Rang==1){
   Baisse=14.-17.*Accueil+6.*Suivi+3.*FMath::Sin(T*1.96);
   Tourne=-Sens*FMath::Lerp(4.,24.,Accueil);
-  if(TirageMaison&&Sens>0.)Baisse+=4.*Victoire;
+  if(TirageMaison){
+   const double AuRevoir=Transition(8.85,9.28)-Transition(9.91,10.42);
+   Tourne+=Sens*23.*AuRevoir;
+   Baisse+=(Sens>0.?4.:0.)*Victoire-9.*AuRevoir;
+  }
  }else if(Client){
   Tourne=Sens*(21.*(1.-Trajet)-5.*Suivi);
   Baisse=3.+12.*Suivi+13.*Accord;
@@ -1595,8 +1601,8 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
    // Suivre le sceau qui monte, puis regarder le panier vide.
    const double Verdict=Transition(7.77,8.31)-Transition(9.23,9.69);
    const double Regret=Transition(8.48,9.04)-Transition(9.42,9.99);
-   Tourne+=Sens*57.*Regret;
-   Baisse+=17.*(Transition(9.42,9.92)-Transition(10.51,11.36))-23.*Verdict;
+   Tourne+=Sens*48.*Regret;
+   Baisse+=15.*(Transition(9.01,9.46)-Transition(10.51,11.36))-18.*Verdict;
   }
  }else if(Duo){
   Baisse=Jongle?-22.*FMath::Square(FMath::Sin(Temps*PI/1.6)):11.-Levee*.19;
@@ -1612,7 +1618,19 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  }
  const FVector Cou=Z*148.;
  const FRotator Regard(0.,Tourne,-Baisse);
- Corps->GetChildComponent(Rang<=2?4:3)->SetRelativeLocationAndRotation(Cou-Regard.RotateVector(Cou),Regard);
+ auto* Visage=Corps->GetChildComponent(Rang<=2?4:3);
+ Visage->SetRelativeLocationAndRotation(Cou-Regard.RotateVector(Cou),Regard);
+ if(Client&&Zone.Id==TEXT("MAR")&&Visage->GetNumChildrenComponents()==4){
+  // Deux demi-lèvres pivotent au centre de la bouche. Le sourcil
+  // se soulève côté nez au verdict avant que le voyageur se détourne.
+  const double Doute=TirageMaison?Transition(7.67,8.28)-Transition(11.86,13.24):0.;
+  for(int J=0;J<2;++J){
+   const double Cote=J?1.:-1.;
+   Visage->GetChildComponent(2*J)->SetRelativeRotation(FRotator(Cote*(12.-31.*Doute),0.,0.));
+   Visage->GetChildComponent(2*J+1)->SetRelativeLocationAndRotation(
+    FVector(Cote*3.,-32.,173.6+2.4*Doute),FRotator(Cote*(6.-24.*Doute),0.,0.));
+  }
+ }
  for(int J=0;J<3;++J){
   const FVector Pivot=Z*(J?86.:136.);
   const double Angle=J?(J==1?-1.:1.)*21.*FMath::Sin(Pas)*Amplitude:Geste;
@@ -1664,10 +1682,14 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
    // Dès que le carton s'arrête, le client retire le plateau vers sa taille.
    // Les deux silhouettes restent distinctes pendant la montée du lot.
    if(TirageMaison&&Client){
-    const double Retrait=Transition(7.58,8.13)-Transition(9.28,9.95);
-    Cible+=Y*(12.*Retrait)-Z*(16.*Retrait);
+    // Dès la prise, le plateau quitte les doigts du marchand par le bas.
+    const double Retrait=Transition(7.49,8.01)-Transition(9.28,9.95);
+    Cible+=Y*(14.*Retrait)-Z*(10.*Retrait);
    }
-   if(TirageMaison&&Rang==1)Cible+=Z*(11.*(Transition(7.19,7.54)-Transition(7.79,8.22)));
+   if(TirageMaison&&Rang==1){
+    const double Accroche=Transition(7.19,7.54)-Transition(7.79,8.22);
+    Cible+=Z*((Sens>0.?11.:14.)*Accroche);
+   }
    const FVector But=Cible-Epaule;
    const double Distance=FMath::Clamp(But.Size(),FMath::Abs(L1-L2)+.01,L1+L2-.01);
    auto Axe=[](FVector U){return FMath::Atan2(U.Z,-U.Y);};
@@ -1984,7 +2006,18 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
   Reflet->RegisterComponent();
  }
  // La tête suit le buste après les membres et le plan de travail.
- Village::Monter(Zone,Figure,Matiere,Tete);
+ auto* Visage=Village::Monter(Zone,Figure,Matiere,Tete);
+ if(Zone.Id==TEXT("MAR")&&Rang==4){
+  for(int Cote:{-1,1}){
+   FAtelier Levre{},Sourcil{};
+   Levre.Origine=Sourcil.Origine=FVector::ZeroVector;
+   Levre.bConstruire=Sourcil.bConstruire=true;
+   Levre.Tige(FVector::ZeroVector,FVector(.059*Cote,.009,0.),.013,.008,FColor(84,33,36,8),7);
+   Sourcil.Tige(FVector::ZeroVector,FVector(.092*Cote,.018,0.),.017,.009,FColor(64,34,28,9),7);
+   Village::Monter(Zone,Visage,Matiere,Levre)->SetRelativeLocation(FVector(0.,-27.6,158.4));
+   Village::Monter(Zone,Visage,Matiere,Sourcil)->SetRelativeLocation(FVector(Cote*3.,-32.,173.6));
+  }
+ }
 }
 
 void AnimerArtisans(AMzZone& Zone,double Temps)
