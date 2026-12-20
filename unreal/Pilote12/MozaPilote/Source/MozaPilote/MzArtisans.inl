@@ -1522,6 +1522,108 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
   Figure->SetRelativeLocationAndRotation(Origine-Y*49.,FRotator((Glace?30.:-30.)*FMath::Fmod(Cran,12.),0.,0.));
   return;
  }
+ const bool Clair=Glace;
+ auto PoserDuo=[&](USceneComponent* Acteur,double S,double Cycle,FVector* PointLacher){
+  auto Accent=[&](double Instant){
+   return FMath::SmoothStep(Instant,Instant+.19,Cycle)-FMath::SmoothStep(Instant+.19,Instant+.44,Cycle);
+  };
+  const double Attaque=Rang==5?Accent(.21)+.66*Accent(.92):Accent(.12)+Accent(.63)+Accent(1.22);
+  const double Ecoute=FMath::SmoothStep(1.56,2.12,Cycle)-FMath::SmoothStep(3.51,3.99,Cycle);
+  // L’allée de la seconde halle longe une traverse en surplomb.
+  // Laisser un pas libre entre la traverse et les bottes.
+
+  const FVector2D Place=FVector2D(Piece->GetRelativeLocation())*.01+FVector2D(S*(Clair?(Rang==5?.94:1.04):(Rang==5?1.19:1.37)),-ReculHalle+(S<0?.14:-.14));
+  const double Sol=Zone.Hauteur(Place.X,Place.Y);
+  const double Cap=-S*(Clair?(Rang==5?68.:48.):(Rang==5?52.:72.));
+  // Le joueur suit son dé puis cherche le regard de son voisin.
+  // Les sonneurs inclinent le buste sur le temps fort de la réponse.
+  const double Lancer=Rang==5?1.17:1.47;
+  auto Fenetre=[&](double T,double Debut,double Sommet,double Fin){
+   return FMath::SmoothStep(Debut,Sommet,T)-FMath::SmoothStep(Sommet,Fin,T);
+  };
+  const double Levee=FMath::SmoothStep(.01,.31,Cycle)-FMath::SmoothStep(1.49,1.94,Cycle);
+  const double Jet=Fenetre(Cycle,Lancer-.32,Lancer+.08,Lancer+.66);
+  const double Surprise=Fenetre(Cycle,Lancer+1.92,Lancer+2.21,4.);
+  const double Reprise=Fenetre(Cycle,.01,.42,.98);
+  const double Reponse=Fenetre(Cycle,2.04,2.37,2.93);
+  const double Salut=Fenetre(Cycle,3.13,3.58,3.98);
+  const double Inclinaison=Clair?-14.*Attaque+12.*Reponse-13.*Salut:-15.*Jet+8.*Surprise-5.*Reprise;
+  const FVector Bassin=Z*86.;
+  const FQuat Dos=FRotator(Clair?S*(7.*Levee-5.*Ecoute):0.,-S*(Clair?9.*Attaque-7.*Reponse:9.*Jet),Inclinaison).Quaternion();
+  const FTransform Buste(Dos,Bassin-Dos.RotateVector(Bassin));
+  const FTransform Base(FRotator(0.,Cap,0.),FVector(Place,Sol)*100.-Piece->GetRelativeLocation(),FVector(S<0?1.06:.96));
+  const FRotator Bras(0.,0.,Clair?19.*Levee+14.*Attaque-6.*Ecoute:11.*Attaque+14.*Jet-16.*Ecoute);
+
+  const FVector Epaule=Z*136.4,Coude=Z*107.7-Y*16.2;
+  FTransform AvantBras[2];
+  if(!Clair){
+   // La coupe bascule seule. La main libre suit la sortie du dé puis se retire.
+   for(int I=0;I<2;++I){
+    const double Cote=I?1.:-1.;
+    const bool Coupe=Cote==S;
+    const double Verser=Fenetre(Cycle,Lancer-.27,Lancer+.045,Lancer+.54);
+    const double Montrer=Fenetre(Cycle,Lancer+.11,Lancer+.57,Lancer+1.08);
+    const FVector Pivot=Coude+X*Cote*32.7;
+    const FRotator Geste(Coupe?0.:Cote*8.*Montrer,
+     Cote*(Coupe?7.-15.*Verser:17.-22.*Montrer),
+     Coupe?26.*Attaque-55.*Verser+14.*Surprise:-17.+32.*Montrer+31.*Surprise);
+    AvantBras[I]=FTransform(Geste,Pivot-Geste.RotateVector(Pivot));
+   }
+   if(PointLacher){
+    const FVector Bord(S*19.3,-59.5,134.4);
+    const FTransform ManchePose(Bras,Epaule-Bras.RotateVector(Epaule));
+    *PointLacher=(AvantBras[S>0?1:0]*ManchePose*Buste*Base).TransformPosition(Bord);
+    return;
+   }
+  }
+  if(!Acteur)return;
+  Acteur->SetRelativeTransform(Buste*Base);
+  for(int J=2;J<=3;++J)Acteur->GetChildComponent(J)->SetRelativeTransform(Buste.Inverse());
+  const double Regard=Clair?12.*Attaque-16.*Reponse-9.*Salut:-10.*Jet-19.*Surprise+5.*Reprise;
+  auto* Visage=Acteur->GetChildComponent(1);
+  if(Visage->GetNumChildrenComponents()==2){
+   const double Ferme=Fenetre(Cycle,2.84,2.92,3.02);
+   const double Etonnement=Clair?Reponse:Surprise;
+   Visage->GetChildComponent(0)->SetRelativeScale3D(FVector(1.,1.,(1.-.89*Ferme)*(1.+.16*Etonnement)));
+   Visage->GetChildComponent(1)->SetRelativeLocation(Z*(174.+2.3*Etonnement-.8*Attaque));
+  }
+  // Pendant sa pause, le partenaire se retourne au premier coup du guet.
+  // Un retard par voix évite le salut simultané des deux côtés du marché.
+  double Appel=0.,Tour=0.;
+  if(FMath::Abs(Zone.Niveau)>2.f&&Zone.Edifices.Num()==14){
+   auto* Tribune=Zone.Edifices[Clair?9:2];
+   if(Tribune&&Tribune->IsVisible()&&Tribune->GetNumChildrenComponents()>=2){
+    const auto* Musicien=Tribune->GetChildComponent(1);
+    if(Musicien&&Musicien->ComponentHasTag(FName(TEXT("MzOfficiant")))){
+     const double Pulsation=FMath::Fmod(Temps,Clair?1.25:1.6);
+     const double Retard=S<0?.09:.22;
+     Appel=Ecoute*Fenetre(Pulsation,Retard,Retard+.34,Retard+.93);
+     const FVector Visee=Acteur->GetComponentTransform().InverseTransformPosition(Musicien->GetComponentLocation());
+     Tour=FMath::Clamp(FMath::UnwindDegrees(Visee.Rotation().Yaw+90.),-64.,64.);
+    }
+   }
+  }
+  const double Attente=-S*(12.+10.*Ecoute);
+  const FRotator Cou(0.,FMath::Lerp(Attente,Tour,Appel),FMath::Lerp(-8.+Regard,19.,Appel));
+  Visage->SetRelativeLocationAndRotation(Z*148.-Cou.RotateVector(Z*148.),Cou);
+  auto* Manche=Acteur->GetChildComponent(0);
+
+  Manche->SetRelativeLocationAndRotation(Epaule-Bras.RotateVector(Epaule),Bras);
+  if(Clair){
+   // Les deux notes se relaient. Chaque main suit le pivot de son coude.
+   for(int I=0;I<2;++I){
+    const double Cote=I?1.:-1.;
+    const double Entree=Cote==S?0.:.76;
+    const double Note=Fenetre(Cycle,Entree,Entree+.33,Entree+1.06);
+    const double Echo=Fenetre(Cycle,2.46,2.86,3.46);
+    const FRotator Poignet(Cote*10.*Note,Cote*(14.+19.*Note),-23.+64.*Note+16.*Reponse+(Cote==S?39.:-7.)*Echo);
+    const FVector Pivot=Coude+X*Cote*32.7;
+    Manche->GetChildComponent(I)->SetRelativeLocationAndRotation(Pivot-Poignet.RotateVector(Pivot),Poignet);
+   }
+  }else{
+   for(int I=0;I<2;++I)Manche->GetChildComponent(I)->SetRelativeTransform(AvantBras[I]);
+  }
+ };
  if(Figure->ComponentHasTag(PisteDes)){
   const FVector2D Centre=FVector2D(Piece->GetRelativeLocation())*.01-FVector2D(0.,ReculHalle);
   Figure->SetRelativeLocation(FVector(Centre,Zone.Hauteur(Centre.X,Centre.Y))*100.-Piece->GetRelativeLocation());
@@ -1532,26 +1634,18 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
    const double T=FMath::Clamp(Jour/.39,0.,1.);
    const double Rebond=FMath::Clamp((Jour-.39)/.16,0.,1.);
    const double Sens=I?1.:-1.;
-   // Les deux bras sont déjà posés. Convertir la lèvre de la coupe dans
-   // le repère du fût pour conserver la prise, quel que soit le terrain.
+   // Échantillonner la pose au lâcher. Le dé poursuit son vol indépendamment
+   // de la main, même quand la caméra démarre en plein lancer.
    FVector Sortie=FVector::ZeroVector;
    if(T<1.){
-    for(int J=0;J<Piece->GetNumChildrenComponents();++J){
-     const auto* Joueur=Piece->GetChildComponent(J);
-     if(!Joueur||!Joueur->ComponentHasTag(Repons)||Joueur->ComponentHasTag(Meneur)!=(I==0)
-        ||Joueur->GetNumChildrenComponents()!=4)continue;
-     const auto* MancheJeu=Joueur->GetChildComponent(0);
-     if(!MancheJeu||MancheJeu->GetNumChildrenComponents()!=2)continue;
-     const auto* Poignet=MancheJeu->GetChildComponent(I);
-     const FVector Bord=Poignet->GetComponentTransform().TransformPosition(FVector(Sens*19.3,-59.5,134.4));
-     Sortie=Figure->GetComponentTransform().InverseTransformPosition(Bord);
-     break;
-    }
+    FVector Bord;
+    PoserDuo(nullptr,Sens,Rang==5?1.17:1.47,&Bord);
+    Sortie=Bord-Figure->GetRelativeLocation();
    }
    const FVector Arrivee(Sens*14.,Sens*8.,99.4);
    const FVector Position=FMath::Lerp(Sortie,Arrivee,T)+Z*(74.6*T*(1.-T)+12.55*Rebond*(1.-Rebond));
    auto* De=Figure->GetChildComponent(I);
-   const double Echelle=FMath::SmoothStep(-.043,.025,Jour)-FMath::SmoothStep(1.91,2.19,Jour);
+   const double Echelle=FMath::SmoothStep(0.,.024,Jour)-FMath::SmoothStep(1.91,2.19,Jour);
    De->SetRelativeScale3D(FVector(.001+.999*Echelle));
    De->SetRelativeLocationAndRotation(Position,FRotator(360.*T+90.*I,17.*Sens+180.*T,360.*T));
   }
@@ -1559,94 +1653,9 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
  }
  if(Figure->GetNumChildrenComponents()!=4||Figure->GetChildComponent(0)->GetNumChildrenComponents()!=2)return;
  const double S=Figure->ComponentHasTag(Meneur)?-1.:1.;
- const bool Clair=Zone.Niveau>0.f;
+
  const double Cycle=FMath::Fmod(Temps+(Rang==5?1.31:Rang==1?.74:0.)+(S>0?2.:0.),4.);
- auto Accent=[&](double Instant){
-  return FMath::SmoothStep(Instant,Instant+.19,Cycle)-FMath::SmoothStep(Instant+.19,Instant+.44,Cycle);
- };
- const double Attaque=Rang==5?Accent(.21)+.66*Accent(.92):Accent(.12)+Accent(.63)+Accent(1.22);
- const double Ecoute=FMath::SmoothStep(1.56,2.12,Cycle)-FMath::SmoothStep(3.51,3.99,Cycle);
- // L’allée de la seconde halle longe une traverse en surplomb.
- // Laisser un pas libre entre la traverse et les bottes.
-
- const FVector2D Place=FVector2D(Piece->GetRelativeLocation())*.01+FVector2D(S*(Clair?(Rang==5?.94:1.04):(Rang==5?1.19:1.37)),-ReculHalle+(S<0?.14:-.14));
- const double Sol=Zone.Hauteur(Place.X,Place.Y);
- const double Cap=-S*(Clair?(Rang==5?68.:48.):(Rang==5?52.:72.));
- // Le joueur suit son dé puis cherche le regard de son voisin.
- // Les sonneurs inclinent le buste sur le temps fort de la réponse.
- const double Lancer=Rang==5?1.17:1.47;
- auto Fenetre=[&](double T,double Debut,double Sommet,double Fin){
-  return FMath::SmoothStep(Debut,Sommet,T)-FMath::SmoothStep(Sommet,Fin,T);
- };
- const double Levee=FMath::SmoothStep(.01,.31,Cycle)-FMath::SmoothStep(1.49,1.94,Cycle);
- const double Jet=Fenetre(Cycle,Lancer-.32,Lancer+.08,Lancer+.66);
- const double Surprise=Fenetre(Cycle,Lancer+1.92,Lancer+2.21,4.);
- const double Reprise=Fenetre(Cycle,.01,.42,.98);
- const double Reponse=Fenetre(Cycle,2.04,2.37,2.93);
- const double Salut=Fenetre(Cycle,3.13,3.58,3.98);
- const double Inclinaison=Clair?-8.*Attaque+9.*Reponse-11.*Salut:-15.*Jet+8.*Surprise-5.*Reprise;
- const FVector Bassin=Z*86.;
- const FQuat Dos=FRotator(0.,-S*(Clair?4.*Attaque:9.*Jet),Inclinaison).Quaternion();
- const FTransform Buste(Dos,Bassin-Dos.RotateVector(Bassin));
- const FTransform Base(FRotator(0.,Cap,0.),FVector(Place,Sol)*100.-Piece->GetRelativeLocation(),FVector(S<0?1.06:.96));
- Figure->SetRelativeTransform(Buste*Base);
- for(int J=2;J<=3;++J)Figure->GetChildComponent(J)->SetRelativeTransform(Buste.Inverse());
- const double Regard=Clair?12.*Attaque-16.*Reponse-9.*Salut:-10.*Jet-19.*Surprise+5.*Reprise;
- auto* Visage=Figure->GetChildComponent(1);
- if(Visage->GetNumChildrenComponents()==2){
-  const double Ferme=Fenetre(Cycle,2.84,2.92,3.02);
-  const double Etonnement=Clair?Reponse:Surprise;
-  Visage->GetChildComponent(0)->SetRelativeScale3D(FVector(1.,1.,(1.-.89*Ferme)*(1.+.16*Etonnement)));
-  Visage->GetChildComponent(1)->SetRelativeLocation(Z*(174.+2.3*Etonnement-.8*Attaque));
- }
- // Pendant sa pause, le partenaire se retourne au premier coup du guet.
- // Un retard par voix évite le salut simultané des deux côtés du marché.
- double Appel=0.,Tour=0.;
- if(FMath::Abs(Zone.Niveau)>2.f&&Zone.Edifices.Num()==14){
-  auto* Tribune=Zone.Edifices[Clair?9:2];
-  if(Tribune&&Tribune->IsVisible()&&Tribune->GetNumChildrenComponents()>=2){
-   const auto* Musicien=Tribune->GetChildComponent(1);
-   if(Musicien&&Musicien->ComponentHasTag(FName(TEXT("MzOfficiant")))){
-    const double Pulsation=FMath::Fmod(Temps,Clair?1.25:1.6);
-    const double Retard=S<0?.09:.22;
-    Appel=Ecoute*Fenetre(Pulsation,Retard,Retard+.34,Retard+.93);
-    const FVector Visee=Figure->GetComponentTransform().InverseTransformPosition(Musicien->GetComponentLocation());
-    Tour=FMath::Clamp(FMath::UnwindDegrees(Visee.Rotation().Yaw+90.),-64.,64.);
-   }
-  }
- }
- const double Attente=-S*(12.+10.*Ecoute);
- const FRotator Cou(0.,FMath::Lerp(Attente,Tour,Appel),FMath::Lerp(-8.+Regard,19.,Appel));
- Visage->SetRelativeLocationAndRotation(Z*148.-Cou.RotateVector(Z*148.),Cou);
- const FRotator Bras(0.,0.,Clair?18.*Levee+12.*Attaque-9.*Ecoute:11.*Attaque+14.*Jet-16.*Ecoute);
-
- auto* Manche=Figure->GetChildComponent(0);
- const FVector Epaule=Z*136.4,Coude=Z*107.7-Y*16.2;
- Manche->SetRelativeLocationAndRotation(Epaule-Bras.RotateVector(Epaule),Bras);
- if(Clair){
-  // Les deux notes se relaient. Chaque main suit le pivot de son coude.
-  for(int I=0;I<2;++I){
-   const double Cote=I?1.:-1.;
-   const double Entree=Cote==S?0.:.81;
-   const double Note=Fenetre(Cycle,Entree,Entree+.33,Entree+1.06);
-   const FRotator Poignet(0.,Cote*(14.+21.*Note),-23.+64.*Note+16.*Reponse);
-   const FVector Pivot=Coude+X*Cote*32.7;
-   Manche->GetChildComponent(I)->SetRelativeLocationAndRotation(Pivot-Poignet.RotateVector(Pivot),Poignet);
-  }
- }else{
-  // La coupe bascule seule. La main libre suit la sortie du dé puis se retire.
-  for(int I=0;I<2;++I){
-   const double Cote=I?1.:-1.;
-   const bool Coupe=Cote==S;
-   const double Verser=Fenetre(Cycle,Lancer-.27,Lancer+.045,Lancer+.54);
-   const double Montrer=Fenetre(Cycle,Lancer+.11,Lancer+.57,Lancer+1.08);
-   const FVector Pivot=Coude+X*Cote*32.7;
-   const FRotator Geste(Coupe?0.:Cote*8.*Montrer,
-    Cote*(Coupe?7.-15.*Verser:17.-22.*Montrer),
-    Coupe?26.*Attaque-55.*Verser+14.*Surprise:-17.+32.*Montrer+31.*Surprise);
-   Manche->GetChildComponent(I)->SetRelativeLocationAndRotation(Pivot-Geste.RotateVector(Pivot),Geste);
-  }
- }
+ PoserDuo(Figure,S,Cycle,nullptr);
 }
 
 static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent* Corps,int Rang,double Temps,USceneComponent* Vendeur)

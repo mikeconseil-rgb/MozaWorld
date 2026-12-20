@@ -191,6 +191,136 @@
    }
    // Le treizième lot reste scellé. Douze signes entourent la cire.
    const FVector Autel=SolFoire(0.,Fin+2.66)-Z*.174;
+   // Les loges des forains arrivent sur patins. La neige reste ouverte
+   // au centre, entre les voitures et les deux piliers de la procession.
+   for(int S:{-1,1}){
+    const FVector Rive=X*S;
+    const FVector Loge=SolFoire(5.85*S,Fin+5.9+S*.85)-Z*.174;
+    for(int Cote:{-1,1}){
+     const FVector Patin=Loge+Y*(Cote*.87);
+     T(Patin-X*2.21,Patin+X*2.21,.138,Bois);
+     for(int D:{-1,1}){
+      const FVector Talon=Patin+X*(D*2.21);
+      T(Talon,Talon+X*(D*.42)+Z*.36,.123,Cuivre);
+      T(Patin+X*(D*1.41),Patin+X*(D*1.41)+Z*.52,.154,Bois);
+     }
+    }
+    B(Loge+Z*.49,2.18,1.19,.15,Bois);
+    B(Loge+Z*1.58,1.98,1.02,1.02,Gel?FColor(21,49,75,1):FColor(68,27,33,1));
+    AppuiFoire(Loge+Z*1.4,FVector(2.14,1.16,1.59));
+    // Porte latérale de la loge. Un hublot éclaire le pignon.
+    const FVector Porte=Loge+Rive*2.01+Z*1.53;
+    B(Porte,.065,.651,.94,Nuit);
+    for(int L=-2;L<=2;++L)
+     B(Porte+Rive*.074+Y*(L*.226),.039,.105,.86,L%2?Bois:FColor(85,46,39,1));
+    for(int L:{-1,1}){
+     B(Porte+Rive*.122+Z*(L*.68),.034,.568,.071,Cuivre);
+     B(Porte+Rive*.146+Y*(L*.443)+Z*(L*.68),.022,.039,.042,Nuit);
+    }
+    const FVector Oeil=Porte+Z*.226;
+    A.Tige(Oeil+Rive*.108,Oeil+Rive*.18,.342,.31,Nuit,12);
+    A.Tige(Oeil+Rive*.18,Oeil+Rive*.202,.242,.242,Gel?FColor(88,141,168,6):FColor(216,114,40,6),12);
+    B(Oeil+Rive*.22,.024,.027,.254,Cuivre);
+    B(Oeil+Rive*.22,.024,.254,.027,Cuivre);
+    T(Porte+Rive*.12-Y*.422-Z*.176,Porte+Rive*.239-Y*.422-Z*.176,.06,Laiton);
+    for(int J=-2;J<=2;++J){
+     const FVector Baie=Loge-Y*1.045+X*(J*.741)+Z*1.59;
+     B(Baie,.31,.042,.573,Nuit);
+     const bool Veille=J==(S<0?1:-2);
+     const FColor Verre=Gel?FColor(54,93,119,6):FColor(144,66,29,6);
+     B(Baie-Y*.052,.251,.021,.467,J==S||J==2?Nuit:Verre);
+     if(Veille){
+      // Derrière la vitre, le guetteur se penche au bord du rideau.
+      const FVector Profil=Baie-Y*.082-Rive*.072-Z*(S<0?.019:.128);
+      A.Amande(Profil-Z*.091,Profil+Z*.211,.106,.008,0,Nuit,10);
+      Peau(Profil-X*.139-Z*.359,Profil+X*.139-Z*.359,Profil+X*.073-Z*.064,Profil-X*.073-Z*.064,Nuit);
+      T(Profil+Z*.034,Profil+Z*.015-Rive*.128,.031,Nuit);
+      Peau(Profil+Z*.112-X*.119,Profil+Z*.112+X*.119,Profil+Z*.249+Rive*.106+X*.023,Profil+Z*.249+Rive*.106-X*.023,Nuit);
+     }
+     B(Baie-Y*.089,.026,.028,.496,Bois);
+     B(Baie-Y*.094+Z*.08,.257,.037,.028,Bois);
+     B(Baie-Y*.094-Z*.55,.36,.13,.046,Neige);
+    }
+    for(int D:{-1,1}){
+     const FVector Coin=Loge+X*(D*1.97)-Y*1.08;
+     T(Coin+Z*.53,Coin+Z*2.8,.114,Cuivre);
+     T(Coin+Y*2.16+Z*.53,Coin+Y*2.16+Z*2.8,.114,Cuivre);
+     const FVector Lisse=Loge+Y*(D*1.05)+Z*2.62;
+     B(Lisse,2.13,.135,.119,Bois);
+     // Les bourrelets de neige se tassent contre les patins.
+     for(int Cote:{-1,1}){
+      const FVector Butte=SolFoire(Loge.X+D*1.82,Loge.Y+Cote*.94)-Z*.41;
+      A.Amande(Butte-Z*.14,Butte+Z*.56,.84,.59,0.,FColor(143,165,192,4),9);
+     }
+    }
+    if(Gel){
+     const FVector Faite=Loge+Z*4.29;
+     for(int D:{-1,1}){
+      const FVector BordLoge=Loge+Y*(D*1.49)+Z*2.48;
+      const FVector Pente=(Faite-BordLoge)*.5;
+      A.Dalle((Faite+BordLoge)*.5,X*2.37,Pente,X.Cross(Pente).GetSafeNormal()*.127,Saphir);
+      T(BordLoge-X*2.37,BordLoge+X*2.37,.13,Neige);
+      for(int J=-3;J<=3;++J){
+       const FVector Bec=BordLoge+X*(J*.62);
+       T(Bec,Faite+X*(J*.62),.151,FColor(69,105,147,4));
+       A.Tige(Bec-Z*(.38+.17*(J%2)),Bec,.008,.082,Neige,6);
+      }
+     }
+     for(int D:{-1,1}){
+      const FVector P=Faite+X*(D*2.39);
+      T(P,P+X*(D*.51)+Z*.55,.135,Laiton);
+      T(P,Faite,.155,FColor(118,154,187,4));
+      const FVector Pignon=Loge+X*(D*1.973);
+      A.Face(Pignon-Y*(D*1.43)+Z*2.5,Pignon+Z*4.26,Pignon+Y*(D*1.43)+Z*2.5,Nuit);
+     }
+    }else{
+     const FVector Pinacle=Loge+Z*4.35;
+     auto Pan=[&](double Angle,double U){
+      return Pinacle+(X*(2.96*FMath::Cos(Angle))+Y*(1.88*FMath::Sin(Angle)))*U-Z*(2.52*U-.82*U*U);
+     };
+     for(int J=0;J<16;++J){
+      const double U=J*PI/8.,V=(J+1)*PI/8.;
+      for(int D=0;D<4;++D){
+       const double Bas=D*.247+.012,Haut=Bas+.247;
+       Peau(Pan(U,Bas),Pan(V,Bas),Pan(V,Haut),Pan(U,Haut),J%2?FColor(116,24,34,5):FColor(88,18,46,5));
+      }
+      T(Pan(U,1.),Pan(V,1.),.084,Laiton);
+     }
+     T(Pinacle-Z*.11,Pinacle+Z*1.04,.082,Cuivre);
+     Peau(Pinacle+Z*.39,Pinacle+Z*1.02,Pinacle+Rive*1.21+Z*.86,Pinacle+Rive*.75+Z*.42,Laque);
+    }
+    const FVector Sommet=Loge-Rive*1.96-Y*1.08+Z*2.78;
+    const FVector Attache=Autel+Rive*2.27+Z*3.26;
+    auto Corde=[&](double U){return FMath::Lerp(Attache,Sommet,U)-Z*(2.36*U*(1.-U));};
+    for(int J=0;J<10;++J){
+     const FVector P=Corde(J*.1);
+     T(P,Corde((J+1)*.1),.024,Nuit);
+     if(J%2){
+      T(P,P-Z*.19,.022,Cuivre);
+      A.Amande(P-Z*.48,P-Z*.14,.115,.115,0.,Gel?Neige:Lampe,8);
+     }
+    }
+   }
+   // Deux pistes de bottes quittent le tapis et passent sous la roue.
+   for(int S:{-1,1}){
+    for(int J=0;J<14;++J){
+     const double Courbe=FMath::SmoothStep(4.,14.,double(J));
+     const double Dx=S*((Gel?.54:.83)+(J%2?.109:-.109)+Courbe*3.14);
+     const double Dy=Fin+.25+J*(S<0?.283:.342);
+     const FVector Trace=SolFoire(Dx,Dy)-Z*.151;
+     const FVector Avant=(Y+X*(S*Courbe*1.6)).GetSafeNormal();
+     const FVector Travers=Avant.Cross(Z);
+     // Talon et pointe au ras du sol, sans arêtes verticales.
+     const FColor Creux(94,108,132,4);
+     for(int L=0;L<8;++L){
+      auto Semelle=[&](int N){
+       const double Angle=N*PI/4.;
+       return Trace+Travers*(.066*FMath::Cos(Angle))+Avant*(.131*FMath::Sin(Angle));
+      };
+      A.Face(Trace-Z*.007,Semelle(L+1),Semelle(L),Creux);
+     }
+    }
+   }
    // Un seul fanal mobile pour les trois étapes de la procession.
    UPointLightComponent* Veilleuse=nullptr;
    for(int I=0;I<Bordure->GetNumChildrenComponents();++I){
