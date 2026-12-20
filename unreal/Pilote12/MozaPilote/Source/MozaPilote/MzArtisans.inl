@@ -762,7 +762,7 @@ static void Etabli(FAtelier& A,const FString& Id,const FString& Cle,int Rang)
   for(int I=0;I<6;++I)A.Amande(M+X*.61+Z*.15+Y*(I*.10-.25),M+X*.94+Z*.14+Y*(I*.10-.25),.078,.068,I,Or,7);
  }else if(Id==TEXT("MAR")){
   // Le présentoir de la banque fait face à la rue. Garder le lot
-  // dégagé du clavier, à l'opposé des tuyaux et du pied de la roue.
+  // dégagé du clavier, à l'opposé des tuyaux et du pied du cadran.
   const FVector Socle=M+X*(Glace?.79:-.79);
   A.Tige(Socle+Z*.04,Socle+Z*.19,.32,.26,Cuir,12);
   A.Tige(Socle+Z*.19,Socle+Z*.22,.30,.30,Or,12);
@@ -1261,53 +1261,105 @@ static void Cadran(AMzZone& Zone,USceneComponent* Table,UMaterialInterface* Mati
  FAtelier Cadre{},Couronne{};
  for(auto* A:{&Cadre,&Couronne}){A->Origine=FVector::ZeroVector;A->bConstruire=true;}
  const FColor Cuivre(161,76,41,10),Velours(86,21,43,5),Givre(105,189,203,4);
- const FVector Centre=X*(Clair?-1.49:1.49)+Y*1.05+Z*2.61;
+ const FVector Centre=X*(Clair?-1.49:1.49)+Y*(Clair?2.16:1.05)+Z*2.61;
  const FVector Pied=Centre-Z*2.61;
  Cadre.Tige(Pied-Z*.16,Pied+Z*.19,.32,.22,Cuivre,9);
- Cadre.Tige(Pied,Centre+Z*.81,.117,.061,Cuir,7);
- Cadre.Tige(Centre+Y*.18,Centre-Y*.21,.12,.076,Or,9);
- Cadre.Tige(Centre+Z*.82,Centre+Z*.82-Y*.29,.061,.061,Or,8);
- Cadre.Tige(Centre+Z*.82-Y*.29,Centre+Z*.582-Y*.29,.094,.004,Velours,7);
- // La couronne tourne librement devant le bâti. Les tuyaux sont fixes.
- for(int S:{-1,1}){
-  if(Clair){
-   for(int I=0;I<3;++I){
-    const FVector Base=Centre+Y*.12+X*S*(.57+.105*I)-Z*.37;
-    const FVector Bec=Base+Z*(1.14-.245*I);
-    Cadre.Tige(Base,Bec,.048,.045,Or,9);
-    Cadre.Tige(Bec-Z*.095,Bec-Z*.029,.054,.052,Givre,9);
-    Cadre.Tige(Bec-Z*.029,Bec,.058,.061,Lin,9);
-    Cadre.Tige(Bec,Bec+Z*.006,.043,.043,Encre,9);
+ if(Clair){
+  // Le cylindre passe entre les joues du buffet. Les flûtes et la
+  // fenêtre de lecture restent fixes pendant le défilement des cartons.
+  const FColor Indigo(17,47,78,5);
+  Cadre.Tige(Pied,Centre-Z*.38,.133,.092,Cuir,9);
+  Cadre.Dalle(Centre-Z*.47,X*.81,Y*.34,Z*.085,Indigo);
+  Cadre.Dalle(Centre-Z*.392,X*.834,Y*.356,Z*.023,Or);
+  for(int S:{-1,1}){
+   const FVector Montant=Centre+X*S*.718;
+   Cadre.Tige(Montant-Z*.46,Montant+Z*.16,.078,.071,Cuivre,9);
+   Cadre.Tige(Montant-X*S*.13-Y*.119,Montant+X*S*.124-Y*.119,.09,.062,Or,9);
+   Cadre.Tige(Montant-Z*.43,Pied+Z*1.48,.045,.069,Cuir,7);
+   const FVector Guide=Centre+X*S*.576-Y*.57;
+   Cadre.Tige(Guide,Guide+Y*.464,.038,.038,Or,8);
+   Cadre.Tige(Guide,Guide-X*S*.109,.081,.005,FColor(236,136,43,6),8);
+  }
+  for(int I=-3;I<=3;++I){
+   const FVector Base=Centre+Y*.266+X*I*.207-Z*.39;
+   const FVector Bec=Base+Z*(1.57-.187*FMath::Abs(I));
+   Cadre.Tige(Base,Bec,.082,.091,Or,10);
+   Cadre.Tige(Bec-Z*.216,Bec-Z*.065,.098,.099,Indigo,10);
+   Cadre.Tige(Bec-Z*.065,Bec,.107,.113,FColor(64,160,182,6),10);
+   Cadre.Tige(Bec,Bec+Z*.009,.083,.083,Encre,10);
+   Cadre.Dalle(Base+Z*.77-Y*.084,X*.05,Y*.01,Z*.028,Encre);
+  }
+  Couronne.Tige(-X*.66,X*.66,.354,.354,Indigo,26);
+  for(int S:{-1,1}){
+   Couronne.Tige(X*S*.516,X*S*.553,.38,.38,Or,26);
+   Couronne.Tige(X*S*.553,X*S*.638,.372,.363,Givre,26);
+  }
+  // Le repère doré est sur les deux flasques, jamais sur le carton.
+  // Il rejoint les deux becs fixes à la dernière avance.
+  for(int S:{-1,1}){
+   const FVector Repere=X*S*.594-Y*.379;
+   Couronne.Dalle(Repere,(X+Z)*.048,Y*.009,(Z-X)*.048,FColor(255,181,31,4));
+  }
+  for(int J=0;J<13;++J){
+   const double Angle=2.*PI*J/13.;
+   const FVector Rayon=-Y*FMath::Cos(Angle)-Z*FMath::Sin(Angle);
+   const FVector Large=Rayon.Cross(X);
+   const FVector Billet=Rayon*.356;
+   Couronne.Dalle(Billet,X*.491,Large*.079,Rayon*.011,FColor(113,179,181,6));
+   // Un seul trou par note. Le treizième reste entièrement lisse.
+   if(J){
+    const FVector Trou=Billet+X*((J*5%9-4)*.098);
+    Couronne.Tige(Trou+Rayon*.011,Trou+Rayon*.015,.054,.054,Encre,9);
    }
-  }else{
+  }
+ }else{
+  Cadre.Tige(Pied,Centre+Z*.81,.117,.061,Cuir,7);
+  Cadre.Tige(Centre+Y*.18,Centre-Y*.21,.12,.076,Or,9);
+  Cadre.Tige(Centre+Z*.82,Centre+Z*.82-Y*.29,.061,.061,Or,8);
+  Cadre.Tige(Centre+Z*.82-Y*.29,Centre+Z*.582-Y*.29,.094,.004,Velours,7);
+  for(int S:{-1,1}){
    const FVector Patte=Centre+Y*.097+X*S*.68;
    Cadre.Tige(Patte-Z*.32,Patte+Z*.23,.085,.077,Cuivre,6);
    Cadre.Tige(Patte+Z*.23,Patte+Z*.41-X*S*.06,.077,.014,Or,6);
    Cadre.Tige(Patte-Z*.32,Centre-Z*.86+Y*.087,.058,.037,Cuivre,6);
   }
- }
- Couronne.Tige(Y*.046,-Y*.05,.728,.732,Clair?Givre:Velours,26);
- Couronne.Tige(-Y*.051,-Y*.068,.651,.651,Cuivre,26);
- Couronne.Tige(-Y*.07,-Y*.177,.215,.128,Or,13);
- for(int J=0;J<13;++J){
-  const double Angle=2.*PI*J/13.;
-  const FVector D=Z*FMath::Cos(Angle)+X*FMath::Sin(Angle),U=Y.Cross(D);
-  const FVector P=D*.49-Y*.082;
-  Couronne.Dalle(P,U*.084,Y*.014,D*.139,J?Lin:Or);
-  if(!J){
-   Couronne.Dalle(P-Y*.021,U*.076,Y*.01,D*.118,Clair?FColor(9,64,85,5):Velours);
-   Couronne.Dalle(P-Y*.036,(U+D)*.035,Y*.008,(D-U)*.035,FColor(255,181,31,4));
+  Couronne.Tige(Y*.046,-Y*.05,.728,.732,Velours,26);
+  Couronne.Tige(-Y*.051,-Y*.068,.651,.651,Cuivre,26);
+  Couronne.Tige(-Y*.07,-Y*.177,.215,.128,Or,13);
+  for(int J=0;J<13;++J){
+   const double Angle=2.*PI*J/13.;
+   const FVector D=Z*FMath::Cos(Angle)+X*FMath::Sin(Angle),U=Y.Cross(D);
+   const FVector P=D*.49-Y*.082;
+   Couronne.Dalle(P,U*.084,Y*.014,D*.139,J?Lin:Or);
+   if(!J){
+    Couronne.Dalle(P-Y*.021,U*.076,Y*.01,D*.118,Velours);
+    Couronne.Dalle(P-Y*.036,(U+D)*.035,Y*.008,(D-U)*.035,FColor(255,181,31,4));
+   }
+   if(J)for(int I=-1;I<=1;++I){
+    const FVector Trou=P+D*(.072*I)+U*((J+I)%2?.032:-.032);
+    Couronne.Tige(Trou-Y*.014,Trou-Y*.021,.022,.022,Encre,7);
+   }
+   Couronne.Tige(D*.694-Y*.044,D*.694-Y*.109,.028,.026,Or,7);
   }
-  if(J)for(int I=-1;I<=1;++I){
-   const FVector Trou=P+D*(.072*I)+U*((J+I)%2?.032:-.032);
-   Couronne.Tige(Trou-Y*.014,Trou-Y*.021,.022,.022,Encre,7);
-  }
-  Couronne.Tige(D*.694-Y*.044,D*.694-Y*.109,.028,.026,Or,7);
  }
  auto* Support=Monter(Zone,Table,Matiere,Cadre);
  const FRotator Axe(0.,Clair?72.:-84.,0.);
- Support->SetRelativeLocationAndRotation((Pied-Axe.RotateVector(Pied))*100.,Axe);
+ const double EchelleCadran=Clair?.79:1.;
+ Support->SetRelativeScale3D(FVector(EchelleCadran));
+ Support->SetRelativeLocationAndRotation((Pied-Axe.RotateVector(Pied)*EchelleCadran)*100.,Axe);
  Monter(Zone,Support,Matiere,Couronne)->SetRelativeLocation((Centre-Y*.119)*100.);
+ if(Clair){
+  // Le voyant est fixé au socle. Le carton de la Maison reste vierge.
+  FAtelier Voyant{};
+  Voyant.Origine=FVector::ZeroVector;
+  Voyant.bConstruire=true;
+  Voyant.Dalle(FVector::ZeroVector,(X+Z)*.147,Y*.028,(Z-X)*.147,Or);
+  Voyant.Dalle(-Y*.031,(X+Z)*.128,Y*.014,(Z-X)*.128,FColor(12,52,74,5));
+  Voyant.Dalle(-Y*.049,(X+Z)*.088,Y*.012,(Z-X)*.088,FColor(255,154,31,6));
+  auto* Sceau=Monter(Zone,Support,Matiere,Voyant);
+  Sceau->SetRelativeLocation((Centre-Y*.503-Z*.483)*100.);
+  Sceau->SetRelativeScale3D(FVector(.001));
+ }
 }
 
 static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent* Corps,int Rang,double Temps,USceneComponent* Vendeur)
@@ -1765,10 +1817,20 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
    Outil->SetRelativeTransform(Pose);
    auto* Table=Corps->GetChildComponent(3);
    if(Zone.Id==TEXT("MAR")){
-    auto* Roue=Table->GetChildComponent(0)->GetChildComponent(0);
+    auto* Lecteur=Table->GetChildComponent(0);
+    auto* Roue=Lecteur->GetChildComponent(0);
     const double Tirage=Transition(2.1,7.28);
     const double Cliquet=Transition(7.28,7.42)-Transition(7.42,7.65);
-    Roue->SetRelativeRotation(FRotator(720.*Tirage+3.*Cliquet,0.,0.));
+    if(Lecteur->GetNumChildrenComponents()==2){
+     // Douze avances entre 2,10 et 7,28 s, puis le carton muet.
+     const double PasLecture=12.*FMath::Clamp((Cycle-2.1)/5.18,0.,1.);
+     const double IndexLecture=FMath::FloorToDouble(PasLecture);
+     const double AvanceLecture=FMath::SmoothStep(.31,1.,PasLecture-IndexLecture);
+     Roue->SetRelativeRotation(FRotator(0.,0.,360.*(1.+IndexLecture+AvanceLecture)/13.));
+     const double SignalMaison=FMath::Abs(Zone.Niveau)>=4.?
+      Transition(7.28,7.57)-Transition(9.83,10.53):0.;
+     Lecteur->GetChildComponent(1)->SetRelativeScale3D(FVector(.001+.999*SignalMaison));
+    }else Roue->SetRelativeRotation(FRotator(720.*Tirage+3.*Cliquet,0.,0.));
    }
    if(Forge&&Table->GetNumChildrenComponents()){
     // Les étincelles partent du fer chaud et disparaissent à la retombée.
