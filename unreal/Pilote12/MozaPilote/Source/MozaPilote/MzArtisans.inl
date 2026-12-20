@@ -880,7 +880,7 @@ static void Etabli(FAtelier& A,const FString& Id,const FString& Cle,int Rang)
    A.Dalle(P+Z*.125,X*.077,Y*.31,Z*.052,Lin);
    if(J%3)A.Dalle(P+Z*.216+Y*.08,X*.042,Y*.19,Z*.04,Encre);
    // Les tuyaux les plus longs passent au fond du clavier.
-   const FVector Bout=P+Y*.31+Z*(.42-.049*J);
+   const FVector Bout=P+Y*.31+Z*(.225-.023*J);
    A.Tige(P+Y*.31,Bout,.066,.056,Or,9);
    A.Tige(Bout,Bout+Z*.037,.071,.068,Lin,9);
    A.Tige(Bout+Z*.037,Bout+Z*.04,.047,.047,Encre,9);
