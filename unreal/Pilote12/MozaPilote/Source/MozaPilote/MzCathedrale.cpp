@@ -1031,7 +1031,18 @@ void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur, TFunctionRe
 			if (Int[i + 1].X <= 0) B.Tri(A, C, Bq); else B.Quad(A, D, C, Bq);
 		}
 	}
-	// filets en relief sur la robe et l'epaule
+	// La patine reste fixée au bronze incliné, y compris sous la neige.
+    FSec& Robe=B.S[0];
+    for(int32 j=0;j<Robe.P.Num();++j){
+        const FVector P=B.Tr.InverseTransformPosition(Robe.P[j]*.01);
+        const double Angle=FMath::Atan2(P.Y,P.X);
+        const double Usure=.5+.27*FMath::Sin(5.*Angle+.16*P.Z)+.15*FMath::Cos(17.*Angle-.24*P.Z)+.08*FMath::Sin(P.Y+.32*P.Z);
+        const double Vert=FMath::SmoothStep(.38,.84,Usure);
+        const double Depot=FMath::SmoothStep(.62,.94,Robe.N[j].Z)*FMath::SmoothStep(.5,.83,P.Z/E);
+        Robe.C[j]=FColor(uint8(FMath::Lerp(66.-46.*Vert,165.,Depot)),uint8(FMath::Lerp(35.+18.*Vert,181.,Depot)),uint8(FMath::Lerp(22.+29.*Vert,196.,Depot)),255);
+    }
+    B.Coul=FColor(119,71,30);
+    // filets en relief sur la robe et l'epaule
 	for (float z : { 0.10f, 0.125f, 0.74f, 0.77f })
 	{
 		float r = 0.3f; for (int32 i = 0; i + 1 < UE_ARRAY_COUNT(Ext); i++) if (z >= Ext[i].Y && z <= Ext[i + 1].Y) r = FMath::Lerp(Ext[i].X, Ext[i + 1].X, (z - Ext[i].Y) / (Ext[i + 1].Y - Ext[i].Y));
@@ -1047,8 +1058,27 @@ void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur, TFunctionRe
 			B.Poutre((Rd * (0.11f - 0.055f * FMath::Cos(t0)) + HAUT * (0.955f + 0.075f * FMath::Sin(t0))) * E, (Rd * (0.11f - 0.055f * FMath::Cos(t1)) + HAUT * (0.955f + 0.075f * FMath::Sin(t1))) * E, 0.03f * E, 0.03f * E);
 		}
 	}
-	// glacons : pendent a la verticale sous la partie relevee de la levre
-	const FTransform Incl = B.Tr; B.Tr = FTransform::Identity; B.Cur = 1;
+	// Douze losanges forgés rappellent les marques du cadran. Aucun obstacle ajouté.
+    B.Cur=3;
+    for(int32 j=0;j<12;++j){
+        const double Az=FMath::DegreesToRadians(7.+30.*j); // fissure à 22°, entre deux marques
+        auto PointFrise=[&](double Delta,double Z){
+            const double Rayon=Z<.42 ? .395-(Z-.28)*.045/.14 : .35-(Z-.42)*.03/.16;
+            return FVector((Rayon+.005)*FMath::Cos(Az+Delta),(Rayon+.005)*FMath::Sin(Az+Delta),Z)*E;
+        };
+        const FVector Bas=PointFrise(0.,.29),Haut=PointFrise(0.,.57);
+        for(double Sens:{-1.,1.}){
+            const FVector Pointe=PointFrise(Sens*.176,.42);
+            B.Coul=FColor(122,71,30);
+            B.Poutre(Bas,Pointe,.011f*E,.015f*E);
+            B.Coul=FColor(164,107,49);
+            B.Poutre(Pointe,Haut,.012f*E,.016f*E);
+        }
+        B.Coul=FColor(187,129,58);
+        B.Poutre(PointFrise(0.,.39),PointFrise(0.,.45),.023f*E,.025f*E);
+    }
+    // glacons : pendent a la verticale sous la partie relevee de la levre
+	const FTransform Incl = B.Tr; B.Tr = FTransform::Identity; B.Cur = 1; B.Coul=FColor::White;
 	for (int32 k = 0; k < NS; k++)
 	{
 		const FVector L = Incl.TransformPosition(Pt(FVector2D(0.53f, 0.0f), k, 0));
@@ -1095,6 +1125,7 @@ void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur, TFunctionRe
                         const int32 Suiv=(j+1)%7;
                         B.Coul=FColor(25,30,39,128);
                         B.Quad(Bas[j],Bas[Suiv],Haut[Suiv],Haut[j]);
+                        B.Tri(C-FVector::UpVector*t*.82,Bas[Suiv],Bas[j]);
                         B.Coul=FColor(142,162,186,128);
                         B.Tri(Haut[j],Haut[Suiv],Pic);
                     }
@@ -1104,7 +1135,7 @@ void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur, TFunctionRe
 		}
 	}
 	MzLisser(B.S[0], 0.8f);
-	for (int32 s = 0; s < 3; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), B.S[s].C, TArray<FProcMeshTangent>(), s == 0); // le bronze arrete le marcheur (salle de la grotte)
+	for (int32 s = 0; s < 4; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), B.S[s].C, TArray<FProcMeshTangent>(), s == 0); // le bronze arrete le marcheur (salle de la grotte)
 }
 
 void MzConstruireGrotte(UProceduralMeshComponent* PM, UProceduralMeshComponent* Col, const TArray<FMzNoeudGrotte>& Nd, TArray<FVector>& Lumieres, TArray<FVector>& Chaudes)

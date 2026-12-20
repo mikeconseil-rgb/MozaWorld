@@ -730,7 +730,10 @@ void AMzZone::Habiller()
             }
             return Bas;
         });
-		if (UMaterialInterface* Br = Matiere(TEXT("M_MzBronze"))) Cl->SetMaterial(0, Br); else if (Pierre) Cl->SetMaterial(0, Pierre);
+		UMaterialInterface* Metal=Matiere(TEXT("M_MzSol"));
+        if(!Metal) Metal=Matiere(TEXT("M_MzBronze"));
+        if(!Metal) Metal=Pierre;
+        if(Metal){ Cl->SetMaterial(0,Metal); Cl->SetMaterial(3,Metal); }
 		if (UMaterialInterface* Gi = Matiere(TEXT("M_MzGivre"))) Cl->SetMaterial(1, Gi);
 		if (Pierre) Cl->SetMaterial(2, Pierre);
         // Même grain et mêmes strates que le massif, sans maçonnerie sur les éboulis.
