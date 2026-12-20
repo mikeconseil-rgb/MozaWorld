@@ -1,4 +1,5 @@
 #include "MzZone.h"
+#include "MzPisteLoges.h"
 #include "Lutrin/LzPartie.h"
 #include "ProceduralMeshComponent.h"
 #include "IImageWrapper.h"
@@ -365,7 +366,15 @@ void AMzZone::Reconstruire(bool bPremier)
 	const bool FoireGivree=Id==TEXT("MAR");
  const int NbVoies=FMath::Clamp(FMath::CeilToInt(Intensite),0,7);
 	for(int V=0;V<NbVoies;++V)Arrivees[V]=MzSilhouettes::Implantation(PeupleSol,V+1,Id);
-	const uint8 AlphaNiveau = uint8(FMath::Clamp((Niveau + 7.f) / 14.f, 0.f, 1.f) * 255.f); // le materiau lit le niveau dans l'alpha
+	// Préparer les deux lacets une seule fois par reconstruction.
+    const int32 RangLoges=FMath::Abs(FMath::RoundToInt(Niveau));
+    const float Loges=FoireGivree && RangLoges>=1 && RangLoges<=3 ?FMath::SmoothStep(0.f,1.f,Intensite)*(1.f-FMath::SmoothStep(3.f,4.f,Intensite)):0.f;
+    FVector2D Lacets[2][16];
+    if(Loges>0.f){
+        for(int32 Cote=0;Cote<2;++Cote)for(int32 J=0;J<=15;++J)
+            Lacets[Cote][J]=Arrivees[0]+FVector2D(MzPisteLoges(Cote?1:-1,15.8+4.65*RangLoges,J*2.));
+    }
+    const uint8 AlphaNiveau = uint8(FMath::Clamp((Niveau + 7.f) / 14.f, 0.f, 1.f) * 255.f); // le materiau lit le niveau dans l'alpha
 	for (int32 s = 0; s < NS; s++)
 	{
 		const int32 q = Pixels[s], i = q % NF, j = q / NF;
@@ -411,6 +420,18 @@ void AMzZone::Reconstruire(bool bPremier)
    float Ton=(1.f+.13f*float(Grain))*(1.f-Suie*(Forge?.56f:.28f));
    FColor SolRoute=Terre;
    if(FoireGivree){
+    float CheminLoge=0.f;
+    if(Loges>0.f && FMath::Abs(Piste.X)<15. && Piste.Y>1. && Piste.Y<28.){
+        const int32 Cote=Piste.X>0.?1:0;
+        double Dist2=16.;
+        for(int32 J=1;J<=15;++J){
+            const FVector2D Delta=Lacets[Cote][J]-Lacets[Cote][J-1],Depuis=Piste-Lacets[Cote][J-1];
+            const double U=FMath::Clamp(FVector2D::DotProduct(Depuis,Delta)/FMath::Max(.001,Delta.SizeSquared()),0.,1.);
+            Dist2=FMath::Min(Dist2,(Depuis-Delta*U).SizeSquared());
+        }
+        CheminLoge=Loges*float(1.-FMath::SmoothStep(.62,1.85,FMath::Sqrt(Dist2)+.14*Grain));
+        Trace=FMath::Max(Trace,CheminLoge);
+    }
     // Le terrassement de la foire recouvre les anciennes strates rocheuses.
     // Garder les crevasses des versants et les impacts de laser intacts.
     const double Bord=FMath::Max(FMath::Abs(Piste.X)/33.,FMath::Abs(Piste.Y)/43.);
@@ -429,7 +450,7 @@ void AMzZone::Reconstruire(bool bPremier)
     const double Sillon=1.-FMath::SmoothStep(.14,1.02,FMath::Abs(Axe-1.24));
     const float Patins=Trace*float(Sillon*FMath::SmoothStep(19.,28.,-Piste.Y));
     SolRoute=Forge?FColor(123,95,79):FColor(85,121,143);
-    Ton=(1.f+.082f*float(Grain))*(1.f-.16f*Suie-.19f*Patins);
+    Ton=(1.f-.32f*CheminLoge)*(1.f+.082f*float(Grain))*(1.f-.16f*Suie-.19f*Patins);
     Poids=.85f*FMath::Max(Trace,.74f*Suie);
    }
    R=FMath::Lerp(R,SolRoute.R*Ton,Poids);

@@ -310,7 +310,8 @@
      // Les bourrelets de neige se tassent contre les patins.
      for(int Cote:{-1,1}){
       const FVector Butte=SolFoire(Loge.X+D*1.82,Loge.Y+Cote*.94)-Z*.41;
-      A.Amande(Butte-Z*.14,Butte+Z*.56,.84,.59,0.,FColor(143,165,192,4),9);
+      A.Amande(Butte-X*D*.85+Z*.2,Butte+X*D*.69+Z*.17,.31,.34,0.,FColor(143,165,192,4),11);
+      A.Amande(Butte-X*D*.23+Z*.23,Butte+X*D*.87+Z*.16,.22,.24,0.,Neige,9);
      }
     }
     if(Gel){
@@ -363,13 +364,19 @@
    }
    // La piste fait le tour de chaque voiture et rejoint son escalier.
    for(int S:{-1,1}){
-    const double Cible=Fin+5.9+S*.85;
-    auto Piste=[&](double J){
-     if(J<6.)return FVector(S*(.78+.47*J),Fin+.18+.22*J,0.);
-     if(J<20.)return FVector(S*(3.6+.49*(J-6.)),Fin+1.5+.032*(J-6.),0.);
-     const double Angle=FMath::Clamp((J-20.)/10.,0.,1.)*PI*.5;
-     return FVector(S*(10.46+1.54*FMath::Sin(2.*Angle)+.57*FMath::Sin(Angle)),Cible-(Cible-Fin-1.948)*FMath::Cos(Angle),0.);
-    };
+    auto Piste=[&](double J){return MzPisteLoges(S,Fin,J);};
+    // Jalons courts sur la rive extérieure du virage.
+    for(int Repere:{15,21,26}){
+     const FVector Tangente=(Piste(Repere+.1)-Piste(Repere-.1)).GetSafeNormal();
+     const FVector Exterieur=Tangente.Cross(Z)*S;
+     const FVector Borne=Piste(Repere)+Exterieur*1.34;
+     const FVector PiedJalon=SolFoire(Borne.X,Borne.Y)-Z*.26;
+     const FVector TeteJalon=PiedJalon+Z*(Repere==21?1.07:.87)+Exterieur*.08;
+     T(PiedJalon,TeteJalon,.068,Bois);
+     T(TeteJalon-Z*.26,TeteJalon,.084,Gel?Saphir:Laque);
+     T(TeteJalon-Z*.16,TeteJalon-Z*.105,.088,Gel?Neige:Laiton);
+     A.Amande(TeteJalon-Z*.02,TeteJalon+Z*.106,.117,.106,0.,Neige,7);
+    }
     for(int J=0;J<=30;++J){
      const FVector Avant=(Piste(J+.1)-Piste(J-.1)).GetSafeNormal();
      const FVector Pied=Piste(J)+Avant.Cross(Z)*(J%2?.098:-.098);
@@ -388,7 +395,7 @@
        return SurNeige(CentrePas+Travers*((Bout?.073:.058)*FMath::Cos(Angle))+Avant*((Bout?.089:.043)*FMath::Sin(Angle)));
       };
       for(int L=0;L<10;++L)
-       A.Face(MilieuPas,Semelle(L+1),Semelle(L),L<5?FColor(73,88,114,4):FColor(100,116,142,4));
+       A.Face(MilieuPas,Semelle(L+1),Semelle(L),L<5?FColor(39,51,72,4):FColor(62,78,104,4));
      }
     }
    }

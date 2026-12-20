@@ -1,5 +1,6 @@
 #include "MzSilhouettes.h"
 #include "MzZone.h"
+#include "MzPisteLoges.h"
 #include "ProceduralMeshComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/PointLightComponent.h"
