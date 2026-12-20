@@ -1190,7 +1190,15 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
  // Rééchantillonner au changement de rang et une fois le terrain stabilisé.
  const int Palier=FMath::RoundToInt(Zone.Niveau);
  auto*& Bordure=Zone.LisiereVillage;
+ auto RetirerAppuis=[&](){
+  if(Bordure&&Zone.Id==TEXT("MAR")){
+   for(int I=0;I<Bordure->GetNumChildrenComponents();++I)
+    if(auto* Mat=Cast<UBoxComponent>(Bordure->GetChildComponent(I)))
+     Mat->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+  }
+ };
  if(!Palier){
+  RetirerAppuis();
   if(Bordure)Bordure->SetVisibility(false);
   Zone.DerniereLisiere=0;
   return;
@@ -1215,7 +1223,8 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
   // Les repères du marché sont posés sur la même assise que le premier étal.
   // La bordure sans collision est reconstruite à chaque changement de rang.
   Talus.Origine=Modele->GetRelativeLocation()*.01-FVector(Zone.PlacePeuple,0.);
-  Vegetation.EnseignesFoire(FMath::Abs(Palier));
+  RetirerAppuis();
+  Vegetation.EnseignesFoire(Zone,FMath::Abs(Palier),Bordure);
   Talus.Origine=FVector::ZeroVector;
  }
  TArray<FVector2D> UVTalus;

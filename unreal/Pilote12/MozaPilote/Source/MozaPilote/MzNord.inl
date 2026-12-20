@@ -31,7 +31,7 @@
    }
    T(C+Z*R,C+Z*(R+.045),R*.21,Laque);
   }
- void EnseignesFoire(int Palier)
+ void EnseignesFoire(const AMzZone& Zone,int Palier,UProceduralMeshComponent* Bordure)
  {
   const bool Gel=K==TEXT("Glace");
   const FColor Saphir(32,75,144),Neige(206,231,234),Laiton(237,171,63),Laque(154,27,24);
@@ -114,6 +114,125 @@
     for(int J=0;J<Palier;++J){
      const FVector Attache=Toile(.1+J*.13,.12)-Y*.044;
      A.Dalle(Attache,(X+Z)*.149,(Z-X)*.149,Y*.05,Laiton);
+    }
+   }
+  }
+  // Avant la grande halle, les forains montent une travée par veillée.
+  // Les appuis des deux rives laissent toute l’allée centrale dégagée.
+  if(Palier>0&&Palier<4){
+   auto Peau=[&](FVector P0,FVector P1,FVector P2,FVector P3,FColor Teinte){
+    A.Panneau(P0,P1,P2,P3,Teinte);
+    A.Panneau(P3,P2,P1,P0,Teinte);
+   };
+   // Les lés de feutre couvrent les madriers de la voie provisoire.
+   auto SolFoire=[&](double Dx,double Dy){
+    const FVector2D Monde=Zone.PlacePeuple+FVector2D(A.Origine)+FVector2D(Dx,Dy);
+    return FVector(Dx,Dy,Zone.Hauteur(Monde.X,Monde.Y)-A.Origine.Z+.174);
+   };
+   const double Fin=15.8+4.65*Palier;
+   const int Les=FMath::CeilToInt((Fin-9.)/.63);
+   for(int J=0;J<Les;++J){
+    const double U=9.+(Fin-9.)*J/Les,V=9.+(Fin-9.)*(J+1)/Les;
+    const FColor Fond=Gel?(J%2?Saphir:Nuit):(J%2?Laque:FColor(98,21,38,5));
+     // Le passage sur madriers couvre le microrelief visuel de la neige.
+     const FVector Milieu=SolFoire(0.,(U+V)*.5);
+     B(Milieu-Z*.165,1.814,(V-U)*.496,.165,Fond);
+    for(int S:{-1,1}){
+     const FVector P=SolFoire(S*1.82,U),Q=SolFoire(S*1.82,V);
+     T(P,Q,.051,Gel?Neige:Laiton);
+     if(J%6==3){
+      const FVector Feu=SolFoire(S*2.26,U);
+      T(Feu-Z*.12,Feu+Z*.57,.088,Bois);
+      T(Feu+Z*.51,Feu+Z*.81,.166,Gel?Neige:Laiton);
+      A.Tige(Feu+Z*.81,Feu+Z*1.02,.216,.023,Nuit,6);
+     }
+    }
+   }
+   for(int I=0;I<Palier;++I){
+    const FVector AxeFoire=Y*(15.8+I*4.65);
+    for(int S:{-1,1}){
+     const FVector Rive=X*S;
+     const FVector Mat=AxeFoire+Rive*5.45;
+     const double H=Gel?6.35+I*.52:8.25+I*.93;
+     T(SolFoire(Mat.X,Mat.Y)-Z*.47,Mat+Z*H,.21,Bois);
+     // Seuls les montants sont bloquants. Réutiliser les appuis par paire.
+     const int IndexMat=2*I+(S>0?1:0);
+     UBoxComponent* Obstacle=nullptr;
+     if(IndexMat<Bordure->GetNumChildrenComponents()){
+      Obstacle=Cast<UBoxComponent>(Bordure->GetChildComponent(IndexMat));
+     }else{
+      Obstacle=NewObject<UBoxComponent>(Bordure->GetOwner());
+      Obstacle->SetupAttachment(Bordure);
+      Obstacle->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+      Obstacle->SetCollisionResponseToAllChannels(ECR_Ignore);
+      Obstacle->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
+      Obstacle->SetCanEverAffectNavigation(false);
+      Obstacle->SetGenerateOverlapEvents(false);
+      Obstacle->RegisterComponent();
+     }
+     if(Obstacle){
+      const FVector BasMat=SolFoire(Mat.X,Mat.Y)-Z*.47;
+      const FVector HautMat=Mat+Z*H;
+      Obstacle->SetRelativeLocation((A.Origine+(BasMat+HautMat)*.5)*100.);
+      Obstacle->SetBoxExtent(FVector(21.,21.,FMath::Max(1.,(HautMat.Z-BasMat.Z)*50.)));
+      Obstacle->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+     }
+     for(double NiveauLien:{.36,3.45,H-.29})
+      T(Mat+Z*NiveauLien,Mat+Z*(NiveauLien+.22),.27,Cuivre);
+     const FVector Ancrage=Mat+Z*H;
+     const FVector Arriere=Ancrage+Y*(Gel?3.54:4.1)+Z*(Gel?.46:0.);
+     T(Ancrage,Arriere,.149,Bois);
+     T(Mat+Z*3.48,Arriere,.12,Bois);
+     if(I+1<Palier)T(Arriere,Ancrage+Y*4.65+Z*(Gel?.52:.93),.148,Cuivre);
+     if(Gel){
+      // Une coque renversée. Les nervures se rejoignent à la quille.
+      auto Courbe=[&](double U){
+       return Mat-Rive*(5.45*U*U)+Z*(H+5.1*U-1.12*U*U);
+      };
+      T(Mat+Z*3.48,Courbe(.535),.115,Bois);
+      for(int J=0;J<12;++J){
+       const FVector P=Courbe(J/12.),Q=Courbe((J+1)/12.);
+       T(P,Q,.211,Neige);
+       T(P-Y*.17,Q-Y*.17,.085,Cuivre);
+       const FVector Recul=Y*3.54+Z*.46;
+       Peau(P,Q,Q+Recul,P+Recul,J%4?Saphir:Nuit);
+       T(P+Recul,Q+Recul,.093,Neige);
+       if(J%3==1){
+        const FVector Bas=P-Z*(1.11+.27*J);
+        T(P,Bas,.048,Cuivre);
+        A.Tige(Bas,Bas+Z*(.81+.18*J),.14,.105,Laiton,10);
+        T(Bas,Bas+Z*.16,.157,Nuit);
+       }
+      }
+      if(S>0){
+       const FVector P=Courbe(1.);
+       A.Tige(P,P+Z*1.92,.32,.017,Neige,6);
+       T(P+Z*.39,P+Z*.62,.29,Laiton);
+      }
+     }else{
+      // Un dais suspendu en chaînette entre les deux mâts du tirage.
+      const FVector Pointe=Mat+Z*H;
+      A.Tige(Pointe,Pointe+Z*1.42,.37,.018,Laiton,6);
+      auto Drap=[&](double U,double V){
+       return Pointe-Rive*(U*5.45)+Y*(4.1*V)-Z*(2.41*U*(2.-U)+1.84*V*(1.-V));
+      };
+      T(Mat+Z*3.48,Drap(1.56/5.45,0.),.115,Bois);
+      for(int J=0;J<8;++J){
+       const double U=J/8.,V=(J+1)/8.;
+       const FColor Ton=J%2?Laque:FColor(87,18,40,5);
+       for(int D=0;D<4;++D)
+        Peau(Drap(U,D*.25),Drap(V,D*.25),Drap(V,(D+1)*.25),Drap(U,(D+1)*.25),Ton);
+       const FVector P=Drap(U,0.),Q=Drap(V,0.);
+       T(P,Q,.072,Laiton);
+       Peau(P,Q,Q-Z*.49+Rive*.19,P-Z*.49-Rive*.19,Ton);
+       T(Drap(U,1.),Drap(V,1.),.093,Cuivre);
+      }
+      if(S>0){
+       const FVector Pendule=Drap(1.,0.);
+       T(Pendule,Pendule-Z*.76,.062,Cuivre);
+       DeFoire(Pendule-Z*1.28,.55,I+1);
+      }
+     }
     }
    }
   }
