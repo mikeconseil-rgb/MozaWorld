@@ -1014,6 +1014,22 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
     Rampe->SetMaxDrawDistance(9200.f);
     Rampe->RegisterComponent();
    }
+   // Une seule source diffuse par halle, entre les fanaux de façade.
+   // Son rayon reste dans la travée sud, sans atteindre le guichet central.
+   if((Rang==2||Rang==5)&&Zone.Id==TEXT("MAR")){
+    auto* LueurHalle=NewObject<UPointLightComponent>(&Zone);
+    LueurHalle->SetupAttachment(Piece);
+    LueurHalle->SetMobility(EComponentMobility::Movable);
+    LueurHalle->SetRelativeLocation(FVector(0.,-687.,286.));
+    LueurHalle->SetIntensityUnits(ELightUnits::Candelas);
+    LueurHalle->SetIntensity(I<7?93.f:68.f);
+    LueurHalle->SetAttenuationRadius(572.f);
+    LueurHalle->SetLightColor(I<7?FLinearColor(1.f,.53f,.23f):FLinearColor(.59f,.82f,1.f));
+    LueurHalle->SetCastShadows(false);
+    LueurHalle->SetSourceRadius(110.f);
+    LueurHalle->SetMaxDrawDistance(9000.f);
+    LueurHalle->RegisterComponent();
+   }
    // La lumière des lanternes du balcon effleure les billets sous le
    // clavier et les mises sous le vélum, même à l’ombre du grand mât.
    if(Rang==6 && Zone.Id==TEXT("MAR")){

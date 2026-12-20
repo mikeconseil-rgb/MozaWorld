@@ -38,7 +38,8 @@
   for(int S:{-1,1}){
    // À l'ouverture de la tribune les marchands déposent les grandes
    // enseignes et allument les fanaux des deux passages latéraux.
-   if(Palier>=4){
+   // La halle remplace le grand signal de son côté dès son ouverture.
+   if(Palier>=4||(Palier>=2&&S==(Gel?1:-1))){
     for(int J=0;J<2;++J){
      const FVector Base=X*S*(J?7.89:2.91)-Y*1.42;
      const FVector Verre=Base+Z*(J?2.42:2.14);
@@ -587,10 +588,107 @@
    Etal(C,4.2);
    for(int S:{-1,1}){
     const FVector P=C+X*S*2.2;
-    B(P+Z*1.41,1.44,1.,.091,Feutre);
-    if(!Gel&&Rang==2)B(P+Z*2.34,.88,.91,.88,Neige);
-    else DeFoire(P+Z*2.24,.76,3+J+S);
+    if(Gel){
+     // La craie guide la mise, la règle se prolonge sur la table voisine.
+     B(P+Z*1.41,1.63,1.18,.091,FColor(54,105,122));
+     B(P+Z*1.514,1.01,.94,.013,FColor(45,83,102));
+     // Les lots ouverts révèlent les lames d’un petit orgue à cartons.
+     const FVector Coffre=P+Z*1.73;
+     B(Coffre,.88,.61,.20,Bois);
+     B(Coffre+Z*.216,.92,.62,.045,Laiton);
+     B(Coffre+Y*.48+Z*.76,.884,.096,.54,Saphir);
+     for(int L=-2;L<=2;++L){
+      const FVector Tube=Coffre+X*L*.302+Z*.26;
+      const FVector TeteTube=Tube+Z*(1.27-.19*FMath::Abs(L+J*.5));
+      A.Tige(Tube,TeteTube,.101,.128,Laiton,9);
+      A.Tige(TeteTube-Z*.13,TeteTube,.134,.143,Neige,9);
+     }
+     B(Coffre-Y*.58+Z*.11,.51,.13,.232,Os);
+     for(int L=-2;L<=2;++L)B(Coffre+X*L*.18-Y*.72+Z*(.13+.077*((L+J)%2)),.041,.017,.057,Nuit);
+     for(int I=0;I<6;++I)B(P+X*(I*.42-1.05)-Y*1.045+Z*1.514,.028,.102,.013,Neige);
+     if(Rang==5&&S==1)A.Dalle(P+X*1.27+Z*1.52,(X+Y)*.14,(Y-X)*.14,Z*.015,Neige);
+    }else{
+     // La glace opaque et les deux feutres rendent le tirage incertain.
+     B(P+Z*1.41,1.63,1.18,.091,S<0?Feutre:FColor(32,109,79));
+     B(P+Z*2.351,.86,.86,.85,FColor(154,194,203,2));
+     B(P+Z*2.99,.874,.874,.083,Neige);
+     B(P+Z*2.351,.114,.885,.86,Laque);
+     B(P+Z*2.351,.883,.885,.087,Laque);
+     T(P-Y*.89+Z*2.35,P-Y*.98+Z*2.35,.225,Laiton);
+    }
    }
+  }
+  // Deux lanternes de corne encadrent le guichet sur la façade sud.
+  for(int S:{-1,1}){
+   const FVector BaseGuichet=X*S*3.25-Y*6.54;
+   const FVector Flamme=BaseGuichet+Z*2.62;
+   T(Flamme+Z*.42,BaseGuichet+Z*4.12,.054,Cuivre);
+   T(BaseGuichet+Z*4.12,BaseGuichet+Z*4.12+Y*1.2,.074,Cuivre);
+   A.Tige(Flamme-Z*.42,Flamme+Z*.37,.247,.338,Gel?FColor(129,213,245,6):FColor(243,139,54,6),8);
+   A.Tige(Flamme+Z*.37,Flamme+Z*.67,.436,.08,Nuit,8);
+   A.Tige(Flamme-Z*.54,Flamme-Z*.42,.17,.295,Laiton,8);
+  }
+  // Trois travées reliées par une seule enseigne. Le faîte porte la
+  // silhouette du métier au-dessus des auvents de chaque comptoir.
+  if(Gel){
+   const FColor Verre(62,148,188,4),Nacre(146,204,218,2);
+   const FVector Crete=Z*(Rang==2?7.4:8.6);
+   for(int S:{-1,1}){
+    for(int J=-3;J<3;++J){
+     const FVector Base=X*S*3.9+Y*J*2.+Z*5.77;
+     const FVector Haut=Crete+Y*J*2.;
+     A.Panneau(Base,Base+Y*2.,Haut+Y*2.,Haut,J%2?Verre:Nacre);
+     T(Base,Haut,.097,Neige);
+     T(Base,Base+Y*2.,.13,Saphir);
+    }
+    for(int J:{-1,1}){
+     const FVector Sommet=Crete+Y*J*6.;
+     const FVector Appui=X*S*3.9+Y*J*6.+Z*5.77;
+     T(Appui,Sommet,.143,Neige);
+     T(Appui,Appui-Z*1.27,.105,Saphir);
+     T(Appui,Appui+X*S*.51+Z*.63,.111,Laiton);
+    }
+   }
+   T(Crete-Y*6.32,Crete+Y*6.32,.177,Neige);
+   const FVector Front=Crete-Y*6.14;
+   for(int I=-3;I<=3;++I){
+    const FVector Base=Front+X*I*.55-Z*(Rang==2?1.63:2.77);
+    const FVector Bec=Base+Z*(Rang==2?2.63-.48*FMath::Abs(I):4.63-.91*FMath::Abs(I));
+    A.Tige(Base,Bec,.196,.234,Laiton,10);
+    A.Tige(Bec-Z*.28,Bec,.252,.269,Saphir,10);
+    A.Tige(Bec,Bec+Z*.052,.274,.274,Neige,10);
+   }
+  }else{
+   // Les mâts du pavillon de la banque reprennent les piquets du camp.
+   const FColor Vin(108,24,43,5),Ocre(210,126,48,5);
+   const double H=Rang==2?7.6:9.2;
+   for(int S:{-1,1}){
+    const FVector Mat=X*S*3.61;
+    T(Mat+Z*4.25,Mat+Z*(H+1.1),.159,Bois);
+    A.Tige(Mat+Z*(H+.62),Mat+Z*(H+1.24),.235,.012,Laiton,8);
+   }
+   auto Toile=[&](int I,int J){
+    const double U=I/4.,V=J/5.;
+    return X*(U*(3.61+.58*FMath::Abs(V)))+Y*V*6.27+Z*(5.28+(H-5.28-1.52*(1.-U*U))*FMath::Square(1.-FMath::Abs(V)));
+   };
+   for(int I=-4;I<4;++I){
+    for(int J=-5;J<5;++J){
+     A.Panneau(Toile(I,J),Toile(I+1,J),Toile(I+1,J+1),Toile(I,J+1),I%2?Vin:Laque);
+     if(I%2==0)T(Toile(I,J),Toile(I,J+1),.041,Ocre);
+    }
+    const FVector Q=Toile(I,-5);
+    T(Q,Toile(I+1,-5),.099,Laiton);
+    if(Rang==5)A.Tenture(Q,Q-Z*(I%2?.67:1.12),X*1.04,-Y*.15,I%2?Ocre:Vin,4);
+   }
+   for(int S:{-1,1})for(int D:{-1,1}){
+    const FVector Fin=Toile(S*4,D*5);
+    T(Fin,X*S*4.2+Y*D*4.2+Z*4.65,.109,Bois);
+   }
+   T(-X*3.61+Z*H,X*3.61+Z*H,.105,Cuivre);
+   const FVector Sceau=Z*(H-.74)-Y*.17;
+   A.Dalle(Sceau,(X+Z)*.58,Y*.14,(Z-X)*.58,Laiton);
+   A.Dalle(Sceau-Y*.155,(X+Z)*.43,Y*.04,(Z-X)*.43,Laque);
+   T(Sceau+Z*.74,Sceau+Z*.89+Y*.17,.065,Nuit);
   }
  }else if(Rang==4){
   if(Gel){
