@@ -36,7 +36,7 @@ static UProceduralMeshComponent* Monter(AMzZone& Zone,USceneComponent* Parent,UM
 
 // Le visage regarde vers -Y. Les manches et les outils partagent le pivot
 // des épaules. La charge d'un porteur reste à niveau pendant son trajet.
-static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jambes,FAtelier& Haut,FAtelier* Bottes,FAtelier* Pieds,const FString& K,int Rang,bool Tirage,bool Habitue=false)
+static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Paire,FAtelier* Jambes,FAtelier& Haut,FAtelier* Bottes,FAtelier* Pieds,const FString& K,int Rang,bool Tirage,bool Habitue=false,FAtelier* SecondBras=nullptr)
 {
  const bool Vent=K==TEXT("Vent"),Gel=K==TEXT("Glace"),Jardin=K==TEXT("Sève");
  FColor Drap=Vent?FColor(104,62,138):Gel?FColor(46,89,144):Jardin?FColor(37,107,72):
@@ -276,6 +276,7 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jamb
   }
   const FVector Epaule=X*S*.222+Z*1.364, Coude=X*S*.327-Y*.162+Z*1.077;
   const FVector Main=X*S*.193-Y*.51+Z*1.18;
+  FAtelier& Bras=SecondBras&&S>0?*SecondBras:Paire;
   FAtelier& Manche=Haut;
   Manche.Tige(Epaule,Coude,.151,.116,Drap,9);
   {
@@ -1422,24 +1423,25 @@ static void InstallerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,const 
   Fut->SetVisibility(false,true);
  }
  for(int S:{-1,1}){
-  FAtelier Corps{},Tete{},Bras{},Haut{},Jambes[2]{},Bottes[2]{},Pieds[2]{};
-  for(auto* A:{&Corps,&Tete,&Bras,&Haut,&Jambes[0],&Jambes[1],&Bottes[0],&Bottes[1],&Pieds[0],&Pieds[1]}){
+  FAtelier Corps{},Tete{},Bras{},Autre{},Haut{},Jambes[2]{},Bottes[2]{},Pieds[2]{};
+  for(auto* A:{&Corps,&Tete,&Bras,&Autre,&Haut,&Jambes[0],&Jambes[1],&Bottes[0],&Bottes[1],&Pieds[0],&Pieds[1]}){
    A->Origine=FVector::ZeroVector;
    A->bConstruire=true;
   }
-  Costume(Corps,Tete,Bras,Jambes,Haut,Bottes,Pieds,Cle,S<0?2:5,false,true);
+  Costume(Corps,Tete,Bras,Jambes,Haut,Bottes,Pieds,Cle,S<0?2:5,false,true,Clair?&Autre:nullptr);
   const FVector M=Z*1.18-Y*.51;
   for(int D:{-1,1}){
    const FVector P=M+X*D*.193-(Clair?0.:.085)*Y;
    if(Clair){
+    FAtelier& Cloche=D>0?Autre:Bras;
     // Clochettes à manche de bois et battant sombre.
-    Bras.Tige(P-Z*.19,P+Z*.159,.033,.04,Cuir,8);
+    Cloche.Tige(P-Z*.19,P+Z*.159,.033,.04,Cuir,8);
     const FColor Laiton=D==S?FColor(254,194,77,3):FColor(225,147,57,3);
-    Bras.Tige(P-Z*.117,P-Z*.316,.059,.15,Laiton,12);
-    Bras.Tige(P-Z*.16,P-Z*.186,.087,.103,Lin,12);
-    Bras.Tige(P-Z*.279,P-Z*.302,.145,.154,Encre,12);
-    Bras.Tige(P-Z*.316,P-Z*.35,.162,.161,Lin,12);
-    Bras.Tige(P-Z*.35,P-Z*.407,.034,.026,Encre,7);
+    Cloche.Tige(P-Z*.117,P-Z*.316,.059,.15,Laiton,12);
+    Cloche.Tige(P-Z*.16,P-Z*.186,.087,.103,Lin,12);
+    Cloche.Tige(P-Z*.279,P-Z*.302,.145,.154,Encre,12);
+    Cloche.Tige(P-Z*.316,P-Z*.35,.162,.161,Lin,12);
+    Cloche.Tige(P-Z*.35,P-Z*.407,.034,.026,Encre,7);
    }else{
     // La main libre indique le résultat sur le feutre.
     if(D!=S)continue;
@@ -1456,6 +1458,7 @@ static void InstallerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,const 
   if(S<0)Figure->ComponentTags.Add(Meneur);
   auto* Manche=Monter(Zone,Figure,Matiere,Haut);
   Monter(Zone,Manche,Matiere,Bras);
+  if(Clair)Monter(Zone,Manche,Matiere,Autre);
   Monter(Zone,Figure,Matiere,Tete);
   for(int J=0;J<2;++J){
    auto* Jambe=Monter(Zone,Figure,Matiere,Jambes[J]);
@@ -1487,7 +1490,7 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
   }
   return;
  }
- if(Figure->GetNumChildrenComponents()!=4||Figure->GetChildComponent(0)->GetNumChildrenComponents()!=1)return;
+ if(Figure->GetNumChildrenComponents()!=4||Figure->GetChildComponent(0)->GetNumChildrenComponents()!=(Glace?2:1))return;
  const double S=Figure->ComponentHasTag(Meneur)?-1.:1.;
  const bool Clair=Zone.Niveau>0.f;
  const double Cycle=FMath::Fmod(Temps+(Rang==5?1.31:0.)+(S>0?2.:0.),4.);
@@ -1522,12 +1525,24 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
  const double Regard=Clair?12.*Attaque-6.*Ecoute:-10.*Jet-19.*Surprise+5.*Reprise;
  const FRotator Cou(0.,-S*(12.+10.*Ecoute),-8.+Regard);
  Figure->GetChildComponent(1)->SetRelativeLocationAndRotation(Z*148.-Cou.RotateVector(Z*148.),Cou);
- const FRotator Bras(0.,0.,Clair?16.*Levee+22.*Attaque-14.*Ecoute:11.*Attaque+14.*Jet-16.*Ecoute);
- const FRotator Main(0.,0.,Clair?21.*Levee+13.*Attaque:36.*Attaque-12.*Jet+18.*Surprise);
+ const FRotator Bras(0.,0.,Clair?18.*Levee+12.*Attaque-9.*Ecoute:11.*Attaque+14.*Jet-16.*Ecoute);
+ const FRotator Main(0.,0.,36.*Attaque-12.*Jet+18.*Surprise);
  auto* Manche=Figure->GetChildComponent(0);
  const FVector Epaule=Z*136.4,Coude=Z*107.7-Y*16.2;
  Manche->SetRelativeLocationAndRotation(Epaule-Bras.RotateVector(Epaule),Bras);
- Manche->GetChildComponent(0)->SetRelativeLocationAndRotation(Coude-Main.RotateVector(Coude),Main);
+ if(Clair){
+  // Les deux notes se relaient. Chaque main suit le pivot de son coude.
+  for(int I=0;I<2;++I){
+   const double Cote=I?1.:-1.;
+   const double Entree=Cote==S?0.:.72;
+   const double Note=Fenetre(Cycle,Entree,Entree+.35,Entree+1.23);
+   const FRotator Poignet(0.,Cote*(9.+14.*Note),-14.+39.*Note+6.*Ecoute);
+   const FVector Pivot=Coude+X*Cote*32.7;
+   Manche->GetChildComponent(I)->SetRelativeLocationAndRotation(Pivot-Poignet.RotateVector(Pivot),Poignet);
+  }
+ }else{
+  Manche->GetChildComponent(0)->SetRelativeLocationAndRotation(Coude-Main.RotateVector(Coude),Main);
+ }
 }
 
 static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent* Corps,int Rang,double Temps,USceneComponent* Vendeur)
