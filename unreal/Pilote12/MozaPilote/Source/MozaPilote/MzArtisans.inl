@@ -1551,7 +1551,24 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
   Visage->GetChildComponent(0)->SetRelativeScale3D(FVector(1.,1.,(1.-.89*Ferme)*(1.+.16*Etonnement)));
   Visage->GetChildComponent(1)->SetRelativeLocation(Z*(174.+2.3*Etonnement-.8*Attaque));
  }
- const FRotator Cou(0.,-S*(12.+10.*Ecoute),-8.+Regard);
+ // Pendant sa pause, le partenaire se retourne au premier coup du guet.
+ // Un retard par voix évite le salut simultané des deux côtés du marché.
+ double Appel=0.,Tour=0.;
+ if(FMath::Abs(Zone.Niveau)>2.f&&Zone.Edifices.Num()==14){
+  auto* Tribune=Zone.Edifices[Clair?9:2];
+  if(Tribune&&Tribune->IsVisible()&&Tribune->GetNumChildrenComponents()>=2){
+   const auto* Musicien=Tribune->GetChildComponent(1);
+   if(Musicien&&Musicien->ComponentHasTag(FName(TEXT("MzOfficiant")))){
+    const double Pulsation=FMath::Fmod(Temps,Clair?1.25:1.6);
+    const double Retard=S<0?.09:.22;
+    Appel=Ecoute*Fenetre(Pulsation,Retard,Retard+.34,Retard+.93);
+    const FVector Visee=Figure->GetComponentTransform().InverseTransformPosition(Musicien->GetComponentLocation());
+    Tour=FMath::Clamp(FMath::UnwindDegrees(Visee.Rotation().Yaw+90.),-64.,64.);
+   }
+  }
+ }
+ const double Attente=-S*(12.+10.*Ecoute);
+ const FRotator Cou(0.,FMath::Lerp(Attente,Tour,Appel),FMath::Lerp(-8.+Regard,19.,Appel));
  Visage->SetRelativeLocationAndRotation(Z*148.-Cou.RotateVector(Z*148.),Cou);
  const FRotator Bras(0.,0.,Clair?18.*Levee+12.*Attaque-9.*Ecoute:11.*Attaque+14.*Jet-16.*Ecoute);
  const FRotator Main(0.,0.,36.*Attaque-12.*Jet+18.*Surprise);
@@ -2130,8 +2147,15 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
    const FVector Impact=Poing-Y*.46+Z*(Gel?-.048:.014)+X*(Gel?(J?.067:-.067):0.);
    Mains[J].Tige(Poing+Y*.091,Impact,.026,.019,Gel?Lin:Cuir,8);
    Mains[J].Tige(FMath::Lerp(Poing,Impact,.71),FMath::Lerp(Poing,Impact,.79),.027,.027,Encre,8);
-   const double R=Gel?.045:.081;
-   Mains[J].Tige(Impact-X*R,Impact+X*R,R,R,Gel?Or:Lin,12);
+   // Feutre sombre et bagues de laiton, dégagés des touches claires.
+   const double R=Gel?.045:.066;
+   const FVector CentreFrappe=Impact-Z*(Gel?0.:.015);
+   Mains[J].Tige(CentreFrappe-X*R,CentreFrappe+X*R,R,R,Gel?FColor(149,54,25):FColor(105,26,32),12);
+   for(double Bord:{-1.,1.}){
+    const FVector Bague=CentreFrappe+X*(Bord*R);
+    Mains[J].Tige(Bague,Bague+X*(Bord*.009),R*.93,R*.89,Or,12);
+    Mains[J].Tige(Bague+X*(Bord*.009),Bague+X*(Bord*.014),R*.61,R*.48,Encre,8);
+   }
   }
   // Les bottes et les jambes de cet officiant gardent un appui commun.
   // Le pupitre et le tambour sont décalés sur le côté de la montée.
@@ -2141,12 +2165,18 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
    Habit.Tige(Pupitre+Z*.16,Pupitre+Z*1.03,.083,.066,Or,10);
    for(int J=-3;J<=3;++J){
     const FVector Touche=Pupitre+X*J*.13+Z*1.05;
-    Habit.Dalle(Touche,X*.062,Y*(.31+.021*J),Z*.037,J%2?Lin:Or);
+    Habit.Dalle(Touche,X*.059,Y*(.31+.021*J),Z*.037,J%2?Lin:Or);
+    const FVector Bout=Touche-Y*(.31+.021*J);
+    Habit.Dalle(Bout+Y*.022,X*.061,Y*.026,Z*.040,Encre);
+    Habit.Dalle(Bout+Y*.022,X*.018,Y*.012,Z*.043,Or);
     Habit.Tige(Touche-Y*.24,Touche-Y*.24+Z*.045,.018,.018,Encre,7);
    }
   }else{
    Habit.Tige(Pupitre,Pupitre+Z*.37,.31,.183,Cuir,12);
    Habit.Tige(Pupitre+Z*.37,Pupitre+Z*1.06,.32,.399,FColor(136,32,30,5),16);
+   Habit.Tige(Pupitre+Z*.36,Pupitre+Z*.42,.337,.345,Encre,16);
+   Habit.Tige(Pupitre+Z*.41,Pupitre+Z*.43,.346,.346,Or,16);
+   Habit.Tige(Pupitre+Z*.97,Pupitre+Z*1.05,.41,.419,Encre,16);
    for(int J=0;J<12;++J){
     const double Angle=J*PI/6.;
     const FVector D=X*FMath::Cos(Angle)+Y*FMath::Sin(Angle);
@@ -2417,7 +2447,7 @@ void AnimerArtisans(AMzZone& Zone,double Temps)
      const double Amplitude=FMath::SmoothStep(.025,.66,Mesure)-FMath::SmoothStep(.73,.985,Mesure);
      const double Geste=Amplitude*(J&&!Gel?.72:1.);
      Balancement+=S*Geste;
-     const FRotator Epaule(0.,S*7.*Geste,(Gel?8.:17.)*Geste);
+     const FRotator Epaule(0.,S*(Gel?9.:15.)*Geste,(Gel?8.:11.)*Geste);
      const FRotator Coude(0.,0.,(Gel?24.:18.)*Geste);
      const FVector P(S*22.2,0.,136.4),Q(S*32.7,-16.2,107.7);
      Manche->SetRelativeLocationAndRotation(P-Epaule.RotateVector(P),Epaule);
