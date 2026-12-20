@@ -121,13 +121,21 @@ void AMzModeDeJeu::BeginPlay()
 	if (!FFileHelper::LoadFileToString(Texte, *(Dossier / TEXT("zones.json"))) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Texte), Racine) || !Racine.IsValid())
 	{ UE_LOG(LogTemp, Error, TEXT("MozaPilote : zones.json introuvable ou illisible dans %s"), *Dossier); return; }
 	const float Pas = Racine->GetNumberField(TEXT("pas_m")), HMin = Racine->GetNumberField(TEXT("h_min_m")), HMax = Racine->GetNumberField(TEXT("h_max_m"));
+	// Repérage de Givrecloche sur les machines à mémoire limitée.
+	// Cette option exige une destination de capture et le plan de tournage.
+	FString DestinationFilm;
+	const bool bPlateauMAR=FParse::Param(FCommandLine::Get(),TEXT("MzPlateauMAR"))
+		&& FParse::Param(FCommandLine::Get(),TEXT("MzFilmGivre"))
+		&& FParse::Value(FCommandLine::Get(),TEXT("MzCapture="),DestinationFilm)
+		&& !DestinationFilm.IsEmpty();
 	for (const TSharedPtr<FJsonValue>& V : Racine->GetArrayField(TEXT("zones")))
 	{
+		if(bPlateauMAR && V->AsObject()->GetStringField(TEXT("id"))!=TEXT("MAR")) continue;
 		AMzZone* Z = W->SpawnActor<AMzZone>();
 		if (Z->Charger(Dossier, V->AsObject(), Pas, HMin, HMax)) Zones.Add(Z); else Z->Destroy();
 	}
 	UE_LOG(LogTemp, Display, TEXT("MozaPilote : %d zones chargees depuis %s"), Zones.Num(), *Dossier);
-	Parcours = AMzParcoursLave::Installer(this);   // le parcours de lave du Canyon de Zima (16 dec.)
+	if(!bPlateauMAR) Parcours = AMzParcoursLave::Installer(this);   // le parcours de lave du Canyon de Zima (16 dec.)
 	ConstruireLointain();
 }
 

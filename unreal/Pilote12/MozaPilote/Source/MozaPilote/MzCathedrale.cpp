@@ -597,9 +597,26 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 		for(int32 PasDalle=0;PasDalle<60;++PasDalle){
 			const float XJoint=-28.875f+PasDalle*1.1f;
 			const float Usure=Brise(PasDalle,RiveDalle*4.f);
-			const FVector Joint(XJoint,RiveDalle*2.81f,.013f);
+			// La poutre écroulée va de (19,4) à (22,-2). Chaque rive contourne son extrémité.
+			auto Chemin=[&](double Abscisse){
+				const bool Nord=RiveDalle>0;
+				const double Ecart=Nord?3.14:1.01;
+				const double Detour=FMath::SmoothStep(Nord?12.:16.,Nord?18.:21.,Abscisse)
+					*(1.-FMath::SmoothStep(Nord?19.5:22.5,Nord?24.:27.,Abscisse));
+				// Au nord, regagner le centre avant la dalle inclinée du bas-côté.
+				const double DalleNord=Nord?FMath::SmoothStep(-13.,-10.75,Abscisse)*(1.-FMath::SmoothStep(-5.25,-2.25,Abscisse)):0.;
+				return FVector(Abscisse,RiveDalle*(2.81+Ecart*Detour-1.54*DalleNord),.012);
+			};
+			const FVector Joint=Chemin(XJoint);
 			B.Coul=Usure>.72f?FColor(99,111,122):FColor(34,43,58);
-			B.Box(Joint,FVector(.533,.122+.034*Usure,.017),Usure*3.f-1.5f);
+			for(int32 Moitie:{-1,1}){
+				if(XJoint<12.f && PasDalle%5!=1 && Usure>.81f && Moitie<0)continue;
+				B.Poutre(Joint,Chemin(XJoint+.533*Moitie),.235f+.06f*Usure,.026f);
+			}
+			if(Usure<.65f){
+				B.Coul=C_NEIGE;
+				B.Tronc(7,Joint+FVector(-.21,RiveDalle*.208,-.038),.262f,.046f,.065f,Usure*47.f);
+			}
 			if(PasDalle%5==1){
 				B.Coul=C_BRONZE;
 				B.Box(Joint+HAUT*.021,FVector(.275,.275,.019),45.f);
@@ -620,7 +637,7 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 	for(int32 TraveeNef=0;TraveeNef<6;++TraveeNef)
 	{
 		const float AxeNef=-27.5f+5.5f*TraveeNef;
-		const float ChuteChaine=TraveeNef%2 ? 1.52f : .53f;
+		const float ChuteChaine=TraveeNef==5 ? .09f : TraveeNef%2 ? 1.52f : .53f;
 		for(int32 RiveNef : {-1,1})
 		{
 			const FVector BaseNef(AxeNef,5.f*RiveNef,0);
@@ -632,6 +649,11 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 				B.Tronc(12,BaseNef+HAUT*(Collier+.055f),.76f,Collier+.112f,.76f,15.f);
 				B.Coul=FColor(22,17,16);
 			}
+			// Neige soufflée sur les bases, éclats indépendants des tirages de la crypte.
+			FRandomStream Poussiere(840+TraveeNef*3+RiveNef);
+			const FVector SousPile=BaseNef+FVector(.4,-.61*RiveNef,0);
+			B.Gravats(SousPile,.77f,5,.053f,.174f,Poussiere);
+			B.Congere(SousPile,.57f+Brise(TraveeNef,RiveNef)*.42f,.26f,false);
 			const FVector Accroche(AxeNef,4.36f*RiveNef,8.77f);
 			const FVector ClefNef(AxeNef,0,12.05f);
 			B.Poutre(Accroche,ClefNef,.176f,.219f);
@@ -786,9 +808,23 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 			B.Cur=3; B.Coul=C_BRONZE;
 			B.Poutre(AnneauNef(DentNef,1.3f),AnneauNef(DentNef+1,1.3f),.133f,.185f);
 			if(DentNef%4==0) B.Poutre(PivotNef,AnneauNef(DentNef,1.3f),.104f,.103f);
+			// Deux lanternes par treuil, douze places pour le Chapitre.
+			if(DentNef==4 || DentNef==12){
+				const FVector SocleFeu=AnneauNef(DentNef,1.3f)+HAUT*.087;
+				B.Coul=C_BRONZE;
+				B.Tronc(6,SocleFeu,.217f,SocleFeu.Z+.096f,.162f,0);
+				for(int32 TigeFeu=0;TigeFeu<3;++TigeFeu){
+					const double AzFeu=TigeFeu*2.*PI/3.;
+					const FVector Tige=SocleFeu+FVector(.165*FMath::Cos(AzFeu),.165*FMath::Sin(AzFeu),.053);
+					B.Poutre(Tige,Tige+HAUT*.47,.024f,.023f);
+				}
+				B.Tronc(6,SocleFeu+HAUT*.49,.214f,SocleFeu.Z+.668f,.049f,0);
+				B.Cur=2; B.Coul=FColor(175,88,23);
+				B.Tronc(6,SocleFeu+HAUT*.091,.144f,SocleFeu.Z+.492f,.144f,0);
+			}
 			const FVector DentLustre=AnneauNef(DentNef,1.3f);
 			B.Cur=5;
-			B.Tronc(5,DentLustre,.061f,DentLustre.Z+.38f,.029f,0);
+			if(DentNef!=4 && DentNef!=12) B.Tronc(5,DentLustre,.061f,DentLustre.Z+.38f,.029f,0);
 			B.Cur=4; B.Coul=FColor(107,178,213);
 			B.Tronc(5,DentLustre-HAUT*(.4f+1.42f*Brise(DentNef,TraveeNef)),.005f,DentLustre.Z,.155f,18.f);
 		}
@@ -829,6 +865,16 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 	// pans de toit et de voute tombes dans la nef, gravats, congeres sous le ciel ouvert
 	B.bCol = true; B.Poutre(FVector(-10.f, 3.4f, 0.25f), FVector(-6.f, 3.4f, 1.4f), 2.6f, 0.5f); B.bCol = false;
 	B.Poutre(FVector(19.f, 4.f, 0.4f), FVector(22.f, -2.f, 0.9f), 0.5f, 0.6f);
+	// Appuis brisés de la poutre. Le tirage local préserve les autres éboulis.
+	{
+		FRandomStream Chute(19422);
+		for(int32 Bout:{0,1}){
+			const FVector Pied=Bout?FVector(22,-2,0):FVector(19,4,0);
+			B.Box(Pied+HAUT*(Bout?.32:.09),FVector(.42,.38,Bout?.34:.105),27.f);
+			B.Gravats(Pied,.81f,9,.09f,.29f,Chute);
+			B.Congere(Pied+FVector(-.5,-.21,0),.68f,.18f,false);
+		}
+	}
 	B.Gravats(FVector(-12.f, 2.6f, 0.f), 2.2f, 22, 0.1f, 0.28f, Rs); B.Gravats(FVector(30.f, -3.f, 0.f), 3.f, 18, 0.1f, 0.28f, Rs);
 	B.Gravats(FVector(-16.5f, -14.f, 0.f), 3.5f, 26, 0.08f, 0.26f, Rs); B.Gravats(FVector(-16.5f, -20.f, 0.f), 3.5f, 18, 0.08f, 0.26f, Rs); // la breche : gros blocs sur les cotes, passage libre au milieu
 	for (int32 c = -1; c <= 1; c += 2) { B.Gravats(FVector(-16.5f + c * 4.6f, -14.5f, 0.f), 1.6f, 6, 0.6f, 1.3f, Rs); B.Gravats(FVector(-16.5f + c * 6.5f, -21.5f, 0.f), 1.2f, 5, 0.3f, 0.55f, Rs); }

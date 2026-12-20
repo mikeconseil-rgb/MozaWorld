@@ -689,6 +689,21 @@ void AMzZone::Habiller()
 			}
 		} }
 		if (UMaterialInterface* Go = Matiere(TEXT("MI_MzGothique"))) K->SetMaterial(0, Go); else if (Pierre) K->SetMaterial(0, Pierre);   // vrai gres taille (Poly Haven)
+		// Une source diffuse sous un treuil sur deux pour les deux lanternes du treuil.
+		for(int32 TraveeFeu:{1,3,5}){
+			auto* FeuNef=NewObject<UPointLightComponent>(this);
+			FeuNef->SetupAttachment(RootComponent);
+			FeuNef->SetMobility(EComponentMobility::Movable);
+			FeuNef->SetRelativeLocation(RootComponent->GetComponentTransform().InverseTransformPosition(LocalVersMonde(FVector(-27.5+5.5*TraveeFeu,0,TraveeFeu==5?5.95:4.76))*100.));
+			FeuNef->SetIntensityUnits(ELightUnits::Candelas);
+			FeuNef->SetIntensity(TraveeFeu==5?46.f:81.f);
+			FeuNef->SetLightColor(FLinearColor(1.f,.49f,.19f));
+			FeuNef->SetSourceRadius(90.f);
+			FeuNef->SetAttenuationRadius(1340.f);
+			FeuNef->SetMaxDrawDistance(7600.f);
+			FeuNef->SetCastShadows(false);
+			FeuNef->RegisterComponent();
+		}
 		// Reflets des verres du Chapitre sur les consoles du chœur.
 		for(int32 RiveRose:{-1,1}){
 			auto* RefletRose=NewObject<UPointLightComponent>(this);
