@@ -1551,12 +1551,14 @@
   const FColor Laiton(237,171,63),Laque(154,27,24);
   if(K==TEXT("Glace")){
    if(Battant){
-    T(-Z*1.25,-Z*8.09,.17,Nuit);
+    T(-Z*1.25,-Z*8.09,.17,Laiton);
+    T(-Z*8.74,-Z*9.29,.158,Cuivre);
+    A.Tige(-Z*9.29,-Z*9.58,.158,.28,Laiton,12);
     // Le grand cercle de la masse vient au bord intérieur de la lèvre.
     for(int J=-4;J<4;++J){
      const double U=J*PI/8.,V=(J+1)*PI/8.;
      A.Tige(-Z*(8.09+.81*FMath::Sin(U)),-Z*(8.09+.81*FMath::Sin(V)),
-       .81*FMath::Cos(U),.81*FMath::Cos(V),J==-1||J==0?FColor(239,161,60,6):Laiton,16);
+       .81*FMath::Cos(U),.81*FMath::Cos(V),J==-1||J==0?FColor(255,206,103):Cuivre,16);
     }
     return;
    }
@@ -1611,20 +1613,20 @@
      T(Attache+(U+V)*.38-Y*.082,Attache+(U+V)*.38+Y*.082,.064,Cuivre);
     }
     if(I){
-     T(Centre-Y*.095,Centre+Y*.095,.62,Cuivre);
-     T(Centre-Y*.12,Centre+Y*.12,.54,Laiton);
+     T(Centre-Y*.095,Centre+Y*.095,.568,FColor(92,45,29));
+     T(Centre-Y*.12,Centre+Y*.12,.528,FColor(187,123,52));
      T(Centre-Y*.137,Centre+Y*.137,.432,Nuit);
     }
     else{
-     // Un cabochon serti dans la lame, solidaire de la roue.
+     // Le treizième lot reste sous clef. La serrure tourne avec la plaque.
      const FVector R=(U+V).GetSafeNormal(),D=(V-U).GetSafeNormal();
      A.Dalle(Centre,(R+D)*.67,(R-D)*.67,Y*.19,Nuit);
-     A.Dalle(Centre,(R+D)*.48,(R-D)*.48,Y*.24,FColor(128,15,22));
+     A.Dalle(Centre,(R+D)*.48,(R-D)*.48,Y*.24,FColor(240,196,107));
      for(int Face:{-1,1}){
       const FVector Cire=Centre+Y*(Face*.25);
-      T(Cire,Cire+Y*(Face*.082),.415,FColor(184,27,18));
-      T(Cire+Y*(Face*.082),Cire+Y*(Face*.134),.294,FColor(69,8,20));
-      A.Dalle(Cire+Y*(Face*.15),R*.18,D*.18,Y*.035,Laiton);
+      const FVector Trou=Cire+R*.119;
+      T(Trou,Trou+Y*(Face*.088),.212,Nuit);
+      A.Dalle(Cire-R*.143+Y*(Face*.053),D*.105,R*.205,Y*.048,Nuit);
      }
     }
     T(Moyeu+U*8.65,Moyeu+U*9.23,.19,Laiton);

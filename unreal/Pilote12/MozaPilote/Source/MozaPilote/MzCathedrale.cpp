@@ -315,21 +315,50 @@ namespace
 			for (int32 a = -1; a <= 1; a += 2) for (int32 b = -1; b <= 1; b += 2) Tourelle(FVector(cx + a * 7.0f, cy + b * 7.0f, 55), 1.5f, 14.f, 11.f);
 			Cur = 0; Tronc(8, FVector(cx, cy, 67.6f), 8.2f, 68.5f, 8.2f, 22.5f);
 			for (int32 k = 0; k < 8; k++) { const float a = FMath::DegreesToRadians(22.5f + k * 45.f); Pinacle(FVector(cx + 8.0f * FMath::Cos(a), cy + 8.0f * FMath::Sin(a), 68.5f), 0.8f, 1.5f, 3.5f); }
-			// fleche octogonale ajouree : nervures, anneaux, croisillons, crochets. Brisee : elle s'arrete en dents de scie a mi-hauteur.
+			// fleche octogonale ajouree : nervures, lancettes, ardoises. Brisee : elle s'arrete en dents de scie a mi-hauteur.
 			auto V = [&](int32 k, float f) { const float a = FMath::DegreesToRadians(22.5f + k * 45.f), r = 7.4f * (1 - f); return FVector(cx + r * FMath::Cos(a), cy + r * FMath::Sin(a), 68.5f + 40.f * f); };
 			auto Coupe = [&](int32 k) { return bBrisee ? 0.36f + 0.16f * FMath::Abs(FMath::Sin(k * 2.1f + 0.7f)) : 2.f; };
-			const float An[9] = { 0, 0.11f, 0.22f, 0.33f, 0.44f, 0.55f, 0.66f, 0.77f, 0.88f };
-			for (int32 k = 0; k < 8; k++)
+			// Quatre étages de lancettes. Le vent passe encore sous les arcs de la tour rompue.
+			const FColor TeinteAvant=Coul;
+			for (int32 k=0;k<8;++k)
 			{
-				const float ck = Coupe(k), ck1 = FMath::Min(ck, Coupe(k + 1));
-				Poutre(V(k, 0), V(k, FMath::Min(0.9f, ck)), 0.8f, 0.8f);
-				for (int32 i = 0; i < 9; i++)
-				{
-					if (i > 0 && An[i] < ck1) Poutre(V(k, An[i]), V(k + 1, An[i]), 0.45f, 0.45f);
-					if (i < 8 && An[i + 1] < ck1) { Poutre(V(k, An[i]), V(k + 1, An[i + 1]), 0.3f, 0.3f); Poutre(V(k + 1, An[i]), V(k, An[i + 1]), 0.3f, 0.3f); }
+				const float ck=Coupe(k), Limite=FMath::Min(ck,Coupe((k+1)%8));
+				Cur=0;
+				Poutre(V(k,0),V(k,FMath::Min(.9f,ck)),.79f,.79f);
+				for(int32 j=0;j<4;++j){
+					const float Bas=.22f*j, Haut=Bas+.22f;
+					if(Bas>=Limite) break;
+					auto Face=[&](double U,float H){return FMath::Lerp(V(k,H),V(k+1,H),U);};
+					Cur=0;
+					Poutre(V(k,Bas),V(k+1,Bas),.54f,.52f);
+					if(Haut>Limite) break;
+					const FVector Pointe=Face(.5,Haut);
+					for(int32 Lateral:{-1,1}){
+						const double Cote=.5+Lateral*.5;
+						const FVector Appui=Face(Cote,Bas+.105f);
+						const FVector Coude=Face(.5+Lateral*.38,Bas+.17f);
+						Poutre(Appui,Coude,.39f,.42f);
+						Poutre(Coude,Pointe,.39f,.42f);
+					}
+					Cur=3;
+					Coul=C_BRONZE;
+					Poutre(Face(.5,Bas),Pointe,.18f,.18f);
+					// Les ardoises protègent les reins de chaque arc.
+					Coul=k%2?FColor(12,25,44):FColor(20,42,57);
+					for(int32 Lateral:{-1,1}){
+						const double Cote=.5+Lateral*.5;
+						const FVector A=Face(Cote,Bas+.105f),B=Face(.5+Lateral*.38,Bas+.17f),D=Face(Cote,Haut);
+						if(Lateral>0) Quad(A,D,Pointe,B); else Quad(A,B,Pointe,D);
+					}
+					Coul=C_NEIGE;
+					Poutre(V(k,Haut),V(k+1,Haut),.68f,.18f);
+					Coul=TeinteAvant; Cur=0;
 				}
-				const float a = FMath::DegreesToRadians(22.5f + k * 45.f); const FVector Rd(FMath::Cos(a), FMath::Sin(a), 0);
-				for (float t = 0.04f; t < FMath::Min(0.87f, ck); t += 0.045f) Box(V(k, t) + Rd * 0.6f + HAUT * 0.25f, FVector(0.3f, 0.3f, 0.42f), FMath::RadiansToDegrees(a));
+				if(bBrisee){
+					Cur=3; Coul=C_NEIGE;
+					Poutre(V(k,ck-.012f),V(k,ck),.9f,.9f);
+					Coul=TeinteAvant; Cur=0;
+				}
 			}
 			if (!bBrisee) { Tronc(8, FVector(cx, cy, 68.5f + 40.f * 0.88f), 7.4f * 0.12f + 0.3f, 109.f, 0, 22.5f); Fleuron(FVector(cx, cy, 108.2f), 1.1f); }
 		}
