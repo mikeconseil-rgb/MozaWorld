@@ -445,6 +445,36 @@ struct FQuartier
    V.Z=Zone.Hauteur(Monde.X,Monde.Y);
    return V;
   };
+  if(Rang==0&&Lieu==TEXT("MAR")){
+   // À la fonte, seules les empreintes des tréteaux affleurent encore.
+   // Les deux demi-cercles laissent la traversée de la place libre.
+   const FColor Schiste(62,66,71,1),Givre(179,198,203,2),Bronze(156,111,59,9);
+   for(int S:{-1,1}){
+    for(int J=0;J<6;++J){
+     const double Angle=(J-2.5)*.442;
+     const FVector U=X*(S*FMath::Cos(Angle))+Y*FMath::Sin(Angle);
+     const FVector V=Z.Cross(U);
+     const FVector P=SolLocal(U*9.4);
+     A.Dalle(P-Z*.31,U*.94,V*1.42,Z*.46,Schiste);
+     A.Dalle(P+Z*.17,U*.79,V*1.31,Z*.039,Givre);
+     A.Tige(P+Z*.19,P+Z*.27,.54,.48,Bronze,10);
+     A.Tige(P+Z*.27,P+Z*.284,.34,.34,Nuit,10);
+     const FVector Patte=SolLocal(U*7.52);
+     A.Dalle(Patte+Z*.035,U*.77,V*.089,Z*.034,Bronze);
+    }
+    for(int J=0;J<5;++J){
+     const FVector Pin=X*S*(18.+2.3*FMath::Sin(J*4.+S))+Y*(J*6.6-12.+S*2.);
+     Epinette(SolLocal(Pin),5.4+2.1*FMath::Cos(J*2.+S),J+S*.56,true);
+    }
+   }
+   // Le treizième logement est plein, sans enseigne de propriétaire.
+   const FVector Centre=SolLocal(FVector::ZeroVector);
+   A.Tige(Centre-Z*.23,Centre+Z*.082,2.36,2.21,Schiste,12);
+   A.Tige(Centre+Z*.082,Centre+Z*.099,1.92,1.92,Bronze,12);
+   A.Tige(Centre+Z*.099,Centre+Z*.111,1.71,1.71,Nuit,12);
+   A.Dalle(Centre+Z*.127,(X+Y)*.78,(X-Y)*.78,Z*.016,Givre);
+   return;
+  }
   const bool Pins=Lieu==TEXT("DON045")||Lieu==TEXT("CIT")||Lieu==TEXT("MAR");
   const bool Roseaux=Lieu==TEXT("ANT")||Lieu==TEXT("RES")||Lieu==TEXT("ANT120")||Lieu==TEXT("RES122");
   const bool Champs=Lieu==TEXT("RES212")||Lieu==TEXT("RES345");
@@ -1253,7 +1283,8 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
      if(Mat->ComponentHasTag(TEXT("MzAppuiFoire")))Mat->SetCollisionEnabled(ECollisionEnabled::NoCollision);
   }
  };
- if(!Palier){
+ const bool PlaceNeutre=Zone.Id==TEXT("MAR")&&Zone.Niveau==0.f;
+ if(!Palier&&!PlaceNeutre){
   RetirerAppuis();
   if(Bordure)Bordure->SetVisibility(false);
   Zone.DerniereLisiere=0;
@@ -1261,7 +1292,7 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
  }
  if(Palier==Zone.DerniereLisiere&&Zone.Niveau!=Zone.NiveauCible)return;
  auto* Modele=Zone.Edifices[Palier>0?7:0];
- if(!Modele)return;
+ if(!Modele&&!PlaceNeutre)return;
  if(!Bordure){
   Bordure=NewObject<UProceduralMeshComponent>(&Zone);
   Bordure->SetupAttachment(Sol);
@@ -1275,7 +1306,10 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
  Talus.bConstruire=true;
  FQuartier Vegetation(Talus,Palier>0?Zone.FactionPlus:Zone.FactionMoins);
  for(int R=1;R<=FMath::Abs(Palier);++R)Vegetation.Lisiere(Zone,R);
- if(Zone.Id==TEXT("MAR")){
+ if(PlaceNeutre){
+  RetirerAppuis();
+  Vegetation.Lisiere(Zone,0);
+ }else if(Zone.Id==TEXT("MAR")){
   // Les repères du marché sont posés sur la même assise que le premier étal.
   // La bordure sans collision est reconstruite à chaque changement de rang.
   Talus.Origine=Modele->GetRelativeLocation()*.01-FVector(Zone.PlacePeuple,0.);
@@ -1286,7 +1320,10 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
  TArray<FVector2D> UVTalus;
  Vegetation.Surfaces(UVTalus);
  Bordure->SetRelativeLocation(FVector(Zone.PlacePeuple,0.)*100.);
- Bordure->SetMaterial(0,Modele->GetMaterial(0));
+ if(PlaceNeutre){
+  auto* Mat=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/MozaPilote/M_Quartiers.M_Quartiers"));
+  Bordure->SetMaterial(0,Mat?Mat:Sol->GetMaterial(0));
+ }else Bordure->SetMaterial(0,Modele->GetMaterial(0));
  Bordure->CreateMeshSection(0,Talus.Points,Talus.Indices,Talus.Normales,UVTalus,Talus.Couleurs,TArray<FProcMeshTangent>(),false);
  Bordure->SetVisibility(true);
  Zone.DerniereLisiere=Palier;

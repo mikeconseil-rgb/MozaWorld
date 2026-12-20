@@ -12,7 +12,11 @@
  static const bool bHalles=bTravees||FParse::Param(FCommandLine::Get(),TEXT("MzFilmHalles"));
  // -MzFilmSommet : deux ascensions de douze secondes filmées au rang sept.
  static const bool bSommet=FParse::Param(FCommandLine::Get(),TEXT("MzFilmSommet"));
- if(bFilmGivre||bBalcons||bHalles||bSommet){
+ // -MzAtlasGivre : même cadrage relatif et même pose pour les quinze états.
+ // -MzAtlasRetour : éprouver le chemin inverse avec les transitions du jeu.
+ static const bool bRetour=FParse::Param(FCommandLine::Get(),TEXT("MzAtlasRetour"));
+ static const bool bAtlas=bRetour||FParse::Param(FCommandLine::Get(),TEXT("MzAtlasGivre"));
+ if(bAtlas||bFilmGivre||bBalcons||bHalles||bSommet){
   static const int32 PasFilm=[](){
    int32 Valeur=1;
    FParse::Value(FCommandLine::Get(),TEXT("MzPasFilm="),Valeur);
@@ -22,7 +26,7 @@
   static bool Installation=true;
   if(Temps<1.f||FScreenshotRequest::IsScreenshotRequested())return;
   // Deux chapitres de 42 s. Six secondes restantes au montage pour les titres.
-  if(PlanFilm>=(bSommet?2:bBalcons||bHalles?4:20)){
+  if(PlanFilm>=(bAtlas?15:bSommet?2:bBalcons||bHalles?4:20)){
    UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
    return;
   }
@@ -35,21 +39,27 @@
   }
   const int32 Signe=PlanFilm<(bSommet?1:bBalcons||bHalles?2:10)?-1:1;
   const int32 Plan=bSommet?9:bTravees?(PlanFilm%2?3:1):bHalles?(PlanFilm%2?5:2):bGuet?(PlanFilm%2?7:3):bBalcons?6+PlanFilm%2:PlanFilm%10;
-  const int32 Nombre=24*(bSommet?12:bHalles?4:bBalcons||Plan==0?8:Plan<=7?2:10);
-  const double U=ImageFilm/double(Nombre-1),Lisse=U*U*(3.-2.*U);
+  const int32 IndexVue=bRetour?14-PlanFilm:PlanFilm;
+  const int32 Nombre=bAtlas?1:24*(bSommet?12:bHalles?4:bBalcons||Plan==0?8:Plan<=7?2:10);
+  const double U=bAtlas?0.:ImageFilm/double(Nombre-1),Lisse=U*U*(3.-2.*U);
   if(Installation){
-   Foire->FixerNiveau(Plan==0?0:Signe*FMath::Min(7,Plan));
+   if(bRetour&&PlanFilm>0)Foire->ChangerNiveau(-1);
+   else Foire->FixerNiveau(bAtlas?IndexVue-7:Plan==0?0:Signe*FMath::Min(7,Plan));
    Mode->ZoneAmbiance=Foire;
    bVol=false; bFixe=true;
-   AttenteFilm=bSommet||bHalles||bBalcons||Plan==0?72:24;
+   AttenteFilm=bAtlas||bSommet||bHalles||bBalcons||Plan==0?72:24;
    Installation=false;
   }
   const FVector2D CentreFilm=Foire->PlacePeuple;
   const double SolFilm=Foire->Hauteur(CentreFilm.X,CentreFilm.Y);
   FVector OeilFilm,ButFilm;
   const double DebutFilm=Plan==0?0.:Plan<=7?8.+(Plan-1)*2.:Plan==8?2.3:12.3;
-  Foire->TempsPose=DebutFilm+ImageFilm/24.;
-  if(bSommet){
+  Foire->TempsPose=bAtlas?6.:DebutFilm+ImageFilm/24.;
+  if(bAtlas){
+   // La place change de hauteur. Garder le même axe et le même recul au-dessus du sol.
+   OeilFilm=FVector(CentreFilm+FVector2D(-11.,-60.),SolFilm+31.);
+   ButFilm=FVector(CentreFilm+FVector2D(0.,-6.),SolFilm+9.);
+  }else if(bSommet){
    const int32 IndexSommet=Signe>0?13:6;
    if(!Foire->Edifices.IsValidIndex(IndexSommet)||!Foire->Edifices[IndexSommet]){
     if(AttenteFilm>0){--AttenteFilm;return;}
@@ -144,13 +154,18 @@
    OeilFilm=FVector(PointFilm,SolFilm+(Plan==9?22.+14.*Arc:11.+11.*Recul));
    ButFilm=FVector(CentreFilm+FVector2D(0.,Plan==9?0.:-13.*(1.-Recul)),SolFilm+(Plan==9?13.+5.*Arc:4.+8.*Recul));
   }
-  if(Plan!=0)OeilFilm.Z=FMath::Max(OeilFilm.Z,Foire->Hauteur(OeilFilm.X,OeilFilm.Y)+1.5);
+  if(!bAtlas&&Plan!=0)OeilFilm.Z=FMath::Max(OeilFilm.Z,Foire->Hauteur(OeilFilm.X,OeilFilm.Y)+1.5);
   const FRotator VueFilm=(ButFilm-OeilFilm).Rotation();
   Lacet=VueFilm.Yaw; Tangage=VueFilm.Pitch;
   SetActorLocationAndRotation(OeilFilm*100.,VueFilm);
   if(AttenteFilm>0){--AttenteFilm;return;}
+  if(bAtlas&&Foire->Niveau!=IndexVue-7){
+   UE_LOG(LogTemp,Error,TEXT("Atlas MAR : niveau %g au lieu de %d"),double(Foire->Niveau),IndexVue-7);
+   UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
+   return;
+  }
   FScreenshotRequest::RequestScreenshot(FPaths::ChangeExtension(Capture,TEXT(""))+
-   FString::Printf(TEXT("_%02d_%04d.png"),PlanFilm,ImageFilm),false,false);
+   FString::Printf(TEXT("_%02d_%04d.png"),IndexVue,ImageFilm),false,false);
   ImageFilm+=PasFilm;
   if(ImageFilm>=Nombre){++PlanFilm;ImageFilm=0;Installation=true;}
   return;
