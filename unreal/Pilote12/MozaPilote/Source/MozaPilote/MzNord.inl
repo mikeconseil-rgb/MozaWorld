@@ -5,9 +5,9 @@
   const FVector2D Fonderie[]={{0,-16},{14,-4},{-9,-10},{-2,4},{-15,7},{10,0},{4,16}};
   const FVector2D Jade[]={{0,-16},{14,-5},{-10,-11},{0,0},{-15,7},{12,1},{0,15}};
   const FVector2D Lave[]={{0,-16},{-14,-5},{10,-11},{-2,1},{14,8},{-13,3},{-2,15}};
-  // Le pied des 21 marches doit rester au nord des comptoirs du rang 2.
+  // Dégager le départ des 21 marches et le palier des toitures voisines.
   const FVector2D Foire[]={{0,-16},{-14,-6},{9,-12},{-2,4},{14,4},{-12,12},{1,16}};
-  const FVector2D Chapitre[]={{0,-16},{14,-6},{-9,-11},{1,3},{-14,6},{12,12},{0,15}};
+  const FVector2D Chapitre[]={{0,-16},{14,-6},{-9,-11},{1,3},{-14,6},{12,14.5},{0,15}};
   const bool Gel=Cle==TEXT("Glace");
   if(Lieu==TEXT("CIT"))return (Gel?Memoire:Fonderie)[Rang-1];
   if(Lieu==TEXT("DON"))return (Gel?Jade:Lave)[Rang-1];

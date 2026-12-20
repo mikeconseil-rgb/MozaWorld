@@ -1014,6 +1014,23 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
     Rampe->SetMaxDrawDistance(9200.f);
     Rampe->RegisterComponent();
    }
+   // La lumière des lanternes du balcon effleure les billets sous le
+   // clavier et les mises sous le vélum, même à l’ombre du grand mât.
+   if(Rang==6 && Zone.Id==TEXT("MAR")){
+    const bool Brase=Cle==TEXT("Feu");
+    auto* RefletBalcon=NewObject<UPointLightComponent>(&Zone);
+    RefletBalcon->SetupAttachment(Piece);
+    RefletBalcon->SetMobility(EComponentMobility::Movable);
+    RefletBalcon->SetRelativeLocation(FVector(-64.,260.,612.));
+    RefletBalcon->SetIntensityUnits(ELightUnits::Candelas);
+    RefletBalcon->SetIntensity(Brase?28.f:19.f);
+    RefletBalcon->SetAttenuationRadius(435.f);
+    RefletBalcon->SetLightColor(Brase?FLinearColor(1.f,.64f,.32f):FLinearColor(.68f,.86f,1.f));
+    RefletBalcon->SetCastShadows(false);
+    RefletBalcon->SetSourceRadius(69.f);
+    RefletBalcon->SetMaxDrawDistance(6500.f);
+    RefletBalcon->RegisterComponent();
+   }
    // Les deux fanaux des rangs élevés suivent la visibilité du quartier.
    if((Rang==4||Rang==7) && (FQuartier::EstNord(Zone.Id)||FQuartier::EstPrairie(Zone.Id)||FQuartier::EstConfins(Zone.Id))){
     auto* Fanal=NewObject<UPointLightComponent>(&Zone);
