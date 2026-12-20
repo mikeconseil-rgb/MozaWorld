@@ -62,6 +62,12 @@
     const double Cote=Plan==1?-1.:1.;
     ButFilm+=FVector(Cote*7.16,4.86+Cote*.85,-.48);
     OeilFilm=ButFilm+FVector(Cote*(7.4+.8*Lisse),-8.4+12.*Lisse,3.14-1.72*Lisse);
+    if(Cote>0.){
+     // Ouvrir le contrechamp sur le lacet avant le retour au perron.
+     const double Ouverture=1.-FMath::SmoothStep(.22,.84,Lisse);
+     OeilFilm+=FVector(3.5,-2.3,1.1)*Ouverture;
+     ButFilm+=FVector(1.65,-.8,-.55)*Ouverture;
+    }
    }
   }else if(bBalcons){
    // Reprendre les deux repères du parcours à pied, puis lever la caméra au palier. La caméra ne sert

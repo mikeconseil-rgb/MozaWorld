@@ -366,12 +366,12 @@
    for(int S:{-1,1}){
     auto Piste=[&](double J){return MzPisteLoges(S,Fin,J);};
     // Jalons courts sur la rive extérieure du virage.
-    for(int Repere:{15,21,26}){
+    for(int Repere:{15,25}){
      const FVector Tangente=(Piste(Repere+.1)-Piste(Repere-.1)).GetSafeNormal();
      const FVector Exterieur=Tangente.Cross(Z)*S;
      const FVector Borne=Piste(Repere)+Exterieur*1.34;
      const FVector PiedJalon=SolFoire(Borne.X,Borne.Y)-Z*.26;
-     const FVector TeteJalon=PiedJalon+Z*(Repere==21?1.07:.87)+Exterieur*.08;
+     const FVector TeteJalon=PiedJalon+Z*(Repere==25?.69:.57)+Exterieur*.08;
      T(PiedJalon,TeteJalon,.068,Bois);
      T(TeteJalon-Z*.26,TeteJalon,.084,Gel?Saphir:Laque);
      T(TeteJalon-Z*.16,TeteJalon-Z*.105,.088,Gel?Neige:Laiton);

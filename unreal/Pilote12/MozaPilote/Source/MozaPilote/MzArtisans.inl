@@ -3,6 +3,7 @@
 namespace Village
 {
 const FName Marque(TEXT("MzArtisan"));
+const FName Navette(TEXT("MzPorteurLoge"));
 const FVector X(1,0,0),Y(0,1,0),Z(0,0,1);
 const FColor Encre(27,23,39), Cuir(96,49,34), Or(230,164,64), Lin(238,212,155);
 
@@ -522,10 +523,40 @@ static void Metier(FAtelier& A,const FString& Id,int Rang,const FString& K)
     const FVector P=M+X*I*.122;
     A.Tenture(P,P-Y*.119-Z*(.79+.064*(I%2)),X*.124,-Y*.181,I%2?Lin:Id==TEXT("ANT")?FColor(218,38,124,5):Cuir,7);
    }
+  }else if(Id==TEXT("MAR")&&K==TEXT("Feu")){
+   // Deux dés de démonstration sur leur plateau. Le lot scellé reste à la foire.
+   const FVector Table=M+Z*.056;
+   A.Dalle(Table,X*.33,Y*.164,Z*.026,Cuir);
+   A.Dalle(Table+Z*.029,X*.317,Y*.155,Z*.006,FColor(27,71,54,5));
+   for(int D:{-1,1}){
+    A.Dalle(Table+Y*D*.16+Z*.043,X*.33,Y*.011,Z*.026,Or);
+    const FVector De=Table+X*D*.139+Z*.154;
+    A.Dalle(De,X*.115,Y*.115,Z*.115,Lin);
+    for(int L:{-1,1}){
+     if(L<0){
+      A.Tige(De+Y*L*.114,De+Y*L*.122,.028,.028,Encre,8);
+      A.Tige(De-X*.114,De-X*.122,.028,.028,Encre,8);
+     }
+     for(int J:{-1,1}){
+      const FVector Point=De+(X+Z)*J*.061;
+      A.Tige(Point+Y*L*.114,Point+Y*L*.122,.024,.024,Encre,8);
+      if(L>0){
+       const FVector CoinDe=De+(X-Z)*J*.061;
+       A.Tige(CoinDe+Y*.114,CoinDe+Y*.122,.024,.024,Encre,8);
+      }else{
+       const FVector CoinDe=De+(Y+Z)*J*.052;
+       A.Tige(CoinDe-X*.114,CoinDe-X*.122,.026,.026,Encre,8);
+      }
+      const FVector Flanc=De+X*L*.114+(Y-Z)*J*.052;
+      A.Tige(Flanc,Flanc+X*L*.008,.026,.026,Encre,8);
+     }
+    }
+    A.Tige(De+Z*.114,De+Z*.123,.034,.034,Encre,8);
+   }
   }else if(Verre){
    for(int I=-2;I<=2;++I){
     const FVector P=M+X*I*.111;
-    const FVector Bout=P+Z*(.69+.126*I)-Y*.19;
+    const FVector Bout=P+Z*(Id==TEXT("MAR")?.36+.071*I:.69+.126*I)-Y*.19;
     A.Tige(P-Z*.19,Bout,.052,.039,Eclat,8);
     A.Tige(Bout,Bout+Z*.061,.057,.06,Lin,7);
     A.Tige(Bout+Z*.061,Bout+Z*.068,.039,.039,Encre,7);
@@ -1827,6 +1858,23 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   }
   Pas=Longueur*5.1;
   Amplitude=FMath::Clamp(24.*Trajet*(1.-Trajet),0.,1.);
+ }else if(Corps->ComponentHasTag(Navette)){
+  // Une pause à chaque bout. La distance parcourue commande les jambes.
+  const double Fin=15.8+4.65*FMath::Abs(FMath::RoundToInt(Zone.Niveau));
+  const double HeureLoge=FMath::Fmod(Temps+(S>0?.34:13.84),20.);
+  const bool Retour=HeureLoge>=10.;
+  const double Section=HeureLoge-(Retour?10.:0.);
+  const double U=FMath::Clamp(Section/8.,0.,1.);
+  const double J=8.+21.7*(Retour?1.-U:U);
+  const auto Piste=[&](double Index){return MzPisteLoges(S,Fin,Index);};
+  const FVector Direction=Piste(J+.28)-Piste(J-.28);
+  Rel=FVector2D(Piece->GetRelativeLocation())*.01-Zone.PlacePeuple+FVector2D(Piste(J));
+  Cap=Direction.Rotation().Yaw+90.+(Retour?180.:0.)+180.*FMath::SmoothStep(8.86,9.87,Section);
+  Amplitude=FMath::SmoothStep(0.,.18,Section)*(1.-FMath::SmoothStep(7.78,8.,Section));
+  double Distance=0.;
+  for(double Index=8.;Index<J;Index+=1.)Distance+=(Piste(FMath::Min(Index+1.,J))-Piste(Index)).Size();
+  Pas=Distance*5.31*(Retour?-1.:1.);
+  Salut=FMath::SmoothStep(7.68,8.28,Section)-FMath::SmoothStep(8.4,8.96,Section);
  }else if(Marche){
   // Deux couloirs distincts entre l'entrée et les ateliers intérieurs.
   // Chaque course comprend une halte et un demi-tour sans glisser.
@@ -1874,7 +1922,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  const FRotator Tour(0.,0.,Moulin?(Tambour?42.*Battue-12.:Cadence*T+12.*FMath::Sin(3.*T)):720.*NiveauCharge);
  const FVector Poignee=Z*125.-Y*43.+Tour.RotateVector(Z*17.);
  const FVector2D Q=Zone.PlacePeuple+Rel;
- double Sol=Zone.Hauteur(Q.X,Q.Y);
+ double Sol=Corps->ComponentHasTag(Navette)?Zone.HauteurSurface(Q.X,Q.Y):Zone.Hauteur(Q.X,Q.Y);
  // La passerelle noyée de Teoco prolonge les marches sur douze lattes.
  // Les chargés du registre y croisent l'acheteur avant le quai.
  if(Zone.Id==TEXT("RES079")&&Zone.Niveau<0.f&&FMath::Abs(Rel.X)<1.81){
@@ -2236,7 +2284,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
 }
 }
 
-void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FString& Cle,int Rang)
+static void InstallerFigure(AMzZone& Zone,UProceduralMeshComponent* Piece,const FString& Cle,int Rang,bool Porteur)
 {
  if(Rang==3){
   if(Zone.Id!=TEXT("MAR"))return;
@@ -2323,7 +2371,11 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
 
  auto* Matiere=Piece->GetMaterial(0);
  auto* Figure=Village::Monter(Zone,Piece,Matiere,Corps);
- Figure->ComponentTags.Add(Village::Marque);
+ Figure->ComponentTags.Add(Porteur?Village::Navette:Village::Marque);
+ if(Porteur){
+  Figure->ComponentTags.Add(FName(Rang==6?TEXT("MzLogeD"):TEXT("MzLogeG")));
+
+ }
  auto* Manches=Village::Monter(Zone,Figure,Matiere,Bras);
  if(Rang==1){
   FAtelier Outil{};
@@ -2531,6 +2583,16 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
    Village::Monter(Zone,Visage,Matiere,Sourcil)->SetRelativeLocation(FVector(Cote*3.,-32.,173.6));
   }
  }
+ if(Porteur)Figure->SetVisibility(false,true);
+}
+
+void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FString& Cle,int Rang)
+{
+ InstallerFigure(Zone,Piece,Cle,Rang,false);
+ if(Rang==1&&Zone.Id==TEXT("MAR")){
+  InstallerFigure(Zone,Piece,Cle,6,true);
+  InstallerFigure(Zone,Piece,Cle,7,true);
+ }
 }
 
 void AnimerArtisans(AMzZone& Zone,double Temps)
@@ -2578,6 +2640,13 @@ void AnimerArtisans(AMzZone& Zone,double Temps)
   USceneComponent* Piste=nullptr;
   for(int I=0;I<Piece->GetNumChildrenComponents();++I){
    auto* Figure=Piece->GetChildComponent(I);
+   if(Figure&&Figure->ComponentHasTag(Village::Navette)){
+    const int32 PhaseLoge=FMath::Abs(FMath::RoundToInt(Zone.Niveau));
+    const bool Actif=PhaseLoge>=1&&PhaseLoge<=3&&Piece->GetRelativeScale3D().X>.985;
+    if(Figure->IsVisible()!=Actif)Figure->SetVisibility(Actif,true);
+    if(Actif)Village::Poser(Zone,Piece,Figure,Figure->ComponentHasTag(TEXT("MzLogeD"))?6:7,Temps,nullptr);
+    continue;
+   }
    if(Figure&&Figure->ComponentHasTag(Village::Repons)){
     if(Figure->ComponentHasTag(Village::PisteDes)){Piste=Figure;continue;}
     Village::JouerRepons(Zone,Piece,Figure,Rang,Temps);
