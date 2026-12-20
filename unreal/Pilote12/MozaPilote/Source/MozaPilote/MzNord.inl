@@ -767,7 +767,13 @@
    const double H=Pas*Nb-.6;
    for(int J=0;J<=Nb;++J){
     const FVector Q=Y*((J-Nb)*.41)+Z*(J*Pas-.6);
-    B(Q,1.65,.212,.13,Edit?(J%2?Nuit:Os):Gel?Toit:Bois);
+    if(Lot){
+     // Planches de mélèze ou ardoise bleue, nez de marche rapporté.
+     const FColor Marche=Gel?(J%3?FColor(32,67,87,1):FColor(39,80,96,1)):Bois;
+     B(Q,1.65,.212,.13,Marche);
+     B(Q-Y*.209+Z*.102,1.655,.019,.019,Gel?FColor(132,177,182,1):Cuivre);
+     if(J%7==0)B(Q-Y*.215+Z*.052,.89,.009,.015,Gel?Neige:Laiton);
+    }else B(Q,1.65,.212,.13,Edit?(J%2?Nuit:Os):Gel?Toit:Bois);
     if(Edit&&J%2==0)for(int S:{-1,1})T(Q+X*S*.8+Z*.13,Q+X*S*.8+Z*.147,.13,Nuit);
     if(J%5==0)for(int S:{-1,1})T(Q+X*S*1.52-Z*(J*Pas+1.),Q+X*S*1.52+Z*.97,.086,Cuivre);
    }
@@ -925,6 +931,8 @@
      // Le positif du balcon compte treize tuyaux. Les deux ailes
      // descendent vers le carton muet et sa marque sans perforation.
      B(Plateau+Z*.141,1.94,.41,.141,Bois);
+     // Le sommier sombre sépare les touches du rebord enneigé.
+     B(Plateau-Y*.672+Z*.078,1.568,.367,.082,Nuit);
      for(int J=-6;J<=6;++J){
       const FVector Pied=Plateau+X*(J*.279)+Z*.282;
       const FVector Bec=Pied+Z*(.68+.245*FMath::Abs(J));
@@ -933,8 +941,8 @@
       A.Tige(Bec-Z*.091,Bec,.139,.153,Neige,12);
       A.Tige(Pied+Z*.13,Pied+Z*.188,.126,.126,FColor(254,165,57,6),12);
       B(Pied+Z*.26-Y*.113,.061,.012,.044,Nuit);
-      B(Plateau+X*(J*.226)-Y*.586+Z*.081,.106,.251,.08,FColor(140,203,211,6));
-      if(J%3)B(Plateau+X*(J*.226+.11)-Y*.493+Z*.179,.054,.171,.058,Nuit);
+      B(Plateau+X*(J*.226)-Y*.692+Z*(J==2?.182:.218),.099,.276,.058,Os);
+      if(J%3)B(Plateau+X*(J*.226+.11)-Y*.581+Z*.308,.048,.171,.058,Nuit);
      }
     }else{
      // Les trois dés totalisent treize. Les deux feutres voisins
@@ -956,7 +964,7 @@
       }
      }
      for(int J=-2;J<=2;++J){
-      const FVector Jeton=Plateau+X*(J*.34+(J<0?-.58:.58))-Y*1.03;
+      const FVector Jeton=Plateau+X*(J*.31+(J<0?-.22:.25))-Y*1.03;
       for(int I=0;I<=3+J;++I)
        A.Tige(Jeton+Z*(I*.056),Jeton+Z*(I*.056+.054),.136,.136,I%2?Laque:Laiton,12);
      }
@@ -970,7 +978,13 @@
      B(Billet,.207,.024,.29,J?FColor(198,154,91):Os);
      B(Billet+Z*.228-Y*.028,.207,.01,.028,Gel?Saphir:Laque);
      T(Billet+Z*.248-Y*.04,Billet+Z*.248-Y*.083,.039,Laiton);
-     if(!J)continue;
+     if(!J){
+      // Une pince en losange maintient intact le billet de la Maison.
+      const FVector Pince=Billet+Z*.19-Y*.059;
+      A.Dalle(Pince,(X+Z)*.074,(Z-X)*.074,Y*.012,Nuit);
+      A.Dalle(Pince-Y*.016,(X+Z)*.051,(Z-X)*.051,Y*.012,Laiton);
+      continue;
+     }
      if(Gel){
       // Sur les billets de la Dérive, une portée et deux notes en miroir.
       for(int Ligne=-2;Ligne<=2;++Ligne)
