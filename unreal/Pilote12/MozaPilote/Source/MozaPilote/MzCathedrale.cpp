@@ -144,6 +144,15 @@ namespace
 					for(int32 Dent=0;Dent<16;Dent+=2)
 					{
 						const bool BrisVerre=Brise(Dent*.71f+Bande,Variante*4.f)>.87f;
+						// Une cassure traverse le registre bas du vitrail au-dessus du bas-côté.
+						const bool Fracture=O.X>-16. && O.X<-5. && O.Y>14. && Nr.Y<-.8 && Bande==0;
+						if(Fracture && (Dent==6 || Dent==8 || Dent==10)){
+							Cur=3; Coul=C_BRONZE;
+							Poutre(Rosette(Dent,1.f,.185f),Rosette(Dent+1,.75f,.21f),.055f,.053f);
+							Coul=FColor(34,83,111);
+							Tri(Rosette(Dent,1.f,.175f),Rosette(Dent+1,.75f,.176f),Rosette(Dent+1,.94f,.18f));
+							continue;
+						}
 						if(BrisVerre) continue;
 						Cur=3; Coul=Dent%4==0 ? FColor(15,98,141) : FColor(32,54,106);
 						Quad(Rosette(Dent,.17f,.151f),Rosette(Dent+1,.56f,.151f),
@@ -656,7 +665,20 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 			B.Congere(SousPile,.57f+Brise(TraveeNef,RiveNef)*.42f,.26f,false);
 			const FVector Accroche(AxeNef,4.36f*RiveNef,8.77f);
 			const FVector ClefNef(AxeNef,0,12.05f);
-			B.Poutre(Accroche,ClefNef,.176f,.219f);
+			// Au droit de la dalle tombée, une sangle reporte la charge sur la travée voisine.
+			if(TraveeNef==3 && RiveNef>0){
+				const FVector Rupture=FMath::Lerp(Accroche,ClefNef,.29);
+				const FVector Eclisse=FMath::Lerp(Accroche,ClefNef,.74);
+				B.Poutre(Accroche,Rupture,.212f,.243f);
+				B.Poutre(Eclisse,ClefNef,.19f,.232f);
+				B.Poutre(Rupture,Rupture+FVector(.05,-.33,.51),.071f,.113f);
+				B.Poutre(Eclisse,Eclisse+FVector(-.06,.28,-.51),.087f,.103f);
+				B.Poutre(ClefNef,ClefNef+FVector(5.5,0,0),.205f,.238f);
+				B.Coul=C_BRONZE;
+				B.Poutre(Accroche,ClefNef+FVector(5.5,0,0),.084f,.084f);
+				B.Poutre(Rupture,Rupture+FVector(.13,.12,-1.81),.045f,.045f);
+				B.Coul=FColor(22,17,16);
+			}else B.Poutre(Accroche,ClefNef,.176f,.219f);
 			B.Poutre(Accroche,Accroche+FVector(0,-RiveNef*1.02f,0),.208f,.196f);
 			B.Poutre(Accroche-HAUT*1.27f,Accroche+FVector(0,-RiveNef*.91f,0),.118f,.149f);
 			// Les câbles cintrés retiennent les couronnes au-dessus du passage.
@@ -764,7 +786,8 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 			for(int32 DentGlace=0;DentGlace<9;++DentGlace)
 			{
 				const float GivreNef=Brise(DentGlace+.26f*TraveeNef,RiveNef*3.f);
-				const FVector DepartGlace=FMath::Lerp(Accroche,ClefNef,DentGlace/9.f);
+				const bool SurSangle=TraveeNef==3 && RiveNef>0 && DentGlace>=3 && DentGlace<=6;
+				const FVector DepartGlace=FMath::Lerp(Accroche,SurSangle?ClefNef+FVector(5.5,0,0):ClefNef,DentGlace/9.f);
 				B.Cur=DentGlace%3==0 ? 4 : 8+(DentGlace-1)*2/3;
 				B.Coul=FColor(80,153,209);
 				B.Tronc(5,DepartGlace-HAUT*(.7f+3.1f*GivreNef),.006f,DepartGlace.Z,.121f+.24f*GivreNef,18.f);
@@ -806,7 +829,15 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 				return PivotNef+FVector(R*FMath::Cos(Phase),R*FMath::Sin(Phase),0);
 			};
 			B.Cur=3; B.Coul=C_BRONZE;
-			B.Poutre(AnneauNef(DentNef,1.3f),AnneauNef(DentNef+1,1.3f),.133f,.185f);
+			const FVector DebutArc=AnneauNef(DentNef,1.3f),FinArc=AnneauNef(DentNef+1,1.3f);
+			B.Coul=FColor(38,27,23);
+			B.Poutre(DebutArc,FinArc,.135f,.161f);
+			B.Coul=C_BRONZE;
+			B.Poutre(DebutArc-HAUT*.075,FinArc-HAUT*.075,.151f,.038f);
+			if(DentNef==2 || DentNef==10){
+				B.Poutre(PivotNef+HAUT*1.16,DebutArc,.034f,.034f);
+				B.Tronc(6,DebutArc-HAUT*.121,.089f,DebutArc.Z+.127f,.09f,0);
+			}
 			if(DentNef%4==0) B.Poutre(PivotNef,AnneauNef(DentNef,1.3f),.104f,.103f);
 			// Deux lanternes par treuil, douze places pour le Chapitre.
 			if(DentNef==4 || DentNef==12){
