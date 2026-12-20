@@ -1013,6 +1013,20 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
     Rampe->SetSourceRadius(68.f);
     Rampe->SetMaxDrawDistance(9200.f);
     Rampe->RegisterComponent();
+    // Sous la bannière, les lanternes guident les visiteurs entre les
+    // guichets. La lumière du seuil reste derrière la table du tirage.
+    auto* SeuilFoire=NewObject<UPointLightComponent>(&Zone);
+    SeuilFoire->SetupAttachment(Piece);
+    SeuilFoire->SetMobility(EComponentMobility::Movable);
+    SeuilFoire->SetRelativeLocation(FVector(0.,-210.,323.));
+    SeuilFoire->SetIntensityUnits(ELightUnits::Candelas);
+    SeuilFoire->SetIntensity(Forge?116.f:99.f);
+    SeuilFoire->SetAttenuationRadius(632.f);
+    SeuilFoire->SetLightColor(Forge?FLinearColor(1.f,.64f,.32f):FLinearColor(.63f,.84f,1.f));
+    SeuilFoire->SetCastShadows(false);
+    SeuilFoire->SetSourceRadius(130.f);
+    SeuilFoire->SetMaxDrawDistance(9200.f);
+    SeuilFoire->RegisterComponent();
    }
    // Une seule source diffuse par halle, entre les fanaux de façade.
    // Son rayon reste dans la travée sud, sans atteindre le guichet central.

@@ -35,6 +35,48 @@
  {
   const bool Gel=K==TEXT("Glace");
   const FColor Saphir(32,75,144),Neige(206,231,234),Laiton(237,171,63),Laque(154,27,24);
+  // Une première mise au seuil, deux autres à chaque agrandissement.
+  // Les treize cartons suivent les marches, sans collision supplémentaire.
+  const int Cases=FMath::Clamp(2*Palier-1,0,13);
+  const int Melodie[12]={0,2,1,3,4,2,3,1,0,1,3,2};
+  for(int J=1;J<=Cases;++J){
+   const FVector SolCase=Y*(J*1.12-4.)+Z*((J<3?-1.04+J*.25:-.5)+.009);
+   const FColor Passement=Gel?Neige:Laiton;
+   if(Gel){
+    // Portée bleue sur le bois, touches d’ivoire et dièses en ébène.
+    B(SolCase,1.53,.53,.005,FColor(26,58,84,2));
+    for(int S:{-1,1}){
+     B(SolCase+X*S*1.19+Z*.009,.31,.508,.005,Neige);
+     if(J%7!=3&&J%7!=0)B(SolCase+X*S*1.05+Y*.405+Z*.019,.184,.09,.005,Nuit);
+    }
+    if(J<13){
+     for(int I=-2;I<=2;++I)B(SolCase+X*I*.28+Z*.01,.015,.532,.004,FColor(86,162,188,4));
+     const FVector Note=SolCase+X*((Melodie[J-1]-2)*.28)-Y*.123+Z*.018;
+     A.Tige(Note,Note+Z*.012,.162,.162,Laiton,10);
+     B(Note+Y*.21+X*.135,.027,.247,.007,Laiton);
+    }
+   }else{
+    // Piste de feutre. Les mises se lisent comme les faces des dés.
+    B(SolCase,1.33,.54,.005,J%2?FColor(24,65,55,5):FColor(31,78,63,5));
+    for(int S:{-1,1}){
+     B(SolCase+X*S*1.256+Z*.009,.037,.54,.004,Laiton);
+     A.Dalle(SolCase+X*S*.934+Z*.01,(X+Y)*.105,(X-Y)*.105,Z*.005,Laque);
+    }
+    if(J<13){
+     const int Valeur=1+(J-1)%6;
+     for(int I=0;I<Valeur;++I){
+      const FVector Mise=SolCase+X*((I-(Valeur-1)*.5)*.246)+Z*.009;
+      A.Tige(Mise,Mise+Z*.011,.096,.096,Os,9);
+     }
+    }
+   }
+   if(J==13){
+    // Le dernier carton reste plein, scellé pour la Maison.
+    B(SolCase+Z*.018,.62,.409,.012,Passement);
+    B(SolCase+Z*.033,.556,.345,.006,Gel?Saphir:Laque);
+    A.Dalle(SolCase+Z*.044,(X+Y)*.145,(X-Y)*.145,Z*.005,Os);
+   }
+  }
   for(int S:{-1,1}){
    // À l'ouverture de la tribune les marchands déposent les grandes
    // enseignes et allument les fanaux des deux passages latéraux.
