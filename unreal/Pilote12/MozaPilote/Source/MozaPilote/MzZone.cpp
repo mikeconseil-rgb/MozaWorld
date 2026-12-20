@@ -1039,6 +1039,20 @@ TArray<FVector> AMzZone::Trajet(const FString& NomL) const
 {
 	if (Id == TEXT("CIT")) return TrajetCIT(NomL);
 	TArray<FVector> R; if (Id != TEXT("MAR")) return R;
+	if (NomL == TEXT("guet") && FMath::Abs(NiveauCible)>=3)
+	{
+		const FString& Peuple = NiveauCible<0 ? FactionMoins : FactionPlus;
+		const FVector2D CentreGuet=PlacePeuple+MzSilhouettes::Implantation(Peuple,3,Id);
+		double Base=Hauteur(CentreGuet.X,CentreGuet.Y);
+		for(int U:{-1,1}) for(int V:{-1,1})
+			Base=FMath::Max(Base,double(Hauteur(CentreGuet.X+4.*U,CentreGuet.Y+3.*V)));
+		const FVector2D Axe=CentreGuet+FVector2D(Peuple==TEXT("Glace")?-6.2:6.2,0.);
+		const FVector2D Depart=Axe-FVector2D(0.,9.25);
+		R.Add(FVector(Depart,Hauteur(Depart.X,Depart.Y)));
+		R.Add(FVector(Axe+FVector2D(0.,2.42),Base+.64+13.*.22-.6+.13));
+		R.Add(FVector(Depart,Hauteur(Depart.X,Depart.Y)));
+		return R;
+	}
 	if (Id == TEXT("MAR") && NomL == TEXT("balcon") && FMath::Abs(NiveauCible)>=6)
 	{
 		// Essai aller-retour à pied sur le sixième ouvrage. Le point haut

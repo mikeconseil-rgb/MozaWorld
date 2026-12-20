@@ -4,7 +4,8 @@
 {
  static const bool bFilmGivre=FParse::Param(FCommandLine::Get(),TEXT("MzFilmGivre"));
  // -MzFilmBalcons : quatre montées de huit secondes sur les deux versants.
- static const bool bBalcons=FParse::Param(FCommandLine::Get(),TEXT("MzFilmBalcons"));
+ static const bool bGuet=FParse::Param(FCommandLine::Get(),TEXT("MzFilmGuet"));
+ static const bool bBalcons=bGuet||FParse::Param(FCommandLine::Get(),TEXT("MzFilmBalcons"));
  // -MzFilmHalles : gros plans de quatre secondes sur les deux duos.
  static const bool bHalles=FParse::Param(FCommandLine::Get(),TEXT("MzFilmHalles"));
  if(bFilmGivre||bBalcons||bHalles){
@@ -29,7 +30,7 @@
    return;
   }
   const int32 Signe=PlanFilm<(bBalcons||bHalles?2:10)?-1:1;
-  const int32 Plan=bHalles?(PlanFilm%2?5:2):bBalcons?6+PlanFilm%2:PlanFilm%10;
+  const int32 Plan=bHalles?(PlanFilm%2?5:2):bGuet?(PlanFilm%2?7:3):bBalcons?6+PlanFilm%2:PlanFilm%10;
   const int32 Nombre=24*(bHalles?4:bBalcons||Plan==0?8:Plan<=7?2:10);
   const double U=ImageFilm/double(Nombre-1),Lisse=U*U*(3.-2.*U);
   if(Installation){
@@ -58,7 +59,7 @@
   }else if(bBalcons){
    // Reprendre les deux repères du parcours à pied, puis lever la caméra au palier. La caméra ne sert
    // pas de test de collision, les trajets sont vérifiés séparément.
-   const auto ParcoursFilm=Foire->Trajet(TEXT("balcon"));
+   const auto ParcoursFilm=Foire->Trajet(bGuet?TEXT("guet"):TEXT("balcon"));
    if(ParcoursFilm.Num()!=3){
     UE_LOG(LogTemp,Error,TEXT("Parcours du balcon absent"));
     UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
@@ -66,12 +67,17 @@
    }
    const FVector Depart=ParcoursFilm[0],Arrivee=ParcoursFilm[1];
    const double Avance=FMath::SmoothStep(.09,.85,U);
-   const double Hauteur=FMath::Clamp((Avance*15.-3.89)/8.61,0.,1.);
+   const double Hauteur=FMath::Clamp(bGuet?(Avance*11.67-3.92)/5.33:(Avance*15.-3.89)/8.61,0.,1.);
    OeilFilm=FMath::Lerp(Depart,Arrivee,Avance);
    OeilFilm.Z=FMath::Lerp(Depart.Z,Arrivee.Z,Hauteur)+1.7+.56*FMath::SmoothStep(.18,.55,U);
-   const double Rotation=FMath::SmoothStep(.68,1.,U);
-   const double Inclinaison=12.+11.*FMath::Sin(PI*Hauteur)-10.*Hauteur-7.*Rotation;
-   ButFilm=OeilFilm+FRotator(Inclinaison,90.+Signe*159.*Rotation,0.).Vector()*10.;
+   const double Rotation=FMath::SmoothStep(bGuet?.65:.68,1.,U);
+   if(bGuet){
+    OeilFilm.Z-=.43*FMath::SmoothStep(.41,.63,U)-3.8*Rotation;
+    OeilFilm.X+=Signe*(.51*FMath::SmoothStep(.32,.64,U)+1.12*Rotation);
+    OeilFilm.Y-=1.14*Rotation;
+   }
+   const double Inclinaison=bGuet?10.-16.*Hauteur-15.*Rotation:12.+11.*FMath::Sin(PI*Hauteur)-10.*Hauteur-7.*Rotation;
+   ButFilm=OeilFilm+FRotator(Inclinaison,90.+Signe*(bGuet?-97.:159.)*Rotation,0.).Vector()*10.;
   }else if(Plan==8){
    const double Avance=FMath::SmoothStep(0.,.51,U);
    const FVector2D PiedFilm=CentreFilm+FVector2D(Signe*2.63*Avance,-26.+2.33*Avance);

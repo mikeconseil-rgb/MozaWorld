@@ -296,7 +296,7 @@
   // À Kobor le premier séchoir occupe déjà la rive droite.
   const int S=Rang==4?-1:1;
   if(Peaux&&S>0)return;
-  const FVector P=FVector(FVector2D(S*(Verger?20.4:Orgue?15.3:13.1),
+  const FVector P=FVector(FVector2D(S*(Verger?20.4:Orgue?(S<0?20.1:15.3):13.1),
    Verger?-16.3:S<0?-21.8:-22.6)-Position,-.61);
   const FVector U=X*(.83*S)+Y*.558,V=X*(-.558*S)+Y*.83;
   const FColor Brique(124,66,51,2),Charbon(44,37,50,2),Sapin(117,64,37,1);

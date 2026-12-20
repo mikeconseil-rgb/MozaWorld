@@ -2113,7 +2113,60 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
 
 void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FString& Cle,int Rang)
 {
- if(Rang==3)return;
+ if(Rang==3){
+  if(Zone.Id!=TEXT("MAR"))return;
+  using namespace Village;
+  FAtelier Habit{},Chef{},Mains{},Manches{},Cuisses[2]{};
+  for(auto* A:{&Habit,&Chef,&Mains,&Manches,&Cuisses[0],&Cuisses[1]}){
+   A->Origine=FVector::ZeroVector;
+   A->bConstruire=true;
+  }
+  const bool Gel=Cle==TEXT("Glace");
+  Costume(Habit,Chef,Mains,Cuisses,Manches,Cuisses,Cuisses,Cle,Gel?2:5,false);
+  for(int J=0;J<2;++J){
+   const FVector Poing=X*(J?.193:-.193)-Y*.51+Z*1.18;
+   // Au point bas, la tête du maillet affleure la peau à 1,113 m
+   // ou la lame à 1,087 m. Le poignet reste hors du bord.
+   const FVector Impact=Poing-Y*.355+Z*(Gel?-.048:.014)+X*(Gel?(J?.067:-.067):0.);
+   Mains.Tige(Poing+Y*.091,Impact,.026,.019,Gel?Lin:Cuir,8);
+   const double R=Gel?.045:.081;
+   Mains.Tige(Impact-X*R,Impact+X*R,R,R,Gel?Or:Lin,12);
+  }
+  // Les bottes et les jambes de cet officiant gardent un appui commun.
+  // Le pupitre et le tambour sont décalés sur le côté de la montée.
+  const FVector Pupitre=-Y*.944;
+  if(Gel){
+   Habit.Tige(Pupitre,Pupitre+Z*.21,.34,.09,Cuir,12);
+   Habit.Tige(Pupitre+Z*.16,Pupitre+Z*1.03,.083,.066,Or,10);
+   for(int J=-3;J<=3;++J){
+    const FVector Touche=Pupitre+X*J*.13+Z*1.05;
+    Habit.Dalle(Touche,X*.062,Y*(.31+.021*J),Z*.037,J%2?Lin:Or);
+    Habit.Tige(Touche-Y*.24,Touche-Y*.24+Z*.045,.018,.018,Encre,7);
+   }
+  }else{
+   Habit.Tige(Pupitre,Pupitre+Z*.37,.31,.183,Cuir,12);
+   Habit.Tige(Pupitre+Z*.37,Pupitre+Z*1.06,.32,.399,FColor(136,32,30,5),16);
+   for(int J=0;J<12;++J){
+    const double Angle=J*PI/6.;
+    const FVector D=X*FMath::Cos(Angle)+Y*FMath::Sin(Angle);
+    Habit.Tige(Pupitre+D*.324+Z*.38,Pupitre+D*.404+Z*1.07,.018,.018,Lin,7);
+   }
+   Habit.Tige(Pupitre+Z*1.05,Pupitre+Z*1.103,.42,.42,Or,16);
+   Habit.Tige(Pupitre+Z*1.103,Pupitre+Z*1.113,.384,.384,Lin,16);
+  }
+  auto* MatGuet=Piece->GetMaterial(0);
+  auto* Officiant=Monter(Zone,Piece,MatGuet,Habit);
+  Officiant->ComponentTags.Add(FName(TEXT("MzOfficiant")));
+  const double Cote=Gel?-1.:1.;
+  Officiant->SetRelativeLocationAndRotation(FVector(Cote*736.,262.,239.),FRotator(0.,-Cote*41.,0.));
+  auto* Paire=Monter(Zone,Officiant,MatGuet,Manches);
+  Monter(Zone,Paire,MatGuet,Mains);
+  Monter(Zone,Officiant,MatGuet,Chef);
+  for(int J=0;J<2;++J){
+   Monter(Zone,Officiant,MatGuet,Cuisses[J]);
+  }
+  return;
+ }
  if(Zone.Id==TEXT("MAR")&&(Rang==2||Rang==5))Village::InstallerRepons(Zone,Piece,Cle,Rang);
  UE_LOG(LogTemp,Display,TEXT("ARTISAN %s %s %d"),*Zone.Id,*Cle,Rang);
  FAtelier Corps{},Tete{},Bras{},Jambes[2]{},Haut{},Bottes[2]{},Pieds[2]{};
@@ -2341,6 +2394,25 @@ void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FStri
 void AnimerArtisans(AMzZone& Zone,double Temps)
 {
  if(Zone.Edifices.Num()!=14||Zone.Niveau==0.f)return;
+ if(Zone.Id==TEXT("MAR")&&FMath::Abs(Zone.Niveau)>2.f){
+  auto* Guet=Zone.Edifices[Zone.Niveau>0.f?9:2];
+  if(Guet&&Guet->IsVisible()&&Guet->GetNumChildrenComponents()>=2){
+   auto* Chef=Guet->GetChildComponent(1);
+   if(Chef&&Chef->ComponentHasTag(FName(TEXT("MzOfficiant")))&&Chef->GetNumChildrenComponents()>=2){
+    auto* BrasChef=Chef->GetChildComponent(0);
+    const double Phase=Temps*PI;
+    const double Battue=FMath::Sin(Phase*2.)*.5+.5;
+    const double Geste=Zone.Niveau>0.f?Battue:Battue*Battue;
+    const FRotator Epaule(0.,0.,12.*Geste);
+    const FRotator Coude(0.,0.,19.*Geste);
+    const FVector P(0.,0.,136.4),Q(0.,-16.2,107.7),R(0.,0.,148.);
+    BrasChef->SetRelativeLocationAndRotation(P-Epaule.RotateVector(P),Epaule);
+    if(BrasChef->GetNumChildrenComponents()==1)BrasChef->GetChildComponent(0)->SetRelativeLocationAndRotation(Q-Coude.RotateVector(Q),Coude);
+    const FRotator Regard(0.,21.*FMath::Sin(Phase*.5),-9.+11.*Geste);
+    Chef->GetChildComponent(1)->SetRelativeLocationAndRotation(R-Regard.RotateVector(R),Regard);
+   }
+  }
+ }
  USceneComponent* Vendeur=nullptr;
  USceneComponent* Premier=nullptr;
  USceneComponent* Second=nullptr;

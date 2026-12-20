@@ -783,6 +783,60 @@ struct FQuartier
    case 1: Porte(); break;
    case 2: Logis(false); Parvis(); break;
    case 3:
+    if(Lieu==TEXT("MAR")){
+     // Le guet donne sur le gardien sans traverser sa trajectoire.
+     // Les treize marches ont le même giron que le balcon du rang six.
+     const bool Glace=K==TEXT("Glace");
+     const FVector Axe=X*(Glace?-6.2:6.2);
+     const FColor Lisse=Glace?FColor(184,222,234):Cuivre;
+     const FColor Marche=Glace?FColor(42,74,105,1):Bois;
+     const double H=13.*.22-.6;
+     for(int J=-2;J<=13;++J){
+      const FVector Pas=Axe+Y*((J-13)*.41)+Z*(J*.22-.6);
+      B(Pas,1.49,.211,.13,Marche);
+      B(Pas-Y*.19+Z*.122,1.49,.021,.009,J%3?Nuit:Lisse);
+      for(int S:{-1,1})B(Pas+X*S*1.24-Y*.214,.115,.016,.103,Lisse);
+     }
+     B(Axe+Y*2.21+Z*(H-.09),2.05,2.,.22,Marche);
+     for(int S:{-1,1}){
+      const FVector Bas=Axe+X*S*1.42-Y*5.33;
+      const FVector Haut=Axe+X*S*1.42+Z*H;
+      T(Bas-Z*.74,Haut-Z*.17,.168,Bois);
+      const FVector Guide=Bas+Z*.72;
+      A.Tige(Guide-Z*.29,Guide+Z*.13,.116,.182,Glace?FColor(134,220,254,6):FColor(253,154,53,6),8);
+      A.Tige(Guide+Z*.13,Guide+Z*.36,.229,.027,Nuit,8);
+      T(Bas+Z*.44,Haut+Z*1.04,.073,Lisse);
+      for(int J:{0,4,8,13}){
+       const FVector P=Bas+Y*J*.41;
+       T(P-Z*1.4,P+Z*(.44+J*.22),.086,Bois);
+      }
+      const FVector Coin=Axe+X*S*1.94;
+      T(Haut+Z*1.04,Coin+Z*(H+1.04),.073,Lisse);
+      T(Coin+Z*(H+1.04),Coin+Y*4.+Z*(H+1.04),.081,Lisse);
+      for(int J:{0,4}){
+       const FVector Mat=Coin+Y*J;
+       T(Mat-Z*1.4,Mat+Z*(H+1.16),.159,Bois);
+       T(Mat+Z*(H+.88),Mat+Z*(H+1.09),.206,Lisse);
+      }
+      T(Coin-Z*.55,Coin+Y*4.+Z*(H-.21),.124,Bois);
+      if(Glace){
+       // Deux cornes tournées vers la vallée.
+       for(int J=0;J<3;++J){
+        const FVector Racine=Coin+Y*(3.89-.38*J)+Z*(H+.16);
+        const FVector Bec=Racine+Z*(3.61-.64*J)+Y*.59;
+        A.Tige(Racine,Bec,.094,.21,Cuivre,9);
+        A.Tige(Bec-Z*.14,Bec,.244,.26,Lisse,9);
+        T(Bec,Bec+Z*.028,.175,Nuit);
+       }
+      }else{
+       const FVector Hampe=Coin+Y*4.+Z*(H+3.51);
+       T(Coin+Y*4.+Z*H,Hampe,.125,Bois);
+       A.Tenture(Hampe,Hampe-Z*2.31,-X*S*.57,Y*.19,FColor(137,23,25,5),7);
+       A.Tige(Hampe,Hampe+Z*.54,.239,.015,Cuivre,6);
+      }
+     }
+     T(Axe-X*1.94+Y*4.+Z*(H+1.04),Axe+X*1.94+Y*4.+Z*(H+1.04),.083,Lisse);
+    }
     // Le gardien se pose directement sur le terrain, hors du passage.
     if(K==TEXT("Glace")){
      for(int J=0;J<6;++J)A.Bloc(X*(J-3)*1.43+Y*2.4-Z*.8,.5+.3*(J%3),J,Toit);
@@ -1102,6 +1156,23 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
      Membre->SetCullDistance(52000.f);
      Membre->CreateMeshSection(0,Bras.Points,Bras.Indices,Bras.Normales,TArray<FVector2D>(),Bras.Couleurs,TArray<FProcMeshTangent>(),false);
      Membre->RegisterComponent();
+    }
+    if(Zone.Id==TEXT("MAR")){
+     // Le gardien doit rester le premier enfant de ce rang.
+     InstallerArtisans(Zone,Piece,Cle,3);
+     auto* FanalGuet=NewObject<UPointLightComponent>(&Zone);
+     FanalGuet->SetupAttachment(Piece);
+     FanalGuet->SetMobility(EComponentMobility::Movable);
+     const bool FroidGuet=Cle==TEXT("Glace");
+     FanalGuet->SetRelativeLocation(FVector(FroidGuet?-620.:620.,126.,516.));
+     FanalGuet->SetIntensityUnits(ELightUnits::Candelas);
+     FanalGuet->SetIntensity(FroidGuet?23.f:34.f);
+     FanalGuet->SetAttenuationRadius(550.f);
+     FanalGuet->SetLightColor(FroidGuet?FLinearColor(.58f,.79f,1.f):FLinearColor(1.f,.58f,.26f));
+     FanalGuet->SetCastShadows(false);
+     FanalGuet->SetSourceRadius(58.f);
+     FanalGuet->SetMaxDrawDistance(8100.f);
+     FanalGuet->RegisterComponent();
     }
     UE_LOG(LogTemp,Display,TEXT("GARDIEN %s %s %d %d %d"),*Zone.Id,*Cle,G.Points.Num(),Membres[0].Points.Num(),Membres[1].Points.Num());
    }
