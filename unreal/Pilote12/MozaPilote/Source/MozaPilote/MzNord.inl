@@ -229,6 +229,32 @@
      if(D<0){
       T(CoinSeuil+Z*.89,CoinSeuil+Z*1.23,.137,Lampe);
       A.Tige(CoinSeuil+Z*1.23,CoinSeuil+Z*1.47,.192,.028,Nuit,8);
+      const FName Etiquette(S<0?TEXT("MzFanalGauche"):TEXT("MzFanalDroite"));
+      UPointLightComponent* Flamme=nullptr;
+      for(int J=0;J<Bordure->GetNumChildrenComponents();++J){
+       auto* Enfant=Bordure->GetChildComponent(J);
+       if(Enfant&&Enfant->ComponentHasTag(Etiquette)){
+        Flamme=Cast<UPointLightComponent>(Enfant);
+        break;
+       }
+      }
+      if(!Flamme){
+       Flamme=NewObject<UPointLightComponent>(Bordure->GetOwner());
+       Flamme->ComponentTags.Add(Etiquette);
+       Flamme->ComponentTags.Add(FName(TEXT("MzFanalLoge")));
+       Flamme->SetupAttachment(Bordure);
+       Flamme->SetMobility(EComponentMobility::Movable);
+       Flamme->SetIntensityUnits(ELightUnits::Candelas);
+       Flamme->SetAttenuationRadius(471.f);
+       Flamme->SetCastShadows(false);
+       Flamme->SetSourceRadius(32.f);
+       Flamme->SetMaxDrawDistance(6500.f);
+       Flamme->RegisterComponent();
+      }
+      Flamme->SetRelativeLocation((A.Origine+CoinSeuil+Z*1.09+Rive*.17)*100.);
+      Flamme->SetIntensity(Gel?22.f:17.f);
+      Flamme->SetLightColor(Gel?FLinearColor(.66f,.81f,1.f):FLinearColor(1.f,.51f,.19f));
+      Flamme->SetVisibility(true);
      }
     }
     // Porte latérale de la loge. Un hublot éclaire le pignon.
@@ -245,6 +271,17 @@
     A.Tige(Oeil+Rive*.18,Oeil+Rive*.202,.242,.242,Gel?FColor(88,141,168,6):FColor(216,114,40,6),12);
     B(Oeil+Rive*.22,.024,.027,.254,Cuivre);
     B(Oeil+Rive*.22,.024,.254,.027,Cuivre);
+    // Un losange de mise sur les Forges, trois tuyaux sur la Dérive.
+    const FVector Insigne=Porte+Rive*.151-Z*.392;
+    if(Gel){
+     for(int J=-1;J<=1;++J){
+      const FVector Note=Insigne+Y*(J*.107)-Z*.138;
+      T(Note,Note+Z*(.265+.068*J),.033,Neige);
+     }
+    }else{
+     A.Dalle(Insigne,(Y+Z)*.137,(Y-Z)*.137,X*.027,Laiton);
+     A.Dalle(Insigne+Rive*.033,(Y+Z)*.078,(Y-Z)*.078,X*.012,Laque);
+    }
     T(Porte+Rive*.12-Y*.422-Z*.176,Porte+Rive*.239-Y*.422-Z*.176,.06,Laiton);
     for(int J=-2;J<=2;++J){
      const FVector Baie=Loge-Y*1.045+X*(J*.741)+Z*1.59;
@@ -336,16 +373,22 @@
     for(int J=0;J<=30;++J){
      const FVector Avant=(Piste(J+.1)-Piste(J-.1)).GetSafeNormal();
      const FVector Pied=Piste(J)+Avant.Cross(Z)*(J%2?.098:-.098);
-     const FVector Trace=SolFoire(Pied.X,Pied.Y)-Z*.144;
      const FVector Travers=Avant.Cross(Z);
-     // Talon et pointe au ras du sol, sans arêtes verticales.
-     const FColor Creux(94,108,132,4);
-     for(int L=0;L<8;++L){
+     auto SurNeige=[&](FVector P){
+      const FVector2D Site=Zone.PlacePeuple+FVector2D(A.Origine+P);
+      P.Z=Zone.HauteurSurface(Site.X,Site.Y)-A.Origine.Z+.006;
+      return P;
+     };
+     // La pointe et le talon suivent séparément la triangulation fine.
+     for(int Bout=0;Bout<2;++Bout){
+      const FVector CentrePas=Pied+Avant*(Bout?.048:-.091);
+      const FVector MilieuPas=SurNeige(CentrePas);
       auto Semelle=[&](int N){
-       const double Angle=N*PI/4.;
-       return Trace+Travers*(.066*FMath::Cos(Angle))+Avant*(.131*FMath::Sin(Angle));
+       const double Angle=N*PI/5.;
+       return SurNeige(CentrePas+Travers*((Bout?.073:.058)*FMath::Cos(Angle))+Avant*((Bout?.089:.043)*FMath::Sin(Angle)));
       };
-      A.Face(Trace-Z*.007,Semelle(L+1),Semelle(L),Creux);
+      for(int L=0;L<10;++L)
+       A.Face(MilieuPas,Semelle(L+1),Semelle(L),L<5?FColor(73,88,114,4):FColor(100,116,142,4));
      }
     }
    }

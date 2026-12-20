@@ -1194,7 +1194,7 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
   if(Bordure&&Zone.Id==TEXT("MAR")){
    for(int J=0;J<Bordure->GetNumChildrenComponents();++J)
     if(auto* LampeFoire=Cast<UPointLightComponent>(Bordure->GetChildComponent(J)))
-     if(LampeFoire->ComponentHasTag(TEXT("MzVeilleuseFoire")))LampeFoire->SetVisibility(false);
+     if(LampeFoire->ComponentHasTag(TEXT("MzVeilleuseFoire"))||LampeFoire->ComponentHasTag(TEXT("MzFanalLoge")))LampeFoire->SetVisibility(false);
    for(int I=0;I<Bordure->GetNumChildrenComponents();++I)
     if(auto* Mat=Cast<UBoxComponent>(Bordure->GetChildComponent(I)))
      if(Mat->ComponentHasTag(TEXT("MzAppuiFoire")))Mat->SetCollisionEnabled(ECollisionEnabled::NoCollision);

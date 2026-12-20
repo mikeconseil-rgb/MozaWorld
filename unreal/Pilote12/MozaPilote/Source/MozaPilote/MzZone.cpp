@@ -522,6 +522,24 @@ bool AMzZone::Contient(float X, float Z) const
 	return b;
 }
 
+// Décalques de neige uniquement. Conserver Hauteur pour la marche.
+// Les deux triangles du relief sont (a,c,b) et (b,c,d).
+double AMzZone::HauteurSurface(double X, double Y) const
+{
+ const auto* Section=Sol?Sol->GetProcMeshSection(0):nullptr;
+ if(!Section||NF<2||PasF<=0.f)return Hauteur(X,Y);
+ const double U=(X-X0)/PasF,V=(Y-Z0)/PasF;
+ const int32 I=FMath::FloorToInt(U),J=FMath::FloorToInt(V);
+ if(I<0||J<0||I>=NF-1||J>=NF-1||!Grille.IsValidIndex((J+1)*NF+I+1))return Hauteur(X,Y);
+ const auto& Sommets=Section->ProcVertexBuffer;
+ const int32 Q=J*NF+I;
+ const int32 A=Grille[Q],B=Grille[Q+1],IndiceC=Grille[Q+NF],D=Grille[Q+NF+1];
+ if(!Sommets.IsValidIndex(A)||!Sommets.IsValidIndex(B)||!Sommets.IsValidIndex(IndiceC)||!Sommets.IsValidIndex(D))return Hauteur(X,Y);
+ const double Fx=U-I,Fy=V-J;
+ if(Fx+Fy<=1.)return .01*((1.-Fx-Fy)*Sommets[A].Position.Z+Fx*Sommets[B].Position.Z+Fy*Sommets[IndiceC].Position.Z);
+ return .01*((Fx+Fy-1.)*Sommets[D].Position.Z+(1.-Fy)*Sommets[B].Position.Z+(1.-Fx)*Sommets[IndiceC].Position.Z);
+}
+
 float AMzZone::Hauteur(float X, float Z) const
 {
 	if (N == 0) return 0;

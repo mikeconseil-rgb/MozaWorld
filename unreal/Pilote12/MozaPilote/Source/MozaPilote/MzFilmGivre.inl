@@ -60,8 +60,8 @@
    OeilFilm=ButFilm+FVector(Signe*(1.-2.*Lisse),bTravees?-8.6+4.15*Lisse:-3.68,bTravees?.24:.48);
    if(bLoges){
     const double Cote=Plan==1?-1.:1.;
-    ButFilm+=FVector(Cote*5.85,4.86+Cote*.85,.24);
-    OeilFilm=ButFilm+FVector(Cote*8.,-9.+18.*Lisse,1.17);
+    ButFilm+=FVector(Cote*7.16,4.86+Cote*.85,-.48);
+    OeilFilm=ButFilm+FVector(Cote*(7.4+.8*Lisse),-8.4+12.*Lisse,3.14-1.72*Lisse);
    }
   }else if(bBalcons){
    // Reprendre les deux repères du parcours à pied, puis lever la caméra au palier. La caméra ne sert
