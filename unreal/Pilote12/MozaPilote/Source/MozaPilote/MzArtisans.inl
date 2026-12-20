@@ -292,16 +292,29 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jamb
     const FVector Pli=FMath::Lerp(Coude,Main,.17+.136*J)+Bord*(.084-.004*J);
     Bras.Feuille(Pli+Y*.051-Z*.053,Pli-Y*.034+Z*.051,Y*.026,Bord*.026,J==1?Tresse:Revers);
    }
-   Bras.Tige(Poignet,Main-Y*.052,.071,.063,Peau,9);
-   for(int I=0;I<4;++I){
-    const FVector Base=Main+Bord*(.049-.031*I)-Y*.038-Z*.016;
-    const FVector Joint=Base-Y*(.073-.009*FMath::Abs(I-2))+Z*(.008+.004*I);
-    Bras.Tige(Base,Joint,.021,.016,Peau,7);
-    Bras.Tige(Joint,Joint-Y*.019+Z*(Rang==1?.034:.018),.016,.013,Peau,7);
+   // Le gant du teneur de banque tranche sur la main nue du voyageur.
+   // Le petit doigt se replie avant les trois autres sous le rebord.
+   const bool Gante=Rang==1;
+   const FColor Gant=Gante?(Gel?FColor(230,196,126,9):FColor(208,228,202,9)):Peau;
+   const FColor Couture=Gel?FColor(138,203,214,5):FColor(227,158,73,5);
+   const FVector AxeMain=(Main-Coude).GetSafeNormal();
+   Bras.Tige(Poignet,Main-Y*.05,.058,.054,Gant,10);
+   if(Gante){
+    Bras.Tige(Main-AxeMain*.081,Main-AxeMain*.044,.081,.071,Revers,10);
+    Bras.Tige(Main-AxeMain*.059,Main-AxeMain*.046,.078,.075,Couture,10);
+    Bras.Tige(Main+Bord*.053+Z*.009,Main+Bord*.05-Y*.052+Z*.013,.009,.006,Couture,6);
    }
-   const FVector Racine=Main+Bord*.047+Z*.016,Jointure=Main+Bord*.082-Y*.038+Z*.071;
-   Bras.Tige(Racine,Jointure,.036,.027,Peau,8);
-   Bras.Tige(Jointure,Jointure-Bord*.029-Y*.042+Z*.016,.027,.021,Peau,8);
+   for(int I=0;I<4;++I){
+    const FVector Base=Main+Bord*(.045-.030*I)-Y*.037-Z*.016;
+    const FVector Joint=Base-Y*(.063-.009*FMath::Abs(I-2))-Z*(.014-.003*I);
+    const FVector Fin=Joint-Y*(.023+.002*I)+Z*(Gante?.038:.031);
+    Bras.Tige(Base,Joint,.016,.014,Gant,8);
+    Bras.Tige(Joint,Fin,.014,.011,Gant,8);
+    Bras.Tige(Fin,Fin+Z*.009+Bord*.003,.011,.006,Gant,7);
+   }
+   const FVector Racine=Main+Bord*.037+Z*.009,Jointure=Main+Bord*.063-Y*.038+Z*.061;
+   Bras.Tige(Racine,Jointure,.031,.023,Gant,8);
+   Bras.Tige(Jointure,Jointure-Bord*.033-Y*.048+Z*.011,.023,.017,Gant,8);
    continue;
   }
   Bras.Tige(Main+Y*.043,Main-Y*.035,.071,.061,Peau,8);
@@ -427,7 +440,12 @@ static void Metier(FAtelier& A,const FString& Id,int Rang,const FString& K)
     }
    }
    A.Dalle(Z*.014,X*.166,Y*.166,Z*.024,Cuir);
-   A.Dalle(Z*.043,X*.155,Y*.154,Z*.006,Gel?FColor(32,97,116,5):FColor(98,24,26,5));
+   A.Dalle(Z*.043,X*.155,Y*.154,Z*.006,Gel?FColor(20,52,81,5):FColor(34,67,60,5));
+   // La bordure claire dessine le vide après le retrait du treizième lot.
+   for(int S:{-1,1}){
+    A.Dalle(Y*S*.151+Z*.051,X*.16,Y*.008,Z*.004,Or);
+    A.Dalle(X*S*.151+Z*.051,X*.008,Y*.144,Z*.004,Or);
+   }
   }else if(Id==TEXT("CIT")||Id==TEXT("RES227")){
    // Berceau ajouré pour les cloches et les tuyaux.
    for(int S:{-1,1}){
@@ -1549,8 +1567,12 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
  const FRotator Dos(0.,0.,Inclinaison+(Rang==1?9.*Victoire:0.)-5.*Defaite-6.*Deception);
  const FVector Hanche=Z*86.;
  // Au retour du coup et sous le poids du colis, le bassin s'abaisse.
- const double Amorti=Temoin?Charge*(6.*Impulsion+4.2*Depose+1.7*Salut):Client?4.1*Poids+.35*Remise+2.6*Deception:Rang==1?
-  3.*Remise*Appui+(Forge?10.5*(1.-Appui)*(Coup(1.24,1.46)-Coup(1.46,1.88)):0.):0.;
+ // À l’arrêt les deux appuis encadrent la charge. La distance
+ // hanche-cheville doit rester inférieure aux deux segments réunis.
+ const double DecalagePied=TirageMaison?(Client?10.*(1.-Amplitude):Rang==1?12.:0.):0.;
+ const double DescentePied=76.-FMath::Sqrt(76.*76.-DecalagePied*DecalagePied);
+ const double Amorti=DescentePied+(Temoin?Charge*(6.*Impulsion+4.2*Depose+1.7*Salut):Client?4.1*Poids+.35*Remise+2.6*Deception:Rang==1?
+  3.*Remise*Appui+(Forge?10.5*(1.-Appui)*(Coup(1.24,1.46)-Coup(1.46,1.88)):0.):0.);
  const FTransform Buste(Dos,Hanche-Dos.RotateVector(Hanche)-Z*Amorti);
  {
   const FTransform Debout(FRotator(0.,Cap,0.),Corps->GetRelativeLocation());
@@ -1637,9 +1659,12 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   if(J){
    // Deux segments de 38 cm, cheville à 10 cm du sol.
    // Le genou avance pendant l'abaissement du bassin.
-   const double Flexion=FMath::RadiansToDegrees(FMath::Acos(1.-Amorti/76.));
+   const double HauteurPied=76.-Amorti;
+   const double PorteePied=FMath::Sqrt(HauteurPied*HauteurPied+DecalagePied*DecalagePied);
+   const double Flexion=FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(PorteePied/76.,0.,1.)));
+   const double AppuiPied=(J==1?-1.:1.)*FMath::RadiansToDegrees(FMath::Atan2(DecalagePied,HauteurPied));
    const double Balancier=Marche?Angle:0.;
-   const FRotator Jambe(0.,0.,Balancier+Flexion);
+   const FRotator Jambe(0.,0.,Balancier+AppuiPied+Flexion);
    const FVector Genou=Z*48.;
    const FTransform PasLocal(Jambe,Pivot-Jambe.RotateVector(Pivot)-Z*Amorti);
    auto* Cuisse=Corps->GetChildComponent(J);
@@ -1648,7 +1673,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
    auto* Botte=Cuisse->GetChildComponent(0);
    Botte->SetRelativeLocationAndRotation(Genou-Tibia.RotateVector(Genou),Tibia);
    const FVector Cheville=Z*10.;
-   const FRotator Semelle(0.,0.,Flexion-Balancier*.82);
+   const FRotator Semelle(0.,0.,Flexion-AppuiPied-Balancier*.82);
    Botte->GetChildComponent(0)->SetRelativeLocationAndRotation(Cheville-Semelle.RotateVector(Cheville),Semelle);
    continue;
   }
@@ -1683,11 +1708,11 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
    // Les deux silhouettes restent distinctes pendant la montée du lot.
    if(TirageMaison&&Client){
     // Dès la prise, le plateau quitte les doigts du marchand par le bas.
-    const double Retrait=Transition(7.49,8.01)-Transition(9.28,9.95);
-    Cible+=Y*(14.*Retrait)-Z*(10.*Retrait);
+    const double Retrait=Transition(7.57,8.12)-Transition(9.28,9.95);
+    Cible+=Y*(13.*Retrait)-Z*(12.*Retrait);
    }
    if(TirageMaison&&Rang==1){
-    const double Accroche=Transition(7.19,7.54)-Transition(7.79,8.22);
+    const double Accroche=Transition(7.32,7.73)-Transition(7.91,8.25);
     Cible+=Z*((Sens>0.?11.:14.)*Accroche);
    }
    const FVector But=Cible-Epaule;
