@@ -154,7 +154,13 @@ void AMzParcoursLave::ConstruireLave()
 	Lave->CreateMeshSection(0, P, Tr, N, A, B, TArray<FVector2D>(), TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), false);
 	Lave->SetCollisionEnabled(ECollisionEnabled::NoCollision); Lave->SetCastShadow(false);
 	UMaterialInterface* Ml = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MozaPilote/M_MzLave.M_MzLave"));
-	if (Ml) Lave->SetMaterial(0, Ml); else if (Feu) Lave->SetMaterial(0, Feu);
+	if (Ml)
+	{
+		auto* Coulee = UMaterialInstanceDynamic::Create(Ml, this);
+		Coulee->SetScalarParameterValue(TEXT("Eclat"), 0.76f);
+		Lave->SetMaterial(0, Coulee);
+	}
+	else if (Feu) Lave->SetMaterial(0, Feu);
 }
 
 void AMzParcoursLave::Construire(AMzZone* Zo)
@@ -187,7 +193,7 @@ void AMzParcoursLave::Construire(AMzZone* Zo)
 	iTour = Plats.Num(); Pave(47.5f, 0.f, 3.f, 3.f, 13.7f, -3.f, Basalte);
 	// des pastilles de braise sur le flanc de chaque marche : une, deux, trois = le nombre de sauts
 	for (int32 m = 0; m < 3; m++) for (int32 k = 0; k <= m; k++) { const float U = m == 0 ? 31.f : m == 1 ? 39.f : 47.5f, D = m == 2 ? 3.f : 2.6f, Top = m == 0 ? 3.1f : m == 1 ? 7.2f : 13.7f;
-		Forme(Boule, FVector(U - D - 0.05f, (k - m * 0.5f) * 1.1f, Top - 0.8f), FVector(0.3f, 0.7f, 0.7f), FeuC, 12.f, false); }
+		Forme(Boule, FVector(U - D - 0.05f, (k - m * 0.5f) * 1.1f, Top - 0.8f), FVector(0.28f, 0.45f, 0.45f), FLinearColor(.12f,.038f,.004f), .38f, false); }
 	// 3. deux dalles qui glissent d'un bord a l'autre
 	Pave(57.f, 0.f, 2.6f, 2.6f, 10.5f, 9.7f, Or, 0.1f).Genre = 1; Plats.Last().Phase = 0.f;
 	Pave(66.f, 0.f, 2.6f, 2.6f, 7.5f, 6.7f, Or, 0.1f).Genre = 1; Plats.Last().Phase = 1.f;
@@ -225,6 +231,19 @@ void AMzParcoursLave::Construire(AMzZone* Zo)
 
 	// robot d'essai : l'ordre des plateformes a atteindre
 	bRobot = FParse::Param(FCommandLine::Get(), TEXT("MzLaveRobot"));
+	if (!bRobot)
+	{
+		FString Valeur;
+		if (FFileHelper::LoadFileToString(Valeur, *(FPaths::ProjectSavedDir() / TEXT("ZimaRecord.txt"))))
+		{
+			float Secondes = 0.f;
+			if (LexTryParseString(Secondes,*Valeur) && FMath::IsFinite(Secondes) && Secondes > 0.f)
+			{
+				MeilleurTemps = Secondes;
+				AllumerSceau();
+			}
+		}
+	}
 	if (bRobot) for (int32 i = 0; i < Plats.Num(); i++) { const FPlat& P = Plats[i]; if (i != iDepart && i != iArrivee && P.Haut < 30.f && P.U > 8.f && P.U < LEN - 14.f && (P.Genre != 3 || i == Ronde[0])) RobotOrdre.Add(i); }
 	RobotOrdre.Sort([this](const int32& A, const int32& B) { return Plats[A].U < Plats[B].U; });
 	// la ronde vient apres les pierres qui s'enfoncent, avant les pierres de sortie : son u de depart (91) la range bien
@@ -238,10 +257,34 @@ void AMzParcoursLave::Chute(AMzMarcheur* M, const TCHAR* Quoi)
 {
 	{ float U, V; Local(M->PiedsM(), U, V); Gerbe(FVector(U, V, 0.3f), 50, FLinearColor(1.f, 0.4f, 0.06f), 6.f, 6.f, 1.3f);   // eclaboussure de la chute dans la lave
 	  if (Eclair) { Eclair->SetRelativeLocation(FVector(U, -V, 3.f) * 100.f); Eclair->SetLightColor(FLinearColor(1.f, 0.4f, 0.08f)); EclairE = 0.8f; } }
-	Chutes++; bPorteTour = bPorteRonde = false; bParti = false; AuDepart(M);
-	if (GEngine) GEngine->AddOnScreenDebugMessage(21, 3.5f, FColor(255, 120, 40), FString::Printf(TEXT("%s  Retour au depart. Chute n° %d."), Quoi, Chutes), true, FVector2D(2.2f, 2.2f));
+	Chutes++; Chrono = 0.f; bPorteTour = bPorteRonde = false; bParti = false; AuDepart(M);
+	Message = Quoi; TempsMsg = 3.5f;
 	if (APlayerController* PC = Cast<APlayerController>(M->GetController())) PC->ClientSetCameraFade(true, FColor(255, 90, 10), FVector2D(0.85f, 0.f), 0.7f, false, false);
-	if (bRobot) Noter(FString::Printf(TEXT("CHUTE : %s (etape %d)"), Quoi, RobotEtape));
+	if (bRobot)
+	{
+		Noter(FString::Printf(TEXT("CHUTE : %s (etape %d)"), Quoi, RobotEtape));
+		RobotEtape = 0;
+		M->bRobotSaut = false;
+		M->RobotAv = 0.f;
+	}
+}
+
+// Deux soleils de verre sur la face intérieure des montants. Rien dans la voie de saut.
+void AMzParcoursLave::AllumerSceau()
+{
+	for (float V : {-4.f,4.f})
+	{
+		const FVector Centre(4.48f,V,3.34f);
+		for (int32 I=0; I<10; ++I)
+		{
+			const float A = I*36.f;
+			const FVector Pointe = FRotator(0,0,A).RotateVector(FVector(0,0,.32f));
+			Forme(Cube,Centre+FVector(0,-Pointe.Y,Pointe.Z),FVector(.06f,.071f,.32f),
+				FLinearColor(.94f,.42f,.08f),1.25f,false)->SetRelativeRotation(FRotator(0,0,A));
+		}
+		Forme(Cube,Centre,FVector(.085f,.23f,.23f),FLinearColor(.08f,.76f,1.f),1.9f,false)
+			->SetRelativeRotation(FRotator(0,0,45));
+	}
 }
 
 void AMzParcoursLave::Arriver(AMzMarcheur* M)
@@ -249,7 +292,17 @@ void AMzParcoursLave::Arriver(AMzMarcheur* M)
 	bParti = false; TempsFete = 0.001f; LettresPosees = 0; Lettres->ClearInstances(); M->Feter(11.f);
 	const int32 S = FMath::FloorToInt(Chrono);
 	const FString Bilan = Chutes ? FString::Printf(TEXT("%d chute%s"), Chutes, Chutes > 1 ? TEXT("s") : TEXT("")) : FString(TEXT("sans une seule chute"));
-	if (GEngine) GEngine->AddOnScreenDebugMessage(22, 9.f, FColor(255, 220, 130), FString::Printf(TEXT("Parcours de lave reussi. Bravo Arnaud !   %d min %02d s, %s"), S / 60, S % 60, *Bilan), true, FVector2D(2.4f, 2.4f));
+	Message = FString::Printf(TEXT("Traversée réussie en %d min %02d s, %s !"), S / 60, S % 60, *Bilan); TempsMsg = 9.f;
+	// Une capture de fête et le robot ne doivent jamais modifier le record du joueur.
+	if (!bRobot && bPorteTour && bPorteRonde && Chrono>0.f && (MeilleurTemps<=0.f || Chrono<MeilleurTemps))
+	{
+		const bool bPremier = MeilleurTemps<=0.f;
+		MeilleurTemps = Chrono;
+		if (bPremier) AllumerSceau();
+		Message += bPremier ? TEXT("  Sceaux de Zima allumés") : TEXT("  Nouveau record !");
+		if (!FFileHelper::SaveStringToFile(FString::SanitizeFloat(Chrono),*(FPaths::ProjectSavedDir() / TEXT("ZimaRecord.txt"))))
+			Message += TEXT(" (non enregistré)");
+	}
 	if (bRobot) Noter(FString::Printf(TEXT("ARRIVEE en %.1f s, %d chute(s)"), Chrono, Chutes));
 }
 
@@ -330,9 +383,15 @@ void AMzParcoursLave::Tick(float Dt)
 	AnimerDecor(Dt, M);
 
 	// ---- le jeu ----
-	const bool bTouche = PC->IsInputKeyDown(EKeys::L);
+	const bool bTouche = PC->IsInputKeyDown(EKeys::L) || PC->IsInputKeyDown(EKeys::Gamepad_DPad_Right);
 	if (!bDemarre && T > 1.5f) { bDemarre = true; if (bRobot || FParse::Param(FCommandLine::Get(), TEXT("MzLave")))
-		{ AuDepart(M); float Uv = 0; if (FParse::Value(FCommandLine::Get(), TEXT("MzLaveVue="), Uv)) { float Hv = 16.f; FParse::Value(FCommandLine::Get(), TEXT("MzLaveHaut="), Hv); M->Teleporter(Monde(Uv, 0.f, Hv) / 100.f, Cap());
+		{ AuDepart(M); float Uv = 0; if (FParse::Value(FCommandLine::Get(), TEXT("MzLaveVue="), Uv)) { float Hv = 16.f, DecalageVue = 0.f;
+			  FParse::Value(FCommandLine::Get(), TEXT("MzLaveHaut="), Hv);
+			  FParse::Value(FCommandLine::Get(), TEXT("MzLaveCote="), DecalageVue);
+			  float AzVue = 0.f;
+			  FParse::Value(FCommandLine::Get(), TEXT("MzTourne="), AzVue);
+			  M->Teleporter(Monde(Uv, DecalageVue, Hv) / 100.f, Cap()+AzVue);
+			  M->SetActorHiddenInGame(true);
 			  float Tg = -35.f; FParse::Value(FCommandLine::Get(), TEXT("MzTangage="), Tg); M->Figer(Tg); }   // vue fixe au-dessus du lac : pas de chute dans la lave
 		  float Us = 0; if (FParse::Value(FCommandLine::Get(), TEXT("MzLaveSur="), Us))
 		  {	// -MzLaveSur=<u> : poser le heros sur la plateforme la plus proche de u (essais et captures rasantes)
@@ -340,15 +399,25 @@ void AMzParcoursLave::Tick(float Dt)
 			  M->Teleporter(Monde(Plats[b].U, Plats[b].V, Plats[b].Top + 0.05f) / 100.f, Cap()); float Tg = -8.f; FParse::Value(FCommandLine::Get(), TEXT("MzTangage="), Tg); M->Figer(Tg); M->Liberer();
 		  }
 		  if (FParse::Param(FCommandLine::Get(), TEXT("MzLaveFete"))) { M->Teleporter(Monde(LEN - 8.f, 0.f, 1.6f) / 100.f, Cap()); Arriver(M); } } }
-	if (bTouche && !bL) { AuDepart(M); bVu = false; }
+	if (bTouche && !bL)
+	{
+		bParti = bPorteTour = bPorteRonde = false; Chrono = TempsMsg = TempsFete = 0.f;
+		M->Feter(0.f); M->BiaisExpo = 0.f; Lettres->ClearInstances(); LettresPosees = 0; AuDepart(M);
+	}
 	bL = bTouche;
-	if (M->EnVol()) return;
+	TempsMsg = FMath::Max(0.f, TempsMsg - Dt);
+	bProche = false;
+	if (M->EnVol() || PC->WasInputKeyJustPressed(EKeys::F2) || PC->WasInputKeyJustPressed(EKeys::F3) || PC->WasInputKeyJustPressed(EKeys::F4))
+	{
+		bParti = bPorteTour = bPorteRonde = false;
+		Chrono = 0.f;
+		return;
+	}
 	const FVector Pied = M->PiedsM(); float U, V; Local(Pied, U, V);
 	if (U < -80.f || U > LEN + 80.f || FMath::Abs(V) > 110.f) { if (TempsFete > 0.f) { TempsFete = 0; M->BiaisExpo = 0.f; Lettres->ClearInstances(); LettresPosees = 0; } return; }
 	const bool bDedans = U > 5.f && U < LEN - 13.f && FMath::Abs(V) < LARG;
-	if (GEngine) GEngine->AddOnScreenDebugMessage(4, 0.f, FColor(255, 190, 110), TEXT("Parcours de lave : Espace ou A = sauter, encore en l'air = double saut, puis triple saut.   L = retour au depart   V = vue"));
-	if (!bVu && U > -8.f && U < 6.f && FMath::Abs(V) < LARG && Pied.Z > Ly + 0.8f)
-	{ bVu = true; if (GEngine) GEngine->AddOnScreenDebugMessage(20, 7.f, FColor(255, 220, 130), TEXT("Le parcours de lave : traversez le lac jusqu'aux deux flammes. Toucher la lave ramene ici."), true, FVector2D(2.f, 2.f)); }
+	bSurGue = U < 23.f;
+	bProche = U > -12.f && U < LEN + 12.f && FMath::Abs(V) < LARG + 6.f;
 	if (!bParti && TempsFete <= 0.f && bDedans && U < 20.f) { bParti = true; Chrono = 0; bPorteTour = bPorteRonde = false; }
 	if (bParti) { Chrono += Dt; if (bDedans) { if (U > 47.5f) bPorteTour = true; if (U > TOUR_U) bPorteRonde = true; } }
 	if (TempsFete <= 0.f)
@@ -360,7 +429,7 @@ void AMzParcoursLave::Tick(float Dt)
 	if (bParti && U > LEN - 13.f && M->AuSol() && M->SolComp == Plats[iArrivee].C)
 	{
 		if (bPorteTour && bPorteRonde) Arriver(M);
-		else { bParti = false; if (GEngine) GEngine->AddOnScreenDebugMessage(20, 5.f, FColor(255, 220, 130), TEXT("Il faut passer par le lac : le tour par le bord ne compte pas."), true, FVector2D(2.f, 2.f)); }
+		else { bParti = false; Message = TEXT("Traversez le lac sans contourner les épreuves."); TempsMsg = 5.f; }
 	}
 	if (TempsFete > 0.f) Fete(Dt, M);
 	if (bRobot) Robot(Dt, M);
@@ -381,7 +450,6 @@ void AMzParcoursLave::Robot(float Dt, AMzMarcheur* M)
 	}
 	if (T < 4.f) return;   // le monde finit de se poser
 	if (TempsFete > 0.f) { Noter(FString::Printf(TEXT("REUSSI : parcours traverse en %.1f s de jeu, %d chute(s)"), Chrono, Chutes)); RobotFin = 0.f; return; }
-	if (Chutes > 0 && RobotEtape > 0) { RobotEtape = 0; }   // retour au depart : on reprend du debut
 	if (Chutes >= 6 || RobotTemps > 400.f) { Noter(FString::Printf(TEXT("ECHEC : %d chutes, bloque a l'etape %d apres %.0f s"), Chutes, RobotEtape, RobotTemps)); RobotFin = 7.5f; return; }
 	if (RobotEtape >= RobotOrdre.Num()) return;
 	const int32 iC = RobotOrdre[RobotEtape]; const FVector Pied = M->PiedsM();
@@ -426,4 +494,13 @@ void AMzParcoursLave::Robot(float Dt, AMzMarcheur* M)
 		M->RobotAv = Dist > 0.6f ? 1.f : 0.f;
 		if (M->VitesseZ() < 60.f && M->SautsEnReserve() > 0 && (Pied.Z < TopM + 0.4f || (Pied.Z < TopM + 3.f && Dist > P.Rayon + 2.5f))) M->bRobotSaut = true;
 	}
+}
+
+FString AMzParcoursLave::Consigne() const
+{
+	if (TempsMsg > 0.f) return Message;
+	if (TempsFete > 0.f) return TEXT("Traversée réussie !");
+	if (!bParti || bSurGue) return TEXT("Sautez sur les trois îlots, puis gravissez la tour.");
+	if (!bPorteTour) return TEXT("Franchissez les marches avec le triple saut.");
+	return bPorteRonde ? TEXT("Visez la plateforme entre les deux flammes.") : TEXT("Passez le tourbillon en évitant le geyser.");
 }

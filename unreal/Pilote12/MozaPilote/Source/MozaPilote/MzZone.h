@@ -29,6 +29,7 @@ public:
 	bool Contient(float Xm, float Zm) const;
 	/** Hauteur du sol en metres au point (x, z) du repere web, au niveau affiche. */
 	float Hauteur(float Xm, float Zm) const;
+	double HauteurSurface(double X, double Y) const;
 	/** Hauteur du sol a l'un des cinq paliers exportes (0 = -7, 1 = -4, 2 = 0, 3 = +4, 4 = +7). */
 	float HauteurPalier(int32 k, float Xm, float Zm) const { return N ? HBil(FMath::Clamp(k, 0, 4), FVector2D(Xm, Zm)) : 0.f; }
 	FMzAmbiance Ambiance() const;
@@ -42,7 +43,32 @@ public:
 	/** Profondeur creusee par le laser au point (x, z), en metres (6 m au plus). */
 	float CreuxLaser(float Xm, float Zm) const;
 
+	FVector2D PlacePeuple = FVector2D::ZeroVector;
+ // Distance au milieu de la rue. Les échoppes évitent les maisons
+ // de Balo et la palissade du Puits.
+ // Horloge de comparaison des captures. Le jeu suit le temps réel.
+ double TempsPose=-1.;
+ double EcartEtal(bool Negatif) const
+ {
+  if(Id==TEXT("RES227"))return 2.6;
+  if(Id==TEXT("DON")&&Negatif)return 2.96;
+  if(Id==TEXT("RES122")||Id==TEXT("RES079"))return 4.1;
+  return 3.82;
+ }
+	UPROPERTY(Transient) TArray<UProceduralMeshComponent*> Edifices;
+ UPROPERTY(Transient) UProceduralMeshComponent* LisiereVillage=nullptr;
+ int32 DerniereLisiere=0;
+ // Le tracé du chemin et les bordures plantées partagent la même courbe.
+ double RouteVillage(double Distance) const
+ {
+  const double T=FMath::Clamp((Distance-26.)/42.,0.,1.);
+  const double Virage=6.+double(GetTypeHash(Id)%13);
+  return (Niveau<0.f?-1.:1.)*T*T*(Virage+6.*FMath::Sin(T*5.));
+ }
 	FString Id, Nom, Type, PoleMoins, PolePlus;
+	FString FactionMoins, FactionPlus, Recit;
+	int32 PalierVisible() const { return FMath::RoundToInt(Niveau); }
+	FString FactionActive() const;
 	int32 NiveauCible = 0;
 	float Niveau = 0;
 
@@ -113,6 +139,9 @@ private:
 	UPROPERTY() class UPointLightComponent* FeuFollet = nullptr;
 	float TempsFeu = 0;
 	void AnimerFeuFollet(float Dt);
+	UPROPERTY() UProceduralMeshComponent* ParementsCIT = nullptr;
+	bool bTracesMia = true;
+	int32 VeilleCIT = -8;
 	UPROPERTY() class UMaterialInstanceDynamic* BoisDyn = nullptr;
 	UPROPERTY() class UMaterialInstanceDynamic* AuroreDyn = nullptr;
 	UPROPERTY() class UProceduralMeshComponent* AuroreComp = nullptr; // cendre a -7, givre a +7

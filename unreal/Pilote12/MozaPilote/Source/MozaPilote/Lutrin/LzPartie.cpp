@@ -1,8 +1,12 @@
 #include "LzPartie.h"
 #include "Templates/Function.h"
 #include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Misc/AutomationTest.h"
+#endif
 
 const TCHAR* Lz::ROUE[6] = { TEXT("Feu"), TEXT("Pierre"), TEXT("Vent"), TEXT("Glace"), TEXT("Eau"), TEXT("Sève") };
 
@@ -11,13 +15,8 @@ static FLinearColor Hex(const TCHAR* H) { return FLinearColor::FromSRGBColor(FCo
 const TArray<FLzFaction>& Lz::Factions()
 {
 	static const TArray<FLzFaction> F = {
-		{ TEXT("Feu"),    TEXT("Les Braisiers"),          Hex(TEXT("e0643a")) },
-		{ TEXT("Pierre"), TEXT("L'Ordre du Socle"),       Hex(TEXT("c4407e")) },
-		{ TEXT("Vent"),   TEXT("La Compagnie des Vents"), Hex(TEXT("b9a6f0")) },
-		{ TEXT("Glace"),  TEXT("La Veille Blanche"),      Hex(TEXT("8fd0f5")) },
-		{ TEXT("Eau"),    TEXT("La Ligue des Marées"),    Hex(TEXT("2f8fd0")) },
-		{ TEXT("Sève"),   TEXT("Le Cercle des Racines"),  Hex(TEXT("62b544")) },
-		{ TEXT("Ombre"),  TEXT("L'Ombre"),                Hex(TEXT("7a4a9a")) } };
+#include "LzPeuples.inl"
+		{ TEXT("Ombre"),  TEXT("L'Ombre"),                Hex(TEXT("7a4a9a")), {}, {}, {}, {}, {}, {} } };
 	return F;
 }
 FLinearColor Lz::Couleur(const FString& K)
@@ -45,6 +44,31 @@ bool FLzPartie::Charger(const FString& Fichier)
 {
 	FString Texte; TSharedPtr<FJsonObject> R;
 	if (!FFileHelper::LoadFileToString(Texte, *Fichier) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Texte), R) || !R.IsValid()) return false;
+	// Même fichier que le pilote, pour les chroniques des zones.
+	Chroniques.Reset();
+	FString Racine = FPaths::GetPath(Fichier);
+	if (FPaths::GetCleanFilename(Racine) == TEXT("actuel")) Racine = FPaths::GetPath(Racine);
+	FString Livre;
+	TSharedPtr<FJsonObject> Donnees;
+	const TArray<TSharedPtr<FJsonValue>>* Fiches = nullptr;
+	if (FFileHelper::LoadFileToString(Livre, *(FPaths::GetPath(Racine) / TEXT("zones.json"))) &&
+		FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Livre), Donnees) &&
+		Donnees.IsValid() && Donnees->TryGetArrayField(TEXT("zones"), Fiches))
+	{
+		for (const auto& Valeur : *Fiches)
+		{
+			const auto Objet = Valeur->AsObject();
+			FString Code;
+			FLzChronique Fiche;
+			if (Objet.IsValid() && Objet->TryGetStringField(TEXT("id"), Code) &&
+				Objet->TryGetStringField(TEXT("nom"), Fiche.Nom) &&
+				Objet->TryGetStringField(TEXT("recit"), Fiche.Recit) && !Fiche.Recit.IsEmpty())
+			{
+				Objet->TryGetStringArrayField(TEXT("paliers"), Fiche.Paliers);
+				Chroniques.Add(Code, MoveTemp(Fiche));
+			}
+		}
+	}
 	MondeId = R->GetStringField(TEXT("id"));
 	T.Reset(); Aretes.Reset();
 	for (const TSharedPtr<FJsonValue>& V : R->GetArrayField(TEXT("tuiles")))
@@ -111,7 +135,7 @@ FString FLzPartie::FacZone(int32 i) const
 {
 	const int32 n = Niv.IsValidIndex(i) ? Niv[i] : 0;
 	if (T[i].bMort) return TEXT("Ombre");
-	return n > 0 ? T[i].Plus : n < 0 ? T[i].Moins : FString(TEXT("Neutre"));
+	return Lz::Alignement(n, T[i].Moins, T[i].Plus);
 }
 int32 FLzPartie::Humain() const { for (int32 k = 0; k < Joueurs.Num(); k++) if (!Joueurs[k].bIA) return k; return 0; }
 
@@ -127,6 +151,14 @@ bool FLzPartie::Visable(int32 i, int32 n) const
 {
 	if (T[i].bMort || Own[i] == n || Own[i] < -1) return false;
 	for (int32 v : T[i].V) if (Own[v] == n) return true;
+	return false;
+}
+
+bool FLzPartie::PeutPurifier(int32 i) const
+{
+	if (bFini || !Mode.IsEmpty() || !Joueurs.IsValidIndex(Tour) || Joueurs[Tour].bIA) return false;
+	if (!T.IsValidIndex(i) || !T[i].bMort || !Own.IsValidIndex(i) || Own[i] != -2 || !Niv.IsValidIndex(i)) return false;
+	for (int32 v : T[i].V) if (Own.IsValidIndex(v) && Own[v] == Tour) return true;
 	return false;
 }
 /* 13 déc. (utilisateur) : la Citadelle « prend un rôle de commandement » : « un bonus à la faction de la Citadelle », « bonus 1 et 2 ».
@@ -281,16 +313,24 @@ TArray<int32> FLzPartie::CitadellesAMonter() const
 
 TArray<FLzAction> FLzPartie::ActionsDe(int32 i) const
 {
-	TArray<FLzAction> A; if (!T.IsValidIndex(i) || T[i].bMort || Joueurs.Num() == 0) return A;
+	TArray<FLzAction> A; if (!T.IsValidIndex(i) || Joueurs.Num() == 0) return A;
+	const int32 Joueur = Humain();
+	if (!Joueurs.IsValidIndex(Joueur)) return A;
+	const FLzFaction* Peuple = Lz::Factions().FindByPredicate([&](const FLzFaction& F) { return F.K == Joueurs[Joueur].K; });
+	if (T[i].bMort)
+	{
+		if (PeutPurifier(i)) A.Add({ TEXT("purifier"), Peuple ? Peuple->Purifier : FString(TEXT("Purifier")), TEXT("Fin du tour sans attaque · libre au niveau 0") });
+		return A;
+	}
 	const int32 n = Humain(), o = Own[i]; const FString& ty = T[i].Type; const TMap<int32, int32>& L = Liens[n];
 	const int32* Cur = L.Find(i);
 	const FString Etat = Cur ? (Relie(i, *Cur, n) ? TEXT("à présent : ") + T[*Cur].Nom : TEXT("ligne coupée vers ") + T[*Cur].Nom) : FString(TEXT("rien pour l'instant"));
 	int32 Ici = 0, EnRoute = 0; for (const FLzBete& b : Betes) { if (b.Pos == i && b.N == n) Ici++; if (b.N == n && b.Vers == i) EnRoute++; }
 	const int32* S = Stock.Find(i); const int32 St = S ? *S : 0;
-	if (o == n && ty == TEXT("ANT")) { A.Add({ TEXT("envoi"), TEXT("Envoyer les créatures vers…"), Etat }); A.Add({ TEXT("voir"), TEXT("Voir les créatures"), FString::Printf(TEXT("réserve %d sur %d · %d ici"), St, COUT_BETE, Ici) }); }
-	else if (o == n && ty == TEXT("DON")) { A.Add({ TEXT("envoi"), TEXT("Attaquer avec les bêtes armées…"), Etat }); A.Add({ TEXT("voir"), TEXT("Voir les créatures"), FString::Printf(TEXT("%d arme%s · %d ici"), St, St > 1 ? TEXT("s") : TEXT(""), Ici) }); }
-	else if (o == n && ty == TEXT("RES")) A.Add({ TEXT("envoi"), TEXT("Nourrir un Antre ou un Donjon…"), Etat });
-	else if (o != n && Visable(i, n)) A.Add({ TEXT("attaque"), TEXT("Attaquer cette tuile…"), FString::Printf(TEXT("force demandée %d%s"), BesoinDe(i, n), EnRoute ? *FString::Printf(TEXT(" · %d en route"), EnRoute) : TEXT("")) });
+	if (o == n && ty == TEXT("ANT")) { A.Add({ TEXT("envoi"), Peuple ? Peuple->Antre : FString(TEXT("Envoyer les créatures")), Etat }); A.Add({ TEXT("voir"), TEXT("Voir les créatures"), FString::Printf(TEXT("réserve %d sur %d · %d ici"), St, COUT_BETE, Ici) }); }
+	else if (o == n && ty == TEXT("DON")) { A.Add({ TEXT("envoi"), Peuple ? Peuple->Donjon : FString(TEXT("Attaquer avec les bêtes")), Etat }); A.Add({ TEXT("voir"), TEXT("Voir les créatures"), FString::Printf(TEXT("%d arme%s · %d ici"), St, St > 1 ? TEXT("s") : TEXT(""), Ici) }); }
+	else if (o == n && ty == TEXT("RES")) A.Add({ TEXT("envoi"), Peuple ? Peuple->Ressource : FString(TEXT("Ravitailler")), Etat });
+	else if (o != n && Visable(i, n)) A.Add({ TEXT("attaque"), Peuple ? Peuple->Attaque : FString(TEXT("Attaquer")), FString::Printf(TEXT("force demandée %d%s"), BesoinDe(i, n), EnRoute ? *FString::Printf(TEXT(" · %d en route"), EnRoute) : TEXT("")) });
 	return A;
 }
 
@@ -324,6 +364,22 @@ TArray<FLzCible> FLzPartie::Cibles() const
 void FLzPartie::FaireAction(const FString& Id)
 {
 	if (Sel < 0 || bFini || !Joueurs.IsValidIndex(Tour) || Joueurs[Tour].bIA) return;
+	if (Id == TEXT("purifier"))
+	{
+		if (!PeutPurifier(Sel)) return;
+		// L'Ombre reste inaccessible pendant la production et la marche.
+		// Sa libération ne compte jamais comme une conquête.
+		FinChoix();
+		Resoudre(Tour, true);
+		T[Sel].bMort = false;
+		Own[Sel] = -1;
+		Niv[Sel] = 0;
+		Stock.Remove(Sel);
+		Refus.Reset();
+		TourSuivant();
+		return;
+	}
+	if (!T.IsValidIndex(Sel) || T[Sel].bMort) return;
 	if (Id == TEXT("envoi")) { Mode = TEXT("soutiens"); LienDe = Sel; }
 	else if (Id == TEXT("attaque")) { Mode = TEXT("sources"); VersSel = Sel; }
 	Version++;
@@ -391,7 +447,7 @@ int32 FLzPartie::MeilleureCible(int32 De, int32 n) const
 
 /* Règle 3 (29 nov.) : à la fin du tour, les Ressources produisent, les Antres font naître, toutes les bêtes avancent d'une tuile.
    À l'arrivée, une bête prend la tuile si sa force atteint la force demandée ; sinon elle tombe. */
-void FLzPartie::Resoudre(int32 n)
+void FLzPartie::Resoudre(int32 n, bool bPurification)
 {
 	TMap<int32, int32>& L = Liens[n]; TArray<int32> Perdus;
 	for (auto It = L.CreateIterator(); It; ++It)
@@ -423,12 +479,14 @@ void FLzPartie::Resoudre(int32 n)
 	}
 	// Que l'Omnimessie guide chaque bête d'une tuile à l'autre ; celles qui tombent retournent au scrapcode.
 	// une étape d'une tuile ; faux quand la bête s'arrête (arrivée, armée au Donjon, tombée)
-	auto Etape = [this, n](FLzBete& b) -> bool
+	auto Etape = [this, n, bPurification](FLzBete& b) -> bool
 	{
 		if (!b.Ch.Num()) { if (Own[b.Pos] == n && T[b.Pos].Type == TEXT("DON")) Armer(b); else if (!Rediriger(b)) b.bMort = true; return false; }
 		if (!Visable(b.Vers, n) && !(Own[b.Vers] == n && T[b.Vers].Type == TEXT("DON")) && !Rediriger(b)) { b.bMort = true; return false; }
 		const int32 nx = b.Ch[0];
 		if (Own[nx] != n && nx != b.Vers) { b.bMort = true; return false; } // le chemin est coupé
+		// Conserver la créature et son dernier pas pour le prochain tour.
+		if (bPurification && nx == b.Vers && Own[nx] != n) return false;
 		b.Ch.RemoveAt(0); b.Pos = nx;
 		if (!b.Ch.Num())
 		{
@@ -479,3 +537,68 @@ bool FLzPartie::JouerIA(bool bAussiHumain)
 	if (bFini || !Joueurs.IsValidIndex(Tour) || (!Joueurs[Tour].bIA && !bAussiHumain)) return false;
 	const int32 n = Tour; LiensAuto(n, false); Resoudre(n); TourSuivant(); return true;
 }
+
+#if WITH_DEV_AUTOMATION_TESTS
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLzTestCatalogue, "MozaPilote.Lutrin.Catalogue",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLzTestCatalogue::RunTest(const FString&)
+{
+	const FString Dossier = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("../Donnees/lutrin/actuel"));
+	FString Texte;
+	TSharedPtr<FJsonObject> Index;
+	TArray<FString> Ids;
+	if (!FFileHelper::LoadFileToString(Texte, *(Dossier / TEXT("mondes.json"))) ||
+		!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Texte), Index) ||
+		!Index.IsValid() || !Index->TryGetStringArrayField(TEXT("mondes"), Ids)) return false;
+	TestEqual(TEXT("Nombre de mondes"), Ids.Num(), 22);
+	for (const FString& Id : Ids)
+	{
+		FLzPartie Partie;
+		if (!TestTrue(Id, Partie.Charger(Dossier / (Id + TEXT(".json"))))) continue;
+		FRandomStream Alea(1213);
+		Partie.Commencer(TEXT("Glace"), 4, 20, Alea);
+		TestEqual(Id, Partie.MondeId, Id);
+		TestEqual(Id, Partie.Own.Num(), Partie.T.Num());
+		for (int32 Royaume = 0; Royaume < 5; ++Royaume)
+		{
+			TestTrue(FString::Printf(TEXT("%s Donjon %d"), *Id, Royaume),
+				Partie.T.ContainsByPredicate([Royaume](const FLzTuile& Tuile) {
+					return Tuile.Roy == Royaume && !Tuile.bMort && Tuile.Type == TEXT("DON") && Tuile.P.Num() == 5;
+				}));
+		}
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLzTestPurification, "MozaPilote.Lutrin.Purification",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLzTestPurification::RunTest(const FString&)
+{
+	FLzPartie P;
+	P.bFini = false;
+	P.Joueurs.SetNum(2);
+	P.Joueurs[0].bIA = false;
+	P.Liens.SetNum(2);
+	P.T.SetNum(4);
+	P.Own = {0,-2,-2,-1};
+	P.Niv = {1,-3,0,0};
+	P.T[0].V = {1,3};
+	P.T[1].V = {0,2};
+	P.T[2].V = {1};
+	P.T[3].V = {0};
+	P.T[1].bMort = P.T[2].bMort = true;
+	P.T[1].Plus = TEXT("Glace"); P.T[1].Moins = TEXT("Feu");
+	P.Toucher(2); P.FaireAction(TEXT("purifier"));
+	TestTrue(TEXT("Ombre éloignée refusée"), P.Tour==0 && P.T[2].bMort);
+	P.Toucher(1);
+	TestTrue(TEXT("Une seule action adjacente"), P.ActionsDe(1).Num()==1 && !P.Visable(1,0));
+	FLzBete Bete;
+	Bete.bNe=false; Bete.Vers=3; Bete.Ch.Add(3);
+	P.Betes.Add(Bete);
+	P.FaireAction(TEXT("purifier"));
+	TestTrue(TEXT("Tuile libre et neutre"), P.Sel==1 && P.Tour==1 && !P.T[1].bMort && P.Own[1]==-1 && P.Niv[1]==0 && P.FacZone(1)==TEXT("Neutre"));
+	TestTrue(TEXT("Assaut différé sans perte"), P.Prises.IsEmpty() && P.Betes.Num()==1 && P.Betes[0].Pos==0 && P.Betes[0].Ch.Num()==1);
+	TestTrue(TEXT("Autre Ombre intacte"), P.T[2].bMort && P.Own[2]==-2 && !P.PeutPurifier(2));
+	return true;
+}
+#endif

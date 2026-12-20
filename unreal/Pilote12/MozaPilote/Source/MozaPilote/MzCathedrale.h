@@ -27,7 +27,7 @@ struct FMzNoeudGrotte
 void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshComponent* Col, FMzRuine& Info);
 
 /** Cloche titanesque tombee au sommet du pic : bronze (section 0, avec collision), glacons (section 1). Hauteur en metres, levre en Z = 0, deja inclinee. */
-void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur);
+void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur, TFunctionRef<float(const FVector&)> Assise);
 
 /** Grotte creusee le long des noeuds (repere du monde, metres) : le premier et le dernier noeud sont des bouches.
  *  Sections : 0 = roche, cristaux et sol (materiau a couleur de sommet), 1 = glace. Col recoit la collision.

@@ -1,4 +1,6 @@
 #include "MzZone.h"
+#include "MzPisteLoges.h"
+#include "Lutrin/LzPartie.h"
 #include "ProceduralMeshComponent.h"
 #include "IImageWrapper.h"
 #include "IImageWrapperModule.h"
@@ -10,6 +12,7 @@
 #include "Misc/Parse.h"
 #include "Misc/PackageName.h"
 #include "Components/StaticMeshComponent.h"
+#include "MzSilhouettes.h"
 #include "Engine/StaticMesh.h"
 #include "MzCathedrale.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -19,6 +22,28 @@
 #include "Misc/Paths.h"
 
 static const int32 NIVEAUX[5] = { -7, -4, 0, 4, 7 };
+
+// Décor de Givrecloche : le verre et les cierges gèlent, ou le
+// manteau de neige laisse reparaître les fourneaux de la nef.
+static int32 PhaseGivrecloche(float Valeur)
+{
+	return FMath::Clamp(FMath::RoundToInt(Valeur),-7,7);
+}
+static void HabillerGivrecloche(UProceduralMeshComponent* Nef, float Valeur)
+{
+	const int32 Phase=PhaseGivrecloche(Valeur);
+	Nef->SetMeshSectionVisible(4,Phase>0);
+	Nef->SetMeshSectionVisible(5,Phase>0);
+	Nef->SetMeshSectionVisible(6,Phase<0);
+	Nef->SetMeshSectionVisible(7,Phase<0);
+	// Les couronnes et les fourneaux signent le premier palier.
+	// Les six suivants s'ajoutent dans les deux sens, y compris au retour à zéro.
+	for(int32 Palier=2;Palier<=7;++Palier)
+	{
+		Nef->SetMeshSectionVisible(6+Palier,Phase>=Palier);
+		Nef->SetMeshSectionVisible(12+Palier,Phase<=-Palier);
+	}
+}
 static const float LARGEUR_BORD = 55.f; // metres : rampe vers la hauteur 0 au bord de chaque zone
 static const TCHAR* SUFFIXES[5] = { TEXT("m7"), TEXT("m4"), TEXT("p0"), TEXT("p4"), TEXT("p7") };
 
@@ -38,6 +63,11 @@ static bool LirePng(const FString& Fichier, ERGBFormat Format, int32 Bits, TArra
 	IImageWrapperModule& Module = FModuleManager::LoadModuleChecked<IImageWrapperModule>(TEXT("ImageWrapper"));
 	TSharedPtr<IImageWrapper> Image = Module.CreateImageWrapper(EImageFormat::PNG);
 	if (!Image.IsValid() || !Image->SetCompressed(Donnees.GetData(), Donnees.Num()) || !Image->GetRaw(Format, Bits, Brut)) { UE_LOG(LogTemp, Error, TEXT("MozaPilote : PNG illisible %s"), *Fichier); return false; }
+	if (Image->GetHeight()!=Image->GetWidth())
+	{
+		UE_LOG(LogTemp, Error, TEXT("Grille non carrée %s"), *Fichier);
+		return false;
+	}
 	Largeur = Image->GetWidth();
 	return true;
 }
@@ -62,6 +92,15 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 {
 	Id = Fiche->GetStringField(TEXT("id")); Nom = Fiche->GetStringField(TEXT("nom")); Type = Fiche->GetStringField(TEXT("type"));
 	Fiche->TryGetStringField(TEXT("pole_moins"), PoleMoins); Fiche->TryGetStringField(TEXT("pole_plus"), PolePlus);
+	Fiche->TryGetStringField(TEXT("recit"), Recit);
+	if (!Fiche->TryGetStringField(TEXT("faction_moins"),FactionMoins) ||
+		!Fiche->TryGetStringField(TEXT("faction_plus"),FactionPlus) ||
+		FactionMoins==FactionPlus || !Lz::Factions().ContainsByPredicate([&](const FLzFaction& F){return F.K==FactionMoins;}) ||
+		!Lz::Factions().ContainsByPredicate([&](const FLzFaction& F){return F.K==FactionPlus;}))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Pôles absents ou invalides pour %s"), *Id);
+		return false;
+	}
 	N = Fiche->GetIntegerField(TEXT("n")); X0 = Fiche->GetNumberField(TEXT("x0")); Z0 = Fiche->GetNumberField(TEXT("z0")); Pas = PasM;
 	for (const TSharedPtr<FJsonValue>& P : Fiche->GetArrayField(TEXT("poly"))) { const auto& A = P->AsArray(); Poly.Add(FVector2D(A[0]->AsNumber(), A[1]->AsNumber())); }
 	const TArray<TSharedPtr<FJsonValue>>* Pal;
@@ -232,6 +271,27 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 		Creux.SetNumZeroed(Pixels.Num());
 		for (int32 s = 0; s < Pixels.Num(); s++) Creux[s] = DansCreux(PosXY[s].X, PosXY[s].Y) ? 1 : 0;
 	}
+	// Terrasse étroite du quartier, raccordée aux hauteurs du biome par un talus.
+	// Le sol du marcheur et le maillage lisent les mêmes cinq grilles.
+	PlacePeuple=MzSilhouettes::Clairiere(*this);
+	for(int32 Etape=0;Etape<5;++Etape)
+	{
+		float Assise=-1.e8f;
+		for(int32 U=-5;U<=5;++U) for(int32 V=-6;V<=5;++V)
+			Assise=FMath::Max(Assise,HauteurPalier(Etape,PlacePeuple.X+U*5.,PlacePeuple.Y+V*5.));
+		for(int32 Ligne=0;Ligne<N;++Ligne) for(int32 Colonne=0;Colonne<N;++Colonne)
+		{
+			const double DX=X0+Colonne*Pas-PlacePeuple.X,DY=Z0+Ligne*Pas-PlacePeuple.Y;
+			if (FMath::Abs(DX)>69. || FMath::Abs(DY)>69.) continue;
+			const double D=FMath::Sqrt(DX*DX+DY*DY);
+			// Un bord irrégulier, commun au terrain et à la marche. La bande
+   // intérieure accueille les habitations et les bosquets de lisière.
+   const double Limite=60.+4.3*FMath::Sin(DX*.113+DY*.08)+3.6*FMath::Cos(DY*.16);
+   const float Poids=1.f-FMath::SmoothStep(32.f,float(Limite),float(D));
+			float& Valeur=H[Etape][Ligne*N+Colonne];
+			Valeur=FMath::Lerp(Valeur,Assise+(Id==TEXT("RES122")?0.f:float(.022*DY+.13*FMath::Sin(DX*.34))),Poids);
+		}
+	}
 	Reconstruire(true);
 	if (Mat) Sol->SetMaterial(0, Mat);
 	if (Id == TEXT("MAR")) { Habiller(); Reconstruire(false); }
@@ -294,7 +354,27 @@ void AMzZone::Reconstruire(bool bPremier)
 		}
 	}
 	auto HQ = [&](int32 i, int32 j) { return HF[FMath::Clamp(j, 0, NF - 1) * NF + FMath::Clamp(i, 0, NF - 1)]; };
-	const uint8 AlphaNiveau = uint8(FMath::Clamp((Niveau + 7.f) / 14.f, 0.f, 1.f) * 255.f); // le materiau lit le niveau dans l'alpha
+	// Chaque bâtiment ouvre son propre sentier dans la couleur du relief.
+	// Les points d'arrivée sont ceux de l'atelier, y compris après permutation.
+	const FString& PeupleSol=Niveau<0.f?FactionMoins:FactionPlus;
+	const float Intensite=FMath::Abs(Niveau);
+	const bool Forge=PeupleSol==TEXT("Feu"), Glace=PeupleSol==TEXT("Glace");
+	const FColor Terre=Forge?FColor(80,53,47):Glace?FColor(95,122,148):
+		PeupleSol==TEXT("Eau")?FColor(78,101,83):PeupleSol==TEXT("Sève")?FColor(108,123,60):
+		PeupleSol==TEXT("Vent")?FColor(191,132,77):FColor(155,124,110);
+	FVector2D Arrivees[7];
+	const bool FoireGivree=Id==TEXT("MAR");
+ const int NbVoies=FMath::Clamp(FMath::CeilToInt(Intensite),0,7);
+	for(int V=0;V<NbVoies;++V)Arrivees[V]=MzSilhouettes::Implantation(PeupleSol,V+1,Id);
+	// Préparer les deux lacets une seule fois par reconstruction.
+    const int32 RangLoges=FMath::Abs(FMath::RoundToInt(Niveau));
+    const float Loges=FoireGivree && RangLoges>=1 && RangLoges<=3 ?FMath::SmoothStep(0.f,1.f,Intensite)*(1.f-FMath::SmoothStep(3.f,4.f,Intensite)):0.f;
+    FVector2D Lacets[2][16];
+    if(Loges>0.f){
+        for(int32 Cote=0;Cote<2;++Cote)for(int32 J=0;J<=15;++J)
+            Lacets[Cote][J]=Arrivees[0]+FVector2D(MzPisteLoges(Cote?1:-1,15.8+4.65*RangLoges,J*2.));
+    }
+    const uint8 AlphaNiveau = uint8(FMath::Clamp((Niveau + 7.f) / 14.f, 0.f, 1.f) * 255.f); // le materiau lit le niveau dans l'alpha
 	for (int32 s = 0; s < NS; s++)
 	{
 		const int32 q = Pixels[s], i = q % NF, j = q / NF;
@@ -314,7 +394,92 @@ void AMzZone::Reconstruire(bool bPremier)
 			const FColor& a = C[A][p]; const FColor& b = C[B][p];
 			R += w * FMath::Lerp<float>(a.R, b.R, K); G += w * FMath::Lerp<float>(a.G, b.G, K); Bl += w * FMath::Lerp<float>(a.B, b.B, K);
 		}
-		if (Cr > 0.f) { const float f = 1.f - 0.82f * FMath::Clamp(Cr / 1.2f, 0.f, 1.f); R *= f; G *= f; Bl *= f; }
+		if (NbVoies && !Anneau[s] && FMath::Abs(PosXY[s].X-PlacePeuple.X)<33. && FMath::Abs(PosXY[s].Y-PlacePeuple.Y)<70.)
+		{
+			const FVector2D Piste(PosXY[s].X-PlacePeuple.X,PosXY[s].Y-PlacePeuple.Y);
+			const double Grain=FMath::Sin(Piste.X*2.17+Piste.Y*.73)*FMath::Cos(Piste.Y*1.77);
+			float Trace=0.f,Suie=0.f;
+   if(Piste.Y<-26.){
+    const double D=-Piste.Y;
+    const double Ecart=FMath::Abs(Piste.X-RouteVillage(D))+.27*Grain;
+    const double Portee=35.+4.5*Intensite;
+    Trace=float(FMath::Min(1.f,Intensite)*(1.-FMath::SmoothStep(Portee-8.,Portee,D))
+      *(1.-FMath::SmoothStep(1.1,3.4,Ecart)));
+   }
+			for(int V=0;V<NbVoies;++V){
+				const FVector2D D=V==0?FVector2D(0,-29):V==1||V==2?Arrivees[0]:FVector2D(0,-3);
+				const FVector2D E=V==0?FVector2D(0,-3):Arrivees[V], DE=E-D;
+				const double T=FMath::Clamp(FVector2D::DotProduct(Piste-D,DE)/FMath::Max(1.,DE.SizeSquared()),0.,1.);
+				const float Distance=float((Piste-D-DE*T).Size()+.39*Grain);
+				const float Force=FMath::SmoothStep(0.f,1.f,Intensite-V);
+				Trace=FMath::Max(Trace,Force*(1.f-FMath::SmoothStep(1.15f,3.25f,Distance)));
+				const float Rayon=V==0||V==2?3.f:6.f;
+				Suie=FMath::Max(Suie,Force*(1.f-FMath::SmoothStep(Rayon*.52f,Rayon+2.4f,float((Piste-Arrivees[V]).Size()+Grain))));
+			}
+			float Poids=.83f*FMath::Max(Trace,Suie);
+   float Ton=(1.f+.13f*float(Grain))*(1.f-Suie*(Forge?.56f:.28f));
+   FColor SolRoute=Terre;
+   if(FoireGivree){
+    // La bifurcation se détache avant les deux étals. Son coude rejoint le pied du guet.
+    float VersGuet=0.f;
+    if(NbVoies>=3 && Piste.Y < -9.){
+        const FVector2D DepartGuet=Arrivees[2]+FVector2D(Glace?-6.2:6.2,-9.25);
+        const FVector2D Coude(DepartGuet.X,-23.9);
+        const FVector2D Bifurcation(0.,-25.8);
+        auto DistanceVoie=[&](FVector2D Debut,FVector2D Fin){
+            const FVector2D AxeVoie=Fin-Debut;
+            const double Avance=FMath::Clamp(FVector2D::DotProduct(Piste-Debut,AxeVoie)/FMath::Max(.001,AxeVoie.SizeSquared()),0.,1.);
+            return (Piste-Debut-AxeVoie*Avance).Size();
+        };
+        const double Ecart=FMath::Min(DistanceVoie(Bifurcation,Coude),DistanceVoie(Coude,DepartGuet+FVector2D(0.,4.)));
+        VersGuet=FMath::SmoothStep(2.f,3.f,Intensite)*float(1.-FMath::SmoothStep(.68,2.04,Ecart+.18*Grain));
+        Trace=FMath::Max(Trace,VersGuet);
+    }
+    float CheminLoge=0.f;
+    if(Loges>0.f && FMath::Abs(Piste.X)<15. && Piste.Y>1. && Piste.Y<28.){
+        const int32 Cote=Piste.X>0.?1:0;
+        double Dist2=16.;
+        for(int32 J=1;J<=15;++J){
+            const FVector2D Delta=Lacets[Cote][J]-Lacets[Cote][J-1],Depuis=Piste-Lacets[Cote][J-1];
+            const double U=FMath::Clamp(FVector2D::DotProduct(Depuis,Delta)/FMath::Max(.001,Delta.SizeSquared()),0.,1.);
+            Dist2=FMath::Min(Dist2,(Depuis-Delta*U).SizeSquared());
+        }
+        CheminLoge=Loges*float(1.-FMath::SmoothStep(.62,1.85,FMath::Sqrt(Dist2)+.14*Grain));
+        Trace=FMath::Max(Trace,CheminLoge);
+    }
+    // Le terrassement de la foire recouvre les anciennes strates rocheuses.
+    // Garder les crevasses des versants et les impacts de laser intacts.
+    const double Bord=FMath::Max(FMath::Abs(Piste.X)/33.,FMath::Abs(Piste.Y)/43.);
+    const float Couche=FMath::Min(1.f,Intensite)*float(FMath::SmoothStep(.72,.94,Nor[s].Z)
+     *(1.-FMath::SmoothStep(.73,1.,Bord)));
+    // Des stries de vent restent visibles au-delà de la neige piétinée.
+    const float Ride=float(10.*FMath::Sin(Piste.X*.52+Piste.Y*.19)+6.*Grain);
+    const float Passage=FMath::Max(Trace,Suie);
+    const float Tassage=FMath::SmoothStep(2.f,6.f,Intensite);
+    const float Poudre=Couche*(Glace?FMath::Lerp(.39f+.46f*Passage,.87f,Tassage):.79f+.08f*Passage);
+    R=FMath::Lerp(R,Glace?173.f-19.f*Tassage+Ride:169.f+Ride,Poudre);
+    G=FMath::Lerp(G,Glace?196.f-14.f*Tassage+Ride:177.f+Ride,Poudre);
+    Bl=FMath::Lerp(Bl,Glace?218.f-15.f*Tassage+Ride:187.f+Ride,Poudre);
+    // Deux sillons du traîneau convergent vers la passerelle du marché.
+    const double Axe=FMath::Abs(Piste.X-RouteVillage(FMath::Max(26.,-Piste.Y)));
+    const double Sillon=1.-FMath::SmoothStep(.14,1.02,FMath::Abs(Axe-1.24));
+    const float Patins=Trace*float(Sillon*FMath::SmoothStep(19.,28.,-Piste.Y));
+    SolRoute=Forge?FColor(123,95,79):FColor(85,121,143);
+    Ton=(1.f-.32f*CheminLoge-.37f*VersGuet)*(1.f+.082f*float(Grain))*(1.f-.16f*Suie-.19f*Patins);
+    Poids=.85f*FMath::Max(Trace,.74f*Suie);
+   }
+   R=FMath::Lerp(R,SolRoute.R*Ton,Poids);
+   G=FMath::Lerp(G,SolRoute.G*Ton,Poids);
+   Bl=FMath::Lerp(Bl,SolRoute.B*Ton,Poids);
+		}
+		if (FoireGivree && !Anneau[s] && Nor[s].Z<.72 && (PosXY[s]-Sommet).SizeSquared()<14400.) {
+            // La neige ne tient que sur les replats de la cuvette.
+            const float Face=float(1.-FMath::SmoothStep(.32,.72,Nor[s].Z));
+            R=FMath::Lerp(R,29.f,Face);
+            G=FMath::Lerp(G,35.f,Face);
+            Bl=FMath::Lerp(Bl,44.f,Face);
+        }
+        if (Cr > 0.f) { const float f = 1.f - 0.82f * FMath::Clamp(Cr / 1.2f, 0.f, 1.f); R *= f; G *= f; Bl *= f; }
 		if (Crateres.Num() && !Anneau[s])
 		{	// anneau brule autour du bourrelet, strie de trainees rayonnantes
 			float Br = 0.f;
@@ -342,8 +507,14 @@ void AMzZone::Reconstruire(bool bPremier)
 		Sol->CreateMeshSection(0, Pos, Tri, Nor, UV, Col, Tan, false);
 	}
 	else Sol->UpdateMeshSection(0, Pos, Nor, UV, Col, Tan);
-	// vitraux : presque tout est brise et sombre a -7, davantage de panneaux tiennent vers +7 (mais la casse reste)
-	if (AuroreDyn) AuroreDyn->SetScalarParameterValue(TEXT("Force"), FMath::Clamp((Niveau - 1.5f) / 5.5f, 0.f, 1.f));
+	if(PhaseGivrecloche(NiveauConstruit)!=PhaseGivrecloche(Niveau))
+	{
+		TInlineComponentArray<UProceduralMeshComponent*> PiecesNef;
+		GetComponents(PiecesNef);
+		for(UProceduralMeshComponent* Nef : PiecesNef)
+			if(Nef->ComponentHasTag(TEXT("NefGivrecloche"))) HabillerGivrecloche(Nef,Niveau);
+	}
+	if (AuroreDyn) AuroreDyn->SetScalarParameterValue(TEXT("Force"), .53f * FMath::Clamp((Niveau - 1.5f) / 5.5f, 0.f, 1.f));
 	if (AuroreComp) AuroreComp->SetVisibility(Niveau > 1.5f);
 	if (BoisDyn) { BoisDyn->SetScalarParameterValue(TEXT("Cendre"), FMath::Clamp((-Niveau - 0.5f) / 6.f, 0.f, 1.f)); BoisDyn->SetScalarParameterValue(TEXT("Givre"), FMath::Clamp((Niveau - 0.5f) / 6.f, 0.f, 1.f)); }
 	if (VitrailDyn) VitrailDyn->SetScalarParameterValue(TEXT("Casse"), FMath::Lerp(0.9f, 0.12f, FMath::Clamp((Niveau + 7.f) / 14.f, 0.f, 1.f)));
@@ -371,11 +542,13 @@ void AMzZone::Reconstruire(bool bPremier)
 		Etals[e]->SetWorldLocation(FVector(EtalsXY[e].X * 100.f, EtalsXY[e].Y * 100.f, (Hauteur(EtalsXY[e].X, EtalsXY[e].Y) + EtalsDz[e] + (EtalsToujours[e] ? 0.f : -1.4f * FMath::Clamp((-2.f - Niveau) / 2.f, 0.f, 1.f))) * 100.f)); // aux niveaux bas les etals sont a demi pris dans la glace
 		
 	}
+	MzSilhouettes::Dessiner(*this, Sol, bPremier);
 	NiveauConstruit = Niveau;
 }
 void AMzZone::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	MzSilhouettes::AnimerFaune(*this,TempsPose>=0.?TempsPose:GetWorld()->GetTimeSeconds());
 	if (N == 0) return;
 	if (FeuFollet) AnimerFeuFollet(Dt);
 	Niveau = FMath::FInterpConstantTo(Niveau, float(NiveauCible), Dt, 1.2f);
@@ -390,6 +563,24 @@ bool AMzZone::Contient(float X, float Z) const
 	for (int32 i = 0, j = Poly.Num() - 1; i < Poly.Num(); j = i++)
 		if ((Poly[i].Y > Z) != (Poly[j].Y > Z) && X < (Poly[j].X - Poly[i].X) * (Z - Poly[i].Y) / (Poly[j].Y - Poly[i].Y) + Poly[i].X) b = !b;
 	return b;
+}
+
+// Décalques de neige uniquement. Conserver Hauteur pour la marche.
+// Les deux triangles du relief sont (a,c,b) et (b,c,d).
+double AMzZone::HauteurSurface(double X, double Y) const
+{
+ const auto* Section=Sol?Sol->GetProcMeshSection(0):nullptr;
+ if(!Section||NF<2||PasF<=0.f)return Hauteur(X,Y);
+ const double U=(X-X0)/PasF,V=(Y-Z0)/PasF;
+ const int32 I=FMath::FloorToInt(U),J=FMath::FloorToInt(V);
+ if(I<0||J<0||I>=NF-1||J>=NF-1||!Grille.IsValidIndex((J+1)*NF+I+1))return Hauteur(X,Y);
+ const auto& Sommets=Section->ProcVertexBuffer;
+ const int32 Q=J*NF+I;
+ const int32 A=Grille[Q],B=Grille[Q+1],IndiceC=Grille[Q+NF],D=Grille[Q+NF+1];
+ if(!Sommets.IsValidIndex(A)||!Sommets.IsValidIndex(B)||!Sommets.IsValidIndex(IndiceC)||!Sommets.IsValidIndex(D))return Hauteur(X,Y);
+ const double Fx=U-I,Fy=V-J;
+ if(Fx+Fy<=1.)return .01*((1.-Fx-Fy)*Sommets[A].Position.Z+Fx*Sommets[B].Position.Z+Fy*Sommets[IndiceC].Position.Z);
+ return .01*((Fx+Fy-1.)*Sommets[D].Position.Z+(1.-Fy)*Sommets[B].Position.Z+(1.-Fx)*Sommets[IndiceC].Position.Z);
 }
 
 float AMzZone::Hauteur(float X, float Z) const
@@ -430,11 +621,16 @@ bool AMzZone::Creuser(float Xm, float Zm, float RayonM, float ProfM)
 
 FMzAmbiance AMzZone::Ambiance() const { int32 A, B; float K; Echantillons(Niveau, A, B, K); return FMzAmbiance::Melange(Amb[A], Amb[B], K); }
 
+FString AMzZone::FactionActive() const
+{
+	return Lz::Alignement(PalierVisible(),FactionMoins,FactionPlus);
+}
+
 FString AMzZone::TextePalier() const
 {
 	if (Paliers.Num() < 5) return FString();
-	const int32 L = NiveauCible;
-	return Paliers[L <= -6 ? 0 : L <= -2 ? 1 : L <= 1 ? 2 : L <= 5 ? 3 : 4];
+	const int32 L = PalierVisible();
+	return Paliers[L <= -6 ? 0 : L < 0 ? 1 : L == 0 ? 2 : L <= 5 ? 3 : 4];
 }
 
 
@@ -470,6 +666,8 @@ void AMzZone::Habiller()
 		KC->RegisterComponent(); KC->SetWorldLocationAndRotation(FVector(Ce.X, Ce.Y, SolCath) * 100.f, FRotator(0, AzFacade + 180.f, 0)); KC->SetWorldScale3D(FVector(1.5f));
 		FMzRuine Info;
 		MzConstruireCathedrale(K, KC, Info);
+		K->ComponentTags.Add(TEXT("NefGivrecloche"));
+		HabillerGivrecloche(K,Niveau);
 		if (FParse::Param(FCommandLine::Get(), TEXT("MzVoirKC"))) { KC->SetVisibility(true); KC->SetHiddenInGame(false); K->SetVisibility(false); if (UMaterialInterface* Mv = Matiere(TEXT("M_MzLanterne"))) KC->SetMaterial(0, Mv); } // depannage : on voit la collision a la place de la ruine
 		{ FString Sd; if (FParse::Value(FCommandLine::Get(), TEXT("MzSonde="), Sd)) // depannage : carte des hauteurs de la collision (x0_y0_x1_y1_pas, repere local)
 		{
@@ -491,6 +689,36 @@ void AMzZone::Habiller()
 			}
 		} }
 		if (UMaterialInterface* Go = Matiere(TEXT("MI_MzGothique"))) K->SetMaterial(0, Go); else if (Pierre) K->SetMaterial(0, Pierre);   // vrai gres taille (Poly Haven)
+		// Une source diffuse sous un treuil sur deux pour les deux lanternes du treuil.
+		for(int32 TraveeFeu:{1,3,5}){
+			auto* FeuNef=NewObject<UPointLightComponent>(this);
+			FeuNef->SetupAttachment(RootComponent);
+			FeuNef->SetMobility(EComponentMobility::Movable);
+			FeuNef->SetRelativeLocation(RootComponent->GetComponentTransform().InverseTransformPosition(LocalVersMonde(FVector(-27.5+5.5*TraveeFeu,0,TraveeFeu==5?5.95:4.76))*100.));
+			FeuNef->SetIntensityUnits(ELightUnits::Candelas);
+			FeuNef->SetIntensity(TraveeFeu==5?46.f:81.f);
+			FeuNef->SetLightColor(FLinearColor(1.f,.49f,.19f));
+			FeuNef->SetSourceRadius(90.f);
+			FeuNef->SetAttenuationRadius(1340.f);
+			FeuNef->SetMaxDrawDistance(7600.f);
+			FeuNef->SetCastShadows(false);
+			FeuNef->RegisterComponent();
+		}
+		// Reflets des verres du Chapitre sur les consoles du chœur.
+		for(int32 RiveRose:{-1,1}){
+			auto* RefletRose=NewObject<UPointLightComponent>(this);
+			RefletRose->SetupAttachment(RootComponent);
+			RefletRose->SetMobility(EComponentMobility::Movable);
+			RefletRose->SetRelativeLocation(RootComponent->GetComponentTransform().InverseTransformPosition(LocalVersMonde(FVector(36.9,RiveRose*3.12,10.15))*100.));
+			RefletRose->SetIntensityUnits(ELightUnits::Candelas);
+			RefletRose->SetIntensity(43.f);
+			RefletRose->SetLightColor(RiveRose<0?FLinearColor(.22f,.62f,1.f):FLinearColor(1.f,.51f,.19f));
+			RefletRose->SetSourceRadius(83.f);
+			RefletRose->SetAttenuationRadius(695.f);
+			RefletRose->SetMaxDrawDistance(13500.f);
+			RefletRose->SetCastShadows(false);
+			RefletRose->RegisterComponent();
+		}
 		// rais de lumiere : un projecteur par vitrail de la nef, sans ombre, qui eclaire la brume volumetrique
 		{
 			const FLinearColor Teintes[] = { FLinearColor(1.f, 0.6f, 0.18f), FLinearColor(0.22f, 0.42f, 1.f), FLinearColor(1.f, 0.32f, 0.42f), FLinearColor(1.f, 0.82f, 0.5f) };
@@ -533,7 +761,12 @@ void AMzZone::Habiller()
 		}
 		if (UMaterialInterface* V = Matiere(TEXT("M_MzVitrail"))) { K->SetMaterial(1, V); VitrailDyn = K->CreateDynamicMaterialInstance(1, V); } else if (Lanterne) K->SetMaterial(1, Lanterne);
 		if (Lanterne) K->SetMaterial(2, Lanterne);
-		if (UMaterialInterface* MS = Matiere(TEXT("M_MzSol"))) K->SetMaterial(3, MS);
+		if (UMaterialInterface* MS = Matiere(TEXT("M_MzSol")))
+		{
+			for(int32 SectionNef : {3,4,6}) K->SetMaterial(SectionNef,MS);
+			for(int32 SectionNef=8;SectionNef<20;++SectionNef) K->SetMaterial(SectionNef,MS);
+		}
+		if (Lanterne) for(int32 SectionNef : {5,7}) K->SetMaterial(SectionNef,Lanterne);
 		for (const FVector& P : Info.Braseros) AjouterLumiere(LocalVersMonde(P), FLinearColor(1.f, 0.48f, 0.16f), 45.f, 17.f, false);
 		for (const FVector& P : Info.Lueurs) AjouterLumiere(LocalVersMonde(P), FLinearColor(1.f, 0.55f, 0.25f), 5.f, 12.f, false);
 	}
@@ -554,10 +787,26 @@ void AMzZone::Habiller()
 	{
 		UProceduralMeshComponent* Cl = NewObject<UProceduralMeshComponent>(this); Cl->SetupAttachment(RootComponent); Cl->RegisterComponent();
 		Cl->bUseAsyncCooking = false; Cl->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName); // le bronze enfoui arrete le marcheur dans la salle de la grotte
-		MzConstruireCloche(Cl, 78.f);
-		if (UMaterialInterface* Br = Matiere(TEXT("M_MzBronze"))) Cl->SetMaterial(0, Br); else if (Pierre) Cl->SetMaterial(0, Pierre);
+		// Les éboulis suivent la cloche. Ne les poser que sur le terrain commun aux cinq grilles.
+        MzConstruireCloche(Cl,78.f,[this](const FVector& Local){
+            float Bas=0.f;
+            for(int32 Palier=0;Palier<5;++Palier){
+                const float Reference=HauteurPalier(Palier,Sommet.X,Sommet.Y);
+                Bas=FMath::Min(Bas,float(HauteurPalier(Palier,Sommet.X+Local.X,Sommet.Y+Local.Y)-Reference));
+            }
+            return Bas;
+        });
+		UMaterialInterface* Metal=Matiere(TEXT("M_MzSol"));
+        if(!Metal) Metal=Matiere(TEXT("M_MzBronze"));
+        if(!Metal) Metal=Pierre;
+        if(Metal){ Cl->SetMaterial(0,Metal); Cl->SetMaterial(3,Metal); }
 		if (UMaterialInterface* Gi = Matiere(TEXT("M_MzGivre"))) Cl->SetMaterial(1, Gi);
 		if (Pierre) Cl->SetMaterial(2, Pierre);
+        // Même grain et mêmes strates que le massif, sans maçonnerie sur les éboulis.
+        if (auto* Relief=Sol->GetMaterial(0)) {
+
+            Cl->SetMaterial(2,Relief);
+        }
 		Etals.Add(Cl); EtalsXY.Add(Sommet); EtalsDz.Add(-0.28f * 78.f + 1.f); EtalsToujours.Add(1); // enterree aux deux tiers (le sol du constructeur est a 0,28 x hauteur ; +4 m pour la cuvette)
 		// sommet (ajouts du livre) : l'abri tiede sous la levre de la cloche, le col derriere la cloche (poses sur le relief du niveau courant)
 		const FVector2D AxS = (Sommet - Coeur).GetSafeNormal(), UrS(-AxS.Y, AxS.X);
@@ -800,7 +1049,47 @@ void AMzZone::PreparerGrottes(const TArray<float>& Bord)
 
 bool AMzZone::Lieu(const FString& NomL, FVector& PosM, float& Cap, float& Tangage) const
 {
+	if (NomL==TEXT("quartier") || NomL==TEXT("faune"))
+	{
+		const bool Detail=NomL==TEXT("faune");
+		const FVector2D P=PlacePeuple+(Detail?MzSilhouettes::Implantation(FactionActive(),3,Id):FVector2D(0,2));
+		const FVector2D V=P+(Detail?FVector2D(3,-12.5):FVector2D(15,-52));
+		const double Base=Hauteur(P.X,P.Y);
+		PosM=FVector(V,FMath::Max(Base+(Detail?3.4:22.),Hauteur(V.X,V.Y)+3.));
+		const FRotator Regard=(FVector(P,Base+(Detail?3.1:10.))-PosM).Rotation();
+		Cap=Regard.Yaw; Tangage=Regard.Pitch;
+		return true;
+	}
 	if (Id == TEXT("CIT")) return LieuCIT(NomL, PosM, Cap, Tangage);
+	if (NomL==TEXT("sentier") && (Id==TEXT("RES212") || Id==TEXT("RES079") || Id==TEXT("RES345")))
+	{
+		const FVector2D P=MzSilhouettes::Site(*this);
+		const bool bTemple=Id==TEXT("RES079"), bMoulin=Id==TEXT("RES212");
+		const FVector2D Debut=P+(bTemple?FVector2D(-11.5,0):bMoulin?FVector2D(-19,-13):FVector2D(26,-13));
+		const FVector2D Direction=(bTemple?FVector2D(3.9,1.45):bMoulin?FVector2D(2.7,4.25):FVector2D(-1.6,4.25)).GetSafeNormal();
+		const FVector2D Oeil=Debut-Direction*5.;
+		PosM=FVector(Oeil,Hauteur(Oeil.X,Oeil.Y)+1.7);
+		Cap=FMath::RadiansToDegrees(FMath::Atan2(Direction.Y,Direction.X));
+		Tangage=5.f;
+		return true;
+	}
+	if (Id != TEXT("MAR") && NomL == TEXT("embleme"))
+	{
+		const FVector2D P=MzSilhouettes::Site(*this);
+		const bool bPuits=Id==TEXT("DON");
+		const bool bEst=Id==TEXT("RES345");
+		const float Recul=bPuits ? 104.f : Id==TEXT("RES") ? 88.f : 69.f;
+		float HMax=Hauteur(P.X,P.Y);
+		for (int32 I=-4; I<=4; ++I) for (int32 J=-4; J<=4; ++J)
+			HMax=FMath::Max(HMax,Hauteur(P.X+I*10.f,P.Y+J*10.f));
+		const double XCamera=P.X+(bEst?Recul:-Recul);
+		const float Alt=FMath::Max(HMax+18.f,Hauteur(XCamera,P.Y)+7.f);
+		PosM=FVector(XCamera,P.Y,Alt);
+		Cap=bEst?180.f:0.f;
+		const float Vise=bPuits ? HMax+5.f : Id==TEXT("RES122") ? HMax+9.f : Hauteur(P.X,P.Y)+12.f;
+		Tangage=FMath::RadiansToDegrees(FMath::Atan2(Vise-Alt,Recul));
+		return true;
+	}
 	if (Id != TEXT("MAR")) return false;
 	struct FL { const TCHAR* N; FVector L; float Cap, Tg; };
 	static const FL Locaux[] = {
@@ -857,6 +1146,74 @@ TArray<FVector> AMzZone::Trajet(const FString& NomL) const
 {
 	if (Id == TEXT("CIT")) return TrajetCIT(NomL);
 	TArray<FVector> R; if (Id != TEXT("MAR")) return R;
+	 if((NomL==TEXT("logeG")||NomL==TEXT("logeD"))&&FMath::Abs(NiveauCible)>=1&&FMath::Abs(NiveauCible)<=3)
+ {
+  const double S=NomL==TEXT("logeG")?-1.:1.;
+  const FString& Peuple=NiveauCible<0?FactionMoins:FactionPlus;
+  const FVector2D Etal=PlacePeuple+MzSilhouettes::Implantation(Peuple,1,Id);
+  const FVector2D Loge=Etal+FVector2D(S*5.85,21.7+4.65*FMath::Abs(NiveauCible)+S*.85);
+  const FVector2D Depart=Loge+FVector2D(S*8.3,0.);
+  R.Add(FVector(Depart,Hauteur(Depart.X,Depart.Y)));
+  R.Add(FVector(Loge+FVector2D(S*2.28,0.),Hauteur(Loge.X,Loge.Y)+.6));
+  R.Add(FVector(Depart,Hauteur(Depart.X,Depart.Y)));
+  return R;
+ }
+ if(NomL==TEXT("sceau")&&FMath::Abs(NiveauCible)>=1&&FMath::Abs(NiveauCible)<=3)
+ {
+  // Passer entre le fût et le joueur, sous le dispositif, puis revenir.
+  const FString& Peuple=NiveauCible<0?FactionMoins:FactionPlus;
+  const FVector2D Origine=PlacePeuple+MzSilhouettes::Implantation(Peuple,1,Id);
+  const double Fin=15.8+4.65*FMath::Abs(NiveauCible);
+  for(double Dy:{Fin-3.,Fin+5.,Fin-3.}){
+   const FVector2D P=Origine+FVector2D(NiveauCible<0?.82:0.,Dy);
+   R.Add(FVector(P,Hauteur(P.X,P.Y)+(Dy<Fin?.174:0.)));
+  }
+  return R;
+ }
+ if(NomL==TEXT("travees")&&FMath::Abs(NiveauCible)>=1&&FMath::Abs(NiveauCible)<=3)
+ {
+  const FString& Peuple=NiveauCible<0?FactionMoins:FactionPlus;
+  const FVector2D Etal=PlacePeuple+MzSilhouettes::Implantation(Peuple,1,Id);
+  auto Repere=[&](double Dy){
+   const FVector2D P=Etal+FVector2D(0.,Dy);
+   R.Add(FVector(P,Hauteur(P.X,P.Y)+.174));
+  };
+  Repere(10.5);
+  Repere(15.8);
+  Repere(15.8+4.65*FMath::Abs(NiveauCible)-1.35);
+  Repere(10.5);
+  return R;
+ }
+	if (NomL == TEXT("guet") && FMath::Abs(NiveauCible)>=3)
+	{
+		const FString& Peuple = NiveauCible<0 ? FactionMoins : FactionPlus;
+		const FVector2D CentreGuet=PlacePeuple+MzSilhouettes::Implantation(Peuple,3,Id);
+		double Base=Hauteur(CentreGuet.X,CentreGuet.Y);
+		for(int U:{-1,1}) for(int V:{-1,1})
+			Base=FMath::Max(Base,double(Hauteur(CentreGuet.X+4.*U,CentreGuet.Y+3.*V)));
+		const FVector2D Axe=CentreGuet+FVector2D(Peuple==TEXT("Glace")?-6.2:6.2,0.);
+		const FVector2D Depart=Axe-FVector2D(0.,9.25);
+		R.Add(FVector(Depart,Hauteur(Depart.X,Depart.Y)));
+		R.Add(FVector(Axe+FVector2D(0.,2.42),Base+.64+13.*.22-.6+.13));
+		R.Add(FVector(Depart,Hauteur(Depart.X,Depart.Y)));
+		return R;
+	}
+	if (Id == TEXT("MAR") && NomL == TEXT("balcon") && FMath::Abs(NiveauCible)>=6)
+	{
+		// Essai aller-retour à pied sur le sixième ouvrage. Le point haut
+		// exige un contrôle de hauteur en plus de la proximité en plan.
+		const FString& Peuple = NiveauCible<0 ? FactionMoins : FactionPlus;
+		const FVector2D Pied = PlacePeuple+MzSilhouettes::Implantation(Peuple,6,Id);
+		double Base = Hauteur(Pied.X,Pied.Y);
+		for (int U:{-1,1}) for (int V:{-1,1})
+			Base=FMath::Max(Base,double(Hauteur(Pied.X+4.*U,Pied.Y+3.*V)));
+		// Laisser le temps de retrouver le sol avant le rayon de validation de 1,30 m.
+		const FVector2D Depart = Pied-FVector2D(0.,12.5);
+		R.Add(FVector(Depart,Hauteur(Depart.X,Depart.Y)));
+		R.Add(FVector(Pied+FVector2D(0.,2.5),Base+.64+21.*.22-.6+.155));
+		R.Add(FVector(Depart,Hauteur(Depart.X,Depart.Y)));
+		return R;
+	}
 	if (NomL == TEXT("cathedrale"))
 	{
 		// parvis, portail, nef, croisee, cryptes (deux niveaux, salle du fond), retour, eboulis, galerie, breche, sortie

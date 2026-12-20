@@ -1,0 +1,118 @@
+{
+  "epreuves": [
+    {
+      "id": "Cezo-4",
+      "critere": "Lieu d'embarquement ou de pêche",
+      "reponses": [
+        [
+          "Port de pêche",
+          true
+        ],
+        [
+          "Port de pêche",
+          true
+        ],
+        [
+          "Embarcadère",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "Cezo-7",
+      "critere": "Lieu d'embarquement ou de pêche",
+      "reponses": [
+        [
+          "Parc d'attractions sur l'eau",
+          false
+        ],
+        [
+          "Moulin à eau",
+          false
+        ],
+        [
+          "Moulin à eau",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "Exarchat-7",
+      "critere": "Atelier de teinture",
+      "reponses": [
+        [
+          "Parc d'attractions avec grande roue",
+          false
+        ],
+        [
+          "Moulin",
+          false
+        ],
+        [
+          "Moulin industriel",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "Arpenteur",
+      "critere": "Mesure du territoire",
+      "reponses": [
+        [
+          "Explorateur",
+          false
+        ],
+        [
+          "Explorateur",
+          false
+        ],
+        [
+          "Garde",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "Lutrin-arbre",
+      "critere": "Arbre ou végétation",
+      "reponses": [
+        [
+          "Robots humanoïdes",
+          false
+        ],
+        [
+          "Insectes",
+          false
+        ],
+        [
+          "Petits robots humanoïdes",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "Lutrin-trajet",
+      "critere": "Trajet clair aux intersections",
+      "reponses": [
+        [
+          "Difficile aux croisements",
+          false
+        ],
+        [
+          "Difficile aux embranchements",
+          false
+        ],
+        [
+          "Difficile aux embranchements",
+          false
+        ]
+      ]
+    }
+  ],
+  "progressions": [
+    [
+      "Cezo-4",
+      "Cezo-7"
+    ]
+  ]
+}

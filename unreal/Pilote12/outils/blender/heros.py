@@ -703,7 +703,7 @@ def peser(ob, arm, rigides, restreints=None):
     ob.parent = arm
 
 # ------------------------------------------------------------------ construction complete
-def construire(heros):
+def construire(heros, mains_separees=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     enfant = heros == "arnaud"
     P = proportions(enfant); M = palette(heros)
@@ -727,6 +727,46 @@ def construire(heros):
         tous.append(p)
         if p.name.startswith(("Chaussure", "Semelle")):
             rigide_de[p.name] = "pied_g" if sum(v.co.x for v in p.data.vertices) > 0 else "pied_d"
+    # Préparer les raccords sans changer le dépliage des anciennes textures.
+    corrections = {}
+    if mains_separees:
+        bvh = BVHTree.FromObject(corps_ob,bpy.context.evaluated_depsgraph_get())
+        for obj in pieces:
+            if not obj.name.startswith('Bretelle'):
+                continue
+            sens = 1 if obj.data.vertices[0].co.x > 0 else -1
+            # Les rayons en éventail enveloppent la courbure de l'épaule.
+            points = []
+            for i in range(25):
+                a = max(0,min(1,(i-7)/10))*math.pi
+                x = sens*(.046+.038*min(1,i/11) - .05*max(0,i-14)/10)
+                z = .856 - .018*max(0,7-i,i-17)
+                direction = V((0,-math.cos(a),math.sin(a)))
+                origine = V((x,0,z))+.45*direction
+                hit, n, _, _ = bvh.ray_cast(origine,-direction)
+                assert hit is not None
+                points.append(hit+n*.007)
+            # Même topologie que la bande d'origine, UV conservés.
+            coords = []
+            for i,pt in enumerate(points):
+                t = (points[min(i+1,24)]-points[max(i-1,0)]).normalized()
+                n = bvh.find_nearest(pt)[1]
+                cote = n.cross(t).normalized()
+                for j in range(6):
+                    for h in (0,.003):
+                        coords.append(pt+cote*(j/5-.5)*.028+n*h)
+            corrections[obj.name]=coords
+        for obj in tete_p:
+            if obj.name.startswith("Reflet"):
+                centre = sum((v.co for v in obj.data.vertices),V())/len(obj.data.vertices)
+                corrections[obj.name]=[centre+(v.co-centre)*1.62+V((0,-.0017,0)) for v in obj.data.vertices]
+            if obj.name.startswith("Joue"):
+                # Le fard doit affleurer la peau, sans former une bille.
+                corrections[obj.name]=[v.co + V((-.004 if v.co.x > 0 else .004,.005,0)) for v in obj.data.vertices]
+        for obj in tous:
+            if obj.name in corrections:
+                g = obj.vertex_groups.new(name="C_"+obj.name)
+                g.add(list(range(len(obj.data.vertices))),1,"REPLACE")
     # groupes temporaires pour retrouver les sommets apres la reunion
     for p in tous:
         if p.name in rigide_de:
@@ -738,8 +778,12 @@ def construire(heros):
     bpy.context.view_layer.objects.active = corps_ob
     bpy.ops.object.join()
     ob = corps_ob; ob.name = "Arnaud" if enfant else "HerosOrigine"; ob.data.name = ob.name
-    rig = {}; restr = {}
+    rig = {}; restr = {}; deplacements = {}
     for g in list(ob.vertex_groups):
+        if g.name.startswith("C_"):
+            indices = [v.index for v in ob.data.vertices if any(x.group==g.index for x in v.groups)]
+            assert len(indices)==len(corrections[g.name[2:]])
+            deplacements.update(zip(indices,corrections[g.name[2:]]))
         if g.name == "Q_echarpe":
             restr["echarpe"] = [v.index for v in ob.data.vertices if any(x.group == g.index and x.weight > 0.5 for x in v.groups)]
         if g.name.startswith("R_"):
@@ -750,8 +794,37 @@ def construire(heros):
     bpy.context.view_layer.objects.active = ob; bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.004, area_weight=0.0, scale_to_bounds=True)
     bpy.ops.object.mode_set(mode="OBJECT")
+    for idx,co in deplacements.items(): ob.data.vertices[idx].co = co
     arm = squelette(P, heros_echarpe=not enfant)
     peser(ob, arm, rig, restr)
+    if mains_separees:
+        # Conserver les UV cuits du corps. Le visage est sculpté séparément. Paumes et doigts sont
+        # remplacés au niveau du poignet, sous les manchettes de la tenue.
+        a_retirer = set(rig["main_d"] + rig["main_g"] + rig["tete"])
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        for face in bm.faces:
+            if ob.data.materials[face.material_index].name == "Semelle":
+                a_retirer.update(v.index for v in face.verts)
+        for v in bm.verts:
+            for cote in ("d", "g"):
+                delta = v.co - P["po_" + cote]
+                if delta.length < .145 and delta.dot(P["dir_" + cote]) > .004:
+                    a_retirer.add(v.index)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.index in a_retirer], context="VERTS")
+        bmesh.ops.triangulate(bm,faces=[face for face in bm.faces if len(face.verts)>4])
+        bm.to_mesh(ob.data)
+        bm.free()
+        ob.data.update()
+        # Le drap de la combinaison est carrelé en mètres, sans atlas.
+        uv=ob.data.uv_layers.active.data
+        for face in ob.data.polygons:
+            if ob.data.materials[face.material_index].name != 'CombinaisonRouge':
+                continue
+            nx,ny,nz=map(abs,face.normal)
+            for idx in face.loop_indices:
+                v=ob.data.vertices[ob.data.loops[idx].vertex_index].co
+                uv[idx].uv=(v.z if nz<max(nx,ny) else v.x, v.x if ny>max(nx,nz) else v.y)
     return ob, arm, P
 
 def exporter(ob, arm, chemin, anim):
