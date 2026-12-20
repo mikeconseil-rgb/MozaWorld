@@ -1034,13 +1034,17 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
     auto* LueurHalle=NewObject<UPointLightComponent>(&Zone);
     LueurHalle->SetupAttachment(Piece);
     LueurHalle->SetMobility(EComponentMobility::Movable);
-    LueurHalle->SetRelativeLocation(FVector(0.,-687.,286.));
+    // Le parvis des Forges au rang cinq dépasse la traverse en pierre.
+    // Rapprocher la lumière des visages et la décaler du plan des tuyaux.
+    const bool Forges=Cle==TEXT("Feu");
+    const double OrdonneeHalle=Forges&&Rang==5?-886.:-747.;
+    LueurHalle->SetRelativeLocation(FVector(-17.,OrdonneeHalle-67.,232.));
     LueurHalle->SetIntensityUnits(ELightUnits::Candelas);
-    LueurHalle->SetIntensity(I<7?93.f:68.f);
-    LueurHalle->SetAttenuationRadius(572.f);
+    LueurHalle->SetIntensity(Forges?37.f:27.f);
+    LueurHalle->SetAttenuationRadius(418.f);
     LueurHalle->SetLightColor(I<7?FLinearColor(1.f,.53f,.23f):FLinearColor(.59f,.82f,1.f));
     LueurHalle->SetCastShadows(false);
-    LueurHalle->SetSourceRadius(110.f);
+    LueurHalle->SetSourceRadius(65.f);
     LueurHalle->SetMaxDrawDistance(9000.f);
     LueurHalle->RegisterComponent();
    }
