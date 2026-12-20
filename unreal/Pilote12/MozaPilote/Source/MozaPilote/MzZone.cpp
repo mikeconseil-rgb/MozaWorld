@@ -436,7 +436,14 @@ void AMzZone::Reconstruire(bool bPremier)
    G=FMath::Lerp(G,SolRoute.G*Ton,Poids);
    Bl=FMath::Lerp(Bl,SolRoute.B*Ton,Poids);
 		}
-		if (Cr > 0.f) { const float f = 1.f - 0.82f * FMath::Clamp(Cr / 1.2f, 0.f, 1.f); R *= f; G *= f; Bl *= f; }
+		if (FoireGivree && !Anneau[s] && Nor[s].Z<.72 && (PosXY[s]-Sommet).SizeSquared()<14400.) {
+            // La neige ne tient que sur les replats de la cuvette.
+            const float Face=float(1.-FMath::SmoothStep(.32,.72,Nor[s].Z));
+            R=FMath::Lerp(R,29.f,Face);
+            G=FMath::Lerp(G,35.f,Face);
+            Bl=FMath::Lerp(Bl,44.f,Face);
+        }
+        if (Cr > 0.f) { const float f = 1.f - 0.82f * FMath::Clamp(Cr / 1.2f, 0.f, 1.f); R *= f; G *= f; Bl *= f; }
 		if (Crateres.Num() && !Anneau[s])
 		{	// anneau brule autour du bourrelet, strie de trainees rayonnantes
 			float Br = 0.f;
@@ -714,10 +721,23 @@ void AMzZone::Habiller()
 	{
 		UProceduralMeshComponent* Cl = NewObject<UProceduralMeshComponent>(this); Cl->SetupAttachment(RootComponent); Cl->RegisterComponent();
 		Cl->bUseAsyncCooking = false; Cl->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName); // le bronze enfoui arrete le marcheur dans la salle de la grotte
-		MzConstruireCloche(Cl, 78.f);
+		// Les éboulis suivent la cloche. Ne les poser que sur le terrain commun aux cinq grilles.
+        MzConstruireCloche(Cl,78.f,[this](const FVector& Local){
+            float Bas=0.f;
+            for(int32 Palier=0;Palier<5;++Palier){
+                const float Reference=HauteurPalier(Palier,Sommet.X,Sommet.Y);
+                Bas=FMath::Min(Bas,float(HauteurPalier(Palier,Sommet.X+Local.X,Sommet.Y+Local.Y)-Reference));
+            }
+            return Bas;
+        });
 		if (UMaterialInterface* Br = Matiere(TEXT("M_MzBronze"))) Cl->SetMaterial(0, Br); else if (Pierre) Cl->SetMaterial(0, Pierre);
 		if (UMaterialInterface* Gi = Matiere(TEXT("M_MzGivre"))) Cl->SetMaterial(1, Gi);
 		if (Pierre) Cl->SetMaterial(2, Pierre);
+        // Même grain et mêmes strates que le massif, sans maçonnerie sur les éboulis.
+        if (auto* Relief=Sol->GetMaterial(0)) {
+
+            Cl->SetMaterial(2,Relief);
+        }
 		Etals.Add(Cl); EtalsXY.Add(Sommet); EtalsDz.Add(-0.28f * 78.f + 1.f); EtalsToujours.Add(1); // enterree aux deux tiers (le sol du constructeur est a 0,28 x hauteur ; +4 m pour la cuvette)
 		// sommet (ajouts du livre) : l'abri tiede sous la levre de la cloche, le col derriere la cloche (poses sur le relief du niveau courant)
 		const FVector2D AxS = (Sommet - Coeur).GetSafeNormal(), UrS(-AxS.Y, AxS.X);

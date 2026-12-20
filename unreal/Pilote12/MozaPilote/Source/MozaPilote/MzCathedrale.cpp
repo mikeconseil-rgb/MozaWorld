@@ -1003,7 +1003,7 @@ static void MzLisser(FSec& s, float CosSeuil)
 	s.N = Nv;
 }
 
-void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur)
+void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur, TFunctionRef<float(const FVector&)> Assise)
 {
 	FBat B; const float E = Hauteur; const int32 NS = 128; const float Sol = 0.28f * E; // hauteur du sol dans ce repere : la cloche est enterree jusque-la
 	// de guingois : inclinee, la levre enfouie d'un cote
@@ -1067,22 +1067,44 @@ void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur)
 			if ((Pr.Z - Sol) * (Cu.Z - Sol) < 0)
 			{
 				const FVector X = FMath::Lerp(Pr, Cu, (Sol - Pr.Z) / (Cu.Z - Pr.Z)); const FVector Rd = FVector(X.X - Axe.X, X.Y - Axe.Y, 0).GetSafeNormal();
-				B.Cur = 1; const float r = Rs.FRandRange(4.f, 9.f);
-				B.Tronc(6, FVector(X.X, X.Y, Sol - 6.f) + Rd * Rs.FRandRange(0.f, 6.f), r, Sol + Rs.FRandRange(-0.5f, 3.f), r * 0.5f, Rs.FRandRange(0.f, 60.f)); // bourrelet de neige tassee
+				B.Cur = 2; B.Coul=FColor(155,179,201,128); const float r = Rs.FRandRange(4.f, 9.f);
+				const FVector BaseNeve=FVector(X.X,X.Y,Sol-6.f)+Rd*Rs.FRandRange(0.f,6.f);
+                const float Decalage=Assise(BaseNeve);
+                const float Toit=Sol+Rs.FRandRange(-.5f,3.f), Azimut=Rs.FRandRange(0.f,60.f);
+                if(Decalage>-5.f) B.Tronc(6,BaseNeve+HAUT*Decalage,r,Toit+Decalage,r*.5f,Azimut); // bourrelet de neige tassee
 				B.Cur = 2;
 				for (int32 b = 0; b < 3; b++)
 				{
 					const float t = Rs.FRandRange(0.f, 1.f) < 0.2f ? Rs.FRandRange(4.f, 8.f) : Rs.FRandRange(0.8f, 3.5f);   // quelques gros blocs, beaucoup de petits
-					const FVector C = FVector(X.X, X.Y, Sol - 2.f - t * 0.35f) + Rd * Rs.FRandRange(1.f, 13.f) + FVector(Rs.FRandRange(-4.f, 4.f), Rs.FRandRange(-4.f, 4.f), 0); // a demi enfouis
+					FVector C = FVector(X.X, X.Y, Sol - 2.f - t * 0.35f) + Rd * Rs.FRandRange(1.f, 13.f) + FVector(Rs.FRandRange(-4.f, 4.f), Rs.FRandRange(-4.f, 4.f), 0); // a demi enfouis
 					const FRotator Ro(Rs.FRandRange(0.f, 90.f), Rs.FRandRange(0.f, 360.f), Rs.FRandRange(0.f, 90.f));
-					B.BoxV(C, Ro.RotateVector(FVector(t, 0, 0)), Ro.RotateVector(FVector(0, t * 0.7f, 0)), Ro.RotateVector(FVector(0, 0, t * 0.55f)));
+					const float Ancrage=Assise(C);
+                    if(Ancrage < -5.f) continue;
+                    C.Z+=Ancrage;
+                    // Schiste fracturé radialement par la chute, arêtes inégales et table enneigée.
+                    FVector Bas[7], Haut[7];
+                    const FVector Tangente(-Rd.Y,Rd.X,0.);
+                    const FVector Pic=C+Rd*t*.21+FVector::UpVector*t*.92;
+                    for(int32 j=0;j<7;++j){
+                        const double Angle=j*(2.*PI/7.)+Ro.Yaw*.01745;
+                        const FVector Bord=t*(Rd*FMath::Cos(Angle)+Tangente*.68*FMath::Sin(Angle));
+                        Bas[j]=C+Bord-FVector::UpVector*t*.82;
+                        Haut[j]=C+Bord*(.54+.22*FMath::Cos(Angle*3.))+FVector::UpVector*t*(.55+.25*FMath::Sin(Angle+FMath::DegreesToRadians(Ro.Roll)));
+                    }
+                    for(int32 j=0;j<7;++j){
+                        const int32 Suiv=(j+1)%7;
+                        B.Coul=FColor(25,30,39,128);
+                        B.Quad(Bas[j],Bas[Suiv],Haut[Suiv],Haut[j]);
+                        B.Coul=FColor(142,162,186,128);
+                        B.Tri(Haut[j],Haut[Suiv],Pic);
+                    }
 				}
 			}
 			Pr = Cu;
 		}
 	}
 	MzLisser(B.S[0], 0.8f);
-	for (int32 s = 0; s < 3; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), s == 0); // le bronze arrete le marcheur (salle de la grotte)
+	for (int32 s = 0; s < 3; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), B.S[s].C, TArray<FProcMeshTangent>(), s == 0); // le bronze arrete le marcheur (salle de la grotte)
 }
 
 void MzConstruireGrotte(UProceduralMeshComponent* PM, UProceduralMeshComponent* Col, const TArray<FMzNoeudGrotte>& Nd, TArray<FVector>& Lumieres, TArray<FVector>& Chaudes)
