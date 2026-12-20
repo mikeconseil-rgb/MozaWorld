@@ -36,7 +36,7 @@ static UProceduralMeshComponent* Monter(AMzZone& Zone,USceneComponent* Parent,UM
 
 // Le visage regarde vers -Y. Les manches et les outils partagent le pivot
 // des épaules. La charge d'un porteur reste à niveau pendant son trajet.
-static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jambes,FAtelier& Haut,FAtelier* Bottes,FAtelier* Pieds,const FString& K,int Rang,bool Tirage)
+static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jambes,FAtelier& Haut,FAtelier* Bottes,FAtelier* Pieds,const FString& K,int Rang,bool Tirage,bool Habitue=false)
 {
  const bool Vent=K==TEXT("Vent"),Gel=K==TEXT("Glace"),Jardin=K==TEXT("Sève");
  FColor Drap=Vent?FColor(104,62,138):Gel?FColor(46,89,144):Jardin?FColor(37,107,72):
@@ -49,6 +49,7 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jamb
   else if(K==TEXT("Eau"))Drap=Rang==2?FColor(60,153,150,5):FColor(166,77,45,5);
  }
  if(Rang==4||Rang==6)Drap=FColor(Drap.R*.62,Drap.G*.63,Drap.B*.73);
+ if(Habitue&&K==TEXT("Feu")&&Rang==5)Drap=FColor(61,105,92,5);
  const FColor Peausserie(100,47,31,9);
  const bool Marin=K==TEXT("Eau"),Fer=K==TEXT("Feu");
  // Au tirage de Givrecloche, le voyageur porte la laine de route.
@@ -318,6 +319,17 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Bras,FAtelier* Jamb
    continue;
   }
   Bras.Tige(Main+Y*.043,Main-Y*.035,.071,.061,Peau,8);
+  if(Habitue&&Fer){
+   const FVector Bord=X*S;
+   for(int I=0;I<4;++I){
+    const FVector Base=Main+Z*(.042-I*.027)-Y*.019+Bord*.032;
+    const FVector Pli=Base-Y*(I==0?.11:.067)+Bord*.034;
+    Bras.Tige(Base,Pli,.022,.019,Peau,8);
+    Bras.Tige(Pli,Pli-Y*.025-Bord*.043,.019,.015,Peau,8);
+   }
+   Bras.Tige(Main-Bord*.025+Z*.051,Main-Y*.095-Bord*.048+Z*.069,.036,.022,Peau,8);
+   continue;
+  }
   for(int I=0;I<4;++I){
    const FVector Doigt=Main+Z*(.04-I*.025)-Y*.024;
    const FVector Pli=Doigt-Y*(.062-.004*I)-X*S*.006;
@@ -1362,6 +1374,143 @@ static void Cadran(AMzZone& Zone,USceneComponent* Table,UMaterialInterface* Mati
  }
 }
 
+// Deux habitués se répondent devant chaque halle. Leurs accessoires
+// restent attachés aux mains, sans nouvel objet de jeu ni collision.
+const FName Repons(TEXT("MzRepons"));
+const FName Meneur(TEXT("MzMeneur"));
+const FName PisteDes(TEXT("MzPisteDes"));
+static void InstallerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,const FString& Cle,int Rang)
+{
+ const bool Clair=Cle==TEXT("Glace");
+ auto* Matiere=Piece->GetMaterial(0);
+ if(!Clair){
+  // Un fût de récupération sert de piste. Les dés sont décoratifs.
+  FAtelier Piste{};
+  Piste.Origine=FVector::ZeroVector;
+  Piste.bConstruire=true;
+  Piste.Tige(Z*.014,Z*.45,.33,.41,Cuir,14);
+  Piste.Tige(Z*.45,Z*.862,.41,.33,Cuir,14);
+  for(double H:{.11,.41,.73}){
+   const double R=H==.41?.424:.376;
+   Piste.Tige(Z*H,Z*(H+.046),R,R,Encre,14);
+  }
+  Piste.Tige(Z*.85,Z*.92,.46,.46,Or,16);
+  Piste.Tige(Z*.92,Z*.93,.423,.423,FColor(26,76,66,7),16);
+  auto* Fut=Monter(Zone,Piece,Matiere,Piste);
+  Fut->ComponentTags.Add(Repons);
+  Fut->ComponentTags.Add(PisteDes);
+  for(int N=0;N<2;++N){
+   FAtelier De{};
+   De.Origine=FVector::ZeroVector;
+   De.bConstruire=true;
+   De.Dalle(FVector::ZeroVector,X*.062,Y*.062,Z*.062,Lin);
+   auto FaceDe=[&](FVector Normale,FVector U,FVector V,int Valeur){
+    auto Point=[&](int I,int J){
+     const FVector P=Normale*.061+(U*I+V*J)*.033;
+     De.Tige(P,P+Normale*.003,.011,.011,Valeur==1?FColor(165,34,24):Encre,7);
+    };
+    if(Valeur%2)Point(0,0);
+    if(Valeur>=2){Point(-1,-1);Point(1,1);}
+    if(Valeur>=4){Point(-1,1);Point(1,-1);}
+    if(Valeur==6){Point(-1,0);Point(1,0);}
+   };
+   FaceDe(Z,X,Y,1);FaceDe(-Z,X,Y,6);
+   FaceDe(X,Y,Z,2);FaceDe(-X,Y,Z,5);
+   FaceDe(Y,X,Z,3);FaceDe(-Y,X,Z,4);
+   Monter(Zone,Fut,Matiere,De);
+  }
+  Fut->SetVisibility(false,true);
+ }
+ for(int S:{-1,1}){
+  FAtelier Corps{},Tete{},Bras{},Haut{},Jambes[2]{},Bottes[2]{},Pieds[2]{};
+  for(auto* A:{&Corps,&Tete,&Bras,&Haut,&Jambes[0],&Jambes[1],&Bottes[0],&Bottes[1],&Pieds[0],&Pieds[1]}){
+   A->Origine=FVector::ZeroVector;
+   A->bConstruire=true;
+  }
+  Costume(Corps,Tete,Bras,Jambes,Haut,Bottes,Pieds,Cle,S<0?2:5,false,true);
+  const FVector M=Z*1.18-Y*.51;
+  for(int D:{-1,1}){
+   const FVector P=M+X*D*.193-(Clair?0.:.085)*Y;
+   if(Clair){
+    // Clochettes à manche de bois et battant sombre.
+    Bras.Tige(P-Z*.19,P+Z*.159,.033,.04,Cuir,8);
+    Bras.Tige(P-Z*.117,P-Z*.316,.059,.15,Or,12);
+    Bras.Tige(P-Z*.316,P-Z*.35,.162,.161,Lin,12);
+    Bras.Tige(P-Z*.35,P-Z*.407,.034,.026,Encre,7);
+   }else{
+    // La main libre indique le résultat sur le feutre.
+    if(D!=S)continue;
+    Bras.Tige(P-Z*.121,P+Z*.143,.053,.082,Cuir,10);
+    Bras.Tige(P+Y*.048,P+Y*.116,.033,.031,Cuir,8);
+    Bras.Tige(P-Z*.121,P-Z*.099,.076,.079,Or,10);
+    Bras.Tige(P+Z*.076,P+Z*.098,.108,.112,Or,10);
+    Bras.Tige(P+Z*.116,P+Z*.16,.13,.135,D<0?Or:FColor(194,42,37,5),10);
+    Bras.Tige(P+Z*.16,P+Z*.164,.107,.107,Encre,10);
+   }
+  }
+  auto* Figure=Monter(Zone,Piece,Matiere,Corps);
+  Figure->ComponentTags.Add(Repons);
+  if(S<0)Figure->ComponentTags.Add(Meneur);
+  auto* Manche=Monter(Zone,Figure,Matiere,Haut);
+  Monter(Zone,Manche,Matiere,Bras);
+  Monter(Zone,Figure,Matiere,Tete);
+  for(int J=0;J<2;++J){
+   auto* Jambe=Monter(Zone,Figure,Matiere,Jambes[J]);
+   auto* Botte=Monter(Zone,Jambe,Matiere,Bottes[J]);
+   Monter(Zone,Botte,Matiere,Pieds[J]);
+  }
+  Figure->SetRelativeScale3D(FVector(S<0?1.06:.96));
+  Figure->SetVisibility(false,true);
+ }
+}
+
+static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent* Figure,int Rang,double Temps)
+{
+ const bool Pret=Piece->GetRelativeScale3D().X>.985;
+ if(Figure->IsVisible()!=Pret)Figure->SetVisibility(Pret,true);
+ if(!Pret)return;
+ const bool Glace=Zone.Niveau>0.f;
+ const double ReculHalle=Rang==5&&!Glace?8.86:7.47;
+ if(Figure->ComponentHasTag(PisteDes)){
+  const FVector2D Centre=FVector2D(Piece->GetRelativeLocation())*.01-FVector2D(0.,ReculHalle);
+  Figure->SetRelativeLocation(FVector(Centre,Zone.Hauteur(Centre.X,Centre.Y))*100.-Piece->GetRelativeLocation());
+  // Le même battement commande le geste et le rebond, sans état de partie.
+  for(int I=0;I<2&&I<Figure->GetNumChildrenComponents();++I){
+   const double Phase=FMath::Fmod(Temps+(Rang==5?1.31:0.)+(I?2.:0.),4.);
+   const double T=FMath::Clamp((Phase-(Rang==5?1.17:1.47))/.48,0.,1.);
+   const double Bond=4.*T*(1.-T);
+   const double Sens=I?1.:-1.;
+   const FVector Position(Sens*(14.+9.*Bond),Sens*(8.-11.*Bond),99.4+28.*Bond);
+   Figure->GetChildComponent(I)->SetRelativeLocationAndRotation(Position,FRotator(360.*T+90.*I,17.*Sens+180.*Bond,360.*T));
+  }
+  return;
+ }
+ if(Figure->GetNumChildrenComponents()!=4||Figure->GetChildComponent(0)->GetNumChildrenComponents()!=1)return;
+ const double S=Figure->ComponentHasTag(Meneur)?-1.:1.;
+ const bool Clair=Zone.Niveau>0.f;
+ const double Cycle=FMath::Fmod(Temps+(Rang==5?1.31:0.)+(S>0?2.:0.),4.);
+ auto Accent=[&](double Instant){
+  return FMath::SmoothStep(Instant,Instant+.19,Cycle)-FMath::SmoothStep(Instant+.19,Instant+.44,Cycle);
+ };
+ const double Attaque=Rang==5?Accent(.21)+.66*Accent(.92):Accent(.12)+Accent(.63)+Accent(1.22);
+ const double Ecoute=FMath::SmoothStep(1.56,2.12,Cycle)-FMath::SmoothStep(3.51,3.99,Cycle);
+ // L’allée de la seconde halle longe une traverse en surplomb.
+ // Laisser un pas libre entre la traverse et les bottes.
+
+ const FVector2D Place=FVector2D(Piece->GetRelativeLocation())*.01+FVector2D(S*(Rang==5?1.19:1.37),-ReculHalle+(S<0?.14:-.14));
+ const double Sol=Zone.Hauteur(Place.X,Place.Y);
+ const double Cap=-S*(Clair?(Rang==5?68.:48.):(Rang==5?52.:72.));
+ Figure->SetRelativeLocationAndRotation(FVector(Place,Sol)*100.-Piece->GetRelativeLocation(),FRotator(0.,Cap,0.));
+ const FRotator Cou(0.,-S*(12.+10.*Ecoute),-8.+12.*Attaque-6.*Ecoute);
+ Figure->GetChildComponent(1)->SetRelativeLocationAndRotation(Z*148.-Cou.RotateVector(Z*148.),Cou);
+ const FRotator Bras(0.,0.,(Clair?24.:11.)*Attaque-14.*Ecoute);
+ const FRotator Main(0.,0.,(Clair?16.:36.)*Attaque);
+ auto* Manche=Figure->GetChildComponent(0);
+ const FVector Epaule=Z*136.4,Coude=Z*107.7-Y*16.2;
+ Manche->SetRelativeLocationAndRotation(Epaule-Bras.RotateVector(Epaule),Bras);
+ Manche->GetChildComponent(0)->SetRelativeLocationAndRotation(Coude-Main.RotateVector(Coude),Main);
+}
+
 static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent* Corps,int Rang,double Temps,USceneComponent* Vendeur)
 {
  const bool Rive=Zone.Id==TEXT("RES122")||Zone.Id==TEXT("RES079");
@@ -1903,6 +2052,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
 void InstallerArtisans(AMzZone& Zone,UProceduralMeshComponent* Piece,const FString& Cle,int Rang)
 {
  if(Rang==3)return;
+ if(Zone.Id==TEXT("MAR")&&(Rang==2||Rang==5))Village::InstallerRepons(Zone,Piece,Cle,Rang);
  UE_LOG(LogTemp,Display,TEXT("ARTISAN %s %s %d"),*Zone.Id,*Cle,Rang);
  FAtelier Corps{},Tete{},Bras{},Jambes[2]{},Haut{},Bottes[2]{},Pieds[2]{};
  for(FAtelier* Partie:{&Tete,&Haut,&Bottes[0],&Bottes[1],&Pieds[0],&Pieds[1]}){
@@ -2138,6 +2288,10 @@ void AnimerArtisans(AMzZone& Zone,double Temps)
   if(!Piece||!Piece->IsVisible())continue;
   for(int I=0;I<Piece->GetNumChildrenComponents();++I){
    auto* Figure=Piece->GetChildComponent(I);
+   if(Figure&&Figure->ComponentHasTag(Village::Repons)){
+    Village::JouerRepons(Zone,Piece,Figure,Rang,Temps);
+    continue;
+   }
    if(!Figure||!Figure->ComponentHasTag(Village::Marque)||Figure->GetNumChildrenComponents()!=(Rang<=2?5:4))continue;
    const bool Pret=Piece->GetRelativeScale3D().X>.985;
    if(Figure->IsVisible()!=Pret)Figure->SetVisibility(Pret,true);

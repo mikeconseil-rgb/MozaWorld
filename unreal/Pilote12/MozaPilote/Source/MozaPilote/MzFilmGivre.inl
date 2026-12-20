@@ -5,7 +5,9 @@
  static const bool bFilmGivre=FParse::Param(FCommandLine::Get(),TEXT("MzFilmGivre"));
  // -MzFilmBalcons : quatre montées de huit secondes sur les deux versants.
  static const bool bBalcons=FParse::Param(FCommandLine::Get(),TEXT("MzFilmBalcons"));
- if(bFilmGivre||bBalcons){
+ // -MzFilmHalles : gros plans de quatre secondes sur les deux duos.
+ static const bool bHalles=FParse::Param(FCommandLine::Get(),TEXT("MzFilmHalles"));
+ if(bFilmGivre||bBalcons||bHalles){
   static const int32 PasFilm=[](){
    int32 Valeur=1;
    FParse::Value(FCommandLine::Get(),TEXT("MzPasFilm="),Valeur);
@@ -15,7 +17,7 @@
   static bool Installation=true;
   if(Temps<1.f||FScreenshotRequest::IsScreenshotRequested())return;
   // Deux chapitres de 42 s. Six secondes restantes au montage pour les titres.
-  if(PlanFilm>=(bBalcons?4:20)){
+  if(PlanFilm>=(bBalcons||bHalles?4:20)){
    UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
    return;
   }
@@ -26,15 +28,15 @@
    UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
    return;
   }
-  const int32 Signe=PlanFilm<(bBalcons?2:10)?-1:1;
-  const int32 Plan=bBalcons?6+PlanFilm%2:PlanFilm%10;
-  const int32 Nombre=24*(bBalcons||Plan==0?8:Plan<=7?2:10);
+  const int32 Signe=PlanFilm<(bBalcons||bHalles?2:10)?-1:1;
+  const int32 Plan=bHalles?(PlanFilm%2?5:2):bBalcons?6+PlanFilm%2:PlanFilm%10;
+  const int32 Nombre=24*(bHalles?4:bBalcons||Plan==0?8:Plan<=7?2:10);
   const double U=ImageFilm/double(Nombre-1),Lisse=U*U*(3.-2.*U);
   if(Installation){
    Foire->FixerNiveau(Plan==0?0:Signe*FMath::Min(7,Plan));
    Mode->ZoneAmbiance=Foire;
    bVol=false; bFixe=true;
-   AttenteFilm=bBalcons||Plan==0?72:24;
+   AttenteFilm=bHalles||bBalcons||Plan==0?72:24;
    Installation=false;
   }
   const FVector2D CentreFilm=Foire->PlacePeuple;
@@ -42,7 +44,18 @@
   FVector OeilFilm,ButFilm;
   const double DebutFilm=Plan==0?0.:Plan<=7?8.+(Plan-1)*2.:Plan==8?2.3:12.3;
   Foire->TempsPose=DebutFilm+ImageFilm/24.;
-  if(bBalcons){
+  if(bHalles){
+   const int32 IndexHalle=(Signe>0?7:0)+Plan-1;
+   if(!Foire->Edifices.IsValidIndex(IndexHalle)||!Foire->Edifices[IndexHalle]){
+    if(AttenteFilm>0){--AttenteFilm;return;}
+    UE_LOG(LogTemp,Error,TEXT("Halle absente pour le plan %d"),PlanFilm);
+    UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
+    return;
+   }
+   const FVector2D Parvis=FVector2D(Foire->Edifices[IndexHalle]->GetRelativeLocation())*.01-FVector2D(0.,Plan==5&&Signe<0?8.86:7.47);
+   ButFilm=FVector(Parvis,Foire->Hauteur(Parvis.X,Parvis.Y)+1.21);
+   OeilFilm=ButFilm+FVector(Signe*(1.-2.*Lisse),-3.68,.48);
+  }else if(bBalcons){
    // Reprendre les deux repères du parcours à pied, puis lever la caméra au palier. La caméra ne sert
    // pas de test de collision, les trajets sont vérifiés séparément.
    const auto ParcoursFilm=Foire->Trajet(TEXT("balcon"));
