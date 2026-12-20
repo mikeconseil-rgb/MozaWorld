@@ -159,11 +159,25 @@
    const int Les=FMath::CeilToInt((Fin-9.)/.63);
    for(int J=0;J<Les;++J){
     const double U=9.+(Fin-9.)*J/Les,V=9.+(Fin-9.)*(J+1)/Les;
-    const FColor Fond=Gel?(J%2?Saphir:Nuit):(J%2?Laque:FColor(98,21,38,5));
+    const FColor Fond=Gel?(J%2?FColor(26,65,117,5):FColor(30,73,133,5)):(J%2?FColor(105,21,36,5):FColor(121,25,37,5));
      // Le passage sur madriers couvre le microrelief visuel de la neige.
      const FVector Milieu=SolFoire(0.,(U+V)*.5);
-     B(Milieu-Z*.165,1.814,(V-U)*.496,.165,Fond);
+     B(Milieu-Z*.165,1.814,(V-U)*.5,.165,Fond);
      AppuiFoire(Milieu-Z*.165,FVector(1.814,(V-U)*.5,.165));
+     // Deux galons et une frange, dans le sens de la marche.
+     const FVector Dessus=Milieu+Z*.009;
+     for(int S:{-1,1}){
+      const FVector Fil=Dessus+X*(1.58*S);
+      B(Fil,.045,(V-U)*.497,.006,Gel?Neige:Laiton);
+      A.Dalle(Fil-X*(.17*S),(X+Y)*.063,(Y-X)*.063,Z*.005,Gel?Saphir:Laque);
+     }
+     if(J==Les-1){
+      B(Dessus+Y*((V-U)*.32),1.75,.054,.007,Gel?Neige:Laiton);
+      for(int I=-17;I<=17;++I){
+       const FVector Frange=Dessus+X*(I*.097)+Y*((V-U)*.46);
+       T(Frange,Frange+Y*.068-Z*(.18+.034*(I%2)),.022,I%3?Os:Laiton);
+      }
+     }
     for(int S:{-1,1}){
      const FVector P=SolFoire(S*1.82,U),Q=SolFoire(S*1.82,V);
      T(P,Q,.051,Gel?Neige:Laiton);
@@ -206,34 +220,34 @@
     const FVector Fut=SolFoire(0.,Fin+1.04)-Z*.174;
     AppuiFoire(Fut+Z*.46,FVector(.385,.385,.47));
    }
-   const FVector Moyeu=Autel+Z*3.26;
+   const FVector Moyeu=Autel+Z*3.64;
    for(int S:{-1,1}){
     const FVector Pilier=Autel+X*(S*2.27);
-    T(Pilier-Z*.57,Pilier+Z*3.29,.142,Bois);
-    T(Pilier+Z*.64,Moyeu+X*(S*1.22),.135,Cuivre);
-    T(Pilier+Z*2.94,Pilier+Z*3.56,.309,Gel?Neige:Laiton);
-    A.Tige(Pilier+Z*3.56,Pilier+Z*4.34,.4,.015,Gel?Saphir:Laque,8);
+    T(Pilier-Z*.57,Pilier+Z*3.69,.142,Bois);
+    T(Pilier+Z*2.44,Moyeu+X*(S*1.15),.103,Cuivre);
+    T(Pilier+Z*3.39,Pilier+Z*3.99,.309,Gel?Neige:Laiton);
+    A.Tige(Pilier+Z*3.99,Pilier+Z*4.72,.4,.015,Gel?Saphir:Laque,8);
    }
-   T(Autel-X*2.27+Z*3.26,Autel+X*2.27+Z*3.26,.161,Bois);
-   A.Tige(Moyeu+Y*.11,Moyeu-Y*.05,1.86,1.86,Gel?Nuit:FColor(79,12,33,5),36);
+   T(Autel-X*2.27+Z*3.64,Autel+X*2.27+Z*3.64,.161,Bois);
+   A.Tige(Moyeu+Y*.11,Moyeu-Y*.05,1.27,1.27,Gel?Nuit:FColor(79,12,33,5),36);
    for(int J=0;J<12;++J){
     const double Angle=J*PI/6.;
     const FVector Rayon=X*FMath::Cos(Angle)+Z*FMath::Sin(Angle);
     const FVector Tangente=Z*FMath::Cos(Angle)-X*FMath::Sin(Angle);
-    const FVector Repere=Moyeu-Y*.111+Rayon*1.45;
-    A.Dalle(Repere,Rayon*.373,Tangente*.328,Y*.052,J%2?(Gel?Saphir:Laque):Nuit);
+    const FVector Repere=Moyeu-Y*.111+Rayon*.996;
+    A.Dalle(Repere,Rayon*.256,Tangente*.225,Y*.052,J%2?(Gel?Saphir:Laque):Nuit);
     if(Gel){
-     T(Repere-Rayon*.23-Y*.083,Repere+Rayon*(.54+.16*(J%3))-Y*.083,.088,Neige);
+     T(Repere-Rayon*.16-Y*.083,Repere+Rayon*(.34+.093*(J%3))-Y*.083,.088,Neige);
     }else{
-     A.Dalle(Repere-Y*.075,(Rayon+Tangente)*.139,(Rayon-Tangente)*.139,Y*.03,Laiton);
+     A.Dalle(Repere-Y*.075,(Rayon+Tangente)*.092,(Rayon-Tangente)*.092,Y*.03,Laiton);
     }
-    T(Moyeu+Rayon*.39-Y*.09,Moyeu+Rayon*1.05-Y*.09,.039,Laiton);
-    T(Moyeu+Rayon*1.85,Moyeu+(Rayon*.8660254+Tangente*.5)*1.85,.078,Cuivre);
+    T(Moyeu+Rayon*.39-Y*.09,Moyeu+Rayon*.75-Y*.09,.039,Laiton);
+    T(Moyeu+Rayon*1.27,Moyeu+(Rayon*.8660254+Tangente*.5)*1.27,.078,Cuivre);
    }
-   T(Moyeu-Y*.05,Moyeu-Y*.23,.61,Laiton);
-   T(Moyeu-Y*.23,Moyeu-Y*.31,.51,Laque);
-   A.Dalle(Moyeu-Y*.33,(X+Z)*.215,(X-Z)*.215,Y*.039,Os);
-   AppuiFoire(Autel+Z*1.9,FVector(2.37,.18,2.1));
+   T(Moyeu-Y*.05,Moyeu-Y*.23,.438,Laiton);
+   T(Moyeu-Y*.23,Moyeu-Y*.31,.36,Laque);
+   A.Dalle(Moyeu-Y*.33,(X+Z)*.153,(X-Z)*.153,Y*.039,Os);
+   for(int S:{-1,1})AppuiFoire(Autel+X*(S*2.27)+Z*1.82,FVector(.15,.15,2.18));
    for(int I=0;I<Palier;++I){
     const FVector AxeFoire=Y*(15.8+I*4.65);
     for(int S:{-1,1}){

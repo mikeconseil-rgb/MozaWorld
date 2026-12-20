@@ -1039,7 +1039,19 @@ TArray<FVector> AMzZone::Trajet(const FString& NomL) const
 {
 	if (Id == TEXT("CIT")) return TrajetCIT(NomL);
 	TArray<FVector> R; if (Id != TEXT("MAR")) return R;
-	 if(NomL==TEXT("travees")&&FMath::Abs(NiveauCible)>=1&&FMath::Abs(NiveauCible)<=3)
+	 if(NomL==TEXT("sceau")&&FMath::Abs(NiveauCible)>=1&&FMath::Abs(NiveauCible)<=3)
+ {
+  // Passer entre le fût et le joueur, sous le dispositif, puis revenir.
+  const FString& Peuple=NiveauCible<0?FactionMoins:FactionPlus;
+  const FVector2D Origine=PlacePeuple+MzSilhouettes::Implantation(Peuple,1,Id);
+  const double Fin=15.8+4.65*FMath::Abs(NiveauCible);
+  for(double Dy:{Fin-3.,Fin+5.,Fin-3.}){
+   const FVector2D P=Origine+FVector2D(NiveauCible<0?.82:0.,Dy);
+   R.Add(FVector(P,Hauteur(P.X,P.Y)+(Dy<Fin?.174:0.)));
+  }
+  return R;
+ }
+ if(NomL==TEXT("travees")&&FMath::Abs(NiveauCible)>=1&&FMath::Abs(NiveauCible)<=3)
  {
   const FString& Peuple=NiveauCible<0?FactionMoins:FactionPlus;
   const FVector2D Etal=PlacePeuple+MzSilhouettes::Implantation(Peuple,1,Id);

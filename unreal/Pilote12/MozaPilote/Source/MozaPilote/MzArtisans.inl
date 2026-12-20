@@ -1386,6 +1386,21 @@ static void InstallerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,const 
 {
  const bool Clair=Cle==TEXT("Glace");
  auto* Matiere=Piece->GetMaterial(0);
+ if(Rang==1){
+  FAtelier Aiguille{};
+  Aiguille.Origine=FVector::ZeroVector;
+  Aiguille.bConstruire=true;
+  Aiguille.Tige(-Z*.36,Z*.93,.076,.042,Encre,8);
+  Aiguille.Tige(-Z*.33-Y*.067,Z*.88-Y*.067,.039,.025,Or,8);
+  Aiguille.Dalle(Z*.93,(Z+X)*.119,(Z-X)*.119,Y*.075,Or);
+  Aiguille.Dalle(Z*.93-Y*.083,(Z+X)*.068,(Z-X)*.068,Y*.016,FColor(255,183,51,6));
+  Aiguille.Tige(Y*.087,-Y*.094,.141,.122,Encre,12);
+  Aiguille.Tige(-Y*.094,-Y*.119,.074,.063,Or,12);
+  auto* IndexLot=Monter(Zone,Piece,Matiere,Aiguille);
+  IndexLot->ComponentTags.Add(Repons);
+  IndexLot->ComponentTags.Add(FName(TEXT("MzIndexLot")));
+  IndexLot->SetVisibility(false,true);
+ }
  if(!Clair){
   // Un fût de récupération sert de piste. Les dés sont décoratifs.
   FAtelier Piste{};
@@ -1430,7 +1445,7 @@ static void InstallerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,const 
    A->Origine=FVector::ZeroVector;
    A->bConstruire=true;
   }
-  Costume(Corps,Tete,Bras,Jambes,Haut,Bottes,Pieds,Cle,S<0?2:5,false,true,Clair?&Autre:nullptr);
+  Costume(Corps,Tete,Bras,Jambes,Haut,Bottes,Pieds,Cle,S<0?2:5,false,true,&Autre);
   const FVector M=Z*1.18-Y*.51;
   for(int D:{-1,1}){
    const FVector P=M+X*D*.193-(Clair?0.:.085)*Y;
@@ -1447,12 +1462,13 @@ static void InstallerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,const 
    }else{
     // La main libre indique le résultat sur le feutre.
     if(D!=S)continue;
-    Bras.Tige(P-Z*.121,P+Z*.143,.053,.082,Cuir,10);
-    Bras.Tige(P+Y*.048,P+Y*.116,.033,.031,Cuir,8);
-    Bras.Tige(P-Z*.121,P-Z*.099,.076,.079,Or,10);
-    Bras.Tige(P+Z*.076,P+Z*.098,.108,.112,Or,10);
-    Bras.Tige(P+Z*.116,P+Z*.16,.13,.135,D<0?Or:FColor(194,42,37,5),10);
-    Bras.Tige(P+Z*.16,P+Z*.164,.107,.107,Encre,10);
+    FAtelier& Coupe=D>0?Autre:Bras;
+    Coupe.Tige(P-Z*.121,P+Z*.143,.053,.082,Cuir,10);
+    Coupe.Tige(P+Y*.048,P+Y*.116,.033,.031,Cuir,8);
+    Coupe.Tige(P-Z*.121,P-Z*.099,.076,.079,Or,10);
+    Coupe.Tige(P+Z*.076,P+Z*.098,.108,.112,Or,10);
+    Coupe.Tige(P+Z*.116,P+Z*.16,.13,.135,D<0?Or:FColor(194,42,37,5),10);
+    Coupe.Tige(P+Z*.16,P+Z*.164,.107,.107,Encre,10);
    }
   }
   auto* Figure=Monter(Zone,Piece,Matiere,Corps);
@@ -1460,7 +1476,7 @@ static void InstallerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,const 
   if(S<0)Figure->ComponentTags.Add(Meneur);
   auto* Manche=Monter(Zone,Figure,Matiere,Haut);
   Monter(Zone,Manche,Matiere,Bras);
-  if(Clair)Monter(Zone,Manche,Matiere,Autre);
+  Monter(Zone,Manche,Matiere,Autre);
   auto* Visage=Monter(Zone,Figure,Matiere,Tete);
   // La ligne des yeux est le pivot du clignement. Les sourcils suivent
   // le visage et restent visibles même lorsque les paupières se ferment.
@@ -1496,21 +1512,52 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
  if(!Pret)return;
  const bool Glace=Zone.Niveau>0.f;
  const double ReculHalle=Rang==1?-(16.84+4.65*NiveauFoire):Rang==5&&!Glace?8.86:7.47;
+ // L’index avance sur les douze signes, sans distribuer le lot central.
+ if(Figure->ComponentHasTag(TEXT("MzIndexLot"))){
+  const FVector2D Axe=FVector2D(Piece->GetRelativeLocation())*.01+FVector2D(0.,18.46+4.65*NiveauFoire);
+  const FVector Origine=FVector(Axe,Zone.Hauteur(Axe.X,Axe.Y)+3.64)*100.-Piece->GetRelativeLocation();
+  const double Battement=(Temps+.74+(Glace?1.69:.13))/(Glace?1.:2.);
+  const double Fraction=FMath::Frac(Battement);
+  const double Cran=FMath::FloorToDouble(Battement)+FMath::SmoothStep(.02,.31,Fraction);
+  Figure->SetRelativeLocationAndRotation(Origine-Y*49.,FRotator((Glace?30.:-30.)*FMath::Fmod(Cran,12.),0.,0.));
+  return;
+ }
  if(Figure->ComponentHasTag(PisteDes)){
   const FVector2D Centre=FVector2D(Piece->GetRelativeLocation())*.01-FVector2D(0.,ReculHalle);
   Figure->SetRelativeLocation(FVector(Centre,Zone.Hauteur(Centre.X,Centre.Y))*100.-Piece->GetRelativeLocation());
   // Le même battement commande le geste et le rebond, sans état de partie.
   for(int I=0;I<2&&I<Figure->GetNumChildrenComponents();++I){
    const double Phase=FMath::Fmod(Temps+(Rang==5?1.31:Rang==1?.74:0.)+(I?2.:0.),4.);
-   const double T=FMath::Clamp((Phase-(Rang==5?1.17:1.47))/.48,0.,1.);
-   const double Bond=4.*T*(1.-T);
+   const double Jour=Phase-(Rang==5?1.17:1.47);
+   const double T=FMath::Clamp(Jour/.39,0.,1.);
+   const double Rebond=FMath::Clamp((Jour-.39)/.16,0.,1.);
    const double Sens=I?1.:-1.;
-   const FVector Position(Sens*(14.+9.*Bond),Sens*(8.-11.*Bond),99.4+28.*Bond);
-   Figure->GetChildComponent(I)->SetRelativeLocationAndRotation(Position,FRotator(360.*T+90.*I,17.*Sens+180.*Bond,360.*T));
+   // Les deux bras sont déjà posés. Convertir la lèvre de la coupe dans
+   // le repère du fût pour conserver la prise, quel que soit le terrain.
+   FVector Sortie=FVector::ZeroVector;
+   if(T<1.){
+    for(int J=0;J<Piece->GetNumChildrenComponents();++J){
+     const auto* Joueur=Piece->GetChildComponent(J);
+     if(!Joueur||!Joueur->ComponentHasTag(Repons)||Joueur->ComponentHasTag(Meneur)!=(I==0)
+        ||Joueur->GetNumChildrenComponents()!=4)continue;
+     const auto* MancheJeu=Joueur->GetChildComponent(0);
+     if(!MancheJeu||MancheJeu->GetNumChildrenComponents()!=2)continue;
+     const auto* Poignet=MancheJeu->GetChildComponent(I);
+     const FVector Bord=Poignet->GetComponentTransform().TransformPosition(FVector(Sens*19.3,-59.5,134.4));
+     Sortie=Figure->GetComponentTransform().InverseTransformPosition(Bord);
+     break;
+    }
+   }
+   const FVector Arrivee(Sens*14.,Sens*8.,99.4);
+   const FVector Position=FMath::Lerp(Sortie,Arrivee,T)+Z*(74.6*T*(1.-T)+12.55*Rebond*(1.-Rebond));
+   auto* De=Figure->GetChildComponent(I);
+   const double Echelle=FMath::SmoothStep(-.043,.025,Jour)-FMath::SmoothStep(1.91,2.19,Jour);
+   De->SetRelativeScale3D(FVector(.001+.999*Echelle));
+   De->SetRelativeLocationAndRotation(Position,FRotator(360.*T+90.*I,17.*Sens+180.*T,360.*T));
   }
   return;
  }
- if(Figure->GetNumChildrenComponents()!=4||Figure->GetChildComponent(0)->GetNumChildrenComponents()!=(Glace?2:1))return;
+ if(Figure->GetNumChildrenComponents()!=4||Figure->GetChildComponent(0)->GetNumChildrenComponents()!=2)return;
  const double S=Figure->ComponentHasTag(Meneur)?-1.:1.;
  const bool Clair=Zone.Niveau>0.f;
  const double Cycle=FMath::Fmod(Temps+(Rang==5?1.31:Rang==1?.74:0.)+(S>0?2.:0.),4.);
@@ -1572,7 +1619,7 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
  const FRotator Cou(0.,FMath::Lerp(Attente,Tour,Appel),FMath::Lerp(-8.+Regard,19.,Appel));
  Visage->SetRelativeLocationAndRotation(Z*148.-Cou.RotateVector(Z*148.),Cou);
  const FRotator Bras(0.,0.,Clair?18.*Levee+12.*Attaque-9.*Ecoute:11.*Attaque+14.*Jet-16.*Ecoute);
- const FRotator Main(0.,0.,36.*Attaque-12.*Jet+18.*Surprise);
+
  auto* Manche=Figure->GetChildComponent(0);
  const FVector Epaule=Z*136.4,Coude=Z*107.7-Y*16.2;
  Manche->SetRelativeLocationAndRotation(Epaule-Bras.RotateVector(Epaule),Bras);
@@ -1582,12 +1629,23 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
    const double Cote=I?1.:-1.;
    const double Entree=Cote==S?0.:.81;
    const double Note=Fenetre(Cycle,Entree,Entree+.33,Entree+1.06);
-   const FRotator Poignet(0.,Cote*(9.+14.*Note),-18.+48.*Note+11.*Reponse);
+   const FRotator Poignet(0.,Cote*(14.+21.*Note),-23.+64.*Note+16.*Reponse);
    const FVector Pivot=Coude+X*Cote*32.7;
    Manche->GetChildComponent(I)->SetRelativeLocationAndRotation(Pivot-Poignet.RotateVector(Pivot),Poignet);
   }
  }else{
-  Manche->GetChildComponent(0)->SetRelativeLocationAndRotation(Coude-Main.RotateVector(Coude),Main);
+  // La coupe bascule seule. La main libre suit la sortie du dé puis se retire.
+  for(int I=0;I<2;++I){
+   const double Cote=I?1.:-1.;
+   const bool Coupe=Cote==S;
+   const double Verser=Fenetre(Cycle,Lancer-.27,Lancer+.045,Lancer+.54);
+   const double Montrer=Fenetre(Cycle,Lancer+.11,Lancer+.57,Lancer+1.08);
+   const FVector Pivot=Coude+X*Cote*32.7;
+   const FRotator Geste(Coupe?0.:Cote*8.*Montrer,
+    Cote*(Coupe?7.-15.*Verser:17.-22.*Montrer),
+    Coupe?26.*Attaque-55.*Verser+14.*Surprise:-17.+32.*Montrer+31.*Surprise);
+   Manche->GetChildComponent(I)->SetRelativeLocationAndRotation(Pivot-Geste.RotateVector(Pivot),Geste);
+  }
  }
 }
 
@@ -2468,9 +2526,11 @@ void AnimerArtisans(AMzZone& Zone,double Temps)
   if(Rang==3||FMath::Abs(Zone.Niveau)<=Rang-1)continue;
   auto* Piece=Zone.Edifices[(Zone.Niveau>0?7:0)+Rang-1];
   if(!Piece||!Piece->IsVisible())continue;
+  USceneComponent* Piste=nullptr;
   for(int I=0;I<Piece->GetNumChildrenComponents();++I){
    auto* Figure=Piece->GetChildComponent(I);
    if(Figure&&Figure->ComponentHasTag(Village::Repons)){
+    if(Figure->ComponentHasTag(Village::PisteDes)){Piste=Figure;continue;}
     Village::JouerRepons(Zone,Piece,Figure,Rang,Temps);
     continue;
    }
@@ -2484,6 +2544,7 @@ void AnimerArtisans(AMzZone& Zone,double Temps)
     if(Rang==5)Second=Figure;
    }
   }
+  if(Piste)Village::JouerRepons(Zone,Piece,Piste,Rang,Temps);
  }
  if(Village::Binome(Zone.Id))Village::Coordonner(Zone,Premier,Second,Temps);
 }

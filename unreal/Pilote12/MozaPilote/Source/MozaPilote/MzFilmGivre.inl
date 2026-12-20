@@ -55,8 +55,8 @@
     return;
    }
    const FVector2D Parvis=FVector2D(Foire->Edifices[IndexHalle]->GetRelativeLocation())*.01-FVector2D(0.,bTravees?-(16.84+4.65*Plan):Plan==5&&Signe<0?8.86:7.47);
-   ButFilm=FVector(Parvis,Foire->Hauteur(Parvis.X,Parvis.Y)+1.21);
-   OeilFilm=ButFilm+FVector(Signe*(1.-2.*Lisse),bTravees?-8.+4.3*Lisse:-3.68,.48);
+   ButFilm=FVector(Parvis,Foire->Hauteur(Parvis.X,Parvis.Y)+(bTravees?1.91:1.21));
+   OeilFilm=ButFilm+FVector(Signe*(1.-2.*Lisse),bTravees?-8.6+4.15*Lisse:-3.68,bTravees?.24:.48);
   }else if(bBalcons){
    // Reprendre les deux repères du parcours à pied, puis lever la caméra au palier. La caméra ne sert
    // pas de test de collision, les trajets sont vérifiés séparément.
