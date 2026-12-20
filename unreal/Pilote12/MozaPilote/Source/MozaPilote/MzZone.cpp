@@ -420,6 +420,21 @@ void AMzZone::Reconstruire(bool bPremier)
    float Ton=(1.f+.13f*float(Grain))*(1.f-Suie*(Forge?.56f:.28f));
    FColor SolRoute=Terre;
    if(FoireGivree){
+    // La bifurcation se détache avant les deux étals. Son coude rejoint le pied du guet.
+    float VersGuet=0.f;
+    if(NbVoies>=3 && Piste.Y < -9.){
+        const FVector2D DepartGuet=Arrivees[2]+FVector2D(Glace?-6.2:6.2,-9.25);
+        const FVector2D Coude(DepartGuet.X,-23.9);
+        const FVector2D Bifurcation(0.,-25.8);
+        auto DistanceVoie=[&](FVector2D Debut,FVector2D Fin){
+            const FVector2D AxeVoie=Fin-Debut;
+            const double Avance=FMath::Clamp(FVector2D::DotProduct(Piste-Debut,AxeVoie)/FMath::Max(.001,AxeVoie.SizeSquared()),0.,1.);
+            return (Piste-Debut-AxeVoie*Avance).Size();
+        };
+        const double Ecart=FMath::Min(DistanceVoie(Bifurcation,Coude),DistanceVoie(Coude,DepartGuet+FVector2D(0.,4.)));
+        VersGuet=FMath::SmoothStep(2.f,3.f,Intensite)*float(1.-FMath::SmoothStep(.68,2.04,Ecart+.18*Grain));
+        Trace=FMath::Max(Trace,VersGuet);
+    }
     float CheminLoge=0.f;
     if(Loges>0.f && FMath::Abs(Piste.X)<15. && Piste.Y>1. && Piste.Y<28.){
         const int32 Cote=Piste.X>0.?1:0;
@@ -450,7 +465,7 @@ void AMzZone::Reconstruire(bool bPremier)
     const double Sillon=1.-FMath::SmoothStep(.14,1.02,FMath::Abs(Axe-1.24));
     const float Patins=Trace*float(Sillon*FMath::SmoothStep(19.,28.,-Piste.Y));
     SolRoute=Forge?FColor(123,95,79):FColor(85,121,143);
-    Ton=(1.f-.32f*CheminLoge)*(1.f+.082f*float(Grain))*(1.f-.16f*Suie-.19f*Patins);
+    Ton=(1.f-.32f*CheminLoge-.37f*VersGuet)*(1.f+.082f*float(Grain))*(1.f-.16f*Suie-.19f*Patins);
     Poids=.85f*FMath::Max(Trace,.74f*Suie);
    }
    R=FMath::Lerp(R,SolRoute.R*Ton,Poids);

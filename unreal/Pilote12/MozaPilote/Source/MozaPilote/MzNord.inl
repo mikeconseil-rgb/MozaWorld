@@ -778,7 +778,7 @@
     for(int D:{-1,1}){
      const FVector P=X*S*2.87+Y*(3.65+D*2.94);
      T(P-Z*2.,P+Z*(H+2.25),.23,Mur);
-     Lanterne(P+Z*(H+2.31));
+     if(!Lot)Lanterne(P+Z*(H+2.31));
     }
    }
    B(Y*3.65+Z*H,3.12,3.49,.155,Gel?Toit:Mur);
@@ -807,6 +807,65 @@
       T(Fanal,Fanal+Z*.17,.122,Cuivre);
       A.Tige(Fanal+Z*.17,Fanal+Z*.51,.158,.113,Gel?FColor(115,204,239,6):FColor(255,137,52,6),6);
       A.Tige(Fanal+Z*.51,Fanal+Z*.65,.197,.046,Gel?Neige:Laque,6);
+     }
+    }
+    // Au sixième rang, le toit annonce le métier visible sur le balcon.
+    const FVector Cime=Y*4.27+Z*(H+5.31);
+    for(int S:{-1,1})for(int D:{-1,1}){
+     const FVector Poteau=X*S*2.87+Y*(3.65+D*2.94);
+     const FVector Tete=Poteau+Z*(H+5.31);
+     T(Poteau+Z*(H+2.19),Tete,.158,Bois);
+     const FVector Console=Poteau+Z*(H+3.45);
+     const FVector Crochet=Console+X*S*.89;
+     T(Console,Crochet+X*S*.14,.116,Cuivre);
+     T(Console-Z*.74,Crochet-X*S*.27,.082,Bois);
+     Lanterne(Crochet-Z*1.14);
+     T(Poteau+Z*(H+2.14),Poteau+Z*(H+2.37),.247,Laiton);
+     T(Tete-Z*1.3,Tete-X*S*1.24,.14,Cuivre);
+     T(Tete,Tete-X*S*2.87,.16,Bois);
+     T(Tete,Tete-Y*D*2.94,.17,Bois);
+    }
+    if(Gel){
+     // Toiture en ailes de glace relevées au vent, doublée de nervures.
+     for(int S:{-1,1}){
+      auto Aile=[&](int J,int D){
+       const double U=J/8.;
+       return Cime+X*S*U*4.43+Y*(D*(3.89-.94*U)-.62)+Z*(.21+4.42*U*U*U+.56*D*U);
+      };
+      for(int J=0;J<8;++J){
+       const FVector P=Aile(J,-1),Q=Aile(J+1,-1);
+       A.Panneau(P,Q,Aile(J+1,1),Aile(J,1),J%2?Saphir:FColor(58,137,184,4));
+       T(P,Q,.142,Neige);
+       T(P,Aile(J,1),.081,Cuivre);
+       if(J%2)A.Tige(P-Z*(.44+.061*J),P,.022,.126,Neige,7);
+      }
+      T(Aile(8,-1),Aile(8,1),.17,Laiton);
+      for(int D:{-1,1}){
+       const FVector Ancre=X*S*2.87+Y*(3.65+D*2.94)+Z*(H+5.31);
+       T(Ancre,Aile(7,D),.133,Saphir);
+       T(Ancre,Aile(5,D),.142,Bois);
+       T(Aile(8,D),Aile(8,D)+Z*1.63,.095,Cuivre);
+       A.Tige(Aile(8,D)+Z*1.13,Aile(8,D)+Z*2.18,.32,.018,Neige,8);
+      }
+      T(Aile(5,-1),X*S*2.87+Y*.71+Z*(H+4.12),.18,Nuit);
+     }
+    }else{
+     T(Cime-Z*.12,Cime+Z*2.21,.39,Bois);
+     // Lanterne octogonale à persiennes au-dessus du comptoir des mises.
+     for(int I=0;I<8;++I){
+      const FVector U=Radial((I+.5)*PI/4.),V=Radial((I+1.5)*PI/4.);
+      const FVector Pied=Cime+U*4.44,Epaule=Cime+U*1.92+Z*2.2;
+      A.Panneau(Pied,Cime+V*4.44,Cime+V*1.92+Z*2.2,Epaule,I%2?Laque:FColor(89,15,29,5));
+      T(Pied,Epaule,.115,Laiton);
+      T(Pied,Cime+U*1.4,.134,Bois);
+      T(Pied+Z*.22,Cime+V*4.44+Z*.22,.091,Laiton);
+      T(Pied,Cime+V*4.44,.135,Cuivre);
+      T(Epaule,Epaule+Z*2.85,.12,Nuit);
+      A.Panneau(Epaule,Cime+V*1.92+Z*2.2,Cime+V*1.92+Z*4.81,Epaule+Z*2.61,FColor(246,134,49,6));
+      T(Epaule+Z*1.42,Cime+V*1.92+Z*3.62,.088,Cuivre);
+      const FVector Pointe=Cime+Z*7.35;
+      A.Panneau(Epaule+Z*2.61,Cime+V*1.92+Z*4.81,Pointe+V*.16,Pointe+U*.16,Laque);
+      T(Epaule+Z*2.61,Pointe,.086,Laiton);
      }
     }
     const FVector Comptoir=Y*5.1+Z*(H+.14);
@@ -1215,9 +1274,9 @@
       const FVector Debut=Coude+Axe*.93;
       A.Panneau(Coude+P*.48,Coude+Q*.48,Debut+Q*.71,Debut+P*.71,Cuivre);
       A.Panneau(Debut+P*.71,Debut+Q*.71,LevreCor+Q*1.43,LevreCor+P*1.43,J%4?Laiton:Neige);
-      T(LevreCor+P*1.43,LevreCor+Q*1.43,.083,Nacre);
+      T(LevreCor+P*1.43,LevreCor+Q*1.43,.121,J<8?FColor(255,208,115,6):FColor(154,210,240,6));
      }
-     A.Tige(Coude,Coude+Axe*.03,.44,.44,Nuit,16);
+     A.Tige(Coude,Coude+Axe*.78,.44,.648,Nuit,16);
     }
    }
    const FVector Front=Crete-Y*6.14;
