@@ -35,6 +35,88 @@
  {
   const bool Gel=K==TEXT("Glace");
   const FColor Saphir(32,75,144),Neige(206,231,234),Laiton(237,171,63),Laque(154,27,24);
+  // Le couronnement suit les montants intérieurs des deux étals.
+  // La voie médiane reste libre même depuis le balcon du fond.
+  for(int S:{-1,1}){
+   const FVector Dehors=X*S;
+   const FVector Pied=Dehors*2.91;
+   // Quand la tribune ouvre, les grands mâts cèdent la vue au spectacle.
+   // Les sceaux et les cordes restent fixés aux jambages du passage.
+   if(Palier>=4){
+    const FVector Montant=Pied-Y*.206;
+    B(Pied+Z*2.75,.192,.157,1.56,Gel?Nuit:Bois);
+    for(int J=0;J<Palier;++J){
+     const FVector Fixation=Montant+Z*(1.31+.425*J);
+     if(Gel){
+      B(Fixation,.167,.082,.159,Saphir);
+      T(Fixation-Y*.083-Z*.081,Fixation-Y*.085+Z*.085,.047,Neige);
+     }else{
+      A.Dalle(Fixation,(X+Z)*.096,(Z-X)*.096,Y*.074,Cuivre);
+      A.Dalle(Fixation-Y*.079,(X+Z)*.057,(Z-X)*.057,Y*.018,Laque);
+     }
+    }
+    continue;
+   }
+   const double H=7.55+.48*Palier;
+   T(Pied+Z*3.95,Pied+Z*H,.177,Bois);
+   for(double Hauteur:{5.9,H-.27})T(Pied+Z*Hauteur,Pied+Z*(Hauteur+.19),.234,Cuivre);
+   if(Gel){
+    // Membrure recourbée comme la proue des Maisons de la Dérive.
+    auto Arc=[&](double U){
+     return Pied+Dehors*(3.64*U*U)+Z*(H+.36-(H-5.35)*U)+Y*(1.12*U);
+    };
+    for(int J=0;J<12;++J){
+     const FVector U=Arc(J/12.),V=Arc((J+1)/12.);
+     A.Tige(U,V,.241-J*.007,.234-J*.007,J%4?Neige:Laiton,8);
+     T(U-Y*.18,V-Y*.18,.054,Saphir);
+    }
+    T(Arc(1.),Pied+Z*5.24,.155,Bois);
+    T(Arc(1.),Pied+Dehors*3.64+Z*4.82,.146,Bois);
+    for(int J=0;J<Palier;++J){
+     const double U=FMath::Sqrt(.061+J*.121);
+     const FVector Bec=Arc(U);
+     const FVector Bas=Bec-Z*(Bec.Z-5.39);
+     T(Bas,Bec,.068,Laiton);
+     A.Tige(Bas,Bas+Z*.44,.124,.103,Saphir,8);
+    }
+    const FVector Bras=Pied+Z*(H-.4)-Dehors*1.32;
+    T(Pied+Z*(H-.4),Bras,.126,Bois);
+    T(Pied+Z*(H-1.3),Bras+Dehors*.22,.073,Cuivre);
+    const FVector LevreCloche=Bras-Z*1.65;
+    T(Bras,LevreCloche+Z*.77,.053,Nuit);
+    A.Tige(LevreCloche,LevreCloche+Z*.52,.72,.371,Laiton,14);
+    A.Tige(LevreCloche+Z*.52,LevreCloche+Z*.79,.371,.092,Cuivre,14);
+    T(LevreCloche-Z*.06,LevreCloche+Z*.073,.749,Neige);
+    T(LevreCloche-Z*.29,LevreCloche,.127,Nuit);
+   }else{
+    // La bannière des Forges se déploie vers le toit, sous sept sceaux.
+    const FVector Sommet=Pied+Z*H;
+    const FVector Bras=Sommet+Dehors*3.82-Z*1.01;
+    T(Sommet,Bras,.136,Cuivre);
+    T(Bras,Pied+Dehors*3.82+Z*4.67,.109,Bois);
+    T(Pied+Z*(H-1.68),Sommet+Dehors*1.44-Z*.38,.104,Bois);
+    A.Tige(Sommet,Sommet+Z*.84,.31,.018,Laiton,6);
+    auto Toile=[&](double U,double V){
+     const double Chute=(H-5.98)*(.49+.43*FMath::Abs(2.*U-1.));
+     return FMath::Lerp(Sommet,Bras,U)-Z*(Chute*V)-Y*(.056+.39*V*FMath::Sin(7.*U+V));
+    };
+    for(int J=0;J<12;++J){
+     const double U=J/12.,V=(J+1)/12.;
+     for(int D=0;D<4;++D){
+      const double A0=D*.25,A1=A0+.25;
+      const FVector P0=Toile(U,A0),P1=Toile(V,A0),P2=Toile(V,A1),P3=Toile(U,A1);
+      const FColor C=J%3?Laque:FColor(96,21,41,5);
+      A.Panneau(P0,P1,P2,P3,C);
+      A.Panneau(P3,P2,P1,P0,C);
+     }
+     T(Toile(U,1.),Toile(V,1.),.054,Laiton);
+    }
+    for(int J=0;J<Palier;++J){
+     const FVector Attache=Toile(.1+J*.13,.12)-Y*.044;
+     A.Dalle(Attache,(X+Z)*.149,(Z-X)*.149,Y*.05,Laiton);
+    }
+   }
+  }
   // Une première mise au seuil, deux autres à chaque agrandissement.
   // Les treize cartons suivent les marches, sans collision supplémentaire.
   const int Cases=FMath::Clamp(2*Palier-1,0,13);
@@ -623,7 +705,20 @@
     T(U+Z*(1.72+I*.26),U+Z*(1.74+I*.26),.13,Nuit);
    }
   }
-  A.Tenture(X*5.+Z*5.,-X*5.+Z*5.,-Z*.63,-Z*.87,Gel?Saphir:FColor(89,22,36,5),14);
+  // Deux retours séparés laissent le ciel ouvert sur le grand axe.
+  for(int S:{-1,1}){
+   const FVector Angle=X*S*2.91+Z*4.58;
+   const FVector Bout=Angle-X*S*.68+Z*.81;
+   T(Angle-Z*.56,Bout,.106,Gel?Neige:Cuivre);
+   T(Angle+Z*.07,Bout,.082,Bois);
+   if(Gel){
+    A.Tige(Bout-Z*.36,Bout,.025,.165,Neige,7);
+    A.Tige(Bout,Bout+Z*.48,.165,.011,Saphir,7);
+   }else{
+    A.Dalle(Bout,(X+Z)*.22,(X-Z)*.22,Y*.064,Laiton);
+    A.Dalle(Bout-Y*.071,(X+Z)*.151,(X-Z)*.151,Y*.025,Laque);
+   }
+  }
  }else if(Rang==2||Rang==5){
   for(int J=-1;J<=1;++J){
    const FVector C=Y*J*4.2;
