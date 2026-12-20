@@ -1566,7 +1566,9 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
   const double AttenteNote=Fenetre(Cycle,1.67,2.14,2.77);
   const double Relance=Fenetre(Cycle,1.07,1.58,2.21);
   const double Resultat=Rang==1?(Clair?AttenteNote:Fenetre(Cycle,1.91,2.24,2.67)):0.;
-  const double Inclinaison=Clair?-14.*Attaque+12.*Reponse-10.*Salut+9.*Rappel-8.*Relance:-15.*Jet+8.*Surprise-5.*Reprise;
+  // Le second sonneur accuse le coup après la frappe de son voisin.
+  const double Sursaut=Clair?Fenetre(Cycle,2.33,2.54,2.93)+Fenetre(Cycle,3.09,3.31,3.64):0.;
+  const double Inclinaison=Clair?6.*Sursaut-14.*Attaque+12.*Reponse-10.*Salut+9.*Rappel-8.*Relance:-15.*Jet+8.*Surprise-5.*Reprise;
   const FVector Bassin=Z*86.;
   const FQuat Dos=FRotator(Clair?S*(7.*Levee-5.*Ecoute-8.*Rappel+7.*Relance):0.,-S*((Clair?9.*Attaque-7.*Reponse:9.*Jet)+(Clair?44.:21.)*Resultat),Inclinaison).Quaternion();
   const FTransform Buste(Dos,Bassin-Dos.RotateVector(Bassin));
@@ -1602,7 +1604,7 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
   auto* Visage=Acteur->GetChildComponent(1);
   if(Visage->GetNumChildrenComponents()==2){
    const double Ferme=Fenetre(Cycle,2.84,2.92,3.02);
-   const double Etonnement=Clair?FMath::Max(AttenteNote,Reponse):Surprise;
+   const double Etonnement=Clair?FMath::Max(AttenteNote,Sursaut):Surprise;
    Visage->GetChildComponent(0)->SetRelativeScale3D(FVector(1.,1.,(1.-.89*Ferme)*(1.+.16*Etonnement)));
    Visage->GetChildComponent(1)->SetRelativeLocation(Z*(174.+2.3*Etonnement-.8*Attaque));
   }
@@ -1626,11 +1628,11 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
   // Au clic de la roue le joueur qui écoute relève les yeux.
 
   const double Fanal=Appel*(1.-Resultat);
-  double CapTete=Attente,Menton=-8.+Regard;
+  double CapTete=Attente-S*9.*Sursaut,Menton=-8.+Regard-12.*Sursaut;
   if(Resultat>0.){
    const FVector VersIndex=(Buste*Base).InverseTransformPosition(CentreIndex())-Z*168.+Y*12.;
    const FRotator Cible=VersIndex.Rotation();
-   CapTete=FMath::Lerp(Attente,FMath::Clamp(FMath::UnwindDegrees(Cible.Yaw+90.),-65.,65.),Resultat);
+   CapTete=FMath::Lerp(CapTete,FMath::Clamp(FMath::UnwindDegrees(Cible.Yaw+90.),-65.,65.),Resultat);
    Menton=FMath::Lerp(Menton,FMath::Clamp(Cible.Pitch,-25.,39.),Resultat);
   }
   const FRotator Cou(0.,FMath::Lerp(CapTete,Tour,Fanal),FMath::Lerp(Menton,19.,Fanal));
@@ -1648,8 +1650,13 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
     const double Envol=Cote==S?Rappel:Relance;
     const double Geste=FMath::Max(Note,Envol);
     const double Retour=Cote==S?Echo:AttenteNote;
-    const FRotator Poignet(Cote*(14.*Geste-9.*Retour),Cote*(11.+19.*Geste+8.*Retour),
-     -19.+51.*Geste+10.*Reponse+36.*Retour);
+    // Dégager la seconde cloche sous le coude durant la frappe.
+    const double Contre=Cote==S?FMath::Max(Fenetre(Cycle,.76,1.09,1.82),FMath::Max(Relance,AttenteNote))
+                              :FMath::Max(Fenetre(Cycle,0.,.33,1.06),FMath::Max(Rappel,Echo));
+    const double Repos=Contre*(1.-Geste)*(1.-Retour);
+    const double Ecart=Cote==S?7.:-7.;
+    const FRotator Poignet(Cote*(12.*Geste-7.*Retour-8.*Repos),Cote*(21.+14.*Geste+12.*Retour+12.*Repos),
+     -19.+Ecart+50.*Geste+6.*Reponse+39.*Retour-24.*Repos);
     const FVector Pivot=Coude+X*Cote*32.7;
     Manche->GetChildComponent(I)->SetRelativeLocationAndRotation(Pivot-Poignet.RotateVector(Pivot),Poignet);
    }
