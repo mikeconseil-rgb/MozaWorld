@@ -198,10 +198,38 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Paire,FAtelier* Jam
  Tete.Tige(Z*1.88+Y*.06,Z*1.93+Y*.17,.153,.036,Drap,12);
  if(!Tirage)Tete.Tenture(Y*.15+Z*1.88-X*.06,Y*.35+Z*1.38-X*.06,X*.12,Y*.17,Drap,6);
  Corps.Tige(Z*1.41,Z*1.52,.29,.254,Gel?Lin:Tresse,12);
- Tete.Tige(Z*1.51-Y*.116,Z*1.69-Y*.157,.084,.174,Peau,12);
- Tete.Tige(Z*1.69-Y*.157,Z*1.81-Y*.13,.174,.138,Peau,12);
+ if(Tirage){
+  // Un profil continu du menton au front. Le voyageur a le bas du visage plus fin.
+  struct FProfil { double Hauteur, Largeur, Avance, Profondeur; };
+  const FProfil Courbes[]={
+   {1.505,.065,.165,.064},{1.544,Rang==1?.116:.092,.184,.089},
+   {1.585,.142,.166,.106},{1.642,.177,.153,.152},
+   {1.69,.172,.157,.169},{1.739,.162,.151,.153},{1.811,.136,.13,.134}
+  };
+  auto Pommette=[&](int Niveau,int Facette){
+   const auto& Ligne=Courbes[Niveau];
+   const double Phase=2.*PI*Facette/20.;
+   return X*(Ligne.Largeur*FMath::Sin(Phase))-Y*(Ligne.Avance+Ligne.Profondeur*FMath::Cos(Phase))+Z*Ligne.Hauteur;
+  };
+  for(int N=0;N<6;++N)for(int I=0;I<20;++I){
+   const bool Couperose=N==2 && (I==2||I==17||I==1||I==18);
+   const FColor Chair=Couperose?FColor(208,114,79,8):N==0?FColor(162,82,59,8):Peau;
+   Tete.Panneau(Pommette(N,I),Pommette(N,I+1),Pommette(N+1,I+1),Pommette(N+1,I),Chair);
+  }
+  // Retour sous la mâchoire, raccord au cou sous le col.
+  const FVector Gorge=Z*1.501-Y*.088;
+  for(int I=0;I<20;++I){
+   Tete.Face(Gorge,Pommette(0,I),Pommette(0,I+1),FColor(152,73,58,8));
+   Tete.Face(Gorge,Pommette(0,I+1),Pommette(0,I),FColor(152,73,58,8));
+  }
+  Tete.Tige(Z*1.688-Y*.308,Z*1.642-Y*.337,.016,.028,Peau,10);
+  Tete.Tige(Z*1.642-Y*.337,Z*1.625-Y*.316,.028,.019,FColor(190,110,78,8),10);
+ }else{
+  Tete.Tige(Z*1.51-Y*.116,Z*1.69-Y*.157,.084,.174,Peau,12);
+  Tete.Tige(Z*1.69-Y*.157,Z*1.81-Y*.13,.174,.138,Peau,12);
+  Tete.Tige(Z*1.655-Y*.3,Z*1.628-Y*.353,.039,.023,Peau,6);
+ }
  Tete.Tige(Z*1.8-Y*.125,Z*1.865-Y*.095,.208,.146,Drap,12);
- Tete.Tige(Z*1.655-Y*.3,Z*1.628-Y*.353,.039,.023,Peau,6);
  // Les commissures se relèvent chez le voyageur et chez les porteurs.
  const FVector Levres=Z*1.584-Y*.269;
  const FColor Ombre(87,44,37,8),Cheveu=Rang==1?FColor(124,92,65,9):Rang==5?FColor(166,148,119,9):FColor(61,34,34,9);
@@ -209,7 +237,18 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Paire,FAtelier* Jam
   const FVector Coin=Levres+X*S*.052+Z*(Rang>=4?.014:.003)+Y*.008;
   if(!Tirage)Tete.Tige(Levres,Coin,.011,.007,Ombre,6);
   const FVector Joue=Z*1.625+X*S*.091-Y*.249;
-  Tete.Amande(Joue-Z*.036,Joue+Z*.052,.051,.044,S,Peau,8);
+  if(!Tirage)Tete.Amande(Joue-Z*.036,Joue+Z*.052,.051,.044,S,Peau,8);
+  if(Tirage){
+   // Le bord replié encadre la joue sans masquer les yeux.
+   const FVector Oreille=Z*1.654+X*S*.173-Y*.153;
+   const FVector Repli=Z*1.779+X*S*.175-Y*.186;
+   const FVector ColBas=Z*1.482+X*S*.185-Y*.118;
+   Tete.Tige(ColBas,Oreille,.029,.038,Drap,9);
+   Tete.Tige(Oreille,Repli,.038,.021,Drap,9);
+   Tete.Tige(Oreille-Y*.037,Repli-Y*.022,.008,.006,Tresse,7);
+   Tete.Amande(Oreille-Z*.065-Y*.032,Oreille+Z*.061-Y*.029,.027,.035,0.,Peau,10);
+   Tete.Tige(Oreille-Z*.039-Y*.041+X*S*.018,Oreille-Z*.082-Y*.043+X*S*.019,.012,.008,Or,8);
+  }
   const FVector Tempe=Z*1.76+X*S*.137-Y*.177;
   Tete.Amande(Tempe-Z*.138+Y*.02,Tempe+Z*.067,.042,.067,S,Cheveu,7);
   if(Rang==1||Rang==5){
@@ -245,7 +284,22 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Paire,FAtelier* Jam
  }
  for(int S:{-1,1}){
   const FVector Oeil=X*S*(Rang==5?.079:.07)-Y*.307+Z*1.69;
-  if(!Habitue){
+  if(Tirage){
+   // Le blanc suit la courbe du visage. Un trait supérieur ourle chaque œil.
+   const FVector CentreOeil=Oeil-Y*.018;
+   const FVector Exterieur=X*S*.049+Y*.026;
+   const FVector Interieur=-X*S*.036-Y*.012;
+   const FVector HautOeil=CentreOeil+Z*.031;
+   const FVector BasOeil=CentreOeil-Z*.03+Y*.006;
+   Tete.Panneau(CentreOeil+Interieur,HautOeil,CentreOeil+Exterieur,BasOeil,Lin);
+   const FVector Pupille=CentreOeil-Y*.004+X*S*.004;
+   Tete.Tige(Pupille,Pupille-Y*.009,.026,.023,Gel?FColor(25,62,84,8):FColor(85,41,23,8),12);
+   Tete.Tige(Pupille-Y*.009,Pupille-Y*.013,.016,.015,Encre,10);
+   Tete.Tige(Pupille-Y*.014+Z*.008,Pupille-Y*.016+Z*.008,.008,.007,Lin,6);
+   Tete.Tige(HautOeil,CentreOeil+Exterieur,.008,.004,Encre,7);
+   Tete.Tige(HautOeil,CentreOeil+Interieur,.008,.004,Encre,7);
+   if(Rang==1)Tete.Tige(Oeil-X*S*.033+Z*.046-Y*.01,Oeil+X*S*.065+Z*.058+Y*.049,.014,.008,Cheveu,7);
+  }else if(!Habitue){
    Tete.Tige(Oeil,Oeil-Y*.02,.031,.029,Lin,10);
    Tete.Tige(Oeil-Y*.02,Oeil-Y*.027,.024,.021,Encre,10);
    Tete.Tige(Oeil-Y*.027+Z*.009,Oeil-Y*.03+Z*.009,.008,.007,Lin,6);
@@ -2050,7 +2104,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
   if(TirageMaison){
    const double AuRevoir=Transition(8.85,9.28)-Transition(9.91,10.42);
    const double Complicite=Transition(8.35,8.91)-Transition(9.62,10.21);
-   Tourne+=Sens*(18.*AuRevoir+31.*Complicite);
+   Tourne+=Sens*(18.*AuRevoir+31.*Complicite+32.*(1.-Complicite));
    Baisse+=(Sens>0.?4.:0.)*Victoire-10.*AuRevoir-13.*Victoire*(1.-AuRevoir);
   }
  }else if(Client){
@@ -2060,7 +2114,7 @@ static void Poser(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComponent*
    // Suivre le sceau qui monte, puis regarder le panier vide.
    const double Verdict=Transition(7.77,8.31)-Transition(9.23,9.69);
    const double Regret=Transition(8.48,9.04)-Transition(9.42,9.99);
-   Tourne+=Sens*54.*Regret;
+   Tourne+=Sens*(54.*Regret-31.*Trajet*(1.-Regret));
    Baisse+=15.*(Transition(9.01,9.46)-Transition(10.51,11.36))-18.*Verdict;
   }
  }else if(Duo){
