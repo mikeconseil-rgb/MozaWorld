@@ -1458,7 +1458,16 @@ static void InstallerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,const 
     Cloche.Tige(P-Z*.16,P-Z*.186,.087,.103,Lin,12);
     Cloche.Tige(P-Z*.279,P-Z*.302,.145,.154,Encre,12);
     Cloche.Tige(P-Z*.316,P-Z*.35,.162,.161,Lin,12);
-    Cloche.Tige(P-Z*.35,P-Z*.407,.034,.026,Encre,7);
+    Cloche.Tige(P-Z*.351,P-Z*.354,.139,.138,FColor(52,29,32,1),12);
+    Cloche.Tige(P-Z*.354,P-Z*.42,.018,.018,Encre,7);
+    Cloche.Tige(P-Z*.398,P-Z*.431,.025,.044,Laiton,9);
+    Cloche.Tige(P-Z*.431,P-Z*.454,.044,.017,Cuir,9);
+    // Deux éclats discontinus donnent la courbure du bronze poli.
+    for(double Angle:{-.72,1.04}){
+     const FVector N=X*FMath::Sin(Angle)-Y*FMath::Cos(Angle);
+     Cloche.Tige(P+N*.087-Z*.17,P+N*.128-Z*.256,.012,.019,FColor(255,223,135,3),6);
+     Cloche.Tige(P+N*.159-Z*.317,P+N*.164-Z*.346,.019,.014,FColor(255,246,198,6),6);
+    }
    }else{
     // La main libre indique le résultat sur le feutre.
     if(D!=S)continue;
@@ -1513,13 +1522,16 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
  const bool Glace=Zone.Niveau>0.f;
  const double ReculHalle=Rang==1?-(16.84+4.65*NiveauFoire):Rang==5&&!Glace?8.86:7.47;
  // L’index avance sur les douze signes, sans distribuer le lot central.
- if(Figure->ComponentHasTag(TEXT("MzIndexLot"))){
+ auto CentreIndex=[&](){
   const FVector2D Axe=FVector2D(Piece->GetRelativeLocation())*.01+FVector2D(0.,18.46+4.65*NiveauFoire);
   const FVector Origine=FVector(Axe,Zone.Hauteur(Axe.X,Axe.Y)+3.64)*100.-Piece->GetRelativeLocation();
+  return Origine-Y*49.;
+ };
+ if(Figure->ComponentHasTag(TEXT("MzIndexLot"))){
   const double Battement=(Temps+.74+(Glace?1.69:.13))/(Glace?1.:2.);
   const double Fraction=FMath::Frac(Battement);
   const double Cran=FMath::FloorToDouble(Battement)+FMath::SmoothStep(.02,.31,Fraction);
-  Figure->SetRelativeLocationAndRotation(Origine-Y*49.,FRotator((Glace?30.:-30.)*FMath::Fmod(Cran,12.),0.,0.));
+  Figure->SetRelativeLocationAndRotation(CentreIndex(),FRotator((Glace?30.:-30.)*FMath::Fmod(Cran,12.),0.,0.));
   return;
  }
  const bool Clair=Glace;
@@ -1547,12 +1559,19 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
   const double Reprise=Fenetre(Cycle,.01,.42,.98);
   const double Reponse=Fenetre(Cycle,2.04,2.37,2.93);
   const double Salut=Fenetre(Cycle,3.13,3.58,3.98);
-  const double Inclinaison=Clair?-14.*Attaque+12.*Reponse-13.*Salut:-15.*Jet+8.*Surprise-5.*Reprise;
+  // L’anticipation commence avant le premier coup. La réponse du partenaire
+  // occupe le demi-cycle suivant, sans arrêt des quatre mains au raccord.
+  const double Preparation=FMath::Fmod(Cycle+.51,4.);
+  const double Rappel=Fenetre(Preparation,.03,.48,.94);
+  const double AttenteNote=Fenetre(Cycle,1.67,2.14,2.77);
+  const double Relance=Fenetre(Cycle,1.07,1.58,2.21);
+  const double Resultat=Rang==1?(Clair?AttenteNote:Fenetre(Cycle,1.91,2.24,2.67)):0.;
+  const double Inclinaison=Clair?-14.*Attaque+12.*Reponse-10.*Salut+9.*Rappel-8.*Relance:-15.*Jet+8.*Surprise-5.*Reprise;
   const FVector Bassin=Z*86.;
-  const FQuat Dos=FRotator(Clair?S*(7.*Levee-5.*Ecoute):0.,-S*(Clair?9.*Attaque-7.*Reponse:9.*Jet),Inclinaison).Quaternion();
+  const FQuat Dos=FRotator(Clair?S*(7.*Levee-5.*Ecoute-8.*Rappel+7.*Relance):0.,-S*((Clair?9.*Attaque-7.*Reponse:9.*Jet)+(Clair?44.:21.)*Resultat),Inclinaison).Quaternion();
   const FTransform Buste(Dos,Bassin-Dos.RotateVector(Bassin));
   const FTransform Base(FRotator(0.,Cap,0.),FVector(Place,Sol)*100.-Piece->GetRelativeLocation(),FVector(S<0?1.06:.96));
-  const FRotator Bras(0.,0.,Clair?19.*Levee+14.*Attaque-6.*Ecoute:11.*Attaque+14.*Jet-16.*Ecoute);
+  const FRotator Bras(0.,0.,Clair?12.*Levee+7.*Attaque-6.*Ecoute+12.*Rappel+9.*Relance:11.*Attaque+14.*Jet-16.*Ecoute);
 
   const FVector Epaule=Z*136.4,Coude=Z*107.7-Y*16.2;
   FTransform AvantBras[2];
@@ -1583,7 +1602,7 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
   auto* Visage=Acteur->GetChildComponent(1);
   if(Visage->GetNumChildrenComponents()==2){
    const double Ferme=Fenetre(Cycle,2.84,2.92,3.02);
-   const double Etonnement=Clair?Reponse:Surprise;
+   const double Etonnement=Clair?FMath::Max(AttenteNote,Reponse):Surprise;
    Visage->GetChildComponent(0)->SetRelativeScale3D(FVector(1.,1.,(1.-.89*Ferme)*(1.+.16*Etonnement)));
    Visage->GetChildComponent(1)->SetRelativeLocation(Z*(174.+2.3*Etonnement-.8*Attaque));
   }
@@ -1604,7 +1623,17 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
    }
   }
   const double Attente=-S*(12.+10.*Ecoute);
-  const FRotator Cou(0.,FMath::Lerp(Attente,Tour,Appel),FMath::Lerp(-8.+Regard,19.,Appel));
+  // Au clic de la roue le joueur qui écoute relève les yeux.
+
+  const double Fanal=Appel*(1.-Resultat);
+  double CapTete=Attente,Menton=-8.+Regard;
+  if(Resultat>0.){
+   const FVector VersIndex=(Buste*Base).InverseTransformPosition(CentreIndex())-Z*168.+Y*12.;
+   const FRotator Cible=VersIndex.Rotation();
+   CapTete=FMath::Lerp(Attente,FMath::Clamp(FMath::UnwindDegrees(Cible.Yaw+90.),-65.,65.),Resultat);
+   Menton=FMath::Lerp(Menton,FMath::Clamp(Cible.Pitch,-25.,39.),Resultat);
+  }
+  const FRotator Cou(0.,FMath::Lerp(CapTete,Tour,Fanal),FMath::Lerp(Menton,19.,Fanal));
   Visage->SetRelativeLocationAndRotation(Z*148.-Cou.RotateVector(Z*148.),Cou);
   auto* Manche=Acteur->GetChildComponent(0);
 
@@ -1616,7 +1645,11 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
     const double Entree=Cote==S?0.:.76;
     const double Note=Fenetre(Cycle,Entree,Entree+.33,Entree+1.06);
     const double Echo=Fenetre(Cycle,2.46,2.86,3.46);
-    const FRotator Poignet(Cote*10.*Note,Cote*(14.+19.*Note),-23.+64.*Note+16.*Reponse+(Cote==S?39.:-7.)*Echo);
+    const double Envol=Cote==S?Rappel:Relance;
+    const double Geste=FMath::Max(Note,Envol);
+    const double Retour=Cote==S?Echo:AttenteNote;
+    const FRotator Poignet(Cote*(14.*Geste-9.*Retour),Cote*(11.+19.*Geste+8.*Retour),
+     -19.+51.*Geste+10.*Reponse+36.*Retour);
     const FVector Pivot=Coude+X*Cote*32.7;
     Manche->GetChildComponent(I)->SetRelativeLocationAndRotation(Pivot-Poignet.RotateVector(Pivot),Poignet);
    }
