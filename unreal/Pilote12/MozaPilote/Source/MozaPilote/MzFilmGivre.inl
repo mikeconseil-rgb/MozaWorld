@@ -3,7 +3,9 @@
 // -MzPasFilm=24 : repérage à une vue par seconde. Indices identiques au rendu final.
 {
  static const bool bFilmGivre=FParse::Param(FCommandLine::Get(),TEXT("MzFilmGivre"));
- if(bFilmGivre){
+ // -MzFilmBalcons : quatre montées de huit secondes sur les deux versants.
+ static const bool bBalcons=FParse::Param(FCommandLine::Get(),TEXT("MzFilmBalcons"));
+ if(bFilmGivre||bBalcons){
   static const int32 PasFilm=[](){
    int32 Valeur=1;
    FParse::Value(FCommandLine::Get(),TEXT("MzPasFilm="),Valeur);
@@ -13,7 +15,7 @@
   static bool Installation=true;
   if(Temps<1.f||FScreenshotRequest::IsScreenshotRequested())return;
   // Deux chapitres de 42 s. Six secondes restantes au montage pour les titres.
-  if(PlanFilm>=20){
+  if(PlanFilm>=(bBalcons?4:20)){
    UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
    return;
   }
@@ -24,15 +26,15 @@
    UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
    return;
   }
-  const int32 Signe=PlanFilm<10?-1:1;
-  const int32 Plan=PlanFilm%10;
-  const int32 Nombre=24*(Plan==0?8:Plan<=7?2:10);
+  const int32 Signe=PlanFilm<(bBalcons?2:10)?-1:1;
+  const int32 Plan=bBalcons?6+PlanFilm%2:PlanFilm%10;
+  const int32 Nombre=24*(bBalcons||Plan==0?8:Plan<=7?2:10);
   const double U=ImageFilm/double(Nombre-1),Lisse=U*U*(3.-2.*U);
   if(Installation){
    Foire->FixerNiveau(Plan==0?0:Signe*FMath::Min(7,Plan));
    Mode->ZoneAmbiance=Foire;
    bVol=false; bFixe=true;
-   AttenteFilm=Plan==0?72:24;
+   AttenteFilm=bBalcons||Plan==0?72:24;
    Installation=false;
   }
   const FVector2D CentreFilm=Foire->PlacePeuple;
@@ -40,7 +42,24 @@
   FVector OeilFilm,ButFilm;
   const double DebutFilm=Plan==0?0.:Plan<=7?8.+(Plan-1)*2.:Plan==8?2.3:12.3;
   Foire->TempsPose=DebutFilm+ImageFilm/24.;
-  if(Plan==8){
+  if(bBalcons){
+   // Reprendre les deux repères du parcours à pied, puis lever la caméra au palier. La caméra ne sert
+   // pas de test de collision, les trajets sont vérifiés séparément.
+   const auto ParcoursFilm=Foire->Trajet(TEXT("balcon"));
+   if(ParcoursFilm.Num()!=3){
+    UE_LOG(LogTemp,Error,TEXT("Parcours du balcon absent"));
+    UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
+    return;
+   }
+   const FVector Depart=ParcoursFilm[0],Arrivee=ParcoursFilm[1];
+   const double Avance=FMath::SmoothStep(.09,.85,U);
+   const double Hauteur=FMath::Clamp((Avance*15.-3.89)/8.61,0.,1.);
+   OeilFilm=FMath::Lerp(Depart,Arrivee,Avance);
+   OeilFilm.Z=FMath::Lerp(Depart.Z,Arrivee.Z,Hauteur)+1.7+.56*FMath::SmoothStep(.18,.55,U);
+   const double Rotation=FMath::SmoothStep(.68,1.,U);
+   const double Inclinaison=12.+11.*FMath::Sin(PI*Hauteur)-10.*Hauteur-7.*Rotation;
+   ButFilm=OeilFilm+FRotator(Inclinaison,90.+Signe*159.*Rotation,0.).Vector()*10.;
+  }else if(Plan==8){
    const double Avance=FMath::SmoothStep(0.,.51,U);
    const FVector2D PiedFilm=CentreFilm+FVector2D(Signe*2.63*Avance,-26.+2.33*Avance);
    OeilFilm=FVector(PiedFilm,Foire->Hauteur(PiedFilm.X,PiedFilm.Y)+1.71);

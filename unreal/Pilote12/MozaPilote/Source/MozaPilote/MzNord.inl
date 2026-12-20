@@ -249,7 +249,92 @@
     }
    }
    B(Y*3.65+Z*H,3.12,3.49,.155,Gel?Toit:Mur);
-   if(Lot)Etal(Y*5.1+Z*(H+.14),2.56);
+   if(Lot){
+    // Les petites incrustations suivent le bord des contremarches,
+    // en dehors de la ligne de marche. Le septième pas rappelle le tirage.
+    for(int J=1;J<=Nb;++J){
+     const FVector Q=Y*((J-Nb)*.41-.221)+Z*(J*Pas-.6);
+     for(int S:{-1,1}){
+      const FVector Bordure=Q+X*S*1.19;
+      if(Gel){
+       for(int Cran=-1;Cran<=1;++Cran)
+        B(Bordure+X*Cran*.109,.034,.012,.036+.019*((J+Cran+1)%3),FColor(90,202,249,6));
+      }else{
+       B(Bordure,.185,.012,.036,Laiton);
+
+       for(int Cran=0;Cran<=J%3;++Cran)T(Bordure+X*(Cran-.5*(J%3))*.112-Y*.014,Bordure+X*(Cran-.5*(J%3))*.112-Y*.026,.029,Laque);
+      }
+      if(J%7==0)B(Bordure-X*S*.32,.102,.012,.072,Gel?Saphir:Laque);
+     }
+    }
+    for(int S:{-1,1}){
+     const FVector Pied=X*S*1.52-Y*Nb*.41;
+     for(int J:{0,10,20}){
+      const FVector Fanal=Pied+Y*(J*.41)+Z*(J*Pas+.46);
+      T(Fanal,Fanal+Z*.17,.122,Cuivre);
+      A.Tige(Fanal+Z*.17,Fanal+Z*.51,.158,.113,Gel?FColor(115,204,239,6):FColor(255,137,52,6),6);
+      A.Tige(Fanal+Z*.51,Fanal+Z*.65,.197,.046,Gel?Neige:Laque,6);
+     }
+    }
+    const FVector Comptoir=Y*5.1+Z*(H+.14);
+    Etal(Comptoir,2.56);
+    const FVector Plateau=Comptoir+Z*1.33;
+    if(Gel){
+     // Le positif du balcon compte treize tuyaux. Les deux ailes
+     // descendent vers le carton muet et sa marque sans perforation.
+     B(Plateau+Z*.141,1.94,.41,.141,Bois);
+     for(int J=-6;J<=6;++J){
+      const FVector Pied=Plateau+X*(J*.279)+Z*.282;
+      const FVector Bec=Pied+Z*(.68+.245*FMath::Abs(J));
+      A.Tige(Pied,Bec,.105,.128,Laiton,12);
+      A.Tige(Bec-Z*.24,Bec-Z*.091,.132,.136,Saphir,12);
+      A.Tige(Bec-Z*.091,Bec,.139,.153,Neige,12);
+      A.Tige(Pied+Z*.13,Pied+Z*.188,.126,.126,FColor(254,165,57,6),12);
+      B(Pied+Z*.26-Y*.113,.061,.012,.044,Nuit);
+      B(Plateau+X*(J*.226)-Y*.586+Z*.081,.106,.251,.08,FColor(140,203,211,6));
+      if(J%3)B(Plateau+X*(J*.226+.11)-Y*.493+Z*.179,.054,.171,.058,Nuit);
+     }
+    }else{
+     // Les trois dés totalisent treize. Les deux feutres voisins
+     // distinguent à peine les deux tables de mise sous la brume.
+     for(int S:{-1,1}){
+      B(Plateau+X*S*1.124,.987,.78,.042,S<0?Feutre:FColor(33,107,78));
+      DeFoire(Plateau+X*S*1.24+Z*.471,.387,S<0?6:4);
+     }
+     DeFoire(Plateau+Z*.57,.57,3);
+     for(int J=-2;J<=2;++J){
+      const FVector Jeton=Plateau+X*(J*.34+(J<0?-.58:.58))-Y*1.03;
+      for(int I=0;I<=3+J;++I)
+       A.Tige(Jeton+Z*(I*.056),Jeton+Z*(I*.056+.054),.136,.136,I%2?Laque:Laiton,12);
+     }
+    }
+    const FVector Sceau=Comptoir-Y*1.39+Z*.65;
+    B(Sceau,.379,.048,.461,Laiton);
+    B(Sceau-Y*.053,.326,.026,.408,Gel?Saphir:Laque);
+    // Le dernier billet est intact. À côté, les mises déjà poinçonnées.
+    for(int J=-1;J<=1;++J){
+     const FVector Billet=Sceau+X*(J*.625)-Y*.097+Z*(J?(.14-.103*FMath::Abs(J)):0.);
+     B(Billet,.207,.024,.29,J?FColor(198,154,91):Os);
+     B(Billet+Z*.228-Y*.028,.207,.01,.028,Gel?Saphir:Laque);
+     T(Billet+Z*.248-Y*.04,Billet+Z*.248-Y*.083,.039,Laiton);
+     if(!J)continue;
+     if(Gel){
+      // Sur les billets de la Dérive, une portée et deux notes en miroir.
+      for(int Ligne=-2;Ligne<=2;++Ligne)
+       B(Billet+Z*(Ligne*.061)-Y*.03,.178,.006,.005,Saphir);
+      for(int Note:{-1,1}){
+       const FVector Son=Billet+X*Note*.081+Z*(J*Note*.061-.061)-Y*.043;
+       T(Son,Son-Y*.013,.036,Nuit);
+       B(Son+X*.03+Z*.079,.007,.009,.08,Nuit);
+      }
+      continue;
+     }
+     for(int Cran=0;Cran<3;++Cran){
+      const FVector Trou=Billet+X*((Cran+J)%2?.092:-.092)+Z*(.11-.138*Cran);
+      T(Trou-Y*.026,Trou-Y*.031,.044,Nuit);
+     }
+    }
+   }
    else if(Edit)Hampe(X*2.+Y*5.+Z*H,5.);
    else Cloche(Y*4.8+Z*(H+1.12),1.44);
    return;
