@@ -64,6 +64,12 @@
    const FVector2D PiedFilm=CentreFilm+FVector2D(Signe*2.63*Avance,-26.+2.33*Avance);
    OeilFilm=FVector(PiedFilm,Foire->Hauteur(PiedFilm.X,PiedFilm.Y)+1.71);
    ButFilm=OeilFilm+FVector(0.,4.,.37-.48*Avance);
+   // Le travelling s’infléchit vers le plateau puis accompagne le
+   // carton au-dessus des regards avant de retrouver le plan de départ.
+   const double Rapprochement=FMath::SmoothStep(.32,.59,U)-FMath::SmoothStep(.81,1.,U);
+   const double PriseFilm=FMath::SmoothStep(.58,.72,U);
+   OeilFilm+=FVector(-Signe*.71,1.07,.28-.27*PriseFilm)*Rapprochement;
+   ButFilm+=FVector(-Signe*.15,-.83,-.37+.22*PriseFilm)*Rapprochement;
   }else if(Plan==0){
    // Deux regards sur la cathédrale neutre, de la nef puis du chœur.
    const bool Choeur=Signe>0;
