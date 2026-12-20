@@ -1011,6 +1011,12 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
   const int Rang=I%7+1;
   const float Force=FMath::SmoothStep(float(Rang-1),float(Rang),I<7?-Zone.Niveau:Zone.Niveau);
   UProceduralMeshComponent*& Piece=Zone.Edifices[I];
+  if(Rang==7&&Piece&&Zone.Id==TEXT("MAR")&&Force<=0.f){
+   for(int J=0;J<Piece->GetNumChildrenComponents();++J){
+    auto* Mobile=Cast<UProceduralMeshComponent>(Piece->GetChildComponent(J));
+    if(Mobile&&Mobile->ComponentHasTag(TEXT("MzSommetMobile")))Mobile->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+   }
+  }
   if(Force<=0.f){
    if(Piece&&Piece->IsVisible()){Piece->SetVisibility(false,true);Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);}
    continue;
@@ -1053,6 +1059,45 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
    // Chaque rang possède son propre maillage triangulé, même sans forme simple.
    MzCollisionFraiche(Piece);
    if(Rang!=3)InstallerArtisans(Zone,Piece,Cle,Rang);
+   if(Rang==7&&Zone.Id==TEXT("MAR")){
+    const bool Cloche=Cle==TEXT("Glace");
+    auto* RefletSommet=NewObject<UPointLightComponent>(&Zone);
+    RefletSommet->SetupAttachment(Piece);
+    RefletSommet->SetMobility(EComponentMobility::Movable);
+    RefletSommet->SetRelativeLocation(Cloche?FVector(185.,-433.,2310.):FVector(-128.,-518.,2390.));
+    RefletSommet->SetLightColor(Cloche?FLinearColor(1.f,.66f,.31f):FLinearColor(1.f,.55f,.24f));
+    RefletSommet->SetIntensityUnits(ELightUnits::Candelas);
+    RefletSommet->SetAttenuationRadius(Cloche?912.f:1610.f);
+    RefletSommet->ComponentTags.Add(FName(TEXT("MzRefletSommet")));
+    RefletSommet->SetIntensity(0.f);
+    RefletSommet->SetCastShadows(false);
+    RefletSommet->SetMaxDrawDistance(18000.f);
+    RefletSommet->RegisterComponent();
+    for(int J=0;J<(Cloche?2:1);++J){
+     FAtelier Volant{};
+     Volant.Origine=FVector::ZeroVector;
+     Volant.bConstruire=true;
+     FQuartier Forge(Volant,Cle);
+     Forge.MecanismeFoire(J==1);
+     TArray<FVector2D> Texture;
+     Forge.Surfaces(Texture);
+     auto* Mobile=NewObject<UProceduralMeshComponent>(&Zone);
+     Mobile->SetupAttachment(Piece);
+     Mobile->SetMobility(EComponentMobility::Movable);
+     Mobile->SetCanEverAffectNavigation(false);
+     Mobile->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+     Mobile->SetCollisionResponseToAllChannels(ECR_Ignore);
+     Mobile->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
+     Mobile->SetMaterial(0,Piece->GetMaterial(0));
+     Mobile->SetCullDistance(52000.f);
+     Mobile->SetRelativeLocation(FVector(0.,0.,Cloche?2800.:2100.));
+     Mobile->ComponentTags.Add(FName(TEXT("MzSommetMobile")));
+     if(J)Mobile->ComponentTags.Add(FName(TEXT("MzBattant")));
+     Mobile->CreateMeshSection(0,Volant.Points,Volant.Indices,Volant.Normales,Texture,Volant.Couleurs,TArray<FProcMeshTangent>(),true);
+     Mobile->RegisterComponent();
+     MzCollisionFraiche(Mobile);
+    }
+   }
    // Reflet du fanal côté public sur le marchand et son client. Le point
    // suit le premier étal, même pendant son apparition et sa disparition.
    if(Rang==1 && Zone.Id==TEXT("MAR")){
@@ -1185,6 +1230,14 @@ static void Peupler(AMzZone& Zone,UProceduralMeshComponent* Sol,bool bPremier)
   Piece->SetRelativeScale3D(FVector(FMath::Max(.01f,Force)));
   Piece->SetVisibility(true,true);
   Piece->SetCollisionEnabled(Force>.97f?ECollisionEnabled::QueryOnly:ECollisionEnabled::NoCollision);
+  if(Rang==7&&Zone.Id==TEXT("MAR")){
+   for(int J=0;J<Piece->GetNumChildrenComponents();++J){
+    auto* Mobile=Cast<UProceduralMeshComponent>(Piece->GetChildComponent(J));
+    if(Mobile&&Mobile->ComponentHasTag(TEXT("MzSommetMobile")))Mobile->SetCollisionEnabled(Piece->GetCollisionEnabled());
+    auto* Reflet=Cast<UPointLightComponent>(Piece->GetChildComponent(J));
+    if(Reflet&&Reflet->ComponentHasTag(TEXT("MzRefletSommet")))Reflet->SetIntensity(Force*(Cle==TEXT("Glace")?47.f:186.f));
+   }
+  }
  }
  // Un seul maillage sans collision, indépendant de l'altitude des maisons.
  // Rééchantillonner au changement de rang et une fois le terrain stabilisé.
@@ -1243,6 +1296,21 @@ void AnimerFaune(AMzZone& Zone,double Temps)
 {
  if(Zone.Edifices.Num()!=14)return;
  AnimerArtisans(Zone,Temps);
+ if(Zone.Id==TEXT("MAR")&&FMath::Abs(Zone.Niveau)>6.f){
+  const bool Gel=Zone.Niveau>0.f;
+  auto* Monument=Zone.Edifices[Gel?13:6];
+  if(Monument&&Monument->IsVisible())for(int J=0;J<Monument->GetNumChildrenComponents();++J){
+   auto* Mobile=Monument->GetChildComponent(J);
+   if(!Mobile||!Mobile->ComponentHasTag(TEXT("MzSommetMobile")))continue;
+   const double Phase=Temps*2.*PI/3.75;
+   const double Cran=Temps/1.6;
+   const double Avance=FMath::FloorToDouble(Cran)+FMath::SmoothStep(.08,.81,FMath::Frac(Cran));
+   const double Balancement=11.*FMath::Sin(Phase);
+   const double AngleSommet=Gel?Balancement+(Mobile->ComponentHasTag(TEXT("MzBattant"))?17.53*FMath::Sin(Phase-1.16):0.)
+     :360.*(.5-FMath::Fmod(Avance,13.))/13.;
+   Mobile->SetRelativeRotation(FRotator(AngleSommet,0.,0.));
+  }
+ }
  if(FMath::Abs(Zone.Niveau)<=2.f)return;
  const bool Plus=Zone.Niveau>0;
  auto* Socle=Zone.Edifices[Plus?9:2];

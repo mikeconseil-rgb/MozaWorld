@@ -1486,8 +1486,13 @@
     const FVector U=Radial(I*PI/6.),V=Radial((I+1)*PI/6.);
     const FVector Pied=U*8.3, Epaule=U*5.85+Z*18., Corniche=U*6.7+Z*29.;
     T(Pied-Z*3.,Epaule,.42,Saphir);
-    T(Epaule,Corniche,.27,Cuivre);
-    T(Epaule,V*6.7+Z*29.,.095,Laiton);
+    // Deux grandes baies en ogive dégagent le débattement du bronze.
+    if(I%6==0||I%6==1||I%6==5){
+     T(Epaule,Corniche,.41,Bois);
+     T(Epaule+Z*.18,Epaule+Z*1.16,.52,Laiton);
+     if(I%6==0)T(Epaule,V*6.7+Z*29.,.095,Laiton);
+    }
+    T(Epaule,V*5.85+Z*18.,.29,Bois);
     T(Corniche,V*6.7+Z*29.,.31,Neige);
     const FVector Arete=U*3.1+Z*32., Suite=V*3.1+Z*32.;
     A.Panneau(Corniche,V*6.7+Z*29.,Suite,Arete,I%2?Saphir:Toit);
@@ -1497,13 +1502,26 @@
     A.Tige(Corniche-Z*(I%2?1.7:3.15),Corniche,.035,.33,Neige,6);
     if(!(I%2))Lanterne(Epaule);
    }
-   T(-X*6.5+Z*28.,X*6.5+Z*28.,.51,Bois);
-   Cloche(Z*20.6,4.);
+   for(int S:{-1,1})for(int D:{-1,1}){
+    const FVector Pied=(X*(D*.8660254)+Y*(S*.5));
+    FVector Dernier=Pied*6.38+Z*24.86;
+    for(int J=1;J<=9;++J){
+     const double U=J/9.;
+     const FVector Noeud=X*(D*5.525*(1.-U*U))+Y*(S*(3.19+3.51*U))+Z*(24.86+3.14*U);
+     T(Dernier,Noeud,.33,Bois);
+     T(Dernier-Z*.32,Noeud-Z*.32,.092,Laiton);
+     Dernier=Noeud;
+    }
+   }
+   T(-Y*6.7+Z*28.,Y*6.7+Z*28.,.51,Bois);
+   for(int D:{-1,1}){
+    T(Y*D*6.56+Z*28.,Y*D*6.56+Z*29.,.65,Cuivre);
+    T(Y*D*6.1+Z*28.,Y*D*6.1+Z*28.57,.71,Laiton);
+   }
    T(Z*38.8,Z*41.,.16,Laiton);
   }else{
    // Roue des lots. Douze plaques percées et une lame d'or sans trou.
    const FVector Moyeu=Z*21.;
-   auto Rayon=[&](int I){const double Angle=I*2.*PI/13.;return X*FMath::Sin(Angle)+Z*FMath::Cos(Angle);};
    for(int S:{-1,1}){
     const FVector Axe=Moyeu+Y*S*1.45;
     for(int D:{-1,1}){
@@ -1511,9 +1529,73 @@
      T(Base-Z*2.,Axe,.55,Nuit);
      T(Base+Z*2.,Base+Z*7.,.69,Cuivre);
     }
-    T(Axe,Axe+Y*S*.55,1.52,Cuivre);
+    T(Axe,Axe+Y*S*.55,1.21,Nuit);
+    T(Axe+Y*S*.54,Axe+Y*S*.63,1.09,Laiton);
+    T(Axe+Y*S*.63,Axe+Y*S*.69,.85,Laque);
    }
-   T(Moyeu-Y*2.2,Moyeu+Y*2.2,.82,Laiton);
+   T(Moyeu-Y*2.2,Moyeu+Y*2.2,.56,Cuivre);
+   // Le cliquet indique la case sans décréter de gain.
+   for(int S:{-1,1}){
+    const FVector Cadran=Moyeu+Y*S*1.43;
+    T(Cadran,Cadran+Z*4.84,.223,Laiton);
+    A.Tige(Cadran+Z*4.72,Cadran+Z*5.84,.64,.03,Lampe,6);
+   }
+
+  }
+ }
+ }
+
+// Les coordonnées locales partent du pivot réel, sans rebâtir les maillages en jeu.
+ void MecanismeFoire(bool Battant)
+ {
+  const FColor Laiton(237,171,63),Laque(154,27,24);
+  if(K==TEXT("Glace")){
+   if(Battant){
+    T(-Z*1.25,-Z*8.09,.17,Nuit);
+    // Le grand cercle de la masse vient au bord intérieur de la lèvre.
+    for(int J=-4;J<4;++J){
+     const double U=J*PI/8.,V=(J+1)*PI/8.;
+     A.Tige(-Z*(8.09+.81*FMath::Sin(U)),-Z*(8.09+.81*FMath::Sin(V)),
+       .81*FMath::Cos(U),.81*FMath::Cos(V),J==-1||J==0?FColor(239,161,60,6):Laiton,16);
+    }
+    return;
+   }
+   T(FVector::ZeroVector,-Z*2.09,.61,Nuit);
+   // Lèvre creuse, avec un retour intérieur visible quand la cloche se lève.
+   const FVector2D Profil[]={{.48,-1.27},{1.91,-2.13},{2.45,-5.38},{3.62,-6.86},{3.62,-7.46},{3.23,-7.46},{2.06,-5.43},{1.48,-2.47},{.18,-1.9}};
+   for(int I=0;I<24;++I){
+    auto Point=[&](int J,int L){
+     const double Angle=J*PI/12.;
+     return (X*FMath::Cos(Angle)+Y*FMath::Sin(Angle))*Profil[L].X+Z*Profil[L].Y;
+    };
+    for(int L=0;L<8;++L){
+     A.Panneau(Point(I,L),Point(I+1,L),Point(I+1,L+1),Point(I,L+1),L>4?Nuit:L==1||L==2?Cuivre:Laiton);
+    }
+    T(Point(I,2),Point(I+1,2),.097,Laiton);
+    T(Point(I,4),Point(I+1,4),.076,Laiton);
+    // Frise de douze pendeloques en cuivre bruni, une par note.
+    auto Flanc=[&](int Face,double H){
+     return FMath::Lerp(Point(Face,1),Point(Face,2),H);
+    };
+    T(Flanc(I,.16),Flanc(I+1,.16),.088,Nuit);
+    T(Flanc(I,.21),Flanc(I+1,.21),.062,Laiton);
+    T(Flanc(I,.88),Flanc(I+1,.88),.079,Laiton);
+    if(I%2){
+     const FVector Haut=Flanc(I,.23),Bas=Flanc(I,.78);
+     const FVector G=FMath::Lerp(Flanc(I,.44),Flanc(I-1,.44),.46);
+     const FVector D=FMath::Lerp(Flanc(I,.44),Flanc(I+1,.44),.46);
+     for(const FVector& Coin:{G,D}){
+      T(Haut,Coin,.068,Nuit);
+      T(Coin,Bas,.068,Nuit);
+     }
+     T(Flanc(I,.34),Flanc(I,.58),.096,Laiton);
+    }
+    if(!(I%2))T(Point(I,1),Point(I,2),.083,Laiton);
+   }
+   return;
+  }
+  const FVector Moyeu=FVector::ZeroVector;
+   auto Rayon=[&](int I){const double Angle=I*2.*PI/13.;return X*FMath::Sin(Angle)+Z*FMath::Cos(Angle);};
    for(int I=0;I<13;++I){
     const FVector U=Rayon(I),V=Rayon(I+1);
     T(Moyeu+U*8.6,Moyeu+V*8.6,.36,Cuivre);
@@ -1522,10 +1604,29 @@
     const FVector Debut=U*.94+V*.06,Fin=V*.94+U*.06;
     A.Panneau(Moyeu+Debut*6.,Moyeu+Fin*6.,Moyeu+Fin*8.4,Moyeu+Debut*8.4,I?Laque:Laiton);
     const FVector Centre=Moyeu+(U+V)*3.6;
-    if(I)T(Centre-Y*.11,Centre+Y*.11,.48,Nuit);
-    else Lanterne(Centre-Y*.54);
+    // Plaques de jeu rivetées, les douze lots portent le même œillet.
+    for(int CoteRivet:{-1,1}){
+     const FVector Attache=Centre+(V-U)*(2.42*CoteRivet);
+     T(Attache-Y*.12,Attache+Y*.12,.114,Laiton);
+     T(Attache+(U+V)*.38-Y*.082,Attache+(U+V)*.38+Y*.082,.064,Cuivre);
+    }
+    if(I){
+     T(Centre-Y*.095,Centre+Y*.095,.62,Cuivre);
+     T(Centre-Y*.12,Centre+Y*.12,.54,Laiton);
+     T(Centre-Y*.137,Centre+Y*.137,.432,Nuit);
+    }
+    else{
+     // Un cabochon serti dans la lame, solidaire de la roue.
+     const FVector R=(U+V).GetSafeNormal(),D=(V-U).GetSafeNormal();
+     A.Dalle(Centre,(R+D)*.67,(R-D)*.67,Y*.19,Nuit);
+     A.Dalle(Centre,(R+D)*.48,(R-D)*.48,Y*.24,FColor(128,15,22));
+     for(int Face:{-1,1}){
+      const FVector Cire=Centre+Y*(Face*.25);
+      T(Cire,Cire+Y*(Face*.082),.415,FColor(184,27,18));
+      T(Cire+Y*(Face*.082),Cire+Y*(Face*.134),.294,FColor(69,8,20));
+      A.Dalle(Cire+Y*(Face*.15),R*.18,D*.18,Y*.035,Laiton);
+     }
+    }
     T(Moyeu+U*8.65,Moyeu+U*9.23,.19,Laiton);
    }
-  }
- }
  }
