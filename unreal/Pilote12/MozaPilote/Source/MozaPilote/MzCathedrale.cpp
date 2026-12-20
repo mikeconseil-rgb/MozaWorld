@@ -317,7 +317,9 @@ namespace
 			for (int32 k = 0; k < 8; k++) { const float a = FMath::DegreesToRadians(22.5f + k * 45.f); Pinacle(FVector(cx + 8.0f * FMath::Cos(a), cy + 8.0f * FMath::Sin(a), 68.5f), 0.8f, 1.5f, 3.5f); }
 			// fleche octogonale ajouree : nervures, lancettes, ardoises. Brisee : elle s'arrete en dents de scie a mi-hauteur.
 			auto V = [&](int32 k, float f) { const float a = FMath::DegreesToRadians(22.5f + k * 45.f), r = 7.4f * (1 - f); return FVector(cx + r * FMath::Cos(a), cy + r * FMath::Sin(a), 68.5f + 40.f * f); };
-			auto Coupe = [&](int32 k) { return bBrisee ? 0.36f + 0.16f * FMath::Abs(FMath::Sin(k * 2.1f + 0.7f)) : 2.f; };
+			// La déchirure descend vers la terrasse sud où repose la pointe.
+			constexpr float Rupture[8]={.48f,.59f,.63f,.51f,.35f,.24f,.27f,.39f};
+			auto Coupe = [&](int32 k) { return bBrisee ? Rupture[k%8] : 2.f; };
 			// Quatre étages de lancettes. Le vent passe encore sous les arcs de la tour rompue.
 			const FColor TeinteAvant=Coul;
 			for (int32 k=0;k<8;++k)
@@ -331,7 +333,19 @@ namespace
 					auto Face=[&](double U,float H){return FMath::Lerp(V(k,H),V(k+1,H),U);};
 					Cur=0;
 					Poutre(V(k,Bas),V(k+1,Bas),.54f,.52f);
-					if(Haut>Limite) break;
+					if(Haut>Limite){
+						// Les départs des arcs restent solidaires des nervures.
+						for(int32 CoteBris:{0,1}){
+							if(Coupe(k+CoteBris)<=Bas+.133f) continue;
+							const FVector Joint=V(k+CoteBris,Bas+.105f);
+							const FVector Dent=Face(CoteBris?.82:.18,Bas+.144f);
+							Poutre(Joint,Dent,.51f,.51f);
+							Cur=3; Coul=C_NEIGE;
+							Poutre(Joint+HAUT*.26,Dent+HAUT*.26,.53f,.15f);
+							Cur=0; Coul=TeinteAvant;
+						}
+						break;
+					}
 					const FVector Pointe=Face(.5,Haut);
 					for(int32 Lateral:{-1,1}){
 						const double Cote=.5+Lateral*.5;
@@ -356,7 +370,13 @@ namespace
 				}
 				if(bBrisee){
 					Cur=3; Coul=C_NEIGE;
-					Poutre(V(k,ck-.012f),V(k,ck),.9f,.9f);
+					const FVector Sommet=V(k,ck);
+					const FVector Devers=(V(k,0)-FVector(cx,cy,68.5)).GetSafeNormal();
+					Poutre(V(k,ck-.011f),Sommet+Devers*.19,.94f,1.04f);
+					const FVector Glace=Sommet+Devers*.55-HAUT*.18;
+					Poutre(Glace,Glace-HAUT*(k%2?1.14:2.06),.17f,.18f);
+					Coul=C_BRONZE;
+					Poutre(Sommet-HAUT*.64,Sommet+HAUT*.39+Devers*.43,.18f,.19f);
 					Coul=TeinteAvant; Cur=0;
 				}
 			}
@@ -461,7 +481,19 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 		{
 			if (k == 2 || k == 5) continue; // nervures arrachees
 			B.Poutre(Vt(k, 0), Vt(k, 1), 0.7f, 0.7f);
-			for (int32 i = 1; i < 4; i++) { B.Poutre(Vt(k, i / 4.f), Vt(k + 1, i / 4.f), 0.4f, 0.4f); B.Poutre(Vt(k, (i - 1) / 4.f), Vt(k + 1, i / 4.f), 0.26f, 0.26f); }
+			if(k==1 || k==4) continue;
+			for(int32 j=0;j<2;++j){
+				const float H=j*.5f;
+				if(j==0) B.Poutre(Vt(k,H),Vt(k+1,H),.46f,.46f);
+				const FVector Cle=(Vt(k,H+.5f)+Vt(k+1,H+.5f))*.5;
+				for(int32 Flanc:{0,1}){
+					const FVector Epaule=Vt(k+Flanc,H+.23f);
+					const FVector Coude=FMath::Lerp(Epaule,Cle,.35)+FVector(0,0,.63);
+					B.Poutre(Epaule,Coude,.35f,.35f);
+					B.Poutre(Coude,Cle,.35f,.35f);
+				}
+				B.Poutre(Vt(k,H+.5f),Vt(k+1,H+.5f),.35f,.35f);
+			}
 		}
 		B.Tr = FTransform::Identity;
 		B.Gravats(FVector(-38.f, -27.f, 0.f), 7.f, 26, 0.3f, 1.3f, Rs);
@@ -557,6 +589,30 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 	}
 	B.Gravats(FVector(16.5f, 13.6f, 0.f), 1.6f, 10, 0.2f, 0.5f, Rs);
 	B.Congere(FVector(-20.f, 10.f, 14.f), 2.6f, 0.35f); B.Congere(FVector(-29.f, 12.f, 14.f), 2.f, 0.3f);
+	// Deux filets de schiste affleurent sous la neige de part et autre des jours.
+	// Les losanges signalent les travées sans tracer de chemin sur le vide.
+	B.Tr=FTransform::Identity;
+	B.bCol=false; B.Cur=3;
+	for(int32 RiveDalle:{-1,1}){
+		for(int32 PasDalle=0;PasDalle<60;++PasDalle){
+			const float XJoint=-28.875f+PasDalle*1.1f;
+			const float Usure=Brise(PasDalle,RiveDalle*4.f);
+			const FVector Joint(XJoint,RiveDalle*2.81f,.013f);
+			B.Coul=Usure>.72f?FColor(99,111,122):FColor(34,43,58);
+			B.Box(Joint,FVector(.533,.122+.034*Usure,.017),Usure*3.f-1.5f);
+			if(PasDalle%5==1){
+				B.Coul=C_BRONZE;
+				B.Box(Joint+HAUT*.021,FVector(.275,.275,.019),45.f);
+				B.Coul=C_OS;
+				B.Box(Joint+HAUT*.043,FVector(.164,.164,.014),45.f);
+			}
+			else if(Usure<.4f){
+				B.Coul=FColor(136,149,168);
+				B.Box(Joint+FVector(.12,RiveDalle*.12,.02),FVector(.16,.12,.015),RiveDalle*12.f);
+			}
+		}
+	}
+	B.Coul=FColor::White;
 	// Les anciens treuils des fondeurs traversent la nef. Ni l'allée de
 	// la dalle ni l'accès à la crypte ne reçoivent de nouvelle collision.
 	B.Tr=FTransform::Identity;
@@ -836,6 +892,57 @@ void MzConstruireCathedrale(UProceduralMeshComponent* PM, UProceduralMeshCompone
 			const float am = (AngA[i] + AngA[i + 1]) * 0.5f; const FVector n(FMath::Cos(FMath::DegreesToRadians(am)), FMath::Sin(FMath::DegreesToRadians(am)), 0);
 			if (Brise(21.f * 3.f + 0.95f, 21.f + i) < 0.55f) B.Ogive(A0 + n * 5.37f + FVector(0, 0, 20.5f), n, 2.3f, 9.8f);
 		}
+		// Rose du Chapitre. Douze verres sertis autour du carton intact.
+		// Le cadre porte sur les deux piles et laisse libre le jour de la crypte.
+		const FVector PivotRose=A0+HAUT*10.15;
+		const FVector AxeRose(1,0,0);
+		const FColor AvantRose=B.Coul;
+		auto RayonRose=[&](double N,double R){
+			const double Angle=N*PI/6.;
+			return PivotRose+FVector(0,FMath::Sin(Angle)*R,FMath::Cos(Angle)*R);
+		};
+		B.Cur=3; B.bCol=false;
+		for(int32 CoteRose:{-1,1}){
+			const FVector Console=PivotRose+FVector(0,CoteRose*5.2,0);
+			B.Cur=0;
+			B.Box(Console-HAUT*.28,FVector(1.05,1.13,.32));
+			B.Box(Console-HAUT*.74,FVector(.96,1.02,.15));
+			B.Poutre(Console-HAUT*3.65,RayonRose(CoteRose*4.25,3.85),.48f,.56f);
+			B.Poutre(Console,RayonRose(CoteRose*3.,3.85),.72f,.72f);
+			B.Cur=3; B.Coul=C_BRONZE;
+			B.Poutre(Console-HAUT*3.21,RayonRose(CoteRose*4.25,3.65),.143f,.14f);
+			B.Poutre(Console-HAUT*.39,RayonRose(CoteRose*3.18,3.78),.15f,.18f);
+			B.Poutre(Console-HAUT*2.85,RayonRose(CoteRose*4.,3.85),.26f,.25f);
+			B.Poutre(Console+HAUT*2.19,RayonRose(CoteRose*2.,3.85),.21f,.21f);
+		}
+		for(int32 Verre=0;Verre<12;++Verre){
+			B.Coul=FColor(44,28,23);
+			for(int32 Pas=0;Pas<4;++Pas){
+				const double Debut=Verre+Pas*.25;
+				B.Poutre(RayonRose(Debut,3.85),RayonRose(Debut+.25,3.85),.31f,.21f);
+				B.Poutre(RayonRose(Debut,.94),RayonRose(Debut+.25,.94),.22f,.13f);
+			}
+			const FVector Interieur=RayonRose(Verre,.94),Exterieur=RayonRose(Verre,3.85);
+			const FVector CoeurVerre=RayonRose(Verre,2.46);
+			for(int32 Sens:{-1,1}){
+				const FVector Aile=RayonRose(Verre+Sens*.48,2.53);
+				B.Coul=C_BRONZE;
+				B.Poutre(Interieur,Aile,.118f,.105f);
+				B.Poutre(Aile,Exterieur,.118f,.105f);
+				B.Coul=Verre%3==0?FColor(181,76,16):FColor(13,55,129);
+				B.Tri(Interieur,Aile,CoeurVerre); B.Tri(Interieur,CoeurVerre,Aile);
+				B.Coul=Verre%3==0?FColor(233,148,43):FColor(15,123,155);
+				B.Tri(Exterieur,Aile,CoeurVerre); B.Tri(Exterieur,CoeurVerre,Aile);
+			}
+			B.Cur=2;
+			B.Poutre(RayonRose(Verre,2.23),RayonRose(Verre,2.72),.135f,.135f);
+			B.Cur=3;
+		}
+		B.Coul=C_BRONZE;
+		B.BoxV(PivotRose,AxeRose*.17,FVector(0,.66,.66),FVector(0,-.66,.66));
+		B.Coul=FColor(235,170,51);
+		B.BoxV(PivotRose,AxeRose*.193,FVector(0,.48,.48),FVector(0,-.48,.48));
+		B.Coul=AvantRose; B.Cur=0;
 		// mur exterieur du deambulatoire (demi-polygone a 14 cotes), raccorde aux bas-cotes
 		TArray<FVector2D> Pd; Pd.Add(FVector2D(38.f, -15.4f));
 		for (int32 k = -3; k <= 3; k++) Pd.Add(FVector2D(PA(k * 360.f / 14.f, 15.6f)));

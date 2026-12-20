@@ -689,6 +689,21 @@ void AMzZone::Habiller()
 			}
 		} }
 		if (UMaterialInterface* Go = Matiere(TEXT("MI_MzGothique"))) K->SetMaterial(0, Go); else if (Pierre) K->SetMaterial(0, Pierre);   // vrai gres taille (Poly Haven)
+		// Reflets des verres du Chapitre sur les consoles du chœur.
+		for(int32 RiveRose:{-1,1}){
+			auto* RefletRose=NewObject<UPointLightComponent>(this);
+			RefletRose->SetupAttachment(RootComponent);
+			RefletRose->SetMobility(EComponentMobility::Movable);
+			RefletRose->SetRelativeLocation(RootComponent->GetComponentTransform().InverseTransformPosition(LocalVersMonde(FVector(36.9,RiveRose*3.12,10.15))*100.));
+			RefletRose->SetIntensityUnits(ELightUnits::Candelas);
+			RefletRose->SetIntensity(43.f);
+			RefletRose->SetLightColor(RiveRose<0?FLinearColor(.22f,.62f,1.f):FLinearColor(1.f,.51f,.19f));
+			RefletRose->SetSourceRadius(83.f);
+			RefletRose->SetAttenuationRadius(695.f);
+			RefletRose->SetMaxDrawDistance(13500.f);
+			RefletRose->SetCastShadows(false);
+			RefletRose->RegisterComponent();
+		}
 		// rais de lumiere : un projecteur par vitrail de la nef, sans ombre, qui eclaire la brume volumetrique
 		{
 			const FLinearColor Teintes[] = { FLinearColor(1.f, 0.6f, 0.18f), FLinearColor(0.22f, 0.42f, 1.f), FLinearColor(1.f, 0.32f, 0.42f), FLinearColor(1.f, 0.82f, 0.5f) };
