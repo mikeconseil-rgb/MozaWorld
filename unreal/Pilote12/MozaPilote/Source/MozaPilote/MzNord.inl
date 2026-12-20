@@ -1195,6 +1195,31 @@
     }
    }
    T(Crete-Y*6.32,Crete+Y*6.32,.177,Neige);
+   if(Rang==5){
+    // Les trois pavillons acoustiques de la Dérive portent la réponse vers la vallée.
+    for(int I=-1;I<=1;++I){
+     const FVector Socle=Crete+Y*(I*2.76);
+     const FVector Gorge=Socle+Z*(I==0?4.18:2.21);
+     const FVector Axe=(X*(I*.69)-Y*.72+Z*.77).GetSafeNormal();
+     const FVector Coude=Gorge+Axe*.98;
+     const FVector LevreCor=Coude+Axe*1.56;
+     T(Socle-Z*.43,Gorge,.35,Cuivre);
+     T(Socle+Z*.18,Socle+Z*.48,.53,Neige);
+     for(int D:{-1,1})T(Socle+X*D*1.95-Z*1.47,Gorge-Z*.48,.111,Saphir);
+     A.Tige(Gorge-Z*.13,Coude,.34,.48,Laiton,12);
+     // Une gorge ouverte au lieu du disque qui bouchait le pavillon.
+     const FVector U=Axe.Cross(Z).GetSafeNormal(),V=Axe.Cross(U);
+     auto RayonCor=[&](int J){return U*FMath::Cos(J*PI/8.)+V*FMath::Sin(J*PI/8.);};
+     for(int J=0;J<16;++J){
+      const FVector P=RayonCor(J),Q=RayonCor(J+1);
+      const FVector Debut=Coude+Axe*.93;
+      A.Panneau(Coude+P*.48,Coude+Q*.48,Debut+Q*.71,Debut+P*.71,Cuivre);
+      A.Panneau(Debut+P*.71,Debut+Q*.71,LevreCor+Q*1.43,LevreCor+P*1.43,J%4?Laiton:Neige);
+      T(LevreCor+P*1.43,LevreCor+Q*1.43,.083,Nacre);
+     }
+     A.Tige(Coude,Coude+Axe*.03,.44,.44,Nuit,16);
+    }
+   }
    const FVector Front=Crete-Y*6.14;
    for(int I=-3;I<=3;++I){
     const FVector Base=Front+X*I*.55-Z*(Rang==2?1.63:2.77);
@@ -1210,7 +1235,7 @@
    for(int S:{-1,1}){
     const FVector Mat=X*S*3.61;
     T(Mat+Z*4.25,Mat+Z*(H+1.1),.159,Bois);
-    A.Tige(Mat+Z*(H+.62),Mat+Z*(H+1.24),.235,.012,Laiton,8);
+    if(Rang==2)A.Tige(Mat+Z*(H+.62),Mat+Z*(H+1.24),.235,.012,Laiton,8);
    }
    auto Toile=[&](int I,int J){
     const double U=I/4.,V=J/5.;
@@ -1230,6 +1255,31 @@
     T(Fin,X*S*4.2+Y*D*4.2+Z*4.65,.109,Bois);
    }
    T(-X*3.61+Z*H,X*3.61+Z*H,.105,Cuivre);
+   if(Rang==5){
+    // Le boulier de la banque compte douze mises. Le sceau reste hors des axes.
+    for(int S:{-1,1}){
+     const FVector Base=X*S*3.61+Z*H;
+     T(Base,Base+Z*4.34,.21,Bois);
+     T(Base+Z*4.34,Z*(H+5.81),.175,Laiton);
+     T(Base+Z*2.15,Toile(4*S,3),.109,Cuivre);
+     T(Base+Z*2.15,Toile(4*S,-3),.109,Cuivre);
+     A.Tige(Base+Z*4.11,Base+Z*5.15,.32,.03,Laque,8);
+    }
+    for(int Ligne=0;Ligne<3;++Ligne){
+     const FVector Centre=Z*(H+1.+1.24*Ligne);
+     T(Centre-X*3.61,Centre+X*3.61,.101,Cuivre);
+     for(int J=0;J<4;++J){
+      const FVector Jeton=Centre+X*((J-1.5)*1.12+(J<Ligne+1?-1.14:1.14));
+      const FColor Email=J<Ligne+1?FColor(188,31,33,5):FColor(247,181,77,6);
+      A.Tige(Jeton-X*.48,Jeton-X*.24,.28,.56,Email,12);
+      A.Tige(Jeton-X*.24,Jeton+X*.24,.56,.56,Email,12);
+      A.Tige(Jeton+X*.24,Jeton+X*.48,.56,.28,Email,12);
+      A.Tige(Jeton-X*.051,Jeton+X*.051,.576,.576,Os,12);
+     }
+    }
+    A.Dalle(Z*(H+5.73),(X+Z)*.57,(Z-X)*.57,Y*.159,Laiton);
+    A.Dalle(Z*(H+5.73)-Y*.18,(X+Z)*.41,(Z-X)*.41,Y*.079,Vin);
+   }
    const FVector Sceau=Z*(H-.74)-Y*.17;
    A.Dalle(Sceau,(X+Z)*.58,Y*.14,(Z-X)*.58,Laiton);
    A.Dalle(Sceau-Y*.155,(X+Z)*.43,Y*.04,(Z-X)*.43,Laque);
@@ -1256,14 +1306,44 @@
    B(Z*4.13,2.2,2.35,.87,Mur);
    for(int J=-4;J<=4;++J)B(Y*J*.52+Z*3.22,2.18,.095,.089,Bois);
    for(int I=-8;I<=8;++I){
-    const double H=10.+(I*I%13)*.67;
+    // La coupe en berceau laisse voir le joug de la cloche derrière la tribune.
+    const double H=9.9+.105*I*I+.62*(FMath::Abs(I)%2);
     const FVector P=X*I*.91;
     T(P+Z*4.,P+Z*H,.421,Laiton);
     T(P+Z*(H-.3),P+Z*H,.45,Cuivre);
     T(P+Z*H,P+Z*(H+.017),.32,Nuit);
+    const FVector Bouche=P-Y*.409+Z*(5.98+.028*I*I);
+    B(Bouche,.264,.041,.286,Nuit);
+    B(Bouche-Z*.287,.294,.077,.046,Neige);
+    A.Dalle(Bouche+Z*.37,X*.28,(Z-Y)*.103,(Z+Y)*.038,Cuivre);
+    T(P+Z*(H-.83),P+Z*(H-.66),.445,Neige);
     B(P-Y*2.7+Z*3.2,.42,1.16,.22,Os);
     if(I%3)B(P-Y*2.41+Z*3.63,.23,.77,.23,Nuit);
    }
+   // Deux étraves raidissent le buffet. Les cadres restent sur les joues latérales.
+   for(int S:{-1,1}){
+    const FVector Pilier=X*S*7.86;
+    T(Pilier-Z*.95,Pilier+Z*17.43,.35,Nuit);
+    for(int D:{-1,1}){
+     const FVector Pied=Pilier+Y*D*2.22;
+     T(Pied+Z*4.44,Pilier+Z*16.85,.22,Saphir);
+     T(Pied+Z*4.39,Pilier+Z*9.44,.119,Laiton);
+    }
+    FVector Dernier=Z*8.57-Y*.8;
+    for(int I=1;I<=12;++I){
+     const double U=I/12.;
+     const FVector Courbe=Pilier*U+Z*(8.57+8.76*U*U*U)-Y*.8;
+     T(Dernier,Courbe,.235,Saphir);
+     T(Dernier+Z*.23,Courbe+Z*.23,.105,Neige);
+     if(I%3==0)T(Courbe,Courbe+Y*.8,.111,Cuivre);
+     Dernier=Courbe;
+    }
+    A.Tige(Pilier+Z*17.36,Pilier+Z*19.24,.6,.025,Laiton,7);
+    T(Pilier-Y*.83+Z*13.,Pilier-Y*.83+Z*17.33,.102,Neige);
+    Lanterne(Pilier-Y*.83+Z*12.77);
+   }
+   B(Z*5.02-Y*.71,7.99,.23,.196,Nuit);
+   B(Z*5.24-Y*.85,8.08,.15,.061,Laiton);
    A.Roue(X*6.-Y*2.61+Z*1.41,X,Z,1.33,Cuivre,Os);
   }else{
    // Chapiteau des dés. Deux mâts de forge tendent une toile de lie-de-vin.
@@ -1274,6 +1354,18 @@
     T(Mat-Z*2.,Mat+Z*14.9,.29,FerNoir);
     for(int Anneau=0;Anneau<4;++Anneau)T(Mat+Z*(11.8+.82*Anneau),Mat+Z*(12.+.82*Anneau),.36,Cuivre);
     A.Tige(Mat+Z*14.9,Mat+Z*16.3,.45,.025,Laiton,8);
+    // Pennons fendus dans le même vent, cousus sur le mât de chaque maison.
+    for(int L:{-1,1}){
+     auto Fil=[&](double U,double Bord){
+      return Mat+X*U*(3.4+.6*L)+Y*(.53*FMath::Sin(7.*U)+.35*U)
+        +Z*(14.73+L*(.38+.27*U)+Bord*(.38-.31*U)-.4*U+.22*FMath::Sin(6.*U));
+     };
+     for(int J=0;J<9;++J){
+      const double U=J/9.,V=(J+1)/9.;
+      A.Panneau(Fil(U,-1.),Fil(V,-1.),Fil(V,1.),Fil(U,1.),J==2?Laiton:Laque);
+      T(Fil(U,L),Fil(V,L),.043,Laiton);
+     }
+    }
     for(int D:{-1,1}){
      auto Toile=[&](int I,int J){
       const double U=I/8.,V=J/5.;
@@ -1314,6 +1406,17 @@
     B(Table-Z*.28,1.56,1.43,1.17,FerNoir);
     B(Table+Z*.96,1.67,1.54,.09,Feutre);
     DeFoire(Table+Z*2.11,1.06,S<0?5:6);
+    for(int D:{-1,1}){
+     const FVector Pilastre=Table+X*D*1.49-Y*1.37;
+     const FVector Sommet=Table-Y*1.37+Z*4.12;
+     T(Pilastre-Z*.82,Pilastre+Z*3.23,.126,Cuivre);
+     T(Pilastre+Z*3.23,Sommet,.14,Laiton);
+     T(Pilastre+Z*2.73,Pilastre+Z*3.3,.17,FerNoir);
+     T(Pilastre+Z*3.3,Pilastre+Z*4.9,.067,Cuivre);
+    }
+    const FVector Sceau=Table-Y*1.49+Z*4.06;
+    A.Dalle(Sceau,(X+Z)*.42,(Z-X)*.42,Y*.106,Laiton);
+    A.Dalle(Sceau-Y*.122,(X+Z)*.31,(Z-X)*.31,Y*.054,Laque);
    }
   }
  }else if(Rang==7){
