@@ -213,7 +213,7 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Paire,FAtelier* Jam
   Tete.Amande(Tempe-Z*.138+Y*.02,Tempe+Z*.067,.042,.067,S,Cheveu,7);
   if(Rang==1||Rang==5){
    for(int J=0;J<3;++J){
-    const FVector Racine=Z*(Tirage&&J==2?1.553:1.62)-Y*(.205+.031*J)+X*S*(.136-.042*J);
+    const FVector Racine=Z*((Tirage||Habitue)&&J==2?1.553:1.62)-Y*(.205+.031*J)+X*S*(.136-.042*J);
     Tete.Amande(Racine-Z*((Rang==1?.117:.161)+J*.018)-Y*.036,Racine,.053,.041,J,Cheveu,7);
    }
   }
@@ -244,10 +244,12 @@ static void Costume(FAtelier& Corps,FAtelier& Tete,FAtelier& Paire,FAtelier* Jam
  }
  for(int S:{-1,1}){
   const FVector Oeil=X*S*(Rang==5?.079:.07)-Y*.307+Z*1.69;
-  Tete.Tige(Oeil,Oeil-Y*.02,.031,.029,Lin,10);
-  Tete.Tige(Oeil-Y*.02,Oeil-Y*.027,.024,.021,Encre,10);
-  Tete.Tige(Oeil-Y*.027+Z*.009,Oeil-Y*.03+Z*.009,.008,.007,Lin,6);
-  if(!Tirage||Rang!=4)Tete.Tige(Oeil+Z*.05,Oeil+X*S*.056+Z*.044,.012,.009,Peausserie,5);
+  if(!Habitue){
+   Tete.Tige(Oeil,Oeil-Y*.02,.031,.029,Lin,10);
+   Tete.Tige(Oeil-Y*.02,Oeil-Y*.027,.024,.021,Encre,10);
+   Tete.Tige(Oeil-Y*.027+Z*.009,Oeil-Y*.03+Z*.009,.008,.007,Lin,6);
+   if(!Tirage||Rang!=4)Tete.Tige(Oeil+Z*.05,Oeil+X*S*.056+Z*.044,.012,.009,Peausserie,5);
+  }
   if(Gel)Tete.Amande(X*S*.188+Z*1.44,X*S*.196+Z*1.81,.064,.105,0,Lin,8);
   if(Rang!=4&&(Vent||Jardin))Tete.Feuille(Z*1.75+X*S*.18,Z*2.09+X*S*.32+Y*.16,Y*.067,X*.05,Tresse);
   const FVector Pied=X*S*.14;
@@ -1459,7 +1461,24 @@ static void InstallerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,const 
   auto* Manche=Monter(Zone,Figure,Matiere,Haut);
   Monter(Zone,Manche,Matiere,Bras);
   if(Clair)Monter(Zone,Manche,Matiere,Autre);
-  Monter(Zone,Figure,Matiere,Tete);
+  auto* Visage=Monter(Zone,Figure,Matiere,Tete);
+  // La ligne des yeux est le pivot du clignement. Les sourcils suivent
+  // le visage et restent visibles même lorsque les paupières se ferment.
+  FAtelier Yeux{},Arcades{};
+  for(auto* A:{&Yeux,&Arcades}){
+   A->Origine=FVector::ZeroVector;
+   A->bConstruire=true;
+  }
+  for(int D:{-1,1}){
+   const FVector O=X*D*(S>0?.079:.07)-Y*.305;
+   Yeux.Tige(O,O-Y*.022,.038,.036,Lin,12);
+   Yeux.Tige(O-Y*.022,O-Y*.028,.028,.025,Encre,12);
+   Yeux.Tige(O-Y*.028+Z*.011,O-Y*.031+Z*.011,.009,.008,Lin,7);
+   Arcades.Tige(O-X*D*.034,O+X*D*.01+Z*.01,.011,.016,Encre,7);
+   Arcades.Tige(O+X*D*.01+Z*.01,O+X*D*.055,.016,.005,Encre,7);
+  }
+  Monter(Zone,Visage,Matiere,Yeux)->SetRelativeLocation(Z*169.);
+  Monter(Zone,Visage,Matiere,Arcades)->SetRelativeLocation(Z*174.);
   for(int J=0;J<2;++J){
    auto* Jambe=Monter(Zone,Figure,Matiere,Jambes[J]);
    auto* Botte=Monter(Zone,Jambe,Matiere,Bottes[J]);
@@ -1515,16 +1534,25 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
  const double Jet=Fenetre(Cycle,Lancer-.32,Lancer+.08,Lancer+.66);
  const double Surprise=Fenetre(Cycle,Lancer+1.92,Lancer+2.21,4.);
  const double Reprise=Fenetre(Cycle,.01,.42,.98);
- const double Inclinaison=Clair?-8.*Attaque+5.*Ecoute:-15.*Jet+8.*Surprise-5.*Reprise;
+ const double Reponse=Fenetre(Cycle,2.04,2.37,2.93);
+ const double Salut=Fenetre(Cycle,3.13,3.58,3.98);
+ const double Inclinaison=Clair?-8.*Attaque+9.*Reponse-11.*Salut:-15.*Jet+8.*Surprise-5.*Reprise;
  const FVector Bassin=Z*86.;
  const FQuat Dos=FRotator(0.,-S*(Clair?4.*Attaque:9.*Jet),Inclinaison).Quaternion();
  const FTransform Buste(Dos,Bassin-Dos.RotateVector(Bassin));
  const FTransform Base(FRotator(0.,Cap,0.),FVector(Place,Sol)*100.-Piece->GetRelativeLocation(),FVector(S<0?1.06:.96));
  Figure->SetRelativeTransform(Buste*Base);
  for(int J=2;J<=3;++J)Figure->GetChildComponent(J)->SetRelativeTransform(Buste.Inverse());
- const double Regard=Clair?12.*Attaque-6.*Ecoute:-10.*Jet-19.*Surprise+5.*Reprise;
+ const double Regard=Clair?12.*Attaque-16.*Reponse-9.*Salut:-10.*Jet-19.*Surprise+5.*Reprise;
+ auto* Visage=Figure->GetChildComponent(1);
+ if(Visage->GetNumChildrenComponents()==2){
+  const double Ferme=Fenetre(Cycle,2.84,2.92,3.02);
+  const double Etonnement=Clair?Reponse:Surprise;
+  Visage->GetChildComponent(0)->SetRelativeScale3D(FVector(1.,1.,(1.-.89*Ferme)*(1.+.16*Etonnement)));
+  Visage->GetChildComponent(1)->SetRelativeLocation(Z*(174.+2.3*Etonnement-.8*Attaque));
+ }
  const FRotator Cou(0.,-S*(12.+10.*Ecoute),-8.+Regard);
- Figure->GetChildComponent(1)->SetRelativeLocationAndRotation(Z*148.-Cou.RotateVector(Z*148.),Cou);
+ Visage->SetRelativeLocationAndRotation(Z*148.-Cou.RotateVector(Z*148.),Cou);
  const FRotator Bras(0.,0.,Clair?18.*Levee+12.*Attaque-9.*Ecoute:11.*Attaque+14.*Jet-16.*Ecoute);
  const FRotator Main(0.,0.,36.*Attaque-12.*Jet+18.*Surprise);
  auto* Manche=Figure->GetChildComponent(0);
@@ -1534,9 +1562,9 @@ static void JouerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,USceneComp
   // Les deux notes se relaient. Chaque main suit le pivot de son coude.
   for(int I=0;I<2;++I){
    const double Cote=I?1.:-1.;
-   const double Entree=Cote==S?0.:.72;
-   const double Note=Fenetre(Cycle,Entree,Entree+.35,Entree+1.23);
-   const FRotator Poignet(0.,Cote*(9.+14.*Note),-14.+39.*Note+6.*Ecoute);
+   const double Entree=Cote==S?0.:.81;
+   const double Note=Fenetre(Cycle,Entree,Entree+.33,Entree+1.06);
+   const FRotator Poignet(0.,Cote*(9.+14.*Note),-18.+48.*Note+11.*Reponse);
    const FVector Pivot=Coude+X*Cote*32.7;
    Manche->GetChildComponent(I)->SetRelativeLocationAndRotation(Pivot-Poignet.RotateVector(Pivot),Poignet);
   }
