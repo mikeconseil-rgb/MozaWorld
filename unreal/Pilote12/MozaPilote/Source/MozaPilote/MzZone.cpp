@@ -1,4 +1,5 @@
 #include "MzZone.h"
+#include "Components/LocalFogVolumeComponent.h"
 #include "MzPisteLoges.h"
 #include "Lutrin/LzPartie.h"
 #include "ProceduralMeshComponent.h"
@@ -251,7 +252,28 @@ bool AMzZone::Charger(const FString& Dossier, const TSharedPtr<FJsonObject>& Fic
 			if (DistB > 260.f) continue;
 			for (int32 k = 0; k < 5; k++) H[k][p] = FMath::Clamp(H[k][p], -0.85f * DistB, 0.85f * DistB);
 		}
-		// --- Parvis, socle et abords de la ruine degages aux niveaux hauts (+4, +7) : le pied des tours et le parvis sortent de la neige
+		// Le front de la crête a cédé vers la nef. Les failles divergent du point de percussion.
+        // Le sommet de référence, au fond du massif, reste intact pour les galeries.
+        UE_LOG(LogTemp,Display,TEXT("Impact de Givrecloche cap %.2f"),FVector(Ax,0).Rotation().Yaw);
+        for(int32 j=FMath::Max(0,jm-Ry);j<=FMath::Min(N-1,jm+Ry);++j)
+        for(int32 i=FMath::Max(0,im-Ry);i<=FMath::Min(N-1,im+Ry);++i){
+            const int32 P=j*N+i;
+            const FVector2D V=FVector2D(X0+i*Pas,Z0+j*Pas)-Sommet;
+            const double D=-FVector2D::DotProduct(V,Ax),LateralChoc=FVector2D::DotProduct(V,Ur);
+            if(D<2.||D>119.||FMath::Abs(LateralChoc)>104.||Bord[P]<=0)continue;
+            const double A=FMath::Abs(LateralChoc+4.*FMath::Sin(D*.094)+1.7*FMath::Sin(.51*D+.22*LateralChoc));
+            const double R=FMath::Sqrt(FMath::Square((D-42.)*.72)+FMath::Square(A));
+            const double Plaie=FMath::SmoothStep(4.,30.,D)*(1.-FMath::SmoothStep(20.,43.,R));
+            const double Fente=FMath::Exp(-FMath::Square((A-.81*D-3.*FMath::Cos(.2*D))/4.8))*
+                FMath::SmoothStep(12.,32.,D)*(1.-FMath::SmoothStep(61.,96.,D));
+            const double Dent=FMath::Exp(-FMath::Square((R-40.)/9.))*FMath::SmoothStep(6.,24.,D)*
+                (1.-FMath::SmoothStep(44.,77.,D))*(.7+.18*FMath::Sin(.37*LateralChoc)+.12*FMath::Cos(.51*D));
+            for(int32 K=0;K<5;++K){
+                H[K][P]+=float(26.*Dent-(27.+2.*FMath::Sin(LateralChoc*.55))*Plaie-12.*Fente);
+                if(Plaie>.19||Fente>.22||Dent>.23)C[K][P]=Dent>.69?Neige:FColor(39,43,54);
+            }
+        }
+        // --- Parvis, socle et abords de la ruine degages aux niveaux hauts (+4, +7) : le pied des tours et le parvis sortent de la neige
 		// A tous les niveaux : la ruine reste visitable. Plus bas que 0, la glace monte en bancs le long des bas-cotes (4 m a -7),
 		// mais la nef centrale, le chœur, le portail et la breche restent des passages (pentes douces, on peut gravir les bancs).
 		for (int32 k = 0; k < 5; k++) for (int32 p = 0; p < N * N; p++)
@@ -783,16 +805,17 @@ void AMzZone::Habiller()
 		for (const FVector& P : Froides) AjouterLumiere(P, FLinearColor(0.35f, 0.75f, 1.f), 30.f, 24.f, true);
 		for (const FVector& P : Chaudes) AjouterLumiere(P, FLinearColor(0.9f, 0.75f, 0.55f), 22.f, 34.f, true);
 	}
-	// Cloche titanesque tombee au sommet du pic, de guingois, a demi enfoncee : elle suit la hauteur du sommet
+	// Bronze disloqué dans la faille, au-dessous de la crête.
 	{
 		UProceduralMeshComponent* Cl = NewObject<UProceduralMeshComponent>(this); Cl->SetupAttachment(RootComponent); Cl->RegisterComponent();
 		Cl->bUseAsyncCooking = false; Cl->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName); // le bronze enfoui arrete le marcheur dans la salle de la grotte
 		// Les éboulis suivent la cloche. Ne les poser que sur le terrain commun aux cinq grilles.
         MzConstruireCloche(Cl,78.f,[this](const FVector& Local){
-            float Bas=0.f;
+            float Bas=10000.f;
+            const FVector Offset=FVector((Sommet-Coeur).GetSafeNormal(),0.).Rotation().RotateVector(Local);
             for(int32 Palier=0;Palier<5;++Palier){
                 const float Reference=HauteurPalier(Palier,Sommet.X,Sommet.Y);
-                Bas=FMath::Min(Bas,float(HauteurPalier(Palier,Sommet.X+Local.X,Sommet.Y+Local.Y)-Reference));
+                Bas=FMath::Min(Bas,float(HauteurPalier(Palier,Sommet.X+Offset.X,Sommet.Y+Offset.Y)-Reference));
             }
             return Bas;
         });
@@ -807,7 +830,20 @@ void AMzZone::Habiller()
 
             Cl->SetMaterial(2,Relief);
         }
-		Etals.Add(Cl); EtalsXY.Add(Sommet); EtalsDz.Add(-0.28f * 78.f + 1.f); EtalsToujours.Add(1); // enterree aux deux tiers (le sol du constructeur est a 0,28 x hauteur ; +4 m pour la cuvette)
+		const FVector2D AxeChoc=(Sommet-Coeur).GetSafeNormal();
+        Cl->SetRelativeRotation(FVector(AxeChoc,0).Rotation());
+        Etals.Add(Cl); EtalsXY.Add(Sommet); EtalsDz.Add(-56.f); EtalsToujours.Add(1);
+        // Deux nappes au ras des éboulis. Le brouillard suit les cinq reliefs.
+        for(double Signe:{-1.,1.}){
+            const FVector2D Site=Sommet-AxeChoc*(Signe>0.?65.:45.)+FVector2D(-AxeChoc.Y,AxeChoc.X)*(Signe*24.);
+            auto* Nappe=NewObject<ULocalFogVolumeComponent>(this);
+            Nappe->SetupAttachment(RootComponent);
+            Nappe->SetRelativeScale3D(FVector(Signe>0.?5.:3.8));
+            Nappe->SetRadialFogExtinction(.32f);Nappe->SetHeightFogExtinction(.52f);
+            Nappe->SetFogPhaseG(.68f);Nappe->SetFogAlbedo(FLinearColor(.68f,.81f,.94f));
+            Nappe->RegisterComponent();
+            Etals.Add(Nappe);EtalsXY.Add(Site);EtalsDz.Add(1.f);EtalsToujours.Add(1);
+        }
 		// sommet (ajouts du livre) : l'abri tiede sous la levre de la cloche, le col derriere la cloche (poses sur le relief du niveau courant)
 		const FVector2D AxS = (Sommet - Coeur).GetSafeNormal(), UrS(-AxS.Y, AxS.X);
 		AbriMAR = Sommet + FVector2D(AxS * AbriAxe + UrS * AbriLat);

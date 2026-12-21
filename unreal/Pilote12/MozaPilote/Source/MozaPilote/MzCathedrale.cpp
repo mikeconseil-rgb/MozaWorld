@@ -1218,15 +1218,20 @@ static void MzLisser(FSec& s, float CosSeuil)
 
 void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur, TFunctionRef<float(const FVector&)> Assise)
 {
-	FBat B; const float E = Hauteur; const int32 NS = 128; const float Sol = 0.28f * E; // hauteur du sol dans ce repere : la cloche est enterree jusque-la
+	FBat B; const float E = Hauteur; const int32 NS = 128; const float Sol = 27.f; // hauteur du fond de la brèche dans le repère du bronze
 	// de guingois : inclinee, la levre enfouie d'un cote
-	B.Tr = FTransform(FRotator(40, 80, 6), FVector(0, 0, 0));
+	B.Tr = FTransform(FRotator(58, 24, 8), FVector(0, 0, 0));
 	// profil exterieur (rayon, hauteur) : pince, robe evasee, epaule, cerveau ; puis profil interieur (epaisseur du bronze)
 	const FVector2D Ext[] = { {0.50f, 0.0f}, {0.56f, 0.012f}, {0.565f, 0.04f}, {0.52f, 0.09f}, {0.45f, 0.17f}, {0.395f, 0.28f}, {0.35f, 0.42f}, {0.32f, 0.58f}, {0.305f, 0.72f}, {0.30f, 0.80f}, {0.28f, 0.86f}, {0.22f, 0.915f}, {0.12f, 0.955f}, {0.0f, 0.97f} };
 	const FVector2D Int[] = { {0.50f, 0.0f}, {0.47f, 0.05f}, {0.41f, 0.15f}, {0.35f, 0.28f}, {0.31f, 0.42f}, {0.28f, 0.58f}, {0.265f, 0.72f}, {0.24f, 0.82f}, {0.14f, 0.89f}, {0.0f, 0.905f} };
 	auto Pt = [&](const FVector2D& p, int32 k, float Bosse) { const float a = 2 * PI * k / NS; const float r = p.X * (1 + Bosse); return FVector(r * FMath::Cos(a), r * FMath::Sin(a), p.Y) * E; };
 	// ebrechure : un grand eclat manque dans le bord, plus une fissure qui remonte
-	auto Manque = [&](int32 k, float z) { const float a = 360.f * (k + 0.5f) / NS; const float da = FMath::Abs(a - 22.f); return (da < 17.f - z * 70.f) || (da < 1.6f && z < 0.5f) || (FMath::Abs(a - 62.f) < 6.f - z * 60.f); };
+	auto Manque = [&](int32 k,float z) {
+        const double A=360.*(k+.5)/NS;
+        const double Faille=FMath::Abs(FMath::UnwindDegrees(A-17.-12.*FMath::Sin(17.*z)));
+        return z>.84f || Faille<6.+22.*FMath::Square(1.-z) || (z>.56f&&A>300.-27.*z&&A<349.)
+            || (z>.82f&&A>65.&&A<184.) || (z<.45f&&FMath::Abs(A-74.)<29.-52.*z);
+    };
 	B.Cur = 0;
 	for (int32 k = 0; k < NS; k++)
 	{
@@ -1261,19 +1266,11 @@ void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur, TFunctionRe
 		float r = 0.3f; for (int32 i = 0; i + 1 < UE_ARRAY_COUNT(Ext); i++) if (z >= Ext[i].Y && z <= Ext[i + 1].Y) r = FMath::Lerp(Ext[i].X, Ext[i + 1].X, (z - Ext[i].Y) / (Ext[i + 1].Y - Ext[i].Y));
 		for (int32 k = 0; k < NS; k++) { if (Manque(k, z)) continue; B.Poutre(Pt(FVector2D(r + 0.006f, z), k, 0), Pt(FVector2D(r + 0.006f, z), k + 1, 0), 0.012f * E, 0.014f * E); }
 	}
-	// anses de suspension brisees sur le cerveau
-	for (int32 s = 0; s < 3; s++)
-	{
-		const float a = FMath::DegreesToRadians(s * 120.f + 20.f); const FVector Rd(FMath::Cos(a), FMath::Sin(a), 0); const int32 nb = s == 0 ? 6 : (s == 1 ? 3 : 2); // deux anses cassees
-		for (int32 i = 0; i < nb; i++)
-		{
-			const float t0 = PI * i / 6.f, t1 = PI * (i + 1) / 6.f;
-			B.Poutre((Rd * (0.11f - 0.055f * FMath::Cos(t0)) + HAUT * (0.955f + 0.075f * FMath::Sin(t0))) * E, (Rd * (0.11f - 0.055f * FMath::Cos(t1)) + HAUT * (0.955f + 0.075f * FMath::Sin(t1))) * E, 0.03f * E, 0.03f * E);
-		}
-	}
-	// Douze losanges forgés rappellent les marques du cadran. Aucun obstacle ajouté.
+    // La couronne et les anses ont été arrachées.
+    // Douze losanges forgés rappellent les marques du cadran. Aucun obstacle ajouté.
     B.Cur=3;
     for(int32 j=0;j<12;++j){
+        if(Manque(2+11*j,.42f)||j==11||j==0||j==1)continue;
         const double Az=FMath::DegreesToRadians(7.+30.*j); // fissure à 22°, entre deux marques
         auto PointFrise=[&](double Delta,double Z){
             const double Rayon=Z<.42 ? .395-(Z-.28)*.045/.14 : .35-(Z-.42)*.03/.16;
@@ -1347,10 +1344,53 @@ void MzConstruireCloche(UProceduralMeshComponent* PM, float Hauteur, TFunctionRe
 			Pr = Cu;
 		}
 	}
-	MzLisser(B.S[0], 0.8f);
-	for (int32 s = 0; s < 4; s++) PM->CreateMeshSection(s, B.S[s].P, B.S[s].T, B.S[s].N, TArray<FVector2D>(), B.S[s].C, TArray<FProcMeshTangent>(), s == 0); // le bronze arrete le marcheur (salle de la grotte)
+	// Pans de schiste soulevés du socle. Chaque dalle suit le plan de rupture,
+    // les couches basses s'enfoncent dans le roc et seules les arêtes retiennent la neige.
+    B.Cur=2;
+    FRandomStream Cassure(3500);
+    for(int32 J=0;J<58;++J){
+        const double Signe=(J%2)?1.:-1.,Avance=Cassure.FRandRange(4.f,84.f);
+        const double Ecart=(J<18?24.:38.)+Cassure.FRandRange(-7.f,7.f);
+        const FVector Site(-Avance,Signe*Ecart-Avance*.12,0.);
+        const double NiveauRoc=56.+Assise(Site);
+        const double Taille=Cassure.FRandRange(4.f,12.f)*(J<18?.78:1.);
+        const double HautRoc=Taille*Cassure.FRandRange(1.05f,2.4f);
+        const FVector P(Site.X,Site.Y,NiveauRoc);
+        const FVector Inclinaison(-.28*Signe,Signe*.56,0.);
+        FVector PiedR[7],Rupture[7],Crete[7];
+        for(int32 I=0;I<7;I++){
+            const double T=I*(2.*PI/7.);
+            const FVector Rayon=FVector(1.2*FMath::Cos(T),.79*FMath::Sin(T),0.)*Taille*Cassure.FRandRange(.82f,1.24f);
+            PiedR[I]=P+Rayon-HAUT*(Taille*2.8);
+            Rupture[I]=P+Rayon*.81+(HAUT+Inclinaison)*HautRoc*.36;
+            Crete[I]=P+Rayon*.41+(HAUT+Inclinaison)*HautRoc+HAUT*(Rayon.X*.37+Rayon.Y*Signe*.38);
+        }
+        for(int32 I=0;I<7;++I){
+            const int32 V=(I+1)%7;
+            B.Coul=FColor(29,34,46,128);B.Quad(PiedR[I],PiedR[V],Rupture[V],Rupture[I]);
+            B.Coul=FColor(53,63,78,128);B.Quad(Rupture[I],Rupture[V],Crete[V],Crete[I]);
+            B.Coul=FColor(181,203,224,128);B.Tri(Crete[I],Crete[V],P+(HAUT+Inclinaison)*HautRoc+HAUT*Taille*.11);
+        }
+    }
+    // Le reste de la robe a été broyé au-dessus de la voûte de la grotte.
+    // Les éclats de la salle souterraine ont leur propre géométrie.
+    for(int32 Index:{0,3}){
+        FSec& Source=B.S[Index];
+        FSec Restes;
+        for(int32 I=0;I+2<Source.T.Num();I+=3){
+            if(FMath::Min3(Source.P[Source.T[I]].Z,Source.P[Source.T[I+1]].Z,Source.P[Source.T[I+2]].Z)<2780.)continue;
+            for(int32 Coin=0;Coin<3;++Coin){
+                const int32 J=Source.T[I+Coin];
+                Restes.T.Add(Restes.P.Num());
+                Restes.P.Add(Source.P[J]);Restes.N.Add(Source.N[J]);Restes.C.Add(Source.C[J]);
+            }
+        }
+        Source=MoveTemp(Restes);
+    }
+    MzLisser(B.S[0],.8f);
+    for(int32 s=0;s<4;s++)PM->CreateMeshSection(s,B.S[s].P,B.S[s].T,B.S[s].N,TArray<FVector2D>(),B.S[s].C,TArray<FProcMeshTangent>(),s==0);
+    MzCollisionFraiche(PM);
 }
-
 void MzConstruireGrotte(UProceduralMeshComponent* PM, UProceduralMeshComponent* Col, const TArray<FMzNoeudGrotte>& Nd, TArray<FVector>& Lumieres, TArray<FVector>& Chaudes)
 {
 	FBat B; FRandomStream Rs(77); const int32 NN = Nd.Num(); if (NN < 2) return;

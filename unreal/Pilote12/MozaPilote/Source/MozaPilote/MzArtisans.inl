@@ -1467,9 +1467,11 @@ static void Cadran(AMzZone& Zone,USceneComponent* Table,UMaterialInterface* Mati
 const FName Repons(TEXT("MzRepons"));
 const FName Meneur(TEXT("MzMeneur"));
 const FName PisteDes(TEXT("MzPisteDes"));
+#include "MzPublic.inl"
 static void InstallerRepons(AMzZone& Zone,UProceduralMeshComponent* Piece,const FString& Cle,int Rang)
 {
  const bool Clair=Cle==TEXT("Glace");
+ InstallerPublic(Zone,Piece,Rang,Clair);
  auto* Matiere=Piece->GetMaterial(0);
  if(Rang==1){
   FAtelier Aiguille{};
@@ -2694,6 +2696,7 @@ void AnimerArtisans(AMzZone& Zone,double Temps)
   USceneComponent* Piste=nullptr;
   for(int I=0;I<Piece->GetNumChildrenComponents();++I){
    auto* Figure=Piece->GetChildComponent(I);
+   if(Figure&&Figure->ComponentHasTag(TEXT("MzPublic"))){Village::PlacerPublic(Zone,Piece,Figure,Rang,Temps);continue;}
    if(Figure&&Figure->ComponentHasTag(Village::Navette)){
     const int32 PhaseLoge=FMath::Abs(FMath::RoundToInt(Zone.Niveau));
     const bool Actif=PhaseLoge>=1&&PhaseLoge<=3&&Piece->GetRelativeScale3D().X>.985;

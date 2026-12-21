@@ -41,7 +41,7 @@ void AMzModeDeJeu::BeginPlay()
 	UWorld* W = GetWorld();
 	Soleil = W->SpawnActor<ADirectionalLight>(FVector(0, 0, 50000), FRotator(-35, 40, 0));
 	Soleil->GetRootComponent()->SetMobility(EComponentMobility::Movable);
-	if (UDirectionalLightComponent* L = Cast<UDirectionalLightComponent>(Soleil->GetLightComponent())) { L->SetAtmosphereSunLight(true); L->SetIntensity(6.f); }
+	if (UDirectionalLightComponent* L = Cast<UDirectionalLightComponent>(Soleil->GetLightComponent())) { L->SetAtmosphereSunLight(true); L->SetVolumetricScatteringIntensity(1.35f); L->SetIntensity(6.f); }
 	W->SpawnActor<ASkyAtmosphere>();
 	Ciel = W->SpawnActor<ASkyLight>(FVector(0, 0, 60000), FRotator::ZeroRotator);
 	Ciel->GetRootComponent()->SetMobility(EComponentMobility::Movable);
