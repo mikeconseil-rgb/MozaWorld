@@ -784,7 +784,7 @@ const cWall=ramp('#a99c86','#8e7a64','#6a4a32','#7c5236','#8a5230'),cRf=ramp('#7
   cSnow=ramp('#e6e9ee','#dfe3e8','#eef2f7','#fff6ea','#fff0e0'),cTrim=ramp('#c9c3b6','#d6cfc2','#efe6d2','#f4ead6','#fff4e0'),cGold=ramp('#6a6458','#8a7a50','#c89a3a','#e0b040','#ffd060');
 const SM=26*9,smokeSeed=[];let smoke=null,lamp=null,aurora=null;const LP=[];
 const vieuxBuild=Z.build;
-Z.build=()=>{vieuxBuild();const gy=(x,z)=>groundZ(Z,x,z,0);
+Z.build=()=>{vieuxBuild();const s0=_s;const gy=(x,z)=>groundZ(Z,x,z,0);
   /* cabanes : deux anneaux, loin des rues, des chapelles, des feux, des escaliers de la palissade et de la grande église */
   const ok=(x,z)=>{const r=Math.hypot(x,z),a=Math.atan2(z,x);if(r<15||dRue(x,z)<7.5)return false;
     for(const c of CHAP)if(Math.hypot(x-c[0],z-c[1])<10.5)return false;for(const f of FEUX)if(Math.hypot(x-f[0],z-f[1])<6.5)return false;
@@ -797,7 +797,7 @@ Z.build=()=>{vieuxBuild();const gy=(x,z)=>groundZ(Z,x,z,0);
       sBox(Z,x+Math.sin(ry)*.35*s,z+Math.cos(ry)*.35*s,2.7*s,3.6*s,-ry,-6,y+WALLH*s)}}
   /* lanternes le long des trois rues */
   for(const g of GATES){const c=Math.cos(g),s=Math.sin(g);for(let l=15;l<=55;l+=8)for(const sd of[-1,1]){const x=c*l-s*sd*3.6,z=s*l+c*sd*3.6;
-      let libre=true;for(const q of CHAP)if(Math.hypot(x-q[0],z-q[1])<6)libre=false;for(const o of isbas.a)if(Math.hypot(x-o.x,z-o.z)<4.5)libre=false;if(!libre)continue;
+      let libre=true;for(const q of CHAP)if(Math.hypot(x-q[0],z-q[1])<6)libre=false;for(const o of isbas.a)if(Math.hypot(x-o.x,z-o.z)<4.5)libre=false;if(Math.hypot(x-Math.cos(1.745)*12,z-Math.sin(1.745)*12)<7)libre=false;if(!libre)continue;
       posts.add(x,gy(x,z)-.2,z,1,1,1,Math.atan2(s*sd,-c*sd),0,0,{t:rrE(-1,1),ph:rrE(0,9)});
       const o=posts.a[posts.a.length-1],fx=Math.sin(o.ry),fz=Math.cos(o.ry);LP.push([x+fx*.75,gy(x,z)-.2+2.55,z+fz*.75,o.e.ph])}}
   /* neige sur la cime des sapins (mêmes places que les sapins) et croix sur les bulbes */
@@ -817,6 +817,7 @@ Z.build=()=>{vieuxBuild();const gy=(x,z)=>groundZ(Z,x,z,0);
         'float a=smoothstep(0.,.12,y)*pow(1.-y,1.6)*b*smoothstep(0.,.08,x)*smoothstep(1.,.92,x);'+
         'vec3 c=mix(vec3(.15,1.,.55),vec3(.95,.3,.85),smoothstep(.35,.95,y));gl_FragColor=vec4(c*a*k,1.);}'}));
     aurora.frustumCulled=false;aurora.renderOrder=-1;scene.add(aurora)}
+  _s=s0;   /* inst.add tire o.r avec rnd() : on rend au monde son hasard, le reste est posé exactement comme avant */
 };
 const vieuxUpdate=Z.update;
 Z.update=lv=>{vieuxUpdate(lv);const n=wneg(lv),p=wpos(lv);
@@ -851,6 +852,87 @@ Z.col=(u,v,lv,h,n1,n2,n3,x,z,o)=>{const e=vieuxCol(u,v,lv,h,n1,n2,n3,x,z,o),r=Ma
   if(r<KR+10){const w=sst(3.4,1.4,dRue(x,z)+(n2-.5)*1.6)*sst(9,12,r);if(w>0){cPath(lv,tc2);mix3(o,o,tc2,w*.8)}}
   const s=sst(.5,.6,n2+(n1-.5)*.4)*(1-sst(1.5,4.5,Math.abs(lv)))*sst(190,140,r);if(s>0){cSnow(lv,tc2);mix3(o,o,tc2,s*.85)}
   return e};
+/* ---------- Le porche, la cloche, les traces de Mia, les passants et les traîneaux, la cloche et le vent (25 déc. 2026, « tout ») ----------
+   La chronique (chroniques-donnees.js, CIT) : « un porche de mélèze penche sous le givre », « quarante clous bordent le pignon du porche »,
+   « dans la neige, les traces de Mia mènent jusqu'au porche ». Le porche est posé contre la grande église, du côté libre de l'escalier en vis
+   (100°), face à la porte par où l'on arrive (126°). Les traces partent du point d'arrivée, passent cette porte et suivent la rue.
+   −7 : porche penché sous le givre, cloche muette, plus une trace, rues vides. +7 : clous dorés, lanternes du porche, foule et traîneaux. */
+const PA=100*D2R,PX=Math.cos(PA)*6.6,PZ=Math.sin(PA)*6.6,PRY=Math.atan2(Math.cos(PA),Math.sin(PA));
+const porcheGeo=(()=>{const P=[],w=0x8a6a4a,d=0x5a3e28;P.push([box(4.6,.4,4.2,0,.2,2.1),d],[box(3.2,.25,1.2,0,.1,4.6),d]);
+  for(const x of[-2,2])for(const z of[.5,3.9])P.push([cyl(.16,.2,3.3,6,x,1.85,z),w]);
+  P.push([box(4.4,.3,.3,0,3.5,3.9),w],[box(4.4,.3,.3,0,3.5,.5),w],[box(.3,.3,3.6,-2,3.5,2.2),w],[box(.3,.3,3.6,2,3.5,2.2),w]);
+  const pit=40*D2R,hs=2.7,sl=hs/Math.cos(pit),ri=hs*Math.tan(pit);
+  P.push([box(sl,.22,4.8,-hs/2,3.65+ri/2,2.2,0,0,pit),0x4a3a2c],[box(sl,.22,4.8,hs/2,3.65+ri/2,2.2,0,0,-pit),0x4a3a2c]);
+  {const r=2.4/Math.sin(60*D2R),g=new THREE.CylinderGeometry(r,r,.16,3);g.rotateX(-PI/2);const k=(ri*.85)/(1.5*r);g.scale(1,k,1);g.translate(0,3.65+r*.5*k,4.45);P.push([g,0xb08a5a])}
+  P.push([box(sl+.2,.18,.24,-hs/2,3.8+ri/2,4.62,0,0,pit),0xd8c0a0],[box(sl+.2,.18,.24,hs/2,3.8+ri/2,4.62,0,0,-pit),0xd8c0a0],[box(.14,1.0,.14,0,3.65+ri+.35,4.62),0xd8c0a0]);
+  P.push([box(.16,.16,2.0,0,3.2,3.6),d]);return{g:merge(P),sl,pit,hs,ri}})();
+const clousGeo=(()=>{const P=[],q=porcheGeo;for(const s of[-1,1])for(let i=0;i<20;i++){const t=(i+.5)/20,x=s*(q.hs-q.hs*t),y=3.8+q.ri*t+.12;P.push([new THREE.SphereGeometry(.075,5,3).translate(x,y,4.76)])}
+  return merge(P)})();
+const clocheGeo=(()=>{const p=[[.0,.95],[.18,.94],[.28,.85],[.32,.6],[.38,.3],[.5,.05],[.52,0],[.46,0]].map(q=>new THREE.Vector2(q[0],q[1]-.95));
+  return merge([[new THREE.LatheGeometry(p,12)],[new THREE.SphereGeometry(.09,6,4).translate(0,-.85,0)],[box(.08,.25,.08,0,.1,0)]])})();
+const disque=(r,n,x,z)=>new THREE.CircleGeometry(r,n).rotateX(-PI/2).translate(x,.01,z),pattesGeo=merge([[disque(.08,6,0,0)],[disque(.038,4,-.07,.1)],[disque(.038,4,0,.13)],[disque(.038,4,.07,.1)]]);
+const genGeo=merge([[new THREE.ConeGeometry(.42,1.35,6).translate(0,.68,0),0xffffff],[new THREE.SphereGeometry(.19,6,4).translate(0,1.52,0),0xf0d0b8],[new THREE.ConeGeometry(.22,.3,6).translate(0,1.75,0),0x5a4030],
+  [box(.5,.12,.12,0,1.18,0),0xffffff]]);
+const trainGeo=merge([[box(1.4,.45,2.4,0,.6,0),0xffffff],[box(1.4,.8,.3,0,1.0,-1.1),0xffffff],[box(.12,.12,2.9,-.62,.15,.1),0x2a2420],[box(.12,.12,2.9,.62,.15,.1),0x2a2420],
+  [box(.1,.5,.1,-.62,.4,.9),0x2a2420],[box(.1,.5,.1,.62,.4,.9),0x2a2420],[box(.1,.5,.1,-.62,.4,-.8),0x2a2420],[box(.1,.5,.1,.62,.4,-.8),0x2a2420],
+  [box(.06,.06,2.2,-.45,.95,2.4),0x3a2a20],[box(.06,.06,2.2,.45,.95,2.4),0x3a2a20],
+  [box(.9,1.0,2.1,0,1.65,3.9),0x5a3a26],[box(.45,.95,.5,0,2.4,5.1,0,-.6),0x5a3a26],[box(.36,.4,.75,0,2.75,5.45),0x4a2e1e],
+  ...[[-.32,3.1],[.32,3.1],[-.32,4.7],[.32,4.7]].map(q=>[box(.18,1.2,.18,q[0],.6,q[1]),0x4a2e1e]),[box(.7,.5,.12,0,2.6,3.0,0,.3),0xc8321e]]);
+const porcheM=mesh(porcheGeo.g,M(0xffffff,{vertexColors:true})),clousM=mesh(clousGeo,M(0xc89a3a,{roughness:.3,metalness:.7}),false),
+  clocheM=mesh(clocheGeo,M(0xb08a3a,{roughness:.35,metalness:.75}));
+for(const o of[porcheM,clousM,clocheM])o.visible=false;
+const pattes=inst(pattesGeo,M(0x6a7280,{roughness:1}),false),gens=inst(genGeo,M(0xffffff,{vertexColors:true})),trains=inst(trainGeo,M(0xffffff,{vertexColors:true}));
+const NG=18,NT=3,piste=[];let porcheL=null,cloche={ang:0,v:0},dedans=false,porcheY=0;
+const vieuxBuild2=Z.build;
+Z.build=()=>{vieuxBuild2();const s0=_s;const gy=(x,z)=>groundZ(Z,x,z,0);porcheY=gy(PX,PZ)-.1;
+  for(const o of[porcheM,clousM,clocheM]){o.position.set(PX,porcheY,PZ);o.rotation.y=PRY;o.visible=true}
+  clocheM.position.set(PX+Math.sin(PRY)*3.6,porcheY+3.1,PZ+Math.cos(PRY)*3.6);
+  sBox(Z,PX+Math.sin(PRY)*2.1,PZ+Math.cos(PRY)*2.1,2.3,2.1,-PRY,-6,porcheY+.4);
+  for(const x of[-2,2])for(const z of[.5,3.9])sCyl(Z,PX+Math.cos(PRY)*x+Math.sin(PRY)*z,PZ-Math.sin(PRY)*x+Math.cos(PRY)*z,.25,-6,porcheY+3.4);
+  porcheL=points(2,1.6);
+  /* traces de Mia : du point d'arrivée à la porte (126°), le long de la rue, puis au porche */
+  const g6=GATES[2],c6=Math.cos(g6),s6=Math.sin(g6),fx=PX+Math.sin(PRY)*5.6,fz=PZ+Math.cos(PRY)*5.6,
+    W=[[ARRIVEE0.CIT[0]+4,ARRIVEE0.CIT[1]-2],[c6*74,s6*74],[c6*62,s6*62],[c6*48+s6*.8,s6*48-c6*.8],[c6*30-s6*.6,s6*30+c6*.6],[c6*17,s6*17],[fx,fz]];
+  let side=1;for(let j=0;j<W.length-1;j++){const a=W[j],b=W[j+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,ry=Math.atan2(ux,uz);
+    for(let l=0;l<L;l+=.62){const w=Math.sin(l*.21+j)*.35,x=a[0]+ux*l-uz*(side*.16+w),z=a[1]+uz*l+ux*(side*.16+w);side=-side;
+      pattes.add(x,0,z,1,1,1,ry+rrE(-.15,.15),0,0,{x,z,d:piste.length});piste.push(1)}}
+  for(let i=0;i<NG;i++)gens.add(0,-50,0,1,1,1,0,0,0,{g:i%3,l:rrE(14,56),v:rrE(.7,1.3)*(rrE(0,1)<.5?-1:1),off:rrE(1.2,2.4)*(rrE(0,1)<.5?-1:1),ph:rrE(0,9),c:i});
+  for(let i=0;i<NT;i++)trains.add(0,-50,0,1,1,1,0,0,0,{g:i,l:rrE(16,50),v:(rrE(0,1)<.5?-1:1)*rrE(2.4,3.4)});
+  /* deux ancres minuscules par série : la sphère de tri (fluidite.js) couvre toute la ville même quand les passants sont rangés */
+  for(const q of[gens,trains]){q.add(-64,0,-64,.001,.001,.001,0,0,0,{ancre:1});q.add(64,6,64,.001,.001,.001,0,0,0,{ancre:1})}
+  for(const o of[pattes,gens,trains])o.make();_s=s0;
+};
+const MANT=['#7a2a20','#2a4a6a','#4a5a2a','#6a4a2a','#8a6a3a','#3a3a4a','#9a3a2a','#2a5a4a'].map(LIN),cBois=ramp('#9a9488','#8a7c6a','#8a6a4a','#9a6a40','#a8683c');
+const vieuxUpdate2=Z.update;
+Z.update=lv=>{vieuxUpdate2(lv);const n=wneg(lv),p=wpos(lv);
+  porcheM.rotation.z=n*.07;clousM.rotation.z=n*.07;cBois(lv,tc2);porcheM.material.color.setRGB(tc2[0]*1.8,tc2[1]*1.8,tc2[2]*1.8);
+  const gold=sst(-5,6,lv);clousM.material.color.setRGB(lerp(.25,.9,gold),lerp(.24,.62,gold),lerp(.22,.18,gold));clousM.material.metalness=.2+.6*gold;
+  clocheM.material.color.setRGB(lerp(.45,.62,gold),lerp(.47,.42,gold),lerp(.5,.16,gold));
+  const vis=sst(-4.5,-2,lv);pattes.a.forEach(o=>{o.y=groundZ(Z,o.e.x,o.e.z,lv)+.02});pattes.set(()=>vis);
+  Z.genK=sst(-5,-1,lv)*(.45+.55*p);Z.trK=sst(-2.5,1,lv)*(lv>3?1:.67);Z.porK=sst(-2,2,lv)*(.8+.6*p);Z.belle=lv};
+function cloches(n,lv){if(typeof AX==='undefined'||!AX||typeof soundOn!=='undefined'&&!soundOn||typeof master==='undefined')return;const t0=AX.currentTime+.05,f=lv>3?196:174.6,clair=.6+.08*lv;
+  for(let k=0;k<n;k++){const t=t0+k*2.3;[[1,.5,6],[2,.25,4],[2.4,.18,3],[3,.12,2.5],[4.2,.08,1.6],[5.4,.05,1.1]].forEach(([m,v,d])=>{const o=AX.createOscillator(),g=AX.createGain();o.type='sine';o.frequency.value=f*m*(1+(m>2?.003:0));
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*clair*.35,t+.006);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(master);if(typeof delayIn!=='undefined'&&delayIn)g.connect(delayIn);o.start(t);o.stop(t+d+.1)})}}
+function rafale(force){if(typeof AX==='undefined'||!AX||typeof noiseBuf==='undefined'||!noiseBuf||typeof master==='undefined')return;const t=AX.currentTime+.02,s=AX.createBufferSource(),f=AX.createBiquadFilter(),g=AX.createGain();
+  s.buffer=noiseBuf;s.loop=true;f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(260,t);f.frequency.linearRampToValueAtTime(900+400*force,t+1.6);f.frequency.linearRampToValueAtTime(320,t+4);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18*force,t+1.4);g.gain.linearRampToValueAtTime(0,t+4.2);s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random());s.stop(t+4.4)}
+const vieuxTick2=Z.tick;
+Z.tick=(t,dt)=>{vieuxTick2(t,dt);if(!porcheL)return;dt=dt||.016;const near=Math.hypot(camera.position.x,camera.position.z)<300,lv=Z.belle||0,fk=fogK(PX,4,PZ);
+  /* la cloche sonne et le vent souffle quand on passe les remparts */
+  const H=window.MZ&&MZ.P;if(H){const r=Math.hypot(H.x,H.z),in_=r<KR-2;if(in_&&!dedans){rafale(.6+.5*wneg(lv));if(lv>-4){cloches(lv>4?3:lv>0?2:1,lv);cloche.v+=1.6}}if(r>KR+4)dedans=false;else if(in_)dedans=true}
+  cloche.v+=(-cloche.ang*9-cloche.v*1.2)*dt;cloche.ang+=cloche.v*dt;clocheM.rotation.set(cloche.ang,PRY,0,'YXZ');
+  const L=porcheL,k=Z.porK||0;L.visible=near&&k>0;if(L.visible){for(let i=0;i<2;i++){const sx=i?1.9:-1.9,x=PX+Math.cos(PRY)*sx+Math.sin(PRY)*4.1,z=PZ-Math.sin(PRY)*sx+Math.cos(PRY)*4.1,b=k*(1+.12*Math.sin(t*7+i*3))*fk;
+      L.P[i*3]=x;L.P[i*3+1]=porcheY+3.1;L.P[i*3+2]=z;L.C[i*3]=3*b;L.C[i*3+1]=1.7*b;L.C[i*3+2]=.55*b}L.up()}
+  if(!near)return;
+  /* passants : vont et viennent dans les trois rues */
+  const gk=Z.genK||0,na=Math.round(NG*gk);gens.a.forEach((o,i)=>{const e=o.e;if(e.ancre)return;if(i>=na){put(gens.m,i,0,-50,0,0);return}
+    e.l+=e.v*dt;if(e.l>56||e.l<13){e.v=-e.v;e.l=clamp(e.l,13,56)}const g=GATES[e.g],c=Math.cos(g),s=Math.sin(g),x=c*e.l-s*e.off,z=s*e.l+c*e.off,
+      y=groundZ(Z,x,z,lv)+Math.abs(Math.sin(t*6*Math.abs(e.v)+e.ph))*.06;put(gens.m,i,x,y,z,1,1,1,Math.atan2(c*Math.sign(e.v),s*Math.sign(e.v)));
+    const m=MANT[e.c%MANT.length];tint(gens.m,i,m,1+.25*wpos(lv))});done(gens.m);
+  /* traîneaux : un par rue, aller et retour */
+  const tk=Z.trK||0,nt=Math.round(NT*tk);trains.a.forEach((o,i)=>{const e=o.e;if(e.ancre)return;if(i>=nt){put(trains.m,i,0,-50,0,0);return}
+    e.l+=e.v*dt;if(e.l>54||e.l<16){e.v=-e.v;e.l=clamp(e.l,16,54)}const g=GATES[e.g],c=Math.cos(g),s=Math.sin(g),sg=Math.sign(e.v),x=c*e.l+s*sg*.9,z=s*e.l-c*sg*.9;
+    put(trains.m,i,x,groundZ(Z,x,z,lv),z,1,1,1,Math.atan2(c*sg,s*sg));tint(trains.m,i,i===1?LIN('#2a5a4a'):LIN('#8a2a1e'),1)});done(trains.m)};
 })();
 
 /* ================= LE PUITS DES NEUF ÉDITS ================= */
