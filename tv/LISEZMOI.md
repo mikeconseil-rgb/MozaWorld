@@ -8,6 +8,11 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.68 (25 décembre) : petites vagues sur la source chaude
+- La surface de la source est maintenant maillée (48 × 14) et ondule vraiment : quatre trains de petites vagues croisées (3 cm au plus), chacun à la vitesse d'une vraie vague de sa taille, amorties contre les rochers.
+- Les cercles des sources du fond et ceux du héros sont en relief eux aussi. Les crêtes accrochent la lumière du ciel.
+- Touche visuelle de la version : les vagues elles-mêmes. Coût : environ 1 500 triangles, aucun appel de dessin de plus.
+
 ## Version 2.67 (25 décembre) : l'eau de la source chaude
 - L'eau de la source de Saint-David-de-Falardeau a son propre rendu : le ciel s'y reflète de plus en plus quand on la regarde de biais, fines rides du vent, cercles qui partent de trois sources au fond, petites bulles qui crèvent.
 - Le héros fait des cercles en marchant dans l'eau ; assis, il ne reste qu'une respiration. Le brasero, la guirlande et le soleil y posent des reflets dorés. Assis la nuit, l'eau reflète les étoiles.

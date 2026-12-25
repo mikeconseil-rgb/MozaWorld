@@ -618,18 +618,27 @@ Z.tick=(t,dt)=>{vieuxTick5(t,dt);if(!spaGl)return;dt=dt||.016;const cam=camera.p
 const eauU={uT:{value:0},uR:{value:1},uN:{value:0},uLk:{value:0},uH:{value:new THREE.Vector3(0,0,0)},uC:{value:new THREE.Vector2(SP[0],SP[1])},
   uL1:{value:new THREE.Vector3()},uL2:{value:new THREE.Vector3()},uSkyT:skyU.top,uSkyH:skyU.hor,uSunD:skyU.sunD,uSunC:skyU.sunC};
 let galetsM=null,eauPrete=false,bloupT=0;
+/* 2.68 : petites vagues en relief. Même fonction dans le sommet (hauteur) et le fragment (pente), pour que la lumière suive la forme.
+   Vitesse de chaque train : w = racine(g·k), comme de vraies vagues d'eau profonde. */
+const EAU_GL=`vec3 eW(vec2 p,float t){vec3 s=vec3(0.);vec2 d;float ph;
+ d=normalize(vec2(.9,.4));ph=dot(d,p)*2.6-t*5.05;s+=vec3(.032*sin(ph),.032*2.6*cos(ph)*d);
+ d=normalize(vec2(.6,-.8));ph=dot(d,p)*3.9-t*6.18;s+=vec3(.02*sin(ph),.02*3.9*cos(ph)*d);
+ d=normalize(vec2(-.3,1.));ph=dot(d,p)*5.7-t*7.47;s+=vec3(.013*sin(ph),.013*5.7*cos(ph)*d);
+ d=normalize(vec2(1.,.1));ph=dot(d,p)*8.3-t*9.;s+=vec3(.007*sin(ph),.007*8.3*cos(ph)*d);
+ return s;}
+vec3 eRh(vec2 p,vec2 c,float f,float v,float a,float t){vec2 d=p-c;float r=length(d)+.001,ex=exp(-r*.9),ph=r*f-t*v;return vec3(a*sin(ph)*ex,d/r*a*f*cos(ph)*ex);}
+vec3 eTout(vec2 p,vec2 hp,float hk,float t){return eW(p,t)+eRh(p,vec2(.4,-.3),7.,4.,.023,t)+eRh(p,vec2(-1.1,.8),8.,4.6,.015,t)+eRh(p,vec2(.9,1.3),9.,5.,.01,t)+eRh(p,hp,6.,5.,.058*hk,t);}
+`;
 function eauShader(m){m.transparent=true;m.depthWrite=true;
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,eauU);
-    sh.vertexShader='varying vec3 vWp;varying vec2 vQ;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;vQ=(uv-.5)*2.;');
+    sh.vertexShader='varying vec3 vWp;varying vec2 vQ;uniform float uT,uR;uniform vec3 uH;uniform vec2 uC;\n'+EAU_GL+sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n{vec2 wp=(modelMatrix*vec4(position,1.)).xz;float e=length((uv-.5)*2.);vec3 w=eTout(wp-uC,uH.xy-uC,uH.z,uT);transformed.y+=w.x*smoothstep(1.,.72,e)*uR;}').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;vQ=(uv-.5)*2.;');
     sh.fragmentShader=`varying vec3 vWp;varying vec2 vQ;uniform float uT,uR,uN,uLk;uniform vec3 uH,uL1,uL2,uSkyT,uSkyH,uSunD,uSunC;uniform vec2 uC;
 float eH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-vec2 eRond(vec2 p,vec2 c,float f,float v,float a){vec2 d=p-c;float r=length(d)+.001;return d/r*cos(r*f-uT*v)*a*exp(-r*.9);}
-`+sh.fragmentShader.replace('#include <tonemapping_fragment>',`{
+`+EAU_GL+sh.fragmentShader.replace('#include <tonemapping_fragment>',`{
   vec2 p=vWp.xz-uC;float e=length(vQ);
-  vec2 g=vec2(.7,.71)*cos(dot(p,vec2(.7,.71))*2.3+uT*1.1)*.05+vec2(-.8,.6)*cos(dot(p,vec2(-.8,.6))*3.7+uT*1.6)*.035
-        +vec2(.2,-.98)*cos(dot(p,vec2(.2,-.98))*6.1+uT*2.3)*.02+vec2(-.5,-.86)*cos(dot(p,vec2(-.5,-.86))*11.+uT*3.1)*.012;
-  g+=eRond(p,vec2(.4,-.3),7.,4.,.16)+eRond(p,vec2(-1.1,.8),8.,4.6,.12)+eRond(p,vec2(.9,1.3),9.,5.,.09);
-  g+=eRond(vWp.xz,uH.xy,6.,5.,.35*uH.z);
+  float dm=smoothstep(1.,.72,e);vec3 w=eTout(p,uH.xy-uC,uH.z,uT);
+  vec2 g=w.yz*dm+vec2(-.5,-.86)*cos(dot(p,vec2(-.5,-.86))*11.+uT*3.1)*.03+vec2(.2,-.98)*cos(dot(p,vec2(.2,-.98))*17.+uT*4.)*.015;
   vec3 N=normalize(vec3(-g.x*uR,1.,-g.y*uR));vec3 V=normalize(cameraPosition-vWp);
   float fr=.03+.97*pow(1.-max(dot(N,V),0.),5.);vec3 R=reflect(-V,N);
   vec3 ciel=mix(uSkyH,uSkyT,smoothstep(0.,.55,R.y))*1.05;
@@ -649,6 +658,7 @@ vec2 eRond(vec2 p,vec2 c,float f,float v,float a){vec2 d=p-c;float r=length(d)+.
   float bu=smoothstep(.1,.05,length(fract(bq)-.5-bo*.6))*step(.6,bh)*smoothstep(0.,.25,bl)*smoothstep(1.,.75,bl)*exp(-length(p)*.5);
   col+=vec3(.85,.95,1.)*bu*.45*uR;
   col+=vec3(.9,.95,1.)*smoothstep(.9,1.,e)*.06*uR;
+  col+=mix(ciel,vec3(1.),.5)*smoothstep(.028,.055,w.x*dm)*.14*uR*(1.-uN*.5);
   gl_FragColor.rgb=col;gl_FragColor.a=mix(1.,mix(.97,.62,sab),uR);
 }
 #include <tonemapping_fragment>`);};
@@ -659,6 +669,11 @@ function bloup(v){if(typeof AX==='undefined'||!AX||typeof master==='undefined')r
 const vieuxBuild6=Z.build;
 Z.build=()=>{vieuxBuild6();const s0=_s;
   if(!eauPrete){eauPrete=true;eauShader(eauM.material);
+    /* surface maillée (48 × 14) pour que les vagues aient du relief ; même contour irrégulier et mêmes couleurs que le disque d'avant */
+    {const g=new THREE.RingGeometry(.02,4.6,48,14);const pa=g.attributes.position,col=[];
+      for(let k=0;k<pa.count;k++){const x=pa.getX(k),y=pa.getY(k),r=Math.hypot(x,y),a=Math.atan2(y,x),f=1+.12*Math.sin(a*3+1)+.07*Math.sin(a*7);pa.setXY(k,x*f,y*f);
+        const e=r/4.6;col.push(lerp(.35,1,e*e),lerp(.75,1,e*e),lerp(.85,.95,e*e))}
+      g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.rotateX(-PI/2);g.computeBoundingSphere();eauM.geometry.dispose();eauM.geometry=g}
     /* lit de galets mouillés sous l'eau des bords : on les voit par transparence */
     let sd=11;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const P=[];
     for(let i=0;i<46;i++){const a=R()*TAU,r=2.4+R()*2.1,s=.12+R()*.22,g=new THREE.IcosahedronGeometry(1,0);const pa=g.attributes.position;
