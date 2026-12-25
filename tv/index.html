@@ -943,6 +943,19 @@ Z.tick=(t,dt)=>{vieuxTick2(t,dt);if(!porcheL)return;dt=dt||.016;const near=Math.
    Gardé dans localStorage « mz-cit-lanterne ». Pas de secret() : les numéros des secrets des sauvegardes ne bougent pas.
    −7 : la source gèle, la tente est à terre, le feu est mort, les objets ne se montrent plus. +7 : vapeur épaisse, feu vif. */
 const RC=[Math.cos(165*D2R)*100,Math.sin(165*D2R)*100],RW=(dx,dz)=>[RC[0]+dx,RC[1]+dz];
+/* 25 déc., suite (« Fait la source dans le fond d'un vallon entouré de sapins et de bouleaux. De la brume pour l'eau chaude. Mouvantes ») :
+   la source descend 30 m plus loin que les ruines, au fond d'un vallon creusé dans Z.h (fond plat de 6 m de rayon, 4,5 m plus bas,
+   bords jusqu'à 18 m), cerclé de sapins et de bouleaux, sous une brume basse qui tourne et respire au-dessus de l'eau chaude. */
+const SP=[RC[0]+Math.cos(165*D2R)*30,RC[1]+Math.sin(165*D2R)*30],VAL_R0=6,VAL_R1=18,VAL_P=4.5;
+/* réalisme de la berge : la chaleur fait fondre la neige près de l'eau (terre mouillée sombre, mousse), une bande de dépôts
+   minéraux ocre et rouille borde l'eau, et le givre revient sur les pentes. À −7 la source gèle : tout reprend la neige. */
+{const vieuxCol=Z.col,cTerre=LIN('#3a3024'),cMousse=LIN('#4a5a2a'),cOcre=LIN('#b8742e'),cRouille=LIN('#8a4a22');
+ Z.col=(u,v,lv,h,n1,n2,n3,x,z,o)=>{const e=vieuxCol(u,v,lv,h,n1,n2,n3,x,z,o),d=Math.hypot(x-SP[0],z-SP[1]);if(d>12)return e;
+   const chaud=sst(-5,-1,lv),w=sst(11,5.5,d+(n2-.5)*2.5)*chaud;if(w>0){mix3(tc2,cTerre,cMousse,sst(.4,.7,n1+(n2-.5)*.6));mix3(o,o,tc2,w*.9)}
+   const b=sst(1.1,.3,Math.abs(d-5.2+(n2-.5)*.8))*chaud;if(b>0){mix3(tc2,cOcre,cRouille,sst(.3,.7,n2));mix3(o,o,tc2,b*.85)}return e}}
+{const vieuxH=Z.h,q=Z.loc(SP[0],SP[1]);
+ Z.h=(u,v,lv,n1,n2,n3,x,z)=>{const h=vieuxH(u,v,lv,n1,n2,n3,x,z);if(x===undefined)return h;const d=Math.hypot(x-SP[0],z-SP[1]);if(d>=VAL_R1)return h;
+   const hc=vieuxH(q[0],q[1],lv,N1(SP[0],SP[1]),N2(SP[0],SP[1]),N3(SP[0],SP[1]),SP[0],SP[1])-VAL_P;return lerp(h,Math.min(h,hc),sst(VAL_R1,VAL_R0,d))}}
 const pierreR=0x9a9488,ruinesGeo=(()=>{const P=[],st=0x9a9488,st2=0x7e786c;
   const pil=[[-8,9],[-3,6.5],[2,10.5],[7,4]];for(const [x,h] of pil){P.push([box(1.7,h,1.7,x,h/2-.3,-6),st],[box(2.1,.6,2.1,x,.2,-6),st2],[box(2,.45,2,x,h-.2,-6),st2])}
   /* arcs : segments d'un demi-cercle entre les piliers 1 et 2 (rompu) et 3 et 4 (deux voussoirs) */
@@ -951,8 +964,6 @@ const pierreR=0x9a9488,ruinesGeo=(()=>{const P=[],st=0x9a9488,st2=0x7e786c;
   /* tambours de colonne tombés, blocs */
   P.push([cyl(.8,.8,2.2,9,0,0,0).rotateZ(PI/2).translate(-5,.55,-2.5),st],[cyl(.8,.8,1.8,9,0,0,0).rotateZ(PI/2).rotateY(.7).translate(-2.6,.55,-3.4),st]);
   for(const q of[[11,-4,1.4],[-11,-2,1.1],[12,2,.9],[-4,-9,1.2],[5,-9.5,1],[13,-7,.8]])P.push([box(q[2]*1.6,q[2],q[2]*1.2,q[0],q[2]/2-.2,q[1],q[0]*.3),st2]);
-  /* margelle de la source chaude */
-  for(let i=0;i<14;i++){const a=i*TAU/14;P.push([box(1.3,.55,.9,Math.cos(a)*4.6,.1,3+Math.sin(a)*4.6,-a+PI/2),i%2?st:st2])}
   /* dalle de la crypte soulevée et son trou */
   P.push([box(2.4,.3,1.6,6,.05,-1,0,0,0),0x1a1612],[box(2.6,.32,1.8,6,.9,-2.1,0,-1.05,0),st]);
   /* tente de Maëlle : deux pans de toile, le fond, les piquets ; feu, trépied et marmite */
@@ -968,9 +979,21 @@ const marmiteGeo=merge([[cyl(.5,.38,.6,9,0,.75,0),0x1e1a18],[cyl(.52,.52,.08,9,0
   ...[0,1,2,3,4].map(i=>{const a=i*TAU/5;return[cyl(.07,.07,1.1,4,0,0,0).rotateZ(PI/2).rotateY(a).translate(0,.12,0),0x2a1e16]})]);
 const ruinesM=mesh(ruinesGeo,M(0xffffff,{vertexColors:true})),tenteM=mesh(tenteGeo,M(0xffffff,{vertexColors:true,side:THREE.DoubleSide})),
   marmiteM=mesh(marmiteGeo,M(0xffffff,{vertexColors:true})),colpM=mesh(trainGeo,M(0x9a8a7a,{vertexColors:true})),
-  eauM=mesh(new THREE.CircleGeometry(4.3,20).rotateX(-PI/2),new THREE.MeshStandardMaterial({color:0x2a8a8a,roughness:.15,metalness:.1,emissive:0x0a3a3a}),false),
+  eauM=mesh((()=>{const g=new THREE.CircleGeometry(4.6,40,0,TAU);const pa=g.attributes.position,col=[];
+      for(let k=0;k<pa.count;k++){const x=pa.getX(k),y=pa.getY(k),r=Math.hypot(x,y),a=Math.atan2(y,x),f=r>0?1+.12*Math.sin(a*3+1)+.07*Math.sin(a*7):1;pa.setXY(k,x*f,y*f);
+        const e=r/4.6;col.push(lerp(.35,1,e*e),lerp(.75,1,e*e),lerp(.85,.95,e*e))}
+      g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.rotateX(-PI/2);return g})(),new THREE.MeshStandardMaterial({color:0x2a8a8a,roughness:.08,metalness:.25,emissive:0x0a3a3a,vertexColors:true}),false),
+  margelleM=mesh((()=>{let sd=7;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const P=[];
+    /* rochers de berge irréguliers : icosaèdres déformés, à demi enfoncés, plus gros côté pente */
+    for(let i=0;i<22;i++){const a=i*TAU/22+R()*.2,r=4.3+R()*1.4,s=.45+R()*.75,g=new THREE.IcosahedronGeometry(1,0);const pa=g.attributes.position;
+      for(let k=0;k<pa.count;k++){const f=.75+R()*.5;pa.setXYZ(k,pa.getX(k)*f,pa.getY(k)*f*.7,pa.getZ(k)*f)}
+      g.scale(s*1.3,s,s);g.rotateY(R()*6);g.translate(Math.cos(a)*r,s*.25-.15,Math.sin(a)*r);P.push([g,R()<.5?0x5a564e:0x6e665a])}
+    for(let i=0;i<7;i++){const a=R()*TAU,r=8+R()*6,s=.8+R()*1.3,g=new THREE.IcosahedronGeometry(1,0);const pa=g.attributes.position;
+      for(let k=0;k<pa.count;k++){const f=.7+R()*.6;pa.setXYZ(k,pa.getX(k)*f,pa.getY(k)*f*.75,pa.getZ(k)*f)}
+      g.scale(s*1.4,s,s*1.1);g.translate(Math.cos(a)*r,0,Math.sin(a)*r);g.userData={r,a};P.push([g,0x6a6458])}
+    return merge(P)})(),M(0xffffff,{vertexColors:true,roughness:.95})),
   lanterneM=mesh(merge([[box(.5,.7,.5,0,.35,0),0x2a2420],[new THREE.ConeGeometry(.45,.4,4).rotateY(PI/4).translate(0,.9,0),0x2a2420]]),M(0xffffff,{vertexColors:true}));
-for(const o of[ruinesM,tenteM,marmiteM,colpM,eauM,lanterneM])o.visible=false;
+for(const o of[ruinesM,tenteM,marmiteM,colpM,eauM,lanterneM,margelleM])o.visible=false;
 const OBJ=[{id:'pierre',nom:'La pierre dorée de Maëlle',dx:-8.2,dz:9.6,geo:new THREE.IcosahedronGeometry(.28,0),col:0xffc040,
     txt:'« Glisser dans votre poche une petite pierre dorée, pendant qu\'elle a le dos tourné. » Elle est encore tiède.'},
   {id:'fer',nom:'Le fer à cheval porte-bonheur',dx:10.4,dz:5.4,geo:new THREE.TorusGeometry(.26,.07,6,12,PI*1.35).rotateZ(-PI*.17),col:0xb0b8c0,
@@ -979,26 +1002,36 @@ const OBJ=[{id:'pierre',nom:'La pierre dorée de Maëlle',dx:-8.2,dz:9.6,geo:new
     txt:'Une écorce roulée, près de la dalle de la crypte. Trois mots, de la main de Maëlle. Le livre dit lesquels.'}];
 const objM=OBJ.map(o=>{const m=mesh(o.geo,new THREE.MeshStandardMaterial({color:o.col,roughness:.3,metalness:o.id==='ecorce'?0:.7,emissive:o.col,emissiveIntensity:.35}),false);m.visible=false;return m});
 let lanterneSt={};try{lanterneSt=JSON.parse(localStorage.getItem('mz-cit-lanterne')||'{}')||{}}catch(_){lanterneSt={}}
-let vapeur=null,feuR=null,lueurR=null,vuRuines=false;const VN=90,vapS=[];
+let vapeur=null,feuR=null,lueurR=null,brume=null,vuRuines=false;const VN=90,vapS=[],BN=70,brS=[];let valS=null,valB=null,valC=null,valK=null;
 const vieuxBuild3=Z.build;
 Z.build=()=>{vieuxBuild3();const s0=_s;
   /* clairière : les arbres du biome posés là sont rangés (échelle 0), sans retirer au sort : le hasard du monde ne bouge pas */
   const clair=(x,z)=>Math.hypot(x-RC[0],z-RC[1])<19;
   spruce.a.forEach((o,i)=>{if(clair(o.x,o.z)){o.sx=o.sy=o.sz=0;if(caps.a[i])caps.a[i].sx=caps.a[i].sy=caps.a[i].sz=0}});
   birch.a.forEach((o,i)=>{if(clair(o.x,o.z)){o.sx=o.sy=o.sz=0;if(crown.a[i])crown.a[i].sx=crown.a[i].sy=crown.a[i].sz=0}});
+  /* vallon : les arbres du biome sur ses pentes descendent avec le sol, ceux du fond sont rangés ; puis un cercle de sapins et de bouleaux */
+  const dS=(x,z)=>Math.hypot(x-SP[0],z-SP[1]);
+  spruce.a.forEach((o,i)=>{const d=dS(o.x,o.z);if(d>=VAL_R1+1)return;if(d<VAL_R0+2.5||angD(Math.atan2(o.z-SP[1],o.x-SP[0]),Math.atan2(RC[1]-SP[1],RC[0]-SP[0]))<.45){o.sx=o.sy=o.sz=0}else o.y=groundZ(Z,o.x,o.z,0)-.3;if(caps.a[i]){caps.a[i].y=o.y;caps.a[i].sx=caps.a[i].sy=caps.a[i].sz=o.sx?o.sx*1.04:0}});
+  birch.a.forEach((o,i)=>{const d=dS(o.x,o.z);if(d>=VAL_R1+1)return;const c=crown.a[i];if(d<VAL_R0+2.5||angD(Math.atan2(o.z-SP[1],o.x-SP[0]),Math.atan2(RC[1]-SP[1],RC[0]-SP[0]))<.45){o.sx=o.sy=o.sz=0;if(c)c.sx=c.sy=c.sz=0}else{o.y=groundZ(Z,o.x,o.z,0)-.3;if(c)c.y=groundZ(Z,o.x,o.z,0)+8.2*o.sx}});
   for(const o of[spruce,birch,crown,caps])o.set();
+  valS=inst(spruce.m.geometry,spruce.m.material);valK=inst(caps.m.geometry,caps.m.material,false);valB=inst(birch.m.geometry,birch.m.material);valC=inst(crown.m.geometry,crown.m.material);
+  for(let i=0;i<26;i++){const a=i*TAU/26+rrE(-.08,.08),r=rrE(9.5,15.5),x=SP[0]+Math.cos(a)*r,z=SP[1]+Math.sin(a)*r;if(Math.hypot(x-RC[0],z-RC[1])<20||angD(a,Math.atan2(RC[1]-SP[1],RC[0]-SP[0]))<.45)continue;const y=groundZ(Z,x,z,0)-.3;
+    if(i%5<3){const sx=rrE(.8,1.3),sy=rrE(.9,1.5);valS.add(x,y,z,sx,sy,sx,rrE(0,6));valK.add(x,y,z,sx*1.04,sy*1.01,sx*1.04,valS.a[valS.a.length-1].ry)}
+    else{const s=rrE(.8,1.25);valB.add(x,y,z,s,s,s,0,rrE(-.07,.07),rrE(-.07,.07));valC.add(x,y+8.5*s,z,s,s,s,rrE(0,6))}}
+  for(const o of[valS,valK,valB,valC])o.make();
   const gy=(dx,dz)=>{const p=RW(dx,dz);return groundZ(Z,p[0],p[1],0)};
   ruinesM.position.set(RC[0],gy(0,0)-.15,RC[1]);
   tenteM.position.set(RC[0]-9,gy(-9,7)-.05,RC[1]+7);tenteM.rotation.y=Math.atan2(9,-4);
   marmiteM.position.set(RC[0]-6,gy(-6,3.6),RC[1]+3.6);
   colpM.position.set(RC[0]+9.5,gy(9.5,8),RC[1]+8);colpM.rotation.y=2.4;
-  eauM.position.set(RC[0],gy(0,3)+.12,RC[1]+3);
+  const gS=groundZ(Z,SP[0],SP[1],0);eauM.position.set(SP[0],gS+.12,SP[1]);margelleM.position.set(SP[0],gS-.05,SP[1]);
   lanterneM.position.set(RC[0]+2,gy(0,0)-.15+10.5,RC[1]-6);
   OBJ.forEach((o,i)=>{const p=RW(o.dx,o.dz);objM[i].position.set(p[0],gy(o.dx,o.dz)+.6,p[1])});
-  for(const o of[ruinesM,tenteM,marmiteM,colpM,eauM,lanterneM])o.visible=true;
+  for(const o of[ruinesM,tenteM,marmiteM,colpM,eauM,lanterneM,margelleM])o.visible=true;
   for(const [x,h] of[[-8,9],[-3,6.5],[2,10.5],[7,4]]){const p=RW(x,-6);sCyl(Z,p[0],p[1],1.15,-6,gy(x,-6)+h-.3)}
   {const p=RW(-9,7);sBox(Z,p[0],p[1],1.7,2.3,-tenteM.rotation.y,-6,gy(-9,7)+2.2)}
   {const p=RW(9.5,8);sBox(Z,p[0],p[1],.9,3.5,-2.4,-6,gy(9.5,8)+1.4)}
+  brume=points(BN,9,{blending:THREE.NormalBlending,opacity:.2});for(let i=0;i<BN;i++)brS.push([rrE(0,TAU),rrE(0,1),rrE(.4,2.6),rrE(0,9),rrE(.5,1.5)]);
   vapeur=points(VN,4.2,{blending:THREE.NormalBlending,opacity:.3});for(let i=0;i<VN;i++)vapS.push([rrE(0,TAU),rrE(0,3.8),rrE(0,1),rrE(.6,1.3)]);
   feuR=points(14,1.6);lueurR=points(5,2.2);
   _s=s0};
@@ -1007,7 +1040,10 @@ const vieuxUpdate3=Z.update;
 Z.update=lv=>{vieuxUpdate3(lv);const n=wneg(lv),p=wpos(lv);
   const gy=(dx,dz)=>{const q=RW(dx,dz);return groundZ(Z,q[0],q[1],lv)};
   ruinesM.position.y=gy(0,0)-.15;lanterneM.position.y=ruinesM.position.y+10.5;
-  cEau(lv,tc2);eauM.material.color.setRGB(tc2[0],tc2[1],tc2[2]);eauM.material.emissive.setRGB(tc2[0]*.25*(1-n),tc2[1]*.3*(1-n),tc2[2]*.3*(1-n));eauM.material.roughness=n>.5?.6:.15;eauM.position.y=gy(0,3)+.12;
+  cEau(lv,tc2);eauM.material.color.setRGB(tc2[0],tc2[1],tc2[2]);eauM.material.emissive.setRGB(tc2[0]*.25*(1-n),tc2[1]*.3*(1-n),tc2[2]*.3*(1-n));eauM.material.roughness=n>.5?.6:.15;{const gS=groundZ(Z,SP[0],SP[1],lv);eauM.position.y=gS+.12;margelleM.position.y=gS-.05}
+  if(valS){valS.set(null,(o,i,c)=>{cSpr(lv,c);const s=.8+.4*o.r;c[0]*=s;c[1]*=s;c[2]*=s});valK.set(null,(o,i,c)=>{cSpr(lv,tc2);cSnow(lv,c);mix3(c,tc2,c,.95-.45*p)});
+    valB.set(null,(o,i,c)=>cBir(lv,c));valC.set(o=>clamp(1+lv/6,0,1.25),(o,i,c)=>{cCrown(lv,c);c[1]*=.85+.3*o.r})}
+  Z.brK=.45+.55*sst(-4,2,lv);
   tenteM.scale.set(1,lv<-5?.25:1,1);tenteM.rotation.z=n*.25;tenteM.position.y=gy(-9,7)-.05;cToile(lv,tc2);tenteM.material.color.setRGB(tc2[0]*1.3,tc2[1]*1.3,tc2[2]*1.3);
   marmiteM.position.y=gy(-6,3.6);colpM.position.y=gy(9.5,8);colpM.visible=lv>-4;
   OBJ.forEach((o,i)=>{objM[i].position.y=gy(o.dx,o.dz)+.6});
@@ -1017,8 +1053,14 @@ function carillon(){if(typeof AX==='undefined'||!AX||typeof soundOn!=='undefined
 const vieuxTick3=Z.tick;
 Z.tick=(t,dt)=>{vieuxTick3(t,dt);if(!vapeur)return;dt=dt||.016;const cam=camera.position,near=Math.hypot(cam.x-RC[0],cam.z-RC[1])<240,fk=fogK(RC[0],4,RC[1]);
   const V=vapeur,vk=Z.vapK||0;V.visible=near&&vk>0;if(V.visible){const y0=eauM.position.y;for(let i=0;i<VN;i++){const s=vapS[i],ph=(t*.07*s[3]+s[2])%1;
-      V.P[i*3]=RC[0]+Math.cos(s[0])*s[1]+ph*3+Math.sin(t*.3+s[0])*ph*1.5;V.P[i*3+1]=y0+.3+ph*7;V.P[i*3+2]=RC[1]+3+Math.sin(s[0])*s[1]+ph*1.5;
-      const f=Math.sin(ph*PI)*vk*fk*.9;V.C[i*3]=f;V.C[i*3+1]=f;V.C[i*3+2]=f*1.02}V.up()}
+      V.P[i*3]=SP[0]+Math.cos(s[0])*s[1]+ph*3+Math.sin(t*.3+s[0])*ph*1.5;V.P[i*3+1]=y0+.3+ph*7;V.P[i*3+2]=SP[1]+Math.sin(s[0])*s[1]+ph*1.5;
+      const f=Math.sin(ph*PI)*vk*fk*.9*sst(2.5,8,Math.hypot(V.P[i*3]-cam.x,V.P[i*3+1]-cam.y,V.P[i*3+2]-cam.z));V.C[i*3]=f;V.C[i*3+1]=f;V.C[i*3+2]=f*1.02}V.up()}
+  /* brume mouvante : des nappes basses qui tournent lentement autour de la source, respirent et glissent sur les pentes */
+  if(eauM.visible&&(Z.lv||0)>-5){const sh=.85+.15*Math.sin(t*1.7)+.05*Math.sin(t*4.3);eauM.material.emissiveIntensity=sh}
+  const B=brume,bk=Z.brK||0;B.visible=Math.hypot(cam.x-SP[0],cam.z-SP[1])<220&&bk>0;if(B.visible){const y0=eauM.position.y,fs=fogK(SP[0],y0,SP[1]),lvb=Z.lv||0,tb=lvb>0?1:.92;
+    for(let i=0;i<BN;i++){const s=brS[i],a=s[0]+t*.035*s[4]*(i%2?1:-1),r=1.5+s[1]*(VAL_R0+5)+Math.sin(t*.13+s[3])*2.2;
+      B.P[i*3]=SP[0]+Math.cos(a)*r;B.P[i*3+1]=y0+s[2]*(.6+.4*r/11)+Math.sin(t*.21+s[3])*.5;B.P[i*3+2]=SP[1]+Math.sin(a)*r;
+      const dc=Math.hypot(B.P[i*3]-cam.x,B.P[i*3+1]-cam.y,B.P[i*3+2]-cam.z),f=bk*fs*(.55+.45*Math.sin(t*.27+s[3]*1.7))*(1-.5*s[1])*sst(3,10,dc);   /* une nappe s'efface quand la caméra entre dedans (écran de téléphone voilé sinon) */B.C[i*3]=f*tb;B.C[i*3+1]=f*tb;B.C[i*3+2]=f}B.up()}
   const F=feuR,k=Z.feuK||0;F.visible=near&&k>0;if(F.visible){const fx=RC[0]-6,fz=RC[1]+3.6,fy=marmiteM.position.y;for(let i=0;i<14;i++){const ph=(t*(.6+i*.05)+i*.37)%1,b=k*(1-ph)*(1.4+.4*Math.sin(t*11+i))*fk;
       F.P[i*3]=fx+Math.sin(i*2.3+t)*.25*(1+ph);F.P[i*3+1]=fy+.15+ph*(i<8?.7:2.6);F.P[i*3+2]=fz+Math.cos(i*1.7+t)*.25*(1+ph);F.C[i*3]=3*b;F.C[i*3+1]=1.3*b;F.C[i*3+2]=.25*b}F.up()}
   /* mini-activité : les trois objets du livre, puis la lanterne des ruines */
