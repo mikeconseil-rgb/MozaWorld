@@ -8,6 +8,15 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.66 (25 décembre) : spa d'hiver à la source chaude
+
+Demande : « Plus beau encore, une émotion de spa hivernale ». Tout est dans `src/zones1.js`, bloc CIT.
+- **Lumières** : 14 bougies en lanternes sur les rochers de la berge, une guirlande d'ampoules chaudes qui pend entre les poteaux de la pergola, et une lueur turquoise sous l'eau.
+- **Terrasse** de planches sous la pergola, avec des serviettes pliées sur le banc, un peignoir pendu au poteau, un seau de bois et sa louche. Un **brasero** crépite sur la berge.
+- **Gros flocons** qui tombent lentement dans le vallon et fondent en touchant la vapeur.
+- **Sons** : l'eau qui bouillonne (bruit filtré, modulé) et le feu qui crépite. Le volume monte en s'approchant, et plus encore quand on est assis dans l'eau.
+- À −7, la source gèle et tout est éteint. Budget à niveau fixé, comparé à la 2.60 : +6,9 à +7,8 % de triangles. Vérifié en format Pixel.
+
 ## Version 2.65 (25 décembre) : la pergola, le bain sous les étoiles et Maëlle
 
 Demande : « Tu peux rajouter une petite pergola en bois et une vue sur les étoiles. J'aimerais pouvoir m'asseoir dans la source. Et voir Maëlle bien dessinée ». Tout est dans `src/zones1.js`, bloc CIT.
