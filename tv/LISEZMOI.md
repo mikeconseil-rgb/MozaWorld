@@ -8,6 +8,13 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.67 (25 décembre) : l'eau de la source chaude
+- L'eau de la source de Saint-David-de-Falardeau a son propre rendu : le ciel s'y reflète de plus en plus quand on la regarde de biais, fines rides du vent, cercles qui partent de trois sources au fond, petites bulles qui crèvent.
+- Le héros fait des cercles en marchant dans l'eau ; assis, il ne reste qu'une respiration. Le brasero, la guirlande et le soleil y posent des reflets dorés. Assis la nuit, l'eau reflète les étoiles.
+- Le fond est plus sombre au centre (profondeur), plus clair et transparent sur les bords, où la lumière danse sur un lit de galets.
+- Touche sonore : de petits « bloup » de bulles quand on est tout près.
+- Aux niveaux très négatifs, l'eau reste figée et terne. Coût : un appel de dessin et environ 900 triangles (les galets) ; tout le reste se calcule dans le shader de l'eau.
+
 ## Version 2.66 (25 décembre) : spa d'hiver à la source chaude
 
 Demande : « Plus beau encore, une émotion de spa hivernale ». Tout est dans `src/zones1.js`, bloc CIT.

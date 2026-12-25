@@ -611,6 +611,74 @@ Z.tick=(t,dt)=>{vieuxTick5(t,dt);if(!spaGl)return;dt=dt||.016;const cam=camera.p
   if(typeof AX!=='undefined'&&AX&&typeof soundOn!=='undefined'&&soundOn){if(dC<40)sonSpa();if(spaSon){const H=window.MZ&&MZ.P,dh=H?Math.hypot(H.x-SP[0],H.z-SP[1]):99,v=.16*sst(26,3,dh)*(k>0?1:0)*(assis?1.4:1);
       spaSon.g.gain.setTargetAtTime(v,AX.currentTime,.4);const db=H?Math.hypot(H.x-BRX,H.z-BRZ):99;if(k>0&&db<16&&Math.random()<dt*5)crepite(.09*sst(16,2,db))}}
   else if(spaSon&&typeof AX!=='undefined'&&AX)spaSon.g.gain.setTargetAtTime(0,AX.currentTime,.2)};
+/* ===== 2.67 : l'eau de la source. Reflet du ciel selon l'angle (Fresnel), rides du vent, cercles des sources qui bouillonnent au fond,
+   bulles qui crèvent, cercles autour du héros, reflets dorés du brasero et de la guirlande, lumière qui danse sur le fond peu profond,
+   galets visibles par transparence sur les bords, étoiles reflétées quand on est assis. Tout se calcule dans le shader de l'eau : aucun objet de plus,
+   sauf un lit de galets (un seul appel de dessin). Que l'Omnimessie bénisse ce reflet, et pardonne les sinus empilés. ===== */
+const eauU={uT:{value:0},uR:{value:1},uN:{value:0},uLk:{value:0},uH:{value:new THREE.Vector3(0,0,0)},uC:{value:new THREE.Vector2(SP[0],SP[1])},
+  uL1:{value:new THREE.Vector3()},uL2:{value:new THREE.Vector3()},uSkyT:skyU.top,uSkyH:skyU.hor,uSunD:skyU.sunD,uSunC:skyU.sunC};
+let galetsM=null,eauPrete=false,bloupT=0;
+function eauShader(m){m.transparent=true;m.depthWrite=true;
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,eauU);
+    sh.vertexShader='varying vec3 vWp;varying vec2 vQ;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;vQ=(uv-.5)*2.;');
+    sh.fragmentShader=`varying vec3 vWp;varying vec2 vQ;uniform float uT,uR,uN,uLk;uniform vec3 uH,uL1,uL2,uSkyT,uSkyH,uSunD,uSunC;uniform vec2 uC;
+float eH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec2 eRond(vec2 p,vec2 c,float f,float v,float a){vec2 d=p-c;float r=length(d)+.001;return d/r*cos(r*f-uT*v)*a*exp(-r*.9);}
+`+sh.fragmentShader.replace('#include <tonemapping_fragment>',`{
+  vec2 p=vWp.xz-uC;float e=length(vQ);
+  vec2 g=vec2(.7,.71)*cos(dot(p,vec2(.7,.71))*2.3+uT*1.1)*.05+vec2(-.8,.6)*cos(dot(p,vec2(-.8,.6))*3.7+uT*1.6)*.035
+        +vec2(.2,-.98)*cos(dot(p,vec2(.2,-.98))*6.1+uT*2.3)*.02+vec2(-.5,-.86)*cos(dot(p,vec2(-.5,-.86))*11.+uT*3.1)*.012;
+  g+=eRond(p,vec2(.4,-.3),7.,4.,.16)+eRond(p,vec2(-1.1,.8),8.,4.6,.12)+eRond(p,vec2(.9,1.3),9.,5.,.09);
+  g+=eRond(vWp.xz,uH.xy,6.,5.,.35*uH.z);
+  vec3 N=normalize(vec3(-g.x*uR,1.,-g.y*uR));vec3 V=normalize(cameraPosition-vWp);
+  float fr=.03+.97*pow(1.-max(dot(N,V),0.),5.);vec3 R=reflect(-V,N);
+  vec3 ciel=mix(uSkyH,uSkyT,smoothstep(0.,.55,R.y))*1.05;
+  vec3 nuit=vec3(.012,.02,.05);vec2 sq=R.xz/max(R.y,.08)*55.;float et=step(.985,eH(floor(sq)))*smoothstep(.45,.1,length(fract(sq)-.5))*(.6+.4*sin(uT*2.+eH(floor(sq))*30.));
+  ciel=mix(ciel,nuit+vec3(.8,.85,1.)*et*1.6,uN);
+  vec3 col=gl_FragColor.rgb;
+  float sab=smoothstep(.5,.95,e);
+  float ca=sin(p.x*3.3+sin(p.y*2.1+uT*.9)*1.4)*sin(p.y*3.1+sin(p.x*2.6-uT*.7)*1.3);ca=pow(1.-abs(ca),6.);
+  col*=mix(mix(1.,.55,uR),1.,smoothstep(.15,.85,e));
+  col+=vec3(.55,.75,.6)*ca*sab*.16*uR*(1.-uN*.6);
+  col=mix(col,ciel,clamp(fr*(.55+.45*uR),0.,1.));
+  vec3 Ld=normalize(uL1-vWp),L2=normalize(uL2-vWp);
+  float s1=pow(max(dot(N,normalize(Ld+V)),0.),260.),s2=pow(max(dot(N,normalize(L2+V)),0.),180.);
+  col+=(vec3(1.,.5,.16)*s1*3.+vec3(1.,.75,.4)*s2*2.)*uLk;
+  col+=uSunC*pow(max(dot(N,normalize(normalize(uSunD)+V)),0.),500.)*2.*(1.-uN);
+  vec2 bq=p*3.2;vec2 bi=floor(bq);float bh=eH(bi),bl=fract(uT*(.35+bh*.5)+bh*7.);vec2 bo=vec2(eH(bi+3.),eH(bi+7.))-.5;
+  float bu=smoothstep(.1,.05,length(fract(bq)-.5-bo*.6))*step(.6,bh)*smoothstep(0.,.25,bl)*smoothstep(1.,.75,bl)*exp(-length(p)*.5);
+  col+=vec3(.85,.95,1.)*bu*.45*uR;
+  col+=vec3(.9,.95,1.)*smoothstep(.9,1.,e)*.06*uR;
+  gl_FragColor.rgb=col;gl_FragColor.a=mix(1.,mix(.97,.62,sab),uR);
+}
+#include <tonemapping_fragment>`);};
+  m.needsUpdate=true}
+function bloup(v){if(typeof AX==='undefined'||!AX||typeof master==='undefined')return;const t=AX.currentTime+Math.random()*.03,o=AX.createOscillator(),g=AX.createGain(),f0=380+Math.random()*420;
+  o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*2.2,t+.06);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);
+  g.gain.exponentialRampToValueAtTime(.0005,t+.09);o.connect(g);g.connect(master);o.start(t);o.stop(t+.12)}
+const vieuxBuild6=Z.build;
+Z.build=()=>{vieuxBuild6();const s0=_s;
+  if(!eauPrete){eauPrete=true;eauShader(eauM.material);
+    /* lit de galets mouillés sous l'eau des bords : on les voit par transparence */
+    let sd=11;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const P=[];
+    for(let i=0;i<46;i++){const a=R()*TAU,r=2.4+R()*2.1,s=.12+R()*.22,g=new THREE.IcosahedronGeometry(1,0);const pa=g.attributes.position;
+      for(let k=0;k<pa.count;k++){const f=.8+R()*.4;pa.setXYZ(k,pa.getX(k)*f,pa.getY(k)*f,pa.getZ(k)*f)}
+      g.scale(s*1.4,s*.3,s);g.rotateY(R()*6);g.translate(Math.cos(a)*r,0,Math.sin(a)*r);P.push([g,[0x8a8a7e,0xa69c8a,0x8e7a64,0xb0a894][i%4]])}
+    galetsM=mesh(merge(P),M(0xffffff,{vertexColors:true,roughness:.35,metalness:.05}),false)}
+  const gS=groundZ(Z,SP[0],SP[1],0);galetsM.position.set(SP[0],gS-.07,SP[1]);galetsM.visible=true;
+  _s=s0};
+const vieuxUpdate6=Z.update;
+Z.update=lv=>{vieuxUpdate6(lv);const n=wneg(lv);eauU.uR.value=1-n*.85;
+  if(galetsM){galetsM.position.y=groundZ(Z,SP[0],SP[1],lv)-.07;galetsM.visible=lv>-6}};
+const vieuxTick6=Z.tick;
+Z.tick=(t,dt)=>{vieuxTick6(t,dt);if(!eauPrete)return;dt=dt||.016;eauU.uT.value=t;eauU.uN.value=assisK;eauU.uLk.value=Z.spaK||0;
+  eauU.uL1.value.set(BRX,braseroM.position.y+1.3,BRZ);eauU.uL2.value.set(pergolaM.position.x,pergolaM.position.y+2.4,pergolaM.position.z);
+  /* le héros fait des cercles en marchant dans l'eau ; assis, il ne reste qu'une respiration */
+  const H=window.MZ&&MZ.P;let k=0;if(H){const dW=Math.hypot(H.x-SP[0],H.z-SP[1]);if(dW<4.2&&Math.abs(H.y-eauM.position.y)<1.6)k=assis?.35:1;eauU.uH.value.x=H.x;eauU.uH.value.y=H.z}
+  eauU.uH.value.z+=(k-eauU.uH.value.z)*Math.min(1,dt*2);
+  /* petits « bloup » des bulles qui crèvent, quand on est tout près */
+  if(H&&typeof AX!=='undefined'&&AX&&typeof soundOn!=='undefined'&&soundOn&&(Z.spaK||0)>0){const d=Math.hypot(H.x-SP[0],H.z-SP[1]);bloupT-=dt;
+    if(d<12&&bloupT<=0){bloupT=.35+Math.random()*1.4;bloup(.05*sst(12,2,d))}}};
 })();
 
 /* ================= LE PUITS DES NEUF ÉDITS ================= */
