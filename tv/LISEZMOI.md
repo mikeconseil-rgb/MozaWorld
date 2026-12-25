@@ -8,6 +8,13 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.63 (25 décembre) : les ruines de Maëlle et la lanterne des ruines
+
+Demande : « Rend la zone encore plus belle. Ajoute des éléments du livre dans la zone avec si tu as le temps une mini activité pour rappeler le livre ». Tout est dans `src/zones1.js`, bloc CIT.
+- **Les ruines de Maëlle** : une clairière hors des remparts (165°, 100 m) reprend les lieux du livre. On y trouve les arches brisées de la vieille cathédrale, la **source chaude** turquoise qui fume (elle gèle à −7), la **tente de Maëlle** avec son feu et sa marmite, le **traîneau de la vieille colporteuse**, la **dalle de la crypte** soulevée et la **lanterne des ruines** en haut du grand pilier. Les arbres du biome posés dans la clairière sont rangés (échelle 0), sans tirage : le hasard du monde ne bouge pas.
+- **Mini-activité, « Rallumer la lanterne des ruines »** : en approchant, une bulle invite à retrouver trois objets du livre, la pierre dorée de Maëlle, le fer à cheval porte-bonheur et l'écorce aux trois mots. Chaque objet donne une phrase du livre et un carillon. Avec les trois, la lanterne clignote là-haut, la cloche répond, et une bulle renvoie au livre du lutrin. L'état est gardé dans localStorage `mz-cit-lanterne`. Aucun `secret()` n'est ajouté, donc les numéros des secrets des sauvegardes ne bougent pas. Sous −5, les objets ne se montrent plus.
+- Budget à niveau fixé, vue d'arrivée, comparé à la 2.60 : +5,5 à +7,7 % de triangles.
+
 ## Version 2.62 (25 décembre) : le porche de Maëlle, les traces de Mia, les passants, la cloche
 
 Suite de la 2.61, réponse « Tout en fait » aux idées proposées. Tout est dans `src/zones1.js`, bloc CIT.
