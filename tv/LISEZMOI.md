@@ -8,6 +8,15 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.65 (25 décembre) : la pergola, le bain sous les étoiles et Maëlle
+
+Demande : « Tu peux rajouter une petite pergola en bois et une vue sur les étoiles. J'aimerais pouvoir m'asseoir dans la source. Et voir Maëlle bien dessinée ». Tout est dans `src/zones1.js`, bloc CIT.
+- **Pergola** de mélèze à cheval sur la berge, côté opposé au sentier, avec un banc et de la neige sur les chevrons (épaisse à −7, fondue à +5).
+- **S'asseoir dans la source** : il suffit de s'arrêter une seconde et demie dans l'eau, sans bouton, donc pareil à la manette, au clavier et au doigt. Le héros s'enfonce jusqu'à la taille (`scene.onBeforeRender`, après la mise à jour des matrices : `hero.updateMatrixWorld`). Bouger le relève.
+- **Vue sur les étoiles** pendant le bain : une voûte procédurale autour de la caméra (étoiles qui scintillent, voie lactée), la lumière et le brouillard baissés au moment du rendu, et la caméra qui lève les yeux (`camGo` enveloppée). Une bulle s'affiche au premier bain.
+- **Maëlle** près de sa tente : figure modelée d'après le livre (tresse noire à mèche blanche, plume de harfang mouchetée, yeux verts, taches de son, châle sombre, jupe de laine). Elle respire et tourne la tête vers le héros. En approchant, son **portrait peint** (`img/zones/portraits/CIT-flavie.webp`) s'affiche avec une phrase qui suit le niveau et la lanterne des ruines. Elle est absente sous −5.
+- Budget à niveau fixé, comparé à la 2.60 : +6,8 à +7,7 % de triangles. Vérifié sur PC et en format Pixel (915 × 412, tactile).
+
 ## Version 2.64 (25 décembre) : la source chaude au fond d'un vallon
 
 Demandes : « Fait la source dans le fond d'un vallon entouré de sapins et de bouleaux. De la brume pour l'eau chaude. Mouvantes », « Fait le réaliste », « Pense à mon Pixel ». Tout est dans `src/zones1.js`, bloc CIT.
