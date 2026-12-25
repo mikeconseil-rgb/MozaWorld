@@ -304,6 +304,110 @@ Z.tick=(t,dt)=>{vieuxTick2(t,dt);if(!porcheL)return;dt=dt||.016;const near=Math.
   const tk=Z.trK||0,nt=Math.round(NT*tk);trains.a.forEach((o,i)=>{const e=o.e;if(e.ancre)return;if(i>=nt){put(trains.m,i,0,-50,0,0);return}
     e.l+=e.v*dt;if(e.l>54||e.l<16){e.v=-e.v;e.l=clamp(e.l,16,54)}const g=GATES[e.g],c=Math.cos(g),s=Math.sin(g),sg=Math.sign(e.v),x=c*e.l+s*sg*.9,z=s*e.l-c*sg*.9;
     put(trains.m,i,x,groundZ(Z,x,z,lv),z,1,1,1,Math.atan2(c*sg,s*sg));tint(trains.m,i,i===1?LIN('#2a5a4a'):LIN('#8a2a1e'),1)});done(trains.m)};
+/* ---------- Les ruines de Maëlle et la lanterne des ruines (25 déc. 2026, « ajoute des éléments du livre dans la zone, avec une
+   mini-activité pour rappeler le livre ») ----------
+   Hors des remparts, au sud-ouest (165°, 100 m), une clairière reprend les lieux du livre (tv/livre/falardeau.js) : les arches brisées
+   de la vieille cathédrale, la source chaude où Mia dort dans la vapeur, la tente de Maëlle avec son feu et sa marmite, le traîneau de
+   la vieille colporteuse, la dalle de la crypte soulevée (là où dormait le tableau du couple impérial), et la lanterne des ruines.
+   Mini-activité : retrouver la pierre dorée, le fer à cheval et l'écorce glissée sous la porte. Les trois réunis, la lanterne se rallume
+   et clignote là-haut, la cloche répond (« Le soir, quand une lanterne clignote là-haut, dans les ruines, quelqu'un en bas répond »).
+   Gardé dans localStorage « mz-cit-lanterne ». Pas de secret() : les numéros des secrets des sauvegardes ne bougent pas.
+   −7 : la source gèle, la tente est à terre, le feu est mort, les objets ne se montrent plus. +7 : vapeur épaisse, feu vif. */
+const RC=[Math.cos(165*D2R)*100,Math.sin(165*D2R)*100],RW=(dx,dz)=>[RC[0]+dx,RC[1]+dz];
+const pierreR=0x9a9488,ruinesGeo=(()=>{const P=[],st=0x9a9488,st2=0x7e786c;
+  const pil=[[-8,9],[-3,6.5],[2,10.5],[7,4]];for(const [x,h] of pil){P.push([box(1.7,h,1.7,x,h/2-.3,-6),st],[box(2.1,.6,2.1,x,.2,-6),st2],[box(2,.45,2,x,h-.2,-6),st2])}
+  /* arcs : segments d'un demi-cercle entre les piliers 1 et 2 (rompu) et 3 et 4 (deux voussoirs) */
+  const arc=(x0,x1,y0,k0,k1)=>{const cx=(x0+x1)/2,r=(x1-x0)/2;for(let k=k0;k<k1;k++){const a=PI-(k+.5)*PI/8;P.push([box(1.3,.9,1.5,cx+Math.cos(a)*r,y0+Math.sin(a)*r,-6,0,0,a-PI/2),st])}};
+  arc(-8,-3,6.3,0,3);arc(-3,2,6.2,5,8);arc(2,7,3.8,0,2);
+  /* tambours de colonne tombés, blocs */
+  P.push([cyl(.8,.8,2.2,9,0,0,0).rotateZ(PI/2).translate(-5,.55,-2.5),st],[cyl(.8,.8,1.8,9,0,0,0).rotateZ(PI/2).rotateY(.7).translate(-2.6,.55,-3.4),st]);
+  for(const q of[[11,-4,1.4],[-11,-2,1.1],[12,2,.9],[-4,-9,1.2],[5,-9.5,1],[13,-7,.8]])P.push([box(q[2]*1.6,q[2],q[2]*1.2,q[0],q[2]/2-.2,q[1],q[0]*.3),st2]);
+  /* margelle de la source chaude */
+  for(let i=0;i<14;i++){const a=i*TAU/14;P.push([box(1.3,.55,.9,Math.cos(a)*4.6,.1,3+Math.sin(a)*4.6,-a+PI/2),i%2?st:st2])}
+  /* dalle de la crypte soulevée et son trou */
+  P.push([box(2.4,.3,1.6,6,.05,-1,0,0,0),0x1a1612],[box(2.6,.32,1.8,6,.9,-2.1,0,-1.05,0),st]);
+  /* tente de Maëlle : deux pans de toile, le fond, les piquets ; feu, trépied et marmite */
+  return merge(P)})();
+const tenteGeo=(()=>{const P=[],c=0xd8c6a4,a=56*D2R,L=2.9,h=Math.sin(a)*L,w=Math.cos(a)*L;
+  P.push([box(L,.07,4.4,-w/2,h/2,0,0,0,a),c],[box(L,.07,4.4,w/2,h/2,0,0,0,-a),c]);
+  {const r=w/Math.sin(60*D2R),g=new THREE.CylinderGeometry(r,r,.06,3);g.rotateX(-PI/2);const k=h/(1.5*r);g.scale(1,k,1);g.translate(0,r*.5*k,-2.2);P.push([g,0xc8b494])}
+  P.push([cyl(.06,.06,h+.5,5,0,(h+.5)/2,2.25),0x4a3424],[cyl(.06,.06,h+.5,5,0,(h+.5)/2,-2.25),0x4a3424],[cyl(.05,.05,4.7,5,0,0,0).rotateX(PI/2).translate(0,h+.05,0),0x4a3424],
+    [box(2.2,.06,1.6,0,.04,1.4),0x6a2a2a]);
+  return merge(P)})();
+const marmiteGeo=merge([[cyl(.5,.38,.6,9,0,.75,0),0x1e1a18],[cyl(.52,.52,.08,9,0,1.06,0),0x2a2420],
+  ...[0,1,2].map(i=>{const a=i*TAU/3;return[cyl(.05,.05,2.2,4,0,0,0).rotateZ(.32).rotateY(-a).translate(Math.cos(a)*.45,1.05,Math.sin(a)*.45),0x3a2a1e]}),
+  ...[0,1,2,3,4].map(i=>{const a=i*TAU/5;return[cyl(.07,.07,1.1,4,0,0,0).rotateZ(PI/2).rotateY(a).translate(0,.12,0),0x2a1e16]})]);
+const ruinesM=mesh(ruinesGeo,M(0xffffff,{vertexColors:true})),tenteM=mesh(tenteGeo,M(0xffffff,{vertexColors:true,side:THREE.DoubleSide})),
+  marmiteM=mesh(marmiteGeo,M(0xffffff,{vertexColors:true})),colpM=mesh(trainGeo,M(0x9a8a7a,{vertexColors:true})),
+  eauM=mesh(new THREE.CircleGeometry(4.3,20).rotateX(-PI/2),new THREE.MeshStandardMaterial({color:0x2a8a8a,roughness:.15,metalness:.1,emissive:0x0a3a3a}),false),
+  lanterneM=mesh(merge([[box(.5,.7,.5,0,.35,0),0x2a2420],[new THREE.ConeGeometry(.45,.4,4).rotateY(PI/4).translate(0,.9,0),0x2a2420]]),M(0xffffff,{vertexColors:true}));
+for(const o of[ruinesM,tenteM,marmiteM,colpM,eauM,lanterneM])o.visible=false;
+const OBJ=[{id:'pierre',nom:'La pierre dorée de Maëlle',dx:-8.2,dz:9.6,geo:new THREE.IcosahedronGeometry(.28,0),col:0xffc040,
+    txt:'« Glisser dans votre poche une petite pierre dorée, pendant qu\'elle a le dos tourné. » Elle est encore tiède.'},
+  {id:'fer',nom:'Le fer à cheval porte-bonheur',dx:10.4,dz:5.4,geo:new THREE.TorusGeometry(.26,.07,6,12,PI*1.35).rotateZ(-PI*.17),col:0xb0b8c0,
+    txt:'Tombé du traîneau de la vieille colporteuse. Un fer porte-bonheur, dit le livre, et elle ne donne jamais rien pour rien.'},
+  {id:'ecorce',nom:'Trois mots sous la porte',dx:7.6,dz:-.2,geo:new THREE.CylinderGeometry(.11,.11,.7,7).rotateZ(PI/2),col:0xe8dcc0,
+    txt:'Une écorce roulée, près de la dalle de la crypte. Trois mots, de la main de Maëlle. Le livre dit lesquels.'}];
+const objM=OBJ.map(o=>{const m=mesh(o.geo,new THREE.MeshStandardMaterial({color:o.col,roughness:.3,metalness:o.id==='ecorce'?0:.7,emissive:o.col,emissiveIntensity:.35}),false);m.visible=false;return m});
+let lanterneSt={};try{lanterneSt=JSON.parse(localStorage.getItem('mz-cit-lanterne')||'{}')||{}}catch(_){lanterneSt={}}
+let vapeur=null,feuR=null,lueurR=null,vuRuines=false;const VN=90,vapS=[];
+const vieuxBuild3=Z.build;
+Z.build=()=>{vieuxBuild3();const s0=_s;
+  /* clairière : les arbres du biome posés là sont rangés (échelle 0), sans retirer au sort : le hasard du monde ne bouge pas */
+  const clair=(x,z)=>Math.hypot(x-RC[0],z-RC[1])<19;
+  spruce.a.forEach((o,i)=>{if(clair(o.x,o.z)){o.sx=o.sy=o.sz=0;if(caps.a[i])caps.a[i].sx=caps.a[i].sy=caps.a[i].sz=0}});
+  birch.a.forEach((o,i)=>{if(clair(o.x,o.z)){o.sx=o.sy=o.sz=0;if(crown.a[i])crown.a[i].sx=crown.a[i].sy=crown.a[i].sz=0}});
+  for(const o of[spruce,birch,crown,caps])o.set();
+  const gy=(dx,dz)=>{const p=RW(dx,dz);return groundZ(Z,p[0],p[1],0)};
+  ruinesM.position.set(RC[0],gy(0,0)-.15,RC[1]);
+  tenteM.position.set(RC[0]-9,gy(-9,7)-.05,RC[1]+7);tenteM.rotation.y=Math.atan2(9,-4);
+  marmiteM.position.set(RC[0]-6,gy(-6,3.6),RC[1]+3.6);
+  colpM.position.set(RC[0]+9.5,gy(9.5,8),RC[1]+8);colpM.rotation.y=2.4;
+  eauM.position.set(RC[0],gy(0,3)+.12,RC[1]+3);
+  lanterneM.position.set(RC[0]+2,gy(0,0)-.15+10.5,RC[1]-6);
+  OBJ.forEach((o,i)=>{const p=RW(o.dx,o.dz);objM[i].position.set(p[0],gy(o.dx,o.dz)+.6,p[1])});
+  for(const o of[ruinesM,tenteM,marmiteM,colpM,eauM,lanterneM])o.visible=true;
+  for(const [x,h] of[[-8,9],[-3,6.5],[2,10.5],[7,4]]){const p=RW(x,-6);sCyl(Z,p[0],p[1],1.15,-6,gy(x,-6)+h-.3)}
+  {const p=RW(-9,7);sBox(Z,p[0],p[1],1.7,2.3,-tenteM.rotation.y,-6,gy(-9,7)+2.2)}
+  {const p=RW(9.5,8);sBox(Z,p[0],p[1],.9,3.5,-2.4,-6,gy(9.5,8)+1.4)}
+  vapeur=points(VN,4.2,{blending:THREE.NormalBlending,opacity:.3});for(let i=0;i<VN;i++)vapS.push([rrE(0,TAU),rrE(0,3.8),rrE(0,1),rrE(.6,1.3)]);
+  feuR=points(14,1.6);lueurR=points(5,2.2);
+  _s=s0};
+const cEau=ramp('#dfe8ee','#a8c8d0','#2a8a8a','#2aa0a0','#30c0b0'),cToile=ramp('#8a8478','#a89c88','#d8c6a4','#e8d8b8','#f4e6c8');
+const vieuxUpdate3=Z.update;
+Z.update=lv=>{vieuxUpdate3(lv);const n=wneg(lv),p=wpos(lv);
+  const gy=(dx,dz)=>{const q=RW(dx,dz);return groundZ(Z,q[0],q[1],lv)};
+  ruinesM.position.y=gy(0,0)-.15;lanterneM.position.y=ruinesM.position.y+10.5;
+  cEau(lv,tc2);eauM.material.color.setRGB(tc2[0],tc2[1],tc2[2]);eauM.material.emissive.setRGB(tc2[0]*.25*(1-n),tc2[1]*.3*(1-n),tc2[2]*.3*(1-n));eauM.material.roughness=n>.5?.6:.15;eauM.position.y=gy(0,3)+.12;
+  tenteM.scale.set(1,lv<-5?.25:1,1);tenteM.rotation.z=n*.25;tenteM.position.y=gy(-9,7)-.05;cToile(lv,tc2);tenteM.material.color.setRGB(tc2[0]*1.3,tc2[1]*1.3,tc2[2]*1.3);
+  marmiteM.position.y=gy(-6,3.6);colpM.position.y=gy(9.5,8);colpM.visible=lv>-4;
+  OBJ.forEach((o,i)=>{objM[i].position.y=gy(o.dx,o.dz)+.6});
+  Z.vapK=sst(-4,0,lv)*(.6+.6*p);Z.feuK=sst(-4.5,-1,lv)*(.7+.5*p);Z.objOK=lv>-5};
+function carillon(){if(typeof AX==='undefined'||!AX||typeof soundOn!=='undefined'&&!soundOn)return;const t=AX.currentTime;
+  [784,988,1175,1568].forEach((f,i)=>{try{note(t+i*.09,f,{wave:'sine'},.9,.06)}catch(_){}})}
+const vieuxTick3=Z.tick;
+Z.tick=(t,dt)=>{vieuxTick3(t,dt);if(!vapeur)return;dt=dt||.016;const cam=camera.position,near=Math.hypot(cam.x-RC[0],cam.z-RC[1])<240,fk=fogK(RC[0],4,RC[1]);
+  const V=vapeur,vk=Z.vapK||0;V.visible=near&&vk>0;if(V.visible){const y0=eauM.position.y;for(let i=0;i<VN;i++){const s=vapS[i],ph=(t*.07*s[3]+s[2])%1;
+      V.P[i*3]=RC[0]+Math.cos(s[0])*s[1]+ph*3+Math.sin(t*.3+s[0])*ph*1.5;V.P[i*3+1]=y0+.3+ph*7;V.P[i*3+2]=RC[1]+3+Math.sin(s[0])*s[1]+ph*1.5;
+      const f=Math.sin(ph*PI)*vk*fk*.9;V.C[i*3]=f;V.C[i*3+1]=f;V.C[i*3+2]=f*1.02}V.up()}
+  const F=feuR,k=Z.feuK||0;F.visible=near&&k>0;if(F.visible){const fx=RC[0]-6,fz=RC[1]+3.6,fy=marmiteM.position.y;for(let i=0;i<14;i++){const ph=(t*(.6+i*.05)+i*.37)%1,b=k*(1-ph)*(1.4+.4*Math.sin(t*11+i))*fk;
+      F.P[i*3]=fx+Math.sin(i*2.3+t)*.25*(1+ph);F.P[i*3+1]=fy+.15+ph*(i<8?.7:2.6);F.P[i*3+2]=fz+Math.cos(i*1.7+t)*.25*(1+ph);F.C[i*3]=3*b;F.C[i*3+1]=1.3*b;F.C[i*3+2]=.25*b}F.up()}
+  /* mini-activité : les trois objets du livre, puis la lanterne des ruines */
+  const H=window.MZ&&MZ.P,ok=Z.objOK,tous=OBJ.every(o=>lanterneSt[o.id]);
+  OBJ.forEach((o,i)=>{const m=objM[i],vis=near&&ok&&!lanterneSt[o.id];m.visible=vis;if(vis){m.rotation.y=t*1.4+i;m.position.y+=Math.sin(t*2+i)*.004}});
+  if(H&&ok){const d0=Math.hypot(H.x-RC[0],H.z-RC[1]);
+    if(d0<26&&!vuRuines){vuRuines=true;if(!tous&&typeof toast==='function')toast('Les ruines de Maëlle','Saint-David-de-Falardeau','Retrouve la pierre dorée, le fer à cheval et l\'écorce pour rallumer la lanterne des ruines.')}
+    if(d0>60)vuRuines=false;
+    if(d0<26)OBJ.forEach((o,i)=>{if(lanterneSt[o.id])return;const m=objM[i];if(Math.hypot(H.x-m.position.x,H.z-m.position.z)<2.3&&Math.abs(H.y-m.position.y)<3){
+      lanterneSt[o.id]=1;try{localStorage.setItem('mz-cit-lanterne',JSON.stringify(lanterneSt))}catch(_){}carillon();
+      const nb=OBJ.filter(q=>lanterneSt[q.id]).length;
+      if(nb<3){if(typeof toast==='function')toast(o.nom,'Objet du livre · '+nb+' sur 3',o.txt)}
+      else{if(typeof toast==='function')toast('La lanterne des ruines','Les trois objets sont réunis','Là-haut, dans les ruines, la lanterne clignote. En bas, quelqu\'un répond. La suite est dans le livre de Saint-David-de-Falardeau, au lutrin.');
+        cloches(3,Math.max(1,Z.lv));cloche.v+=2}}})}
+  const L=lueurR,allume=OBJ.every(o=>lanterneSt[o.id]);L.visible=near;if(near){const lp=lanterneM.position,bl=allume?(Math.sin(t*2.2)>-.2?1:.15):0;
+    L.P[0]=lp.x;L.P[1]=lp.y+.35;L.P[2]=lp.z;const b=(.08+bl*1.6)*fk;L.C[0]=3*b;L.C[1]=1.8*b;L.C[2]=.6*b;
+    for(let i=0;i<3;i++){const m=objM[i],v=m.visible;L.P[3+i*3]=v?m.position.x:0;L.P[4+i*3]=v?m.position.y:-999;L.P[5+i*3]=v?m.position.z:0;const c=(.9+.3*Math.sin(t*3+i))*fk;L.C[3+i*3]=2.4*c;L.C[4+i*3]=1.9*c;L.C[5+i*3]=1.1*c}
+    L.P[13]=-999;L.up()}};
 })();
 
 /* ================= LE PUITS DES NEUF ÉDITS ================= */
