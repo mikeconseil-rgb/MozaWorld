@@ -8,6 +8,15 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.64 (25 décembre) : la source chaude au fond d'un vallon
+
+Demandes : « Fait la source dans le fond d'un vallon entouré de sapins et de bouleaux. De la brume pour l'eau chaude. Mouvantes », « Fait le réaliste », « Pense à mon Pixel ». Tout est dans `src/zones1.js`, bloc CIT.
+- La source descend à 30 m des ruines, au fond d'un **vallon** creusé dans `Z.h` : fond plat de 6 m de rayon, 4,5 m plus bas, bords jusqu'à 18 m. Les arbres du biome sur les pentes suivent le sol, ceux du fond sont rangés, et un **cercle de sapins et de bouleaux** l'entoure. Un sentier reste ouvert vers les ruines.
+- **Brume mouvante** : 70 nappes basses qui tournent lentement autour de l'eau, respirent et glissent sur les pentes, en plus de la vapeur qui monte.
+- **Réalisme** : berge en rochers irréguliers (icosaèdres déformés), eau à la forme naturelle, plus sombre au centre et qui miroite, terre mouillée et mousse là où la chaleur fait fondre la neige, bande de dépôts minéraux ocre et rouille au bord de l'eau. À −7, la source gèle et la neige revient.
+- **Pixel** : la brume et la vapeur s'effacent quand la caméra entre dedans, sinon l'écran du téléphone serait voilé. Vérifié en 915 × 412, tactile, qualité Équilibrée.
+- Budget à niveau fixé, comparé à la 2.60 : +5,9 à +7,8 % de triangles.
+
 ## Version 2.63 (25 décembre) : les ruines de Maëlle et la lanterne des ruines
 
 Demande : « Rend la zone encore plus belle. Ajoute des éléments du livre dans la zone avec si tu as le temps une mini activité pour rappeler le livre ». Tout est dans `src/zones1.js`, bloc CIT.
