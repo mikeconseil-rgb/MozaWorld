@@ -745,6 +745,112 @@ Z.update=lv=>{const n=wneg(lv),p=wpos(lv);
 Z.tick=(t)=>{const F=Z.flies,k=Z.flyK,fk=fogK(0,8,0);F.visible=k>0;if(k>0)for(let i=0;i<240;i++){const s=Z.fseed[i],a=s[0]+t*.05*(1+s[3]*.1),r=s[1]+Math.sin(t*.3+s[3])*4;
     F.P[i*3]=Math.cos(a)*r;F.P[i*3+1]=3+s[2]+Math.sin(t*.7+s[3]*3)*1.5;F.P[i*3+2]=Math.sin(a)*r;const b=k*(1.2+Math.sin(t*2+s[3]*7))*(i<240*k?1:0)*fk;F.C[i*3]=3*b;F.C[i*3+1]=1.7*b;F.C[i*3+2]=.35*b}
   if(k>0)F.up();const G=Z.fires;G.visible=Z.fireK>0;if(Z.fireK>0){for(let i=0;i<6;i++){const q=Z.firePos[i],b=Z.fireK*(1.6+Math.sin(t*9+i*5)*.5)*fk;G.P[i*3]=q[0];G.P[i*3+1]=3.4;G.P[i*3+2]=q[1];G.C[i*3]=3*b;G.C[i*3+1]=1.3*b;G.C[i*3+2]=.3*b}G.up()}};
+/* ---------- Embellie de Noël (25 déc. 2026, « travailler la zone web Falardeau pour la rendre belle ») ----------
+   La ville n'avait que ses cinq églises et sa palissade : l'intérieur était une place vide. On y pose un village vivant :
+   - 26 cabanes de rondins (isbas) à pignon, toit enneigé, fenêtres encadrées de bois sculpté, cheminée qui fume ;
+   - des lanternes le long des trois rues qui vont des portes à la grande église, et des chemins de neige tassée ;
+   - de la neige sur la cime des sapins, des croix dorées au sommet des bulbes, une aurore boréale au-dessus de la ville.
+   −7 (Oubli) : cabanes affaissées et ensevelies, fenêtres mortes, ni fumée ni lanterne, plus d'aurore.
+   0 : quelques fenêtres et lanternes allumées, fumées grises. +7 (Mémoire) : toutes les fenêtres brillent, cadres peints
+   minium, ocre et malachite comme la palissade, fumées blanches, aurore verte et rose.
+   Tirages : hasard à part (rrE), pour que le reste du monde soit posé exactement comme avant. Coût : 7 séries et 3 nuages
+   de points de plus (10 appels de dessin), environ 25 000 triangles. */
+let _sE=20261225;const rrE=(a,b)=>{_sE=(_sE*1664525+1013904223)>>>0;return a+(b-a)*_sE/4294967296};
+const GATES=[0,4,6].map(k=>(-108+36*k+18)*D2R),CHAP=[0,1,2,3].map(i=>{const a=i*PI/2+.5;return[Math.cos(a)*31,Math.sin(a)*31]}),
+  FEUX=[[20,22],[-24,12],[8,-30],[-38,-34],[40,-8],[-6,44]],STAIRA=[2,7].map(k=>(-108+36*k+18)*D2R);
+const dRue=(x,z)=>{let d=1e9;for(const g of GATES){const c=Math.cos(g),s=Math.sin(g),l=clamp(x*c+z*s,0,KR+8);d=Math.min(d,Math.hypot(x-c*l,z-s*l))}return d};
+const angD=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+/* cabane : pignon sur rue (+z), 5 m de large, 6,4 m de profondeur, toit à 38° */
+const PIT=38*D2R,HS=2.9,SL=HS/Math.cos(PIT),RISE=HS*Math.tan(PIT),WALLH=3.4;
+const gable=(()=>{const r=2.5/Math.sin(60*D2R),g=new THREE.CylinderGeometry(r,r,6.4,3);g.rotateX(-PI/2);g.scale(1,RISE*.86/(1.5*r),1);g.translate(0,WALLH+r*.5*RISE*.86/(1.5*r),0);return g})();
+const isbaGeo=merge([[box(5,WALLH,6.4,0,WALLH/2,0),0xffffff],[gable,0xf0e6d8],
+  ...[.45,1.1,1.75,2.4,3.05].map(y=>[box(5.16,.14,6.56,0,y,0),0x9a8a78]),
+  ...[[-2.5,-3.2],[2.5,-3.2],[-2.5,3.2],[2.5,3.2]].map(q=>[cyl(.22,.22,WALLH+.2,6,q[0],WALLH/2,q[1]),0xd8c8b0]),
+  [box(SL,.26,7.2,-HS/2,WALLH+RISE/2,0,0,0,PIT),0x8a8a8a],[box(SL,.26,7.2,HS/2,WALLH+RISE/2,0,0,0,-PIT),0x8a8a8a],
+  [box(.7,2.4,.7,1.2,WALLH+1.9,-1.4),0x8a8a8a],[box(1.8,.36,1.3,0,.18,3.85),0x7a6a5a],[box(.95,1.95,.1,0,.98,3.24),0x3a2a20]]);
+const trimGeo=merge([...[-1.55,1.55].flatMap(x=>[[box(1.05,1.4,.1,x,1.95,3.26)],[box(1.3,.2,.16,x,2.75,3.28)],[box(.5,.22,.14,x,2.95,3.28,0,0,PI/4)],[box(1.25,.14,.18,x,1.18,3.28)]]),
+  [box(.72,.72,.1,0,WALLH+.75,3.26)],[box(SL+.1,.14,.2,-HS/2,WALLH+RISE/2+.18,3.62,0,0,PIT)],[box(SL+.1,.14,.2,HS/2,WALLH+RISE/2+.18,3.62,0,0,-PIT)],
+  [box(.16,1.1,.16,0,WALLH+RISE+.4,3.62)]]);
+const snowGeo=(()=>{const nx=Math.sin(PIT),ny=Math.cos(PIT);return merge([[box(SL-.1,.32,7.0,-HS/2-nx*.2,WALLH+RISE/2+ny*.26,0,0,0,PIT)],[box(SL-.1,.32,7.0,HS/2+nx*.2,WALLH+RISE/2+ny*.26,0,0,0,-PIT)],
+  [box(.8,.25,.8,1.2,WALLH+3.2,-1.4)]])})();
+const glassGeo=merge([[box(.78,1.05,.06,-1.55,1.95,3.3)],[box(.78,1.05,.06,1.55,1.95,3.3)],[box(.45,.45,.06,0,WALLH+.75,3.3)],
+  [box(.06,1.0,.8,-2.56,1.9,1.2)],[box(.06,1.0,.8,2.56,1.9,1.2)],[box(.06,1.0,.8,-2.56,1.9,-1.4)],[box(.06,1.0,.8,2.56,1.9,-1.4)]]);
+const isbas=inst(isbaGeo,M(0xffffff,{vertexColors:true})),trims=inst(trimGeo,M(0xffffff,{roughness:.6})),snows=inst(snowGeo,M(0xffffff,{roughness:.75}),false),
+  glass=inst(glassGeo,new THREE.MeshBasicMaterial({color:0xffffff}),false),
+  posts=inst(merge([[cyl(.09,.13,3,5,0,1.5,0),0x2a2420],[box(.16,.16,.9,0,2.85,.35),0x2a2420],[box(.42,.5,.42,0,2.55,.75),0xe8d8b0],[new THREE.ConeGeometry(.38,.32,4).rotateY(PI/4).translate(0,2.96,.75),0x2a2420]]),M(0xffffff,{vertexColors:true})),
+  caps=inst(new THREE.ConeGeometry(.92,2.75,7).translate(0,12.45,0),M(0xffffff,{roughness:.75}),false),
+  crosses=inst(merge([[box(.14,1.8,.14,0,.9,0)],[box(.9,.12,.12,0,1.35,0)],[box(.55,.1,.1,0,.62,0,0,0,-.35)]]),M(0xffffff,{roughness:.35,metalness:.6}),false);
+const cWall=ramp('#a99c86','#8e7a64','#6a4a32','#7c5236','#8a5230'),cRf=ramp('#7d7468','#4e4238','#3e3026','#4a3020','#5a2a1a'),
+  cSnow=ramp('#e6e9ee','#dfe3e8','#eef2f7','#fff6ea','#fff0e0'),cTrim=ramp('#c9c3b6','#d6cfc2','#efe6d2','#f4ead6','#fff4e0'),cGold=ramp('#6a6458','#8a7a50','#c89a3a','#e0b040','#ffd060');
+const SM=26*9,smokeSeed=[];let smoke=null,lamp=null,aurora=null;const LP=[];
+const vieuxBuild=Z.build;
+Z.build=()=>{vieuxBuild();const gy=(x,z)=>groundZ(Z,x,z,0);
+  /* cabanes : deux anneaux, loin des rues, des chapelles, des feux, des escaliers de la palissade et de la grande église */
+  const ok=(x,z)=>{const r=Math.hypot(x,z),a=Math.atan2(z,x);if(r<15||dRue(x,z)<7.5)return false;
+    for(const c of CHAP)if(Math.hypot(x-c[0],z-c[1])<10.5)return false;for(const f of FEUX)if(Math.hypot(x-f[0],z-f[1])<6.5)return false;
+    if(r>43)for(const s of STAIRA)if(angD(a,s)<.36)return false;
+    for(const o of isbas.a)if(Math.hypot(x-o.x,z-o.z)<9.2)return false;return r<53};
+  for(const [r0,n] of [[47.5,18],[38.5,14],[21,8]]){const a0=rrE(0,TAU);for(let i=0;i<n;i++){const a=a0+i*TAU/n+rrE(-.08,.08),r=r0+rrE(-1.6,1.6),x=Math.cos(a)*r,z=Math.sin(a)*r;
+      if(!ok(x,z))continue;const ry=Math.atan2(-x,-z)+rrE(-.12,.12),y=gy(x,z)-.25,s=rrE(.9,1.1);
+      const e={k:isbas.a.length,lit:rrE(0,1),tilt:rrE(-1,1),ph:rrE(0,9),y};
+      isbas.add(x,y,z,s,s,s,ry,0,0,e);trims.add(x,y,z,s,s,s,ry,0,0,e);snows.add(x,y,z,s,s,s,ry,0,0,e);glass.add(x,y,z,s,s,s,ry,0,0,e);
+      sBox(Z,x+Math.sin(ry)*.35*s,z+Math.cos(ry)*.35*s,2.7*s,3.6*s,-ry,-6,y+WALLH*s)}}
+  /* lanternes le long des trois rues */
+  for(const g of GATES){const c=Math.cos(g),s=Math.sin(g);for(let l=15;l<=55;l+=8)for(const sd of[-1,1]){const x=c*l-s*sd*3.6,z=s*l+c*sd*3.6;
+      let libre=true;for(const q of CHAP)if(Math.hypot(x-q[0],z-q[1])<6)libre=false;for(const o of isbas.a)if(Math.hypot(x-o.x,z-o.z)<4.5)libre=false;if(!libre)continue;
+      posts.add(x,gy(x,z)-.2,z,1,1,1,Math.atan2(s*sd,-c*sd),0,0,{t:rrE(-1,1),ph:rrE(0,9)});
+      const o=posts.a[posts.a.length-1],fx=Math.sin(o.ry),fz=Math.cos(o.ry);LP.push([x+fx*.75,gy(x,z)-.2+2.55,z+fz*.75,o.e.ph])}}
+  /* neige sur la cime des sapins (mêmes places que les sapins) et croix sur les bulbes */
+  for(const o of spruce.a)caps.add(o.x,o.y,o.z,o.sx*1.04,o.sy*1.01,o.sz*1.04,o.ry,0,0,{r:o.r});
+  for(const o of domes.a){const big=o.sx>3;crosses.add(o.x,o.y+2.36*o.sy,o.z,big?1.3:.7,big?1.3:.7,big?1.3:.7,rrE(0,PI))}
+  for(const o of[isbas,trims,snows,glass,posts,caps,crosses])o.make();
+  smoke=points(SM,3.2,{blending:THREE.NormalBlending,opacity:.34});for(let i=0;i<SM;i++)smokeSeed.push([i%isbas.a.length,rrE(0,1),rrE(0,TAU),rrE(.6,1.4)]);
+  lamp=points(Math.max(1,LP.length),1.5);
+  /* aurore boréale : un rideau courbe au nord de la ville, additif, sans brouillard */
+  {const N=72,pos=[],uv=[],idx=[];for(let i=0;i<=N;i++){const t=i/N,a=lerp(-2.4,-0.6,t),R=430+70*Math.sin(t*5.3),x=Math.cos(a)*R,z=Math.sin(a)*R;
+      for(const j of[0,1]){pos.push(x,j?330+40*Math.sin(t*7.1):150+25*Math.sin(t*4.3+1),z);uv.push(t,j)}if(i<N){const b=i*2;idx.push(b,b+1,b+2,b+1,b+3,b+2)}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
+    aurora=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{t:{value:0},k:{value:0}},transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+      vertexShader:'varying vec2 vU;uniform float t;void main(){vU=uv;vec3 p=position;p.x+=sin(uv.x*9.+t*.13)*18.*uv.y;p.z+=cos(uv.x*7.-t*.11)*14.*uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+      fragmentShader:'varying vec2 vU;uniform float t,k;void main(){float y=vU.y,x=vU.x;'+
+        'float b=.5+.5*sin(x*21.+t*.35+sin(x*6.-t*.17)*2.5);b=b*b*(.75+.25*sin(x*57.-t*.6));'+
+        'float a=smoothstep(0.,.12,y)*pow(1.-y,1.6)*b*smoothstep(0.,.08,x)*smoothstep(1.,.92,x);'+
+        'vec3 c=mix(vec3(.15,1.,.55),vec3(.95,.3,.85),smoothstep(.35,.95,y));gl_FragColor=vec4(c*a*k,1.);}'}));
+    aurora.frustumCulled=false;aurora.renderOrder=-1;scene.add(aurora)}
+};
+const vieuxUpdate=Z.update;
+Z.update=lv=>{vieuxUpdate(lv);const n=wneg(lv),p=wpos(lv);
+  isbas.a.forEach(o=>{o.rz=o.e.tilt*n*.16;o.dy=-n*1.5});
+  isbas.set(o=>[1,1-.35*n,1],(o,i,c)=>{cWall(lv,c);const s=.85+.3*o.r;c[0]*=s;c[1]*=s;c[2]*=s});
+  trims.a.forEach(o=>{o.rz=o.e.tilt*n*.16;o.dy=-n*1.5});
+  trims.set(o=>[1,1-.35*n,1],(o,i,c)=>{cTrim(lv,c);if(p>0)mix3(c,c,P7[o.e.k%3],sst(.2,1,p)*.85)});
+  snows.a.forEach(o=>{o.rz=o.e.tilt*n*.16;o.dy=-n*1.5});
+  snows.set(o=>[1,(1-.35*n)*(1+.8*n),1],(o,i,c)=>cSnow(lv,c));
+  glass.a.forEach(o=>{o.rz=o.e.tilt*n*.16;o.dy=-n*1.5});
+  const fen=clamp(.5+.5*sst(-1,6,lv),0,1)*(1-sst(-1.5,-4.5,lv));
+  glass.set(o=>[1,1-.35*n,1],(o,i,c)=>{const on=o.e.lit<fen?1:0,b=on*(1.6+1.6*p);c[0]=on?b*1.9:.05;c[1]=on?b*1.15:.05;c[2]=on?b*.42:.06});
+  posts.set(null,(o,i,c)=>{c[0]=c[1]=c[2]=1});posts.a.forEach(o=>{o.rz=o.e.t*n*.5});posts.set();
+  caps.set(null,(o,i,c)=>{cSpr(lv,tc2);cSnow(lv,c);mix3(c,tc2,c,.95-.45*p)});
+  crosses.set(o=>sst(-5,-1,lv),(o,i,c)=>cGold(lv,c));
+  Z.smokeK=sst(-4.5,-1,lv)*(.55+.45*p);Z.lampK=sst(-3,1.5,lv)*(.7+.5*p);Z.aurK=sst(1,7,lv)*1.25+sst(-1,1,lv)*.18*(1-p)};
+const vieuxTick=Z.tick;
+Z.tick=(t,dt)=>{vieuxTick(t,dt);if(!smoke)return;const near=Math.hypot(camera.position.x,camera.position.z)<300,fk=fogK(0,8,0);
+  const S=smoke,k=Z.smokeK||0;S.visible=near&&k>0;
+  if(S.visible){const lv=Z.lv,wc=lv>0?.92:.62;for(let i=0;i<SM;i++){const s=smokeSeed[i],o=isbas.a[s[0]];if(!o){S.P[i*3+1]=-999;continue}
+      const lit=o.e.lit<.35+.65*k;if(!lit){S.P[i*3+1]=-999;continue}
+      const ph=(t*.09*s[3]+s[1])%1,cx=o.x+(Math.cos(o.ry)*1.2-Math.sin(o.ry)*1.4)*o.sx,cz=o.z+(-Math.sin(o.ry)*1.2-Math.cos(o.ry)*1.4)*o.sx;
+      S.P[i*3]=cx+ph*9+Math.sin(s[2]+t*.4)*ph*2.2;S.P[i*3+1]=o.y+(WALLH+3.3)*o.sy+ph*15;S.P[i*3+2]=cz+ph*4+Math.cos(s[2]+t*.3)*ph*2;
+      const f=Math.sin(ph*PI)*k*fk;S.C[i*3]=wc*f;S.C[i*3+1]=wc*f;S.C[i*3+2]=(wc+.04)*f}S.up()}
+  const Lm=lamp,lk=Z.lampK||0;Lm.visible=near&&lk>0;
+  if(Lm.visible){for(let i=0;i<LP.length;i++){const q=LP[i],b=lk*(1.5+.25*Math.sin(t*6+q[3])+.1*Math.sin(t*17+q[3]*3))*fk;Lm.P[i*3]=q[0];Lm.P[i*3+1]=q[1];Lm.P[i*3+2]=q[2];
+      Lm.C[i*3]=2.9*b;Lm.C[i*3+1]=1.6*b;Lm.C[i*3+2]=.55*b}Lm.up()}
+  const ak=Z.aurK||0;aurora.visible=near&&ak>.01;if(aurora.visible){aurora.material.uniforms.t.value=t;aurora.material.uniforms.k.value=ak}};
+/* chemins de neige tassée des portes à la grande église, et plaques de neige sur la boue de la taïga autour de 0 */
+const cPath=ramp('#cbc2b2','#9a8a76','#6a503a','#8a6a4a','#c8b49a'),vieuxCol=Z.col;
+Z.col=(u,v,lv,h,n1,n2,n3,x,z,o)=>{const e=vieuxCol(u,v,lv,h,n1,n2,n3,x,z,o),r=Math.hypot(x,z);
+  if(r<KR+10){const w=sst(3.4,1.4,dRue(x,z)+(n2-.5)*1.6)*sst(9,12,r);if(w>0){cPath(lv,tc2);mix3(o,o,tc2,w*.8)}}
+  const s=sst(.5,.6,n2+(n1-.5)*.4)*(1-sst(1.5,4.5,Math.abs(lv)))*sst(190,140,r);if(s>0){cSnow(lv,tc2);mix3(o,o,tc2,s*.85)}
+  return e};
 })();
 
 /* ================= LE PUITS DES NEUF ÉDITS ================= */
