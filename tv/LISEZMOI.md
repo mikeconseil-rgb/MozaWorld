@@ -8,6 +8,15 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.61 (25 décembre) : Saint-David-de-Falardeau embellie
+
+Demande : « Tu peux travailler la zone web Falardeau pour la rendre belle ». Tout est dans `src/zones1.js`, à la fin du bloc de la Citadelle (CIT).
+- **26 cabanes de rondins** (isbas) à pignon dans les remparts : toit enneigé, cadres de fenêtres sculptés, cheminée. Collisions avec `sBox`.
+- **Fumées** qui sortent des cheminées, **lanternes** le long des trois rues des portes à la grande église, **chemins de neige tassée** et plaques de neige autour de 0.
+- **Neige à la cime des sapins**, **croix dorées** sur les bulbes, **aurore boréale** (un rideau additif au nord, visible à moins de 300 m de la ville).
+- Les niveaux : à −7, les cabanes s'affaissent sous la neige, il n'y a plus de fenêtres allumées, ni fumée, ni lanterne, ni aurore. À 0, la moitié des fenêtres sont allumées. À +7, toutes les fenêtres brillent et les cadres prennent le minium, l'ocre et la malachite de la palissade.
+- Le hasard est à part (`rrE`) : le reste du monde est posé exactement comme avant. Budget (banc `boucle.js`, CIT) : 530 076 → 554 492 triangles (+4,6 %), 303 → 316 appels (+4,3 %).
+
 ## Version 2.60 (16 décembre) : Arnaud, héros qui saute plus haut, et son fusil laser
 
 Demande : « Merci d'ajouter ce personnage Arnaud », « Fait de lui un héros. Il saute plus haut », « donne lui un fusil laser qui fait des gros trous et des explosions ».
