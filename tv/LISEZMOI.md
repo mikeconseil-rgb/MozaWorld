@@ -8,6 +8,15 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.73 (26 décembre) : les lieux du livre à trouver
+Demande : « travaille toute la nuit sur la zone. Activités et beauté. Lieu du ki ré a trouvé » (lu : « lieux du livre à trouver »). Fichier `src/falardeau-lieux.js`, avec quatre crochets au bout du bloc CIT de `zones1.js`.
+- **Sept lieux** : la cabane du rôdeur, l'auberge de Daria, la forge (et Brindille), le pont du troll sur le torrent gelé, la cloche tombée, le col de l'impératrice, et la source chaude. Une page dorée flotte à chacun ; un rai doré la signale jusqu'à la découverte.
+- **S'arrêter près de la page** joue la scène, sans bouton : fenêtres rallumées, air de l'auberge, coups d'enclume, troll qui se pousse et libère le pont, cloche dont la fente luit et respire, spectre qui se défait et laisse une bague. À la source, rester au bain. Une carte cite le livre. La scène se rejoue quand on revient.
+- **Sentiers de lanternes** depuis les portes et les ruines ; un tronçon brille plus fort quand son lieu est trouvé.
+- **Les sept trouvés** : la fête des lanternes monte du village, et elle reste. Gardé dans localStorage `mz-cit-lieux`, sans nouveau secret (numéros des sauvegardes intacts).
+- Sous −5 : feux morts, sentiers éteints, pages cachées.
+- Budget à niveau fixé, vue d'arrivée, comparé à la 2.72 : +2,3 à +3,0 % de triangles, −1 à +14 appels de dessin.
+
 ## Version 2.72 (26 décembre) : sol de secours
 - Capture du téléphone : plus aucun sol à Saint-David-de-Falardeau, la brume visible au travers. Couper le seul matériau du sol donne la même image ; la cause sur l'appareil n'est pas confirmée (soupçon : shader du sol vivant refusé par la carte graphique).
 - `sol.js` contrôle chaque nouveau programme du sol. S'il est refusé, le jeu passe au sol simple (couleurs des sommets, ombres, sans motifs), l'annonce, et garde l'erreur dans localStorage `mz-sol-erreur`. `?solsimple=1` force le sol simple.
