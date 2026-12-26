@@ -630,7 +630,7 @@ function draw(t){renderer.setRenderTarget(rtS);renderer.render(scene,camera);
 /* Maëlle de Falardeau. Cotes en millimètres, axe du regard vers +Z.
    Le camp et la source partagent le visage, les mèches et les paupières. */
 function creerMaelle(){
-  const peau=0xeab099,cuivre=0xcf904f,sapin=0x70293d;
+  const peau=0xe9aa94,cuivre=0xcf904f,bordeaux=0x70293d;
   const G=x=>Math.exp(-x*x),V=THREE.Vector3;
   // Surfaces paramétriques soudées sur les tours complets. Couleurs linéaires par sommet.
   function surface(P,nu,nv,point,c,ferme=false){
@@ -655,6 +655,14 @@ function creerMaelle(){
   }
   function assembler(P){
     const g=new THREE.BufferGeometry(),index=[];
+    // Seules les mèches utilisent les coordonnées UV. Zéro désigne le reste du modèle.
+    const uv=new Float32Array(P.reduce((n,q)=>n+2*q.attributes.position.count,0));
+    let offset=0;
+    for(const q of P){
+      if(q.userData.meche)uv.set(q.attributes.uv.array,offset);
+      offset+=2*q.attributes.position.count
+    }
+    g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
     for(const nom of ['position','normal','color']){
       const a=new Float32Array(P.reduce((n,q)=>n+q.attributes[nom].array.length,0));
       let k=0;
@@ -669,19 +677,31 @@ function creerMaelle(){
   function ovale(P,c,x,y,z,w,h,d,angle=0){
     piece(P,new THREE.SphereGeometry(1,w<2?5:w<10?8:20,w<2?3:w<10?5:12).scale(w,h,d).rotateZ(angle).translate(x,y,z),c)
   }
-  function fil(P,pts,r,c,segments=12,aplati=1){
+  function fil(P,pts,r,c,segments=12,aplati=1,cheveu=false){
     const ligne=new THREE.CatmullRomCurve3(pts.map(p=>new V(...p)));
     if(SOL_LEGER)segments=Math.max(6,Math.ceil(segments*.74));
     const g=new THREE.TubeGeometry(ligne,segments,r,r>6?(SOL_LEGER?5:7):4,false),a=g.attributes.position;
     const pas=a.count/(segments+1);
     for(let i=0;i<=segments;i++){
-      const u=i/segments,p=ligne.getPointAt(u),k=.035+.965*Math.pow(Math.sin(PI*u),.48);
+      const u=i/segments,p=ligne.getPointAt(u),k=.025+.975*Math.pow(Math.sin(PI*u),cheveu?.66:.48);
       for(let j=0;j<pas;j++){
         const q=i*pas+j;
         a.setXYZ(q,lerp(p.x,a.getX(q),k),lerp(p.y,a.getY(q),k),lerp(p.z,a.getZ(q),k*aplati))
       }
     }
-    g.computeVertexNormals();piece(P,g,c)
+    g.computeVertexNormals();
+    if(cheveu){
+      // Lisser la couture longitudinale sans perdre les UV qui suivent la courbe.
+      const n=g.attributes.normal,uv=g.attributes.uv,v=new V(),w=new V();
+      for(let i=0;i<=segments;i++){
+        const j=i*pas,k=j+pas-1;
+        v.fromBufferAttribute(n,j).add(w.fromBufferAttribute(n,k)).normalize();
+        n.setXYZ(j,v.x,v.y,v.z);n.setXYZ(k,v.x,v.y,v.z)
+      }
+      for(let i=0;i<a.count;i++)uv.setX(i,1+uv.getX(i));
+      g.userData.meche=true
+    }
+    piece(P,g,c)
   }
   // Interpolation cubique entre les sections anatomiques.
   function section(profil,t){
@@ -693,16 +713,17 @@ function creerMaelle(){
   }
   const tete=[],yeux=[],corps=[],habit=[];
   // Du menton au sommet du crâne. Origine à hauteur des yeux.
-  const crane=[[-105,1,66,64],[-100,24,79,30],[-91,43,84,-16],[-79,58,84,-49],[-64,70,85,-70],
-    [-48,77,84,-90],[-30,79,85,-101],[-15,78,83,-107],[0,78,81,-110],[16,77,86,-109],
+  const crane=[[-109,1,65,63],[-104,23,80,31],[-94,42,85,-14],[-81,60,85,-49],[-65,71,86,-70],
+    [-48,78,85,-90],[-30,81,85,-101],[-15,78,83,-107],[0,78,81,-110],[16,77,86,-109],
     [33,78,87,-104],[52,78,82,-98],[71,74,71,-86],[88,64,55,-72],[102,47,34,-57],[112,24,10,-37],[115,.5,-12,-13]];
   function relief(x,y){
     const a=Math.abs(x);
-    return 13*G((a-47)/26)*G((y+31)/23)-6*G((a-33)/18)*G(y/11)
+    return 15*G((a-44)/26)*G((y+28)/24)-6*G((a-33)/18)*G(y/11)
       +3*G((a-32)/26)*G((y-15)/8)+9*G(x/38)*G((y+60)/21)
-      +7*G(x/26)*G((y+90)/11)+12*G(x/12)*G((y+19)/27)
-      +18*G(x/15)*G((y+36)/12)+12*G((a-15)/8.1)*G((y+39)/7)
-      -3*G((a-36)/6)*G((y+54)/7)-2*G((a-27+(y+44)*.68)/3.8)*G((y+46)/11)
+      +8*G(x/24)*G((y+91)/13)-2*G(x/22)*G((y+78)/5)+12*G(x/12)*G((y+19)/27)
+      +19*G(x/16)*G((y+37)/12)+11*G((a-16)/8.1)*G((y+38)/7)
+      -3.25*G((a-37)/5)*G((y+55)/8)-2.3*G((a-28+(y+45)*.76)/4)*G((y+48)/12)
+      +1.6*G((a-34)/13)*G((y+9)/4)-1.9*G((a-36)/19)*G((y+14)/4)
   }
   function face(x,y){
     let i=0;while(i<crane.length-2&&crane[i+1][0]<y)i++;
@@ -715,142 +736,163 @@ function creerMaelle(){
     const a=(u-.5)*TAU-.78*Math.sin((u-.5)*TAU),[y,r,f,b]=section(crane,v);
     const x=r*Math.sin(a),m=sst(0,.5,Math.cos(a));
     const z=(f+b)/2+(f-b)/2*Math.cos(a)+m*relief(x,y);
-    const joue=G((Math.abs(x)-47)/23)*G((y+30)/18)*m;
-    const ombre=1-.21*G((Math.abs(x)-33)/21)*G((y-2)/10)*m-.32*sst(41,70,y)-.3*sst(55,78,Math.abs(x));
-    return [x,y,z,ombre+.035*joue,ombre*(1-.155*joue),ombre*(1-.115*joue)]
+    const ax=Math.abs(x),joue=G((ax-49)/26)*G((y+29)/21)*m;
+    const nez=G(x/22)*G((y+34)/14)*m,ride=G((ax-36)/17)*G((y+14)/4)*m;
+    const fossette=G((ax-37)/5.5)*G((y+55)/8)*m;
+    const ombre=1-.24*G((ax-33)/21)*G((y-2)/12)*m-.24*sst(53,79,y)-.25*sst(57,80,ax)
+      -.12*ride-.16*fossette-.12*G(x/22)*G((y+78)/5)*m-.085*G((ax-27+(y+45)*.76)/4)*G((y+48)/12)*m;
+    const chaleur=.22*joue+.16*nez;
+    return [x,y,z,ombre+.035*joue,ombre*(1-chaleur),ombre*(1-.46*chaleur)]
   },peau,true);
   for(const s of [-1,1]){
     ovale(tete,0xd9997b,76*s,-16,-6,12,28,13,-s*.16);
     ovale(tete,0xb97358,s*78,-14,3,6,17,5);
-    piece(tete,new THREE.TorusGeometry(11,1.25,6,24).rotateY(.48*s).translate(s*80,-48,9),cuivre);
+    piece(tete,new THREE.TorusGeometry(11,1.5,6,24).rotateY(.48*s).translate(s*80,-48,34),cuivre);
 
-    ovale(tete,0x9a5748,s*12,-43,face(s*12,-43)+.25,3.7,1.06,1.3,s*.2);
+    ovale(tete,0xa16050,s*13,-43,face(s*13,-43)+.2,3.7,1.22,1.1,s*.32);
     // L'ouverture en amande épouse la joue. Le bord de l'iris reste sous les paupières.
     const oeil=(u,v)=>{
-      const q=(u-.5)*2,x=s*(33+16.4*q),arc=Math.pow(Math.max(0,1-q*q),.76);
-      const y=.85*q+arc*lerp(-3.85,6.25,v)+s*.45;
+      const q=(u-.5)*2,x=s*(33+16.9*q),arc=Math.pow(Math.max(0,1-q*q),.76);
+      const y=.54*q+arc*lerp(-4.24,7.04,v)+s*.44-.88*q*q;
       const z=face(x,y)+1.15+arc*(3.5-1.5*(2*v-1)**2);
       return [x,y,z]
     };
-    surface(yeux,28,10,(u,v)=>{
-      const [x,y,z]=oeil(s===1?u:1-u,v),d=Math.hypot(x-32*s,y-.65);
-      const k=.46+.54*sst(1,.56,v);
-      const c=d<3?[.012,.005,.004]:d<5.65?[.23-.012*y,.091-.006*y,.032]:d<6.55?[.044,.016,.008]:[.81,.76,.67];
+    surface(yeux,36,14,(u,v)=>{
+      const [x,y,z]=oeil(s===1?u:1-u,v),d=Math.hypot(x-32*s,y-.3);
+      const k=(.38+.62*sst(1,.55,v))*(.7+.3*sst(0,.24,Math.min(u,1-u)));
+      const c=d<3.55?[.011,.006,.004]:d<6.25?[.21-.022*y,.085-.011*y,.032]:d<7.22?[.033,.014,.007]:[.79,.73,.67];
       return [x,y,z,...c.map(e=>e*k)]
     },0xffffff);
-    ovale(yeux,0xfff6da,32*s-1.65,2.1,oeil(.5-s*.075,.67)[2]+1.35,1.34,1.28,1.1);
+    ovale(yeux,0xfff6da,32*s-2.1,2.15,oeil(.5-s*.09,.64)[2]+1.3,1.55,1.25,1.1);
+    ovale(yeux,0xe3caba,32*s+2.35,-1.85,oeil(.5+s*.04,.3)[2]+1,.7,.63,.6);
     const ligne=(v,dy)=>Array.from({length:7},(_,i)=>{
       const [x,y,z]=oeil(i/6,v);return [x,y+dy,Math.max(z,face(x,y+dy))+.4]
     });
-    fil(yeux,ligne(1,0),1.18,0x502b21);
+    fil(yeux,ligne(1,0),1.12,0x5c3528);
     fil(yeux,ligne(0,0),.7,0xb57865);
-    fil(tete,ligne(1,4.3).map(([x,y])=>[x,y,face(x,y)+.4]),.8,0xb97d67);
-    const sourcil=[[14,14],[21,20],[33,24+s*1.4],[44,24],[53,21],[62,14]];
-    fil(tete,sourcil.map(([x,y])=>[x*s,y,face(x,y)+.95]),2.55,0x935d46,14,.56);
-    for(let j=0;j<(SOL_LEGER?5:12);j++){
+    fil(tete,ligne(1,4.3).map(([x,y])=>[x,y,face(x,y)+.4]),.63,0xc18472);
+    const sourcil=[[13,13],[21,18],[33,22+s*1.8],[43,22+s*.8],[54,19],[63,13]];
+    fil(tete,sourcil.map(([x,y])=>[x*s,y,face(x,y)+.95]),2.75,0x955f4a,14,.56);
+    for(let j=0;j<(SOL_LEGER?4:9);j++){
       const x=s*(11+47*hash(j,12*s)),y=-20-14*hash(j,s)-Math.abs(x)*.08;
-      ovale(tete,j%3?0xd89c7d:0xc78769,x,y,face(x,y)+.32,.46+j%4*.17,.6,.53)
+      ovale(tete,j%3?0xd99d84:0xcb8971,x,y,face(x,y)+.32,.46+j%4*.17,.6,.53)
     }
   }
   // Monture écaille, filet bronze et pont dégagé au-dessus du nez.
   for(const s of [-1,1]){
-    const contour=[[9,-5],[18,4],[38,10],[62,11],[76,12],[72,-7],[63,-24],[50,-31],[32,-32],[19,-27],[13,-16]];
+    const contour=[[8,-5],[17,5],[38,12],[63,13],[77,13],[73,-10],[64,-27],[51,-34],[31,-35],[18,-30],[12,-19]];
     const arc=new THREE.CatmullRomCurve3(contour.map(([x,y])=>new V(s*x,y,105-.0026*x*x)),true);
-    piece(tete,new THREE.TubeGeometry(arc,56,1.32,6,true),0x4c3b39);
-    fil(tete,[[9*s,-5,106],[18*s,4,105],[38*s,10,102],[62*s,11,96],[76*s,12,91]],.66,0xe3b488,24);
-    fil(tete,[[70*s,10,92],[76*s,12,90],[74*s,6,90],[72*s,-4,92]],2.45,0x432928);
-    fil(tete,[[75*s,12,91],[76*s,11,82],[78*s,8,46],[80*s,4,6],[81*s,-8,-16]],1.85,0x532e25);
-    ovale(tete,0xffce94,74*s,9,92,1.18,1.18,1.18);
-    fil(tete,[[17*s,-24,105],[32*s,-32,103],[48*s,-31,100],[61*s,-25,96]],.44,0xd3a482,20);
+    piece(tete,new THREE.TubeGeometry(arc,56,1.19,6,true),0x473536);
+    fil(tete,[[8*s,-5,106],[17*s,5,105],[38*s,12,102],[63*s,13,96],[77*s,13,91]],.75,0xe7c6a7,24);
+    fil(tete,[[68*s,13,92],[77*s,13,90],[76*s,7,90],[73*s,-7,92]],2.45,0x432928);
+    fil(tete,[[76*s,12,91],[76*s,11,82],[78*s,8,46],[80*s,4,6],[81*s,-8,-16]],1.85,0x532e25);
+    ovale(tete,0xffce94,75*s,10,92,1.18,1.18,1.18);
+    fil(tete,[[17*s,-29,105],[32*s,-35,103],[48*s,-34,100],[63*s,-27,96]],.44,0xd3a482,20);
+    fil(tete,[[8*s,-6,106],[12*s,-20,106],[20*s,-31,105],[32*s,-35,103]],.63,0xc5a889,18);
+    fil(tete,[[70*s,13,94],[74*s,13,93],[76*s,11,92],[76*s,8,92]],.86,0xffdbc1,10);
     const pli=[[20,-9],[34,-12],[45,-10],[54,-5]];
     fil(tete,pli.map(([x,y])=>[x*s,y,face(x,y)+.28]),.5,0xdaa28a)
   }
   piece(tete,new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V(-10,-4,105),new V(0,-2.6,106),new V(10,-4,105)]),12,1.47,6),0xd2ae89);
-  // Sourire en arc, commissures décalées et ombre de la lèvre sur l'émail.
-  const sourire=t=>-61+6.8*t*t+1.25*t;
-  surface(tete,84,10,(u,v)=>{
-    const t=2*u-1,x=32*t,k=1-t*t,y=sourire(t)+k*lerp(-6.9,1.4,v);
-    const fente=Math.abs(Math.cos(x*.352))**13;
-    const e=(.84-.28*v-.13*fente-.26*t*t)*(.33+.67*sst(0,.18+.16*fente,v));
-    const d=sst(.625,.81,Math.abs(t));
-    return [x,y,face(x,y)+1+3*k,lerp(e,.116,d),lerp(e*.91,.036,d),lerp(e*.82,.032,d)]
-  },0xffffff);
-  for(const haut of [true,false])surface(tete,56,6,(u,v)=>{
-    const t=2*u-1,x=t*32,k=1-t*t;
-    const y=sourire(t)+k*(haut?1.3+v*(3.1+1.3*G((Math.abs(x)-6)/5)):-6.6+(v-1)*6.5);
-    const h=1.2+k*(1+2*Math.sin(PI*v)+2*(haut?1-v:v));
-    return [x,y,face(x,y)+h,.82+.18*Math.sin(PI*v)]
-  },haut?0xb66d5d:0xd38a7d);
+  // Les deux expressions ont le même maillage pour que la lèvre recouvre les dents.
+  function bouche(calme){
+    const pieces=[],largeur=calme?30:34;
+    function point(t){
+      const x=t*largeur,k=1-t*t;
+      const ligne=-63+(calme?3.4:6.4)*t*t+1.34*t;
+      const haut=ligne+(calme?-.6:1.1)*k,bas=ligne-(calme?.74:6.8)*k;
+      return {x,k,haut,bas}
+    }
+    surface(pieces,72,8,(u,v)=>{
+      const t=2*u-1,{x,k,haut,bas}=point(t),y=lerp(bas,haut,v);
+      const fente=Math.abs(Math.cos(x*.35))**13;
+      const e=(.97-.28*v-.15*fente-.25*t*t)*(.33+.67*sst(0,.18+.16*fente,v));
+      const d=sst(.6,.77,Math.abs(t));
+      return [x,y,face(x,y)+1+(calme?1:3)*k,lerp(e,.116,d),lerp(e*.91,.036,d),lerp(e*.82,.032,d)]
+    },0xffffff);
+    for(const dessus of [true,false])surface(pieces,48,6,(u,v)=>{
+      const t=2*u-1,{x,k,haut,bas}=point(t);
+      const y=dessus?haut+k*(v*(3.3+1.2*G((Math.abs(x)-6)/5))-.18):bas+k*((v-1)*5.82+.16);
+      const h=1.2+k*(1+1.65*Math.sin(PI*v)+2*(dessus?1-v:v));
+      return [x,y,face(x,y)+h,.76+.24*Math.sin(PI*v)]
+    },dessus?0xb76c62:0xd4887d);
+    return pieces
+  }
+  const debutBouche=tete.reduce((n,q)=>n+q.attributes.position.count,0);
+  tete.push(...bouche(false));
   // Masse de cheveux sous les mèches. Les reflets suivent les ondulations.
-  const auburn=0x5c2b1b;
-  ovale(tete,0x612a1c,0,10,-57,99,129,80);
+  const auburn=0x683822;
+  ovale(tete,0x623322,0,10,-57,99,129,80);
   // Raie souple légèrement décentrée et naissance des cheveux qui suit les tempes.
   surface(tete,48,15,(u,v)=>{
-    const a=(u-.5)*TAU,t=Math.abs(a),l=1.08+.11*Math.sin(3*a-.6)+.09*Math.sin(6*a+1)+.93*sst(.42,1.55,t);
+    const a=(u-.5)*TAU,t=Math.abs(a),l=1.08+.07*Math.sin(5*a+.6)+1.06*sst(.42,1.55,t);
     const q=l*(1-v)+.002;
     return [96*Math.sin(q)*Math.sin(a),48+84*Math.cos(q),-15+115*Math.sin(q)*Math.cos(a)]
   },auburn,true);
-  const meche=(pts,r,c)=>{
-    fil(tete,pts,r,c,SOL_LEGER?11:16,.77);
-    if(SOL_LEGER)return;
-    const brin=pts.map(([x,y,z],i)=>{
-      const t=i/(pts.length-1),k=Math.sin(PI*t)**.48;
-      return [x+.19*r*k,y,z+.755*r*k]
-    });
-    fil(tete,brin,r*.041,0xae5f37,11)
-  };
-  for(const s of [-1,1]){
-    for(let i=0;i<4;i++){
-      const q=21*i,d=s>0?18:0;
-      const pts=[[26,104,53-q],[58,101,44-q],[82,64,36-q],[86,8,42-q],[85+q*.25,-55,32-q],
-        [90+q*.39,-113,19-q+d],[88+q*.53,-155,36-q+d],[117+q*.65,-212,22-q+d],[104+q*.8,-270,33-q+d]];
-      meche(pts.map(([x,y,z],j)=>[s*(x+8*Math.sin(2*i+j*2)),y+4*i,z+7*Math.cos(i+j)]),22+i%2*4,i%2?0x662c1d:0x804027)
-    }
+  const meche=(pts,r,c,n=22)=>fil(tete,pts,r,c,n,.81,true);
+  // Nappe arrière en retrait des oreilles.
+  for(const s of [-1,1])for(let i=0;i<4;i++){
+    const q=22*i;
+    const pts=[[19,113,38-q],[57,99,33-q],[81,62,22-q],[82,10,19-q],[85+q*.25,-55,12-q],
+      [88+q*.32,-99,17-q],[86+q*.48,-141,28-q],[115+q*.55,-202,19-q],[105+q*.63,-241,21-q]];
+    meche(pts.map(([x,y,z],j)=>[s*(x+7*Math.sin(2*i+j*2)),y+4*i,z+7*Math.cos(i+j)]),22+i%2*4,i%2?0x59301e:0x723926)
   }
-  for(let j=0;j<4;j++)meche([[27,102,54-j*9],[0,107+j*4,72-j*8],[-42,87+j*7,77-j*7],[-76,53+j*9,58-j*5],
-    [-89,1+j*6,47-j*7],[-81,-45,49-j*5],[-93,-93,32-j*6],[-83,-132,49-j*6]],14+j*2,[0x864222,0x773a21,0x954b2d,0x662919][j]);
-  meche([[22,104,55],[53,89,71],[75,61,61],[81,21,39],[78,-22,36],[90,-62,35]],17,0x73301f);
-  fil(tete,[[25,103,67],[-9,93,90],[-50,72,85],[-73,38,64],[-82,-11,51]],2.6,0xb96e3f,20);
-  fil(tete,[[55,83,75],[71,42,69],[67,6,56],[74,-32,54],[69,-67,42]],2,0x8b371c,16);
-  // Mèches souples au bord du front, un côté glissé derrière l'oreille.
+  // Grande vague déportée sur la tempe gauche, racines relevées à droite.
+  for(let j=0;j<6;j++){
+    const d=j*6;
+    meche([[28,87+d*.52,64-d],[3,98+d*.65,88-d],[-30,85+d,91-d],[-58,52+d*1.5,81-d],
+      [-81,14+d,59-d],[-80,-35+d,55-d],[-92,-78,41-d],[-79,-128,58-d]],14+j,[0x854429,0x8c472c,0x773e28,0x9a4e2f,0x693621,0x65351e][j],26);
+    meche([[20,93+d*.5,66-d],[50,99+d*.55,62-d],[71,66+d*.7,42-d],[80,28+d*.4,20-d],
+      [79,-9,-13-d],[87,-52,-24-d]],13+j,j%2?0x794029:0x6e3721)
+  }
   for(let j=0;j<5;j++){
-    const d=4*j;
-    fil(tete,[[25,91+d*.5,77],[7,77+d,91],[-14,63+d,92],[-48,50+d,76],[-66,35+d,59],[-78,12+d,48]],9-j*.5,j%2?0x76331c:0x622917,18,.86)
+    const d=j*3;
+    meche([[31,91+d,64],[5,83+d,87],[-25,75+d,93],[-49,47+d,81],[-72,23+d,59],[-80,-32,58]],5+j,j%2?0x713923:0x894027);
+    meche([[17,80+d,72],[39,77+d,76],[61,64+d,61],[75,37+d,41],[77,2,20]],7+j,j%2?0x733728:0x814228)
   }
-  fil(tete,[[19,86,78],[9,68,88],[-13,55,90],[-45,44,79],[-65,23,64]],1.25,0x9a5530,18);
-  fil(tete,[[28,104,58],[51,82,73],[63,61,63],[74,40,54],[83,12,37]],21,0x652816,18);
-  fil(tete,[[18,95,78],[36,70,83],[52,55,72],[72,25,53],[78,-4,38]],11,0x6b2c19,18);
-  fil(tete,[[23,87,77],[32,63,85],[54,45,75],[72,7,53]],2.1,0x843d24,16);
-  fil(tete,[[-52,57,78],[-71,21,65],[-65,-13,68],[-73,-42,71],[-81,-86,58],[-66,-116,69]],3.1,0x6b2918,20);
-  fil(tete,[[73,21,55],[69,-15,57],[80,-43,44],[94,-89,51],[102,-116,44]],3.5,0x84391d,20);
-  if(!SOL_LEGER){
-    for(let i=0;i<4;i++){
-      const d=i*3;
-      fil(tete,[[26,94+d,73],[46,77+d,83-d*.4],[68,53+d,74-d*.6],[80+d*.38,24,61-d],[78+d,-26,55-d],[93+d,-65,52-d]],1.6+i*.4,i%2?0x703020:0x934427,22);
-      fil(tete,[[-65-d,51,65],[-83-d,10,52],[-79-d,-51+d,50],[-99-d,-108+d*2,42-i],[-91-d,-157+d,56],[-117-d,-202+i*12,45]],1.2+i*.19,i%2?0x773120:0x8a452b,23)
-    }
+  if(!SOL_LEGER)for(let j=0;j<5;j++){
+    const d=j*2;
+    fil(tete,[[-30,83+d,89],[-59,48+d,82],[-73-d,4,63],[-69-d,-36,65],[-85,-84+d,71],[-72-d,-123,67]],1+.24*j,j%2?0x9b5933:0x71371f,24);
+    fil(tete,[[2+d,75,83],[21+d,80+d,84],[55+d,72,66],[74+d*.5,44,51],[80,6,28]],.86+j*.22,j%2?0xb16d41:0x824327,18)
+  }
+  for(let j=0;j<5;j++){
+    const d=j*3;
+    meche([[46,91+d,64],[28,78+d,78],[12,75+d,84],[-8,74+d,89],[-29,66+d,87],[-55,43+d,73]],4.4,j%2?0x834129:0x7c3d24);
+    meche([[7,73+d,83],[19,77+d,85],[37,77+d,79],[56,68+d,66],[69,48+d,53]],4.8,j%2?0x924c30:0x843c24)
   }
   // Ondulations libres sur l'épaule, au premier plan à gauche et plus courtes à droite.
-  for(const s of [-1,1])for(let i=0;i<6;i++){
-    const pts=[],longueur=s<0?246-10*i:124+8*i,a=i*2.42;
+  for(const s of [-1,1])for(let i=0;i<(SOL_LEGER?4:7);i++){
+    const pts=[],longueur=s<0?249-9*i:121+6*i,a=i*2.42;
     for(let j=0;j<=17;j++){
       const t=j/17,d=a+t*longueur*(.046+.007*(i%4));
-      pts.push([s*(76+8*i+23*t+(8+i*1.6)*Math.sin(d)+6*Math.cos(t*8)),-57-longueur*t,
-        19+(s<0?174:83)*sst(.11,.99,t)+11*Math.cos(d)+8*Math.sin(a)])
+      pts.push([s*(81+18*t+sst(0,.22,t)*(5*i-6+(9+i*.76)*Math.sin(d)+6*Math.cos(t*8))),-57-longueur*t,
+        (s<0?28:5)+(s<0?161:75)*sst(.04,1,t)+11*Math.cos(d)+10*Math.sin(a)])
     }
-    const c=[0x7b3922,0x904a2e,0x682f1d,0x944d30,0x79391f,0x6a311f][i];
-    fil(tete,pts,i%2?10:14,c,32,.84);
-    if(!SOL_LEGER)fil(tete,pts.map(([x,y,z],j)=>[x+2,y,z+10*Math.sin(PI*j/17)**.48]),1.46,i%2?0xae653d:0x96522f,34)
+    const c=[0x804329,0x935435,0x6e3723,0x834326,0x814326,0x723926,0x8c4c2a,0x703622][i];
+    meche(pts,i%2?10:13,c,34);
+    if(!SOL_LEGER)meche(pts.map(([x,y,z],j)=>[x+2,y,z+10*Math.sin(PI*j/17)**.48]),1.04,i%2?0xb9714d:0x96522f,28)
   }
   // Petites boucles à l'extérieur de la chevelure.
   for(const s of [-1,1]){
-    for(let i=0;i<3;i++){
+    for(let i=0;i<(SOL_LEGER?1:3);i++){
       const pts=[];
       for(let j=0;j<=22;j++){
-        const t=j/22,a=i*2.2+t*(11+2*i)+s*2+Math.sin(t*8+i);
-        pts.push([s*(84+43*t+(9+3*i)*Math.sin(a)+i*5),-33-(s<0?225:151)*t,56+11*Math.cos(a)+t*t*(s<0?111:53)])
+        const t=j/22,a=i*2.2+t*(9+1.1*i)+s*2+Math.sin(t*8+i);
+        pts.push([s*(80+34*t+sst(0,.22,t)*((13+3*i)*Math.sin(a)+i*6)),-33-(s<0?225:151)*t,(s<0?51:5)+10*Math.cos(a)+t*t*(s<0?106:65)])
       }
-      fil(tete,pts,2.1+i*.92,i===0?0xa55a37:0x803a22,32)
+      meche(pts,1.5+i*.77,i===0?0x9d5437:0x733c24,30)
+    }
+  }
+  if(!SOL_LEGER){
+    // Mèches fines qui s'échappent des deux côtés de la coiffure.
+    for(let i=0;i<3;i++){
+      const d=i*2.9;
+      meche([[-46,64+d,77],[-65,32+d,69],[-72-d,1,60],[-68-d,-32,65],[-81-d,-68,70],
+        [-94-d,-104,52],[-82-d,-138,77],[-88-d,-164,94]],1.14+i*.42,i%2?0x874329:0xa55f3b,28);
+      meche([[-85,-62,14],[-109-d,-74,29],[-128-d,-109,50],[-112-d,-145,68],
+        [-107,-169,105],[-138-d,-191,112],[-139-d,-229,137],[-121-d,-238,149]],1.3+i*.38,i%2?0x975032:0x6f3723,32);
+      meche([[80,8,-8],[87+d,-42,-10],[110+d,-68,10],[107+d,-104,36],[94+d,-124,67],
+        [118+d,-151,73],[123+d,-175,65],[108+d,-190,75]],1.58+i*.3,i%2?0x9f5933:0x77412b,28)
     }
   }
   // Le cou, les clavicules, le buste et le maillot forment une surface continue.
@@ -862,15 +904,21 @@ function creerMaelle(){
     const galbe=G((Math.abs(x)-88)/63)*G((y-21)/71)*sst(0,.75,c);
     const clavicule=G((y-139-Math.abs(x)*.1)/9)*G((Math.abs(x)-72)/53)*Math.max(c,0);
     const z=(f+b)/2+(f-b)*c/2+49*galbe+5*clavicule;
-    const k=1-(.48*G((y-224)/54)+.25*G((y-127)/10)*G((Math.abs(x)-74)/54)
-      +.15*G(x/16)*G((y-136)/14)+.29*G(x/18)*G((y-55)/39)+.13*G((Math.abs(x)-137)/28)*G((y-99)/47))*Math.max(c,0);
+    const k=1-(.55*G((y-222)/50)+.29*G((y-127)/10)*G((Math.abs(x)-74)/54)
+      +.2*G(x/16)*G((y-136)/14)+.35*G(x/18)*G((y-55)/39)+.18*G((Math.abs(x)-137)/28)*G((y-99)/47)
+      +.24*G((x+97)/39)*G((y-93)/87)+.18*G((x-93)/39)*G((y-148)/56))*Math.max(c,0);
     return [x,y,z,k]
   }
   const bord=a=>.39+.073*G((Math.abs(a)-.72)/.42)-.023*G(a/.28)-.05*sst(1,1.7,Math.abs(a));
   for(const tissu of [false,true])surface(corps,SOL_LEGER?40:60,SOL_LEGER?16:22,(u,v)=>{
     const a=(u-.5)*TAU,b=bord(a);
-    return corpsPoint(a,tissu?v*b:lerp(b,1,v))
-  },tissu?sapin:peau,true);
+    const p=corpsPoint(a,tissu?v*b:lerp(b,1,v));
+    if(tissu){
+      const plis=G(a/.43)*G((v-.84)/.22)*Math.sin(v*48-7*Math.abs(a));
+      p[2]+=1.7*plis;p[3]*=1+.19*plis
+    }
+    return p
+  },tissu?bordeaux:peau,true);
   const liseret=Array.from({length:19},(_,i)=>{
     const a=(i-9)*.12,[x,y,z]=corpsPoint(a,bord(a));return [x,y,z+1]
   });
@@ -878,7 +926,8 @@ function creerMaelle(){
   for(const s of [-1,1]){
     const bras=[[-300,222,46,7],[-154,217,59,6],[-44,209,65,-1],[41,193,67,-5],[96,178,60,-8],[123,169,41,-4],[135,163,10,1]];
     surface(corps,18,16,(u,v)=>{
-      const [y,x,r,z]=section(bras,v);return [x*s+r*Math.sin(TAU*u),y,z+r*Math.cos(TAU*u)]
+      const [y,x,r,z]=section(bras,v),interieur=Math.max(0,-s*Math.sin(TAU*u));
+      return [x*s+r*Math.sin(TAU*u),y,z+r*Math.cos(TAU*u),1-.34*interieur-.13*G(y/56)]
     },peau,true);
     // La bretelle suit le même profil que la poitrine, puis contourne l'épaule.
     surface(corps,8,24,(u,v)=>{
@@ -886,12 +935,12 @@ function creerMaelle(){
       const [px,y,z]=corpsPoint(Math.asin(clamp(s*x/r,-1,1)),t);
       const k=.96+.54*sst(.3,.5,Math.abs(u-.5));
       return [px,y,z+2.3,k]
-    },sapin);
+    },bordeaux);
     const courbe=new THREE.CatmullRomCurve3([[124,142,33],[124,149,0],[123,144,-41],[119,84,-91],[118,25,-96]].map(p=>new V(...p)));
     surface(corps,10,16,(u,v)=>{
       const p=courbe.getPointAt(v),d=courbe.getTangentAt(v),a=u*TAU;
       return [p.x*s+11*Math.sin(a),p.y-3*d.z*Math.cos(a),p.z+3*d.y*Math.cos(a)]
-    },sapin,true)
+    },bordeaux,true)
     const [px,py,pz]=corpsPoint(Math.asin(s*120/section(buste,.52)[1]),.52);
     ovale(corps,cuivre,px,py,pz+2.5,3.8,3.8,2.6)
   }
@@ -907,15 +956,49 @@ function creerMaelle(){
     ovale(habit,peau,255*s,832,48,42,72,40,s*.18)
   }
   for(let i=0;i<4;i++)ovale(habit,cuivre,0,1010+i*73,[151,161,186,195][i],10,10,6);
+  // Reflets chauds sur les contours, atténués sur les surfaces face à la caméra.
+  const detente={value:0},inverseTete={value:new THREE.Matrix3()};
   const mat=M(0xffffff,{vertexColors:true,flatShading:false,roughness:.78});
   mat.onBeforeCompile=sh=>{
+    sh.uniforms.detente=detente;sh.uniforms.inverseTete=inverseTete;
+    sh.vertexShader='uniform float detente; uniform mat3 inverseTete; attribute vec3 auRepos; varying vec2 vFibre;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      vFibre=uv;
+      transformed+=auRepos*detente;
+      if(uv.x>.5){
+        float epaule=smoothstep(.085,.245,-position.y);
+        transformed=mix(transformed,inverseTete*transformed,.91*epaule);
+      }`);
+    sh.fragmentShader='varying vec2 vFibre;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      if(vFibre.x>.5){
+        float t=vFibre.x-1.,a=6.2831853*vFibre.y;
+        float k=1.-smoothstep(.55,2.4,length(vViewPosition));
+        float f=sin(a*8.+sin(t*10.))*.14+sin(a*19.+t*7.)*.11+sin(a*4.-t*3.)*.10;
+        float reflet=pow(max(0.,cos(19.*t+sin(3.*a)*.3)),6.);
+        diffuseColor.rgb*=vec3(.75+.36*t)*(1.+k*f)+vec3(.19,.28,.32)*reflet;
+      }`);
     sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       float bougie=max(0.,dot(normal,normalize(vec3(-.54,.58,.68))));
-      totalEmissiveRadiance+=diffuseColor.rgb*(vec3(.13,.12,.13)+vec3(.49,.36,.25)*bougie);`)
+      float liseret=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
+      totalEmissiveRadiance+=diffuseColor.rgb*(vec3(.13,.12,.13)+vec3(.49,.36,.25)*bougie)
+        +vec3(.075,.041,.023)*liseret*max(0.,normal.x);`)
   };
   const camp=mesh(assembler(habit),mat),bain=mesh(assembler(corps),mat,false);
   camp.name='CIT-Maelle-ruines';bain.name='CIT-Maelle-bain';camp.visible=bain.visible=false;
   const visage=assembler(tete),iris=assembler(yeux);
+  // Déplacement local au repos. Le nez et la monture gardent leur place.
+  const xyz=visage.attributes.position,delta=new THREE.BufferAttribute(new Float32Array(xyz.array.length),3);
+  let i=debutBouche;
+  for(const piece of bouche(true)){
+    const a=piece.attributes.position;
+    for(let j=0;j<a.count;j++,i++)delta.setXYZ(i,a.getX(j)*.001-xyz.getX(i),a.getY(j)*.001-xyz.getY(i),a.getZ(j)*.001-xyz.getZ(i))
+  }
+  for(let j=0;j<tete[0].attributes.position.count;j++){
+    const x=Math.abs(xyz.getX(j)),y=xyz.getY(j);
+    const joue=G((x-.043)/.018)*G((y+.036)/.018)*sst(.015,.065,xyz.getZ(j));
+    delta.setXYZ(j,0,-.0023*joue,-.0017*joue)
+  }
+  visage.setAttribute('auRepos',delta);
+
   function portrait(parent,y){
     const h=new THREE.Mesh(visage,mat),e=new THREE.Mesh(iris,mat);
     h.position.y=y;h.name='Maelle-visage';e.name='Maelle-regard';h.add(e);parent.add(h);
@@ -931,6 +1014,9 @@ function creerMaelle(){
     fil(loin,[[5*s,3,95],[34*s,2,89],[68*s,3,65]],6,0x53342a,6)
   }
   const silhouette=assembler(loin);
+  for(const g of [iris,bain.geometry,silhouette,camp.geometry]){
+    g.setAttribute('auRepos',new THREE.BufferAttribute(new Float32Array(g.attributes.position.array.length),3))
+  }
   return {camp,bain,animer(t,assis,heros){
     const {h,e}=bain.visible?source:dehors;
     const distant=camp.visible&&heros&&Math.hypot(heros.x-camp.position.x,heros.z-camp.position.z)>18;
@@ -938,7 +1024,11 @@ function creerMaelle(){
     e.scale.y=1-.97*sst(.989,1,Math.cos(t*1.38+.32*Math.sin(t*2.1)));
     h.rotation.x=-.05-.115*sst(3.6,6,assis)+.015*Math.sin(t*1.16);
     h.rotation.y=.041*Math.sin(t*.9);
-    h.rotation.z=-.087+.031*Math.sin(.75*t+.35)
+    h.rotation.z=-.089+.025*Math.sin(.75*t+.35);
+    const ciel=sst(3.8,6.8,assis),distance=heros?sst(2.8,6.5,Math.hypot(heros.x-h.parent.position.x,heros.z-h.parent.position.z)):1;
+    detente.value=clamp(.035+.035*Math.sin(t*1.78)+Math.max(.88*distance,.93*ciel),0,1);
+    h.updateMatrix();
+    inverseTete.value.setFromMatrix4(h.matrix).transpose()
   }}
 }
 /* Zones 1 et 2 : Saint-David-de-Falardeau (Citadelle, décagone) et le Puits des Neuf Édits (Donjon, pentagone). */
@@ -4372,7 +4462,7 @@ draw=function(t){const now=performance.now(),dt=cur.t?Math.min(.25,(now-cur.t)/1
    Une seule feuille qui habille tout : cadres à filets d'or et coins ornés, titres soulignés d'un fleuron, menus en lignes
    de manuscrit (médaillon pour l'icône, liseré lumineux sur le choix), bandeau en tableau, mue mise en scène.
    12 déc. 2026 : l'habillage du combat de cartes est retiré avec lui. */
-const MZ_VERSION='2.73.2';
+const MZ_VERSION='2.73.3';
 (()=>{
   /* coin orné : filet en équerre, petit losange et volute ; tourné pour les quatre coins */
   const coin=r=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><g transform='rotate(${r} 17 17)' fill='none' stroke='%23e8c77f' stroke-width='1.2'><path d='M2 30V6a4 4 0 0 1 4-4h24'/><path d='M6 26V9a3 3 0 0 1 3-3h17' stroke-opacity='.45'/><path d='M2 12q6 0 6-6' stroke-opacity='.7'/></g><g transform='rotate(${r} 17 17)'><path d='M5 5l2.2-2.2L9.4 5 7.2 7.2z' fill='%23e8c77f'/></g></svg>`).replace(/%2523/g,'%23')}")`;

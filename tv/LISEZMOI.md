@@ -8,6 +8,12 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.73.3 (26 décembre) — Le sourire de Maëlle
+
+Maëlle sourit à l’approche du héros et son visage se détend quand elle regarde le ciel. Les racines des mèches suivent la tête et les pointes restent près des épaules. Les reflets auburn s’atténuent avec la distance. Le portrait du dialogue reprend le nouveau visage.
+
+Le test de Falardeau couvre la transition du sourire, la rotation des mèches et la reprise du dialogue sur les deux mailles. Cette retouche visuelle se limite à l’exploration Web.
+
 ## Version 2.73.2 (26 décembre) — Maëlle à Falardeau
 
 Dans l’exploration Web, Maëlle a les cheveux auburn ondulés, les yeux bruns et des lunettes aux coins relevés. Elle reste aux ruines dans tout le périmètre du dialogue. Les deux tenues partagent un même visage sculpté. Le portrait du dialogue est un rendu du modèle de la source. Pendant le bain, elle s’approche à 1,12 m puis relève le regard avec la caméra. Les illustrations du livre et le prologue conservent leur apparence d’origine.

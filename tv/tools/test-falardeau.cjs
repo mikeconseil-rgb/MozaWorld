@@ -59,6 +59,13 @@ else for(const leger of [false,true]){
     for(const attr of Object.values(g.attributes))assert(attr.array.every(Number.isFinite),name)
     assert(g.index.array.every(i=>i<g.attributes.position.count),name)
   })
+  const modele=maelle.getObjectByName('Maelle-visage').geometry
+  assert(modele.attributes.uv.array.some(x=>x>1))
+  assert(modele.attributes.auRepos.array.some(x=>Math.abs(x)>.002))
+  const perso={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader}
+  maelle.material.onBeforeCompile(perso)
+  const {detente,inverseTete}=perso.uniforms
+  assert(perso.vertexShader.includes('auRepos*detente')&&perso.fragmentShader.includes('vFibre'))
   const portrait=fs.readFileSync(path.join(__dirname,'../img/zones/portraits/CIT-maelle-source.webp'))
   assert.equal(portrait.toString('ascii',8,12),'WEBP')
   const [x,z]=CIT.source,livre=CIT.lieuxLivre,pont=livre.L.find(l=>l.id==='pont')
@@ -95,7 +102,12 @@ else for(const leger of [false,true]){
   assert(Math.abs(Math.hypot(maelle.position.x-x,maelle.position.z-z)-1.12)<.03)
   assert(direction().dot(maelle.position.clone().add(new THREE.Vector3(0,.36,0)).sub(camera.position).normalize())>.98)
   assert(!livre.etat.source)
+  assert(detente.value<.15)
+  const teteBain=maelle.getObjectByName('Maelle-visage')
+  const rotation=new THREE.Matrix3().setFromMatrix4(teteBain.matrix)
+  rotation.multiply(inverseTete.value).elements.forEach((v,i)=>assert(Math.abs(v-(i%4===0?1:0))<1e-5))
   avance(182)
+  assert(detente.value>.90&&detente.value<=1)
   assert(direction().y>.8&&direction().y<.95)
   assert(livre.etat.source)
   poser(x+5,z);avance(70)
@@ -110,12 +122,14 @@ else for(const leger of [false,true]){
   const tete=camp.getObjectByName('Maelle-visage'),visage=maelle.getObjectByName('Maelle-visage').geometry
   poser(x+46,z);avance(3)
   assert(camp.visible&&tete.geometry.index.count<visage.index.count)
+  assert(detente.value>.8)
   assert(tete.geometry.attributes.position.array.every(Number.isFinite))
   for(const r of [1,5.4])for(let i=0;i<8;i++){
     poser(x,z);avance(2)
     poser(camp.position.x+r*Math.cos(i*Math.PI/4),camp.position.z+r*Math.sin(i*Math.PI/4))
     avance(3);assert(camp.visible&&!maelle.visible)
     assert.equal(tete.geometry,visage)
+    if(r===1)assert(detente.value<.15)
   }
   assert.equal(livre.nb(),7)
   assert.equal(Object.keys(JSON.parse(stock['mz-cit-lieux'])).length,7)
