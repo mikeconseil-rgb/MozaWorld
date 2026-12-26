@@ -544,7 +544,9 @@ function move(dt){const t=performance.now();
   animHeros(hero,dt,P.v,P.g,P.vy,performance.now()/1000);
   hero.position.set(P.x,P.y,P.z);hero.rotation.y+=((((P.face-hero.rotation.y)%TAU)+TAU+PI)%TAU-PI)*Math.min(1,dt*10)}
 function camFollow(dt){const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw),cp=Math.cos(P.pitch),tx=P.x,ty=P.y+1.45,tz=P.z;
-  let cx=tx-fx*cp*P.dist,cy=ty+Math.sin(P.pitch)*P.dist,cz=tz-fz*cp*P.dist;const gy=ground(cx,cz)+.7;if(cy<gy)cy=gy;camGo(cx,cy,cz,tx,ty,tz,dt,8)}
+  let cx=tx-fx*cp*P.dist,cy=ty+Math.sin(P.pitch)*P.dist,cz=tz-fz*cp*P.dist;const q=CIT.perche(tx,ty,tz,cx-tx,cy-ty,cz-tz);
+  if(q<1){cx=lerp(tx,cx,q);cz=lerp(tz,cz,q);cy=lerp(ty,cy,q)}
+  cy=Math.max(cy,ground(cx,cz)+.7);camGo(cx,cy,cz,tx,ty,tz,dt,8)}
 const camP=new THREE.Vector3(),camT=new THREE.Vector3();let camInit=false;
 function camGo(cx,cy,cz,tx,ty,tz,dt,k){const a=camInit?1-Math.exp(-dt*k):1;camInit=true;camP.x+=(cx-camP.x)*a;camP.y+=(cy-camP.y)*a;camP.z+=(cz-camP.z)*a;camT.x+=(tx-camT.x)*a;camT.y+=(ty-camT.y)*a;camT.z+=(tz-camT.z)*a;camera.position.copy(camP);camera.lookAt(camT)}
 function camMue(dt){const Z=mue.Z,a=Z.alt,ang=a.yaw+PI+mue.t*.32,R=38+mue.t*2.5,cx=a.x+Math.sin(ang)*R,cz=a.z+Math.cos(ang)*R;
@@ -646,17 +648,21 @@ let last=performance.now(),T=0,frame=0,stepAcc=0,fpsA=0,fpsN=0,fpsT=0,autoQ=true
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;T+=dt;frame++;pollPad();
   /* Transformation d'une zone : au lieu de reconstruire le terrain à chaque image (trop lourd pour une télé),
      on avance par petits bonds espacés (au plus un toutes les 0,45 s et une zone à la fois). */
+  // La caméra de l’image précédente détermine les animations à suspendre.
+  // Les niveaux, reconstructions et sauvegardes continuent pour toutes les zones.
+  const abrite=mode==='monde'&&CIT.cenoteActif;
   const rate=mode==='mue'?(mue&&mue.rep?1.4:.42):3.2;let rebuilt=false;
   for(const Z of ZN){if(Math.abs(Z.lv-Z.lvT)>1e-4){Z.acc=(Z.acc||0)+dt;
       if(!rebuilt&&(Z.acc>=.45||Math.abs(Z.lvT-Z.lv)<=Z.acc*rate+1e-4)){const d=Z.lvT-Z.lv,s=Math.sign(d)*Math.min(Math.abs(d),Z.acc*rate);Z.lv+=s;Z.acc=0;
-        if(Math.abs(Z.lvT-Z.lv)<1e-4)Z.lv=Z.lvT;rebuild(Z);Z.update(Z.lv);placeAlt(Z);rebuilt=true;CULL.dirty=true}}else Z.acc=0;Z.tick(T,dt)}
-  for(const Z of ZN){const a=Z.alt,r=restLeft(Z)>0;a.st.rotation.z=T*.4;a.gem.rotation.y=T*1.2;a.gem.material=r?altRest:altGlow;a.li.intensity=r?.25:1.1+.3*Math.sin(T*2.2+Z.i)}
+        if(Math.abs(Z.lvT-Z.lv)<1e-4)Z.lv=Z.lvT;rebuild(Z);Z.update(Z.lv);placeAlt(Z);rebuilt=true;CULL.dirty=true}}else Z.acc=0;if(!abrite||Z===CIT)Z.tick(T,dt)}
+  if(!abrite)for(const Z of ZN){const a=Z.alt,r=restLeft(Z)>0;a.st.rotation.z=T*.4;a.gem.rotation.y=T*1.2;a.gem.material=r?altRest:altGlow;a.li.intensity=r?.25:1.1+.3*Math.sin(T*2.2+Z.i)}
   if(mode==='mue'&&mue){stepMue(dt);if(mue)camMue(dt);else camFollow(dt)}
   else{if(mode==='epreuve'&&E){E.t+=dt;E.step(dt,T);if(E&&!E.monde)E.draw(T)}else if(mode==='monde')move(dt);else if(!started){P.yaw+=dt*.05;P.y=stand(P.x,P.z,1e3).g}else move(0);
     if(!(mode==='epreuve'&&E&&!E.monde))camFollow(dt)}
   const Z=zoneAt(P.x,P.z);if(Z&&Z!==curZ&&mode==='monde'&&started&&Z.plus&&dReg(Z.c)>REG_IN&&!navigator.webdriver){   /* bancs d'essai automatisés (Playwright) : pas de voyage, la région reste fixe */
   curZ=Z;voyagerRegion(Z.c,'jeu')}
   else if(Z&&Z!==curZ){curZ=Z;hudKey='';if(mode==='monde'&&started)toast(TYPE[Z.id].kind+' · niveau '+(sgn(S.lv[Z.id])||'0'),Z.info.nom,palTxt(Z,S.lv[Z.id]))}hud();invite();
+  CIT.cenoteActif=mode==='monde'&&CIT.dansCenote(P,camera.position);
   stepAtmo(mode==='mue'&&mue?mue.Z:curZ,dt,T,P.x,P.y,P.z);hero.userData.pl.intensity=curZ===ANT?.12:.55;
   if(started&&mode==='monde')suivreChien(chien,P,dt,
     (x,z)=>stand(x,z,chien.position.y+.75).g,
@@ -670,12 +676,12 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
     if(started&&mode==='monde'&&Math.hypot(p[0]-P.x,p[1]-P.y-1,p[2]-P.z)<2.6){q.found=true;toast('Secret · '+q.Z.info.nom,q.titre,q.texte);etatHud();save();if(AX&&soundOn){const t=AX.currentTime;[0,4,7,12].forEach((s,i)=>note(t+i*.09,523*Math.pow(2,s/12),SIN,.9,.1))}}}
   for(let i=hi;i<32;i++)secHalo.P[i*3+1]=-999;secHalo.up();
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('vu')}
-  if(typeof majPoussiere==='function')majPoussiere(dt,T);
+  if(!CIT.cenoteActif&&typeof majPoussiere==='function')majPoussiere(dt,T);
   if(frame%6===0)drawMini(T);
   if(frame%120===0&&started){S.pos=[P.x,P.z,P.yaw];save()}
   /* qualité automatique : si l'image tombe sous 22 images/s pendant 5 s, on baisse la résolution */
   if(autoQ&&T>3){fpsT+=dt;fpsN++;if(fpsT>5){const fps=fpsN/fpsT;fpsT=0;fpsN=0;if(fps<(QI>=2?27:22)&&QI>0){QI--;try{localStorage.setItem(XB_Q?'mz-xbox-q':'mz-tv-q2',QI)}catch(_){}resize()}else autoQ=false}}
-  cullScene();draw(T)}
+  dessinerMonde(T)}
 addEventListener('resize',resize);
 resize();etatHud();tp(hasSave&&S.pos?(zoneAt(S.pos[0],S.pos[1])||CIT).id:'CIT');if(hasSave&&S.pos){P.x=S.pos[0];P.z=S.pos[1];P.yaw=S.pos[2];P.y=stand(P.x,P.z,1e3).g+.1}
 plusTables();if(typeof recoAssemblees==='function')recoAssemblees();titre();requestAnimationFrame(loop);

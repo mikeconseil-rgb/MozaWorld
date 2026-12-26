@@ -74,7 +74,7 @@ function farOmbre(sinEl){const s=clamp(sinEl,.05,1);return clamp(260+120*Math.sq
 {const SM=renderer.shadowMap,_ombre=SM.render;
  SM.render=function(lights,sc,cam){
   if(!SM.autoUpdate&&!SM.needsUpdate)return;
-  if(sc!==scene||!SM.enabled||!sun.castShadow||!lights||!lights.length)return _ombre.call(SM,lights,sc,cam);
+  if(CIT.cenoteActif||sc!==scene||!SM.enabled||!sun.castShadow||!lights||!lights.length)return _ombre.call(SM,lights,sc,cam);
   rendreMiettes();   /* les miettes ne servent qu'à la caméra (la liste de la passe principale est déjà faite) */
   const S=sun.shadow,C=S.camera;S.updateMatrices(sun);
   OMB.pm.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse);OMB.fr.setFromProjectionMatrix(OMB.pm);
@@ -157,3 +157,23 @@ if(typeof weather!=='undefined'&&weather&&weather.material){const wm=weather.mat
     s.vertexShader='varying float vPres;\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\ngl_PointSize=min(gl_PointSize,10.);vPres=smoothstep(1.5,5.,-mvPosition.z);');
     s.fragmentShader='varying float vPres;\n'+s.fragmentShader.replace('#include <fog_fragment>','#include <fog_fragment>\ngl_FragColor.a*=vPres;')};
   wm.customProgramCacheKey=()=>'meteo-b2';wm.needsUpdate=true}
+
+// Au fond, le relief détaillé occupe tout le champ. Ne parcourir que les objets
+// du cénote pour les matrices, les ombres et la couleur. Les ressources partagées
+// restent en mémoire pour éviter leur rechargement au premier pas sur le sentier.
+const vueSource=[],masquesSource=[];
+function dessinerMonde(t){
+  if(!CIT.cenoteActif){cullScene();draw(t);return}
+  calerOmbre();
+  const monde=scene.children,sol=CIT.solProche,{start,count}=sol.drawRange;
+  vueSource.length=masquesSource.length=0;
+  vueSource.push(sun,sun.target,hemi,sky,hero,chien,...CIT.proches,...CIT.effetsCenote);
+  // Le dernier tri extérieur peut avoir caché les séries locales.
+  for(const o of CIT.proches)if(o.isInstancedMesh&&!o.visible){masquesSource.push(o);o.visible=true}
+  sol.setDrawRange(0,CIT.indicesProches);
+  scene.children=vueSource;
+  try{draw(t)}finally{
+    scene.children=monde;sol.setDrawRange(start,count);
+    for(const o of masquesSource)o.visible=false
+  }
+}

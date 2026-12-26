@@ -314,40 +314,77 @@ Z.tick=(t,dt)=>{vieuxTick2(t,dt);if(!porcheL)return;dt=dt||.016;const near=Math.
    Gardé dans localStorage « mz-cit-lanterne ». Pas de secret() : les numéros des secrets des sauvegardes ne bougent pas.
    −7 : la source gèle, la tente est à terre, le feu est mort, les objets ne se montrent plus. +7 : vapeur épaisse, feu vif. */
 const RC=[Math.cos(165*D2R)*100,Math.sin(165*D2R)*100],RW=(dx,dz)=>[RC[0]+dx,RC[1]+dz];
-/* 25 déc., suite (« Fait la source dans le fond d'un vallon entouré de sapins et de bouleaux. De la brume pour l'eau chaude. Mouvantes ») :
-   la source descend 30 m plus loin que les ruines, au fond d'un vallon creusé dans Z.h (fond plat de 6 m de rayon, 4,5 m plus bas,
-   bords jusqu'à 18 m), cerclé de sapins et de bouleaux, sous une brume basse qui tourne et respire au-dessus de l'eau chaude. */
-const SP=[RC[0]+Math.cos(165*D2R)*30,RC[1]+Math.sin(165*D2R)*30],VAL_R0=7.5,VAL_R1=18,VAL_P=10,VAL_T=26,VAL_A=Math.atan2(RC[1]-SP[1],RC[0]-SP[0]);let VAL_OFF=false;
-/* 2.69 (« le vallon pas assez encaissé ») : fond plat de 7,5 m, 10 m plus bas, parois rocheuses raides (double lissage : jusqu'à 65°, trop raide
-   pour monter à pied) ; un sentier en pente douce (30°) remonte vers les ruines jusqu'à 26 m. */
+/* Cénote ouvert. Le seuil des ruines est à 30 m de la source.
+   Laisser la place à la terrasse sur la rive nord et une sortie entre les parois. */
+const SP=[RC[0]+Math.cos(165*D2R)*30,RC[1]+Math.sin(165*D2R)*30],VAL_R0=8.7,VAL_R1=16,VAL_P=15,VAL_T=29,VAL_A=Math.atan2(RC[1]-SP[1],RC[0]-SP[0]);
+const axeX=Math.cos(VAL_A),axeZ=Math.sin(VAL_A),PLAGE=VAL_A+.49;
+const plage=a=>sst(.97,.58,angD(a,PLAGE));
+const pied=a=>VAL_R0+1.15*plage(a)+.44*Math.sin(4*a+.4)+.28*Math.sin(9*a)+.18*Math.cos(15*a);
+const corniche=a=>14.2+.69*Math.sin(5*a)+.46*Math.cos(11*a+.6);
+let VAL_OFF=false;
 /* La rive suit le même contour que le maillage de l'eau, après sa rotation de −90°.
    La glace rejoint la berge. Le sol physique et le sol fin plongent ensemble sous l'eau. */
 const PGA=VAL_A+PI*.62,PGX=SP[0]+Math.cos(PGA)*6.2,PGZ=SP[1]+Math.sin(PGA)*6.2;
 const rive=a=>4.6*(1+.12*Math.sin(1-a*3)-.07*Math.sin(a*7));
-const bassin=(x,z)=>Math.hypot(x,z)/rive(Math.atan2(z,x));
 /* Référence fixe sur la partie plate, au-delà du contour du bassin. */
-const surface=lv=>groundZ(Z,SP[0]+7,SP[1],lv)+.12;
-const valSentier=(x,z)=>sst(.5,.22,angD(Math.atan2(z-SP[1],x-SP[0]),VAL_A));
+const surface=lv=>groundZ(Z,SP[0]-7,SP[1],lv)+.12;
+function valSentier(x,z){
+  const dx=x-SP[0],dz=z-SP[1],u=dx*axeX+dz*axeZ,v=dz*axeX-dx*axeZ;
+  return u>0?sst(4.35,2.58,Math.abs(v+.77*sst(10,18,u)*sst(27,21,u))):0
+}
 /* réalisme de la berge : la chaleur fait fondre la neige près de l'eau (terre mouillée sombre, mousse), une bande de dépôts
    minéraux ocre et rouille borde l'eau, et le givre revient sur les pentes. À −7 la source gèle : tout reprend la neige. */
 {const vieuxCol=Z.col,cTerre=LIN('#3a3024'),cMousse=LIN('#4a5a2a'),cOcre=LIN('#b8742e'),cRouille=LIN('#8a4a22');
  Z.col=(u,v,lv,h,n1,n2,n3,x,z,o)=>{const e=vieuxCol(u,v,lv,h,n1,n2,n3,x,z,o),d=Math.hypot(x-SP[0],z-SP[1]);if(d>12)return e;
    const chaud=sst(-5,-1,lv),w=sst(11,5.5,d+(n2-.5)*2.5)*chaud;if(w>0){mix3(tc2,cTerre,cMousse,sst(.4,.7,n1+(n2-.5)*.6));mix3(o,o,tc2,w*.9)}
    const b=sst(1.1,.3,Math.abs(d-5.2+(n2-.5)*.8))*chaud;if(b>0){mix3(tc2,cOcre,cRouille,sst(.3,.7,n2));mix3(o,o,tc2,b*.85)}return e}}
-{const vieuxH=Z.h,q=Z.loc(SP[0],SP[1]);
- Z.h=(u,v,lv,n1,n2,n3,x,z)=>{const h=vieuxH(u,v,lv,n1,n2,n3,x,z);if(x===undefined||VAL_OFF)return h;const d=Math.hypot(x-SP[0],z-SP[1]);if(d>=VAL_T)return h;
-   const hc=vieuxH(q[0],q[1],lv,N1(SP[0],SP[1]),N2(SP[0],SP[1]),N3(SP[0],SP[1]),SP[0],SP[1])-VAL_P;
-   const mur=sst(0,1,sst(VAL_R1,VAL_R0,d)),pente=clamp((VAL_T-d)/(VAL_T-VAL_R0),0,1),w=lerp(mur,pente,valSentier(x,z));
-   const fond=d<5.6?.64*sst(-5,-2,lv)*sst(.99,.52,bassin(x-SP[0],z-SP[1])):0;
-   const levre=d>3.4&&d<6.5?.155*sst(.9,1.02,bassin(x-SP[0],z-SP[1]))*sst(1.2,1.02,bassin(x-SP[0],z-SP[1])):0;
-   return lerp(h,Math.min(h,hc),w)-fond+levre}}
-/* parois : roche en strates (gris brun), sauf sur le sentier ; un peu de neige sur les corniches quand il fait froid */
-{const vc=Z.col,cR1=LIN('#6a6256'),cR2=LIN('#3c3832'),cNg=LIN('#e8eef4');
- Z.col=(u,v,lv,h,n1,n2,n3,x,z,o)=>{const e=vc(u,v,lv,h,n1,n2,n3,x,z,o),d=Math.hypot(x-SP[0],z-SP[1]);if(d>VAL_R1+1||d<VAL_R0)return e;
-   const wr=sst(VAL_R0+.6,VAL_R0+2.2,d)*sst(VAL_R1+.5,VAL_R1-3,d)*(1-valSentier(x,z));if(wr<=0)return e;
-   const st=.5+.5*Math.sin(h*2.4+n1*5+Math.sin(Math.atan2(z-SP[1],x-SP[0])*3)*1.5);mix3(tc2,cR1,cR2,sst(.35,.75,st));
-   const ng=sst(.82,.95,st)*(.4+.6*sst(1,-5,lv));if(ng>0)mix3(tc2,tc2,cNg,ng*.8);mix3(o,o,tc2,wr*.9);return e*(1-wr)}}
-const pierreR=0x9a9488,ruinesGeo=(()=>{const P=[],st=0x9a9488,st2=0x7e786c;
+{const vieuxH=Z.h;
+ const base=(x,z,lv)=>{const q=Z.loc(x,z);return vieuxH(q[0],q[1],lv,N1(x,z),N2(x,z),N3(x,z),x,z)};
+ let niveau,bas,haut,camp;
+ Z.h=(u,v,lv,n1,n2,n3,x,z)=>{
+   const h=vieuxH(u,v,lv,n1,n2,n3,x,z);if(x===undefined||VAL_OFF)return h;
+   const dx=x-SP[0],dz=z-SP[1],d=Math.hypot(dx,dz);if(d>=VAL_T)return h;
+   if(niveau!==lv){
+     niveau=lv;bas=base(...SP,lv)-VAL_P;haut=base(SP[0]+axeX*VAL_T,SP[1]+axeZ*VAL_T,lv);
+     camp=base(RC[0]-9,RC[1]+7,lv)
+   }
+   const a=Math.atan2(dz,dx),sable=plage(a),b=d/rive(a);
+   const fond=.64*sst(-5,-2,lv)*sst(.99,.52,b);
+   const levre=.155*sst(.9,1.02,b)*sst(1.2,1.02,b);
+   const sableY=.12+.31*sst(.94,1.72,b)+.038*Math.sin(4*dx+dz)*sst(1.09,1.48,b);
+   const riveY=lerp(levre,sableY*sst(.69,1,b),sable);
+   const sol=bas-fond+riveY;
+   if(d<7.4)return sol;
+   const k=sst(pied(a),corniche(a),d);
+   const roche=lerp(sol,h,k)+k*(1-k)*(.83*Math.sin(k*29+3*a)+.57*Math.cos(21*a+4*k));
+   // Une pente continue, indépendante du bruit du terrain, entre la plage et les ruines.
+   const pente=lerp(bas+.28,haut,clamp((dx*axeX+dz*axeZ-8.6)/(VAL_T-8.6),0,1));
+   const chemin=lerp(lerp(sol,pente,sst(7.4,8.65,d)),h,sst(VAL_T-.8,VAL_T,d));
+   const poids=valSentier(x,z),y=lerp(roche,chemin,poids);
+   const tente=sst(4.4,2.85,Math.hypot(x-RC[0]+9,z-RC[1]-7));
+   return lerp(y,camp,tente*sst(.95,.4,poids))
+ }}
+const calcaire=LIN('#b09a78'),schiste=LIN('#48443d'),mousse=LIN('#4d613f'),sableSec=LIN('#e4bd80'),sableMouille=LIN('#bf955e');
+function couleurVallon(x,z,lv,h,c){
+  const dx=x-SP[0],dz=z-SP[1],d=Math.hypot(dx,dz),a=Math.atan2(dz,dx),r=rive(a),p=pied(a);
+  const chemin=valSentier(x,z),strate=h*.95+.48*Math.sin(3*a)+.22*Math.cos(7*a+h*.42);
+  const mur=sst(p-.3,p+1,d)*sst(corniche(a)+.75,corniche(a)-.85,d)*(1-chemin);
+  if(mur>0){
+    const veine=.5+.23*Math.sin(strate*3.1)+.15*Math.sin(strate*8.5)+.11*Math.cos(31*a+h*.5);
+    mix3(tc2,schiste,calcaire,veine);
+    mix3(tc2,tc2,mousse,sst(.37,.87,Math.sin(13*a+.2*h))*sst(p+3,p,d)*.84);
+    mix3(c,c,tc2,mur)
+  }
+  const sable=plage(a)*sst(r-1.4,r-.15,d)*sst(p+.9,p-1,d);
+  if(sable>0){
+    mix3(tc2,sableMouille,sableSec,sst(r-.1,r+1.25,d));
+    const grain=.95+.055*Math.cos(9*d+Math.sin(a*13))+.045*Math.sin(x*31+z*23);
+    for(let j=0;j<3;j++)c[j]=lerp(c[j],tc2[j]*grain,sable)
+  }
+  if(chemin>0&&d>9)mix3(c,c,sableMouille,.52*chemin*sst(9,11,d)*sst(29,25,d))
+}
+const blocsRuine=[],piliersRuine=[];let tenteSol;
+const ruinesGeo=(()=>{const P=[],st=0x9a9488,st2=0x7e786c;
   const pil=[[-8,9],[-3,6.5],[2,10.5],[7,4]];for(const [x,h] of pil){P.push([box(1.7,h,1.7,x,h/2-.3,-6),st],[box(2.1,.6,2.1,x,.2,-6),st2],[box(2,.45,2,x,h-.2,-6),st2])}
   /* arcs : segments d'un demi-cercle entre les piliers 1 et 2 (rompu) et 3 et 4 (deux voussoirs) */
   const arc=(x0,x1,y0,k0,k1)=>{const cx=(x0+x1)/2,r=(x1-x0)/2;for(let k=k0;k<k1;k++){const a=PI-(k+.5)*PI/8;P.push([box(1.3,.9,1.5,cx+Math.cos(a)*r,y0+Math.sin(a)*r,-6,0,0,a-PI/2),st])}};
@@ -357,6 +394,15 @@ const pierreR=0x9a9488,ruinesGeo=(()=>{const P=[],st=0x9a9488,st2=0x7e786c;
   for(const q of[[11,-4,1.4],[-11,-2,1.1],[12,2,.9],[-4,-9,1.2],[5,-9.5,1],[13,-7,.8]])P.push([box(q[2]*1.6,q[2],q[2]*1.2,q[0],q[2]/2-.2,q[1],q[0]*.3),st2]);
   /* dalle de la crypte soulevée et son trou */
   P.push([box(2.4,.3,1.6,6,.05,-1,0,0,0),0x1a1612],[box(2.6,.32,1.8,6,.9,-2.1,0,-1.05,0),st]);
+  let debut=0;
+  P.forEach(([g],i)=>{
+    const n=g.index?g.index.count:g.attributes.position.count;
+    g.computeBoundingBox();const centre=g.boundingBox.getCenter(new THREE.Vector3());
+    // Chaque arc reste solidaire du pilier qui le porte.
+    if(i>=12&&i<20)centre.x=i<15?-8:2;
+    if(i>=P.length-2)centre.z=-1;
+    blocsRuine.push([debut,n,centre.x,centre.z]);debut+=n
+  });
   /* tente de Maëlle : deux pans de toile, le fond, les piquets ; feu, trépied et marmite */
   return merge(P)})();
 const tenteGeo=(()=>{const P=[],c=0xd8c6a4,a=56*D2R,L=2.9,h=Math.sin(a)*L,w=Math.cos(a)*L;
@@ -368,6 +414,7 @@ const tenteGeo=(()=>{const P=[],c=0xd8c6a4,a=56*D2R,L=2.9,h=Math.sin(a)*L,w=Math
 const marmiteGeo=merge([[cyl(.5,.38,.6,9,0,.75,0),0x1e1a18],[cyl(.52,.52,.08,9,0,1.06,0),0x2a2420],
   ...[0,1,2].map(i=>{const a=i*TAU/3;return[cyl(.05,.05,2.2,4,0,0,0).rotateZ(.32).rotateY(-a).translate(Math.cos(a)*.45,1.05,Math.sin(a)*.45),0x3a2a1e]}),
   ...[0,1,2,3,4].map(i=>{const a=i*TAU/5;return[cyl(.07,.07,1.1,4,0,0,0).rotateZ(PI/2).rotateY(a).translate(0,.12,0),0x2a1e16]})]);
+const blocsRive=[];
 const ruinesM=mesh(ruinesGeo,M(0xffffff,{vertexColors:true})),tenteM=mesh(tenteGeo,M(0xffffff,{vertexColors:true,side:THREE.DoubleSide})),
   marmiteM=mesh(marmiteGeo,M(0xffffff,{vertexColors:true})),colpM=mesh(trainGeo,M(0x9a8a7a,{vertexColors:true})),
   eauM=mesh((()=>{const g=new THREE.CircleGeometry(4.6,40,0,TAU);const pa=g.attributes.position,col=[];
@@ -377,12 +424,12 @@ const ruinesM=mesh(ruinesGeo,M(0xffffff,{vertexColors:true})),tenteM=mesh(tenteG
   margelleM=mesh((()=>{let sd=7;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const P=[];
     /* rochers de berge irréguliers : icosaèdres déformés, à demi enfoncés, plus gros côté pente */
     for(let i=0;i<22;i++){const a=i*TAU/22+R()*.2,r=rive(a)+.18+R()*.62,s=.45+R()*.75,g=new THREE.IcosahedronGeometry(1,0);
-      if(angD(a,PGA)<.56||angD(a,VAL_A)<.25)continue;const pa=g.attributes.position;
+      if(angD(a,PGA)<.65||plage(a)>.02)continue;const pa=g.attributes.position;
       for(let k=0;k<pa.count;k++){const f=1+.21*Math.sin(i+pa.getX(k)*7+pa.getZ(k)*4+pa.getY(k)*2);pa.setXYZ(k,pa.getX(k)*f,pa.getY(k)*f*.7,pa.getZ(k)*f)}
-      g.scale(s*1.3,s,s);g.rotateY(R()*6);g.translate(Math.cos(a)*r,s*.25-.15,Math.sin(a)*r);P.push([g,R()<.5?0x5a564e:0x6e665a])}
-    for(let i=0;i<7;i++){const a=R()*TAU,r=8+R()*6,s=.8+R()*1.3,g=new THREE.IcosahedronGeometry(1,0);const pa=g.attributes.position;
+      g.scale(s*1.3,s,s);g.rotateY(R()*6);blocsRive.push([P.length*pa.count,pa.count,Math.cos(a)*r,Math.sin(a)*r]);g.translate(Math.cos(a)*r,s*.25-.15,Math.sin(a)*r);P.push([g,R()<.5?0x5a564e:0x6e665a])}
+    for(let i=0;i<7;i++){const a=R()*TAU,r=pied(a)-.2+R()*1.3,s=.72+R()*.75,g=new THREE.IcosahedronGeometry(1,0);const pa=g.attributes.position;
       for(let k=0;k<pa.count;k++){const f=1+.26*Math.sin(i+pa.getX(k)*3+pa.getZ(k)*5+pa.getY(k)*6);pa.setXYZ(k,pa.getX(k)*f,pa.getY(k)*f*.75,pa.getZ(k)*f)}
-      g.scale(s*1.4,s,s*1.1);g.translate(Math.cos(a)*r,0,Math.sin(a)*r);g.userData={r,a};P.push([g,0x6a6458])}
+      if(plage(a)>.01||angD(a,PGA)<.61||angD(a,VAL_A)<.58)continue;blocsRive.push([P.length*pa.count,pa.count,Math.cos(a)*r,Math.sin(a)*r]);g.scale(s*1.4,s,s*1.1);g.translate(Math.cos(a)*r,0,Math.sin(a)*r);g.userData={r,a};P.push([g,0x6a6458])}
     return merge(P)})(),M(0xffffff,{vertexColors:true,roughness:.95})),
   lanterneM=mesh(merge([[box(.5,.7,.5,0,.35,0),0x2a2420],[new THREE.ConeGeometry(.45,.4,4).rotateY(PI/4).translate(0,.9,0),0x2a2420]]),M(0xffffff,{vertexColors:true}));
 for(const o of[ruinesM,tenteM,marmiteM,colpM,eauM,lanterneM,margelleM])o.visible=false;
@@ -404,14 +451,14 @@ Z.build=()=>{vieuxBuild3();const s0=_s;
   birch.a.forEach((o,i)=>{if(clair(o.x,o.z)){o.sx=o.sy=o.sz=0;if(crown.a[i])crown.a[i].sx=crown.a[i].sy=crown.a[i].sz=0}});
   /* vallon : les arbres du biome sur ses pentes descendent avec le sol, ceux du fond sont rangés ; puis un cercle de sapins et de bouleaux */
   const dS=(x,z)=>Math.hypot(x-SP[0],z-SP[1]);
-  spruce.a.forEach((o,i)=>{const d=dS(o.x,o.z);if(d>=VAL_T+1)return;if(d<VAL_R1-1.5||valSentier(o.x,o.z)>.05){o.sx=o.sy=o.sz=0}else o.y=groundZ(Z,o.x,o.z,0)-.3;if(caps.a[i]){caps.a[i].y=o.y;caps.a[i].sx=caps.a[i].sy=caps.a[i].sz=o.sx?o.sx*1.04:0}});
-  birch.a.forEach((o,i)=>{const d=dS(o.x,o.z);if(d>=VAL_T+1)return;const c=crown.a[i];if(d<VAL_R1-1.5||valSentier(o.x,o.z)>.05){o.sx=o.sy=o.sz=0;if(c)c.sx=c.sy=c.sz=0}else{o.y=groundZ(Z,o.x,o.z,0)-.3;if(c)c.y=groundZ(Z,o.x,o.z,0)+8.2*o.sx}});
+  spruce.a.forEach((o,i)=>{const d=dS(o.x,o.z);if(d>=VAL_T+1)return;if(d<VAL_R1+.4||valSentier(o.x,o.z)>.05){o.sx=o.sy=o.sz=0}else o.y=groundZ(Z,o.x,o.z,0)-.3;if(caps.a[i]){caps.a[i].y=o.y;caps.a[i].sx=caps.a[i].sy=caps.a[i].sz=o.sx?o.sx*1.04:0}});
+  birch.a.forEach((o,i)=>{const d=dS(o.x,o.z);if(d>=VAL_T+1)return;const c=crown.a[i];if(d<VAL_R1+.4||valSentier(o.x,o.z)>.05){o.sx=o.sy=o.sz=0;if(c)c.sx=c.sy=c.sz=0}else{o.y=groundZ(Z,o.x,o.z,0)-.3;if(c)c.y=groundZ(Z,o.x,o.z,0)+8.2*o.sx}});
   for(const o of[spruce,birch,crown,caps])o.set();
   valS=inst(spruce.m.geometry,spruce.m.material);valK=inst(caps.m.geometry,caps.m.material,false);valB=inst(birch.m.geometry,birch.m.material);valC=inst(crown.m.geometry,crown.m.material);
-  for(let i=0;i<26;i++){const a=i*TAU/26+rrE(-.08,.08),r=rrE(VAL_R1-1.5,VAL_R1+4.5),x=SP[0]+Math.cos(a)*r,z=SP[1]+Math.sin(a)*r;if(Math.hypot(x-RC[0],z-RC[1])<20||angD(a,Math.atan2(RC[1]-SP[1],RC[0]-SP[0]))<.45)continue;const y=groundZ(Z,x,z,0)-.3;
+  for(let i=0;i<26;i++){const a=i*TAU/26+rrE(-.08,.08),r=rrE(VAL_R1+.6,VAL_R1+4.5),x=SP[0]+Math.cos(a)*r,z=SP[1]+Math.sin(a)*r;if(Math.hypot(x-RC[0],z-RC[1])<20||angD(a,Math.atan2(RC[1]-SP[1],RC[0]-SP[0]))<.45)continue;const y=groundZ(Z,x,z,0)-.3;
     if(i%5<3){const sx=rrE(.8,1.3),sy=rrE(.9,1.5);valS.add(x,y,z,sx,sy,sx,rrE(0,6));valK.add(x,y,z,sx*1.04,sy*1.01,sx*1.04,valS.a[valS.a.length-1].ry)}
     else{const s=rrE(.8,1.25);valB.add(x,y,z,s,s,s,0,rrE(-.07,.07),rrE(-.07,.07));valC.add(x,y+8.5*s,z,s,s,s,rrE(0,6))}}
-  for(const o of[valS,valK,valB,valC])o.make();
+  for(const o of[valS,valK,valB,valC])o.make();valS.m.name="CIT-sapins";valB.m.name="CIT-bouleaux";
   const gy=(dx,dz)=>{const p=RW(dx,dz);return groundZ(Z,p[0],p[1],0)};
   ruinesM.position.set(RC[0],gy(0,0)-.15,RC[1]);
   tenteM.position.set(RC[0]-9,gy(-9,7)-.05,RC[1]+7);tenteM.rotation.y=Math.atan2(9,-4);
@@ -421,8 +468,8 @@ Z.build=()=>{vieuxBuild3();const s0=_s;
   lanterneM.position.set(RC[0]+2,gy(0,0)-.15+10.5,RC[1]-6);
   OBJ.forEach((o,i)=>{const p=RW(o.dx,o.dz);objM[i].position.set(p[0],gy(o.dx,o.dz)+.6,p[1])});
   for(const o of[ruinesM,tenteM,marmiteM,colpM,eauM,lanterneM,margelleM])o.visible=true;
-  for(const [x,h] of[[-8,9],[-3,6.5],[2,10.5],[7,4]]){const p=RW(x,-6);sCyl(Z,p[0],p[1],1.15,-6,gy(x,-6)+h-.3)}
-  {const p=RW(-9,7);sBox(Z,p[0],p[1],1.7,2.3,-tenteM.rotation.y,-6,gy(-9,7)+2.2)}
+  for(const [x,h] of[[-8,9],[-3,6.5],[2,10.5],[7,4]]){const p=RW(x,-6);const s=sCyl(Z,p[0],p[1],1.15,-22,gy(x,-6)+h);s.h=h;piliersRuine.push(s)}
+  {const p=RW(-9,7);tenteSol=sBox(Z,p[0],p[1],1.7,2.3,-tenteM.rotation.y,-6,gy(-9,7)+2.2)}
   {const p=RW(9.5,8);colpSol=sBox(Z,p[0],p[1],.9,3.5,-2.4,-6,gy(9.5,8)+1.4)}
   brume=points(BN,9,{blending:THREE.NormalBlending,opacity:.2});for(let i=0;i<BN;i++)brS.push([rrE(0,TAU),rrE(0,1),rrE(.4,2.6),rrE(0,9),rrE(.5,1.5)]);
   vapeur=points(VN,3.7,{opacity:.15});for(let i=0;i<VN;i++)vapS.push([rrE(0,TAU),rrE(0,3.8),rrE(0,1),rrE(.6,1.3)]);
@@ -431,20 +478,21 @@ Z.build=()=>{vieuxBuild3();const s0=_s;
 const cEau=ramp('#dfe8ee','#a8c8d0','#2a8a8a','#2aa0a0','#30c0b0'),cToile=ramp('#8a8478','#a89c88','#d8c6a4','#e8d8b8','#f4e6c8');
 const vieuxUpdate3=Z.update;
 Z.update=lv=>{vieuxUpdate3(lv);const n=wneg(lv),p=wpos(lv);
-  const gy=(dx,dz)=>{const q=RW(dx,dz);return groundZ(Z,q[0],q[1],lv)};
+  const gy=(dx,dz)=>{const q=RW(dx,dz);return solLocal(q[0],q[1])};
   ruinesM.position.y=gy(0,0)-.15;lanterneM.position.y=ruinesM.position.y+10.5;
   cEau(lv,tc2);eauM.material.color.setRGB(tc2[0],tc2[1],tc2[2]);eauM.material.emissive.setRGB(tc2[0]*.25*(1-n),tc2[1]*.3*(1-n),tc2[2]*.3*(1-n));eauM.material.roughness=lerp(.6,.15,sst(-5,-1,lv));eauM.position.y=surface(lv);margelleM.position.y=eauM.position.y-.17;
   if(valS){valS.set(null,(o,i,c)=>{cSpr(lv,c);const s=.8+.4*o.r;c[0]*=s;c[1]*=s;c[2]*=s});valK.set(null,(o,i,c)=>{cSpr(lv,tc2);cSnow(lv,c);mix3(c,tc2,c,.95-.45*p)});
     valB.set(null,(o,i,c)=>cBir(lv,c));valC.set(o=>clamp(1+lv/6,0,1.25),(o,i,c)=>{cCrown(lv,c);c[1]*=.85+.3*o.r})}
   Z.brK=.45+.55*sst(-4,2,lv);
-  tenteM.scale.set(1,lv<-5?.25:1,1);tenteM.rotation.z=n*.25;tenteM.position.y=gy(-9,7)-.05;cToile(lv,tc2);tenteM.material.color.setRGB(tc2[0]*1.3,tc2[1]*1.3,tc2[2]*1.3);
+  tenteM.scale.set(1,lv<-5?.25:1,1);tenteM.rotation.z=0;tenteM.position.y=gy(-9,7)-.05;cToile(lv,tc2);tenteM.material.color.setRGB(tc2[0]*1.3,tc2[1]*1.3,tc2[2]*1.3);
   marmiteM.position.y=gy(-6,3.6);colpM.position.y=gy(9.5,8);colpM.visible=lv>-4;colpSol.on=colpM.visible;colpSol.y1=colpM.position.y+1.4;
   OBJ.forEach((o,i)=>{objM[i].position.y=o.y=gy(o.dx,o.dz)+.6});
   Z.vapK=sst(-5,-1,lv)*(.7+.42*p);Z.feuK=sst(-4.5,-1,lv)*(.7+.5*p);Z.objOK=lv>-5};
 function carillon(){if(typeof AX==='undefined'||!AX||typeof soundOn!=='undefined'&&!soundOn)return;const t=AX.currentTime;
   [784,988,1175,1568].forEach((f,i)=>{try{note(t+i*.09,f,{wave:'sine'},.9,.06)}catch(_){}})}
 const vieuxTick3=Z.tick;
-Z.tick=(t,dt)=>{vieuxTick3(t,dt);if(!vapeur)return;dt=dt||.016;const cam=camera.position,near=Math.hypot(cam.x-RC[0],cam.z-RC[1])<240,fk=fogK(RC[0],4,RC[1]);
+// Les animations précédentes concernent la citadelle, ses rues et la forêt extérieure.
+Z.tick=(t,dt)=>{if(!Z.cenoteActif)vieuxTick3(t,dt);if(!vapeur)return;dt=dt||.016;const cam=camera.position,near=Math.hypot(cam.x-RC[0],cam.z-RC[1])<240,fk=fogK(RC[0],4,RC[1]);
   const V=vapeur,vk=Z.vapK||0;V.visible=near&&vk>0;if(V.visible){const y0=eauM.position.y;for(let i=0;i<VN;i++){const s=vapS[i],ph=(t*.07*s[3]+s[2])%1;
       V.P[i*3]=SP[0]+Math.cos(s[0])*s[1]+ph*1.8+Math.sin(t*.3+s[0])*ph*1.5;V.P[i*3+1]=y0+.09+ph*ph*5.2;V.P[i*3+2]=SP[1]+Math.sin(s[0])*s[1]+ph*1.5;
       const f=(1-.85*assisK)*Math.sin(ph*PI)*vk*fk*.9*sst(2.5,8,Math.hypot(V.P[i*3]-cam.x,V.P[i*3+1]-cam.y,V.P[i*3+2]-cam.z));V.C[i*3]=f*(.62+.32*ph);V.C[i*3+1]=f;V.C[i*3+2]=f*(.92+.08*ph)}V.up()}
@@ -452,7 +500,7 @@ Z.tick=(t,dt)=>{vieuxTick3(t,dt);if(!vapeur)return;dt=dt||.016;const cam=camera.
   if(eauM.visible)eauM.material.emissiveIntensity=sst(-5,-1,Z.lv)*(.82+.06*Math.sin(t*1.7)+.025*Math.sin(t*4.3));
   const B=brume,bk=Z.brK||0;B.visible=Math.hypot(cam.x-SP[0],cam.z-SP[1])<220&&bk>0;if(B.visible){const y0=eauM.position.y,fs=fogK(SP[0],y0,SP[1]),lvb=Z.lv||0,tb=lvb>0?1:.92;
     for(let i=0;i<BN;i++){const s=brS[i],a=s[0]+t*.035*s[4]*(i%2?1:-1),r=1.5+s[1]*(VAL_R0+5)+Math.sin(t*.13+s[3])*2.2;
-      B.P[i*3]=SP[0]+Math.cos(a)*r;B.P[i*3+1]=y0+s[2]*(.6+.4*r/11)+Math.sin(t*.21+s[3])*.5;B.P[i*3+2]=SP[1]+Math.sin(a)*r;
+      B.P[i*3]=SP[0]+Math.cos(a)*r;B.P[i*3+2]=SP[1]+Math.sin(a)*r;B.P[i*3+1]=Math.max(y0,solLocal(B.P[i*3],B.P[i*3+2]))+s[2]*(.6+.4*r/11)+Math.sin(t*.21+s[3])*.5;
       const dc=Math.hypot(B.P[i*3]-cam.x,B.P[i*3+1]-cam.y,B.P[i*3+2]-cam.z),f=(1-.8*assisK)*bk*fs*(.55+.45*Math.sin(t*.27+s[3]*1.7))*(1-.5*s[1])*sst(3,10,dc);   /* une nappe s'efface quand la caméra entre dedans (écran de téléphone voilé sinon) */B.C[i*3]=f*tb;B.C[i*3+1]=f*tb;B.C[i*3+2]=f}B.up()}
   const F=feuR,k=Z.feuK||0;F.visible=near&&k>0;if(F.visible){const fx=RC[0]-6,fz=RC[1]+3.6,fy=marmiteM.position.y;for(let i=0;i<14;i++){const ph=(t*(.6+i*.05)+i*.37)%1,b=k*(1-ph)*(1.4+.4*Math.sin(t*11+i))*fk;
       F.P[i*3]=fx+Math.sin(i*2.3+t)*.25*(1+ph);F.P[i*3+1]=fy+.15+ph*(i<8?.7:2.6);F.P[i*3+2]=fz+Math.cos(i*1.7+t)*.25*(1+ph);F.C[i*3]=3*b;F.C[i*3+1]=1.3*b;F.C[i*3+2]=.25*b}F.up()}
@@ -584,7 +632,7 @@ Z.update=lv=>{vieuxUpdate4(lv);const n=wneg(lv),p=wpos(lv);
   plancher.y0=gP-.3;plancher.y1=gP+.29;
   for(const pilier of piliersSpa){pilier.y0=gP-.5;pilier.y1=gP+2.9}
   pergolaM.rotation.z=0;pergolaNeige.scale.set(1,1+2.5*n,1);pergolaNeige.visible=lv<5;
-  maelleM.visible=lv>-5;maelleM.position.y=groundZ(Z,MAX,MAZ,lv)-.02;maelleSol.on=maelleM.visible;maelleSol.y1=maelleM.position.y+1.7;Z.lvM=lv};
+  maelleM.visible=lv>-5;maelleM.position.y=solLocal(MAX,MAZ)-.02;maelleSol.on=maelleM.visible;maelleSol.y1=maelleM.position.y+1.7;Z.lvM=lv};
 const vieuxTick4=Z.tick;
 Z.tick=(t,dt)=>{vieuxTick4(t,dt);if(!vapeur)return;dt=dt||.016;const H=window.MZ&&MZ.P;
   /* Maëlle respire et tourne la tête vers le héros ; son portrait quand on s'approche */
@@ -621,7 +669,7 @@ Z.tick=(t,dt)=>{vieuxTick4(t,dt);if(!vapeur)return;dt=dt||.016;const H=window.MZ
           if(assisT<.1)cap=cible;
           else cap+=Math.atan2(Math.sin(cible-cap),Math.cos(cible-cap))*(1-Math.exp(-pas*5))
         }
-        angle=lerp(-.085,1.035,haut);
+        angle=lerp(-.085,1.32,haut);  // Au-dessus de la corniche, même depuis la rive.
         oeil.set(H.x,eauM.position.y+.55,H.z);
         if(assisT<2.5)voute.rotation.y=cap;
       }
@@ -667,17 +715,20 @@ const vieuxBuild5=Z.build;
 Z.build=()=>{vieuxBuild5();const s0=_s;
   spaM.position.copy(pergolaM.position);spaM.rotation.y=pergolaM.rotation.y;spaM.visible=true;
   braseroM.position.set(BRX,groundZ(Z,BRX,BRZ,0)-.05,BRZ);braseroM.visible=true;braseroSol=sCyl(Z,BRX,BRZ,.6,braseroM.position.y,braseroM.position.y+1);
-  for(let i=0;i<NB;i++){const a=PGA+.55+i*(TAU-1.1)/NB+rrE(-.06,.06),r=rive(a)+rrE(.75,1.05),x=SP[0]+Math.cos(a)*r,z=SP[1]+Math.sin(a)*r;bougies.add(x,groundZ(Z,x,z,0)+.03,z,1,1,1,rrE(0,6),0,0,{ph:rrE(0,9)})}
-  bougies.make();
+  for(let i=0;i<NB;i++){const a=PGA+.55+i*(TAU-1.1)/NB+rrE(-.06,.06),r=rive(a)+rrE(.75,1.05),x=SP[0]+Math.cos(a)*r,z=SP[1]+Math.sin(a)*r;const j=bougies.add(x,groundZ(Z,x,z,0)+.03,z,1,1,1,rrE(0,6),0,0,{ph:rrE(0,9)});
+    if(plage(a)>.02){
+      const o=bougies.a[j],bord=PLAGE+(Math.sin(a-PLAGE)>0?1:-1)*.88,dist=6.1+(i%3)*.85;
+      o.x=SP[0]+dist*Math.cos(bord);o.z=SP[1]+dist*Math.sin(bord)
+    }}
+  bougies.make();bougies.m.name="CIT-bougies";
   spaGl=points(NB+NG2+1,1.1);spaFl=points(NF,.55,{blending:THREE.NormalBlending,opacity:.9});spaFeu=points(18,1.5);
   for(let i=0;i<NF;i++)flS.push([rrE(0,TAU),Math.sqrt(rrE(0,1))*15,rrE(0,1),rrE(.6,1.4),rrE(0,9)]);
   _s=s0};
 const vieuxUpdate5=Z.update;
-Z.update=lv=>{vieuxUpdate5(lv);const n=wneg(lv),p=wpos(lv);
-  spaM.position.y=pergolaM.position.y;spaM.rotation.z=pergolaM.rotation.z;braseroM.position.y=groundZ(Z,BRX,BRZ,lv)-.05;
+Z.update=lv=>{vieuxUpdate5(lv);
+  spaM.position.y=pergolaM.position.y;spaM.rotation.z=pergolaM.rotation.z;braseroM.position.y=solLocal(BRX,BRZ)-.05;
   braseroSol.y0=braseroM.position.y;braseroSol.y1=braseroSol.y0+1;
-  bougies.a.forEach(o=>{o.y=groundZ(Z,o.x,o.z,lv)+.03});bougies.set(()=>lv>-5?1:0);
-  Z.spaK=sst(-5,-1,lv)*(.75+.35*p);
+
   eauM.material.emissiveIntensity=Z.spaK>0?1:0};
 function sonSpa(){if(spaSon||typeof AX==='undefined'||!AX||typeof noiseBuf==='undefined'||!noiseBuf||typeof master==='undefined')return;
   const s=AX.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=AX.createBiquadFilter();f.type='lowpass';f.frequency.value=420;f.Q.value=6;
@@ -808,11 +859,14 @@ Z.tick=(t,dt)=>{vieuxTick6(t,dt);if(!eauPrete)return;dt=dt||.016;eauU.uT.value=t
     if(d<12&&bloupT<=0){bloupT=.35+Math.random()*1.4;bloup(.05*sst(12,2,d))}}};
 /* ===== 2.69 : sol fin du vallon. La grande grille du terrain a une maille de 4,2 m (6,6 m sur Xbox) : au fond d'un vallon de 18 m de rayon,
    elle lissait tout (le vallon paraissait à peine creusé) et les décors, posés sur le vrai relief, flottaient ou s'enfonçaient.
-   Ici, les cases de la grande grille autour de la source sont redessinées en cases de ~1 m, avec le même matériau (sol vivant compris).
-   Les sommets de la grande grille dans ce disque sont descendus de 6 m (Z.hSol), donc cachés dessous. Sur le pourtour, le sol fin reprend
+   Ici, les cases de la grande grille autour de la source sont redessinées en cases de 60 à 82 cm, avec le même matériau (sol vivant compris).
+   Les sommets de la grande grille dans ce disque sont abaissés sous les parois (Z.hSol), donc cachés dessous. Sur le pourtour, le sol fin reprend
    exactement la hauteur de la grande grille (même interpolation, mêmes diagonales) : aucune couture. Un seul appel de dessin. ===== */
-let solV=null;const SOL_N=Math.max(3,Math.ceil(CELL/1.1)),SOL_R=VAL_T+CELL*1.6;
-Z.hSol=(u,v,lv,n1,n2,n3,x,z)=>{const h=Z.h(u,v,lv,n1,n2,n3,x,z);return Math.hypot(x-SP[0],z-SP[1])<SOL_R?h-6:h};
+let solV=null;const SOL_N=Math.max(3,Math.ceil(CELL/(SOL_LEGER?.82:.6))),SOL_R=VAL_T+CELL*1.6;
+Z.hSol=(u,v,lv,n1,n2,n3,x,z)=>{
+  const h=Z.h(u,v,lv,n1,n2,n3,x,z),r=Math.hypot(x-SP[0],z-SP[1]);
+  return r<SOL_R?h-(r<23?19:6):h
+};
 function solFin(lv){
   const i0=Math.floor((SP[0]-SOL_R-X0)/CELL)-1,i1=Math.ceil((SP[0]+SOL_R-X0)/CELL)+1,j0=Math.floor((SP[1]-SOL_R-Z0)/CELL)-1,j1=Math.ceil((SP[1]+SOL_R-Z0)/CELL)+1;
   const ci=i1-i0,cj=j1-j0,W=ci*SOL_N+1,Hh=cj*SOL_N+1,dd=CELL/SOL_N;
@@ -823,20 +877,28 @@ function solFin(lv){
       ha=HN[b*(ci+1)+a],hb=HN[b*(ci+1)+a+1],hc=HN[(b+1)*(ci+1)+a],hd=HN[(b+1)*(ci+1)+a+1];
     if((i+j)&1)return u+w<1?ha+(hb-ha)*u+(hc-ha)*w:hd+(hc-hd)*(1-u)+(hb-hd)*(1-w);
     return w>u?ha+(hd-hc)*u+(hc-ha)*w:ha+(hb-ha)*u+(hd-hb)*w};
-  if(!solV){const idx=[];
+  if(!solV){const idx=[],dehors=[],actif=new Uint8Array(ci*cj);
     for(let b=0;b<cj;b++)for(let a=0;a<ci;a++){const i=i0+a,j=j0+b;if(!(pous(i,j)||pous(i+1,j)||pous(i,j+1)||pous(i+1,j+1)))continue;
-      for(let q=0;q<SOL_N;q++)for(let p=0;p<SOL_N;p++){const A=(b*SOL_N+q)*W+a*SOL_N+p,B=A+1,C=A+W,D=C+1;idx.push(A,C,B,B,C,D)}}
+      actif[b*ci+a]=1;
+      // Regrouper au début les indices visibles depuis le fond et le couloir de sortie.
+      const dx=X0+(i+.5)*CELL-SP[0],dz=Z0+(j+.5)*CELL-SP[1];
+      const proche=Math.hypot(dx,dz)<17+CELL||dx*axeX+dz*axeZ>0&&Math.abs(dz*axeX-dx*axeZ)<9+CELL;
+      const faces=proche?idx:dehors;
+      for(let q=0;q<SOL_N;q++)for(let p=0;p<SOL_N;p++){const A=(b*SOL_N+q)*W+a*SOL_N+p,B=A+1,C=A+W,D=C+1;faces.push(A,C,B,B,C,D)}}
     const g=new THREE.BufferGeometry(),n=W*Hh;
     for(const [nm,sz] of[['position',3],['normal',3],['color',3],['glow',1],['solEf',1]])g.setAttribute(nm,new THREE.BufferAttribute(new Float32Array(n*sz),sz));
-    g.attributes.solEf.array.fill(1);g.setIndex(idx);
-    const m=new THREE.Mesh(g,terrain.material);m.receiveShadow=true;m.castShadow=true;scene.add(m);solV={m,W,Hh,dd,x0:X0+i0*CELL,z0:Z0+j0*CELL,hs:new Float32Array(n)}}
+    g.attributes.solEf.array.fill(1);g.setIndex(idx.concat(dehors));
+    Z.solProche=g;Z.indicesProches=idx.length;
+    const m=new THREE.Mesh(g,terrain.material);m.receiveShadow=true;m.castShadow=true;m.name="CIT-vallon";scene.add(m);solV={m,W,Hh,dd,ci,actif,x0:X0+i0*CELL,z0:Z0+j0*CELL,hs:new Float32Array(n)}}
   const {m,W:w2,Hh:h2,x0,z0,hs}=solV,A=m.geometry.attributes,P=A.position.array,C=A.color.array,G=A.glow.array,N=A.normal.array;
   for(let b=0;b<h2;b++)for(let a=0;a<w2;a++){const k=b*w2+a,x=x0+a*dd,z=z0+b*dd;
-    VAL_OFF=true;const hn=groundZ(Z,x,z,lv);VAL_OFF=false;const hv=groundZ(Z,x,z,lv),h=lerp(interp(x,z),hv,sst(0,.35,hn-hv));
-    hs[k]=h;P[k*3]=x;P[k*3+1]=h;P[k*3+2]=z;const q=Z.loc(x,z);G[k]=Z.col(q[0],q[1],lv,h,N1(x,z),N2(x,z),N3(x,z),x,z,tc);
     const d=Math.hypot(x-SP[0],z-SP[1]);
+    const h=(d<=VAL_T?groundZ(Z,x,z,lv):d>=SOL_R?interp(x,z):
+      lerp(interp(x,z),groundZ(Z,x,z,lv),sst(SOL_R,VAL_T,d)))-(CRAT.size?creux(x,z):0);
+    hs[k]=h;P[k*3]=x;P[k*3+1]=h;P[k*3+2]=z;const q=Z.loc(x,z);G[k]=Z.col(q[0],q[1],lv,h,N1(x,z),N2(x,z),N3(x,z),x,z,tc);
+    if(d<VAL_T)couleurVallon(x,z,lv,h,tc);
     if(d<10){
-      const chaud=Z.spaK,amb=chaud*(.65*sst(3,0,Math.hypot(x-BRX,z-BRZ))+.32*sst(3.7,1.2,Math.hypot(x-PGX,z-PGZ)));
+      const chaud=Z.spaK,amb=chaud*(.38*sst(3,0,Math.hypot(x-BRX,z-BRZ))+.18*sst(3.7,1.2,Math.hypot(x-PGX,z-PGZ)));
       const vert=chaud*sst(1.6,0,Math.abs(d-rive(Math.atan2(z-SP[1],x-SP[0]))));
       tc[0]+=amb;tc[1]+=.42*amb+.095*vert;tc[2]+=.12*amb+.084*vert;G[k]+=.5*vert+.66*amb
     }
@@ -844,9 +906,160 @@ function solFin(lv){
   for(let b=0;b<h2;b++)for(let a=0;a<w2;a++){const k=b*w2+a,l=hs[b*w2+Math.max(0,a-1)],r=hs[b*w2+Math.min(w2-1,a+1)],d=hs[Math.max(0,b-1)*w2+a],u=hs[Math.min(h2-1,b+1)*w2+a];
     const nx=(l-r)/(2*dd),nz=(d-u)/(2*dd),L=Math.hypot(nx,1,nz);N[k*3]=nx/L;N[k*3+1]=1/L;N[k*3+2]=nz/L}
   for(const nm of['position','color','normal','glow'])A[nm].needsUpdate=true;m.geometry.computeBoundingSphere()}
+// Les triangles de la petite grille ont tous la diagonale B-C.
+Z.solVallon=(x,z)=>{
+  if(!solV)return;
+  const {x0,z0,W,Hh,dd,ci,actif,hs}=solV,fx=(x-x0)/dd,fz=(z-z0)/dd;
+  if(fx<0||fz<0||fx>=W-1||fz>=Hh-1)return;
+  const i=Math.floor(fx),j=Math.floor(fz);
+  if(!actif[Math.floor(j/SOL_N)*ci+Math.floor(i/SOL_N)])return;
+  const u=fx-i,v=fz-j,k=j*W+i,a=hs[k],b=hs[k+1],c=hs[k+W],d=hs[k+W+1];
+  return u+v<=1?a+u*(b-a)+v*(c-a):d+(1-u)*(c-d)+(1-v)*(b-d)
+};
+Z.recalerVallon=(x,z,r)=>{
+  if(solV&&Math.hypot(x-SP[0],z-SP[1])<SOL_R+r+CELL*3)Z.update(Z.lv)
+};
+/* Un même profil irrégulier pour le mur, ses corniches en surplomb et les racines.
+   Pas de toit au-dessus du bassin. Les deux bouts se perdent dans les talus du sentier. */
+function paroisCenote(){
+  const facettes=[],couleurs=[],plantes=[],N=SOL_LEGER?92:146;
+  const profil=[[-.09,-.03],[.095,.025],[.14,.035],[.155,.13],[.22,.14],[.24,.045],
+    [.31,.07],[.34,.17],[.43,.18],[.47,.10],[.53,.12],[.55,.25],[.62,.26],
+    [.68,.115],[.73,.005],[.77,-.06],[.805,-.04],[.855,.14],[.91,.24],[.96,.53],[.89,1.29]];
+  const roche=[0x464d44,0x736857,0x90816c,0x635c52,0x47463a,0x796957,0x9c876f,0x7b705d,
+    0x4c5041,0x675a4e,0x998468,0x6d6255,0x4b473d,0x544c3c,0x453d35,0x796853,0xaf926e,0x967957,0x74764b,0x55623f];
+  function point(a,j){
+    const [h,k]=profil[j],r0=pied(a),r1=corniche(a);
+    const bord=sst(.52,.76,Math.abs(Math.atan2(Math.sin(a-VAL_A),Math.cos(a-VAL_A))));
+    const r=lerp(r0,r1,k)+.27*Math.sin(19*a+3*h)+.16*Math.cos(a*33-h*4)+(1-bord)*5.1;
+    const y=VAL_P*(h+.029*Math.sin(5*a+2*h)+.015*Math.sin(a*14)+.008*Math.cos(27*a+j));
+    return [Math.cos(a)*r,y,Math.sin(a)*r]
+  }
+  for(let i=0;i<N;i++){
+    const a=VAL_A+.52+(TAU-1.04)*i/N,b=VAL_A+.52+(TAU-1.04)*(i+1)/N;
+    for(let j=0;j<profil.length-1;j++){
+      const A=point(a,j),B=point(b,j),C=point(a,j+1),D=point(b,j+1);
+      const c=LIN(roche[j]),k=.75+.33*hash(i,7)+.16*hash(i,j);
+      for(const q of [A,B,C,B,D,C]){facettes.push(...q);couleurs.push(c[0]*k,c[1]*k,c[2]*k)}
+    }
+    if(i%4===1){
+      const [x,y,z]=point(a,16),longueur=1.8+5.3*hash(i,4);
+      for(let l=0;l<3;l++){
+        const v=new THREE.CatmullRomCurve3(Array.from({length:7},(_,k)=>{
+          const t=k/6,r=-.18-.32*Math.sin(t*PI)+.17*Math.cos(i+k);
+          return new THREE.Vector3(x+r*Math.cos(a)+.19*l,y+.19-longueur*t*(1-l*.19),z+r*Math.sin(a)+.16*Math.sin(l+k))
+        }));
+        plantes.push([new THREE.TubeGeometry(v,8,.028+l*.009,4),l===0?0x423621:0x485a2c]);
+        for(let n=0;n<6;n++){
+          const p=v.getPoint(.1+.14*n),g=new THREE.OctahedronGeometry(.16).scale(.56,1.35,.36);
+          g.rotateZ(n%2?-.73:.73);g.rotateY(-a);g.translate(p.x,p.y,p.z);
+          plantes.push([g,n%2?0x728445:0x425c35])
+        }
+      }
+    }
+  }
+  // Touffes de fougères dans les fissures humides.
+  for(let i=0;i<34;i++){
+    const a=VAL_A+.82+hash(i,19)*(TAU-1.64),[x,y,z]=point(a,i%3===0?2:i%3===1?6:10);
+    for(let j=0;j<9;j++){
+      const angle=j*TAU/9+hash(i,j),L=.36+.75*hash(j,i+18);
+      const f=new THREE.OctahedronGeometry(1).scale(.082,L*.54,.035);
+      f.translate(0,L*.48,0);f.rotateZ(.6+hash(i,j)*1.1);f.rotateY(angle-a);
+      f.translate(x,y,z);plantes.push([f,j%2?0x789340:0x406132])
+    }
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(facettes,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(couleurs,3));g.computeVertexNormals();
+  const m=mesh(mergeVC([[g,0xffffff],...plantes]),M(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.92}));
+  // Le reflet turquoise reste près de la ligne d'eau. Un seul matériau pour toute la paroi.
+  m.material.onBeforeCompile=sh=>{
+    sh.uniforms.tempsSource=eauU.uT;sh.uniforms.chaleurSource=eauU.uLk;
+    sh.vertexShader='varying vec3 vRoc;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      vRoc=position;`);
+    sh.fragmentShader='varying vec3 vRoc;uniform float tempsSource,chaleurSource;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      float bas=1.-smoothstep(0.,5.8,vRoc.y);
+      float onde=.5+.5*sin(vRoc.x*3.4+vRoc.y*5.+sin(vRoc.z*4.-tempsSource*.72)+tempsSource*.88);
+      totalEmissiveRadiance+=bas*chaleurSource*vec3(.012,.089,.078)*(.4+.6*onde*onde);
+      totalEmissiveRadiance+=diffuseColor.rgb*.075;`)
+  };
+  m.name='CIT-calcaire';m.position.set(SP[0],0,SP[1]);return m
+}
+// Draps en lin posés sur le sable. Chaque bord suit le relief.
+function lingePlage(){
+  const pieces=[];
+  for(const s of [-1,1]){
+    const a=PLAGE+.21+s*.094;
+    for(let i=0;i<14;i++){
+      const r=6.62+i*.143;
+      pieces.push([box(.147,.035,.92,Math.cos(a)*r,.025,Math.sin(a)*r,-a),
+        i===1||i===12?0xfce4af:s<0?0x247e78:0xa14535])
+    }
+    pieces.push([cyl(.13,.13,.68,10,0,0,0).rotateX(PI/2).rotateY(-a).translate(Math.cos(a)*8.32,.156,Math.sin(a)*8.32),0xf6e5cc])
+  }
+  const o=mesh(merge(pieces),M(0xffffff,{vertexColors:true}),false);
+  o.position.set(SP[0],0,SP[1]);o.name='CIT-plage';return o
+}
+let parois,linge;
+const solLocal=(x,z)=>Z.solVallon(x,z)??groundZ(Z,x,z);
+function asseoirBlocs(m,blocs){
+  const g=m.geometry,a=g.attributes.position;
+  if(!g.userData.origine)g.userData.origine=a.array.slice();
+  const base=g.userData.origine;
+  for(const [i,n,x,z] of blocs){
+    const y=solLocal(m.position.x+x,m.position.z+z)-m.position.y;
+    for(let j=i;j<i+n;j++)a.setY(j,base[3*j+1]+y)
+  }
+  a.needsUpdate=true;g.computeBoundingSphere()
+}
+function recalerDecor(lv){
+  if(!parois){
+    parois=paroisCenote();linge=lingePlage();
+    Z.proches=[solV.m,parois,linge,galetsM,eauM,margelleM,spaM,braseroM,pergolaM,pergolaNeige,
+      voute,maelleB,brume,brume2,volutes,vapeur,spaGl,spaFl,spaFeu,bougies.m,
+      valS.m,valK.m,valB.m,valC.m,pins.m,ruinesM,lanterneM,lueurR,tenteM,marmiteM,feuR];
+  }
+  parois.position.y=eauM.position.y-.12;
+  linge.visible=lv>-5;
+  const g=linge.geometry,a=g.attributes.position;
+  if(!g.userData.h)g.userData.h=Array.from({length:a.count},(_,j)=>a.getY(j));
+  for(let j=0;j<a.count;j++)a.setY(j,g.userData.h[j]+solLocal(SP[0]+a.getX(j),SP[1]+a.getZ(j)));
+  a.needsUpdate=true;g.computeBoundingSphere();
+  asseoirBlocs(margelleM,blocsRive);asseoirBlocs(ruinesM,blocsRuine);
+  // Les fanaux de rive se posent sur la plus haute surface réellement présente.
+  margelleM.updateMatrixWorld(true);
+  const rayon=new THREE.Raycaster(new THREE.Vector3(),new THREE.Vector3(0,-1,0));
+  for(const o of bougies.a){
+    const h=solLocal(o.x,o.z);rayon.ray.origin.set(o.x,h+4,o.z);
+    const roc=rayon.intersectObject(margelleM)[0];
+    o.y=Math.max(h,roc?roc.point.y:h)+.025
+  }
+  bougies.set(()=>lv>-5?1:0);
+  for(const s of piliersRuine)s.y1=solLocal(s.x,s.z)+s.h;
+  lanterneM.position.y=solLocal(RC[0]+2,RC[1]-6)+10.5;
+  tenteSol.y1=tenteM.position.y+2.38*tenteM.scale.y;
+}
+function recalerArbres(){
+  for(const [arbres,sommets] of [[spruce,caps],[birch,crown],[valS,valK],[valB,valC],[pins,null]]){
+    arbres.a.forEach((o,i)=>{
+      if(!o.sx)return;
+      const y=Z.solVallon(o.x,o.z);if(y===undefined)return;
+      const h=y-.24,haut=sommets&&sommets.a[i];
+      if(haut)haut.y+=h-o.y;
+      o.y=h
+    })
+  }
+}
+
 const vieuxUpdate7=Z.update;
-Z.update=lv=>{vieuxUpdate7(lv);if(Z.reg&&typeof terrain!=='undefined'&&terrain)solFin(lv)};
+Z.update=lv=>{
+  const actif=Z.reg&&typeof terrain!=='undefined'&&terrain;
+  if(actif){Z.spaK=sst(-5,-1,lv)*(.75+.35*wpos(lv));solFin(lv);recalerArbres()}
+  vieuxUpdate7(lv);
+  if(actif)recalerDecor(lv)
+};
 /* Maëlle rejoint la source dès qu'elle est dégelée. */
+margelleM.name='CIT-berge';ruinesM.name='CIT-ruines';tenteM.name='CIT-tente';braseroM.name='CIT-brasero';
 eauM.name='CIT-source';voute.name='CIT-ciel-bain';spaM.name='CIT-terrasse';
 const MB0=[SP[0]+Math.cos(PGA+PI)*2.8,SP[1]+Math.sin(PGA+PI)*2.8];let mbX=MB0[0],mbZ=MB0[1],assisT=0,mbF=null;
 const vieuxTick8=Z.tick;
@@ -911,7 +1124,7 @@ Z.build=()=>{vieuxBuild9();const s0=_s;
   if(!pinsFaits){pinsFaits=true;let sd=4242;const R=(a,b)=>{sd=(sd*16807)%2147483647;return a+(b-a)*sd/2147483647};
     for(let i=0;i<70&&pins.a.length<34;i++){const a=R(0,TAU),r=R(VAL_R1+1.5,40),x=SP[0]+Math.cos(a)*r,z=SP[1]+Math.sin(a)*r;
       if(valSentier(x,z)>.02||Math.hypot(x-RC[0],z-RC[1])<20||!inPoly(Z.poly,x,z)||dPoly(Z.poly,x,z)<6)continue;const s=R(.85,1.3);pins.add(x,groundZ(Z,x,z,0)-.3,z,s,R(.9,1.25)*s,s,R(0,6))}
-    pins.make();
+    pins.make();pins.m.name="CIT-pins";
     brume2=points(B2,13,{blending:THREE.NormalBlending,opacity:.15});volutes=points(BV,3.3,{opacity:.17});
     for(let i=0;i<B2;i++)b2S.push([R(-1,1),R(0,40),R(.25,1),R(.2,3.2),R(0,9),R(.6,1.4)]);for(let i=0;i<BV;i++)bvS.push([R(0,TAU),Math.sqrt(R(0,1))*3.8,R(0,1),R(.6,1.4)])}
   _s=s0};
@@ -922,13 +1135,31 @@ Z.tick=(t,dt)=>{vieuxTick9(t,dt);if(!brume2)return;const cam=camera.position,dC=
   /* nappes : elles glissent avec le vent d'un bord à l'autre du vallon, montent un peu le long des parois, respirent */
   const B=brume2;B.visible=dC<230&&bk>0;if(B.visible){const wx=Math.cos(.6),wz=Math.sin(.6),fs=fogK(SP[0],y0,SP[1]),lvb=Z.lv||0,tb=lvb>0?1:.92;
     for(let i=0;i<B2;i++){const q=b2S[i],u=((q[1]+t*q[2]*.55)%40)-20,off=q[0]*(VAL_R1+2)+Math.sin(t*.07+q[4])*2.5,x=SP[0]+wx*u-wz*off,z=SP[1]+wz*u+wx*off,d=Math.hypot(x-SP[0],z-SP[1]);
-      const y=y0+q[3]+sst(VAL_R0,VAL_R1,d)*VAL_P*.75+Math.sin(t*.23+q[4])*.4;B.P[i*3]=x;B.P[i*3+1]=y;B.P[i*3+2]=z;
+      const y=Math.max(y0,solLocal(x,z))+q[3]+Math.sin(t*.23+q[4])*.4;B.P[i*3]=x;B.P[i*3+1]=y;B.P[i*3+2]=z;
       const dc=Math.hypot(x-cam.x,y-cam.y,z-cam.z),f=(1-.85*assisK)*bk*fs*(.5+.5*Math.sin(t*.19+q[4]*1.3))*sst(VAL_R1+5,VAL_R1-3,d)*sst(0,4,u+20)*sst(0,4,20-u)*sst(3,10,dc)*.9;B.C[i*3]=f*tb;B.C[i*3+1]=f*tb;B.C[i*3+2]=f}B.up()}
   /* volutes : de fins filets de vapeur qui montent de l'eau en tournant */
   const V=volutes;V.visible=dC<120&&bk>0&&(Z.vapK||0)>0;if(V.visible){const k=(Z.vapK||0);for(let i=0;i<BV;i++){const q=bvS[i],ph=(t*.09*q[3]+q[2])%1,a=q[0]+ph*2.5;
       const x=SP[0]+Math.cos(a)*(q[1]+ph*1.2),z=SP[1]+Math.sin(a)*(q[1]+ph*1.2),y=y0+.15+ph*4.5;V.P[i*3]=x;V.P[i*3+1]=y;V.P[i*3+2]=z;
       const f=(1-.85*assisK)*Math.sin(ph*PI)*k*sst(2.5,8,Math.hypot(x-cam.x,y-cam.y,z-cam.z))*.95;V.C[i*3]=f*(.62+.32*ph);V.C[i*3+1]=f;V.C[i*3+2]=f*(.92+.08*ph)}V.up()}};
 /* 2.73 : crochets pour falardeau-lieux.js (les lieux du livre) : ranger les arbres d'un endroit, faire sonner la cloche, savoir si l'on est au bain */
+Z.dansCenote=(p,cam)=>!!Z.proches&&Math.hypot(p.x-SP[0],p.z-SP[1])<10.5&&
+  Math.hypot(cam.x-SP[0],cam.z-SP[1])<11.4&&Math.max(cam.y,p.y)<eauM.position.y+7;
+Z.effetsCenote=[];
+// Raccourcir la perche de caméra avant la roche, sans survoler la paroi.
+Z.perche=(x,y,z,dx,dy,dz)=>{
+  if(!solV||Math.hypot(x-SP[0],z-SP[1])>29)return 1;
+  const n=Math.ceil(Math.hypot(dx,dz)/.31);
+  const dedans=Math.hypot(x-SP[0],z-SP[1])<9.4&&y<eauM.position.y+5;
+  for(let i=1;i<=n;i++){
+    const t=i/n,h=Z.solVallon(x+t*dx,z+t*dz);
+    if(h!==undefined&&h+.64>y+t*dy)return (i-1)/n;
+    if(dedans){
+      const u=x+t*dx-SP[0],v=z+t*dz-SP[1],a=Math.atan2(v,u);
+      if(angD(a,VAL_A)>.56&&Math.hypot(u,v)>pied(a)-.32&&u*dx+v*dz>0)return Math.max(.07,(i-1)/n)
+    }
+  }
+  return 1
+};
 Z.source=SP;Z.auBain=()=>assis;Z.sonner=(n,lv)=>{cloches(n,lv);cloche.v+=1.6};Z.carillon=carillon;
 Z.ranger=f=>{for(const [A,B] of[[spruce,caps],[birch,crown]]){A.a.forEach((o,i)=>{if(f(o.x,o.z)){o.sx=o.sy=o.sz=0;const c=B.a[i];if(c)c.sx=c.sy=c.sz=0}});A.set();B.set()}};
 })();

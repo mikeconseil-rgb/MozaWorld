@@ -8,6 +8,14 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.73.4 (26 décembre) — Le cénote de Falardeau
+
+Le spa se trouve maintenant au fond d’un vallon de 15 m entre des parois calcaires. Le sentier des ruines mène à une plage de sable en pente douce. Le ciel reste ouvert au-dessus du bain. À pied, le héros et les décors se calent sur les triangles visibles du vallon, y compris après une déformation du sol.
+
+Quand le héros et la caméra sont à l’abri des parois, le rendu se concentre sur le cénote, le sentier et le ciel. La météo extérieure et les animations des zones lointaines s’interrompent. Les données du monde restent en mémoire pour la remontée.
+
+Cette modification concerne l’exploration Web. Le test de Falardeau vérifie les deux mailles du terrain, la descente, les appuis des décors et le retour au rendu complet. Il ne mesure pas les performances sur console.
+
 ## Version 2.73.3 (26 décembre) — Le sourire de Maëlle
 
 Maëlle sourit à l’approche du héros et son visage se détend quand elle regarde le ciel. Les racines des mèches suivent la tête et les pointes restent près des épaules. Les reflets auburn s’atténuent avec la distance. Le portrait du dialogue reprend le nouveau visage.

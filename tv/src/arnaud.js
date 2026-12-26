@@ -25,7 +25,7 @@ function calerRayon(){
   rayon.scale.y=halo.scale.y=longueur}
 const basique=(r,g,b,o)=>new THREE.MeshBasicMaterial(Object.assign({color:new THREE.Color(r,g,b)},o||{}));
 const additif={transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false};
-function preparer(){prets=true;
+function preparer(){prets=true;const debut=scene.children.length;
   rayon=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,8,1,true),basique(2.6,3,3,{fog:false}));halo=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,8,1,true),basique(.2,1.6,2.2,Object.assign({opacity:.55},additif)));
   for(const m of[rayon,halo]){m.visible=false;m.frustumCulled=false;scene.add(m)}
   for(let i=0;i<3;i++){const boule=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),basique(3,2,.7,additif)),onde=new THREE.Mesh(new THREE.RingGeometry(.78,1,28),basique(2.6,1.2,.3,Object.assign({side:THREE.DoubleSide},additif))),
@@ -35,7 +35,8 @@ function preparer(){prets=true;
     const pts=new THREE.Points(g,new THREE.PointsMaterial(Object.assign({size:.6,vertexColors:true},additif)));pts.frustumCulled=false;pts.visible=false;scene.add(pts);
     etinc={pts,pos,col,N,v:new Float32Array(N*3),vie:new Float32Array(N),n:0}}
   for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+((i*7)%5)*.12,0),M(0x2c2622,{roughness:.95}));m.visible=false;m.castShadow=true;scene.add(m);eclats.push({m,v:[0,0,0],r:[0,0,0],t:0})}
-  for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),basique(.55,.15,.02,Object.assign({opacity:0},additif)));m.visible=false;scene.add(m);braises.push({m,t:9})}}
+  for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),basique(.55,.15,.02,Object.assign({opacity:0},additif)));m.visible=false;scene.add(m);braises.push({m,t:9})}
+  CIT.effetsCenote.push(...scene.children.slice(debut))}
 function son(f){if(typeof AX==='undefined'||!AX||!soundOn)return;try{f(AX.currentTime)}catch(_){}}
 /* « piou » du rayon, puis le boum */
 function sonTir(retard){son(t=>{const o=AX.createOscillator(),g=AX.createGain();o.type='sawtooth';o.frequency.setValueAtTime(1900,t);o.frequency.exponentialRampToValueAtTime(240,t+.2);

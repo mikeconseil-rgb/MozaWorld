@@ -87,7 +87,9 @@ function creux(x,z){const fi=(x-X0)/CELL,fj=(z-Z0)/CELL,i=Math.floor(fi),j=Math.
   const k=j*GW+i,a=CRAT.get(k)||0,b=CRAT.get(k+1)||0,c=CRAT.get(k+GW)||0,d=CRAT.get(k+GW+1)||0;if(!(a||b||c||d))return 0;const u=fi-i,v=fj-j;
   if((i+j)&1)return u+v<=1?a+u*(b-a)+v*(c-a):d+(1-u)*(c-d)+(1-v)*(b-d);
   return v>=u?a+v*(c-a)+u*(d-c):a+u*(b-a)+v*(d-b)}
-const ground=(x,z)=>{const Z=zoneAt(x,z);return Z?groundZ(Z,x,z)-(CRAT.size?creux(x,z):0):-30};
+const ground=(x,z)=>{const Z=zoneAt(x,z);if(!Z)return -30;
+  const fin=Z.solVallon&&Z.solVallon(x,z);
+  return fin===undefined?groundZ(Z,x,z)-(CRAT.size?creux(x,z):0):fin};
 
 /* ---------- Rendu ---------- */
 const canvas=document.getElementById('vue');
@@ -241,6 +243,8 @@ function creuser(x,z,r,d){if(!terrain)return false;let lo=1e9,hi=-1;
   if(hi<0)return false;lo-=GW+1;hi+=GW+1;
   for(let j=j0-1;j<=j1+1;j++){const V=[];for(let i=i0-1;i<=i1+1;i++)V.push(j*GW+i);normals(V)}
   const at=terrain.geometry.attributes;for(const n of['position','color','normal']){const A=at[n];A.updateRange.offset=lo*A.itemSize;A.updateRange.count=(hi-lo+1)*A.itemSize;A.needsUpdate=true}
+  const zone=zoneAt(x,z);
+  if(zone&&zone.recalerVallon)zone.recalerVallon(x,z,r);
   return true}
 function normals(V){const f=k=>{const i=k%GW,j=(k/GW)|0,l=tP[(i>0?k-1:k)*3+1],r=tP[(i<GW-1?k+1:k)*3+1],d=tP[(j>0?k-GW:k)*3+1],u=tP[(j<GH-1?k+GW:k)*3+1];
     const nx=l-r,ny=2*CELL,nz=d-u,s=1/Math.hypot(nx,ny,nz);tN[k*3]=nx*s;tN[k*3+1]=ny*s;tN[k*3+2]=nz*s};
@@ -292,7 +296,7 @@ function stepAtmo(Z,dt,t,px,py,pz){
   hemi.color.setRGB(...A.hs);hemi.groundColor.setRGB(...A.hg);hemi.intensity=A.hI;
   sky.position.copy(camera.position);
   /* météo */
-  const n=Math.floor(clamp(A.wn,0,1)*WN),P=weather.P,cx=camera.position.x,cy=camera.position.y,cz=camera.position.z,B=70,BY=44;
+  const n=CIT.cenoteActif?0:Math.floor(clamp(A.wn,0,1)*WN),P=weather.P,cx=camera.position.x,cy=camera.position.y,cz=camera.position.z,B=70,BY=44;
   weather.geometry.setDrawRange(0,n);weather.material.size=A.ws;weather.material.color.setRGB(A.wc[0]*A.wI,A.wc[1]*A.wI,A.wc[2]*A.wI);
   for(let i=0;i<n;i++){const s0=wSeed[i*4],s1=wSeed[i*4+1],s2=wSeed[i*4+2],s3=wSeed[i*4+3];
     let x=s0*B+Math.sin(t*.4*(.5+s3)+s1*40)*A.wd,y=s1*BY-t*A.wv*(.6+.8*s3),z=s2*B+Math.cos(t*.33*(.5+s0)+s3*40)*A.wd;

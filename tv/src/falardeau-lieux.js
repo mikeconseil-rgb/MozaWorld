@@ -10,8 +10,10 @@
 const Z=CIT,vc=(o)=>M(0xffffff,Object.assign({vertexColors:true},o||{})),pol=(a,r)=>[Math.cos(a*D2R)*r,Math.sin(a*D2R)*r];
 let gr=2512;const rrE=(a,b)=>{gr=(gr*16807)%2147483647;return a+(b-a)*gr/2147483647};   /* hasard propre au fichier : le reste du monde ne bouge pas */
 const BO=0x6e4a30,BC=0x8a6040,BF=0x4a3222,NE=0xd6dee8,PI1=0x8a847a,PI2=0x6a645c,FER=0x2a2624;
-/* hauteur du sol tel qu'il est dessiné (grande grille), pour que rien ne flotte */
-function gVu(x,z){const fx=(x-X0)/CELL,fz=(z-Z0)/CELL,i=Math.floor(fx),j=Math.floor(fz),u=fx-i,w=fz-j,k=j*GW+i,a=tP[k*3+1],b=tP[k*3+4],c=tP[(k+GW)*3+1],d=tP[(k+GW)*3+4];
+/* Dans le vallon la grille principale est cachée sous la surface détaillée. */
+function gVu(x,z){
+  const fin=Z.solVallon(x,z);if(fin!==undefined)return fin;
+  const fx=(x-X0)/CELL,fz=(z-Z0)/CELL,i=Math.floor(fx),j=Math.floor(fz),u=fx-i,w=fz-j,k=j*GW+i,a=tP[k*3+1],b=tP[k*3+4],c=tP[(k+GW)*3+1],d=tP[(k+GW)*3+4];
   if((i+j)&1)return u+w<1?a+(b-a)*u+(c-a)*w:d+(c-d)*(1-u)+(b-d)*(1-w);return w>u?a+(d-c)*u+(c-a)*w:a+(b-a)*u+(d-b)*w}
 /* ---------- Pièces ---------- */
 /* maison de rondins : murs, pignons, toit de bardeaux, neige épaisse, cheminée, porte et fenêtres (celles-ci à part, pour la lueur) */
@@ -133,7 +135,7 @@ Z.build=()=>{vb();const s0=_s;
   poteaux=inst(poteauG,vc());for(const [id,a,b] of S){const l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(l/15)),ux=(b[0]-a[0])/l,uz=(b[1]-a[1])/l;
     for(let i=1;i<=n;i++){const t=(i-.35)/n*l,s=i%2?1:-1,x=a[0]+ux*t-uz*s*2.1,z=a[1]+uz*t+ux*s*2.1;if(Math.hypot(x-Z.source[0],z-Z.source[1])<27||ACT.some(L=>Math.hypot(x-L.x,z-L.z)<L.ran*.55))continue;
       const ry=Math.atan2(-uz,ux)+(s>0?PI/2:-PI/2),o={id,x,z,ry,lx:x+Math.cos(ry)*.55,lz:z-Math.sin(ry)*.55,ph:rrE(0,9),y:0};PO.push(o);poteaux.add(x,0,z,1,1,1,ry)}}
-  poteaux.make();lueP=points(PO.length,2.5);fum=points(FN,3.6,{blending:THREE.NormalBlending,opacity:.34});etin=points(EN,.42);fete=points(LN,6.5);
+  poteaux.make();poteaux.m.name='CIT-fanaux';lueP=points(PO.length,2.5);fum=points(FN,3.6,{blending:THREE.NormalBlending,opacity:.34});etin=points(EN,.42);fete=points(LN,6.5);
   for(let i=0;i<EN;i++)E0.push([rrE(-1,1),rrE(.4,1),rrE(-1,1),rrE(0,1)]);for(let i=0;i<LN;i++)F0.push([rrE(0,TAU),rrE(6,62),rrE(0,1),rrE(.6,1.4),rrE(0,9)]);
   const B=(L,u,v,hu,hv,h)=>{const p=L.w(u,v),s=sBox(Z,p[0],p[1],hu,hv,-L.ry,-20,h);s.dh=h;s.L=L;ponts.push(s);return s},C=(L,u,v,r,h)=>{const p=L.w(u,v),s=sCyl(Z,p[0],p[1],r,-20,h);s.dh=h;s.L=L;ponts.push(s);return s};
   B(PAR.cabane,0,0,2.7,2.3,4.2);B(PAR.cabane,3.9,-.6,.9,.6,1.1);B(PAR.cabane,-3.5,1.2,.6,.6,1.1);B(PAR.auberge,0,0,4.8,3.1,5.4);C(PAR.auberge,-3.4,3.7,.8,1.6);
