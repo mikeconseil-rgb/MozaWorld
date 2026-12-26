@@ -8,6 +8,15 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.73.1 (26 décembre) — Le bain sous les aurores
+
+À Saint-David-de-Falardeau, entrer dans la source et rester immobile environ 1,5 seconde. Maëlle se place en face du héros, puis le regard monte vers les constellations. La première étoile filante passe après environ onze secondes de bain. Bouger rend la main. Le bain reste disponible jusqu’au niveau −4 inclus. À −5 ou moins, le bassin gèle et le troll laisse le passage sans accorder la page.
+
+- Le fond du bassin suit son contour. Les marches, le plancher et les piliers suivent le relief. La vapeur, les reflets et les galets accompagnent la transition vers le gel.
+- Maëlle porte sa tresse et sa mèche blanche. Son portrait animé dans la source a ses propres yeux et son éclairage. Son ancienne position aux ruines ne bloque plus le passage.
+- Le menu suspend la collecte des objets et empêche de lancer le bain. Les objets oscillent autour d’une hauteur fixe. Une seconde visite au troll ne rebloque plus le pont.
+- Exécuter `node tv/tools/test-falardeau.cjs` et `sh tv/build.sh` depuis la racine. Le premier simule la scène avec Three.js sans navigateur sur les deux maillages. Il ne mesure pas le débit d’images. Pour le contrôle visuel en jeu, vérifier l’entrée depuis la rive et la terrasse, la sortie pendant la montée du regard, le bain aux niveaux −4, 0 et +7, puis le gel à −5. Contrôler également en mode léger avec `?leger=1`.
+
 ## Version 2.73 (26 décembre) : les lieux du livre à trouver
 Demande : « travaille toute la nuit sur la zone. Activités et beauté. Lieu du ki ré a trouvé » (lu : « lieux du livre à trouver »). Fichier `src/falardeau-lieux.js`, avec quatre crochets au bout du bloc CIT de `zones1.js`.
 - **Sept lieux** : la cabane du rôdeur, l'auberge de Daria, la forge (et Brindille), le pont du troll sur le torrent gelé, la cloche tombée, le col de l'impératrice, et la source chaude. Une page dorée flotte à chacun ; un rai doré la signale jusqu'à la découverte.

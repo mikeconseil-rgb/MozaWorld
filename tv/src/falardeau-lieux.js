@@ -97,7 +97,7 @@ const LI=[
 const ACT=LI.slice(0,6),PAR={};for(const L of LI)PAR[L.id]=L;
 let st={};try{st=JSON.parse(localStorage.getItem('mz-cit-lieux')||'{}')||{}}catch(_){st={}}
 const garder=()=>{try{localStorage.setItem('mz-cit-lieux',JSON.stringify(st))}catch(_){}},nb=()=>LI.filter(L=>st[L.id]).length;
-for(const L of ACT){[L.x,L.z]=pol(L.a,L.r);L.ry=L.rot*D2R;L.m=mesh(merge(L.geo),vc());L.geo=null;L.m.visible=false;L.y=0;L.t=-1;L.on=0;
+for(const L of ACT){[L.x,L.z]=pol(L.a,L.r);L.ry=L.rot*D2R;L.m=mesh(merge(L.geo),vc());L.geo=null;L.m.visible=false;L.y=0;L.t=-1;L.on=0;L.arme=true;
   L.w=(u,v)=>[L.x+Math.cos(L.ry)*u+Math.sin(L.ry)*v,L.z-Math.sin(L.ry)*u+Math.cos(L.ry)*v]}
 const enfant=(L,g,m,sh)=>{const o=new THREE.Mesh(g,m);o.castShadow=!!sh;o.receiveShadow=!!sh;L.m.add(o);return o};
 const vCab=enfant(PAR.cabane,merge(cab.F),verre([1,.6,.25])),vAub=enfant(PAR.auberge,merge(aub.F),verre([1,.6,.25])),
@@ -144,7 +144,7 @@ Z.build=()=>{vb();const s0=_s;
   for(const s of[-1,1])C(PAR.col,s*9.6,0,3.2,7);B(PAR.col,0,-3.2,.85,.7,2.4);
   _s=s0};
 const vu=Z.update;let feu=0,niv=0;
-Z.update=lv=>{vu(lv);niv=lv;if(!poteaux)return;const n=wneg(lv),p=wpos(lv);feu=sst(-5.2,-3,lv)*(.65+.45*p);
+Z.update=lv=>{vu(lv);niv=lv;if(!poteaux||!Z.reg)return;const n=wneg(lv),p=wpos(lv);feu=sst(-5,-3,lv)*(.65+.45*p);
   for(const L of ACT){L.y=gVu(L.x,L.z);if(L.id==='pont'){const a=L.w(-7,0),b=L.w(7,0);L.y=Math.max(L.y,gVu(a[0],a[1])-.1,gVu(b[0],b[1])-.1)}else{let m=L.y;for(const q of[[-2,-2],[2,-2],[-2,2],[2,2]]){const w=L.w(q[0],q[1]);m=Math.min(m,gVu(w[0],w[1]))}L.y=lerp(L.y,m,.6)}
     L.m.position.set(L.x,L.y,L.z);L.m.rotation.y=L.ry;L.m.visible=true;L.m.material.color.setRGB(lerp(1.15,.85,n)+.15*p,lerp(1.12,.86,n)+.1*p,lerp(1.1,.95,n));
     const q=L.w(L.pt[0],L.pt[1]);L.px=q[0];L.pz=q[1];L.py=L.id==='pont'?L.y+ARC(L.pt[0])+.2:gVu(q[0],q[1])}
@@ -161,39 +161,43 @@ const SONS={cabane(){[392,494,587,784].forEach((f,i)=>nt(i*.22,f,1.1,.06,'sine')
   cloche(){Z.sonner(1,Math.max(-2,niv)*.5-3);for(let i=0;i<3;i++)nt(1.2+i*2.2,41,1.9,.14,'sine')},col(){[880,784,659,587,494].forEach((f,i)=>nt(i*.38,f,1.8,.04,'sine'));nt(2.6,1568,1.6,.05,'sine')}};
 /* ---------- Carte du lieu ---------- */
 let carte=null,carteT=0;
-function montrer(L){if(!carte){carte=document.createElement('div');carte.id='mz-lieu';carte.style.cssText='position:fixed;left:2.2%;top:12%;width:min(37vw,350px);display:flex;gap:12px;align-items:center;padding:10px 14px;background:linear-gradient(#211a14f2,#16110df2);border:1px solid #c9a45c;border-radius:6px;color:#efe7d6;font-family:"Cormorant Garamond",Georgia,serif;box-shadow:0 6px 24px #000a;opacity:0;transition:opacity .5s;pointer-events:none;z-index:41';document.body.appendChild(carte)}
+function montrer(L){if(!carte){carte=document.createElement('div');carte.id='mz-lieu';carte.style.cssText='position:fixed;left:2.2%;top:12%;box-sizing:border-box;width:min(94vw,350px);max-height:82vh;overflow:hidden;display:flex;gap:12px;align-items:center;padding:10px 14px;background:linear-gradient(#211a14f2,#16110df2);border:1px solid #c9a45c;border-radius:6px;color:#efe7d6;font-family:"Cormorant Garamond",Georgia,serif;box-shadow:0 6px 24px #000a;opacity:0;transition:opacity .5s;pointer-events:none;z-index:41';document.body.appendChild(carte)}
   carte.innerHTML=(L.img?'<img alt="" src="img/zones/'+(L.img==='CIT-tableau-imperial'?'':'portraits/')+L.img+'.webp" style="width:30%;max-width:80px;aspect-ratio:3/4;object-fit:cover;border:1px solid #c9a45c;border-radius:4px">':'')+
     '<div><div style="letter-spacing:.1em;text-transform:uppercase;font-size:11px;color:#e8c77f">Lieu du livre · '+nb()+' sur 7</div><div style="font-size:19px;line-height:1.15">'+L.nom+'</div><div style="font-size:13px;opacity:.75;margin-bottom:3px">'+L.qui+'</div><div style="font-style:italic;font-size:15px;line-height:1.24">'+L.txt.replace(/ ([:;!?»])/g,'\u00a0$1').replace(/« /g,'«\u00a0')+'</div></div>';
   carte.style.opacity=1;carteT=9}
 let enFete=0,feteDit=false;
-function trouver(L){const neuf=!st[L.id];if(neuf){st[L.id]=1;garder();if(Z.carillon)Z.carillon()}
+function trouver(L){const neuf=!st[L.id];if(neuf){if(L.id==='pont')attenteTroll=3.2;st[L.id]=1;garder();if(Z.carillon)Z.carillon()}
   if(L.m)montrer(L);else if(typeof toast==='function')toast(L.nom,'Lieu du livre · '+nb()+' sur 7',L.txt);
   if(neuf&&nb()===7)enFete=7}
 /* ---------- À chaque image ---------- */
-const vt=Z.tick;let ar=0,av=null,invite=22,bainT=0,frappe=0,trollK=st.pont?1:0,bagueOK=!!st.col;
-Z.tick=(t,dt)=>{vt(t,dt);if(!poteaux)return;dt=dt||.016;const H=P,cam=camera.position,ok=niv>-5,jeu=typeof mode!=='undefined'&&mode==='monde',ici=Math.hypot(H.x,H.z)<330;
-  const bouge=av?Math.hypot(H.x-av[0],H.z-av[1])>.02:true;av=[H.x,H.z];ar=bouge?0:ar+dt;
+const vt=Z.tick;let ar=0,av=null,invite=22,bainT=0,frappe=0,attenteTroll=0,trollK=st.pont?1:0,bagueOK=!!st.col;
+Z.tick=(t,dt)=>{vt(t,dt);if(!poteaux||!Z.reg)return;dt=dt||.016;const H=P,cam=camera.position,ok=niv>-5,jeu=typeof mode!=='undefined'&&mode==='monde',ici=Math.hypot(H.x,H.z)<330;
+  const bouge=av?Math.hypot(H.x-av[0],H.z-av[1])>.02:true;av=[H.x,H.z];ar=!jeu||!ok||bouge?0:ar+dt;
   if(carteT>0){carteT-=dt;if(carteT<=0||!jeu)carte.style.opacity=0,carteT=0}
   if(jeu&&ici&&nb()<7&&ok&&invite>0){invite-=dt;if(invite<=0){if(toastT>0)invite=2;else toast('Les lieux du livre','Saint-David-de-Falardeau · '+nb()+' sur 7','Suivez les lanternes et les rais dorés. Arrêtez-vous près d\'une page pour vivre la scène.')}}
   /* la source : rester au bain compte comme lieu trouvé */
-  if(Z.auBain()&&ok){bainT+=dt;if(bainT>12&&!st.source)trouver(PAR.source)}else bainT=0;
-  if(enFete>0){enFete-=dt;if(enFete<=0){feteDit=true;if(typeof toast==='function')toast('La fête des lanternes','Les sept lieux du livre sont trouvés','Le village lâche ses lanternes. Là-haut, quelqu\'un répond. Trois mots, et l\'hiver est moins long.');Z.sonner(3,Math.max(1,niv))}}
+  if(jeu&&Z.auBain()&&ok){bainT+=dt;if(bainT>12&&!st.source)trouver(PAR.source)}else bainT=0;
+  if(jeu&&ok&&enFete>0){enFete-=dt;if(enFete<=0){feteDit=true;if(typeof toast==='function')toast('La fête des lanternes','Les sept lieux du livre sont trouvés','Le village lâche ses lanternes. Là-haut, quelqu\'un répond. Trois mots, et l\'hiver est moins long.');Z.sonner(3,Math.max(1,niv))}}
   if(!ici){for(let i=0;i<6;i++)pages[i].visible=rais[i].visible=false;for(const q of[lueP,fum,etin,fete])q.visible=false;return}
   /* pages, rais, arrêt */
   ACT.forEach((L,i)=>{const d=Math.hypot(H.x-L.px,H.z-L.pz),pg=pages[i],v=ok&&!st[L.id];pg.visible=v;rais[i].visible=v;
     if(v){pg.position.set(L.px,L.py+1.55+Math.sin(t*1.7+i)*.12,L.pz);pg.rotation.set(0,t*.9+i,.08*Math.sin(t+i));rais[i].position.set(L.px,L.py-.3,L.pz)}
     const pres=d<L.ray&&Math.abs(H.y-L.py)<2.5;if(!pres)L.arme=true;
     if(jeu&&ok&&pres&&ar>1.4&&L.arme){L.arme=false;L.t=0;if(son()&&SONS[L.id])SONS[L.id]();trouver(L);frappe=0}
-    if(L.t>=0){L.t+=dt;if(L.t>11)L.t=-1}
+    if(jeu&&L.t>=0){L.t+=dt;if(L.t>11)L.t=-1}
     L.on+=((L.t>=0?1:0)-L.on)*Math.min(1,dt*1.8)});
   const C1=PAR.cabane,A1=PAR.auberge,F1=PAR.forge,T1=PAR.pont,K1=PAR.cloche,I1=PAR.col,vac=.92+.05*Math.sin(t*5.3)+.03*Math.sin(t*13);
   {const k=(.1+(st.cabane?.9:.1)*feu+C1.on*.8)*vac;vCab.material.color.setRGB(1.5*k,.85*k,.32*k)}{const k=(.12+.95*feu+A1.on)*vac;vAub.material.color.setRGB(1.6*k,.9*k,.34*k)}
   {const k=(.12+feu*(.8+.2*Math.sin(t*2.2))+F1.on*.8);brais.material.color.setRGB(2.6*k,.75*k,.12*k)}
   /* le troll : assis au milieu, il se pousse quand on lui a dit vrai */
-  trollK+=((st.pont&&(T1.t<0||T1.t>3.2)?1:0)-trollK)*Math.min(1,dt*1.1);sTroll.on=trollK<.6;{const u=lerp(0,8.9,trollK),v=lerp(0,4.4,trollK),q=T1.w(8.9,4.4),y=lerp(ARC(0)+.15,gVu(q[0],q[1])-T1.y,trollK),r=-PI/2+Math.sin(t*.4)*.12;for(const o of[troll,yeux]){o.position.set(u,y,v);o.rotation.set(0,r,0)}
+  if(jeu)attenteTroll=Math.max(0,attenteTroll-dt);
+  // Lorsque la page disparaît sous le gel, laisser franchir le pont sans créditer la quête.
+  if(!ok)trollK=1;
+  else if(jeu)trollK+=((st.pont&&attenteTroll<=0?1:0)-trollK)*Math.min(1,dt*1.1);
+  sTroll.on=ok&&trollK<.6;{const u=lerp(0,8.9,trollK),v=lerp(0,4.4,trollK),q=T1.w(8.9,4.4),y=lerp(ARC(0)+.15,gVu(q[0],q[1])-T1.y,trollK),r=-PI/2+Math.sin(t*.4)*.12;for(const o of[troll,yeux]){o.position.set(u,y,v);o.rotation.set(0,r,0)}
     troll.scale.set(1.15,1.15*(1+.018*Math.sin(t*1.1)),1.15);const cl=Math.sin(t*.7)>.985?0:1;yeux.visible=ok&&cl>0}
   /* la cloche : la fente luit au rythme de ce qui respire dessous */
-  {const r=.5+.5*Math.sin(t*(K1.on>.3?1.5:.62)),k=(.1+.5*r*r)*(.4+feu*.6)+K1.on*r*2;fente.material.color.setRGB(.55*k+.02,1.0*k+.03,1.35*k+.05);if(K1.on>.02)K1.m.rotation.z=Math.sin(t*31)*.0025*K1.on}
+  {const r=.5+.5*Math.sin(t*(K1.on>.3?1.5:.62)),k=(.1+.5*r*r)*(.4+feu*.6)+K1.on*r*2;fente.material.color.setRGB(.55*k+.02,1.0*k+.03,1.35*k+.05);K1.m.rotation.z=K1.on>.02?Math.sin(t*31)*.0025*K1.on:0}
   /* l'impératrice : elle paraît quand on approche, puis se défait en vapeur */
   {const d=Math.hypot(H.x-I1.x,H.z-I1.z),q=I1.t>=0?sst(7,2.5,I1.t):1,s=(st.col&&I1.t<0?.0:1)*sst(38,12,d)*q*(ok?1:0);spectre.visible=s>.01;spectre.material.opacity=s*(.42+.1*Math.sin(t*1.3));spectre.position.set(0,.35+.15*Math.sin(t*.8)+(1-q)*3.4,-2.0);spectre.scale.set(1+(1-q)*.8,1+(1-q)*.5,1+(1-q)*.8);
     const a=Math.atan2(H.x-I1.x,H.z-I1.z)-I1.ry;spectre.rotation.y=a;if(I1.t>4.5)bagueOK=true;bague.visible=bagueOK&&ok;if(bague.visible){bague.position.set(0,.75+.06*Math.sin(t*1.6),-2.9);bague.rotation.y=t}}
