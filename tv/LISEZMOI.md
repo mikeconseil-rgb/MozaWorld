@@ -8,6 +8,14 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.71 (26 décembre) : aurores boréales, étoiles plus fines, brume vivante, arbres affinés
+- Constellations sans traits : les étoiles restent à leur place, à chacun de les reconnaître.
+- Aurores boréales dans le ciel du bain : deux rideaux, verts à la base, roses et violets en haut, rayons qui ondulent et plis qui glissent ; nébuleuses colorées très douces dans la voie lactée.
+- Étoiles encore plus détaillées : quatre couches (~40 000), couleurs plus franches (bleu-blanc, jaune, orangé, rouge), petites croix de lumière autour des plus brillantes. La brume et la vapeur s'effacent quand on regarde le ciel, pour qu'il reste pur.
+- Plus de brume qui bouge : 170 nappes qui glissent avec le vent d'un bord à l'autre du vallon et remontent le long des parois, 48 filets de vapeur qui montent de l'eau en tournant.
+- Arbres de Saint-David-de-Falardeau affinés : sapins à cinq étages de branches dentelées et retombantes, plus clairs au bout ; bouleaux blancs à lenticelles noires, pied sombre, branches et couronne en grappes ; 34 pins autour du vallon (tronc roux, houppiers aplatis).
+- Budget (niveau fixé) : 0 → 708 k triangles / 353 appels (647 k / 348 avant, +9 %) ; +7 → +8,5 % ; −7 → +7 %.
+
 ## Version 2.70 (26 décembre) : des milliers d'étoiles, Maëlle dans la source
 - Ciel du bain très pur : fond presque noir, environ 17 000 étoiles en trois couches (vives, moyennes, faibles, plus serrées dans la voie lactée), placées au hasard dans leur case, éclat en loi de puissance, couleurs douces ; la taille suit celle du pixel (nettes sur la télé comme sur le téléphone). Les flocons s'effacent pendant le bain.
 - Maëlle se baigne : quand on approche de la source (niveau −2 ou mieux), elle quitte sa tente et s'assoit dans l'eau, l'eau aux épaules, en maillot vert sombre, la tresse posée sur l'eau ; elle tourne la tête vers vous et sourit (visage dégagé, joues roses).
