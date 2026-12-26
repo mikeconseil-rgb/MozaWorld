@@ -8,6 +8,10 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.74 (26 décembre) : un raccourci vers la source chaude
+- « Je ne vois pas les modifications » : la source est à environ 80 m du départ, hors des remparts, et le ciel étoilé, les aurores et Maëlle n'apparaissent qu'une fois assis dans l'eau (rester immobile deux secondes). Le bain est fermé quand la zone est à −5 ou moins, et Maëlle ne se baigne qu'au-dessus de −3.
+- Adresse `…/MozaWorld/tv/?source=1` : le héros est posé dans l'eau, côté sentier, dès que Saint-David-de-Falardeau est chargée, avec une carte qui dit quoi faire.
+
 ## Version 2.73 (26 décembre) : les lieux du livre à trouver
 Demande : « travaille toute la nuit sur la zone. Activités et beauté. Lieu du ki ré a trouvé » (lu : « lieux du livre à trouver »). Fichier `src/falardeau-lieux.js`, avec quatre crochets au bout du bloc CIT de `zones1.js`.
 - **Sept lieux** : la cabane du rôdeur, l'auberge de Daria, la forge (et Brindille), le pont du troll sur le torrent gelé, la cloche tombée, le col de l'impératrice, et la source chaude. Une page dorée flotte à chacun ; un rai doré la signale jusqu'à la découverte.
