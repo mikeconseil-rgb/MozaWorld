@@ -22,7 +22,7 @@ function construire(leger,stock){
     extrait(core,'function points(', '/* Bordures Girih'),
     extrait(main,'function stand(', '/* 2.42.2'),
     extrait(main,'const camP=', 'function camMue('),'window.camGo=camGo;',
-    lire('zones1'),lire('falardeau-lieux'),
+    lire('maelle'),lire('zones1'),lire('falardeau-lieux'),
     `CIT.build()
     // Garder l'origine de la grille complète et ne calculer que les sommets proches de la scène.
     for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
@@ -51,6 +51,16 @@ else for(const leger of [false,true]){
   const {P,CIT,stand,ground,scene,camera,niveau,jeu,avance}=construire(leger,stock)
   const eau=scene.getObjectByName('CIT-source'),ciel=scene.getObjectByName('CIT-ciel-bain')
   const maelle=scene.getObjectByName('CIT-Maelle-bain'),bois=scene.getObjectByName('CIT-terrasse')
+  const camp=scene.getObjectByName('CIT-Maelle-ruines')
+  for(const nom of ['Maelle-visage','Maelle-regard']){
+    assert.equal(camp.getObjectByName(nom).geometry,maelle.getObjectByName(nom).geometry)
+  }
+  for(const perso of [maelle,camp])perso.traverse(({name,geometry:g})=>{
+    for(const attr of Object.values(g.attributes))assert(attr.array.every(Number.isFinite),name)
+    assert(g.index.array.every(i=>i<g.attributes.position.count),name)
+  })
+  const portrait=fs.readFileSync(path.join(__dirname,'../img/zones/portraits/CIT-maelle-source.webp'))
+  assert.equal(portrait.toString('ascii',8,12),'WEBP')
   const [x,z]=CIT.source,livre=CIT.lieuxLivre,pont=livre.L.find(l=>l.id==='pont')
   const poser=(a,b,y=ground(a,b))=>Object.assign(P,{x:a,z:b,y})
   const direction=()=>camera.getWorldDirection(new THREE.Vector3())
@@ -81,7 +91,8 @@ else for(const leger of [false,true]){
   niveau(-4);poser(x,z);jeu(false);avance(300)
   assert(!CIT.auBain()&&!livre.etat.source)
   jeu(true);avance(105)
-  assert(CIT.auBain()&&maelle.visible&&ciel.visible)
+  assert(CIT.auBain()&&maelle.visible&&!camp.visible&&ciel.visible)
+  assert(Math.abs(Math.hypot(maelle.position.x-x,maelle.position.z-z)-1.12)<.03)
   assert(direction().dot(maelle.position.clone().add(new THREE.Vector3(0,.36,0)).sub(camera.position).normalize())>.98)
   assert(!livre.etat.source)
   avance(182)
@@ -95,6 +106,16 @@ else for(const leger of [false,true]){
     poser(l.px,l.pz,l.py);avance(36)
     assert(livre.etat[l.id],l.id)
     if(l===pont){avance(95);assert(!bloque())}
+  }
+  const tete=camp.getObjectByName('Maelle-visage'),visage=maelle.getObjectByName('Maelle-visage').geometry
+  poser(x+46,z);avance(3)
+  assert(camp.visible&&tete.geometry.index.count<visage.index.count)
+  assert(tete.geometry.attributes.position.array.every(Number.isFinite))
+  for(const r of [1,5.4])for(let i=0;i<8;i++){
+    poser(x,z);avance(2)
+    poser(camp.position.x+r*Math.cos(i*Math.PI/4),camp.position.z+r*Math.sin(i*Math.PI/4))
+    avance(3);assert(camp.visible&&!maelle.visible)
+    assert.equal(tete.geometry,visage)
   }
   assert.equal(livre.nb(),7)
   assert.equal(Object.keys(JSON.parse(stock['mz-cit-lieux'])).length,7)

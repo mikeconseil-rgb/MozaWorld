@@ -478,8 +478,8 @@ Z.tick=(t,dt)=>{vieuxTick3(t,dt);if(!vapeur)return;dt=dt||.016;const cam=camera.
    - S'asseoir : s'arrêter une seconde et demie dans l'eau. Le héros s'enfonce jusqu'à la taille, la nuit tombe sur le vallon
      (voûte étoilée, voie lactée, lumière baissée), la caméra lève les yeux. Bouger le relève. Pas de bouton : manette, clavier et
      doigt (Pixel) font pareil.
-   - Maëlle près de sa tente : tresse noire à mèche blanche, plume de harfang, yeux verts, châle sombre, jupe de laine. En approchant,
-     son portrait peint (img/zones/portraits/CIT-flavie.webp) s'affiche avec une phrase qui suit la zone et la lanterne. Absente sous −5. */
+   - Maëlle aux ruines et à la source partage le même visage, les boucles auburn et les yeux bruns.
+     Le portrait de dialogue accompagne les répliques. Absente à −5 et en dessous. */
 
 const pergolaGeo=(()=>{const P=[],b=0x8a5e3a,c=0x6e4a2c,h=2.7,s=1.6;for(const x of[-s,s])for(const z of[-s,s])P.push([box(.2,h,.2,x,h/2,z),c]);
   for(const z of[-s,s])P.push([box(2*s+.9,.2,.16,0,h,z),b]);for(const x of[-s,s])P.push([box(.16,.2,2*s+.9,x,h+.18,0),b]);
@@ -489,29 +489,8 @@ const pergolaGeo=(()=>{const P=[],b=0x8a5e3a,c=0x6e4a2c,h=2.7,s=1.6;for(const x 
 const pergolaM=mesh(pergolaGeo,M(0xffffff,{vertexColors:true}));pergolaM.visible=false;
 /* neige sur les chevrons de la pergola */
 const pergolaNeige=mesh(merge(Array.from({length:7},(_,i)=>{const z=-1.9+i*3.8/6;return[box(3.7,.06,.16,0,3.1,z)]})),M(0xf4f6fa,{roughness:.8}),false);pergolaNeige.visible=false;
-/* Maëlle : figure de 1,7 m, géométrie fusionnée aux couleurs du livre */
-const maelleGeo=(()=>{const P=[],peau=0xf0d2b8,noir=0x141012,blanc=0xf4f2ee;
-  const jupe=new THREE.LatheGeometry([[0,0],[.42,.0],[.43,.06],[.36,.4],[.25,.75],[.17,.95],[0,.95]].map(q=>new THREE.Vector2(q[0],q[1])),14);P.push([jupe,0x2e4a3a]);
-  P.push([cyl(.15,.17,.42,10,0,1.16,0),0x6a2626]);for(let i=0;i<4;i++)P.push([box(.16,.012,.012,0,1.02+i*.09,.155),0xd8c090]);
-  P.push([new THREE.ConeGeometry(.3,.38,12,1,true).translate(0,1.33,0),0x2c2638],[cyl(.06,.07,.1,8,0,1.42,0),peau]);
-  /* bras : manches crème, mains */
-  for(const s of[-1,1]){const g=cyl(.05,.045,.52,7,0,0,0);g.rotateZ(s*.18);g.translate(s*.22,1.1,.02);P.push([g,0xe8dcc4]);P.push([new THREE.SphereGeometry(.045,7,5).translate(s*.27,.83,.03),peau])}
-  /* tête, visage */
-  P.push([new THREE.SphereGeometry(.118,14,11).scale(1,1.12,1.02).translate(0,1.57,0),peau]);
-  for(const s of[-1,1]){P.push([new THREE.SphereGeometry(.018,7,5).translate(s*.042,1.585,.104),0x2e8a4a],[new THREE.SphereGeometry(.009,5,4).translate(s*.042,1.587,.118),0x0a0a0a]);
-    P.push([box(.04,.008,.01,s*.045,1.618,.108,0,0,s*-.15),0x241a16]);
-    for(let k=0;k<4;k++)P.push([new THREE.SphereGeometry(.005,4,3).translate(s*(.035+k*.012),1.55+((k*7)%3)*.008,.11),0x9a5a3a])}
-  P.push([box(.05,.012,.012,0,1.515,.112),0xb0484a],[new THREE.ConeGeometry(.014,.04,5).rotateX(PI/2).translate(0,1.555,.122),0xe8c0a8]);
-  /* cheveux noirs, tresse sur l'épaule avec sa mèche blanche */
-  P.push([new THREE.SphereGeometry(.128,14,10,0,TAU,0,PI*.58).scale(1.02,1.12,1.05).translate(0,1.585,-.012),noir]);
-  P.push([new THREE.SphereGeometry(.125,12,8,PI*.62,PI*1.76,PI*.3,PI*.45).scale(1.02,1.12,1.05).translate(0,1.57,-.01),noir]);
-  for(let i=0;i<9;i++){const t=i/8,x=.07+t*.06,y=1.5-t*.42,z=.02+t*.1-t*t*.04,r=.042-t*.012;P.push([new THREE.SphereGeometry(r,7,5).translate(x,y,z),noir]);
-    if(i<8)P.push([new THREE.SphereGeometry(r*.45,5,4).translate(x+r*.6,y-.02,z+r*.5),blanc])}
-  P.push([cyl(.02,.03,.05,6,.13,1.04,.11),0x8a2a1e]);
-  /* plume de harfang : blanche mouchetée de noir, piquée à gauche */
-  {const g=new THREE.ConeGeometry(.035,.21,6).scale(1,1,.25);g.rotateZ(.55);g.translate(-.12,1.72,-.02);P.push([g,blanc]);P.push([box(.012,.012,.012,-.14,1.70,-.012),noir],[box(.012,.012,.012,-.16,1.735,-.012),noir],[box(.01,.01,.01,-.125,1.675,-.012),noir])}
-  return merge(P)})();
-const maelleM=mesh(maelleGeo,M(0xffffff,{vertexColors:true,flatShading:false,roughness:.7}));maelleM.visible=false;
+/* Même visage au camp et dans la source. */
+const {camp:maelleM,bain:maelleB,animer:animerMaelle}=creerMaelle();
 const MAX=RC[0]-6.4,MAZ=RC[1]+8.6;
 /* voûte étoilée : une sphère autour de la caméra, procédurale (étoiles, voie lactée), qui ne paraît que pendant le bain */
 /* 2.69 (« encore plus de constellations ») : trois couches d'étoiles plus denses, poussière d'étoiles dans la voie lactée, et neuf constellations
@@ -580,7 +559,7 @@ voute.renderOrder=-2;voute.frustumCulled=false;voute.visible=false;scene.add(vou
 const colT2=new THREE.Vector3();let heroCache=false,maelleCarte=null,assisK=0,assis=false,immobile=0,dernier=null,bainVu=false,camOK=false;
 function carteMaelle(on,txt){if(!maelleCarte){const d=document.createElement('div');d.id='mz-maelle';
     d.style.cssText='position:fixed;left:2.2%;bottom:9%;box-sizing:border-box;width:min(93vw,300px);display:flex;gap:12px;align-items:center;padding:10px 12px;background:linear-gradient(#211a14ee,#16110ded);border:1px solid #c9a45c;border-radius:6px;color:#efe7d6;font-family:"Cormorant Garamond",Georgia,serif;box-shadow:0 6px 24px #000a;opacity:0;transition:opacity .6s;pointer-events:none;z-index:40';
-    d.innerHTML='<img src="img/zones/portraits/CIT-flavie.webp" alt="Maëlle" style="width:38%;max-width:120px;aspect-ratio:3/4;object-fit:cover;border:1px solid #c9a45c;border-radius:4px"><div><div style="letter-spacing:.2em;text-transform:uppercase;font-size:12px;color:#e8c77f">Maëlle</div><div style="font-size:12px;opacity:.75;margin-bottom:4px">la Sorcière des ruines</div><div class="mz-maelle-t" style="font-style:italic;font-size:16px;line-height:1.3"></div></div>';
+    d.innerHTML='<img src="img/zones/portraits/CIT-maelle-source.webp" alt="Maëlle" style="width:38%;max-width:120px;aspect-ratio:3/4;object-fit:cover;border:1px solid #c9a45c;border-radius:4px"><div><div style="letter-spacing:.2em;text-transform:uppercase;font-size:12px;color:#e8c77f">Maëlle</div><div style="font-size:12px;opacity:.75;margin-bottom:4px">la Sorcière des ruines</div><div class="mz-maelle-t" style="font-style:italic;font-size:16px;line-height:1.3"></div></div>';
     document.body.appendChild(d);maelleCarte=d}
   if(txt)maelleCarte.querySelector('.mz-maelle-t').textContent=txt;maelleCarte.style.opacity=on?1:0}
 const vieuxBuild4=Z.build;
@@ -867,104 +846,31 @@ function solFin(lv){
   for(const nm of['position','color','normal','glow'])A[nm].needsUpdate=true;m.geometry.computeBoundingSphere()}
 const vieuxUpdate7=Z.update;
 Z.update=lv=>{vieuxUpdate7(lv);if(Z.reg&&typeof terrain!=='undefined'&&terrain)solFin(lv)};
-/* ===== 2.70 : Maëlle dans la source. Quand on approche de l'eau chaude (niveau tiède ou mieux), elle quitte sa tente et se baigne,
-   l'eau aux épaules, en maillot vert sombre, la tresse flottant sur l'eau ; elle tourne la tête vers vous et sourit.
-   Quand vous vous asseyez, elle glisse en face de vous ; le regard reste sur elle quelques secondes, puis monte vers les étoiles. ===== */
-/* Portrait du bain. Les mèches, les sourcils et les lèvres suivent des courbes effilées.
-   Les deux yeux partagent un pivot pour cligner ensemble. */
-function trait(P,pts,r,c){
-  const courbe=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
-  const g=new THREE.TubeGeometry(courbe,10,r,5,false),a=g.attributes.position;
-  for(let i=0;i<=10;i++){
-    const centre=courbe.getPointAt(i/10),k=.08+.92*Math.pow(Math.sin(PI*i/10),.56);
-    for(let j=0;j<6;j++){
-      const q=i*6+j,v=new THREE.Vector3().fromBufferAttribute(a,q).lerp(centre,1-k);
-      a.setXYZ(q,v.x,v.y,v.z)
-    }
-  }
-  g.computeVertexNormals();P.push([g,c])
-}
-const yeuxB=[];
-const maelleBainGeo=(()=>{
-  const P=[],peau=0xefbc9c,noir=0x201723,brun=0x392633,blanc=0xf6ebd9,vert=0x16534e;
-  const ovale=(x,y,z,w,h,d,c,rz=0,parts=P)=>parts.push([new THREE.SphereGeometry(1,w>.04?16:8,w>.04?12:6).scale(w,h,d).rotateZ(rz).translate(x,y,z),c]);
-  ovale(0,-.25,0,.195,.317,.146,vert);
-  ovale(0,.002,0,.204,.096,.114,peau);
-  ovale(0,-.077,.008,.2,.113,.133,vert);
-  P.push([cyl(.049,.069,.205,16,0,.159,-.008),peau]);
-  // Ovale resserré sur les joues et au menton, tempes plus larges.
-  const visage=new THREE.SphereGeometry(1,32,24),a=visage.attributes.position;
-  for(let i=0;i<a.count;i++){
-    const y=a.getY(i),z=a.getZ(i);
-    a.setXYZ(i,.115*a.getX(i)*(.81+.19*sst(-.88,-.06,y)),.357+.143*y,.116*z+.025*sst(-.18,-1,y))
-  }
-  visage.computeVertexNormals();P.push([visage,peau]);
-  ovale(0,.389,-.041,.131,.151,.133,noir);
-  ovale(0,.34,.113,.011,.026,.012,0xe9aa8a);
-  ovale(0,.325,.123,.013,.008,.01,0xedb192);
-  trait(P,[[-.032,.298,.119],[-.014,.293,.124],[0,.294,.125],[.014,.293,.124],[.032,.298,.119]],.0045,0xa44847);
-  trait(P,[[-.029,.296,.119],[0,.287,.124],[.029,.296,.119]],.0048,0xd96f6b);
-  for(const s of[-1,1]){
-    const miroir=pts=>pts.map(([x,y,z])=>[s*x,y,z]);
-    ovale(s*.179,-.128,.005,.066,.197,.07,peau,s*.23);
-    trait(P,miroir([[.096,-.08,.134],[.119,.05,.088],[.141,.071,.01],[.14,.029,-.086]]),.014,vert);
-    ovale(s*.112,.344,0,.018,.031,.018,peau);
-    P.push([new THREE.TorusGeometry(.012,.0024,5,14).translate(s*.119,.307,.022),0xeeb355]);
-    ovale(s*.119,.29,.022,.006,.011,.005,0x48acab);
-    // Regard vert, paupière supérieure et sourcils arqués.
-    ovale(s*.043,0,.106,.025,.0125,.009,0xfff4e2,s*.1,yeuxB);
-    ovale(s*.042,0,.114,.0117,.012,.005,0x176052,0,yeuxB);
-    ovale(s*.042,.001,.118,.0065,.009,.003,0x151222,0,yeuxB);
-    ovale(s*.039,.005,.121,.0034,.0034,.0015,0xffffff,0,yeuxB);
-    trait(yeuxB,miroir([[.017,-.001,.115],[.033,.012,.117],[.051,.013,.114],[.066,.006,.103],[.077,.011,.096]]),.0036,noir);
-    trait(P,miroir([[.016,.397,.113],[.038,.403,.106],[.056,.406,.096],[.077,.397,.078]]),.0046,brun);
-    for(const [x,y,z] of [[.046,.339,.111],[.057,.345,.104],[.063,.335,.101],[.034,.336,.116]])ovale(x*s,y,z,.00165,.0015,.0017,0xb6775a);
-    // Mèches humides, avec une raie de côté.
-    trait(P,miroir([[.044,.499,.034],[.095,.448,.057],[.116,.395,.035],[.102,.332,.061],[.11,.271,.059]]),.022,noir);
-    trait(P,miroir([[.066,.477,.061],[.103,.427,.062],[.099,.382,.071],[.089,.335,.079]]),.009,brun);
-  }
-  for(let i=0;i<4;i++)trait(P,[[.055,.504,.042],[.008,.5-i*.012,.081],[-.061,.47-i*.012,.085],[-.103,.413-i*.012,.066],[-.108,.32-i*.012,.033]],.027,i%2?noir:0x2d1e2b);
-  trait(P,[[.027,.493,.064],[.075,.468,.079],[.105,.414,.07],[.115,.334,.034]],.024,noir);
-  trait(P,[[.04,.495,.068],[-.016,.464,.111],[-.076,.42,.098],[-.106,.344,.064]],.008,blanc);
-  // Tresse à trois brins et lien de cuivre.
-  for(let i=0;i<12;i++){
-    const t=i/11,x=.092+.183*t,y=.292-.253*t,z=-.038+.196*t,r=.036-.014*t;
-    ovale(x,y,z,r,r*1.26,r,noir);
-    for(const s of[-1,1])ovale(x+s*r*.46,y,z+r*.59,r*.56,r*1.03,r*.53,(s>0&&i%2===0)?0xbdb2ac:brun,s*.72)
-  }
-  P.push([cyl(.023,.023,.03,10,.282,.026,.168),0xd99b50]);
-  return merge(P)
-})();
-const maelleB=mesh(maelleBainGeo,M(0xffffff,{vertexColors:true,flatShading:false,roughness:.6}),false);maelleB.visible=false;
-const regardB=new THREE.Mesh(merge(yeuxB),M(0xffffff,{vertexColors:true,flatShading:false,roughness:.3}));
-maelleB.name='CIT-Maelle-bain';eauM.name='CIT-source';voute.name='CIT-ciel-bain';spaM.name='CIT-terrasse';regardB.position.y=.366;maelleB.add(regardB);
-/* Un éclairage doux à hauteur de la lanterne, limité aux couleurs du portrait. */
-for(const o of [maelleB,regardB])o.material.onBeforeCompile=sh=>{
-  sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',
-    '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(.39,.32,.27);')
-};
+/* Maëlle rejoint la source dès qu'elle est dégelée. */
+eauM.name='CIT-source';voute.name='CIT-ciel-bain';spaM.name='CIT-terrasse';
 const MB0=[SP[0]+Math.cos(PGA+PI)*2.8,SP[1]+Math.sin(PGA+PI)*2.8];let mbX=MB0[0],mbZ=MB0[1],assisT=0,mbF=null;
 const vieuxTick8=Z.tick;
 Z.tick=(t,dt)=>{vieuxTick8(t,dt);if(!eauPrete)return;dt=dt||.016;const H=window.MZ&&MZ.P;
-  const dH=H?Math.hypot(H.x-SP[0],H.z-SP[1]):99,on=dH<24&&(Z.lvM||0)>-5;maelleB.visible=on;maelleM.visible=!on&&(Z.lvM||0)>-5;maelleSol.on=maelleM.visible;
-  assisT=assis?assisT+dt:0;
+  // À 22,6 m de la source, le camp doit garder ses 5,5 m de dialogue sur tous les côtés.
+  // Deux seuils évitent les allers-retours à chaque pas sur la limite.
+  const dH=H?Math.hypot(H.x-SP[0],H.z-SP[1]):99,on=dH<(maelleB.visible?16:15)&&(Z.lvM||0)>-5;
+  maelleB.visible=on;maelleM.visible=!on&&(Z.lvM||0)>-5;maelleSol.on=maelleM.visible;
+  assisT=assis?assisT+dt:0;animerMaelle(t,assisT,H);
   if(on){let tx=MB0[0],tz=MB0[1];
     if(!assis)mbF=null;if(assis&&H){if(!mbF){mbF=new THREE.Vector3();camera.getWorldDirection(mbF);mbF.y=0;mbF.normalize()}const f=mbF;
       /* Depuis la rive, regarder vers le bassin évite de placer Maëlle derrière le héros. */
       if(dH>1.25&&f.x*(H.x-SP[0])+f.z*(H.z-SP[1])>-.25*dH)f.set((SP[0]-H.x)/dH,0,(SP[1]-H.z)/dH);
-      tx=H.x+f.x*1.42;tz=H.z+f.z*1.42;const r=Math.hypot(tx-SP[0],tz-SP[1]);if(r>3)(tx=SP[0]+(tx-SP[0])*3/r,tz=SP[1]+(tz-SP[1])*3/r)}
+      tx=H.x+f.x*1.12;tz=H.z+f.z*1.12;const r=Math.hypot(tx-SP[0],tz-SP[1]);if(r>3)(tx=SP[0]+(tx-SP[0])*3/r,tz=SP[1]+(tz-SP[1])*3/r)}
     const k=1-Math.exp(-dt*(assis?1.65:.9));mbX+=(tx-mbX)*k;mbZ+=(tz-mbZ)*k;
     // Ne pas traverser le visage du joueur en rejoignant sa place.
     if(assis&&H){
       const dx=mbX-H.x,dz=mbZ-H.z,d=Math.hypot(dx,dz);
-      if(d<1.15){
-        mbX=H.x+mbF.x*1.15;mbZ=H.z+mbF.z*1.15
+      if(d<.96){
+        mbX=H.x+mbF.x*.96;mbZ=H.z+mbF.z*.96
       }
     }
     maelleB.position.set(mbX,eauM.position.y+.045+.013*Math.sin(t*1.3)+.008*Math.sin(t*2.6),mbZ);
-    maelleB.rotation.z=.025*Math.sin(t*.83);
-    maelleB.rotation.x=assis?-.07-.16*sst(3.6,6,assisT):0;
-    regardB.scale.y=1-.94*sst(.986,1,Math.cos(t*1.38+.32*Math.sin(t*2.1)));
+    maelleB.rotation.z=.012*Math.sin(t*.83);
     if(H){const a=Math.atan2(H.x-mbX,H.z-mbZ);maelleB.rotation.y+=(((a-maelleB.rotation.y)%TAU+TAU+PI)%TAU-PI)*Math.min(1,dt*5)}
     if(assis&&H){H.face=Math.atan2(mbX-H.x,mbZ-H.z);if(sst(4,10,assisT)<.6)carteMaelle(true,'« Reste un peu. L\'eau est bonne… et regarde : le ciel s\'ouvre. »');else carteMaelle(false)}
     eauU.uM.value.set(mbX-SP[0],mbZ-SP[1])}

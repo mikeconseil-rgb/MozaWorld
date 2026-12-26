@@ -8,6 +8,12 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.73.2 (26 décembre) — Maëlle à Falardeau
+
+Dans l’exploration Web, Maëlle a les cheveux auburn ondulés, les yeux bruns et des lunettes aux coins relevés. Elle reste aux ruines dans tout le périmètre du dialogue. Les deux tenues partagent un même visage sculpté. Le portrait du dialogue est un rendu du modèle de la source. Pendant le bain, elle s’approche à 1,12 m puis relève le regard avec la caméra. Les illustrations du livre et le prologue conservent leur apparence d’origine.
+
+Le test `node tv/tools/test-falardeau.cjs` vérifie aussi la géométrie, le passage des ruines au bassin et la distance dans les deux réglages de détail.
+
 ## Version 2.73.1 (26 décembre) — Le bain sous les aurores
 
 À Saint-David-de-Falardeau, entrer dans la source et rester immobile environ 1,5 seconde. Maëlle se place en face du héros, puis le regard monte vers les constellations. La première étoile filante passe après environ onze secondes de bain. Bouger rend la main. Le bain reste disponible jusqu’au niveau −4 inclus. À −5 ou moins, le bassin gèle et le troll laisse le passage sans accorder la page.
