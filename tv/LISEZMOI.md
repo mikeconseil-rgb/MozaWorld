@@ -8,6 +8,12 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.70 (26 décembre) : des milliers d'étoiles, Maëlle dans la source
+- Ciel du bain très pur : fond presque noir, environ 17 000 étoiles en trois couches (vives, moyennes, faibles, plus serrées dans la voie lactée), placées au hasard dans leur case, éclat en loi de puissance, couleurs douces ; la taille suit celle du pixel (nettes sur la télé comme sur le téléphone). Les flocons s'effacent pendant le bain.
+- Maëlle se baigne : quand on approche de la source (niveau −2 ou mieux), elle quitte sa tente et s'assoit dans l'eau, l'eau aux épaules, en maillot vert sombre, la tresse posée sur l'eau ; elle tourne la tête vers vous et sourit (visage dégagé, joues roses).
+- Quand vous vous asseyez, elle glisse en face de vous ; la vue passe à hauteur de vos yeux (votre corps est masqué), sa carte portrait s'affiche avec une phrase, puis le regard monte vers les étoiles et les constellations.
+- Touche : les cercles de Maëlle dans l'eau. Coût : environ 3 000 triangles, un appel de dessin.
+
 ## Version 2.69 (26 décembre) : vallon encaissé, décors recalés, constellations
 - Décors mal placés : la cause était le sol affiché. La grande grille du terrain a une maille de 4,2 m (6,6 m sur Xbox) ; au fond du vallon, elle lissait le relief et les décors, posés sur le vrai relief, flottaient ou s'enfonçaient. Autour de la source, le sol est maintenant redessiné en cases d'environ 1 m (même matériau, sol vivant compris), raccordé sans couture à la grande grille, dont les sommets cachés dessous sont descendus (nouveau crochet facultatif Z.hSol dans core.js, rebuild).
 - Vallon nettement plus encaissé : fond plat de 7,5 m de rayon, 10 m plus bas (4,5 avant), parois rocheuses en strates jusqu'à 65°, trop raides pour grimper. Un sentier en pente douce (30°) descend depuis les ruines de Maëlle. Les arbres sont sur la crête, plus sur les parois.
