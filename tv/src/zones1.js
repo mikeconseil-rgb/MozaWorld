@@ -877,6 +877,12 @@ Z.tick=(t,dt)=>{vieuxTick9(t,dt);if(!brume2)return;const cam=camera.position,dC=
       const x=SP[0]+Math.cos(a)*(q[1]+ph*1.2),z=SP[1]+Math.sin(a)*(q[1]+ph*1.2),y=y0+.15+ph*4.5;V.P[i*3]=x;V.P[i*3+1]=y;V.P[i*3+2]=z;
       const f=(1-.85*assisK)*Math.sin(ph*PI)*k*sst(2.5,8,Math.hypot(x-cam.x,y-cam.y,z-cam.z))*.95;V.C[i*3]=f;V.C[i*3+1]=f;V.C[i*3+2]=f*1.02}V.up()}};
 /* 2.73 : crochets pour falardeau-lieux.js (les lieux du livre) : ranger les arbres d'un endroit, faire sonner la cloche, savoir si l'on est au bain */
+/* 2.74 : raccourci « ?source=1 » : on pose le héros au bord de l'eau, côté sentier, dès que Saint-David-de-Falardeau est chargée.
+   Il suffit ensuite de s'arrêter dans l'eau pour s'asseoir et voir le ciel. Que l'Omnimessie guide ce pas de côté. */
+{let versSource=/[?&]source=1/.test(location.search);const vieuxTickS=Z.tick;
+ Z.tick=(t,dt)=>{vieuxTickS(t,dt);if(!versSource||!brume2)return;const H=window.MZ&&MZ.P;if(!H||!inPoly(Z.poly,H.x,H.z))return;versSource=false;
+   const x=SP[0]+Math.cos(VAL_A)*2.2,z=SP[1]+Math.sin(VAL_A)*2.2;H.x=x;H.z=z;if('y' in H)H.y=groundZ(Z,x,z)+.1;if('vy' in H)H.vy=0;
+   if(typeof toast==='function')toast('La source chaude','Saint-David-de-Falardeau','Vous êtes dans l\'eau. Ne bougez plus deux secondes : vous vous asseyez, Maëlle vient en face de vous, puis la nuit se lève sur les étoiles et les aurores.')}}
 Z.source=SP;Z.auBain=()=>assis;Z.sonner=(n,lv)=>{cloches(n,lv);cloche.v+=1.6};Z.carillon=carillon;
 Z.ranger=f=>{for(const [A,B] of[[spruce,caps],[birch,crown]]){A.a.forEach((o,i)=>{if(f(o.x,o.z)){o.sx=o.sy=o.sz=0;const c=B.a[i];if(c)c.sx=c.sy=c.sz=0}});A.set();B.set()}};
 })();
