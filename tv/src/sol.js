@@ -525,7 +525,7 @@ buildTerrain=function(){_buildSol();
   terrain.geometry.setAttribute('solEf',new THREE.BufferAttribute(ef,1));
   for(const Z of ZN)ecrire(Z);
   const m=terrain.material,prev=m.onBeforeCompile;
-  m.onBeforeCompile=(s,r)=>{prev(s,r);Object.assign(s.uniforms,U);finCompile=fin();
+  m.onBeforeCompile=(s,r)=>{prev(s,r);finCompile=fin();if(solSimple)return;Object.assign(s.uniforms,U);
     s.vertexShader=VERT_DEC+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSolP=(modelMatrix*vec4(transformed,1.)).xyz;vSolNy=normal.y;vSolEf=solEf;');
     s.fragmentShader=(finCompile?'#define SOL_FIN\n':'')+FRAG_DEC+s.fragmentShader
       .replace('#include <color_fragment>','#include <color_fragment>\n'+FRAG_COL)
@@ -533,10 +533,19 @@ buildTerrain=function(){_buildSol();
       .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,1.,solMet);')
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+FRAG_NRM)
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=solE;')};
-  m.customProgramCacheKey=()=>'sol'+fin();m.needsUpdate=true};
+  m.customProgramCacheKey=()=>solSimple?'sol-simple':'sol'+fin();m.needsUpdate=true};
 /* à chaque image : style de zone actif ou non, et recompilation si la qualité passe en Fluide ou en sort */
+/* 2.72 (25 déc., capture du Pixel : plus aucun sol, on voit la brume au travers) : si la carte graphique refuse le shader du sol vivant,
+   Three.js ne dessine plus rien de ce matériau. On contrôle chaque programme neuf une fois ; refusé, on passe au sol simple (couleurs des
+   sommets, sans motifs) et on garde l'erreur dans localStorage « mz-sol-erreur ». ?solsimple=1 force le sol simple, pour l'essai. */
+let solSimple=/[?&]solsimple=1/.test(location.search),solVu=null;
+function controleSol(){if(solSimple||!terrain)return;const pr=renderer.properties.get(terrain.material).currentProgram;if(!pr||!pr.program||pr.program===solVu)return;
+  const gl=renderer.getContext();if(gl.isContextLost())return;solVu=pr.program;if(gl.getProgramParameter(pr.program,gl.LINK_STATUS))return;
+  const e=String(gl.getProgramInfoLog(pr.program)||'refusé sans message').slice(0,300);solSimple=true;terrain.material.needsUpdate=true;
+  try{localStorage.setItem('mz-sol-erreur',JSON.stringify({t:Date.now(),q:QI,e}))}catch(_){}
+  if(typeof toast==='function')toast('Sol simplifié','Votre carte graphique refuse le sol détaillé',e.slice(0,120))}
 const _drawSol=draw;
 draw=function(t){U.uSolSty.value=(typeof STYLE_ON==='undefined'||STYLE_ON)?1:0;
   if(typeof hemi!=='undefined')U.uSolZen.value.set(hemi.color.r,hemi.color.g,hemi.color.b);
-  if(terrain&&finCompile>=0&&fin()!==finCompile){finCompile=fin();terrain.material.needsUpdate=true}_drawSol(t)};
+  if(terrain&&finCompile>=0&&fin()!==finCompile){finCompile=fin();terrain.material.needsUpdate=true}_drawSol(t);controleSol()};
 })();
