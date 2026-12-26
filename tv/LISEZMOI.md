@@ -8,6 +8,12 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.69 (26 décembre) : vallon encaissé, décors recalés, constellations
+- Décors mal placés : la cause était le sol affiché. La grande grille du terrain a une maille de 4,2 m (6,6 m sur Xbox) ; au fond du vallon, elle lissait le relief et les décors, posés sur le vrai relief, flottaient ou s'enfonçaient. Autour de la source, le sol est maintenant redessiné en cases d'environ 1 m (même matériau, sol vivant compris), raccordé sans couture à la grande grille, dont les sommets cachés dessous sont descendus (nouveau crochet facultatif Z.hSol dans core.js, rebuild).
+- Vallon nettement plus encaissé : fond plat de 7,5 m de rayon, 10 m plus bas (4,5 avant), parois rocheuses en strates jusqu'à 65°, trop raides pour grimper. Un sentier en pente douce (30°) descend depuis les ruines de Maëlle. Les arbres sont sur la crête, plus sur les parois.
+- Ciel du bain : étoiles plus nombreuses et colorées, poussière d'étoiles dans la voie lactée, et neuf constellations (Grande et Petite Ourse, Cassiopée, Orion, Taureau, Pléiades, Gémeaux, Cygne, Lyre) dont les traits se dessinent doucement quand on reste assis. Le ciel est tourné pour qu'on les ait devant soi en levant les yeux.
+- Coût : environ 8 000 à 10 000 triangles et un appel de dessin pour le sol fin.
+
 ## Version 2.68 (25 décembre) : petites vagues sur la source chaude
 - La surface de la source est maintenant maillée (48 × 14) et ondule vraiment : quatre trains de petites vagues croisées (3 cm au plus), chacun à la vitesse d'une vraie vague de sa taille, amorties contre les rochers.
 - Les cercles des sources du fond et ceux du héros sont en relief eux aussi. Les crêtes accrochent la lumière du ciel.

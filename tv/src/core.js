@@ -224,7 +224,7 @@ function buildTerrain(){
 }
 function rebuild(Z){const lv=Z.lv,V=Z.verts,cs=Z.cs,sn=Z.sn,cx=Z.c[0],cz=Z.c[1];
   for(let n=0;n<V.length;n++){const k=V[n],x=tP[k*3],z=tP[k*3+2],dx=x-cx,dz=z-cz,u=dx*cs+dz*sn,v=-dx*sn+dz*cs;
-    const h=Z.h(u,v,lv,tn1[k],tn2[k],tn3[k],x,z)*tEf[k];tP[k*3+1]=h;
+    const h=(Z.hSol||Z.h)(u,v,lv,tn1[k],tn2[k],tn3[k],x,z)*tEf[k];tP[k*3+1]=h;   /* 2.69 : Z.hSol (facultatif) = hauteur des seuls sommets de la grande grille, quand une zone pose son propre sol fin par-dessus */
     tG[k]=Z.col(u,v,lv,h,tn1[k],tn2[k],tn3[k],x,z,tc)*Math.min(1,tEf[k]*3);tC[k*3]=tc[0];tC[k*3+1]=tc[1];tC[k*3+2]=tc[2]
     if(CRAT.size){const c=CRAT.get(k);if(c){tP[k*3+1]=h-c;const f=1-.6*Math.min(1,c/2.5);tC[k*3]*=f;tC[k*3+1]*=f;tC[k*3+2]*=f}}}   /* les cratères tiennent quand la zone change de niveau */
   if(terrain){normals(V);const a=terrain.geometry.attributes;
