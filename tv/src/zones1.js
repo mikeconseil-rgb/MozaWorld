@@ -876,6 +876,9 @@ Z.tick=(t,dt)=>{vieuxTick9(t,dt);if(!brume2)return;const cam=camera.position,dC=
   const V=volutes;V.visible=dC<120&&bk>0&&(Z.vapK||0)>0;if(V.visible){const k=(Z.vapK||0);for(let i=0;i<BV;i++){const q=bvS[i],ph=(t*.09*q[3]+q[2])%1,a=q[0]+ph*2.5;
       const x=SP[0]+Math.cos(a)*(q[1]+ph*1.2),z=SP[1]+Math.sin(a)*(q[1]+ph*1.2),y=y0+.15+ph*4.5;V.P[i*3]=x;V.P[i*3+1]=y;V.P[i*3+2]=z;
       const f=(1-.85*assisK)*Math.sin(ph*PI)*k*sst(2.5,8,Math.hypot(x-cam.x,y-cam.y,z-cam.z))*.95;V.C[i*3]=f;V.C[i*3+1]=f;V.C[i*3+2]=f*1.02}V.up()}};
+/* 2.73 : crochets pour falardeau-lieux.js (les lieux du livre) : ranger les arbres d'un endroit, faire sonner la cloche, savoir si l'on est au bain */
+Z.source=SP;Z.auBain=()=>assis;Z.sonner=(n,lv)=>{cloches(n,lv);cloche.v+=1.6};Z.carillon=carillon;
+Z.ranger=f=>{for(const [A,B] of[[spruce,caps],[birch,crown]]){A.a.forEach((o,i)=>{if(f(o.x,o.z)){o.sx=o.sy=o.sz=0;const c=B.a[i];if(c)c.sx=c.sy=c.sz=0}});A.set();B.set()}};
 })();
 
 /* ================= LE PUITS DES NEUF ÉDITS ================= */
