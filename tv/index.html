@@ -1065,13 +1065,13 @@ const vieuxTick3=Z.tick;
 Z.tick=(t,dt)=>{vieuxTick3(t,dt);if(!vapeur)return;dt=dt||.016;const cam=camera.position,near=Math.hypot(cam.x-RC[0],cam.z-RC[1])<240,fk=fogK(RC[0],4,RC[1]);
   const V=vapeur,vk=Z.vapK||0;V.visible=near&&vk>0;if(V.visible){const y0=eauM.position.y;for(let i=0;i<VN;i++){const s=vapS[i],ph=(t*.07*s[3]+s[2])%1;
       V.P[i*3]=SP[0]+Math.cos(s[0])*s[1]+ph*3+Math.sin(t*.3+s[0])*ph*1.5;V.P[i*3+1]=y0+.3+ph*7;V.P[i*3+2]=SP[1]+Math.sin(s[0])*s[1]+ph*1.5;
-      const f=Math.sin(ph*PI)*vk*fk*.9*sst(2.5,8,Math.hypot(V.P[i*3]-cam.x,V.P[i*3+1]-cam.y,V.P[i*3+2]-cam.z));V.C[i*3]=f;V.C[i*3+1]=f;V.C[i*3+2]=f*1.02}V.up()}
+      const f=(1-.85*assisK)*Math.sin(ph*PI)*vk*fk*.9*sst(2.5,8,Math.hypot(V.P[i*3]-cam.x,V.P[i*3+1]-cam.y,V.P[i*3+2]-cam.z));V.C[i*3]=f;V.C[i*3+1]=f;V.C[i*3+2]=f*1.02}V.up()}
   /* brume mouvante : des nappes basses qui tournent lentement autour de la source, respirent et glissent sur les pentes */
   if(eauM.visible&&(Z.lv||0)>-5){const sh=.85+.15*Math.sin(t*1.7)+.05*Math.sin(t*4.3);eauM.material.emissiveIntensity=sh}
   const B=brume,bk=Z.brK||0;B.visible=Math.hypot(cam.x-SP[0],cam.z-SP[1])<220&&bk>0;if(B.visible){const y0=eauM.position.y,fs=fogK(SP[0],y0,SP[1]),lvb=Z.lv||0,tb=lvb>0?1:.92;
     for(let i=0;i<BN;i++){const s=brS[i],a=s[0]+t*.035*s[4]*(i%2?1:-1),r=1.5+s[1]*(VAL_R0+5)+Math.sin(t*.13+s[3])*2.2;
       B.P[i*3]=SP[0]+Math.cos(a)*r;B.P[i*3+1]=y0+s[2]*(.6+.4*r/11)+Math.sin(t*.21+s[3])*.5;B.P[i*3+2]=SP[1]+Math.sin(a)*r;
-      const dc=Math.hypot(B.P[i*3]-cam.x,B.P[i*3+1]-cam.y,B.P[i*3+2]-cam.z),f=bk*fs*(.55+.45*Math.sin(t*.27+s[3]*1.7))*(1-.5*s[1])*sst(3,10,dc);   /* une nappe s'efface quand la caméra entre dedans (écran de téléphone voilé sinon) */B.C[i*3]=f*tb;B.C[i*3+1]=f*tb;B.C[i*3+2]=f}B.up()}
+      const dc=Math.hypot(B.P[i*3]-cam.x,B.P[i*3+1]-cam.y,B.P[i*3+2]-cam.z),f=(1-.8*assisK)*bk*fs*(.55+.45*Math.sin(t*.27+s[3]*1.7))*(1-.5*s[1])*sst(3,10,dc);   /* une nappe s'efface quand la caméra entre dedans (écran de téléphone voilé sinon) */B.C[i*3]=f*tb;B.C[i*3+1]=f*tb;B.C[i*3+2]=f}B.up()}
   const F=feuR,k=Z.feuK||0;F.visible=near&&k>0;if(F.visible){const fx=RC[0]-6,fz=RC[1]+3.6,fy=marmiteM.position.y;for(let i=0;i<14;i++){const ph=(t*(.6+i*.05)+i*.37)%1,b=k*(1-ph)*(1.4+.4*Math.sin(t*11+i))*fk;
       F.P[i*3]=fx+Math.sin(i*2.3+t)*.25*(1+ph);F.P[i*3+1]=fy+.15+ph*(i<8?.7:2.6);F.P[i*3+2]=fz+Math.cos(i*1.7+t)*.25*(1+ph);F.C[i*3]=3*b;F.C[i*3+1]=1.3*b;F.C[i*3+2]=.25*b}F.up()}
   /* mini-activité : les trois objets du livre, puis la lanterne des ruines */
@@ -1135,7 +1135,7 @@ const MAX=RC[0]-6.4,MAZ=RC[1]+8.6;
 /* 2.69 (« encore plus de constellations ») : trois couches d'étoiles plus denses, poussière d'étoiles dans la voie lactée, et neuf constellations
    du ciel d'hiver de Saint-David-de-Falardeau, tournées pour qu'on les ait devant soi en levant les yeux : Grande et Petite Ourse Cassiopée, Orion,
    le Taureau et les Pléiades, les Gémeaux, le Cygne, la Lyre. Leurs étoiles sont plus vives, colorées (Bételgeuse orange, Rigel bleue),
-   et leurs traits se dessinent doucement quand on reste assis. Formes simplifiées, placées pour qu'on en voie toujours quelques-unes. */
+   sans traits depuis la 2.71 (« laisse-nous le plaisir de les découvrir »). Formes simplifiées, placées pour qu'on en voie toujours quelques-unes. */
 const CONST=[
  /* az (0 = devant soi en s'asseyant), haut, rotation (degrés), étoiles [x, y, éclat, couleur 0 blanc 1 orangé 2 bleuté], traits [i, j] */
  [-70,50,0,[[0,0,1.5,0],[1.6,-3.2,.7,0],[2.6,-6.8,.7,0],[3.4,-10,.8,0],[7.4,-11.6,.7,0],[4.6,-14.6,1.1,1],[8.8,-15.6,.8,0]],[[0,1],[1,2],[2,3],[3,4],[4,6],[6,5],[5,3]]],
@@ -1154,26 +1154,37 @@ for(const [az,al,ro,st,tr] of CONST){const A=az*D2R,H=al*D2R,c=new THREE.Vector3
   st.forEach((q,i)=>cstS.push(new THREE.Vector4(dirs[i].x,dirs[i].y,dirs[i].z,q[2]+q[3]*10)));
   for(const [i,j] of tr)cstL.push(dirs[i],dirs[j])}
 const NCS=cstS.length,NCL=cstL.length/2;
-const voute=new THREE.Mesh(new THREE.SphereGeometry(700,32,16),new THREE.ShaderMaterial({uniforms:{k:{value:0},t:{value:0},kl:{value:0},cS:{value:cstS},cL:{value:cstL}},side:THREE.BackSide,transparent:true,depthWrite:false,fog:false,extensions:{derivatives:true},
+const voute=new THREE.Mesh(new THREE.SphereGeometry(700,32,16),new THREE.ShaderMaterial({uniforms:{k:{value:0},t:{value:0},kl:{value:0},cS:{value:cstS}},side:THREE.BackSide,transparent:true,depthWrite:false,fog:false,extensions:{derivatives:true},
   vertexShader:'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'#define NCS '+NCS+'\n#define NCL '+NCL+'\nvarying vec3 vD;uniform float k,t,kl;uniform vec4 cS[NCS];uniform vec3 cL[NCL*2];float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}'+
+  fragmentShader:'#define NCS '+NCS+'\nvarying vec3 vD;uniform float k,t,kl;uniform vec4 cS[NCS];float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}'+
     /* 2.70 (« des milliers d'étoiles, un ciel pur ») : ciel presque noir, trois couches d'étoiles placées au hasard dans leur case
        (plus de grille visible) : ~800 vives, ~3 000 moyennes, ~13 000 faibles, plus serrées dans la voie lactée ; éclat en loi de puissance
        (beaucoup de faibles, peu de brillantes), couleur selon la température, taille réglée sur la taille du pixel (nettes sur la télé comme sur le téléphone). */
     'void main(){vec3 d=normalize(vD);float y=d.y,hz=smoothstep(-.02,.12,y);vec3 c=mix(vec3(.016,.026,.06),vec3(.0015,.003,.009),smoothstep(0.,.6,y));'+
     'float px=length(fwidth(d)),w=max(.0011,px*1.3),w2=w*w;float band=exp(-pow(dot(d,normalize(vec3(.35,.55,-.76))),2.)*22.);'+
-    'for(int L=0;L<3;L++){float N=L==0?110.:(L==1?200.:320.),th=L==0?.99:(L==1?.988-band*.02:.98-band*.05),ws=L==0?max(.0013,px*1.5):(L==1?max(.0009,px*1.1):max(.0006,px*.85)),'+
-    'am=L==0?3.2:(L==1?1.5:.8);vec3 q=d*N,ic=floor(q);float s=h(ic+float(L)*17.31);if(s>th){vec3 o=vec3(h(ic+3.1),h(ic+5.7),h(ic+9.3))*.3+.35;vec3 sp=normalize(ic+o);float a=1.-dot(d,sp);'+
-    'float mg=pow((s-th)/(1.-th),2.2)*am,tw=.82+.18*sin(t*(1.3+s*4.)+s*91.);vec3 col=mix(vec3(1.,.8,.6),vec3(.72,.84,1.),h(ic+1.3));col=mix(vec3(1.),col,.35);'+
-    'c+=col*exp(-2.*a/(ws*ws))*mg*tw*hz;}}'+
+    /* 2.71 (« encore plus détaillé les étoiles », « des couleurs et des aurores boréales ») :
+       aurores en deux rideaux (vert à la base, rose et violet en haut), rayons verticaux qui ondulent, plis qui glissent lentement ;
+       nébuleuses colorées très douces dans la voie lactée ; quatre couches d'étoiles (~40 000) aux couleurs plus franches
+       (bleu-blanc, jaune, orangé, rouge), et petites croix de lumière autour des plus brillantes. Les constellations restent à leur place,
+       sans aucun trait : on les découvre soi-même. */
+    'float az=atan(d.x,d.z),al=asin(clamp(y,-1.,1.)),fr=smoothstep(1.9,.7,abs(az));'+
+    'for(int R=0;R<2;R++){float fR=float(R),b=.82+fR*.2+.1*sin(az*2.+t*.045+fR*2.)+.05*sin(az*5.3-t*.09+fR);'+
+    'float dh=al-b;if(dh>-.03&&dh<.7){float ray=.55+.45*sin(az*70.+sin(az*9.+t*.35+fR*3.)*3.5+t*.6);ray*=.7+.3*sin(az*23.-t*.4);'+
+    'float fold=.35+.65*smoothstep(-.3,.9,sin(az*3.1+t*.07+fR*1.7));float I=smoothstep(-.03,.02,dh)*exp(-max(dh,0.)/.26)*smoothstep(1.38,1.12,al)*ray*fold*fr*(R==0?1.1:.6);'+
+    'vec3 ac=mix(vec3(.15,1.,.45),vec3(.75,.25,.85),smoothstep(.04,.32,dh));ac=mix(ac,vec3(1.,.35,.45),smoothstep(.3,.55,dh)*.5);c+=ac*I*hz;}}'+
+    'for(int L=0;L<4;L++){float N=L==0?110.:(L==1?200.:(L==2?320.:480.)),th=L==0?.99:(L==1?.988-band*.02:(L==2?.98-band*.05:.975-band*.07)),'+
+    'ws=L==0?max(.0013,px*1.5):(L==1?max(.0009,px*1.1):(L==2?max(.0006,px*.85):max(.0004,px*.7))),am=L==0?3.2:(L==1?1.5:(L==2?.8:.45));'+
+    'vec3 q=d*N,ic=floor(q);float s=h(ic+float(L)*17.31);if(s>th){vec3 o=vec3(h(ic+3.1),h(ic+5.7),h(ic+9.3))*.3+.35;vec3 sp=normalize(ic+o);float a=1.-dot(d,sp);'+
+    'float mg=pow((s-th)/(1.-th),2.2)*am,tw=.8+.2*sin(t*(1.3+s*4.)+s*91.);float tp=h(ic+1.3);'+
+    'vec3 col=tp<.2?vec3(.62,.74,1.):(tp<.55?vec3(.95,.96,1.):(tp<.8?vec3(1.,.9,.68):(tp<.95?vec3(1.,.72,.45):vec3(1.,.5,.38))));'+
+    'float g=exp(-2.*a/(ws*ws));if(L==0&&mg>1.6){vec3 t1=normalize(cross(sp,vec3(0.,1.,0.))),t2=cross(sp,t1);vec3 v=d-sp;float x=abs(dot(v,t1)),yy=abs(dot(v,t2));'+
+    'g+=(exp(-yy/(ws*.18))*exp(-x/(ws*3.5))+exp(-x/(ws*.18))*exp(-yy/(ws*3.5)))*.35+exp(-2.*a/(ws*ws*9.))*.12;}'+
+    'c+=col*g*mg*tw*hz;}}'+
     'float n=.5+.22*sin(d.x*41.+d.z*23.+sin(d.y*17.)*2.)+.18*sin(d.y*57.-d.x*31.)+.1*sin(d.z*97.+d.x*13.);'+
-    'c+=vec3(.1,.115,.16)*band*(.45+.55*n)*smoothstep(0.,.2,y);'+
-    /* constellations : étoiles vives (halo serré + lueur), puis traits fins */
-    'for(int j=0;j<NCS;j++){vec4 S=cS[j];float a=1.-dot(d,S.xyz);if(a<w2*60.){float b=fract(S.w/10.)*10.,cc=floor(S.w/10.);vec3 col=cc<.5?vec3(1.,.97,.92):(cc<1.5?vec3(1.,.62,.32):vec3(.62,.78,1.));'+
-    'c+=col*(exp(-2.*a/w2)*2.6+exp(-2.*a/(w2*14.))*.35)*b*(.85+.15*sin(t*1.7+float(j)*2.3))*hz;}}'+
-    'float ln=0.;for(int j=0;j<NCL;j++){vec3 A=cL[j*2],B=cL[j*2+1];vec3 nn=normalize(cross(A,B));float dl=abs(dot(d,nn));'+
-    'if(dl<w*1.5&&dot(cross(A,d),nn)>0.&&dot(cross(d,B),nn)>0.){float ea=min(1.-dot(d,A),1.-dot(d,B));ln=max(ln,smoothstep(w*.9,w*.3,dl)*smoothstep(w2*2.,w2*12.,ea));}}'+
-    'c+=vec3(.45,.6,.85)*ln*.45*kl*hz;'+
+    'c+=vec3(.06,.07,.1)*band*(.45+.55*n)*smoothstep(0.,.2,y);'+
+    'float nb=smoothstep(.55,.95,.5+.5*sin(d.x*7.+d.y*5.-d.z*6.+n*2.))*band;c+=mix(vec3(.16,.04,.1),vec3(.03,.1,.14),.5+.5*sin(d.z*9.+d.x*4.))*nb*.5*smoothstep(0.,.2,y);'+
+    'for(int j=0;j<NCS;j++){vec4 S=cS[j];float a=1.-dot(d,S.xyz);if(a<w2*60.){float b=fract(S.w/10.)*10.,cc=floor(S.w/10.);vec3 col=cc<.5?vec3(1.,.97,.92):(cc<1.5?vec3(1.,.66,.38):vec3(.66,.8,1.));'+
+    'c+=col*(exp(-2.*a/w2)*2.2+exp(-2.*a/(w2*14.))*.25)*b*(.85+.15*sin(t*1.7+float(j)*2.3))*hz;}}'+
     'gl_FragColor=vec4(c,k*(y>-.05?1.:.85));}'}));
 voute.renderOrder=-2;voute.frustumCulled=false;voute.visible=false;scene.add(voute);
 const colT2=new THREE.Vector3();let heroCache=false,vouteCalee=false,maelleCarte=null,assisK=0,assis=false,immobile=0,dernier=null,bainVu=false,camOK=false;
@@ -1220,7 +1231,7 @@ Z.tick=(t,dt)=>{vieuxTick4(t,dt);if(!vapeur)return;dt=dt||.016;const H=window.MZ
   voute.visible=assisK>.01;if(voute.visible){if(assis&&!vouteCalee){vouteCalee=true;const f=new THREE.Vector3();camera.getWorldDirection(f);voute.rotation.y=Math.atan2(f.x,f.z)}if(!assis)vouteCalee=false;voute.position.copy(camera.position);voute.material.uniforms.k.value=Math.min(1,assisK*1.15);voute.material.uniforms.kl.value=sst(.75,1,assisK);voute.material.uniforms.t.value=t}
   /* la caméra lève les yeux vers les étoiles */
   if(!camOK&&typeof window.camGo==='function'){camOK=true;const g=window.camGo;window.camGo=function(){g.apply(this,arguments);if(assisK>.01&&typeof camT!=='undefined'){
-      const ks=sst(4,10,assisT);let tx=camT.x,ty=camT.y+24*assisK*ks,tz=camT.z;if(maelleB.visible&&window.MZ&&MZ.P){const u=assisK*(1-ks),H=MZ.P,mx=maelleB.position.x,mz=maelleB.position.z,L=Math.hypot(H.x-mx,H.z-mz)||1,ex=(H.x-mx)/L,ez=(H.z-mz)/L;
+      const ks=sst(4,10,assisT);let tx=camT.x,ty=camT.y+18*assisK*ks,tz=camT.z;if(maelleB.visible&&window.MZ&&MZ.P){const u=assisK*(1-ks),H=MZ.P,mx=maelleB.position.x,mz=maelleB.position.z,L=Math.hypot(H.x-mx,H.z-mz)||1,ex=(H.x-mx)/L,ez=(H.z-mz)/L;
         camera.position.lerp(colT2.set(H.x+ex*.1,eauM.position.y+.55,H.z+ez*.1),assisK);   /* vue à hauteur des yeux du héros assis (son corps est masqué) */tx=lerp(tx,maelleB.position.x,u);ty=lerp(ty,maelleB.position.y+.35,u);tz=lerp(tz,maelleB.position.z,u)}camera.lookAt(tx,ty,tz)}}}};
 /* ---------- Spa d'hiver (25 déc. 2026 : « Plus beau encore, une émotion de spa hivernale ») ----------
    Autour de la source : bougies en lanternes sur les rochers, guirlande d'ampoules chaudes sous la pergola, lueur turquoise sous l'eau,
@@ -1441,6 +1452,59 @@ Z.tick=(t,dt)=>{vieuxTick8(t,dt);if(!eauPrete)return;dt=dt||.016;const H=window.
     if(assis&&H){H.face=Math.atan2(mbX-H.x,mbZ-H.z);if(sst(4,10,assisT)<.6)carteMaelle(true,'« Reste un peu. L\'eau est bonne… et regarde : le ciel s\'ouvre. »');else carteMaelle(false)}
     eauU.uM.value.set(mbX-SP[0],mbZ-SP[1])}
   else eauU.uM.value.set(99,99)};
+/* ===== 2.71 : arbres plus fins et brume qui bouge.
+   Sapins : cinq étages de branches au bord dentelé et retombant, plus clairs au bout des branches, plus sombres vers le tronc.
+   Bouleaux blancs : écorce blanche marquée de lenticelles noires, pied plus sombre, trois branches, couronne en grappes.
+   Pins : nouveaux, autour du vallon, tronc nu roux en haut et houppiers aplatis. La calotte de neige des sapins reste alignée sur l'étage du haut.
+   Seules les zones de Saint-David-de-Falardeau changent (les maillages sont propres à la zone). ===== */
+function mergeVC(parts){const pos=[],col=[];
+  for(const [g0,hex] of parts){const g=g0.index?g0.toNonIndexed():g0,c=LIN(hex===undefined?0xffffff:hex),P=g.attributes.position.array,V=g.attributes.color?g.attributes.color.array:null;
+    for(let i=0;i<P.length;i++)pos.push(P[i]);for(let i=0;i<P.length/3;i++){const m=V?[V[i*3],V[i*3+1],V[i*3+2]]:[1,1,1];col.push(c[0]*m[0],c[1]*m[1],c[2]*m[2])}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();return g}
+const vcol=(g,f)=>{const pa=g.attributes.position,c=[];for(let k=0;k<pa.count;k++){const v=f(pa.getX(k),pa.getY(k),pa.getZ(k),k);c.push(v[0],v[1],v[2])}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g};
+const hsh=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
+const sapinGeo=(()=>{const P=[],T=[[2.9,3.8,3.9],[2.45,3.6,5.9],[2.05,3.4,7.7],[1.75,3.2,9.3],[1.4,4.4,11.6]];
+  T.forEach(([r,h,y],ti)=>{const g=new THREE.ConeGeometry(r,h,9,1,true),pa=g.attributes.position;
+    for(let k=0;k<pa.count;k++){const x=pa.getX(k),yy=pa.getY(k),z=pa.getZ(k),rr_=Math.hypot(x,z);if(rr_<1e-4)continue;const a=Math.atan2(z,x),seg=Math.round((a+PI)/(TAU/9))%2;
+      let f=1,dy=0;if(yy<-h/2+1e-3){f=seg?.8:1.1;dy=seg?.3:-.2}pa.setXYZ(k,x*f,yy+dy,z*f)}
+    g.rotateY(ti*.37);vcol(g,(x,yy,z)=>{const e=clamp((yy+h/2)/h,0,1),o=clamp(Math.hypot(x,z)/r,0,1.1),v=.55+.45*o*(1-e*.5);return[v*.95,v,v*.97]});g.translate(0,y,0);P.push([g,0xffffff])});
+  P.push([cyl(.3,.42,3,6,0,1.5,0),0x3a2a1e]);return mergeVC(P)})();
+const bouleauGeo=(()=>{const P=[];const g=new THREE.CylinderGeometry(.16,.3,9,6,6,true);g.translate(0,4.5,0);
+  vcol(g,(x,y,z)=>{const a=Math.atan2(z,x),row=Math.round(y/1.5),sg=Math.round((a+PI)/(TAU/6));let v=hsh(row,sg)<.22?.13:1;if(y<1.2)v=Math.min(v,.42+.4*y/1.2);return[v,v,v*.98]});P.push([g,0xffffff]);
+  for(let i=0;i<2;i++){const b=cyl(.025,.06,2.6,3,0,1.3,0);b.rotateZ(.75+i*.12);b.rotateY(i*2.1+.4);b.translate(0,5.2+i*.8,0);P.push([b,0xd8d4cc])}
+  return mergeVC(P)})();
+const grappeGeo=(()=>{const P=[],Q=[[0,0,0,2.1,1],[1.3,.7,.5,1.4,.82],[-1.2,1,-.5,1.45,1.1]];
+  for(const [x,y,z,r,v] of Q){const g=new THREE.IcosahedronGeometry(r,0);g.scale(1,1.15,1);g.translate(x,y*1.25,z);vcol(g,()=>[v,v,v]);P.push([g,0xffffff])}return mergeVC(P)})();
+const pinGeo=(()=>{const P=[[cyl(.24,.34,4,6,0,2,0),0x4a3424],[cyl(.17,.24,7,6,0,7.5,0),0xa0603a]];
+  for(const [x,y,z,r,v] of[[0,12.2,0,1.9,1],[1.3,11.1,.5,1.5,.8],[-1.2,10.6,-.4,1.6,.9],[.3,10,-1.3,1.4,.75],[-.4,11.4,1.2,1.3,.95]]){const g=new THREE.IcosahedronGeometry(r,0);g.scale(1.15,.5,1.15);g.translate(x,y,z);vcol(g,()=>[v,v,v]);P.push([g,0xffffff])}
+  for(let i=0;i<3;i++){const b=cyl(.04,.08,1.8,4,0,.9,0);b.rotateZ(1.1);b.rotateY(i*2.2);b.translate(0,9.4+i*.4,0);P.push([b,0x7a4a2c])}
+  return mergeVC(P)})();
+const pins=inst(pinGeo,M(0xffffff,{vertexColors:true}));let pinsFaits=false,brume2=null,volutes=null;const B2=170,BV=48,b2S=[],bvS=[];
+const vieuxBuild9=Z.build;
+Z.build=()=>{vieuxBuild9();const s0=_s;
+  for(const o of[spruce,valS])o.m.geometry=sapinGeo;spruce.m.material.side=THREE.DoubleSide;spruce.m.material.needsUpdate=true;
+  for(const o of[birch,valB]){o.m.geometry=bouleauGeo;o.m.material.vertexColors=true;o.m.material.needsUpdate=true}
+  for(const o of[crown,valC]){o.m.geometry=grappeGeo;o.m.material.vertexColors=true;o.m.material.needsUpdate=true}
+  if(!pinsFaits){pinsFaits=true;let sd=4242;const R=(a,b)=>{sd=(sd*16807)%2147483647;return a+(b-a)*sd/2147483647};
+    for(let i=0;i<70&&pins.a.length<34;i++){const a=R(0,TAU),r=R(VAL_R1+1.5,40),x=SP[0]+Math.cos(a)*r,z=SP[1]+Math.sin(a)*r;
+      if(valSentier(x,z)>.02||Math.hypot(x-RC[0],z-RC[1])<20||!inPoly(Z.poly,x,z)||dPoly(Z.poly,x,z)<6)continue;const s=R(.85,1.3);pins.add(x,groundZ(Z,x,z,0)-.3,z,s,R(.9,1.25)*s,s,R(0,6))}
+    pins.make();
+    brume2=points(B2,13,{blending:THREE.NormalBlending,opacity:.15});volutes=points(BV,4.5,{blending:THREE.NormalBlending,opacity:.26});
+    for(let i=0;i<B2;i++)b2S.push([R(-1,1),R(0,40),R(.25,1),R(.2,3.2),R(0,9),R(.6,1.4)]);for(let i=0;i<BV;i++)bvS.push([R(0,TAU),Math.sqrt(R(0,1))*3.8,R(0,1),R(.6,1.4)])}
+  _s=s0};
+const vieuxUpdate9=Z.update;
+Z.update=lv=>{vieuxUpdate9(lv);if(pinsFaits){const p=wpos(lv);pins.a.forEach(o=>{o.dy=0});pins.set(()=>lv>-6?1:.0,(o,i,c)=>{cSpr(lv,c);const s=.75+.35*o.r;c[0]*=s;c[1]*=s*1.05;c[2]*=s})}};
+const vieuxTick9=Z.tick;
+Z.tick=(t,dt)=>{vieuxTick9(t,dt);if(!brume2)return;const cam=camera.position,dC=Math.hypot(cam.x-SP[0],cam.z-SP[1]),bk=Z.brK||0,y0=eauM.position.y;
+  /* nappes : elles glissent avec le vent d'un bord à l'autre du vallon, montent un peu le long des parois, respirent */
+  const B=brume2;B.visible=dC<230&&bk>0;if(B.visible){const wx=Math.cos(.6),wz=Math.sin(.6),fs=fogK(SP[0],y0,SP[1]),lvb=Z.lv||0,tb=lvb>0?1:.92;
+    for(let i=0;i<B2;i++){const q=b2S[i],u=((q[1]+t*q[2]*.55)%40)-20,off=q[0]*(VAL_R1+2)+Math.sin(t*.07+q[4])*2.5,x=SP[0]+wx*u-wz*off,z=SP[1]+wz*u+wx*off,d=Math.hypot(x-SP[0],z-SP[1]);
+      const y=y0+q[3]+sst(VAL_R0,VAL_R1,d)*VAL_P*.75+Math.sin(t*.23+q[4])*.4;B.P[i*3]=x;B.P[i*3+1]=y;B.P[i*3+2]=z;
+      const dc=Math.hypot(x-cam.x,y-cam.y,z-cam.z),f=(1-.85*assisK)*bk*fs*(.5+.5*Math.sin(t*.19+q[4]*1.3))*sst(VAL_R1+5,VAL_R1-3,d)*sst(0,4,u+20)*sst(0,4,20-u)*sst(3,10,dc)*.9;B.C[i*3]=f*tb;B.C[i*3+1]=f*tb;B.C[i*3+2]=f}B.up()}
+  /* volutes : de fins filets de vapeur qui montent de l'eau en tournant */
+  const V=volutes;V.visible=dC<120&&bk>0&&(Z.vapK||0)>0;if(V.visible){const k=(Z.vapK||0);for(let i=0;i<BV;i++){const q=bvS[i],ph=(t*.09*q[3]+q[2])%1,a=q[0]+ph*2.5;
+      const x=SP[0]+Math.cos(a)*(q[1]+ph*1.2),z=SP[1]+Math.sin(a)*(q[1]+ph*1.2),y=y0+.15+ph*4.5;V.P[i*3]=x;V.P[i*3+1]=y;V.P[i*3+2]=z;
+      const f=(1-.85*assisK)*Math.sin(ph*PI)*k*sst(2.5,8,Math.hypot(x-cam.x,y-cam.y,z-cam.z))*.95;V.C[i*3]=f;V.C[i*3+1]=f;V.C[i*3+2]=f*1.02}V.up()}};
 })();
 
 /* ================= LE PUITS DES NEUF ÉDITS ================= */
