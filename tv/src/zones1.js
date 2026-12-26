@@ -317,7 +317,10 @@ const RC=[Math.cos(165*D2R)*100,Math.sin(165*D2R)*100],RW=(dx,dz)=>[RC[0]+dx,RC[
 /* 25 déc., suite (« Fait la source dans le fond d'un vallon entouré de sapins et de bouleaux. De la brume pour l'eau chaude. Mouvantes ») :
    la source descend 30 m plus loin que les ruines, au fond d'un vallon creusé dans Z.h (fond plat de 6 m de rayon, 4,5 m plus bas,
    bords jusqu'à 18 m), cerclé de sapins et de bouleaux, sous une brume basse qui tourne et respire au-dessus de l'eau chaude. */
-const SP=[RC[0]+Math.cos(165*D2R)*30,RC[1]+Math.sin(165*D2R)*30],VAL_R0=6,VAL_R1=18,VAL_P=4.5;
+const SP=[RC[0]+Math.cos(165*D2R)*30,RC[1]+Math.sin(165*D2R)*30],VAL_R0=7.5,VAL_R1=18,VAL_P=10,VAL_T=26,VAL_A=Math.atan2(RC[1]-SP[1],RC[0]-SP[0]);let VAL_OFF=false;
+/* 2.69 (« le vallon pas assez encaissé ») : fond plat de 7,5 m, 10 m plus bas, parois rocheuses raides (double lissage : jusqu'à 65°, trop raide
+   pour monter à pied) ; un sentier en pente douce (30°) remonte vers les ruines jusqu'à 26 m. */
+const valSentier=(x,z)=>sst(.5,.22,angD(Math.atan2(z-SP[1],x-SP[0]),VAL_A));
 /* réalisme de la berge : la chaleur fait fondre la neige près de l'eau (terre mouillée sombre, mousse), une bande de dépôts
    minéraux ocre et rouille borde l'eau, et le givre revient sur les pentes. À −7 la source gèle : tout reprend la neige. */
 {const vieuxCol=Z.col,cTerre=LIN('#3a3024'),cMousse=LIN('#4a5a2a'),cOcre=LIN('#b8742e'),cRouille=LIN('#8a4a22');
@@ -325,8 +328,16 @@ const SP=[RC[0]+Math.cos(165*D2R)*30,RC[1]+Math.sin(165*D2R)*30],VAL_R0=6,VAL_R1
    const chaud=sst(-5,-1,lv),w=sst(11,5.5,d+(n2-.5)*2.5)*chaud;if(w>0){mix3(tc2,cTerre,cMousse,sst(.4,.7,n1+(n2-.5)*.6));mix3(o,o,tc2,w*.9)}
    const b=sst(1.1,.3,Math.abs(d-5.2+(n2-.5)*.8))*chaud;if(b>0){mix3(tc2,cOcre,cRouille,sst(.3,.7,n2));mix3(o,o,tc2,b*.85)}return e}}
 {const vieuxH=Z.h,q=Z.loc(SP[0],SP[1]);
- Z.h=(u,v,lv,n1,n2,n3,x,z)=>{const h=vieuxH(u,v,lv,n1,n2,n3,x,z);if(x===undefined)return h;const d=Math.hypot(x-SP[0],z-SP[1]);if(d>=VAL_R1)return h;
-   const hc=vieuxH(q[0],q[1],lv,N1(SP[0],SP[1]),N2(SP[0],SP[1]),N3(SP[0],SP[1]),SP[0],SP[1])-VAL_P;return lerp(h,Math.min(h,hc),sst(VAL_R1,VAL_R0,d))}}
+ Z.h=(u,v,lv,n1,n2,n3,x,z)=>{const h=vieuxH(u,v,lv,n1,n2,n3,x,z);if(x===undefined||VAL_OFF)return h;const d=Math.hypot(x-SP[0],z-SP[1]);if(d>=VAL_T)return h;
+   const hc=vieuxH(q[0],q[1],lv,N1(SP[0],SP[1]),N2(SP[0],SP[1]),N3(SP[0],SP[1]),SP[0],SP[1])-VAL_P;
+   const mur=sst(0,1,sst(VAL_R1,VAL_R0,d)),pente=clamp((VAL_T-d)/(VAL_T-VAL_R0),0,1),w=lerp(mur,pente,valSentier(x,z));
+   return lerp(h,Math.min(h,hc),w)}}
+/* parois : roche en strates (gris brun), sauf sur le sentier ; un peu de neige sur les corniches quand il fait froid */
+{const vc=Z.col,cR1=LIN('#6a6256'),cR2=LIN('#3c3832'),cNg=LIN('#e8eef4');
+ Z.col=(u,v,lv,h,n1,n2,n3,x,z,o)=>{const e=vc(u,v,lv,h,n1,n2,n3,x,z,o),d=Math.hypot(x-SP[0],z-SP[1]);if(d>VAL_R1+1||d<VAL_R0)return e;
+   const wr=sst(VAL_R0+.6,VAL_R0+2.2,d)*sst(VAL_R1+.5,VAL_R1-3,d)*(1-valSentier(x,z));if(wr<=0)return e;
+   const st=.5+.5*Math.sin(h*2.4+n1*5+Math.sin(Math.atan2(z-SP[1],x-SP[0])*3)*1.5);mix3(tc2,cR1,cR2,sst(.35,.75,st));
+   const ng=sst(.82,.95,st)*(.4+.6*sst(1,-5,lv));if(ng>0)mix3(tc2,tc2,cNg,ng*.8);mix3(o,o,tc2,wr*.9);return e*(1-wr)}}
 const pierreR=0x9a9488,ruinesGeo=(()=>{const P=[],st=0x9a9488,st2=0x7e786c;
   const pil=[[-8,9],[-3,6.5],[2,10.5],[7,4]];for(const [x,h] of pil){P.push([box(1.7,h,1.7,x,h/2-.3,-6),st],[box(2.1,.6,2.1,x,.2,-6),st2],[box(2,.45,2,x,h-.2,-6),st2])}
   /* arcs : segments d'un demi-cercle entre les piliers 1 et 2 (rompu) et 3 et 4 (deux voussoirs) */
@@ -382,11 +393,11 @@ Z.build=()=>{vieuxBuild3();const s0=_s;
   birch.a.forEach((o,i)=>{if(clair(o.x,o.z)){o.sx=o.sy=o.sz=0;if(crown.a[i])crown.a[i].sx=crown.a[i].sy=crown.a[i].sz=0}});
   /* vallon : les arbres du biome sur ses pentes descendent avec le sol, ceux du fond sont rangés ; puis un cercle de sapins et de bouleaux */
   const dS=(x,z)=>Math.hypot(x-SP[0],z-SP[1]);
-  spruce.a.forEach((o,i)=>{const d=dS(o.x,o.z);if(d>=VAL_R1+1)return;if(d<VAL_R0+2.5||angD(Math.atan2(o.z-SP[1],o.x-SP[0]),Math.atan2(RC[1]-SP[1],RC[0]-SP[0]))<.45){o.sx=o.sy=o.sz=0}else o.y=groundZ(Z,o.x,o.z,0)-.3;if(caps.a[i]){caps.a[i].y=o.y;caps.a[i].sx=caps.a[i].sy=caps.a[i].sz=o.sx?o.sx*1.04:0}});
-  birch.a.forEach((o,i)=>{const d=dS(o.x,o.z);if(d>=VAL_R1+1)return;const c=crown.a[i];if(d<VAL_R0+2.5||angD(Math.atan2(o.z-SP[1],o.x-SP[0]),Math.atan2(RC[1]-SP[1],RC[0]-SP[0]))<.45){o.sx=o.sy=o.sz=0;if(c)c.sx=c.sy=c.sz=0}else{o.y=groundZ(Z,o.x,o.z,0)-.3;if(c)c.y=groundZ(Z,o.x,o.z,0)+8.2*o.sx}});
+  spruce.a.forEach((o,i)=>{const d=dS(o.x,o.z);if(d>=VAL_T+1)return;if(d<VAL_R1-1.5||valSentier(o.x,o.z)>.05){o.sx=o.sy=o.sz=0}else o.y=groundZ(Z,o.x,o.z,0)-.3;if(caps.a[i]){caps.a[i].y=o.y;caps.a[i].sx=caps.a[i].sy=caps.a[i].sz=o.sx?o.sx*1.04:0}});
+  birch.a.forEach((o,i)=>{const d=dS(o.x,o.z);if(d>=VAL_T+1)return;const c=crown.a[i];if(d<VAL_R1-1.5||valSentier(o.x,o.z)>.05){o.sx=o.sy=o.sz=0;if(c)c.sx=c.sy=c.sz=0}else{o.y=groundZ(Z,o.x,o.z,0)-.3;if(c)c.y=groundZ(Z,o.x,o.z,0)+8.2*o.sx}});
   for(const o of[spruce,birch,crown,caps])o.set();
   valS=inst(spruce.m.geometry,spruce.m.material);valK=inst(caps.m.geometry,caps.m.material,false);valB=inst(birch.m.geometry,birch.m.material);valC=inst(crown.m.geometry,crown.m.material);
-  for(let i=0;i<26;i++){const a=i*TAU/26+rrE(-.08,.08),r=rrE(9.5,15.5),x=SP[0]+Math.cos(a)*r,z=SP[1]+Math.sin(a)*r;if(Math.hypot(x-RC[0],z-RC[1])<20||angD(a,Math.atan2(RC[1]-SP[1],RC[0]-SP[0]))<.45)continue;const y=groundZ(Z,x,z,0)-.3;
+  for(let i=0;i<26;i++){const a=i*TAU/26+rrE(-.08,.08),r=rrE(VAL_R1-1.5,VAL_R1+4.5),x=SP[0]+Math.cos(a)*r,z=SP[1]+Math.sin(a)*r;if(Math.hypot(x-RC[0],z-RC[1])<20||angD(a,Math.atan2(RC[1]-SP[1],RC[0]-SP[0]))<.45)continue;const y=groundZ(Z,x,z,0)-.3;
     if(i%5<3){const sx=rrE(.8,1.3),sy=rrE(.9,1.5);valS.add(x,y,z,sx,sy,sx,rrE(0,6));valK.add(x,y,z,sx*1.04,sy*1.01,sx*1.04,valS.a[valS.a.length-1].ry)}
     else{const s=rrE(.8,1.25);valB.add(x,y,z,s,s,s,0,rrE(-.07,.07),rrE(-.07,.07));valC.add(x,y+8.5*s,z,s,s,s,rrE(0,6))}}
   for(const o of[valS,valK,valB,valC])o.make();
@@ -492,17 +503,47 @@ const maelleGeo=(()=>{const P=[],peau=0xf0d2b8,noir=0x141012,blanc=0xf4f2ee;
 const maelleM=mesh(maelleGeo,M(0xffffff,{vertexColors:true,flatShading:false,roughness:.7}));maelleM.visible=false;
 const MAX=RC[0]-6.4,MAZ=RC[1]+8.6;
 /* voûte étoilée : une sphère autour de la caméra, procédurale (étoiles, voie lactée), qui ne paraît que pendant le bain */
-const voute=new THREE.Mesh(new THREE.SphereGeometry(700,32,16),new THREE.ShaderMaterial({uniforms:{k:{value:0},t:{value:0}},side:THREE.BackSide,transparent:true,depthWrite:false,fog:false,
+/* 2.69 (« encore plus de constellations ») : trois couches d'étoiles plus denses, poussière d'étoiles dans la voie lactée, et neuf constellations
+   du ciel d'hiver de Saint-David-de-Falardeau, tournées pour qu'on les ait devant soi en levant les yeux : Grande et Petite Ourse Cassiopée, Orion,
+   le Taureau et les Pléiades, les Gémeaux, le Cygne, la Lyre. Leurs étoiles sont plus vives, colorées (Bételgeuse orange, Rigel bleue),
+   et leurs traits se dessinent doucement quand on reste assis. Formes simplifiées, placées pour qu'on en voie toujours quelques-unes. */
+const CONST=[
+ /* az (0 = devant soi en s'asseyant), haut, rotation (degrés), étoiles [x, y, éclat, couleur 0 blanc 1 orangé 2 bleuté], traits [i, j] */
+ [-70,50,0,[[0,0,1.5,0],[1.6,-3.2,.7,0],[2.6,-6.8,.7,0],[3.4,-10,.8,0],[7.4,-11.6,.7,0],[4.6,-14.6,1.1,1],[8.8,-15.6,.8,0]],[[0,1],[1,2],[2,3],[3,4],[4,6],[6,5],[5,3]]],
+ [-15,64,-20,[[0,0,1.2,1],[-1,-5.4,1,0],[-8.5,-7,.9,0],[-10,-2.5,.7,0],[-15.5,-3,1.1,0],[-20.5,-2,1,0],[-27,-5,1.1,2]],[[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]]],
+ [55,66,10,[[0,0,1,0],[4,-3,1,0],[7.5,.5,1.1,0],[11.5,-2.5,.9,0],[14,2,.9,0]],[[0,1],[1,2],[2,3],[3,4]]],
+ [20,36,-10,[[-4,6,1.4,1],[4,5.5,1.1,2],[-1.5,-1,1,2],[0,-.3,1,2],[1.5,.5,1,2],[-3.5,-8,1,2],[4.5,-7.5,1.4,2],[0,9,.7,0]],[[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6],[7,0],[7,1]]],
+ [60,44,15,[[0,0,1.3,1],[1.8,-.8,.8,1],[3.6,-1.6,.8,0],[2.4,1,.8,0],[.9,1.8,.8,1],[-9,-6,1,2],[13,7,.8,0]],[[0,1],[1,2],[2,3],[3,4],[0,5],[4,6]]],
+ [-32,40,-5,[[0,0,1.2,0],[4.5,-.5,1.3,1],[-1,-6,.8,0],[3.5,-7,.8,0],[-2,-12,.8,0],[2.5,-13,.9,0],[-3.5,-15.5,.7,0]],[[0,1],[0,2],[1,3],[2,4],[4,6],[3,5]]],
+ [-110,50,0,[[0,8,1.3,0],[0,0,1,0],[0,-6,.8,0],[0,-12,1,1],[6,2.5,.9,0],[-6,-2,.9,0]],[[0,1],[1,2],[2,3],[4,1],[1,5]]],
+ [-55,72,0,[[0,0,1.6,2],[1.5,1.5,.7,0],[1.8,-1.5,.7,0],[3.5,-3,.7,0],[2.2,-6,.8,0],[.5,-4.5,.8,0]],[[0,1],[0,2],[2,3],[3,4],[4,5],[5,2]]],
+ [80,54,0,[[0,0,.8,2],[.7,.4,.7,2],[1.1,-.2,.7,2],[.4,-.6,.6,2],[1.5,.5,.6,2],[-.4,.3,.6,2],[.9,.9,.6,2]],[]]];
+const cstS=[],cstL=[];
+for(const [az,al,ro,st,tr] of CONST){const A=az*D2R,H=al*D2R,c=new THREE.Vector3(Math.cos(H)*Math.sin(A),Math.sin(H),Math.cos(H)*Math.cos(A)),
+  e1=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),c).normalize(),e2=new THREE.Vector3().crossVectors(c,e1).normalize(),cr=Math.cos(ro*D2R),sr=Math.sin(ro*D2R);
+  const dirs=st.map(([x,y])=>{const u=(x*cr-y*sr)*D2R,v=(x*sr+y*cr)*D2R;return c.clone().addScaledVector(e1,u).addScaledVector(e2,v).normalize()});
+  st.forEach((q,i)=>cstS.push(new THREE.Vector4(dirs[i].x,dirs[i].y,dirs[i].z,q[2]+q[3]*10)));
+  for(const [i,j] of tr)cstL.push(dirs[i],dirs[j])}
+const NCS=cstS.length,NCL=cstL.length/2;
+const voute=new THREE.Mesh(new THREE.SphereGeometry(700,32,16),new THREE.ShaderMaterial({uniforms:{k:{value:0},t:{value:0},kl:{value:0},cS:{value:cstS},cL:{value:cstL}},side:THREE.BackSide,transparent:true,depthWrite:false,fog:false,extensions:{derivatives:true},
   vertexShader:'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'varying vec3 vD;uniform float k,t;float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}'+
-    'void main(){vec3 d=normalize(vD);float y=d.y;vec3 c=mix(vec3(.05,.08,.16),vec3(.008,.012,.03),smoothstep(0.,.7,y));'+
-    'vec3 q=d*210.;vec3 i=floor(q);float s=h(i);float m=smoothstep(.9965,1.,s);vec3 f=fract(q)-.5;float pt=smoothstep(.32,.0,length(f));'+
-    'float tw=.7+.3*sin(t*2.+s*90.);c+=vec3(.9,.92,1.)*m*pt*tw*2.2*smoothstep(-.02,.12,y);'+
-    'vec3 q2=d*90.;float s2=h(floor(q2));c+=vec3(.6,.65,.8)*smoothstep(.985,1.,s2)*smoothstep(.3,0.,length(fract(q2)-.5))*.8*smoothstep(0.,.15,y);'+
-    'float band=exp(-pow(dot(d,normalize(vec3(.35,.55,-.76))),2.)*28.);float n=.5+.22*sin(d.x*41.+d.z*23.+sin(d.y*17.)*2.)+.18*sin(d.y*57.-d.x*31.)+.1*sin(d.z*97.+d.x*13.);c+=vec3(.22,.24,.34)*band*(.4+.6*n)*smoothstep(0.,.2,y);'+
+  fragmentShader:'#define NCS '+NCS+'\n#define NCL '+NCL+'\nvarying vec3 vD;uniform float k,t,kl;uniform vec4 cS[NCS];uniform vec3 cL[NCL*2];float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}'+
+    'void main(){vec3 d=normalize(vD);float y=d.y,hz=smoothstep(-.02,.12,y);vec3 c=mix(vec3(.05,.08,.16),vec3(.008,.012,.03),smoothstep(0.,.7,y));'+
+    'vec3 q=d*210.;vec3 i=floor(q);float s=h(i);float m=smoothstep(.993,1.,s);vec3 f=fract(q)-.5;float pt=smoothstep(.32,.0,length(f));'+
+    'float tw=.7+.3*sin(t*2.+s*90.);c+=mix(vec3(1.,.85,.7),vec3(.8,.88,1.),fract(s*37.))*m*pt*tw*2.2*hz;'+
+    'vec3 q2=d*90.;float s2=h(floor(q2));c+=vec3(.6,.65,.8)*smoothstep(.982,1.,s2)*smoothstep(.3,0.,length(fract(q2)-.5))*.9*smoothstep(0.,.15,y);'+
+    'vec3 q3=d*420.;float s3=h(floor(q3));float band=exp(-pow(dot(d,normalize(vec3(.35,.55,-.76))),2.)*28.);'+
+    'c+=vec3(.75,.8,1.)*step(.985-band*.05,s3)*smoothstep(.35,0.,length(fract(q3)-.5))*(.35+band*.9)*hz;'+
+    'float n=.5+.22*sin(d.x*41.+d.z*23.+sin(d.y*17.)*2.)+.18*sin(d.y*57.-d.x*31.)+.1*sin(d.z*97.+d.x*13.);c+=vec3(.22,.24,.34)*band*(.4+.6*n)*smoothstep(0.,.2,y);'+
+    /* constellations : étoiles vives (halo serré + lueur), puis traits fins */
+    'float px=length(fwidth(d)),w=max(.0011,px*1.3),w2=w*w;for(int j=0;j<NCS;j++){vec4 S=cS[j];float a=1.-dot(d,S.xyz);if(a<w2*60.){float b=fract(S.w/10.)*10.,cc=floor(S.w/10.);vec3 col=cc<.5?vec3(1.,.97,.92):(cc<1.5?vec3(1.,.62,.32):vec3(.62,.78,1.));'+
+    'c+=col*(exp(-2.*a/w2)*2.6+exp(-2.*a/(w2*14.))*.35)*b*(.85+.15*sin(t*1.7+float(j)*2.3))*hz;}}'+
+    'float ln=0.;for(int j=0;j<NCL;j++){vec3 A=cL[j*2],B=cL[j*2+1];vec3 nn=normalize(cross(A,B));float dl=abs(dot(d,nn));'+
+    'if(dl<w*1.5&&dot(cross(A,d),nn)>0.&&dot(cross(d,B),nn)>0.){float ea=min(1.-dot(d,A),1.-dot(d,B));ln=max(ln,smoothstep(w*.9,w*.3,dl)*smoothstep(w2*2.,w2*12.,ea));}}'+
+    'c+=vec3(.45,.6,.85)*ln*.45*kl*hz;'+
     'gl_FragColor=vec4(c,k*(y>-.05?1.:.85));}'}));
 voute.renderOrder=-2;voute.frustumCulled=false;voute.visible=false;scene.add(voute);
-let maelleCarte=null,assisK=0,assis=false,immobile=0,dernier=null,bainVu=false,camOK=false;
+let vouteCalee=false,maelleCarte=null,assisK=0,assis=false,immobile=0,dernier=null,bainVu=false,camOK=false;
 function carteMaelle(on,txt){if(!maelleCarte){const d=document.createElement('div');d.id='mz-maelle';
     d.style.cssText='position:fixed;left:2.2%;top:14%;width:min(36vw,300px);display:flex;gap:12px;align-items:center;padding:10px 12px;background:linear-gradient(#211a14ee,#16110ded);border:1px solid #c9a45c;border-radius:6px;color:#efe7d6;font-family:"Cormorant Garamond",Georgia,serif;box-shadow:0 6px 24px #000a;opacity:0;transition:opacity .6s;pointer-events:none;z-index:40';
     d.innerHTML='<img src="img/zones/portraits/CIT-flavie.webp" alt="Maëlle" style="width:38%;max-width:120px;aspect-ratio:3/4;object-fit:cover;border:1px solid #c9a45c;border-radius:4px"><div><div style="letter-spacing:.2em;text-transform:uppercase;font-size:12px;color:#e8c77f">Maëlle</div><div style="font-size:12px;opacity:.75;margin-bottom:4px">la Sorcière des ruines</div><div class="mz-maelle-t" style="font-style:italic;font-size:16px;line-height:1.3"></div></div>';
@@ -542,10 +583,10 @@ Z.tick=(t,dt)=>{vieuxTick4(t,dt);if(!vapeur)return;dt=dt||.016;const H=window.MZ
     if(dansEau&&!bouge){immobile+=dt;if(immobile>1.5&&!assis){assis=true;if(!bainVu&&typeof toast==='function'){bainVu=true;toast('La source chaude','Saint-David-de-Falardeau','Vous vous asseyez dans l\'eau chaude. Au-dessus du vallon, la nuit se lève et les étoiles s\'allument. Bougez pour vous relever.')}}}
     else{immobile=0;assis=false}}
   assisK+=((assis?1:0)-assisK)*Math.min(1,dt*(assis?.7:2.5));
-  voute.visible=assisK>.01;if(voute.visible){voute.position.copy(camera.position);voute.material.uniforms.k.value=Math.min(1,assisK*1.15);voute.material.uniforms.t.value=t}
+  voute.visible=assisK>.01;if(voute.visible){if(assis&&!vouteCalee){vouteCalee=true;const f=new THREE.Vector3();camera.getWorldDirection(f);voute.rotation.y=Math.atan2(f.x,f.z)}if(!assis)vouteCalee=false;voute.position.copy(camera.position);voute.material.uniforms.k.value=Math.min(1,assisK*1.15);voute.material.uniforms.kl.value=sst(.75,1,assisK);voute.material.uniforms.t.value=t}
   /* la caméra lève les yeux vers les étoiles */
   if(!camOK&&typeof window.camGo==='function'){camOK=true;const g=window.camGo;window.camGo=function(){g.apply(this,arguments);if(assisK>.01&&typeof camT!=='undefined'){
-      camera.lookAt(camT.x,camT.y+16*assisK,camT.z)}}}};
+      camera.lookAt(camT.x,camT.y+24*assisK,camT.z)}}}};
 /* ---------- Spa d'hiver (25 déc. 2026 : « Plus beau encore, une émotion de spa hivernale ») ----------
    Autour de la source : bougies en lanternes sur les rochers, guirlande d'ampoules chaudes sous la pergola, lueur turquoise sous l'eau,
    terrasse de planches, banc aux serviettes pliées, peignoir pendu, seau et louche, brasero qui crépite sur la berge, gros flocons qui
@@ -694,6 +735,39 @@ Z.tick=(t,dt)=>{vieuxTick6(t,dt);if(!eauPrete)return;dt=dt||.016;eauU.uT.value=t
   /* petits « bloup » des bulles qui crèvent, quand on est tout près */
   if(H&&typeof AX!=='undefined'&&AX&&typeof soundOn!=='undefined'&&soundOn&&(Z.spaK||0)>0){const d=Math.hypot(H.x-SP[0],H.z-SP[1]);bloupT-=dt;
     if(d<12&&bloupT<=0){bloupT=.35+Math.random()*1.4;bloup(.05*sst(12,2,d))}}};
+/* ===== 2.69 : sol fin du vallon. La grande grille du terrain a une maille de 4,2 m (6,6 m sur Xbox) : au fond d'un vallon de 18 m de rayon,
+   elle lissait tout (le vallon paraissait à peine creusé) et les décors, posés sur le vrai relief, flottaient ou s'enfonçaient.
+   Ici, les cases de la grande grille autour de la source sont redessinées en cases de ~1 m, avec le même matériau (sol vivant compris).
+   Les sommets de la grande grille dans ce disque sont descendus de 6 m (Z.hSol), donc cachés dessous. Sur le pourtour, le sol fin reprend
+   exactement la hauteur de la grande grille (même interpolation, mêmes diagonales) : aucune couture. Un seul appel de dessin. ===== */
+let solV=null;const SOL_N=Math.max(3,Math.ceil(CELL/1.1)),SOL_R=VAL_T+CELL*1.6;
+Z.hSol=(u,v,lv,n1,n2,n3,x,z)=>{const h=Z.h(u,v,lv,n1,n2,n3,x,z);return Math.hypot(x-SP[0],z-SP[1])<SOL_R?h-6:h};
+function solFin(lv){
+  const i0=Math.floor((SP[0]-SOL_R-X0)/CELL)-1,i1=Math.ceil((SP[0]+SOL_R-X0)/CELL)+1,j0=Math.floor((SP[1]-SOL_R-Z0)/CELL)-1,j1=Math.ceil((SP[1]+SOL_R-Z0)/CELL)+1;
+  const ci=i1-i0,cj=j1-j0,W=ci*SOL_N+1,Hh=cj*SOL_N+1,dd=CELL/SOL_N;
+  const pous=(i,j)=>{const k=j*GW+i;return Math.hypot(tP[k*3]-SP[0],tP[k*3+2]-SP[1])<SOL_R};
+  /* hauteurs naturelles (sans vallon) aux coins de la grande grille, comme les aurait la grande maille */
+  VAL_OFF=true;const HN=new Float32Array((ci+1)*(cj+1));for(let b=0;b<=cj;b++)for(let a=0;a<=ci;a++){const k=(j0+b)*GW+i0+a;HN[b*(ci+1)+a]=groundZ(Z,tP[k*3],tP[k*3+2],lv)}VAL_OFF=false;
+  const interp=(x,z)=>{const fx=(x-X0)/CELL,fz=(z-Z0)/CELL;let i=Math.floor(fx),j=Math.floor(fz);i=clamp(i,i0,i1-1);j=clamp(j,j0,j1-1);const u=fx-i,w=fz-j,a=i-i0,b=j-j0,
+      ha=HN[b*(ci+1)+a],hb=HN[b*(ci+1)+a+1],hc=HN[(b+1)*(ci+1)+a],hd=HN[(b+1)*(ci+1)+a+1];
+    if((i+j)&1)return u+w<1?ha+(hb-ha)*u+(hc-ha)*w:hd+(hc-hd)*(1-u)+(hb-hd)*(1-w);
+    return w>u?ha+(hd-hc)*u+(hc-ha)*w:ha+(hb-ha)*u+(hd-hb)*w};
+  if(!solV){const idx=[];
+    for(let b=0;b<cj;b++)for(let a=0;a<ci;a++){const i=i0+a,j=j0+b;if(!(pous(i,j)||pous(i+1,j)||pous(i,j+1)||pous(i+1,j+1)))continue;
+      for(let q=0;q<SOL_N;q++)for(let p=0;p<SOL_N;p++){const A=(b*SOL_N+q)*W+a*SOL_N+p,B=A+1,C=A+W,D=C+1;idx.push(A,C,B,B,C,D)}}
+    const g=new THREE.BufferGeometry(),n=W*Hh;
+    for(const [nm,sz] of[['position',3],['normal',3],['color',3],['glow',1],['solEf',1]])g.setAttribute(nm,new THREE.BufferAttribute(new Float32Array(n*sz),sz));
+    g.attributes.solEf.array.fill(1);g.setIndex(idx);
+    const m=new THREE.Mesh(g,terrain.material);m.receiveShadow=true;m.castShadow=true;scene.add(m);solV={m,W,Hh,dd,x0:X0+i0*CELL,z0:Z0+j0*CELL,hs:new Float32Array(n)}}
+  const {m,W:w2,Hh:h2,x0,z0,hs}=solV,A=m.geometry.attributes,P=A.position.array,C=A.color.array,G=A.glow.array,N=A.normal.array;
+  for(let b=0;b<h2;b++)for(let a=0;a<w2;a++){const k=b*w2+a,x=x0+a*dd,z=z0+b*dd;
+    VAL_OFF=true;const hn=groundZ(Z,x,z,lv);VAL_OFF=false;const hv=groundZ(Z,x,z,lv),h=lerp(interp(x,z),hv,sst(0,.35,hn-hv));
+    hs[k]=h;P[k*3]=x;P[k*3+1]=h;P[k*3+2]=z;const q=Z.loc(x,z);G[k]=Z.col(q[0],q[1],lv,h,N1(x,z),N2(x,z),N3(x,z),x,z,tc);C[k*3]=tc[0];C[k*3+1]=tc[1];C[k*3+2]=tc[2]}
+  for(let b=0;b<h2;b++)for(let a=0;a<w2;a++){const k=b*w2+a,l=hs[b*w2+Math.max(0,a-1)],r=hs[b*w2+Math.min(w2-1,a+1)],d=hs[Math.max(0,b-1)*w2+a],u=hs[Math.min(h2-1,b+1)*w2+a];
+    const nx=(l-r)/(2*dd),nz=(d-u)/(2*dd),L=Math.hypot(nx,1,nz);N[k*3]=nx/L;N[k*3+1]=1/L;N[k*3+2]=nz/L}
+  for(const nm of['position','color','normal','glow'])A[nm].needsUpdate=true;m.geometry.computeBoundingSphere()}
+const vieuxUpdate7=Z.update;
+Z.update=lv=>{vieuxUpdate7(lv);if(typeof terrain!=='undefined'&&terrain)solFin(lv)};
 })();
 
 /* ================= LE PUITS DES NEUF ÉDITS ================= */
