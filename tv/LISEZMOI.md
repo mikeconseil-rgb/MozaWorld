@@ -8,6 +8,11 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.72 (26 décembre) : sol de secours
+- Capture du téléphone : plus aucun sol à Saint-David-de-Falardeau, la brume visible au travers. Couper le seul matériau du sol donne la même image ; la cause sur l'appareil n'est pas confirmée (soupçon : shader du sol vivant refusé par la carte graphique).
+- `sol.js` contrôle chaque nouveau programme du sol. S'il est refusé, le jeu passe au sol simple (couleurs des sommets, ombres, sans motifs), l'annonce, et garde l'erreur dans localStorage `mz-sol-erreur`. `?solsimple=1` force le sol simple.
+- Le numéro de version affiché (resté à 2.60.1) suit de nouveau ce journal.
+
 ## Version 2.71 (26 décembre) : aurores boréales, étoiles plus fines, brume vivante, arbres affinés
 - Constellations sans traits : les étoiles restent à leur place, à chacun de les reconnaître.
 - Aurores boréales dans le ciel du bain : deux rideaux, verts à la base, roses et violets en haut, rayons qui ondulent et plis qui glissent ; nébuleuses colorées très douces dans la voie lactée.
