@@ -8,6 +8,13 @@
 >
 > Ce fichier est un journal de versions, **pas dans l'ordre** : chaque section décrit le jeu à sa date. Sont remplacés par des sections plus récentes : le Marché (Givrecloche est une Assemblée), les 8 puis 10 cartes de départ (5 communes toutes différentes), les 2 mana par tour (capacité de dépense de 1, 2, 3… et réserves par type), les Gerbes (les Ressources ne donnent plus de carte), tout ce qui parle d'APK. Les règles en vigueur du combat sont dans `design/cartes-2.2/regles-avancees.md`.
 
+## Version 2.75 (28 décembre) : la scène de la source chaude, partout et à tous les niveaux
+- Vérification de la scène : une nouvelle partie démarre dans un monde généré, loin de Saint-David-de-Falardeau, et Falardeau y tombe souvent en Oubli (−5 à −7). Là, la source était gelée, le bain fermé, Maëlle absente, et l'étalonnage d'Oubli voilait le ciel de gris.
+- La source chaude ne gèle plus : sous −2, l'eau, la vapeur, les lanternes du spa, le bain et Maëlle gardent l'humeur de −2 ; le reste du vallon suit la zone.
+- Assis dans l'eau, l'étalonnage de la zone (gris, voile, teinte) s'efface et la neige se retire presque toute : étoiles et aurores gardent leurs couleurs, même à −7.
+- `tv/?source=1` marche aussi depuis un monde généré : le héros est posé dans l'eau dès l'entrée dans le jeu, et la région suit.
+- L'écran de voyage, invisible, ne bloque plus les clics de souris.
+
 ## Version 2.74 (26 décembre) : un raccourci vers la source chaude
 - « Je ne vois pas les modifications » : la source est à environ 80 m du départ, hors des remparts, et le ciel étoilé, les aurores et Maëlle n'apparaissent qu'une fois assis dans l'eau (rester immobile deux secondes). Le bain est fermé quand la zone est à −5 ou moins, et Maëlle ne se baigne qu'au-dessus de −3.
 - Adresse `…/MozaWorld/tv/?source=1` : le héros est posé dans l'eau, côté sentier, dès que Saint-David-de-Falardeau est chargée, avec une carte qui dit quoi faire.
